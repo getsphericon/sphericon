@@ -228,6 +228,7 @@ var (
 	ErrorsDestinationInvalid                              = ID{key: "errors.destination_invalid"}
 	ErrorsDkimSelectorInvalid                             = ID{key: "errors.dkim_selector_invalid"}
 	ErrorsDownloadLinkInvalid                             = ID{key: "errors.download_link_invalid"}
+	ErrorsEmailDisposable                                 = ID{key: "errors.email_disposable"}
 	ErrorsEmailDomainNoMail                               = ID{key: "errors.email_domain_no_mail"}
 	ErrorsEmailExists                                     = ID{key: "errors.email_exists"}
 	ErrorsEmailInvalid                                    = ID{key: "errors.email_invalid"}
