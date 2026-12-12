@@ -2,25 +2,26 @@ name: Go cache
 description: >
   Restore the Go module cache and build cache, and save them on the default branch only. Go comes
   from mise, so actions/setup-go (which would install a second toolchain) is not used. A pull
-  request only restores: the repository's cache is capped at 10 GB, and one entry per scope per
+  request only restores: the repository's cache is capped at 10 GB, and one entry per job per
   pull request commit evicted main's entries, the only ones every pull request can read.
 
   The two caches are kept apart. The module cache depends on go.sum alone, so it is one entry for
   every job, saved once per set of dependencies by the job given `save-modules` (one that reads
-  every module). The build cache is per scope: every run restores the newest entry for the same
-  dependencies, and the job's last step, .github/actions/go-cache-save, drops what the job did not
-  use and, on main, saves the rest under a key ending in the commit. Without the drop each entry
-  carried every package any earlier commit built, and one run's entries outgrew the cap and
-  evicted each other.
+  every module). The build cache of the Go jobs is one entry too (scope `shared`): they compile the
+  same dependencies, and an entry per job held a copy of them each, about 7 GB a run against the
+  10 GB cap, so main's entries evicted each other and pull requests started cold. Every run
+  restores the newest entry for the same dependencies; the job's last step,
+  .github/actions/go-cache-save, drops what the job did not use and, on main, hands the go-cache
+  job of ci.yml what it built and what it used, and that job saves one entry for the commit.
 
 inputs:
   scope:
-    description: Jobs build different things (tags, coverage); each keeps its own build cache.
-    required: true
-  fallback:
-    description: A scope whose entry is restored when this one has none (a new or renamed scope).
+    description: >
+      `shared` (the default): the build cache the Go jobs share. Another name keeps a small cache
+      of the job's own, saved by the job: one that builds a few tools and would download the whole
+      shared entry for them.
     required: false
-    default: ''
+    default: shared
   save-modules:
     description: >
       Save the module cache when main has no entry for this go.sum. Set on one job only, one that
@@ -84,26 +85,38 @@ runs:
         restore-keys: |
           gobuild-${{ inputs.scope }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock') }}-
           gobuild-${{ inputs.scope }}-${{ runner.os }}-
-          gobuild-${{ inputs.fallback || inputs.scope }}-${{ runner.os }}-
 
-    # What go-cache-save needs. Go sets an entry's mtime when it uses it, but only when the mtime is
-    # an hour old or more (cmd/go/internal/cache: markUsed, mtimeInterval). So every restored entry
-    # is dated two hours back: each one the job uses gets a time after the mark, and the rest keep
-    # the old one and are dropped. Without the backdating an entry a run of the last hour wrote
-    # outlived every job that did not use it, and with main taking a push every quarter of an hour
-    # the test shards saved 12 to 15 GB each. Two hours, not more: Go's own trim deletes entries
-    # unused for five days.
+    # What go-cache-save needs. An entry is <hash>-a or <hash>-d, a file or, for an executable
+    # `go tool` built, a directory (cmd/go/internal/cache). Go sets an entry's mtime when it uses
+    # it, but only when the mtime is an hour old or more (markUsed, mtimeInterval). So every
+    # restored entry is dated two hours back: each one the job uses gets a time after the mark,
+    # and the rest keep the old one and are dropped. Without the backdating an entry a run of the
+    # last hour wrote outlived every job that did not use it, and with main taking a push every
+    # quarter of an hour the test shards saved 12 to 15 GB each. Two hours, not more: Go's own
+    # trim deletes entries unused for five days. The list of the restored entries is what tells
+    # the go-cache job which entries the job built.
     - name: Mark the restore time
       shell: bash
       env:
         BUILD: ${{ steps.paths.outputs.build }}
         KEY: ${{ steps.build.outputs.cache-primary-key }}
+        RESTORED: ${{ steps.build.outputs.cache-matched-key }}
+        SCOPE: ${{ inputs.scope }}
       run: |
+        : > "$RUNNER_TEMP/go-cache-restored.list"
         if [ -d "$BUILD" ]; then
-          find "$BUILD" -type f \( -name '*-a' -o -name '*-d' \) -exec touch -d '2 hours ago' {} +
+          find "$BUILD" -mindepth 2 -maxdepth 2 -name '*-[ad]' -exec touch -d '2 hours ago' {} +
+          (cd "$BUILD" && find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort) \
+            > "$RUNNER_TEMP/go-cache-restored.list"
         fi
         touch "$RUNNER_TEMP/go-cache-restored"
+        shared=false
+        if [ "$SCOPE" = shared ]; then
+          shared=true
+        fi
         {
           echo "GO_BUILD_CACHE_DIR=$BUILD"
           echo "GO_BUILD_CACHE_KEY=$KEY"
+          echo "GO_BUILD_CACHE_RESTORED=$RESTORED"
+          echo "GO_BUILD_CACHE_SHARED=$shared"
         } >> "$GITHUB_ENV"

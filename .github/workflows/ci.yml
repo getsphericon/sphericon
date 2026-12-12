@@ -145,12 +145,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # check:copies and check:adr build two small tools of this module.
+      # check:copies and check:adr build two small tools of this module: a cache of their own, not
+      # the one the Go jobs share, which would download gigabytes for them.
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
           scope: lint-tools
-          fallback: lint
 
       # The secret scan reads only the commits this run adds: those of the pull request, or those a
       # push brings to main. Every older commit was scanned by the run that added it.
@@ -197,7 +197,6 @@ jobs:
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
-          scope: lint
           # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
           # module cache every other one restores.
           save-modules: 'true'
@@ -299,8 +298,6 @@ jobs:
       - name: Cache Go
         if: steps.indexes.outputs.cached != 'true'
         uses: $/.github/actions/go-cache
-        with:
-          scope: arch
 
       - name: Check package boundaries
         run: mise run check:arch
@@ -332,9 +329,6 @@ jobs:
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
-        with:
-          scope: checks
-          fallback: generated
 
       # Regenerates everything and fails if the committed output differs. First: it needs a clean
       # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
@@ -404,6 +398,7 @@ jobs:
       - name: Cache Go
         uses: $/.github/actions/go-cache
         with:
+          # A few hundred megabytes: a cache of its own, as the lint job's.
           scope: sdks
 
       # The packages each SDK's own package manager downloads (Maven, NuGet, Composer, uv,
@@ -448,7 +443,7 @@ jobs:
   # internal/api/site runs its tests one after another (they ride one database in transactions, so
   # they do not call t.Parallel: .golangci.yml, paralleltest), about a minute that starts early in
   # its shard. With a warm Go build cache a shard takes 4 to 6 minutes, under test-e2e and
-  # test-frontend: a third shard would cost a setup and a build cache entry and shorten nothing.
+  # test-frontend: a third shard would cost a setup and shorten nothing.
   test:
     name: test (${{ matrix.shard }})
     needs: changes
@@ -473,8 +468,6 @@ jobs:
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
-        with:
-          scope: test-${{ matrix.shard }}
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
@@ -514,8 +507,6 @@ jobs:
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
-        with:
-          scope: e2e
 
       # Separate from `test` so a slow or flaky run does not block the fast
       # checks. The task starts the `db` daemon and rebuilds the e2e database.
@@ -602,15 +593,82 @@ jobs:
 
       - name: Cache Go
         uses: $/.github/actions/go-cache
-        with:
-          # The job runs on pull requests only, so main never saves this scope: the test shard's
-          # entry gives it the packages already built.
-          scope: mutation
-          fallback: test-1
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Mutate the changed lines
         run: mise run test:mutation
+
+  # Saves the one Go build cache entry the Go jobs share (.github/actions/go-cache), on main only.
+  # Each Go job of the run uploads the entries it built and the list of those it used
+  # (.github/actions/go-cache-save); this job adds the built ones to the entry the jobs restored,
+  # drops every entry no job used, and saves the rest for the commit. The runs on main take turns
+  # (concurrency), so every job restored the entry the previous run saved. A job that failed or was
+  # cancelled sent no list, and its entries would be dropped: nothing is saved then, and the next run
+  # restores the entry this one did.
+  go-cache:
+    needs: [lint-go, arch, checks, test, test-e2e]
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Download the jobs' entries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: go-build-part-*
+          path: ${{ runner.temp }}/parts
+
+      # Every part names the same keys and path: the jobs ran on the same commit and restored the
+      # same entry.
+      - name: Read the keys
+        id: parts
+        run: |
+          shopt -s nullglob
+          parts=("$RUNNER_TEMP"/parts/*/)
+          if [ ${#parts[@]} -eq 0 ]; then
+            echo "No Go job built anything: nothing to save"
+            exit 0
+          fi
+          {
+            echo "path=$(cat "${parts[0]}path")"
+            echo "key=$(cat "${parts[0]}key")"
+            echo "restored=$(cat "${parts[0]}restored")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Restore the entry the jobs restored
+        if: steps.parts.outputs.restored != ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.parts.outputs.path }}
+          key: ${{ steps.parts.outputs.restored }}
+          fail-on-cache-miss: true
+
+      - name: Merge the entries the jobs built and used
+        if: steps.parts.outputs.key != ''
+        env:
+          BUILD: ${{ steps.parts.outputs.path }}
+        run: |
+          mkdir -p "$BUILD"
+          for part in "$RUNNER_TEMP"/parts/*/; do
+            tar -C "$BUILD" -I zstd -xf "${part}new.tar.zst"
+          done
+          sort -u "$RUNNER_TEMP"/parts/*/used.list > "$RUNNER_TEMP/used.list"
+          cd "$BUILD"
+          find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort > "$RUNNER_TEMP/present.list"
+          comm -23 "$RUNNER_TEMP/present.list" "$RUNNER_TEMP/used.list" | xargs -r rm -rf --
+          echo "Go build cache: $(du -sm . | cut -f1) MB used by the Go jobs of this run"
+
+      - name: Save the entry
+        if: steps.parts.outputs.key != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.parts.outputs.path }}
+          key: ${{ steps.parts.outputs.key }}
 
   ci:
     if: always()
