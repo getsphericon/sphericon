@@ -50,7 +50,7 @@ func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.Broadc
 
 // BroadcastsCreate makes a draft Broadcast on the Channel its body names.
 func (h *Handlers) BroadcastsCreate(ctx context.Context, req *externalapi.CreateBroadcastInput, _ externalapi.BroadcastsCreateParams) (*externalapi.BroadcastResourceHeaders, error) {
-	in, _ := resources.BroadcastCreate(inputs, req)
+	in := resources.BroadcastCreate(inputs, req)
 	b, err := h.broadcasts.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err

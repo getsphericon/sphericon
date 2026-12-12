@@ -834,7 +834,6 @@ type Converter interface {
 	SplitStepToResource(source automations.SplitView) (externalapi.SplitStep, error)
 	WaitForEventStepToResource(source automations.WaitForEventView) (externalapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (externalapi.SplitPath, error)
-	// goverter:ignore Value
 	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:ignore Value
 	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
@@ -1893,8 +1892,6 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 	return convert.NilVia[externalapi.NilSendCap](v, c.SendCapToResource)
 }
 
-// revision is a row's revision (ADR 0119) as the contract carries it.
-
 // contactLocation is where the Contact is read.
 func contactLocation(c *ent.Contact) string {
 	return apilinks.ContactsGet(convert.ID[string](c.ID)).String()
@@ -1965,6 +1962,7 @@ func keepSummary(s externalapi.BroadcastSummary) externalapi.BroadcastSummary { 
 // revisionETag is the ETag of the Revision a contract resource carries.
 func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }
 
+// revision is a row's revision (ADR 0119) as the contract carries it.
 func revision(v int64) externalapi.Revision {
 	return externalapi.Revision(v)
 }
@@ -2180,11 +2178,12 @@ func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) exte
 	return convert.NilVia[externalapi.NilDestinationSuppression](v, c.DestinationSuppressionToResource)
 }
 
-// nilOptOutMessage is null exactly when the opt-out's Event names no message.
+// nilStandingOptOut is null exactly when no opt-out stands.
 func nilStandingOptOut(c Converter, v *contactconsent.OptOut) externalapi.NilStandingOptOut {
 	return convert.NilVia[externalapi.NilStandingOptOut](v, c.StandingOptOutToResource)
 }
 
+// nilOptOutMessage is null exactly when the opt-out's Event names no message.
 func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOptOutMessage {
 	return convert.NilVia[externalapi.NilOptOutMessage](v, c.OptOutMessageToResource)
 }

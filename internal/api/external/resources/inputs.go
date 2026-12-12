@@ -1056,17 +1056,16 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 	return c.TelegramBroadcastContentPatch(in)
 }
 
-// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel, and
-// that Channel.
-func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, channels.Channel) {
+// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel.
+func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) broadcasts.CreateInput {
 	switch sum := in.OneOf; sum.Type {
 	case externalapi.CreateSmsBroadcastInputCreateBroadcastInputSum:
-		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput), channels.SMS
+		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput)
 	case externalapi.CreateTelegramBroadcastInputCreateBroadcastInputSum:
-		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput), channels.Telegram
+		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput)
 	case externalapi.CreateEmailBroadcastInputCreateBroadcastInputSum:
 	}
-	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput), channels.Email
+	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput)
 }
 
 // BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, on the Revision
