@@ -167,7 +167,7 @@ func TestEventSourceChangesAreAuditedWithTheirActorAndWithoutTheKey(t *testing.T
 func TestLiveEventsFilterByTheSourceOfEachPlatformAndTheIgnoredOutcome(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	message := `{"type":"track","event":"Course Started","userId":"nobody-has-this-id","messageId":"m-1"}`
+	message := `{"type":"group","userId":"u-1","groupId":"g-1","messageId":"m-1"}`
 	for platform, path := range map[siteapi.EventSourcePlatform]string{
 		siteapi.EventSourcePlatformSegment:     "/sources/segment",
 		siteapi.EventSourcePlatformRudderstack: "/sources/rudderstack",
