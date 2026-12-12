@@ -32,6 +32,14 @@ inputs:
 runs:
   using: composite
   steps:
+    # go test reuses a cached result only while the files the test read keep their size and
+    # modification time, and the checkout dates every file to this run: without this step no test
+    # that reads a file of the repository (testdata, templates, locales) was ever reused. The script
+    # says how the content dates them instead. Node comes from mise, set up before this action.
+    - name: Date the checkout by its content
+      shell: bash
+      run: node mise/scripts/date-checkout.ts
+
     - name: Locate Go caches
       id: paths
       shell: bash

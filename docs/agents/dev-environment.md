@@ -107,7 +107,9 @@ them. In CI a heavy command runs at once with no queue, and so does one started 
 
 `mise run test` leaves shuffling off, on a pull request and on `main` too: any `-shuffle` flag
 disables Go's test result cache, and without it an unchanged package is `(cached)` on the next run,
-in CI from the build cache `main` saves (`-count=1` forces a run). The nightly `test:cover` and
+in CI from the build cache `main` saves (`-count=1` forces a run). Go keys a file a test reads by
+its size and modification time, not its content, so CI dates the checkout by content first
+(`mise/scripts/date-checkout.ts`, run by `.github/actions/go-cache`). The nightly `test:cover` and
 `test:race` run with `-shuffle=on` (the seed is printed; reproduce an order with
 `mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects.
 
