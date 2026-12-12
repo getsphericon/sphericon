@@ -686,7 +686,8 @@ model WaitForEventPropertyLeafInput is PropertyLeafOf<
 model FilterPropertyLeaf is FilterPropertyLeafOf<PropertyTest>;
 model FilterPropertyLeafInput is FilterPropertyLeafOf<PropertyTestInput>;
 model LineFilterPropertyLeaf is LineFilterPropertyLeafOf<PropertyTest>;
-model LineFilterPropertyLeafInput is LineFilterPropertyLeafOf<PropertyTestInput>;
+model LineFilterPropertyLeafInput
+  is LineFilterPropertyLeafOf<PropertyTestInput>;
 
 /** A group of a Condition: its entries combined with and/or, optionally negated. An empty group
  * matches every Contact (an empty negated group matches none). */

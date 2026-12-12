@@ -618,7 +618,7 @@ const LINE_KEYS: readonly string[] = Object.values(LineKey)
 
 // LineFilterBuilder is the builder of the filter of the lines of an order test's Orders (ADR 0162):
 // property tests of the keys of one line, under groups, as an Event filter's are of an Event's.
-export function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEditorProps) {
+function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEditorProps) {
   return (
     <ConditionBuilder
       workspaceId={workspaceId}
