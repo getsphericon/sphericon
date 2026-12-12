@@ -27,8 +27,9 @@ type Colleague struct {
 }
 
 // AddVerifiedJoinDomain is the Owner adding a domain unique to this test in the members
-// settings, publishing the TXT record the settings show in the suite's DNS and verifying it. It
-// returns the domain.
+// settings, publishing the TXT record the settings show in the suite's DNS and verifying it. The
+// domain gets a mail exchanger too, as a company's domain has one: a colleague signs up at it, and
+// Sign-up refuses an address at a domain without mail. It returns the domain.
 func (w *Workspace) AddVerifiedJoinDomain() string {
 	w.t.Helper()
 	ctx := w.t.Context()
@@ -37,6 +38,7 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 		siteapi.SiteJoinDomainsAddParams{WorkspaceId: w.workspaceID})
 	added := ok[siteapi.SiteJoinDomainResource](w.t, "add join domain", res, err)
 	require.NoError(w.t, w.env.dns.PublishTXT(added.Record.Host, added.Record.Value))
+	require.NoError(w.t, w.env.dns.PublishMX(domain))
 
 	verified, err := w.site.SiteJoinDomainsVerify(ctx,
 		siteapi.SiteJoinDomainsVerifyParams{WorkspaceId: w.workspaceID, ID: added.ID})
