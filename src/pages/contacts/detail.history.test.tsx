@@ -3,48 +3,29 @@ import { beforeEach, expect, test } from 'vitest'
 import {
   handleSiteContactConsentsGet,
   handleSiteContactsGet,
-  handleSiteIntegrationsList,
-  handleSiteTelegramListBindings,
 } from '../../generated/site/msw.gen.ts'
 import type {
   ChannelConsent,
   DestinationConsentHistory,
   SiteContactResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
+import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
   consentHistoryEntry,
   contactConsent,
-  NO_CONTACT_FIELDS,
   testId,
+  TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactChannelsPage } from './detail.tsx'
 
 // The Consent history of each Channel section of a Contact's Channels tab (ADR 0141): closed until
 // asked for, grouped by Destination with past ones marked, and alone for a Channel the Contact has
 // no Destination on now.
 
-const CHANNELS_ROUTE = routeMount(channelsRoute, { workspaceId: '101', contactId: testId(9) })
-const NOW = '2026-01-01T00:00:00Z'
-
-const ADA: SiteContactResource = {
-  ...NO_CONTACT_FIELDS,
-  id: testId(9),
-  revision: 1,
-  email: 'ada@example.com',
-  phone: '+14155550810',
-  firstName: 'Ada',
-  lastName: 'Lovelace',
-  customFields: {},
-  tags: [],
-  createdAt: NOW,
-  updatedAt: NOW,
-}
+// Ada with a phone number too: her Destinations are an email address and a number.
+const ADA_WITH_PHONE: SiteContactResource = { ...ADA, phone: '+14155550810' }
 
 // The history of the address an Update replaced, which opted out of all Broadcasts.
 const PAST_ADDRESS: DestinationConsentHistory = {
@@ -81,19 +62,11 @@ const ADDRESS_HISTORY: DestinationConsentHistory[] = [
 ]
 
 beforeEach(() => {
-  worker.use(
-    handleSiteContactsGet({ body: ADA }),
-    handleSiteTelegramListBindings({ body: [] }),
-    handleSiteIntegrationsList({ body: [] }),
-  )
+  serveContactChannels(ADA_WITH_PHONE)
 })
 
 function consentOf(...channels: ChannelConsent[]) {
   return handleSiteContactConsentsGet({ body: contactConsent(channels) })
-}
-
-async function renderChannels() {
-  return renderWithRouter(<ContactChannelsPage />, CHANNELS_ROUTE)
 }
 
 test('the email section keeps its history closed and opens it, the past address marked', async () => {
@@ -184,7 +157,7 @@ test('the Telegram section keeps the history of its user closed and opens it', a
           integrationId: testId(9),
           integrationName: 'Acme bot',
           botUsername: 'acme_bot',
-          boundAt: NOW,
+          boundAt: TIMESTAMPS.createdAt,
         },
       ],
     }),

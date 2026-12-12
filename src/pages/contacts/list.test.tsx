@@ -287,7 +287,7 @@ test('the search field follows the URL search when back or forward changes it', 
   const field = screen.getByRole('textbox', { name: 'Search by name or email' })
   await expect.element(field).toHaveValue('bob')
 
-  router.history.push(`${LIST_ROUTE.initialPath}?search=alice`)
+  router.history.push(withSearch(LIST_ROUTE, { search: 'alice' }).initialPath)
   await expect.element(field).toHaveValue('alice')
 
   router.history.push(LIST_ROUTE.initialPath)
@@ -308,7 +308,7 @@ test('the field keeps what was typed when the URL search is its trimmed text', a
   const field = screen.getByRole('textbox', { name: 'Search by name or email' })
   await field.fill(' bob ')
 
-  router.history.push(`${LIST_ROUTE.initialPath}?search=bob`)
+  router.history.push(withSearch(LIST_ROUTE, { search: 'bob' }).initialPath)
   // The page has read the new URL search once it asks for that text's contacts.
   await expect.poll(() => requested).toContain('bob')
   await expect.element(field).toHaveValue(' bob ')
