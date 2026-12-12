@@ -1179,6 +1179,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "api_token.delete":
 		return nil
+	case "event_source.create":
+		return nil
+	case "event_source.update":
+		return nil
+	case "event_source.delete":
+		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":
@@ -7464,6 +7470,24 @@ func (s *ContactExportEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.VisitorNamespace.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitorNamespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -7643,6 +7667,8 @@ func (s ContactExportSource) Validate() error {
 		return nil
 	case "instance":
 		return nil
+	case "event_source":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -7763,10 +7789,34 @@ func (s *ContactExportVisitor) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Namespace.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "namespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s ContactExportVisitorNamespace) Validate() error {
+	switch s {
+	case "tracker":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) Validate() error {

@@ -79,6 +79,9 @@ const Hooks = "/hooks/"
 // handler registers it.
 var HookEndpoint = applink.NewEndpoint(Hooks + "{key}")
 
+// Sources is the prefix of the Event sources' intake, each platform at its own path: Sources plus the platform's name (ADR 0236).
+const Sources = "/sources/"
+
 // MCP is where the MCP resource is served, and the path of its canonical URI (RFC 8707).
 const MCP = "/mcp"
 

@@ -44,7 +44,11 @@ type TrackingRequest struct {
 	ID, Source string
 	Received   time.Time
 	Identify   bool
-	omit       *strings.Replacer
+	// EventSourceID is the Event source the request came through (ADR 0236), nil for the others: with
+	// the visitorId of an attempt it names the Visitor, so that an anonymousId is never matched
+	// with the tracker's visitor of the same text.
+	EventSourceID *int64
+	omit          *strings.Replacer
 }
 
 type AttemptResult struct {
@@ -70,7 +74,7 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		}
 		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCreatedAt(r.Received).
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
-			SetVisitorID(read("visitorId")).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
+			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
 			SetPhone(number).SetEmail(emailcase.Of(read("email")))
 		if present {
 			w.SetIdentityTokenPresent(true).SetIdentityVerification("unverified")

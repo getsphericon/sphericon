@@ -123,6 +123,15 @@ module Sphericon
           @backing_store.set("visitorId", value)
         end
 
+        # The namespace of that visitor id; null when the event has no visitor
+        def visitor_namespace
+          @backing_store.get("visitorNamespace")
+        end
+
+        def visitor_namespace=(value)
+          @backing_store.set("visitorNamespace", value)
+        end
+
         # Instantiates a new ContactExportEvent and sets the default values.
         # @return a void
         def initialize
@@ -153,7 +162,8 @@ module Sphericon
             "properties" => ->(n) { @backing_store.set("properties", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
             "sourceId" => ->(n) { @backing_store.set("sourceId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventSourceId.create_from_discriminator_value(pn) })) },
             "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_string_value) },
-            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventVisitorId.create_from_discriminator_value(pn) })) }
+            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventVisitorId.create_from_discriminator_value(pn) })) },
+            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_enum_value(Sphericon::Generated::Models::ContactExportVisitorNamespace)) }
           }
         end
 
@@ -174,6 +184,7 @@ module Sphericon
           writer.write_object_value("sourceId", @backing_store.get("sourceId"))
           writer.write_string_value("subjectId", @backing_store.get("subjectId"))
           writer.write_object_value("visitorId", @backing_store.get("visitorId"))
+          writer.write_enum_value("visitorNamespace", @backing_store.get("visitorNamespace"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

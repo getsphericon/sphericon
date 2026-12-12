@@ -47,13 +47,11 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
 func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactsGetOKHeaders, error) {
 	id := resources.EntityKey(params.ID)
-	revision, err := problem.RevisionOf(params.IfMatch)
+
+	in, err := inputs.ContactUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-
-	in := inputs.ContactUpdate(req)
-	in.Revision = &revision
 	c, err := h.contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -85,11 +83,7 @@ func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.Contac
 // personal data is in a URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id.
 // Exactly one identifier is required: the erasure use case refuses anything else.
 func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) (*externalapi.ContactErasuresCreateNoContent, error) {
-	id := contacterasure.Identifier{Email: (*string)(req.Email.Ptr()), VisitorID: req.VisitorId.Ptr()}
-	if req.ID.Set {
-		id.ContactID = resources.EntityKey(req.ID.Value)
-	}
-	if err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), id, tokenRequester(ctx)); err != nil {
+	if err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx)); err != nil {
 		return nil, err
 	}
 	return &externalapi.ContactErasuresCreateNoContent{}, nil

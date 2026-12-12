@@ -16,9 +16,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -32,6 +35,7 @@ type Module struct {
 	bus      *events.Bus
 	contacts *contacts.Module
 	orders   *orders.Module
+	visitors *visitors.Module
 	live     LivePolicy
 }
 
@@ -44,9 +48,10 @@ type LivePolicy struct {
 }
 
 // New builds the module over the domain-event bus (transactional publish) and the contacts module
-// an Event's Contact is resolved through, by the Workspace-scoped client each call receives.
-func New(bus *events.Bus, people *contacts.Module, shop *orders.Module, live LivePolicy) *Module {
-	return &Module{bus: bus, contacts: people, orders: shop, live: live}
+// an Event's Contact is resolved through, by the Workspace-scoped client each call receives; visits
+// finds the Visitor an anonymous Event of an Event source is recorded on.
+func New(bus *events.Bus, people *contacts.Module, shop *orders.Module, visits *visitors.Module, live LivePolicy) *Module {
+	return &Module{bus: bus, contacts: people, orders: shop, visitors: visits, live: live}
 }
 
 // Input is one customer Event to record. Action and Properties are the customer's
@@ -65,6 +70,41 @@ type Input struct {
 	// Backfill records the Event as history: no Automation enrolls on it and no webhook
 	// endpoint receives it.
 	Backfill bool
+	// Door is the rules of the door the Event came through; nil is the external API's.
+	Door *Door
+}
+
+// Door is what a caller of Event recording decides for its own door: the namespace of its client
+// event ids and what becomes of a live Event older than the live window (ADR 0236). A nil Door
+// is the external API's: the ids of events.SourceAPI, and a late live Event refused.
+type Door struct {
+	// Namespace is the space of the door's client event ids ("" = events.SourceAPI).
+	Namespace string
+	// LateAsBackfill records a live Event older than the live window as a Backfill instead of
+	// refusing it (ADR 0044, amended by ADR 0236).
+	LateAsBackfill bool
+}
+
+// EventSourceDoor is the door of an Event source (ADR 0236): its client event ids are deduped in the
+// source's own namespace, and a late live Event is a Backfill.
+func EventSourceDoor(sourceID int64) *Door {
+	return &Door{Namespace: events.EventSourceNamespace(sourceID), LateAsBackfill: true}
+}
+
+func (d *Door) namespace() string {
+	if d == nil || d.Namespace == "" {
+		return events.SourceAPI
+	}
+	return d.Namespace
+}
+
+// settled is in with its door's rule for a late live Event applied: a Backfill when the door takes
+// it as one.
+func (m *Module) settled(in Input) Input {
+	if in.Door != nil && in.Door.LateAsBackfill && !in.Backfill && !in.OccurredAt.IsZero() && in.OccurredAt.Before(m.live.Now().Add(-m.live.Window)) {
+		in.Backfill = true
+	}
+	return in
 }
 
 // validate refuses an Event the module must not publish: one without an identity or an
@@ -74,6 +114,11 @@ func (m *Module) validate(in Input) error {
 	if strings.TrimSpace(in.SubjectID) == "" {
 		return events.Reject("subject id and action are required")
 	}
+	return m.validateEvent(in)
+}
+
+// validateEvent is validate for what an Event is, whoever it is of.
+func (m *Module) validateEvent(in Input) error {
 	if err := events.CheckAction(in.Action); err != nil {
 		return err
 	}
@@ -112,6 +157,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) erro
 }
 
 func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offset int) error {
+	inputs = lo.Map(inputs, func(in Input, _ int) Input { return m.settled(in) })
 	for _, in := range inputs {
 		if err := m.validate(in); err != nil {
 			return err
@@ -127,7 +173,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 		}
 		for i, in := range inputs {
-			collected := m.collected(ts, in, events.SourceAPI)
+			collected := m.collected(ts, in, in.Door.namespace())
 			itemCtx := trackingintake.At(ctx, offset+i)
 			contactID, err := m.contacts.ResolveID(ctx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
 			if err != nil {
@@ -140,6 +186,55 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 		}
 		return nil
+	})
+}
+
+// AnonymousInput is one Event of an anonymousId an Event source forwarded (ADR 0236): the Event of a
+// Visitor of that Event source, not of a Contact the caller names.
+type AnonymousInput struct {
+	// EventSourceID is the Event source, the namespace of the Visitor id and of ClientEventID.
+	EventSourceID int64
+	VisitorID     string
+	Action        string
+	OccurredAt    time.Time // zero => publish time
+	Properties    map[string]any
+	ClientEventID string
+}
+
+// RecordAnonymous records the Event of the Visitor an Event source's anonymousId is, made on first
+// sight. The Event is anonymous until an identify binds the Visitor to a Contact and stitches it
+// (visitors.BindIn); a Visitor bound already records it on its Contact. It takes the rules of the
+// Event source's door as Record does with its Door: a late live Event is a Backfill, and the client
+// event id is deduped in the Event source's namespace.
+func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, in AnonymousInput) error {
+	visitorID, err := visitors.VisitorID(in.VisitorID)
+	if err != nil {
+		return err
+	}
+	door := EventSourceDoor(in.EventSourceID)
+	input := m.settled(Input{
+		Action: in.Action, OccurredAt: in.OccurredAt, Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
+	})
+	if err := m.validateEvent(input); err != nil {
+		return err
+	}
+	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
+		if orders.IsOrderAction(in.Action) {
+			if err := m.orders.LockIntake(ctx, ts); err != nil {
+				return err
+			}
+		}
+		ref := visitors.Ref{EventSourceID: &in.EventSourceID, VisitorID: visitorID}
+		who, err := m.visitors.SeeIn(ctx, ts, ref)
+		if err != nil {
+			return err
+		}
+		collected := m.collected(ts, input, door.Namespace)
+		collected.VisitorID, collected.EventSourceID = visitorID, in.EventSourceID
+		collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
+		itemCtx := trackingintake.At(ctx, 0)
+		trackingintake.Attribute(itemCtx, who.ContactID)
+		return m.accept(itemCtx, ts, input, collected)
 	})
 }
 

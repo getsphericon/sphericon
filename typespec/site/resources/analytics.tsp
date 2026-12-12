@@ -196,6 +196,9 @@ model SiteNewPeoplePoint {
   /** Contacts created by the tracker that day */
   tracker: int32;
 
+  /** Contacts a customer data platform created through an Event source that day */
+  eventSource: int32;
+
   /** Contacts created by a CSV import that day */
   `import`: int32;
 }

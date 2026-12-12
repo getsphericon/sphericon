@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -301,6 +302,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).AutomationRun, automationrun.IDIn),
 		stepOf((*ent.Scoped).AutomationVersion, automationversion.IDIn),
 		stepOf((*ent.Scoped).Visitor, visitor.IDIn),
+		// After the Visitors, the Events and the Tracking attempts, which refer to their Event source.
+		stepOf((*ent.Scoped).EventSource, eventsource.IDIn),
 		stepOf((*ent.Scoped).Confirmation, confirmation.IDIn),
 		stepOf((*ent.Scoped).Unsubscribe, unsubscribe.IDIn),
 		stepOf((*ent.Scoped).ConsentStamp, consentstamp.IDIn),

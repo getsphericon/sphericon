@@ -1,0 +1,14 @@
+{
+  "anonymousId": "e0d9c8b7-a6f5-4e4d-b3c2-d1e0f9a8b7c6",
+  "channel": "browser",
+  "integrations": {},
+  "messageId": "ajs-identify-nokey-5d4c3b2a",
+  "originalTimestamp": "2026-12-11T11:30:00.000Z",
+  "timestamp": "2026-12-11T11:30:00.000Z",
+  "traits": {
+    "firstName": "Nobody",
+    "plan": "pro"
+  },
+  "type": "identify",
+  "version": 2
+}

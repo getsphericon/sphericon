@@ -119,7 +119,7 @@ An identity module imports no module of another context: not `providerlimit`, no
 Contacts, above it, is one component (`domain-contacts`, the glob of
 `internal/domain/contacts`): `contacts`, `segments`, `tags`, `condition`, `confirmations`,
 `unsubscribes`, `channelstop`, `suppressions`, `eligibility`, `bindings`, `visitors`, `orders` and
-`eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
+`eventsources` (a Workspace's Event sources and their Keys, ADR 0236; `Resolve` takes the raw client to name the Workspace of a presented Key), `eventrecording` (the Event recording, which has no table: the bus stores the Events), `contactsexport`
 (the CSV export of a Segment's Contacts, which has no table, ADR 0138) and `contactimports` (the CSV
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which

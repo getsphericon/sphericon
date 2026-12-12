@@ -225,3 +225,41 @@ func TestRecordPublishesARepeatedClientEventIDOnceInABatch(t *testing.T) {
 	recorded := storedActions(t, env, "s-1")
 	assert.Equal(t, []string{"purchase"}, recorded)
 }
+
+// A door that takes late Events (an Event source, ADR 0236) records one older than the live window as a
+// Backfill; a door that does not (the external API) refuses it.
+func TestADoorMayRecordALateLiveEventAsABackfill(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := newModule(env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	late := testNow.Add(-liveWindow - time.Hour)
+
+	err := m.Record(t.Context(), acme, []eventrecording.Input{{SubjectID: "s-refused", Action: "purchase", OccurredAt: late}})
+	reason := rejected(t, err)
+	assert.Contains(t, reason, "backfill", "the external API's door refuses it")
+
+	require.NoError(t, m.Record(t.Context(), acme, []eventrecording.Input{
+		{SubjectID: "s-late", Action: "purchase", OccurredAt: late, Door: &eventrecording.Door{LateAsBackfill: true}},
+		{SubjectID: "s-live", Action: "purchase", OccurredAt: testNow, Door: &eventrecording.Door{LateAsBackfill: true}},
+	}))
+	history := lo.SliceToMap(env.StoredEvents(t, "purchase"), func(e *ent.Event) (string, bool) { return e.SubjectID, events.WasHistory(e) })
+	assert.True(t, history["s-late"])
+	assert.False(t, history["s-live"])
+}
+
+// A door has its own space of client event ids: the same id through another door is another Event.
+func TestADoorHasItsOwnClientEventIDNamespace(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := newModule(env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+
+	require.NoError(t, m.Record(t.Context(), acme, []eventrecording.Input{
+		{SubjectID: "s-1", Action: "page_view", ClientEventID: "m-1"},
+		{SubjectID: "s-1", Action: "page_view", ClientEventID: "m-1", Door: &eventrecording.Door{Namespace: "segment"}},
+	}))
+	dedup := lo.Map(queuedCollected(t, env), func(c *events.CollectedEvent, _ int) string { return c.DedupID })
+	assert.ElementsMatch(t, []string{
+		events.DedupKey(events.SourceAPI, fixtures.AcmeID, "m-1"),
+		events.DedupKey("segment", fixtures.AcmeID, "m-1"),
+	}, dedup)
+}

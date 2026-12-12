@@ -1,0 +1,9 @@
+{
+  "channel": "server",
+  "event": "Order Completed",
+  "messageId": "node-order-bad",
+  "properties": { "order_id": "A-7732", "total": 59.999, "currency": "USD" },
+  "timestamp": "2026-12-11T10:00:00.000Z",
+  "type": "track",
+  "userId": "user-1"
+}

@@ -158,6 +158,8 @@
   "errors.permission.audit_read": "your role in this workspace does not allow reading the audit log",
   "errors.permission.audit_configure": "your role in this workspace does not allow changing how long the audit log is kept",
   "errors.permission.tokens_manage": "your role in this workspace does not allow managing API tokens",
+  "errors.permission.event_sources_manage": "your role in this workspace does not allow managing event sources",
+  "errors.event_source_not_found": "event source not found",
   "errors.permission.integrations_manage": "your role in this workspace does not allow managing integrations",
   "errors.permission.webhooks_manage": "your role in this workspace does not allow managing webhooks",
   "errors.permission.sending_domains_manage": "your role in this workspace does not allow managing sending domains",

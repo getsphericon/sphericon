@@ -114,6 +114,15 @@ enum AuditAction {
   /** Deleted an API token */
   apiTokenDelete: "api_token.delete",
 
+  /** Connected an event source for the first time */
+  eventSourceCreate: "event_source.create",
+
+  /** Changed an event source */
+  eventSourceUpdate: "event_source.update",
+
+  /** Deleted an event source */
+  eventSourceDelete: "event_source.delete",
+
   /** Created an automation */
   automationCreate: "automation.create",
 

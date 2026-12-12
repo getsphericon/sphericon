@@ -18,6 +18,7 @@ import (
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
@@ -1417,6 +1418,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) sit
 	switch source {
 	case contact.SourceAPI:
 		siteapiContactExportSource = site.ContactExportSourceAPI
+	case contact.SourceEventSource:
+		siteapiContactExportSource = site.ContactExportSourceEventSource
 	case contact.SourceImport:
 		siteapiContactExportSource = site.ContactExportSourceImport
 	case contact.SourceInstance:
@@ -2509,12 +2512,47 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 	siteapiSiteEventReference.Name = source.Name
 	return siteapiSiteEventReference
 }
+func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) site.EventSourcePlatform {
+	var siteapiEventSourcePlatform site.EventSourcePlatform
+	switch source {
+	case eventsource.PlatformRudderstack:
+		siteapiEventSourcePlatform = site.EventSourcePlatformRudderstack
+	case eventsource.PlatformSegment:
+		siteapiEventSourcePlatform = site.EventSourcePlatformSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEventSourcePlatform
+}
+func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
+	var siteapiSiteEventSourceResource site.SiteEventSourceResource
+	if source != nil {
+		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
+		siteapiSiteEventSourceResource.Platform = c.EventSourcePlatformToResource((*source).Platform)
+		siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr((*source).KeyPrefix)
+		siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp((*source).KeyIssuedAt)
+		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
+		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteEventSourceResource
+}
+func (c *ConverterImpl) EventSourcesToResources(source []*ent.EventSource) []site.SiteEventSourceResource {
+	var siteapiSiteEventSourceResourceList []site.SiteEventSourceResource
+	if source != nil {
+		siteapiSiteEventSourceResourceList = make([]site.SiteEventSourceResource, len(source))
+		for i := 0; i < len(source); i++ {
+			siteapiSiteEventSourceResourceList[i] = c.EventSourceToResource(source[i])
+		}
+	}
+	return siteapiSiteEventSourceResourceList
+}
 func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent {
 	var siteapiContactExportEvent site.ContactExportEvent
 	if source != nil {
 		siteapiContactExportEvent.ID = EntityID((*source).ID)
 		siteapiContactExportEvent.SourceId = site.NewNilStringFromPtr((*source).SourceID)
 		siteapiContactExportEvent.VisitorId = site.NewNilStringFromPtr((*source).VisitorID)
+		siteapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		siteapiContactExportEvent.SubjectId = (*source).SubjectID
 		siteapiContactExportEvent.Email = site.NewNilStringFromPtr((*source).Email)
 		siteapiContactExportEvent.Phone = site.NewNilStringFromPtr((*source).Phone)
@@ -3404,6 +3442,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 		siteapiPermission = site.PermissionContactsImport
 	case memberships.PermCustomFieldsManage:
 		siteapiPermission = site.PermissionCustomFieldsManage
+	case memberships.PermEventSourcesManage:
+		siteapiPermission = site.PermissionEventSourcesManage
 	case memberships.PermHoldsResolve:
 		siteapiPermission = site.PermissionHoldsResolve
 	case memberships.PermIntegrationsManage:
@@ -4967,11 +5007,24 @@ func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.
 	}
 	return siteapiSiteVerifyEmailResult
 }
+func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) site.ContactExportVisitorNamespace {
+	var siteapiContactExportVisitorNamespace site.ContactExportVisitorNamespace
+	switch source {
+	case eventsource.PlatformRudderstack:
+		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceRudderstack
+	case eventsource.PlatformSegment:
+		siteapiContactExportVisitorNamespace = site.ContactExportVisitorNamespaceSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiContactExportVisitorNamespace
+}
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor
 	if source != nil {
 		siteapiContactExportVisitor.ID = EntityID((*source).ID)
 		siteapiContactExportVisitor.VisitorId = (*source).VisitorID
+		siteapiContactExportVisitor.Namespace = visitorNamespace(c, source)
 		siteapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		siteapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -5276,6 +5329,7 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.Manual = count(source.Manual)
 	siteapiSiteNewPeoplePoint.API = count(source.API)
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
+	siteapiSiteNewPeoplePoint.EventSource = count(source.EventSource)
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
 }

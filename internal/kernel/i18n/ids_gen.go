@@ -249,6 +249,7 @@ var (
 	ErrorsErasureNothingFound                             = ID{key: "errors.erasure_nothing_found"}
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}
+	ErrorsEventSourceNotFound                             = ID{key: "errors.event_source_not_found"}
 	ErrorsExportCursorInvalid                             = ID{key: "errors.export_cursor_invalid"}
 	ErrorsFeedCursorInvalid                               = ID{key: "errors.feed_cursor_invalid"}
 	ErrorsFrequencyCapPeriod                              = ID{key: "errors.frequency_cap_period"}
@@ -358,6 +359,7 @@ var (
 	ErrorsPermissionContactsExport                        = ID{key: "errors.permission.contacts_export"}
 	ErrorsPermissionContactsImport                        = ID{key: "errors.permission.contacts_import"}
 	ErrorsPermissionCustomFieldsManage                    = ID{key: "errors.permission.custom_fields_manage"}
+	ErrorsPermissionEventSourcesManage                    = ID{key: "errors.permission.event_sources_manage"}
 	ErrorsPermissionHoldsResolve                          = ID{key: "errors.permission.holds_resolve"}
 	ErrorsPermissionIntegrationsManage                    = ID{key: "errors.permission.integrations_manage"}
 	ErrorsPermissionJoinDomainsManage                     = ID{key: "errors.permission.join_domains_manage"}

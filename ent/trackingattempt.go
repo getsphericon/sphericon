@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -40,6 +41,8 @@ type TrackingAttempt struct {
 	Reason string `json:"reason,omitempty"`
 	// VisitorID holds the value of the "visitor_id" field.
 	VisitorID string `json:"visitor_id,omitempty"`
+	// EventSourceID holds the value of the "event_source_id" field.
+	EventSourceID *int64 `json:"event_source_id,omitempty"`
 	// SubjectID holds the value of the "subject_id" field.
 	SubjectID string `json:"subject_id,omitempty"`
 	// ClientEventID holds the value of the "client_event_id" field.
@@ -66,9 +69,11 @@ type TrackingAttemptEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Contact holds the value of the contact edge.
 	Contact *Contact `json:"contact,omitempty"`
+	// EventSource holds the value of the event_source edge.
+	EventSource *EventSource `json:"event_source,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -93,6 +98,17 @@ func (e TrackingAttemptEdges) ContactOrErr() (*Contact, error) {
 	return nil, &NotLoadedError{edge: "contact"}
 }
 
+// EventSourceOrErr returns the EventSource value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e TrackingAttemptEdges) EventSourceOrErr() (*EventSource, error) {
+	if e.EventSource != nil {
+		return e.EventSource, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: eventsource.Label}
+	}
+	return nil, &NotLoadedError{edge: "event_source"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*TrackingAttempt) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -102,7 +118,7 @@ func (*TrackingAttempt) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case trackingattempt.FieldIdentityTokenPresent:
 			values[i] = new(sql.NullBool)
-		case trackingattempt.FieldID, trackingattempt.FieldWorkspaceID, trackingattempt.FieldContactID:
+		case trackingattempt.FieldID, trackingattempt.FieldWorkspaceID, trackingattempt.FieldContactID, trackingattempt.FieldEventSourceID:
 			values[i] = new(sql.NullInt64)
 		case trackingattempt.FieldRequestID, trackingattempt.FieldSource, trackingattempt.FieldAction, trackingattempt.FieldOutcome, trackingattempt.FieldReason, trackingattempt.FieldVisitorID, trackingattempt.FieldSubjectID, trackingattempt.FieldClientEventID, trackingattempt.FieldEmail, trackingattempt.FieldPhone, trackingattempt.FieldIdentityVerification:
 			values[i] = new(sql.NullString)
@@ -190,6 +206,13 @@ func (_m *TrackingAttempt) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.VisitorID = value.String
 			}
+		case trackingattempt.FieldEventSourceID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field event_source_id", values[i])
+			} else if value.Valid {
+				_m.EventSourceID = new(int64)
+				*_m.EventSourceID = value.Int64
+			}
 		case trackingattempt.FieldSubjectID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field subject_id", values[i])
@@ -257,6 +280,11 @@ func (_m *TrackingAttempt) QueryContact() *ContactQuery {
 	return NewTrackingAttemptClient(_m.config).QueryContact(_m)
 }
 
+// QueryEventSource queries the "event_source" edge of the TrackingAttempt entity.
+func (_m *TrackingAttempt) QueryEventSource() *EventSourceQuery {
+	return NewTrackingAttemptClient(_m.config).QueryEventSource(_m)
+}
+
 // Update returns a builder for updating this TrackingAttempt.
 // Note that you need to call TrackingAttempt.Unwrap() before calling this method if this TrackingAttempt
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -311,6 +339,11 @@ func (_m *TrackingAttempt) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("visitor_id=")
 	builder.WriteString(_m.VisitorID)
+	builder.WriteString(", ")
+	if v := _m.EventSourceID; v != nil {
+		builder.WriteString("event_source_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("subject_id=")
 	builder.WriteString(_m.SubjectID)

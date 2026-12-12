@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -18,12 +17,12 @@ import (
 func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (*externalapi.SuppressionResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
 
-	created, err := h.suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Or(externalapi.SuppressionChannelEmail)), req.Destination)
+	row, err := h.suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Or(externalapi.SuppressionChannelEmail)), req.Destination)
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SuppressionToResource(created)
-	return &externalapi.SuppressionResourceHeaders{Location: apilinks.SuppressionsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.SuppressionCreated(row)
+	return &created, nil
 }
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
@@ -55,8 +54,8 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.UnsubscribeToResource(u)
-	return &externalapi.UnsubscribeResourceHeaders{Location: apilinks.UnsubscribesGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.UnsubscribeCreated(u)
+	return &created, nil
 }
 
 // UnsubscribesList lists the Unsubscribes of the Workspace, a page at a time.
@@ -83,8 +82,8 @@ func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.Cre
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ConfirmationToResource(c)
-	return &externalapi.ConfirmationResourceHeaders{Location: apilinks.ConfirmationsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.ConfirmationCreated(c)
+	return &created, nil
 }
 
 // ConfirmationsList lists the Confirmations of the Workspace, a page at a time.

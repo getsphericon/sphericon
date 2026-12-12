@@ -587,6 +587,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "api_token.delete":
 		return nil
+	case "event_source.create":
+		return nil
+	case "event_source.update":
+		return nil
+	case "event_source.delete":
+		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":
@@ -4996,6 +5002,24 @@ func (s *ContactExportEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.VisitorNamespace.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitorNamespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -5127,6 +5151,8 @@ func (s ContactExportSource) Validate() error {
 		return nil
 	case "instance":
 		return nil
+	case "event_source":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -5247,10 +5273,34 @@ func (s *ContactExportVisitor) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Namespace.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "namespace",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s ContactExportVisitorNamespace) Validate() error {
+	switch s {
+	case "tracker":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s ContactImportAttribute) Validate() error {
@@ -10206,6 +10256,17 @@ func (s *EventMatcherInput) Validate() error {
 	return nil
 }
 
+func (s EventSourcePlatform) Validate() error {
+	switch s {
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EventTrigger) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13609,6 +13670,8 @@ func (s Permission) Validate() error {
 	case "tokens:manage":
 		return nil
 	case "integrations:manage":
+		return nil
+	case "event_sources:manage":
 		return nil
 	case "webhooks:manage":
 		return nil
@@ -22656,6 +22719,63 @@ func (s *SiteEventResource) Validate() error {
 	return nil
 }
 
+func (s *SiteEventSourceKeyResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Resource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "resource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteEventSourceResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Platform.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "platform",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteEventsListOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -28354,6 +28474,8 @@ func (s SiteTrackingOutcome) Validate() error {
 		return nil
 	case "rejected":
 		return nil
+	case "ignored":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -28366,6 +28488,10 @@ func (s SiteTrackingSource) Validate() error {
 	case "server":
 		return nil
 	case "backfill":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

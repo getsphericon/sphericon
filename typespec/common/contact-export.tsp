@@ -11,6 +11,7 @@ enum ContactExportSource {
   tracker,
   `import`,
   instance,
+  event_source,
 }
 
 /** The contact itself */
@@ -87,13 +88,28 @@ model ContactExportTag {
   createdAt: Timestamp;
 }
 
+/** The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors */
+enum ContactExportVisitorNamespace {
+  /** The tracker on the customer's site */
+  tracker,
+
+  /** Segment */
+  segment,
+
+  /** RudderStack */
+  rudderstack,
+}
+
 /** An anonymous device (visitor) bound to the contact */
 model ContactExportVisitor {
   /** Unique identifier */
   id: EntityId;
 
-  /** The visitor id the tracker assigned */
+  /** The visitor id the tracker or the platform assigned */
   visitorId: string;
+
+  /** Whose id it is: the tracker's or a customer data platform's */
+  `namespace`: ContactExportVisitorNamespace;
 
   /** When the visitor was last seen */
   lastSeenAt: Timestamp;
@@ -112,6 +128,9 @@ model ContactExportEvent {
 
   /** Visitor id the event was tracked under */
   visitorId: string | null;
+
+  /** The namespace of that visitor id; null when the event has no visitor */
+  visitorNamespace: ContactExportVisitorNamespace | null;
 
   /** Canonical subject identifier */
   @untrusted

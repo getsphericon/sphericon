@@ -75,6 +75,11 @@ func VisitorID(v string) predicate.Visitor {
 	return predicate.Visitor(sql.FieldEQ(FieldVisitorID, v))
 }
 
+// EventSourceID applies equality check predicate on the "event_source_id" field. It's identical to EventSourceIDEQ.
+func EventSourceID(v int64) predicate.Visitor {
+	return predicate.Visitor(sql.FieldEQ(FieldEventSourceID, v))
+}
+
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
 func ContactID(v int64) predicate.Visitor {
 	return predicate.Visitor(sql.FieldEQ(FieldContactID, v))
@@ -250,6 +255,36 @@ func VisitorIDContainsFold(v string) predicate.Visitor {
 	return predicate.Visitor(sql.FieldContainsFold(FieldVisitorID, v))
 }
 
+// EventSourceIDEQ applies the EQ predicate on the "event_source_id" field.
+func EventSourceIDEQ(v int64) predicate.Visitor {
+	return predicate.Visitor(sql.FieldEQ(FieldEventSourceID, v))
+}
+
+// EventSourceIDNEQ applies the NEQ predicate on the "event_source_id" field.
+func EventSourceIDNEQ(v int64) predicate.Visitor {
+	return predicate.Visitor(sql.FieldNEQ(FieldEventSourceID, v))
+}
+
+// EventSourceIDIn applies the In predicate on the "event_source_id" field.
+func EventSourceIDIn(vs ...int64) predicate.Visitor {
+	return predicate.Visitor(sql.FieldIn(FieldEventSourceID, vs...))
+}
+
+// EventSourceIDNotIn applies the NotIn predicate on the "event_source_id" field.
+func EventSourceIDNotIn(vs ...int64) predicate.Visitor {
+	return predicate.Visitor(sql.FieldNotIn(FieldEventSourceID, vs...))
+}
+
+// EventSourceIDIsNil applies the IsNil predicate on the "event_source_id" field.
+func EventSourceIDIsNil() predicate.Visitor {
+	return predicate.Visitor(sql.FieldIsNull(FieldEventSourceID))
+}
+
+// EventSourceIDNotNil applies the NotNil predicate on the "event_source_id" field.
+func EventSourceIDNotNil() predicate.Visitor {
+	return predicate.Visitor(sql.FieldNotNull(FieldEventSourceID))
+}
+
 // ContactIDEQ applies the EQ predicate on the "contact_id" field.
 func ContactIDEQ(v int64) predicate.Visitor {
 	return predicate.Visitor(sql.FieldEQ(FieldContactID, v))
@@ -381,6 +416,29 @@ func HasStartTokens() predicate.Visitor {
 func HasStartTokensWith(preds ...predicate.StartToken) predicate.Visitor {
 	return predicate.Visitor(func(s *sql.Selector) {
 		step := newStartTokensStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEventSource applies the HasEdge predicate on the "event_source" edge.
+func HasEventSource() predicate.Visitor {
+	return predicate.Visitor(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, EventSourceTable, EventSourceColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceWith applies the HasEdge predicate on the "event_source" edge with a given conditions (other predicates).
+func HasEventSourceWith(preds ...predicate.EventSource) predicate.Visitor {
+	return predicate.Visitor(func(s *sql.Selector) {
+		step := newEventSourceStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/go-chi/chi/v5/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -97,9 +98,11 @@ func (i Idempotency) serve(w http.ResponseWriter, r *http.Request, next http.Han
 	}
 	req := idempotencykeys.Request{TokenID: auth.GetTokenAuth(ctx).TokenID, Key: key, Hash: RequestHash(op, r, body)}
 	outcome, err := i.Keys.Run(ctx, auth.TokenScoped(ctx), req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
-		rec := &recorder{ResponseWriter: w}
-		next.ServeHTTP(rec, r.WithContext(ctx))
-		return rec.answer()
+		var written bytes.Buffer
+		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+		ww.Tee(&written)
+		next.ServeHTTP(ww, r.WithContext(ctx))
+		return answerOf(ww, written.Bytes())
 	})
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
@@ -130,45 +133,19 @@ func replay(w http.ResponseWriter, a idempotencykeys.Answer) {
 	_, _ = w.Write(a.Body)
 }
 
-// recorder passes an answer through and keeps its status and body.
-type recorder struct {
-	http.ResponseWriter
-
-	status int
-	body   bytes.Buffer
-}
-
-func (r *recorder) WriteHeader(status int) {
-	if r.status == 0 {
-		r.status = status
-	}
-	r.ResponseWriter.WriteHeader(status)
-}
-
-func (r *recorder) Write(p []byte) (int, error) {
-	if r.status == 0 {
-		r.status = http.StatusOK
-	}
-	r.body.Write(p)
-	return r.ResponseWriter.Write(p)
-}
-
-// answer is what the request answered, and whether to keep it: an answer of the server's own
+// answerOf is what the request answered, and whether to keep it: an answer of the server's own
 // failure (5xx) or of the rate limit (429) is not, so the client's retry runs the request again.
-func (r *recorder) answer() (idempotencykeys.Answer, bool) {
-	status := r.status
+func answerOf(ww middleware.WrapResponseWriter, body []byte) (idempotencykeys.Answer, bool) {
+	status := ww.Status()
 	if status == 0 {
 		status = http.StatusOK
 	}
 	headers := map[string][]string{}
 	for _, name := range keptHeaders {
-		if v := r.Header().Values(name); len(v) > 0 {
+		if v := ww.Header().Values(name); len(v) > 0 {
 			headers[http.CanonicalHeaderKey(name)] = v
 		}
 	}
 	keep := status < http.StatusInternalServerError && status != http.StatusTooManyRequests
-	return idempotencykeys.Answer{Status: status, Headers: headers, Body: r.body.Bytes()}, keep
+	return idempotencykeys.Answer{Status: status, Headers: headers, Body: body}, keep
 }
-
-// Unwrap lets http.ResponseController reach the writer underneath.
-func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }

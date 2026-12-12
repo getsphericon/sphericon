@@ -31,6 +31,9 @@ var (
 	APIToken = newKind("omtk")
 	// ServiceCredential is a credential of a service that calls the Service API.
 	ServiceCredential = newKind("smsc")
+	// EventSourceKey is the Key of an Event source (ADR 0236), sent as a bearer by a customer data
+	// platform.
+	EventSourceKey = newKind("omes")
 )
 
 const (

@@ -10,4 +10,5 @@ class ContactExportSource extends Enum {
     public const TRACKER = "tracker";
     public const IMPORT = "import";
     public const INSTANCE = "instance";
+    public const EVENT_SOURCE = "event_source";
 }

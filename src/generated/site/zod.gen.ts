@@ -146,6 +146,9 @@ export const zAuditAction = z.enum([
   'api_token.create',
   'api_token.update',
   'api_token.delete',
+  'event_source.create',
+  'event_source.update',
+  'event_source.delete',
   'automation.create',
   'automation.update',
   'automation.delete',
@@ -583,7 +586,17 @@ export const zContactExportSource = z.enum([
   'api',
   'tracker',
   'import',
-  'instance'
+  'instance',
+  'event_source'
+]);
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const zContactExportVisitorNamespace = z.enum([
+  'tracker',
+  'segment',
+  'rudderstack'
 ]);
 
 /**
@@ -1261,6 +1274,11 @@ export const zEntryPolicy = z.enum(['once', 'again']);
  * How an event count is bounded: at least `times`, or at most `times`
  */
 export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
+
+/**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export const zEventSourcePlatform = z.enum(['segment', 'rudderstack']);
 
 /**
  * How reliably a reported figure describes a recipient's engagement
@@ -1981,6 +1999,7 @@ export const zPermission = z.enum([
   'audit:configure',
   'tokens:manage',
   'integrations:manage',
+  'event_sources:manage',
   'webhooks:manage',
   'sending_domains:manage',
   'contacts:erase',
@@ -3688,6 +3707,7 @@ export const zSiteNewPeoplePoint = z.object({
   manual: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   api: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   tracker: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  eventSource: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   import: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -4812,13 +4832,16 @@ export const zSiteTrackingOutcome = z.enum([
   'pending',
   'accepted',
   'duplicate',
-  'rejected'
+  'rejected',
+  'ignored'
 ]);
 
 export const zSiteTrackingSource = z.enum([
   'browser',
   'server',
-  'backfill'
+  'backfill',
+  'segment',
+  'rudderstack'
 ]);
 
 /**
@@ -4966,6 +4989,13 @@ export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   progress: z.unknown().exactOptional(),
   stats: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional()
+});
+
+/**
+ * Change an Event source: today, whether it is declared to receive only from server-side sources
+ */
+export const zSiteUpdateEventSourceInput = z.strictObject({
+  serverOnly: z.boolean()
 });
 
 /**
@@ -6392,6 +6422,7 @@ export const zContactExportEvent = z.object({
   id: zEntityId,
   sourceId: z.string().nullable(),
   visitorId: z.string().nullable(),
+  visitorNamespace: zContactExportVisitorNamespace.nullable(),
   subjectId: z.string(),
   email: z.string().nullable(),
   phone: z.string().nullable(),
@@ -6476,6 +6507,7 @@ export const zContactExportUnsubscribe = z.object({
 export const zContactExportVisitor = z.object({
   id: zEntityId,
   visitorId: z.string(),
+  namespace: zContactExportVisitorNamespace,
   lastSeenAt: zTimestamp,
   createdAt: zTimestamp
 });
@@ -7259,6 +7291,26 @@ export const zSiteEventResource = z.object({
   broadcast: zSiteEventBroadcastReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
+});
+
+/**
+ * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401
+ */
+export const zSiteEventSourceResource = z.object({
+  id: zEntityId,
+  platform: zEventSourcePlatform,
+  keyPrefix: z.string().nullable(),
+  keyIssuedAt: zTimestamp.nullable(),
+  serverOnly: z.boolean(),
+  createdAt: zTimestamp
+});
+
+/**
+ * An Event source with its Key, which is shown only once
+ */
+export const zSiteEventSourceKeyResponse = z.object({
+  key: z.string(),
+  resource: zSiteEventSourceResource
 });
 
 /**
@@ -11920,6 +11972,47 @@ export const zSiteWorkspacesSetEngagementTrackingDefaultPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesSetEngagementTrackingDefaultResponse = zSiteWorkspaceResource;
+
+export const zSiteEventSourcesListPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesListResponse = z.array(zSiteEventSourceResource);
+
+export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
+
+export const zSiteEventSourcesUpdatePath = z.object({
+  workspaceId: zEntityId,
+  platform: zEventSourcePlatform
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
+
+export const zSiteEventSourcesRevokeKeyPath = z.object({
+  workspaceId: zEntityId,
+  platform: zEventSourcePlatform
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteEventSourcesRevokeKeyResponse = z.void();
+
+export const zSiteEventSourcesIssueKeyPath = z.object({
+  workspaceId: zEntityId,
+  platform: zEventSourcePlatform
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId

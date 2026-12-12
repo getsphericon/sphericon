@@ -5,7 +5,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 )
 
 // WorkspaceGet is the Workspace the token acts in, with the Send cap the send path enforces on it
@@ -19,7 +18,8 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 	res := mapper.WorkspaceToResource(sum.Workspace)
 	res.SendCap = mapper.SendCapStatusToResource(sum.SendCap)
 	res.SendingRules = mapper.SendingRulesToResource(sum.SendingRules)
-	return &externalapi.WorkspaceResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.WorkspaceETagged(res)
+	return &read, nil
 }
 
 // WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in

@@ -2,15 +2,10 @@ package external
 
 import (
 	"context"
-	"encoding/json"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-
-	"github.com/go-faster/jx"
-	"github.com/samber/lo"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
 
 // EmailsSend is the transactional send surface (ADR 0005). The whole operation is the Outbound send
@@ -18,12 +13,7 @@ import (
 // result as the HTTP contract; a request the module refuses is its error. The optional
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResourceHeaders, error) {
-	res, err := h.outbound.SendTransactional(ctx, auth.TokenScoped(ctx), outboundmessages.TransactionalRequest{
-		TemplateID:  resources.EntityKey(req.TemplateId),
-		Destination: string(req.Destination),
-		Variables:   lo.MapValues(req.Variables.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) }),
-		Track:       req.Track.Or(false),
-	})
+	res, err := h.outbound.SendTransactional(ctx, auth.TokenScoped(ctx), inputs.TransactionalRequest(req))
 	if err != nil {
 		return nil, err
 	}

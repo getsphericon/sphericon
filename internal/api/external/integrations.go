@@ -5,15 +5,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"maps"
 	"strconv"
+	"sync"
 
 	"github.com/go-faster/jx"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -42,8 +40,8 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.IntegrationsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.IntegrationCreated(integrationResource(v))
+	return &created, nil
 }
 
 // IntegrationsGet returns one Integration with secrets redacted.
@@ -52,28 +50,23 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored credentials;
 // blank secret fields inside a supplied config keep the stored secret.
 func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.UpdateIntegrationInput, params externalapi.IntegrationsUpdateParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.IntegrationUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in, err := inputs.IntegrationUpdate(req)
-	if err != nil {
-		return nil, err
-	}
-	in.Revision = &revision
 	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
@@ -83,22 +76,30 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // PresetsList returns the Presets the Instance offers with the params schema of each:
 // how an agent learns what an Integration's `params` takes.
 func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeaders, error) {
-	choosable := h.integrations.Choosable()
-	items := make([]externalapi.PresetResource, 0, len(choosable))
-	for _, p := range choosable {
-		items = append(items, externalapi.PresetResource{
-			Name: p.Name(), Description: p.Description(),
-			ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
-		})
-	}
-	return &externalapi.PresetListHeaders{Response: *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})}, nil
+	return &externalapi.PresetListHeaders{Response: h.presets()}, nil
+}
+
+// presetList is the Presets the Instance offers as the list answers them. The registry is loaded
+// once and never changes, so the list is built on the first request and kept.
+func presetList(m *integrations.Module) func() externalapi.PresetList {
+	return sync.OnceValue(func() externalapi.PresetList {
+		choosable := m.Choosable()
+		items := make([]externalapi.PresetResource, 0, len(choosable))
+		for _, p := range choosable {
+			items = append(items, externalapi.PresetResource{
+				Name: p.Name(), Description: p.Description(),
+				ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
+			})
+		}
+		return *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})
+	})
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up

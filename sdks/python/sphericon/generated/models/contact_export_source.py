@@ -6,4 +6,5 @@ class ContactExportSource(str, Enum):
     Tracker = "tracker",
     Import_ = "import",
     Instance = "instance",
+    Event_source = "event_source",
 

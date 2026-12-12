@@ -7,7 +7,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -33,8 +32,8 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(row)
-	return &externalapi.SendingDomainResourceHeaders{Location: apilinks.SendingDomainsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.SendingDomainCreated(h.sendingDomainResource(row))
+	return &created, nil
 }
 
 // SendingDomainsGet returns one Sending domain.

@@ -8,7 +8,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -73,9 +72,6 @@ func (h *Handlers) AuthTokensDelete(ctx context.Context, params externalapi.Auth
 
 // mintedResponse answers a minted token with its secret, once, and the Location of its read.
 func mintedResponse(m apitokens.Minted) *externalapi.CreateApiTokenResponseHeaders {
-	info := mapper.ApiTokenToInfo(m.Token)
-	return &externalapi.CreateApiTokenResponseHeaders{
-		Location: apilinks.AuthTokensGet(idOf(info.ID)).String(),
-		Response: externalapi.CreateApiTokenResponse{Token: m.Value, TokenInfo: info},
-	}
+	minted := mapper.TokenMinted(m)
+	return &minted
 }

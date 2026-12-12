@@ -126,6 +126,7 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_RATE_LIMIT_LOGIN_FAILURES":                       "0",
 		"SPHERICON_RATE_LIMIT_LOGIN_IP_PER_MINUTE":                  "0",
 		"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE":                   "0",
+		"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE":              "0",
 		"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE":                "0",
 		"SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE":                   "0",
 		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR": "0",

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -27,6 +28,8 @@ type Visitor struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// VisitorID holds the value of the "visitor_id" field.
 	VisitorID string `json:"visitor_id,omitempty"`
+	// EventSourceID holds the value of the "event_source_id" field.
+	EventSourceID *int64 `json:"event_source_id,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
 	// LastSeenAt holds the value of the "last_seen_at" field.
@@ -45,11 +48,13 @@ type VisitorEdges struct {
 	Bindings []*Binding `json:"bindings,omitempty"`
 	// StartTokens holds the value of the start_tokens edge.
 	StartTokens []*StartToken `json:"start_tokens,omitempty"`
+	// EventSource holds the value of the event_source edge.
+	EventSource *EventSource `json:"event_source,omitempty"`
 	// Contact holds the value of the contact edge.
 	Contact *Contact `json:"contact,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -81,12 +86,23 @@ func (e VisitorEdges) StartTokensOrErr() ([]*StartToken, error) {
 	return nil, &NotLoadedError{edge: "start_tokens"}
 }
 
+// EventSourceOrErr returns the EventSource value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e VisitorEdges) EventSourceOrErr() (*EventSource, error) {
+	if e.EventSource != nil {
+		return e.EventSource, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: eventsource.Label}
+	}
+	return nil, &NotLoadedError{edge: "event_source"}
+}
+
 // ContactOrErr returns the Contact value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e VisitorEdges) ContactOrErr() (*Contact, error) {
 	if e.Contact != nil {
 		return e.Contact, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: contact.Label}
 	}
 	return nil, &NotLoadedError{edge: "contact"}
@@ -97,7 +113,7 @@ func (*Visitor) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case visitor.FieldID, visitor.FieldWorkspaceID, visitor.FieldContactID:
+		case visitor.FieldID, visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case visitor.FieldVisitorID:
 			values[i] = new(sql.NullString)
@@ -148,6 +164,13 @@ func (_m *Visitor) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.VisitorID = value.String
 			}
+		case visitor.FieldEventSourceID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field event_source_id", values[i])
+			} else if value.Valid {
+				_m.EventSourceID = new(int64)
+				*_m.EventSourceID = value.Int64
+			}
 		case visitor.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
@@ -189,6 +212,11 @@ func (_m *Visitor) QueryStartTokens() *StartTokenQuery {
 	return NewVisitorClient(_m.config).QueryStartTokens(_m)
 }
 
+// QueryEventSource queries the "event_source" edge of the Visitor entity.
+func (_m *Visitor) QueryEventSource() *EventSourceQuery {
+	return NewVisitorClient(_m.config).QueryEventSource(_m)
+}
+
 // QueryContact queries the "contact" edge of the Visitor entity.
 func (_m *Visitor) QueryContact() *ContactQuery {
 	return NewVisitorClient(_m.config).QueryContact(_m)
@@ -228,6 +256,11 @@ func (_m *Visitor) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("visitor_id=")
 	builder.WriteString(_m.VisitorID)
+	builder.WriteString(", ")
+	if v := _m.EventSourceID; v != nil {
+		builder.WriteString("event_source_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.ContactID; v != nil {
 		builder.WriteString("contact_id=")

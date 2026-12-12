@@ -15,6 +15,7 @@ import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { DOCS_URL, REPOSITORY_DOCS_URL } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
+import { EventSourcesSection } from './EventSourcesSection.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -180,6 +181,7 @@ function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }) {
       />
       <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
       {can(workspace, 'tokens:manage') && <IdentitySecretSection workspaceId={workspace.id} />}
+      {can(workspace, 'event_sources:manage') && <EventSourcesSection workspaceId={workspace.id} />}
       <LinkIdentitySection workspace={workspace} />
       {workspace.trackingTarget ? (
         <Text size="sm" c="dimmed">

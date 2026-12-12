@@ -242,6 +242,11 @@ func EnrollmentsList(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/enrollments").Link(workspaceId, automationId)
 }
 
+// EventSourcesList is the link of GET /site/workspaces/{workspaceId}/event-sources (SiteEventSources_list).
+func EventSourcesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/event-sources").Link(workspaceId)
+}
+
 // EventsActions is the link of GET /site/workspaces/{workspaceId}/events/actions (SiteEvents_actions).
 func EventsActions(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/events/actions").Link(workspaceId)

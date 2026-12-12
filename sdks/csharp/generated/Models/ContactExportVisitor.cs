@@ -50,7 +50,13 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("lastSeenAt"); }
             set { BackingStore?.Set("lastSeenAt", value); }
         }
-        /// <summary>The visitor id the tracker assigned</summary>
+        /// <summary>Whose id it is: the tracker&apos;s or a customer data platform&apos;s</summary>
+        public global::Sphericon.Generated.Models.ContactExportVisitorNamespace? Namespace
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportVisitorNamespace?>("namespace"); }
+            set { BackingStore?.Set("namespace", value); }
+        }
+        /// <summary>The visitor id the tracker or the platform assigned</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? VisitorId
@@ -95,6 +101,7 @@ namespace Sphericon.Generated.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "lastSeenAt", n => { LastSeenAt = n.GetDateTimeOffsetValue(); } },
+                { "namespace", n => { Namespace = n.GetEnumValue<global::Sphericon.Generated.Models.ContactExportVisitorNamespace>(); } },
                 { "visitorId", n => { VisitorId = n.GetStringValue(); } },
             };
         }
@@ -108,6 +115,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteDateTimeOffsetValue("lastSeenAt", LastSeenAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ContactExportVisitorNamespace>("namespace", Namespace);
             writer.WriteStringValue("visitorId", VisitorId);
             writer.WriteAdditionalData(AdditionalData);
         }

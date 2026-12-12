@@ -1,0 +1,14 @@
+{
+  "channel": "server",
+  "integrations": {},
+  "messageId": "node-identify-nomail-0a1b2c3d",
+  "originalTimestamp": "2026-12-11T11:20:00.000Z",
+  "timestamp": "2026-12-11T11:20:00.000Z",
+  "traits": {
+    "email": "grace@no-mail.test",
+    "firstName": "Grace"
+  },
+  "type": "identify",
+  "userId": "user-grace",
+  "version": 2
+}

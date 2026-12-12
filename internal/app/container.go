@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
+	apisources "github.com/getsphericon/sphericon/internal/api/sources"
 	apisurface "github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/api/tlsask"
 	apitracking "github.com/getsphericon/sphericon/internal/api/tracking"
@@ -53,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -148,6 +150,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
+	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -794,6 +797,9 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*downloadlinks.Module, error) {
 		return downloadlinks.New(do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*eventsources.Module, error) {
+		return eventsources.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*joindomains.Module, error) {
 		return joindomains.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -901,7 +907,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*eventrecording.Module, error) {
 		policy := eventrecording.LivePolicy{Window: do.MustInvoke[*config.Config](i).EventLiveWindow, Now: do.MustInvoke[Clock](i)}
-		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*orders.Module](i), policy), nil
+		return eventrecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[*visitors.Module](i), policy), nil
 	}),
 )
 
@@ -1245,6 +1251,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segmentsaving.UseCase, error) {
 		return segmentsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*eventsourceintake.UseCase, error) {
+		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
 	}),
@@ -1380,6 +1389,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Links:    linksSurface(i),
 				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+				Sources:  eventSourcesSurface(i),
 				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
 				External: do.MustInvoke[*externalAPI](i).Handler,
 				MCP:      mcp,
@@ -1441,6 +1451,12 @@ func linksSurface(i do.Injector) http.Handler {
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
+}
+
+// eventSourcesSurface serves the Event sources' intake (`/sources/`, internal/api/sources).
+func eventSourcesSurface(i do.Injector) http.Handler {
+	keys := apiauth.NewEventSourceSecurity(do.MustInvoke[*ent.Client](i), do.MustInvoke[*eventsources.Module](i))
+	return apisources.New(keys, do.MustInvoke[*eventsourceintake.UseCase](i), do.MustInvoke[Clock](i))
 }
 
 // sharedDeps is what the /api and the /site handlers are both built from.
@@ -1538,6 +1554,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),
 		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
+		EventSources:    do.MustInvoke[*eventsources.Module](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),
 		Tracker:         do.MustInvoke[*messagetoken.Tracker](i),
 		AppURL:          cfg.AppURL,

@@ -239,7 +239,7 @@ func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 
 // Read on 14 March over 7 days, Gotham's current period is 8-14 March in New York and the previous
 // one 1-7 March. Send A and the manual sign-up at 23:59 EST on 7 March (8 March in UTC) fall in the
-// previous period; sends B (clicked), C and D and the five later sign-ups (one imported) in the
+// previous period; sends B (clicked), C and D and the six later sign-ups (one imported) in the
 // current one, and two people unsubscribed from email on 8 and 9 March (events.yml). Gotham has no
 // Integration and sent nothing else in the window: email is its one row.
 func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
@@ -247,7 +247,7 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 
 	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
 
-	assert.Equal(t, analyticsreport.Period{From: "2026-03-08", To: "2026-03-14", NewContacts: 5}, ov.Current)
+	assert.Equal(t, analyticsreport.Period{From: "2026-03-08", To: "2026-03-14", NewContacts: 6}, ov.Current)
 	assert.Equal(t, analyticsreport.Period{From: "2026-03-01", To: "2026-03-07", NewContacts: 1}, ov.Previous)
 	order := rowChannels(ov)
 	require.Equal(t, []channels.Channel{channels.Email}, order)

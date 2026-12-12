@@ -43,25 +43,25 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // Subject is whom an Erasure erases the Events of: the Contact (0 for a subject without one), its
-// phone and addresses ("" and empty then) and its visitor ids.
+// phone and addresses ("" and empty then) and its Visitors.
 type Subject struct {
-	SubjectID  string
-	ContactID  int64
-	Phone      string
-	Addresses  []string
-	VisitorIDs []string
+	SubjectID string
+	ContactID int64
+	Phone     string
+	Addresses []string
+	Visitors  []events.VisitorRef
 }
 
 // EraseSubject is the Events part of a Contact's Erasure (ADR 0021): it deletes the subject's
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
 // contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
-// (Events not yet stitched), for the Contact's phone by the sms.confirmed, SMS Engagement
+// (Events not yet stitched, each matched with its Event source), for the Contact's phone by the sms.confirmed, SMS Engagement
 // tracking and sms.clicked Events of the number that name no Contact: consent the number gave before
 // any Contact had it (by the API or a START), a click of a text sent to the number alone, and
 // for its addresses by the Engagement tracking Events of an address that name no Contact, for the
 // same reason. Run it inside the Erasure's transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
-	contactID, phone, addresses, visitorIDs := subj.ContactID, subj.Phone, subj.Addresses, subj.VisitorIDs
+	contactID, phone, addresses, visitors := subj.ContactID, subj.Phone, subj.Addresses, subj.Visitors
 	var attempts []predicate.TrackingAttempt
 	if contactID != 0 {
 		attempts = append(attempts, trackingattempt.ContactID(contactID))
@@ -75,8 +75,8 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	if len(addresses) > 0 {
 		attempts = append(attempts, trackingattempt.EmailIn(addresses...))
 	}
-	if len(visitorIDs) > 0 {
-		attempts = append(attempts, trackingattempt.VisitorIDIn(visitorIDs...))
+	for _, v := range visitors {
+		attempts = append(attempts, v.AttemptMatch())
 	}
 	if len(attempts) > 0 {
 		if _, err := s.TrackingAttempt().Delete().Where(trackingattempt.Or(attempts...)).Exec(ctx); err != nil {
@@ -100,8 +100,8 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 			event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
 			event.EmailIn(addresses...)))
 	}
-	if len(visitorIDs) > 0 {
-		matches = append(matches, event.VisitorIDIn(visitorIDs...))
+	for _, v := range visitors {
+		matches = append(matches, v.EventMatch())
 	}
 	if len(matches) == 0 {
 		return nil
@@ -146,7 +146,7 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	for _, g := range kept {
 		for _, chunk := range lo.Chunk(g.ids, eraseChunk) {
 			if _, err := s.Event().Update().Where(event.IDIn(chunk...)).
-				ClearContactID().ClearVisitorID().ClearEmail().ClearPhone().ClearSubjectID().
+				ClearContactID().ClearVisitorID().ClearEventSourceID().ClearEmail().ClearPhone().ClearSubjectID().
 				ClearURL().ClearBroadcastID().ClearAutomationID().ClearAutomationVersionID().ClearAutomationStepID().ClearSourceID().
 				SetProperties(g.props).
 				Save(ctx); err != nil {

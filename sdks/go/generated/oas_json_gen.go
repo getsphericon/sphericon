@@ -3146,6 +3146,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionAPITokenUpdate
 	case AuditActionAPITokenDelete:
 		*s = AuditActionAPITokenDelete
+	case AuditActionEventSourceCreate:
+		*s = AuditActionEventSourceCreate
+	case AuditActionEventSourceUpdate:
+		*s = AuditActionEventSourceUpdate
+	case AuditActionEventSourceDelete:
+		*s = AuditActionEventSourceDelete
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
 	case AuditActionAutomationUpdate:
@@ -20572,6 +20578,10 @@ func (s *ContactExportEvent) encodeFields(e *jx.Encoder) {
 		s.VisitorId.Encode(e)
 	}
 	{
+		e.FieldStart("visitorNamespace")
+		s.VisitorNamespace.Encode(e)
+	}
+	{
 		e.FieldStart("subjectId")
 		e.Str(s.SubjectId)
 	}
@@ -20605,18 +20615,19 @@ func (s *ContactExportEvent) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportEvent = [11]string{
+var jsonFieldsNameOfContactExportEvent = [12]string{
 	0:  "id",
 	1:  "sourceId",
 	2:  "visitorId",
-	3:  "subjectId",
-	4:  "email",
-	5:  "phone",
-	6:  "action",
-	7:  "properties",
-	8:  "occurredAt",
-	9:  "backfill",
-	10: "createdAt",
+	3:  "visitorNamespace",
+	4:  "subjectId",
+	5:  "email",
+	6:  "phone",
+	7:  "action",
+	8:  "properties",
+	9:  "occurredAt",
+	10: "backfill",
+	11: "createdAt",
 }
 
 // Decode decodes ContactExportEvent from json.
@@ -20658,8 +20669,18 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"visitorId\"")
 			}
-		case "subjectId":
+		case "visitorNamespace":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.VisitorNamespace.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorNamespace\"")
+			}
+		case "subjectId":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.SubjectId = string(v)
@@ -20671,7 +20692,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subjectId\"")
 			}
 		case "email":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Email.Decode(d); err != nil {
 					return err
@@ -20681,7 +20702,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"email\"")
 			}
 		case "phone":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Phone.Decode(d); err != nil {
 					return err
@@ -20691,7 +20712,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"phone\"")
 			}
 		case "action":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Str()
 				s.Action = string(v)
@@ -20703,7 +20724,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"action\"")
 			}
 		case "properties":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Properties.Decode(d); err != nil {
 					return err
@@ -20713,7 +20734,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"properties\"")
 			}
 		case "occurredAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.OccurredAt.Decode(d); err != nil {
 					return err
@@ -20723,7 +20744,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"occurredAt\"")
 			}
 		case "backfill":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.Backfill = bool(v)
@@ -20735,7 +20756,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"backfill\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -20755,7 +20776,7 @@ func (s *ContactExportEvent) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -21462,6 +21483,8 @@ func (s *ContactExportSource) Decode(d *jx.Decoder) error {
 		*s = ContactExportSourceImport
 	case ContactExportSourceInstance:
 		*s = ContactExportSourceInstance
+	case ContactExportSourceEventSource:
+		*s = ContactExportSourceEventSource
 	default:
 		*s = ContactExportSource(v)
 	}
@@ -21974,6 +21997,10 @@ func (s *ContactExportVisitor) encodeFields(e *jx.Encoder) {
 		e.Str(s.VisitorId)
 	}
 	{
+		e.FieldStart("namespace")
+		s.Namespace.Encode(e)
+	}
+	{
 		e.FieldStart("lastSeenAt")
 		s.LastSeenAt.Encode(e)
 	}
@@ -21983,11 +22010,12 @@ func (s *ContactExportVisitor) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfContactExportVisitor = [4]string{
+var jsonFieldsNameOfContactExportVisitor = [5]string{
 	0: "id",
 	1: "visitorId",
-	2: "lastSeenAt",
-	3: "createdAt",
+	2: "namespace",
+	3: "lastSeenAt",
+	4: "createdAt",
 }
 
 // Decode decodes ContactExportVisitor from json.
@@ -22021,8 +22049,18 @@ func (s *ContactExportVisitor) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"visitorId\"")
 			}
-		case "lastSeenAt":
+		case "namespace":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Namespace.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"namespace\"")
+			}
+		case "lastSeenAt":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.LastSeenAt.Decode(d); err != nil {
 					return err
@@ -22032,7 +22070,7 @@ func (s *ContactExportVisitor) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastSeenAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -22051,7 +22089,7 @@ func (s *ContactExportVisitor) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -22093,6 +22131,48 @@ func (s *ContactExportVisitor) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ContactExportVisitor) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ContactExportVisitorNamespace as json.
+func (s ContactExportVisitorNamespace) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ContactExportVisitorNamespace from json.
+func (s *ContactExportVisitorNamespace) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactExportVisitorNamespace to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ContactExportVisitorNamespace(v) {
+	case ContactExportVisitorNamespaceTracker:
+		*s = ContactExportVisitorNamespaceTracker
+	case ContactExportVisitorNamespaceSegment:
+		*s = ContactExportVisitorNamespaceSegment
+	case ContactExportVisitorNamespaceRudderstack:
+		*s = ContactExportVisitorNamespaceRudderstack
+	default:
+		*s = ContactExportVisitorNamespace(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ContactExportVisitorNamespace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactExportVisitorNamespace) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -46089,6 +46169,50 @@ func (s NilContactCity) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilContactCity) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ContactExportVisitorNamespace as json.
+func (o NilContactExportVisitorNamespace) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ContactExportVisitorNamespace from json.
+func (o *NilContactExportVisitorNamespace) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilContactExportVisitorNamespace to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ContactExportVisitorNamespace
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilContactExportVisitorNamespace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilContactExportVisitorNamespace) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

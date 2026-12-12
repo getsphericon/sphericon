@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -37,7 +37,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -106,45 +108,41 @@ func automationPath(c Converter, steps automationstep.Path) (externalapi.Automat
 	return c.AutomationPathToResource(view)
 }
 
-// automationStepViews wraps each Step's view of the root path in the arm of its kind (stepSum).
+// stepViews wraps each Step's view in the arm of its kind (stepSum), and wrap puts the arm in the
+// union of the path the Steps are on.
+func stepViews[T any](c Converter, views []automations.StepView, wrap func(externalapi.AutomationStepSum) T) ([]T, error) {
+	out := make([]T, 0, len(views))
+	for _, v := range views {
+		sum, err := stepSum(c, v)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, wrap(sum))
+	}
+	return out, nil
+}
+
+// automationStepViews wraps each Step's view of the root path.
 func automationStepViews(c Converter, views []automations.StepView) ([]externalapi.AutomationStep, error) {
-	out := make([]externalapi.AutomationStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.AutomationStep{OneOf: sum})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.AutomationStep {
+		return externalapi.AutomationStep{OneOf: sum}
+	})
 }
 
-// pathStepViews wraps each Step's view of a fork's path in the arm of its kind (stepSum): the
-// contract's union of a fork's path has the arms of the root's.
+// pathStepViews wraps each Step's view of a fork's path: the contract's union of a fork's path has
+// the arms of the root's.
 func pathStepViews(c Converter, views []automations.StepView) ([]externalapi.PathStep, error) {
-	out := make([]externalapi.PathStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.PathStep{OneOf: c.PathStepSum(sum)})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.PathStep {
+		return externalapi.PathStep{OneOf: c.PathStepSum(sum)}
+	})
 }
 
-// splitPathStepViews wraps each Step's view of a Split's path in the arm of its kind (stepSum): the
-// contract's union of a Split's path has the arms of the root's.
+// splitPathStepViews wraps each Step's view of a Split's path: the contract's union of a Split's
+// path has the arms of the root's.
 func splitPathStepViews(c Converter, views []automations.StepView) ([]externalapi.SplitPathStep, error) {
-	out := make([]externalapi.SplitPathStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.SplitPathStep {
+		return externalapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)}
+	})
 }
 
 // stepSum is the arm of the Step's view: a oneOf is beyond goverter, so only the switch is written
@@ -265,9 +263,6 @@ func splitStepType(automationstep.Kind) externalapi.SplitStepType {
 }
 func waitForEventStepType(automationstep.Kind) externalapi.WaitForEventStepType {
 	return externalapi.WaitForEventStepTypeWaitForEvent
-}
-func stepName(name string) externalapi.StepName {
-	return externalapi.StepName(name)
 }
 
 // waitForEventAwaits is the arm of what a Wait for event waits for: a oneOf is beyond goverter, so
@@ -408,7 +403,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
-// goverter:extend stepName
 // goverter:extend waitForEventAwaits
 // goverter:extend splitPathStepViews
 // goverter:extend pathStepViews
@@ -442,6 +436,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
+	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
+	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
 	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
@@ -514,6 +510,132 @@ type Converter interface {
 	// goverter:map . Response | broadcastResource
 	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
+	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | automationResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	AutomationETagged(source *ent.Automation) (externalapi.AutomationsGetOKHeaders, error)
+	// An Automation a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | automationLocation
+	// goverter:map . Response | automationResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	AutomationCreated(source *ent.Automation) (externalapi.AutomationResourceHeaders, error)
+	// A Rule a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | ruleResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	RuleETagged(source *ent.Rule) (externalapi.RulesGetOKHeaders, error)
+	// A Rule a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | ruleLocation
+	// goverter:map . Response | ruleResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	RuleCreated(source *ent.Rule) (externalapi.RuleResourceHeaders, error)
+	// A Segment a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | segmentResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SegmentETagged(source *ent.Segment) (externalapi.SegmentsGetOKHeaders, error)
+	// A Segment a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | segmentLocation
+	// goverter:map . Response | segmentResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
+	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | templateResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TemplateETagged(source *ent.EmailTemplate) externalapi.TemplatesGetOKHeaders
+	// A Template a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | templateLocation
+	// goverter:map . Response | templateResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TemplateCreated(source *ent.EmailTemplate) externalapi.TemplateResourceHeaders
+	// A Custom field a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | customFieldResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	CustomFieldETagged(source *ent.CustomField) externalapi.CustomFieldResourceHeaders
+	// The Brand kit a read answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	BrandKitETagged(source brandkits.Kit) externalapi.BrandKitResourceHeaders
+	// A Suppression a create answers: where it is read.
+	// goverter:map ID Location | suppressionLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SuppressionCreated(source *ent.Suppression) externalapi.SuppressionResourceHeaders
+	// An Unsubscribe a create answers: where it is read.
+	// goverter:map ID Location | unsubscribeLocation
+	// goverter:map . Response | unsubscribeResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	UnsubscribeCreated(source *ent.Unsubscribe) externalapi.UnsubscribeResourceHeaders
+	// A Confirmation a create answers: where it is read.
+	// goverter:map ID Location | confirmationLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	ConfirmationCreated(source *ent.Confirmation) externalapi.ConfirmationResourceHeaders
+	// An Engagement tracking consent a create answers: where it is read.
+	// goverter:map Consent.ID Location | engagementTrackingLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	EngagementTrackingCreated(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsentHeaders
+	// A minted token a create answers, with its secret, once, and where it is read.
+	// goverter:map Token Location | tokenLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TokenMinted(source apitokens.Minted) externalapi.CreateApiTokenResponseHeaders
+	// goverter:map Value Token
+	// goverter:map Token TokenInfo
+	MintedToResponse(source apitokens.Minted) externalapi.CreateApiTokenResponse
+	// A Webhook a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WebhookETagged(source externalapi.WebhookResource) externalapi.WebhooksGetOKHeaders
+	// A Webhook a create answers: where it is read and its Revision as the ETag.
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map ID Location | webhookLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WebhookCreated(source externalapi.WebhookResource) externalapi.WebhookResourceHeaders
+	// An Integration a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	IntegrationETagged(source externalapi.IntegrationResource) externalapi.IntegrationsGetOKHeaders
+	// An Integration a create answers: where it is read and its Revision as the ETag.
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map ID Location | integrationLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	IntegrationCreated(source externalapi.IntegrationResource) externalapi.IntegrationResourceHeaders
+	// The Workspace a read answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WorkspaceETagged(source externalapi.WorkspaceResource) externalapi.WorkspaceResourceHeaders
+	// A Sending domain a create answers: where it is read.
+	// goverter:skipCopySameType
+	// goverter:map ID Location | sendingDomainLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SendingDomainCreated(source externalapi.SendingDomainResource) externalapi.SendingDomainResourceHeaders
+	// A Tracking domain a create answers: where it is read.
+	// goverter:skipCopySameType
+	// goverter:map ID Location | trackingDomainLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TrackingDomainCreated(source externalapi.TrackingDomainResource) externalapi.TrackingDomainResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
 	// report is null.
@@ -712,7 +834,6 @@ type Converter interface {
 	SplitStepToResource(source automations.SplitView) (externalapi.SplitStep, error)
 	WaitForEventStepToResource(source automations.WaitForEventView) (externalapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (externalapi.SplitPath, error)
-	// goverter:ignore Value
 	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:ignore Value
 	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
@@ -732,7 +853,6 @@ type Converter interface {
 	// goverter:map ClaimedAt CreatedAt
 	// goverter:map TemplateID TemplateId | nilEntityID
 	// goverter:map . Status | messageStatus
-	// goverter:map . Destination | messageDestination
 	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
@@ -836,7 +956,7 @@ type Converter interface {
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
-	// goverter:map . TriggerEvents | ruleTriggerEvents
+	// goverter:map . TriggerEvents | github.com/getsphericon/sphericon/internal/domain/orchestration/rules:Triggers
 	RuleVersionToResource(source *ent.RuleVersion) (externalapi.RuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
@@ -891,8 +1011,6 @@ type Converter interface {
 	// goverter:map Found | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) externalapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
-	// goverter:map PermissionNeeded | envelopePermission
-	// goverter:map CheckedAt | envelopeCheckedAt
 	SendingDomainEnvelopeToResource(source sendingdomains.Envelope) externalapi.SendingDomainEnvelope
 	// goverter:map OnMXFailure OnMxFailure
 	SendingDomainMailFromToResource(source messaging.MailFrom) externalapi.SendingDomainMailFrom
@@ -918,6 +1036,10 @@ type Converter interface {
 	AuditEntryToResource(source auditlog.View) externalapi.AuditEntryResource
 	// goverter:useEmptyOnNil:slice
 	AuditEntriesToResources(source []auditlog.View) []externalapi.AuditEntryResource
+	// A page of the Audit log: its cursor is absent on the last page.
+	// goverter:map Entries Items
+	// goverter:map Next NextCursor | omitEmpty
+	AuditEntryList(source auditlog.Page) externalapi.AuditEntryList
 	// An entry's actor and target are columns of the entry, nested in the contract.
 	// goverter:map ActorKind Kind
 	// goverter:map ActorID ID
@@ -991,8 +1113,9 @@ type Converter interface {
 	// stored rows, so the ent JSON tags are never the public format.
 	ContactToExport(source *ent.Contact) externalapi.ContactExportContact
 	TagToExport(source *ent.Tag) externalapi.ContactExportTag
+	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) externalapi.ContactExportVisitor
-	// goverter:map . Properties | eventProperties
+	// goverter:map . VisitorNamespace | eventVisitorNamespace
 	EventToExport(source *ent.Event) externalapi.ContactExportEvent
 	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) externalapi.ContactExportUnsubscribe
@@ -1112,6 +1235,8 @@ type Converter interface {
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
+	// goverter:enum:transform value
+	VisitorNamespaceToResource(source eventsource.Platform) externalapi.ContactExportVisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
@@ -1274,11 +1399,6 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 // goverter:context windowDays
 func windowDaysOf(windowDays int32) int32 { return windowDays }
 
-// eventProperties is an Event's properties as a client sees them.
-func eventProperties(e *ent.Event) externalapi.NilJsonObject {
-	return jsonObject(e.Properties)
-}
-
 func jsonObject(m map[string]any) externalapi.NilJsonObject {
 	return convert.NilObject[externalapi.NilJsonObject](convert.RawObject[externalapi.JsonObject](m))
 }
@@ -1308,6 +1428,36 @@ func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastReso
 	return externalapi.TelegramBroadcastResourceChannelTelegram
 }
 
+// automationResource is an Automation as its resource, which the wrappers of an answer carry.
+func automationResource(c Converter, a *ent.Automation) (externalapi.AutomationResource, error) {
+	return c.AutomationToResource(a)
+}
+
+// ruleResource is a Rule as its resource, which the wrappers of an answer carry.
+func ruleResource(c Converter, r *ent.Rule) (externalapi.RuleResource, error) {
+	return c.RuleToResource(r)
+}
+
+// segmentResource is a Segment as its resource, which the wrappers of an answer carry.
+func segmentResource(c Converter, s *ent.Segment) (externalapi.SegmentResource, error) {
+	return c.SegmentToResource(s)
+}
+
+// templateResource is a Template as its resource, which the wrappers of an answer carry.
+func templateResource(c Converter, t *ent.EmailTemplate) externalapi.TemplateResource {
+	return c.EmailTemplateToResource(t)
+}
+
+// customFieldResource is a Custom field as its resource, which the wrappers of an answer carry.
+func customFieldResource(c Converter, f *ent.CustomField) externalapi.CustomFieldResource {
+	return c.CustomFieldToResource(f)
+}
+
+// unsubscribeResource is an Unsubscribe as its resource, which the wrappers of an answer carry.
+func unsubscribeResource(c Converter, u *ent.Unsubscribe) externalapi.UnsubscribeResource {
+	return c.UnsubscribeToResource(u)
+}
+
 // broadcastResource is a Broadcast as its Channel's resource, the shape `channel` chooses.
 func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResource {
 	switch b.Channel {
@@ -1324,7 +1474,7 @@ func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResou
 
 // broadcastLocation is where the Broadcast is read.
 func broadcastLocation(b *ent.Broadcast) string {
-	return apilinks.BroadcastsGet(strconv.FormatInt(b.ID, 10)).String()
+	return apilinks.BroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 // emailContentChannel is the Channel email's content names.
@@ -1518,14 +1668,6 @@ func messageStatus(c Converter, m *ent.OutboundMessage) externalapi.MessageStatu
 	return c.DeliveryStatusToResource(outboundmessages.DeliveryStatusOf(m))
 }
 
-// messageDestination is null once an Erasure cleared the destination.
-func messageDestination(m *ent.OutboundMessage) externalapi.NilString {
-	if m.Destination == "" {
-		return externalapi.NilString{Null: true}
-	}
-	return externalapi.NewNilString(m.Destination)
-}
-
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
@@ -1558,8 +1700,8 @@ func enrollmentOccurrence(stored *datetrigger.StoredOccurrence) externalapi.OptE
 
 // enrollmentAwaited is what the enrollment keeps of the Events its Wait for event Steps arrived on
 // (ADR 0136), by name; empty once it ended.
-func enrollmentAwaited(c Converter, r ent.AutomationRun) []externalapi.KeptEvent {
-	return c.KeptEventsToResources(automations.KeptEvents(&r))
+func enrollmentAwaited(c Converter, r *ent.AutomationRun) []externalapi.KeptEvent {
+	return c.KeptEventsToResources(automations.KeptEvents(r))
 }
 
 // awaitedProperties is a kept Event's properties, an empty object when it kept none.
@@ -1569,8 +1711,8 @@ func awaitedProperties(m map[string]any) externalapi.JsonObject {
 
 // enrollmentHTTP is what the enrollment keeps of the responses its HTTP steps received (ADR 0161),
 // by name: empty unless it was read with them, and once it ended.
-func enrollmentHTTP(c Converter, r ent.AutomationRun) []externalapi.KeptResponse {
-	return c.KeptResponsesToResources(automations.KeptResponses(&r))
+func enrollmentHTTP(c Converter, r *ent.AutomationRun) []externalapi.KeptResponse {
+	return c.KeptResponsesToResources(automations.KeptResponses(r))
 }
 
 // keptBody is the JSON object a kept response carried, absent when its body was dropped; a kept
@@ -1592,7 +1734,7 @@ func keptDropped(c Converter, d *automationstep.BodyDropped) externalapi.OptHttp
 }
 
 // enrollmentFailure is the enrollment's failure detail; absent unless it failed.
-func enrollmentFailure(c Converter, r ent.AutomationRun) externalapi.OptEnrollmentFailure {
+func enrollmentFailure(c Converter, r *ent.AutomationRun) externalapi.OptEnrollmentFailure {
 	if r.FailureKind == nil {
 		return externalapi.OptEnrollmentFailure{}
 	}
@@ -1624,8 +1766,8 @@ func auditDiff(d map[string]jx.Raw) externalapi.NilJsonObject {
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
-func webhookFailure(c Converter, e ent.WebhookEndpoint) externalapi.OptWebhookFailure {
-	h := webhookendpoints.HealthOf(&e)
+func webhookFailure(c Converter, e *ent.WebhookEndpoint) externalapi.OptWebhookFailure {
+	h := webhookendpoints.HealthOf(e)
 	if h.ConsecutiveFailures == nil || h.FailingSince == nil || h.LastFailureAt == nil || h.LastErrorKind == nil {
 		return externalapi.OptWebhookFailure{}
 	}
@@ -1678,13 +1820,10 @@ func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfi
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
-func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsVerified(&d) }
+func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
 // webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
-func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
-
-// ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
-func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
+func webhookEnabled(e *ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVersion, error) {
@@ -1753,11 +1892,68 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 	return convert.NilVia[externalapi.NilSendCap](v, c.SendCapToResource)
 }
 
-// revision is a row's revision (ADR 0119) as the contract carries it.
-
 // contactLocation is where the Contact is read.
 func contactLocation(c *ent.Contact) string {
-	return apilinks.ContactsGet(strconv.FormatInt(c.ID, 10)).String()
+	return apilinks.ContactsGet(convert.ID[string](c.ID)).String()
+}
+
+// automationLocation is where the Automation is read.
+func automationLocation(id int64) string {
+	return apilinks.AutomationsGet(convert.ID[string](id)).String()
+}
+
+// ruleLocation is where the Rule is read.
+func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string](id)).String() }
+
+// segmentLocation is where the Segment is read.
+func segmentLocation(id int64) string { return apilinks.SegmentsGet(convert.ID[string](id)).String() }
+
+// templateLocation is where the Template is read.
+func templateLocation(id int64) string { return apilinks.TemplatesGet(convert.ID[string](id)).String() }
+
+// suppressionLocation is where the Suppression is read.
+func suppressionLocation(id int64) string {
+	return apilinks.SuppressionsGet(convert.ID[string](id)).String()
+}
+
+// unsubscribeLocation is where the Unsubscribe is read.
+func unsubscribeLocation(id int64) string {
+	return apilinks.UnsubscribesGet(convert.ID[string](id)).String()
+}
+
+// confirmationLocation is where the Confirmation is read.
+func confirmationLocation(id int64) string {
+	return apilinks.ConfirmationsGet(convert.ID[string](id)).String()
+}
+
+// engagementTrackingLocation is where the Engagement tracking consent is read.
+func engagementTrackingLocation(id int64) string {
+	return apilinks.EngagementTrackingGet(convert.ID[string](id)).String()
+}
+
+// tokenLocation is where the API token is read.
+func tokenLocation(t *ent.ApiToken) string {
+	return apilinks.AuthTokensGet(convert.ID[string](t.ID)).String()
+}
+
+// webhookLocation is where the Webhook is read.
+func webhookLocation(id externalapi.EntityId) string {
+	return apilinks.WebhooksGet(string(id)).String()
+}
+
+// integrationLocation is where the Integration is read.
+func integrationLocation(id externalapi.EntityId) string {
+	return apilinks.IntegrationsGet(string(id)).String()
+}
+
+// sendingDomainLocation is where the Sending domain is read.
+func sendingDomainLocation(id externalapi.EntityId) string {
+	return apilinks.SendingDomainsGet(string(id)).String()
+}
+
+// trackingDomainLocation is where the Tracking domain is read.
+func trackingDomainLocation(id externalapi.EntityId) string {
+	return apilinks.TrackingDomainsGet(string(id)).String()
 }
 
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.
@@ -1766,6 +1962,7 @@ func keepSummary(s externalapi.BroadcastSummary) externalapi.BroadcastSummary { 
 // revisionETag is the ETag of the Revision a contract resource carries.
 func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }
 
+// revision is a row's revision (ADR 0119) as the contract carries it.
 func revision(v int64) externalapi.Revision {
 	return externalapi.Revision(v)
 }
@@ -1793,23 +1990,7 @@ func minuteOfDay(v int) externalapi.MinuteOfDay { return externalapi.MinuteOfDay
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) externalapi.NilSendingDomainMailFrom {
-	if v == nil {
-		return externalapi.NilSendingDomainMailFrom{Null: true}
-	}
-	return externalapi.NewNilSendingDomainMailFrom(c.SendingDomainMailFromToResource(*v))
-}
-
-// envelopePermission is the permission an unknown envelope needs, null for any other envelope.
-func envelopePermission(v string) externalapi.NilString {
-	if v == "" {
-		return externalapi.NilString{Null: true}
-	}
-	return externalapi.NewNilString(v)
-}
-
-// envelopeCheckedAt is when an envelope was read, null when it never was.
-func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
-	return externalapi.NewNilTimestampFromPtr((*externalapi.Timestamp)(v))
+	return convert.NilVia[externalapi.NilSendingDomainMailFrom](v, c.SendingDomainMailFromToResource)
 }
 
 func controlGroupShare(v int) externalapi.ControlGroupShare {
@@ -1935,6 +2116,26 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
 }
 
+// visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
+// (the export loads the Event source edge).
+func visitorNamespace(c Converter, v *ent.Visitor) externalapi.ContactExportVisitorNamespace {
+	if v.Edges.EventSource == nil {
+		return externalapi.ContactExportVisitorNamespaceTracker
+	}
+	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
+}
+
+// eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
+func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilContactExportVisitorNamespace {
+	switch {
+	case e.VisitorID == nil:
+		return externalapi.NilContactExportVisitorNamespace{Null: true}
+	case e.Edges.EventSource == nil:
+		return externalapi.NewNilContactExportVisitorNamespace(externalapi.ContactExportVisitorNamespaceTracker)
+	}
+	return externalapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
+}
+
 // unsubscribeSendingSource is the Sending source an opt-out is of.
 func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) externalapi.SendingSource {
 	return sendingSource(c, u.SendingSource, u.AutomationID)
@@ -1977,11 +2178,12 @@ func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) exte
 	return convert.NilVia[externalapi.NilDestinationSuppression](v, c.DestinationSuppressionToResource)
 }
 
-// nilOptOutMessage is null exactly when the opt-out's Event names no message.
+// nilStandingOptOut is null exactly when no opt-out stands.
 func nilStandingOptOut(c Converter, v *contactconsent.OptOut) externalapi.NilStandingOptOut {
 	return convert.NilVia[externalapi.NilStandingOptOut](v, c.StandingOptOutToResource)
 }
 
+// nilOptOutMessage is null exactly when the opt-out's Event names no message.
 func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOptOutMessage {
 	return convert.NilVia[externalapi.NilOptOutMessage](v, c.OptOutMessageToResource)
 }

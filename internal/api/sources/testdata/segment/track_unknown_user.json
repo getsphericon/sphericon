@@ -1,0 +1,9 @@
+{
+  "channel": "server",
+  "event": "Course Started",
+  "messageId": "node-unknown-1",
+  "properties": { "course": "go-basics" },
+  "timestamp": "2026-12-11T10:00:00.000Z",
+  "type": "track",
+  "userId": "nobody-has-this-id"
+}

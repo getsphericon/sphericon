@@ -1535,6 +1535,8 @@ const (
 	ContactGlobexReaderEmail = "reader@globex.test"
 	// ContactGlobexReaderID is from fixtures/contacts.
 	ContactGlobexReaderID = 901
+	// ContactGothamEventSourceID is from fixtures/contacts.
+	ContactGothamEventSourceID = 20106
 	// ContactHalcyonIdaEmail is from fixtures/contacts.
 	ContactHalcyonIdaEmail = "ida@halcyon.example"
 	// ContactHalcyonIdaID is from fixtures/contacts.
@@ -1795,6 +1797,12 @@ const (
 	CustomFieldInitrodeInjectionKey = "x' IS NOT NULL AND (SELECT count(*) FROM users)>0 AND 'a"
 	// CustomFieldInitrodeInjectionName is from fixtures/custom_fields.
 	CustomFieldInitrodeInjectionName = "Injection-looking key"
+	// CustomFieldStarkPlanID is from fixtures/custom_fields.
+	CustomFieldStarkPlanID = 8700
+	// CustomFieldStarkPlanKey is from fixtures/custom_fields.
+	CustomFieldStarkPlanKey = "plan"
+	// CustomFieldStarkPlanName is from fixtures/custom_fields.
+	CustomFieldStarkPlanName = "Plan"
 	// CustomFieldWonkaPlanID is from fixtures/custom_fields.
 	CustomFieldWonkaPlanID = 5572
 	// CustomFieldWonkaPlanKey is from fixtures/custom_fields.
@@ -2435,6 +2443,14 @@ const (
 	EventSoukClickID = 7200
 	// EventSoukClickURL is from fixtures/events.
 	EventSoukClickURL = "https://shop.test/"
+	// EventSourceAcmeRudderStackID is from fixtures/event_sources.
+	EventSourceAcmeRudderStackID = 4
+	// EventSourceGlobexSegmentID is from fixtures/event_sources.
+	EventSourceGlobexSegmentID = 1
+	// EventSourceStarkRudderStackID is from fixtures/event_sources.
+	EventSourceStarkRudderStackID = 3
+	// EventSourceStarkSegmentID is from fixtures/event_sources.
+	EventSourceStarkSegmentID = 2
 	// EventTaggedGoneTagAction is from fixtures/events.
 	EventTaggedGoneTagAction = "contact.tagged"
 	// EventTaggedGoneTagEmail is from fixtures/events.

@@ -482,8 +482,8 @@ test('the Contacts card shows the new Contacts by source and links to the report
       body: {
         total: 5,
         timeseries: [
-          { date: '2026-10-30', manual: 0, api: 1, tracker: 0, import: 2 },
-          { date: '2026-10-31', manual: 0, api: 2, tracker: 0, import: 0 },
+          { date: '2026-10-30', manual: 0, api: 1, tracker: 0, eventSource: 0, import: 2 },
+          { date: '2026-10-31', manual: 0, api: 2, tracker: 0, eventSource: 0, import: 0 },
         ],
       },
     }),

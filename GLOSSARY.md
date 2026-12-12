@@ -228,7 +228,10 @@ _Avoid_: Event submission, track call
 
 **Event source**:
 A Workspace's door for the Events and Identify calls a customer data platform forwards, one per
-platform (Segment, RudderStack), authenticated by its own **Key**. It records what the external API
+platform (Segment, RudderStack), made on the platform's first connect and kept for its Visitors,
+never archived or discarded. It is authenticated by its own **Key**, which is what an Owner or Admin
+issues, regenerates and revokes: without a Key the Event source is disconnected and receives nothing,
+with its Visitors intact. It records what the external API
 records, creates the Contacts it names as a claim, and records an Event that arrives after the
 live window as a **Backfill**. Its Identify is a claim unless an Owner or Admin declares that it
 receives only server-side sources.
@@ -1593,7 +1596,8 @@ _Avoid_: Connection (too general a word to reserve), OAuth grant, authorized app
 **Key** (collect key / ingest key / Event source key):
 A bare, single-purpose secret string for one job — a Workspace's `collect_key` (browser tracking
 ingestion), an Integration's ingest key (the path of its Ingest hook, so it also names the
-Workspace) and an **Event source**'s key (sent as a bearer header, since its platform can send one).
+Workspace) and an **Event source**'s key (sent as a bearer header, since its platform can send one;
+revoking it disconnects the Event source, which stays).
 No scopes and no expiry, wherever it travels. The deliberate counterpart to an API token.
 _Avoid_: Token (for these), API key
 

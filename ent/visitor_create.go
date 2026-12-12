@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -63,6 +64,20 @@ func (_c *VisitorCreate) SetWorkspaceID(v int64) *VisitorCreate {
 // SetVisitorID sets the "visitor_id" field.
 func (_c *VisitorCreate) SetVisitorID(v string) *VisitorCreate {
 	_c.mutation.SetVisitorID(v)
+	return _c
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (_c *VisitorCreate) SetEventSourceID(v int64) *VisitorCreate {
+	_c.mutation.SetEventSourceID(v)
+	return _c
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_c *VisitorCreate) SetNillableEventSourceID(v *int64) *VisitorCreate {
+	if v != nil {
+		_c.SetEventSourceID(*v)
+	}
 	return _c
 }
 
@@ -133,6 +148,11 @@ func (_c *VisitorCreate) AddStartTokens(v ...*StartToken) *VisitorCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddStartTokenIDs(ids...)
+}
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_c *VisitorCreate) SetEventSource(v *EventSource) *VisitorCreate {
+	return _c.SetEventSourceID(v.ID)
 }
 
 // SetContact sets the "contact" edge to the Contact entity.
@@ -312,6 +332,23 @@ func (_c *VisitorCreate) createSpec() (*Visitor, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   visitor.EventSourceTable,
+			Columns: []string{visitor.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EventSourceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.ContactIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -466,6 +503,9 @@ func (u *VisitorUpsertOne) UpdateNewValues() *VisitorUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(visitor.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.EventSourceID(); exists {
+			s.SetIgnore(visitor.FieldEventSourceID)
 		}
 	}))
 	return u
@@ -759,6 +799,9 @@ func (u *VisitorUpsertBulk) UpdateNewValues() *VisitorUpsertBulk {
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(visitor.FieldCreatedAt)
+			}
+			if _, exists := b.mutation.EventSourceID(); exists {
+				s.SetIgnore(visitor.FieldEventSourceID)
 			}
 		}
 	}))
