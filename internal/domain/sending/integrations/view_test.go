@@ -3,6 +3,7 @@ package integrations_test
 import (
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -68,4 +69,19 @@ func ids(views []integrations.View) []int64 {
 
 func hooks(views []integrations.View) []string {
 	return lo.Map(views, func(v integrations.View, _ int) string { return v.HookURL })
+}
+
+// A secret with a stored value reads as the mask a write may send back; the other params are as
+// saved, and the View's own are left alone.
+func TestMaskedParamsShowTheMaskInPlaceOfASecret(t *testing.T) {
+	v := integrations.View{
+		Params:     map[string]jx.Raw{"region": jx.Raw(`"eu"`)},
+		SecretsSet: []string{"token"},
+	}
+
+	masked := v.MaskedParams()
+
+	assert.Equal(t, map[string]jx.Raw{"region": jx.Raw(`"eu"`), "token": jx.Raw(`"` + integrations.SecretMask + `"`)}, masked)
+	assert.NotContains(t, v.Params, "token")
+	assert.Equal(t, map[string]jx.Raw{}, integrations.View{}.MaskedParams(), "no params read as an empty object")
 }
