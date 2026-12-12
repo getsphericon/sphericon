@@ -101,6 +101,10 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   API) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
   its reason, assigned by the handler after the call, and a value of the request outside the mapped part (a
   batch's flag on each of its Events) is a `goverter:context` argument.
+  A response converter (a `goverter:converter` interface not named `...Inputs`) takes no `goverter:ignore` on any
+  method (ADR 0239): goverter's check that every field is mapped then covers every resource; map the field with
+  `goverter:map` (a helper, or a `goverter:context` argument for a value the row lacks). Only the input converters
+  (`Inputs`, `StaffInputs`, `ServiceInputs`) keep it.
 - **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `openapi/*.openapi.json`
   and fails on a hand-written copy of its values: a Go list, `case` list or TypeScript array (its
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
