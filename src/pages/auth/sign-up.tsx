@@ -183,7 +183,7 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
       await mutation.mutateAsync({
         body: {
           ...omit(value, ['confirm']),
-          ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+          ...botCheck.body,
         },
       })
     }
