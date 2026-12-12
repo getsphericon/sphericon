@@ -13,17 +13,10 @@ model SiteJoinDomainResource {
   /** The canonical domain: lower case, Unicode as punycode */
   domain: string;
 
-  /** Whether the TXT record was found and the Workspace holds the domain */
-  verified: boolean;
+  ...DnsProof;
 
   /** The TXT record to publish to prove the domain */
   record: DnsRecord;
-
-  /** When the TXT record was most recently checked (null = never) */
-  lastCheckedAt: Timestamp | null;
-
-  /** When the domain most recently became verified (null = pending) */
-  verifiedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

@@ -114,7 +114,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # When the DKIM DNS was most recently checked (null = never)
+        # When the DNS record was most recently checked (null = never)
         def last_checked_at
           @backing_store.get("lastCheckedAt")
         end
@@ -141,7 +141,7 @@ module Sphericon
           @backing_store.set("verificationLostAt", value)
         end
 
-        # Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+        # Whether the domain is verified now: its DNS record was found
         def verified
           @backing_store.get("verified")
         end
@@ -150,7 +150,7 @@ module Sphericon
           @backing_store.set("verified", value)
         end
 
-        # When the domain most recently became verified (null = never); kept after a loss
+        # When the domain most recently became verified (null = never verified or pending)
         def verified_at
           @backing_store.get("verifiedAt")
         end

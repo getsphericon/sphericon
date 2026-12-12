@@ -164,7 +164,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("id");
     }
     /**
-     * Gets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
+     * Gets the lastCheckedAt property value. When the DNS record was most recently checked (null = never)
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
@@ -188,7 +188,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("verificationLostAt");
     }
     /**
-     * Gets the verified property value. Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+     * Gets the verified property value. Whether the domain is verified now: its DNS record was found
      * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
@@ -196,7 +196,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("verified");
     }
     /**
-     * Gets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
+     * Gets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
@@ -312,7 +312,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the lastCheckedAt property value. When the DKIM DNS was most recently checked (null = never)
+     * Sets the lastCheckedAt property value. When the DNS record was most recently checked (null = never)
      * @param value Value to set for the lastCheckedAt property.
      */
     public void setLastCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
@@ -333,14 +333,14 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("verificationLostAt", value);
     }
     /**
-     * Sets the verified property value. Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+     * Sets the verified property value. Whether the domain is verified now: its DNS record was found
      * @param value Value to set for the verified property.
      */
     public void setVerified(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("verified", value);
     }
     /**
-     * Sets the verifiedAt property value. When the domain most recently became verified (null = never); kept after a loss
+     * Sets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
      * @param value Value to set for the verifiedAt property.
      */
     public void setVerifiedAt(@jakarta.annotation.Nullable final Timestamp value) {

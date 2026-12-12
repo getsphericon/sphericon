@@ -24303,6 +24303,39 @@
         },
         "description": "The Suppression standing on a Destination: why, and since when"
       },
+      "DnsProof": {
+        "type": "object",
+        "required": ["verified", "lastCheckedAt", "verifiedAt"],
+        "properties": {
+          "verified": {
+            "type": "boolean",
+            "description": "Whether the domain is verified now: its DNS record was found"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the DNS record was most recently checked (null = never)"
+          },
+          "verifiedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the domain most recently became verified (null = never verified or pending)"
+          }
+        },
+        "description": "The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published."
+      },
       "DnsRecord": {
         "type": "object",
         "required": ["type", "host", "value"],
@@ -32532,13 +32565,13 @@
           "domain",
           "dkimSelector",
           "verified",
+          "lastCheckedAt",
+          "verifiedAt",
           "dkimRecord",
           "envelopes",
           "dmarcRecord",
           "dmarcCheckedAt",
           "dmarcFoundAt",
-          "lastCheckedAt",
-          "verifiedAt",
           "verificationLostAt",
           "discardedAt",
           "createdAt",
@@ -32559,7 +32592,29 @@
           },
           "verified": {
             "type": "boolean",
-            "description": "Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since"
+            "description": "Whether the domain is verified now: its DNS record was found"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the DNS record was most recently checked (null = never)"
+          },
+          "verifiedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the domain most recently became verified (null = never verified or pending)"
           },
           "dkimRecord": {
             "$ref": "#/components/schemas/DnsRecord",
@@ -32597,28 +32652,6 @@
               }
             ],
             "description": "When a lookup first found a DMARC record published for the domain, at the domain or a parent\nof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).\nThe domain is bulk-ready while it is set (ADR 0012); it never gates sending."
-          },
-          "lastCheckedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the DKIM DNS was most recently checked (null = never)"
-          },
-          "verifiedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the domain most recently became verified (null = never); kept after a loss"
           },
           "verificationLostAt": {
             "anyOf": [

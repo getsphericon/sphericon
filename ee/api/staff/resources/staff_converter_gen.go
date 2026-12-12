@@ -6,6 +6,7 @@ package resources
 import (
 	"fmt"
 	abusedetector "github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	ent "github.com/getsphericon/sphericon/ent"
 	signupsurveyresponse "github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
@@ -15,6 +16,7 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"time"
 )
 
 type StaffConverterImpl struct{}
@@ -31,15 +33,23 @@ func (c *StaffConverterImpl) AbuseMetricToResource(source abusewarning.Metric) s
 	}
 	return staffeeapiAbuseMetric
 }
-func (c *StaffConverterImpl) AbuseToResource(source *ent.Workspace) staffee.StaffAbuse {
+func (c *StaffConverterImpl) AbuseToResource(source workspaceoversight.WorkspaceDetail) staffee.StaffAbuse {
 	var staffeeapiStaffAbuse staffee.StaffAbuse
-	if source != nil {
-		staffeeapiStaffAbuse.Exempt = (*source).AbuseExempt
-		staffeeapiStaffAbuse.ClearedAt = nilTimestamp((*source).ClearedAt)
-		staffeeapiStaffAbuse.WarningNotifiedAt = abuseWarningNotifiedAt(source)
-		staffeeapiStaffAbuse.FreezeNotifiedAt = abuseFreezeNotifiedAt(source)
-		// staffeeapiStaffAbuse.Warning: ignore
+	var pBool *bool
+	if source.Workspace != nil {
+		pBool = &source.Workspace.AbuseExempt
 	}
+	if pBool != nil {
+		staffeeapiStaffAbuse.Exempt = *pBool
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = source.Workspace.ClearedAt
+	}
+	staffeeapiStaffAbuse.ClearedAt = nilTimestamp(pTimeTime)
+	staffeeapiStaffAbuse.WarningNotifiedAt = abuseWarningNotifiedAt(source.Workspace)
+	staffeeapiStaffAbuse.FreezeNotifiedAt = abuseFreezeNotifiedAt(source.Workspace)
+	staffeeapiStaffAbuse.Warning = abuseWarning(c, source.Breach)
 	return staffeeapiStaffAbuse
 }
 func (c *StaffConverterImpl) AuditActorToResource(source auditlog.View) staffee.StaffAuditActor {
@@ -117,7 +127,7 @@ func (c *StaffConverterImpl) DomainRatesToResource(source abusedetector.DomainRa
 	staffeeapiStaffDomainRates.BounceRate = c.RateToResource(source.Bounce)
 	return staffeeapiStaffDomainRates
 }
-func (c *StaffConverterImpl) HoldToResource(source *ent.Hold) staffee.StaffHold {
+func (c *StaffConverterImpl) HoldToResource(source *ent.Hold, context int64) staffee.StaffHold {
 	var staffeeapiStaffHold staffee.StaffHold
 	if source != nil {
 		staffeeapiStaffHold.ID = StaffeeEntityID((*source).ID)
@@ -127,16 +137,16 @@ func (c *StaffConverterImpl) HoldToResource(source *ent.Hold) staffee.StaffHold 
 		staffeeapiStaffHold.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffHold.ExpiresAt = staffTimestamp((*source).ExpiresAt)
 		staffeeapiStaffHold.SetBy = (*source).SetBy
-		// staffeeapiStaffHold.SetByCurrentStaff: ignore
+		staffeeapiStaffHold.SetByCurrentStaff = setByCurrentStaff(source, context)
 		staffeeapiStaffHold.ActionUrl = staffee.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return staffeeapiStaffHold
 }
-func (c *StaffConverterImpl) HoldsToResources(source []*ent.Hold) []staffee.StaffHold {
+func (c *StaffConverterImpl) HoldsToResources(source []*ent.Hold, context int64) []staffee.StaffHold {
 	var staffeeapiStaffHoldList []staffee.StaffHold
 	staffeeapiStaffHoldList = make([]staffee.StaffHold, len(source))
 	for i := 0; i < len(source); i++ {
-		staffeeapiStaffHoldList[i] = c.HoldToResource(source[i])
+		staffeeapiStaffHoldList[i] = c.HoldToResource(source[i], context)
 	}
 	return staffeeapiStaffHoldList
 }
@@ -147,12 +157,14 @@ func (c *StaffConverterImpl) RateToResource(source reputation.Rate) staffee.Staf
 	staffeeapiStaffRate.Rate = staffee.NewNilFloat64FromPtr(source.Rate)
 	return staffeeapiStaffRate
 }
-func (c *StaffConverterImpl) SendCapToResource(source *ent.Workspace) staffee.StaffSendCap {
+func (c *StaffConverterImpl) SendCapToResource(source workspaceoversight.WorkspaceDetail) staffee.StaffSendCap {
 	var staffeeapiStaffSendCap staffee.StaffSendCap
-	if source != nil {
-		staffeeapiStaffSendCap.PerDay = nilMaxPerDay((*source).SendCap)
-		// staffeeapiStaffSendCap.SentLast24h: ignore
+	var pInt *int
+	if source.Workspace != nil {
+		pInt = source.Workspace.SendCap
 	}
+	staffeeapiStaffSendCap.PerDay = nilMaxPerDay(pInt)
+	staffeeapiStaffSendCap.SentLast24h = sentCount(source.SentLast24h)
 	return staffeeapiStaffSendCap
 }
 func (c *StaffConverterImpl) SignupCompanySizeToResource(source signupsurveyresponse.CompanySize) staffee.SignupCompanySize {
@@ -300,22 +312,50 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 	}
 	return staffeeapiStaffSuspensionActorKind
 }
-func (c *StaffConverterImpl) WorkspaceDetailToResource(source *ent.Workspace) staffee.StaffWorkspaceDetailResource {
+func (c *StaffConverterImpl) WorkspaceDetailToResource(source workspaceoversight.WorkspaceDetail, context int64) staffee.StaffWorkspaceDetailResource {
 	var staffeeapiStaffWorkspaceDetailResource staffee.StaffWorkspaceDetailResource
-	if source != nil {
-		staffeeapiStaffWorkspaceDetailResource.ID = StaffeeEntityID((*source).ID)
-		staffeeapiStaffWorkspaceDetailResource.Name = (*source).Name
-		staffeeapiStaffWorkspaceDetailResource.CreatedAt = staffTimestamp((*source).CreatedAt)
-		staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		staffeeapiStaffWorkspaceDetailResource.ErasedAt = nilTimestamp((*source).ErasedAt)
-		staffeeapiStaffWorkspaceDetailResource.Suspension = workspaceSuspension(c, source)
-		staffeeapiStaffWorkspaceDetailResource.Exempt = (*source).AbuseExempt
-		staffeeapiStaffWorkspaceDetailResource.Warned = abuseWarned(source)
-		// staffeeapiStaffWorkspaceDetailResource.Holds: ignore
-		// staffeeapiStaffWorkspaceDetailResource.Deliverability: ignore
-		// staffeeapiStaffWorkspaceDetailResource.Abuse: ignore
-		// staffeeapiStaffWorkspaceDetailResource.SendCap: ignore
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
 	}
+	if pInt64 != nil {
+		staffeeapiStaffWorkspaceDetailResource.ID = StaffeeEntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		staffeeapiStaffWorkspaceDetailResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = &source.Workspace.CreatedAt
+	}
+	staffeeapiStaffWorkspaceDetailResource.CreatedAt = c.pTimeTimeToStaffeeapiTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.DiscardedAt
+	}
+	staffeeapiStaffWorkspaceDetailResource.DiscardedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Workspace != nil {
+		pTimeTime3 = source.Workspace.ErasedAt
+	}
+	staffeeapiStaffWorkspaceDetailResource.ErasedAt = nilTimestamp(pTimeTime3)
+	staffeeapiStaffWorkspaceDetailResource.Suspension = workspaceSuspension(c, source.Workspace)
+	var pBool *bool
+	if source.Workspace != nil {
+		pBool = &source.Workspace.AbuseExempt
+	}
+	if pBool != nil {
+		staffeeapiStaffWorkspaceDetailResource.Exempt = *pBool
+	}
+	staffeeapiStaffWorkspaceDetailResource.Warned = abuseWarned(source.Workspace)
+	staffeeapiStaffWorkspaceDetailResource.Holds = c.HoldsToResources(source.Holds, context)
+	staffeeapiStaffWorkspaceDetailResource.Deliverability = c.DeliverabilityToResource(source.Deliverability)
+	staffeeapiStaffWorkspaceDetailResource.Abuse = c.AbuseToResource(source)
+	staffeeapiStaffWorkspaceDetailResource.SendCap = optSendCap(c, source)
 	return staffeeapiStaffWorkspaceDetailResource
 }
 func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.StaffWorkspaceResource {
@@ -343,6 +383,13 @@ func (c *StaffConverterImpl) WorkspacesListPage(source pagination.Page[*ent.Work
 	staffeeapiStaffWorkspacesListOK.TotalItems = count(source.TotalItems)
 	staffeeapiStaffWorkspacesListOK.TotalPages = count(source.TotalPages)
 	return &staffeeapiStaffWorkspacesListOK
+}
+func (c *StaffConverterImpl) pTimeTimeToStaffeeapiTimestamp(source *time.Time) staffee.Timestamp {
+	var staffeeapiTimestamp staffee.Timestamp
+	if source != nil {
+		staffeeapiTimestamp = staffTimestamp((*source))
+	}
+	return staffeeapiTimestamp
 }
 func (c *StaffConverterImpl) signupsurveyresponsesChoiceCountToStaffeeapiStaffSignupCompanySizeCount(source signupsurveyresponses.ChoiceCount) staffee.StaffSignupCompanySizeCount {
 	var staffeeapiStaffSignupCompanySizeCount staffee.StaffSignupCompanySizeCount

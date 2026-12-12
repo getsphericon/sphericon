@@ -5303,6 +5303,24 @@ export type DestinationSuppression = {
 };
 
 /**
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published.
+ */
+export type DnsProof = {
+  /**
+   * Whether the domain is verified now: its DNS record was found
+   */
+  verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = never verified or pending)
+   */
+  verifiedAt: Timestamp | null;
+};
+
+/**
  * A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership
  */
 export type DnsRecord = {
@@ -10612,9 +10630,17 @@ export type SendingDomainResource = {
    */
   dkimSelector: string;
   /**
-   * Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+   * Whether the domain is verified now: its DNS record was found
    */
   verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = never verified or pending)
+   */
+  verifiedAt: Timestamp | null;
   /**
    * The required DKIM TXT record
    */
@@ -10639,14 +10665,6 @@ export type SendingDomainResource = {
    * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
    */
   dmarcFoundAt: Timestamp | null;
-  /**
-   * When the DKIM DNS was most recently checked (null = never)
-   */
-  lastCheckedAt: Timestamp | null;
-  /**
-   * When the domain most recently became verified (null = never); kept after a loss
-   */
-  verifiedAt: Timestamp | null;
   /**
    * When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
    */

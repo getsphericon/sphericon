@@ -6,10 +6,12 @@ package resources
 import (
 	"fmt"
 	usages "github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	ent "github.com/getsphericon/sphericon/ent"
 	trackinghostchange "github.com/getsphericon/sphericon/ent/trackinghostchange"
 	service "github.com/getsphericon/sphericon/gen/service"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"time"
 )
 
 type ServiceConverterImpl struct{}
@@ -69,13 +71,13 @@ func (c *ServiceConverterImpl) TombstoneToResource(source *ent.UserTombstone) se
 	var serviceapiServiceUserResource service.ServiceUserResource
 	if source != nil {
 		serviceapiServiceUserResource.ID = ServiceEntityID((*source).UserID)
-		// serviceapiServiceUserResource.Name: ignore
-		// serviceapiServiceUserResource.Email: ignore
-		// serviceapiServiceUserResource.EmailVerifiedAt: ignore
-		// serviceapiServiceUserResource.CreatedAt: ignore
+		serviceapiServiceUserResource.Name = tombstoneName(source)
+		serviceapiServiceUserResource.Email = tombstoneEmail(source)
+		serviceapiServiceUserResource.EmailVerifiedAt = tombstoneNull(source)
+		serviceapiServiceUserResource.CreatedAt = tombstoneCreatedAt(source)
 		serviceapiServiceUserResource.DeletedAt = serviceNilTimestampAt((*source).CreatedAt)
-		// serviceapiServiceUserResource.MailingsConsent: ignore
-		// serviceapiServiceUserResource.MailingsConsentChangedAt: ignore
+		serviceapiServiceUserResource.MailingsConsent = tombstoneConsent(source)
+		serviceapiServiceUserResource.MailingsConsentChangedAt = tombstoneNull(source)
 	}
 	return serviceapiServiceUserResource
 }
@@ -153,43 +155,125 @@ func (c *ServiceConverterImpl) UsageToResource(source usages.WorkspaceUsage) ser
 	}
 	return serviceapiWorkspaceUsageResource
 }
-func (c *ServiceConverterImpl) UserFeedPage(source pagination.CursorPage[service.ServiceUserResource]) *service.ServiceUserFeedPage {
+func (c *ServiceConverterImpl) UserFeedPage(source pagination.CursorPage[workspaceoversight.UserFeedEntry]) *service.ServiceUserFeedPage {
 	var serviceapiServiceUserFeedPage service.ServiceUserFeedPage
-	serviceapiServiceUserFeedPage.Items = source.Items
+	serviceapiServiceUserFeedPage.Items = make([]service.ServiceUserResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		serviceapiServiceUserFeedPage.Items[i] = userFeedItem(c, source.Items[i])
+	}
 	serviceapiServiceUserFeedPage.NextCursor = source.NextCursor
 	serviceapiServiceUserFeedPage.HasMore = source.HasMore
 	return &serviceapiServiceUserFeedPage
 }
-func (c *ServiceConverterImpl) UserToResource(source *ent.User) service.ServiceUserResource {
+func (c *ServiceConverterImpl) UserToResource(source feedUser) service.ServiceUserResource {
 	var serviceapiServiceUserResource service.ServiceUserResource
-	if source != nil {
-		serviceapiServiceUserResource.ID = ServiceEntityID((*source).ID)
-		serviceapiServiceUserResource.Name = serviceOptString((*source).Name)
-		serviceapiServiceUserResource.Email = serviceOptEmail((*source).Email)
-		serviceapiServiceUserResource.EmailVerifiedAt = serviceNilTimestamp((*source).EmailVerifiedAt)
-		serviceapiServiceUserResource.CreatedAt = serviceOptTimestamp((*source).CreatedAt)
-		// serviceapiServiceUserResource.DeletedAt: ignore
-		// serviceapiServiceUserResource.MailingsConsent: ignore
-		// serviceapiServiceUserResource.MailingsConsentChangedAt: ignore
+	var pInt64 *int64
+	if source.User != nil {
+		pInt64 = &source.User.ID
 	}
+	if pInt64 != nil {
+		serviceapiServiceUserResource.ID = ServiceEntityID(*pInt64)
+	}
+	var pString *string
+	if source.User != nil {
+		pString = &source.User.Name
+	}
+	serviceapiServiceUserResource.Name = c.pStringToServiceapiOptString(pString)
+	var pString2 *string
+	if source.User != nil {
+		pString2 = &source.User.Email
+	}
+	serviceapiServiceUserResource.Email = c.pStringToServiceapiOptEmailAddress(pString2)
+	var pTimeTime *time.Time
+	if source.User != nil {
+		pTimeTime = source.User.EmailVerifiedAt
+	}
+	serviceapiServiceUserResource.EmailVerifiedAt = serviceNilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.User != nil {
+		pTimeTime2 = &source.User.CreatedAt
+	}
+	serviceapiServiceUserResource.CreatedAt = c.pTimeTimeToServiceapiOptTimestamp(pTimeTime2)
+	serviceapiServiceUserResource.DeletedAt = notDeleted(source)
+	var pBool *bool
+	if source.Mailing != nil {
+		pBool = &source.Mailing.Accepted
+	}
+	if pBool != nil {
+		serviceapiServiceUserResource.MailingsConsent = *pBool
+	}
+	serviceapiServiceUserResource.MailingsConsentChangedAt = mailingDecidedAt(source.Mailing)
 	return serviceapiServiceUserResource
 }
-func (c *ServiceConverterImpl) WorkspaceFeedPage(source pagination.CursorPage[service.ServiceWorkspaceResource]) *service.ServiceWorkspaceFeedPage {
+func (c *ServiceConverterImpl) WorkspaceFeedPage(source pagination.CursorPage[workspaceoversight.FeedEntry]) *service.ServiceWorkspaceFeedPage {
 	var serviceapiServiceWorkspaceFeedPage service.ServiceWorkspaceFeedPage
-	serviceapiServiceWorkspaceFeedPage.Items = source.Items
+	serviceapiServiceWorkspaceFeedPage.Items = make([]service.ServiceWorkspaceResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		serviceapiServiceWorkspaceFeedPage.Items[i] = c.WorkspaceToResource(source.Items[i])
+	}
 	serviceapiServiceWorkspaceFeedPage.NextCursor = source.NextCursor
 	serviceapiServiceWorkspaceFeedPage.HasMore = source.HasMore
 	return &serviceapiServiceWorkspaceFeedPage
 }
-func (c *ServiceConverterImpl) WorkspaceToResource(source *ent.Workspace) service.ServiceWorkspaceResource {
+func (c *ServiceConverterImpl) WorkspaceToResource(source workspaceoversight.FeedEntry) service.ServiceWorkspaceResource {
 	var serviceapiServiceWorkspaceResource service.ServiceWorkspaceResource
-	if source != nil {
-		serviceapiServiceWorkspaceResource.ID = ServiceEntityID((*source).ID)
-		serviceapiServiceWorkspaceResource.Name = (*source).Name
-		serviceapiServiceWorkspaceResource.CreatedAt = serviceTimestamp((*source).CreatedAt)
-		serviceapiServiceWorkspaceResource.DiscardedAt = serviceNilTimestamp((*source).DiscardedAt)
-		serviceapiServiceWorkspaceResource.ErasedAt = serviceNilTimestamp((*source).ErasedAt)
-		// serviceapiServiceWorkspaceResource.Owners: ignore
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
 	}
+	if pInt64 != nil {
+		serviceapiServiceWorkspaceResource.ID = ServiceEntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		serviceapiServiceWorkspaceResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = &source.Workspace.CreatedAt
+	}
+	serviceapiServiceWorkspaceResource.CreatedAt = c.pTimeTimeToServiceapiTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.DiscardedAt
+	}
+	serviceapiServiceWorkspaceResource.DiscardedAt = serviceNilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Workspace != nil {
+		pTimeTime3 = source.Workspace.ErasedAt
+	}
+	serviceapiServiceWorkspaceResource.ErasedAt = serviceNilTimestamp(pTimeTime3)
+	serviceapiServiceWorkspaceResource.Owners = c.OwnersToResources(source.Owners)
 	return serviceapiServiceWorkspaceResource
+}
+func (c *ServiceConverterImpl) pStringToServiceapiOptEmailAddress(source *string) service.OptEmailAddress {
+	var serviceapiOptEmailAddress service.OptEmailAddress
+	if source != nil {
+		serviceapiOptEmailAddress = serviceOptEmail(*source)
+	}
+	return serviceapiOptEmailAddress
+}
+func (c *ServiceConverterImpl) pStringToServiceapiOptString(source *string) service.OptString {
+	var serviceapiOptString service.OptString
+	if source != nil {
+		serviceapiOptString = serviceOptString(*source)
+	}
+	return serviceapiOptString
+}
+func (c *ServiceConverterImpl) pTimeTimeToServiceapiOptTimestamp(source *time.Time) service.OptTimestamp {
+	var serviceapiOptTimestamp service.OptTimestamp
+	if source != nil {
+		serviceapiOptTimestamp = serviceOptTimestamp((*source))
+	}
+	return serviceapiOptTimestamp
+}
+func (c *ServiceConverterImpl) pTimeTimeToServiceapiTimestamp(source *time.Time) service.Timestamp {
+	var serviceapiTimestamp service.Timestamp
+	if source != nil {
+		serviceapiTimestamp = serviceTimestamp((*source))
+	}
+	return serviceapiTimestamp
 }
