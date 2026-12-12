@@ -2,17 +2,20 @@ package site
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/api/problem"
-	"net/http"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
+
+// errMigrationsNotOffered is a server that does not run migrations from the page: a development
+// server's button, so the shared mapper answers it like any other refusal.
+var errMigrationsNotOffered = validation.NotFound("schema: this server does not run migrations from the page", i18n.ErrorsMigrationsNotOffered)
 
 // SiteSchemaApplyMigrations runs the pending migrations, the button of the error page of a
 // development server (ADR 0033). A server that does not offer it answers 404.
 func (h *Handlers) SiteSchemaApplyMigrations(ctx context.Context) error {
 	if h.Migrations == nil {
-		// Kept by hand: a development server's page, outside the contract's refusals.
-		// ast-grep-ignore: no-hand-written-problem-in-handlers
-		return &problem.Error{Status: http.StatusNotFound, Detail: "this server does not run migrations from the page"}
+		return errMigrationsNotOffered
 	}
 	if _, err := h.Migrations.Apply(ctx); err != nil {
 		return err

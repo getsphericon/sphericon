@@ -322,6 +322,7 @@ var (
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
 	ErrorsMemberNotFound                                  = ID{key: "errors.member_not_found"}
 	ErrorsMessageNotFound                                 = ID{key: "errors.message_not_found"}
+	ErrorsMigrationsNotOffered                            = ID{key: "errors.migrations_not_offered"}
 	ErrorsNameEmpty                                       = ID{key: "errors.name_empty"}
 	ErrorsNameInvalid                                     = ID{key: "errors.name_invalid"}
 	ErrorsNameRequired                                    = ID{key: "errors.name_required"}

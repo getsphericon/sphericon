@@ -339,8 +339,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `default` response), the handler returns the module's sentinel as its error, and the surface's
   `NewError` answers it through `internal/api/problem`, which the rule does not cover: it is where
   the problems are written. It has no handler file in its `ignores`: an expired link is
-  the `Gone` kind (410). A single answer kept by hand in a covered file carries
-  `// ast-grep-ignore: no-hand-written-problem-in-handlers` under a comment that says why. A batch
+  the `Gone` kind (410), and no answer is kept by hand: a refusal only the handler knows is a
+  sentinel it declares. A batch
   that reports each item inside a 200 words a failed item with `validation.Shown`.
 - **Rule 15, `access-is-a-permission-go` and `access-is-a-permission-tsx` (ast-grep).** No code compares
   a Role: in Go, `==`/`!=` or a `case` with `RoleOwner`/`RoleAdmin`/`RoleMember` of any package
