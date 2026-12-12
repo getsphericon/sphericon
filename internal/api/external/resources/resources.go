@@ -108,45 +108,41 @@ func automationPath(c Converter, steps automationstep.Path) (externalapi.Automat
 	return c.AutomationPathToResource(view)
 }
 
-// automationStepViews wraps each Step's view of the root path in the arm of its kind (stepSum).
+// stepViews wraps each Step's view in the arm of its kind (stepSum), and wrap puts the arm in the
+// union of the path the Steps are on.
+func stepViews[T any](c Converter, views []automations.StepView, wrap func(externalapi.AutomationStepSum) T) ([]T, error) {
+	out := make([]T, 0, len(views))
+	for _, v := range views {
+		sum, err := stepSum(c, v)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, wrap(sum))
+	}
+	return out, nil
+}
+
+// automationStepViews wraps each Step's view of the root path.
 func automationStepViews(c Converter, views []automations.StepView) ([]externalapi.AutomationStep, error) {
-	out := make([]externalapi.AutomationStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.AutomationStep{OneOf: sum})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.AutomationStep {
+		return externalapi.AutomationStep{OneOf: sum}
+	})
 }
 
-// pathStepViews wraps each Step's view of a fork's path in the arm of its kind (stepSum): the
-// contract's union of a fork's path has the arms of the root's.
+// pathStepViews wraps each Step's view of a fork's path: the contract's union of a fork's path has
+// the arms of the root's.
 func pathStepViews(c Converter, views []automations.StepView) ([]externalapi.PathStep, error) {
-	out := make([]externalapi.PathStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.PathStep{OneOf: c.PathStepSum(sum)})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.PathStep {
+		return externalapi.PathStep{OneOf: c.PathStepSum(sum)}
+	})
 }
 
-// splitPathStepViews wraps each Step's view of a Split's path in the arm of its kind (stepSum): the
-// contract's union of a Split's path has the arms of the root's.
+// splitPathStepViews wraps each Step's view of a Split's path: the contract's union of a Split's
+// path has the arms of the root's.
 func splitPathStepViews(c Converter, views []automations.StepView) ([]externalapi.SplitPathStep, error) {
-	out := make([]externalapi.SplitPathStep, 0, len(views))
-	for _, v := range views {
-		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, externalapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)})
-	}
-	return out, nil
+	return stepViews(c, views, func(sum externalapi.AutomationStepSum) externalapi.SplitPathStep {
+		return externalapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)}
+	})
 }
 
 // stepSum is the arm of the Step's view: a oneOf is beyond goverter, so only the switch is written

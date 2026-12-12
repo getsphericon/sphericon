@@ -594,47 +594,40 @@ func stepIDIn(o externalapi.OptStepId) automationstep.ID {
 	return automationstep.ID(o.Or(externalapi.StepId{}))
 }
 
-// automationStepsIn maps a path's Steps onto the module's, each by automationStepIn.
-func automationStepsIn(c Inputs, in []externalapi.AutomationStepInput) ([]automationstep.Step, error) {
+// stepsIn maps a path's Steps onto the module's, each by automationStepIn, and arm reads the union
+// of the path the Steps are on as the root's.
+func stepsIn[T any](c Inputs, in []T, arm func(T) externalapi.AutomationStepInputSum) ([]automationstep.Step, error) {
 	out := make([]automationstep.Step, len(in))
 	for i := range in {
-		st, err := automationStepIn(c, &in[i].OneOf)
+		sum := arm(in[i])
+		st, err := automationStepIn(c, &sum)
 		if err != nil {
 			return nil, err
 		}
 		out[i] = st
 	}
 	return out, nil
+}
+
+// automationStepsIn maps the Steps of the root path onto the module's.
+func automationStepsIn(c Inputs, in []externalapi.AutomationStepInput) ([]automationstep.Step, error) {
+	return stepsIn(c, in, func(s externalapi.AutomationStepInput) externalapi.AutomationStepInputSum { return s.OneOf })
 }
 
 // pathStepsIn maps the Steps of a fork's path onto the module's: the contract's union of a fork's
 // path has the arms of the root's, so each is read as one of those (automationStepIn).
 func pathStepsIn(c Inputs, in []externalapi.PathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.PathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return stepsIn(c, in, func(s externalapi.PathStepInput) externalapi.AutomationStepInputSum {
+		return c.PathStepInputSum(s.OneOf)
+	})
 }
 
 // splitPathStepsIn maps the Steps of a Split's path onto the module's: the contract's union of a
 // Split's path has the arms of the root's, so each is read as one of those (automationStepIn).
 func splitPathStepsIn(c Inputs, in []externalapi.SplitPathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.SplitPathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return stepsIn(c, in, func(s externalapi.SplitPathStepInput) externalapi.AutomationStepInputSum {
+		return c.SplitPathStepInputSum(s.OneOf)
+	})
 }
 
 // automationStepIn maps a Step of the union onto its kind's payload, with the id its arm carries;
