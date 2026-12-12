@@ -3,7 +3,7 @@ import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 
-import { siteAuthSigninProvidersOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { signinProvidersOptions } from './signinProvidersOptions.ts'
 
 // What a guarded request is bound to: the widget is rendered with it, and the server accepts the
 // token only for the same request (ADR 0237).
@@ -17,7 +17,7 @@ export type BotCheckAction = 'sign_up' | 'verification_resend' | 'password_recov
 // form calls `reset()` after any refusal: it drops the token and renders the check again.
 // `ready` is false until a token is in hand, which the submit waits for.
 export function useBotCheck(action: BotCheckAction) {
-  const siteKey = useSuspenseQuery(siteAuthSigninProvidersOptions()).data.turnstileSiteKey
+  const siteKey = useSuspenseQuery(signinProvidersOptions()).data.turnstileSiteKey
   const [token, setToken] = useState<string>()
   const instance = useRef<TurnstileInstance>(null)
 

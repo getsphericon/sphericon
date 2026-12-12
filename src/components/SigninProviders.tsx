@@ -4,9 +4,9 @@ import type { Icon } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteAuthSigninProvidersOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import { client } from '../generated/site/client.gen.ts'
 import type { SiteAuthSigninStartData } from '../generated/site/types.gen.ts'
+import { signinProvidersOptions } from '../hooks/signinProvidersOptions.ts'
 
 const providerIcons: Record<string, Icon> = {
   github: IconBrandGithub,
@@ -46,7 +46,7 @@ export function SigninProviders({
   separator?: 'above' | 'below' | false
 }) {
   const { t } = useTranslation()
-  const { data } = useQuery(siteAuthSigninProvidersOptions())
+  const { data } = useQuery(signinProvidersOptions())
 
   if (!data || data.items.length === 0) {
     return null

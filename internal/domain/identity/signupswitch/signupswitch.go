@@ -36,8 +36,8 @@ func New(client *ent.Client, openByDefault bool) *Module {
 
 // State is the switch as a Staff member sees it.
 type State struct {
-	// Open is whether sign-up is open by the switch: a Staff member's choice, else the Mode's
-	// default.
+	// Open is whether sign-up is open now: while the Instance has no User it is, whatever the
+	// switch, and otherwise it follows the switch, a Staff member's choice or else the Mode's default.
 	Open bool
 	// ModeDefault is what the Mode alone decides: open in saas, closed in selfhosted.
 	ModeDefault bool
@@ -47,39 +47,46 @@ type State struct {
 
 // State is the switch as it stands.
 func (m *Module) State(ctx context.Context) (State, error) {
-	choice, err := m.storedIn(ctx, m.ent)
+	return m.stateIn(ctx, m.ent)
+}
+
+// stateIn is the switch read on client, the Instance's Users with it: a first run has none, so
+// its sign-up is open whatever the switch. A row not made yet is a switch not set, so a read never
+// writes.
+func (m *Module) stateIn(ctx context.Context, client *ent.Client) (State, error) {
+	choice, err := m.storedIn(ctx, client)
 	if err != nil {
 		return State{}, err
 	}
-	return m.stateOf(choice), nil
+	anyone, err := client.User.Query().Exist(ctx)
+	if err != nil {
+		return State{}, fmt.Errorf("sign-up state: look for a user: %w", err)
+	}
+	return m.stateOf(choice, anyone), nil
 }
 
-func (m *Module) stateOf(choice signupsetting.Choice) State {
-	s := State{ModeDefault: m.openByDefault, Set: choice != signupsetting.ChoiceModeDefault}
-	s.Open = s.ModeDefault
-	if s.Set {
-		s.Open = choice == signupsetting.ChoiceOpen
+func (m *Module) stateOf(choice signupsetting.Choice, anyone bool) State {
+	s := State{ModeDefault: m.openByDefault}
+	switch choice {
+	case signupsetting.ChoiceModeDefault:
+		s.Open = s.ModeDefault
+	case signupsetting.ChoiceOpen:
+		s.Set, s.Open = true, true
+	case signupsetting.ChoiceClosed:
+		s.Set = true
+	}
+	if !anyone {
+		s.Open = true
 	}
 	return s
 }
 
 // OpenIn is whether a person may sign up now, asked on tx so that the answer and what the caller
-// writes after it belong to one transaction (ADR 0237): sign-up is open while the Instance has no
-// User, so the first run needs no setting, and otherwise follows the switch. Invitation accept and
+// writes after it belong to one transaction (ADR 0237). Invitation accept and
 // `sphericon user create-owner` never ask it. It reads and never writes.
 func (m *Module) OpenIn(ctx context.Context, tx *ent.Client) (bool, error) {
-	anyone, err := tx.User.Query().Exist(ctx)
-	if err != nil {
-		return false, fmt.Errorf("sign-up open: look for a user: %w", err)
-	}
-	if !anyone {
-		return true, nil
-	}
-	choice, err := m.storedIn(ctx, tx)
-	if err != nil {
-		return false, err
-	}
-	return m.stateOf(choice).Open, nil
+	state, err := m.stateIn(ctx, tx)
+	return state.Open, err
 }
 
 // Open is OpenIn on the module's own client, for a reader that has no transaction (the public
@@ -115,13 +122,16 @@ func (m *Module) SetIn(ctx context.Context, tx *ent.Client, open bool) (Change, 
 		choice = signupsetting.ChoiceOpen
 	}
 	diff, differs := events.ChangeOf(&row.Choice, &choice)
-	if !differs {
-		return Change{State: m.stateOf(row.Choice)}, nil
+	if differs {
+		if err := tx.SignUpSetting.UpdateOneID(settingID).SetChoice(choice).Exec(ctx); err != nil {
+			return Change{}, fmt.Errorf("set sign-up: %w", err)
+		}
 	}
-	if err := tx.SignUpSetting.UpdateOneID(settingID).SetChoice(choice).Exec(ctx); err != nil {
-		return Change{}, fmt.Errorf("set sign-up: %w", err)
+	state, err := m.stateIn(ctx, tx)
+	if err != nil {
+		return Change{}, err
 	}
-	return Change{Changed: true, Diff: diff, State: m.stateOf(choice)}, nil
+	return Change{Changed: differs, Diff: diff, State: state}, nil
 }
 
 // storedIn is the stored choice read on client; a row not made yet is a switch not set, so a

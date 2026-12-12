@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -236,6 +237,8 @@ type setup struct {
 	signinEndpoints app.SigninEndpoints
 	// turnstileURL points the bot check at a fake `siteverify` (WithTurnstile).
 	turnstileURL app.TurnstileVerifyURL
+	// firstRun empties the fixtures but the Staff members' (WithFirstRun).
+	firstRun bool
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -311,6 +314,11 @@ func WithSNSCertificates(c preset.Certificates) Option { return func(s *setup) {
 
 // DuringCustomerSend runs a provider action before it returns its acceptance to the sender.
 func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCustomerSend = f } }
+
+// WithFirstRun builds the Instance as it is before anyone has signed up: every fixture table is
+// emptied but the Staff members', so there is no User, Workspace or Sign-up item, and a test of what
+// a first run does (sign-up is open whatever the switch) asks the real thing.
+func WithFirstRun() Option { return func(s *setup) { s.firstRun = true } }
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
 // really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
@@ -441,6 +449,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		require.NoError(t, err)
 		t.Cleanup(func() { cleanup.Close(txDB, "committed env") })
 		txDB.SetMaxOpenConns(committedConns)
+	}
+
+	if st.firstRun {
+		emptyFixtures(t, txDB, &cfg)
 	}
 
 	// Captured sends of the jobs tests work at once, for assertions.
@@ -847,4 +859,24 @@ func fixtureStorage(i do.Injector) (app.Storage, error) {
 		return app.Storage{}, fmt.Errorf("store the fixture files: %w", err)
 	}
 	return app.Storage{Bucket: bucket}, nil
+}
+
+// emptyFixtures loads the fixture library over txDB with every fixture table of the project empty
+// but the Staff members' (WithFirstRun): the library replaces the contents of each table a file
+// names, so an empty file empties it.
+func emptyFixtures(t *testing.T, txDB *sql.DB, cfg *config.Config) {
+	t.Helper()
+	root := filepath.Join(projectRoot(), "fixtures")
+	entries, err := os.ReadDir(root)
+	require.NoError(t, err)
+	empty := t.TempDir()
+	for _, e := range entries {
+		if filepath.Ext(e.Name()) != ".yml" || strings.HasPrefix(e.Name(), "staff_") {
+			continue
+		}
+		require.NoError(t, os.WriteFile(filepath.Join(empty, e.Name()), []byte("[]\n"), 0o600))
+	}
+	cipher, err := secrets.NewCipher(cfg.EncryptionKey)
+	require.NoError(t, err)
+	require.NoError(t, fixtures.Load(t.Context(), txDB, cipher, empty))
 }

@@ -2,7 +2,6 @@ package botcheck
 
 import (
 	"context"
-	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"uuid"
 )
 
 // TurnstileVerifyURL is Cloudflare's `siteverify` endpoint. It is a dependency of the adapter, so a
@@ -69,8 +69,8 @@ func (t *Turnstile) Verify(ctx context.Context, c Challenge) error {
 		return t.unavailable(ctx, c, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		// A 5xx is the vendor failing; any other status is not an answer this adapter knows.
+	if resp.StatusCode >= http.StatusInternalServerError {
+		// The vendor failing: the visitor did nothing wrong and may try again.
 		return t.unavailable(ctx, c, fmt.Errorf("siteverify answered %d", resp.StatusCode))
 	}
 	var answer turnstileAnswer
@@ -78,10 +78,8 @@ func (t *Turnstile) Verify(ctx context.Context, c Challenge) error {
 		return t.unavailable(ctx, c, fmt.Errorf("decode the answer: %w", err))
 	}
 	if !answer.Success {
-		// The operator's own secret refused, or the vendor failing, is not the visitor's fault.
-		if slices.ContainsFunc(answer.ErrorCodes, func(code string) bool {
-			return code == "internal-error" || code == "missing-input-secret" || code == "invalid-input-secret"
-		}) {
+		// A 4xx carries the same answer: the vendor says why it refused.
+		if slices.ContainsFunc(answer.ErrorCodes, notTheVisitors) {
 			return t.unavailable(ctx, c, fmt.Errorf("siteverify refused with %v", answer.ErrorCodes))
 		}
 		return ErrFailed
@@ -92,16 +90,26 @@ func (t *Turnstile) Verify(ctx context.Context, c Challenge) error {
 	return nil
 }
 
+// notTheVisitors are the error codes of a refusal the visitor could not have caused and cannot
+// mend by trying again with the same widget: the vendor failing (internal-error), the operator's
+// secret missing or wrong (missing-input-secret, invalid-input-secret: nobody can pass until the
+// operator fixes it, so the visitor is told the check is unavailable, which is retryable, and the
+// operator reads the warning in the log, rather than told they failed a check they cannot pass), and
+// a request this adapter built badly (bad-request). Every other code refuses the token itself:
+// missing, invalid or spent (timeout-or-duplicate).
+func notTheVisitors(code string) bool {
+	switch code {
+	case "internal-error", "missing-input-secret", "invalid-input-secret", "bad-request":
+		return true
+	default:
+		return false
+	}
+}
+
 func (t *Turnstile) unavailable(ctx context.Context, c Challenge, err error) error {
 	slog.WarnContext(ctx, "botcheck: turnstile could not be asked", "action", c.Action, "error", err)
 	return ErrUnavailable
 }
 
 // idempotencyKey is a random version 4 UUID: one per call, as the vendor asks.
-func idempotencyKey() string {
-	var u [16]byte
-	_, _ = rand.Read(u[:])
-	u[6] = u[6]&0x0f | 0x40
-	u[8] = u[8]&0x3f | 0x80
-	return fmt.Sprintf("%x-%x-%x-%x-%x", u[0:4], u[4:6], u[6:8], u[8:10], u[10:])
-}
+func idempotencyKey() string { return uuid.NewV4().String() }

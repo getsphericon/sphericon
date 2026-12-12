@@ -48,6 +48,16 @@ func TestTheSwitchFollowsTheModeUntilAStaffMemberSetsIt(t *testing.T) {
 	}
 }
 
+// Sign-up is open while the Instance has no User, whatever the Mode, so the console shows it Open
+// on a fresh Instance, where the Mode alone would say Closed (ADR 0237).
+func TestTheConsoleShowsSignUpOpenOnAnInstanceWithNoUser(t *testing.T) {
+	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())
+
+	state := instanceState(t, h.console(t)).SignUp
+
+	assert.Equal(t, staffapi.StaffInstanceSignUp{Open: true, ModeDefault: false, Set: false}, state)
+}
+
 func TestEachChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testing.T) {
 	h := newLicensedHarness(t, testhelper.WithMode(config.ModeSelfHosted))
 	c := h.console(t)
