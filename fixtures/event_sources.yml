@@ -1,5 +1,5 @@
-# The Segment Event source of Globex (ADR 0236). Acme has none, so a test creates its own. Its Key's
-# secret is 40 characters; the plaintext of the Key is omes_globexsegmnt_<secret>.
+# The Segment Event source of Globex (ADR 0236). Its Key's secret is 40 characters; the plaintext of
+# the Key is omes_globexsegmnt_<secret>. Acme's is at the end.
 - id: 1 # fixture: EventSourceGlobexSegment
   platform: segment
   key_prefix: globexsegmnt
@@ -24,5 +24,17 @@
   key_prefix: starkrudders
   key_hash: '{{secretHash "stark-rudderstack-secret-000000000000000"}}'
   workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# Acme's Event source, a removed (archived) RudderStack one: the scoped-client tests need a row in each
+# of Acme and Globex, while Acme's own tests start with no live Event source, and creating a RudderStack
+# one revives this row (ADR 0100). The Key is omes_acmerudders_<secret>, the secret 40 characters.
+- id: 4 # fixture: EventSourceAcmeRudderStack
+  platform: rudderstack
+  key_prefix: acmerudders
+  key_hash: '{{secretHash "acme-rudderstack-secret-0000000000000000"}}'
+  workspace_id: 1
+  archived_at: '2026-01-02 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

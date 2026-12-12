@@ -2443,6 +2443,8 @@ const (
 	EventSoukClickID = 7200
 	// EventSoukClickURL is from fixtures/events.
 	EventSoukClickURL = "https://shop.test/"
+	// EventSourceAcmeRudderStackID is from fixtures/event_sources.
+	EventSourceAcmeRudderStackID = 4
 	// EventSourceGlobexSegmentID is from fixtures/event_sources.
 	EventSourceGlobexSegmentID = 1
 	// EventSourceStarkRudderStackID is from fixtures/event_sources.

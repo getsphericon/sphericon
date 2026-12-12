@@ -18,6 +18,7 @@ import (
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
@@ -2511,11 +2512,23 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 	siteapiSiteEventReference.Name = source.Name
 	return siteapiSiteEventReference
 }
+func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) site.EventSourcePlatform {
+	var siteapiEventSourcePlatform site.EventSourcePlatform
+	switch source {
+	case eventsource.PlatformRudderstack:
+		siteapiEventSourcePlatform = site.EventSourcePlatformRudderstack
+	case eventsource.PlatformSegment:
+		siteapiEventSourcePlatform = site.EventSourcePlatformSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiEventSourcePlatform
+}
 func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResource site.SiteEventSourceResource
 	if source != nil {
 		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
-		siteapiSiteEventSourceResource.Platform = site.EventSourcePlatform((*source).Platform)
+		siteapiSiteEventSourceResource.Platform = c.EventSourcePlatformToResource((*source).Platform)
 		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
 		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
