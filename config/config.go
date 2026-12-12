@@ -350,7 +350,7 @@ type BodyLimits struct {
 // disables it. They are core, never gated by the EE licence.
 type RateLimits struct {
 	// Requests per minute per client IP and endpoint on the public human-facing endpoints
-	// (signup, invitation accept, consent confirm); over it `429` with `Retry-After`.
+	// (password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
 	Human int `env:"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE" envDefault:"60"`
 	// Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 	// with `Retry-After`.
@@ -381,6 +381,8 @@ type RateLimits struct {
 	ForgotAddress int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR" envDefault:"3"`
 	// Forgot-password requests per client IP per hour; over it `429`.
 	ForgotIP int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR" envDefault:"10"`
+	// Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
+	SignupIP int `env:"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR" envDefault:"5"`
 }
 
 // DBPool bounds the Postgres connections one replica may open: the
