@@ -24,6 +24,11 @@ import (
 // the test ends, so a test may call telemetry.Setup without leaking providers.
 func IsolateOtel(t *testing.T) {
 	t.Helper()
+	// The first propagator a process sets becomes the delegate of OTel's default one for good, and
+	// restoring that default later would keep delegating to it: a test that sets a propagator would
+	// leak it into every test after it (a traceparent on a request a recording replays). The first
+	// set is made here, to a propagator that does nothing, so what is restored is a real one.
+	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
 	prevTP := otel.GetTracerProvider()
 	prevMP := otel.GetMeterProvider()
 	prevProp := otel.GetTextMapPropagator()
