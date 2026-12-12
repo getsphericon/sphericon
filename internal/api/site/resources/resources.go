@@ -48,8 +48,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -146,7 +146,6 @@ import (
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend nilTimeZone
-// goverter:extend optCount
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilDateFromPtr
 // goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
@@ -2539,12 +2538,6 @@ func telegramBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteTelegram
 // nilBroadcastProgress is the Progress of a Broadcast while it is sending, null otherwise.
 func nilBroadcastProgress(c Converter, p *broadcasts.Progress) siteapi.NilSiteBroadcastProgress {
 	return convert.NilVia[siteapi.NilSiteBroadcastProgress](p, c.BroadcastProgressToResource)
-}
-
-// optCount is a count the Broadcast's View holds only when its operation counted it (Schedule,
-// Cancel), absent otherwise.
-func optCount(n *int) siteapi.OptInt32 {
-	return siteapi.NewOptInt32FromPtr(convert.Int32Ptr(n))
 }
 
 // noLintFindings is the lint warnings of a Template read as a row: none.
