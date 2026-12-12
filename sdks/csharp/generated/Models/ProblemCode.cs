@@ -107,6 +107,14 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Signup_closed,
         #pragma warning restore CS1591
+        [EnumMember(Value = "bot_check_failed")]
+        #pragma warning disable CS1591
+        Bot_check_failed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "bot_check_unavailable")]
+        #pragma warning disable CS1591
+        Bot_check_unavailable,
+        #pragma warning restore CS1591
         [EnumMember(Value = "migrations_pending")]
         #pragma warning disable CS1591
         Migrations_pending,

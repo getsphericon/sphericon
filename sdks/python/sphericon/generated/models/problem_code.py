@@ -26,6 +26,8 @@ class ProblemCode(str, Enum):
     Staff_totp_reconfirmation_required = "staff_totp_reconfirmation_required",
     Permission_required = "permission_required",
     Signup_closed = "signup_closed",
+    Bot_check_failed = "bot_check_failed",
+    Bot_check_unavailable = "bot_check_unavailable",
     Migrations_pending = "migrations_pending",
     Revision_changed = "revision_changed",
     Precondition_required = "precondition_required",

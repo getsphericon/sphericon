@@ -18196,6 +18196,10 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "signup_closed":
 		return nil
+	case "bot_check_failed":
+		return nil
+	case "bot_check_unavailable":
+		return nil
 	case "migrations_pending":
 		return nil
 	case "revision_changed":

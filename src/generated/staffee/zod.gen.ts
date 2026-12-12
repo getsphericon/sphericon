@@ -234,6 +234,8 @@ export const zProblemCode = z.enum([
   'staff_totp_reconfirmation_required',
   'permission_required',
   'signup_closed',
+  'bot_check_failed',
+  'bot_check_unavailable',
   'migrations_pending',
   'revision_changed',
   'precondition_required',

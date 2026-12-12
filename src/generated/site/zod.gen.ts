@@ -2219,6 +2219,8 @@ export const zProblemCode = z.enum([
   'staff_totp_reconfirmation_required',
   'permission_required',
   'signup_closed',
+  'bot_check_failed',
+  'bot_check_unavailable',
   'migrations_pending',
   'revision_changed',
   'precondition_required',
@@ -4634,7 +4636,8 @@ export const zSiteSigninProvider = z.object({
  */
 export const zSiteSigninProviders = z.object({
   items: z.array(zSiteSigninProvider),
-  signUpOpen: z.boolean()
+  signUpOpen: z.boolean(),
+  turnstileSiteKey: z.string().exactOptional()
 });
 
 /**
@@ -8171,7 +8174,8 @@ export const zSiteSignUpInput = z.strictObject({
   name: zUserName,
   email: zEmailAddress,
   password: z.string().exactOptional(),
-  signupItems: z.array(zSiteSignupItemAnswer).exactOptional()
+  signupItems: z.array(zSiteSignupItemAnswer).exactOptional(),
+  turnstileToken: z.string().exactOptional()
 });
 
 /**

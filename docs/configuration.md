@@ -197,6 +197,12 @@ Google Cloud app.
 as the callback URL of the Instance's GitHub OAuth app.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET` - The OAuth client secret of the provider's app.
+ - The Cloudflare Turnstile keys of the bot check (ADR 0237).
+   - `SPHERICON_TURNSTILE_SITE_KEY` - The site key of the Turnstile widget, public: the sign-up, verification and password recovery
+pages render the widget with it. Set together with `SPHERICON_TURNSTILE_SECRET_KEY`; both
+empty turns the bot check off.
+   - `SPHERICON_TURNSTILE_SECRET_KEY` - The secret key of the Turnstile widget, with which the server verifies each token with
+Cloudflare before the request does anything. Set together with `SPHERICON_TURNSTILE_SITE_KEY`.
  - `SPHERICON_LOG_LEVEL` (default: `info`) - The log level: `debug`, `info`, `warn` or `error`, in any case; a value that names no level
 stops the start.
  - `SPHERICON_LOG_FORMAT` (default: `json`) - The log format: `json`, or `text` for coloured human-readable lines; any other value stops the

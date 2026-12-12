@@ -3258,6 +3258,8 @@
           "staff_totp_reconfirmation_required",
           "permission_required",
           "signup_closed",
+          "bot_check_failed",
+          "bot_check_unavailable",
           "migrations_pending",
           "revision_changed",
           "precondition_required",
@@ -3350,6 +3352,14 @@
           {
             "code": "signup_closed",
             "status": 403
+          },
+          {
+            "code": "bot_check_failed",
+            "status": 400
+          },
+          {
+            "code": "bot_check_unavailable",
+            "status": 503
           },
           {
             "code": "revision_changed",

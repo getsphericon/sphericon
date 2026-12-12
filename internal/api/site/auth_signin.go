@@ -29,7 +29,12 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 	for i, p := range enabled {
 		items[i] = siteapi.SiteSigninProvider{Name: p.Name, DisplayName: p.DisplayName}
 	}
-	return &siteapi.SiteSigninProviders{Items: items, SignUpOpen: signUpOpen}, nil
+	res := &siteapi.SiteSigninProviders{Items: items, SignUpOpen: signUpOpen}
+	// The widget's site key, only while the bot check is on (ADR 0237).
+	if key := h.botCheck.SiteKey(); key != "" {
+		res.TurnstileSiteKey = siteapi.NewOptString(key)
+	}
+	return res, nil
 }
 
 // SiteAuthSigninStart begins a provider sign-in (ADR 0048): it draws the flow, keeps it in

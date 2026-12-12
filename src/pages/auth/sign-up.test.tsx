@@ -1,4 +1,6 @@
 import { HttpResponse } from 'msw'
+import { useImperativeHandle } from 'react'
+import type { Ref } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
@@ -15,6 +17,39 @@ import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
+
+// Cloudflare's widget is stubbed at its module boundary: a button stands for the person (or the
+// invisible check) getting a token, and a reset is recorded.
+const SOLVE = 'Solve check'
+const widget = vi.hoisted(() => ({
+  renders: [] as { siteKey: string; action: string }[],
+  resets: 0,
+}))
+vi.mock('@marsidev/react-turnstile', () => ({
+  Turnstile: (props: {
+    siteKey: string
+    options?: { action?: string }
+    onSuccess?: (token: string) => void
+    ref?: Ref<{ reset: () => void }>
+  }) => {
+    useImperativeHandle(props.ref, () => ({
+      reset: () => {
+        widget.resets += 1
+      },
+    }))
+    widget.renders.push({ siteKey: props.siteKey, action: props.options?.action ?? '' })
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          props.onSuccess?.(`token-${widget.resets}`)
+        }}
+      >
+        {SOLVE}
+      </button>
+    )
+  },
+}))
 
 async function openSignUp() {
   worker.use(handleSiteUserGetMe(() => problem(401)))
@@ -466,4 +501,59 @@ test('shows the refusal of a required acceptance under its box', async () => {
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+})
+
+test('without a site key no widget is rendered and the Sign-up carries no token', async () => {
+  widget.renders.length = 0
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen } = await openSignUp()
+
+  await fillAndSubmit(screen)
+
+  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
+  expect(widget.renders).toEqual([])
+  expect(bodies).toEqual([expect.not.objectContaining({ turnstileToken: expect.anything() })])
+})
+
+test('with a site key the form waits for a token, sends it, and checks again after a refusal', async () => {
+  widget.renders.length = 0
+  widget.resets = 0
+  const bodies: { turnstileToken?: string }[] = []
+  const answers = inTurn<Response>(
+    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => new HttpResponse(null, { status: 202 }),
+  )
+  worker.use(
+    handleSiteAuthSigninProviders({
+      body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
+    }),
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return answers()
+    }),
+  )
+  const { screen } = await openSignUp()
+  await expect.element(screen.getByRole('button', { name: 'Solve check' })).toBeVisible()
+  expect(widget.renders[0]).toEqual({ siteKey: 'site-key', action: 'sign_up' })
+
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+  await screen.getByRole('button', { name: 'Solve check' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
+  await fillAndSubmit(screen)
+
+  await expect.element(screen.getByText('the bot check failed')).toBeInTheDocument()
+  expect(bodies.map((b) => b.turnstileToken)).toEqual(['token-0'])
+  expect(widget.resets).toBe(1)
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+
+  await screen.getByRole('button', { name: 'Solve check' }).click()
+  await screen.getByRole('button', { name: 'Sign up' }).click()
+  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
+  expect(bodies.map((b) => b.turnstileToken)).toEqual(['token-0', 'token-1'])
 })

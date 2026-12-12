@@ -89,6 +89,8 @@ func kindStatus(kind validation.Kind) int {
 		return http.StatusPaymentRequired
 	case validation.KindUnprocessable:
 		return http.StatusUnprocessableEntity
+	case validation.KindUnavailable:
+		return http.StatusServiceUnavailable
 	}
 	return http.StatusBadRequest
 }

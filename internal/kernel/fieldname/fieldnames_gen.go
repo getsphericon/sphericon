@@ -323,6 +323,7 @@ const (
 	Trigger                            = "trigger"
 	TriggerEvents                      = "triggerEvents"
 	Tuesday                            = "tuesday"
+	TurnstileToken                     = "turnstileToken"
 	Type                               = "type"
 	URL                                = "url"
 	Unknown                            = "unknown"

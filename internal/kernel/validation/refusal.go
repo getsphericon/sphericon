@@ -44,6 +44,10 @@ const (
 	// an Idempotency-Key kept for another request (CodeIdempotencyKeyReused, ADR 0222). It is the
 	// only 422 of the external API.
 	KindUnprocessable
+	// KindUnavailable is a step that cannot be taken now because a service it needs did not answer
+	// (the bot check's vendor, ADR 0237). The request is refused, not let through, and may be sent
+	// again; the answer carries Retry-After.
+	KindUnavailable
 )
 
 // RefusalError is a sentinel domain error that carries its kind and the text to show a user.
@@ -153,6 +157,12 @@ func Incomplete(text string, key i18n.ID) *RefusalError {
 // stands (KindUnprocessable).
 func Unprocessable(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindUnprocessable, text: text, key: key}
+}
+
+// Unavailable makes the sentinel for a step a service outside the Instance could not answer
+// (KindUnavailable).
+func Unavailable(text string, key i18n.ID) *RefusalError {
+	return &RefusalError{kind: KindUnavailable, text: text, key: key}
 }
 
 // Unlicensed makes the sentinel for a capability the Instance's License does not include

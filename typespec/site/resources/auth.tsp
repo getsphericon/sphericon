@@ -20,6 +20,12 @@ model SiteSignUpInput {
    * optional consent left out is not recorded. Each answered item is recorded as accepted or
    * declined, and each notice in effect as shown. Absent or empty with no items in effect. */
   signupItems?: SiteSignupItemAnswer[];
+
+  /** The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a
+   * site key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys
+   * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
+   * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request. */
+  turnstileToken?: string;
 }
 
 /** Sign in with an email and password. The email is a plain string: a malformed
@@ -146,6 +152,11 @@ model SiteSigninProviders {
   /** Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
    * closing shows at once; while it is false the sign-up page says sign-up is by invitation. */
   signUpOpen: boolean;
+
+  /** The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.
+   * The Sign-up, the verification resend and the password recovery page render the widget with it,
+   * and load no script of Cloudflare's without it. */
+  turnstileSiteKey?: string;
 }
 
 /** Why a provider sign-in did not start a session. The callback redirects to `/login` with
@@ -206,7 +217,10 @@ namespace SiteAuth {
    * a taken address answers 409. While the Instance has no User sign-up is open; after that a
    * Staff member's switch decides, by default open in the saas Mode and closed in the selfhosted
    * Mode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,
-   * before the address is read. */
+   * before the address is read. With the operator's Turnstile keys set the bot check runs next,
+   * before the address check, the budgets and any write (ADR 0237): 400 `bot_check_failed` for a
+   * missing or refused token, 503 `bot_check_unavailable` with `Retry-After` when Cloudflare does
+   * not answer. */
   @useAuth(NoAuth)
   @post
   @route("/sign-up")

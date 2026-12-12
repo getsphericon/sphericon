@@ -33,6 +33,8 @@ const (
 	CodeStaffTotpReconfirmationRequired Code = "staff_totp_reconfirmation_required"
 	CodePermissionRequired              Code = "permission_required"
 	CodeSignupClosed                    Code = "signup_closed"
+	CodeBotCheckFailed                  Code = "bot_check_failed"
+	CodeBotCheckUnavailable             Code = "bot_check_unavailable"
 	CodeMigrationsPending               Code = "migrations_pending"
 	CodeRevisionChanged                 Code = "revision_changed"
 	CodePreconditionRequired            Code = "precondition_required"
@@ -72,6 +74,8 @@ var Codes = []Code{
 	CodeStaffTotpReconfirmationRequired,
 	CodePermissionRequired,
 	CodeSignupClosed,
+	CodeBotCheckFailed,
+	CodeBotCheckUnavailable,
 	CodeMigrationsPending,
 	CodeRevisionChanged,
 	CodePreconditionRequired,

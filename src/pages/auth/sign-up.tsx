@@ -23,6 +23,7 @@ import {
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
+import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { useVerificationMailWait } from '../../hooks/useVerificationMailWait.ts'
@@ -147,6 +148,7 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
   })
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
+  const botCheck = useBotCheck('sign_up')
   const mutation = useResourceMutation({
     mutation: siteAuthSignUpMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
@@ -158,6 +160,8 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
       await onSignedUp(variables.body.email)
     },
     handleError: ({ nextRequestAt }, variables) => {
+      // The token is spent by any answer that refuses the request: the widget makes a new one.
+      botCheck.reset()
       if (!nextRequestAt) {
         return false
       }
@@ -176,7 +180,12 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SignUpValues) {
     if (!waiting && !mutation.isPending) {
-      await mutation.mutateAsync({ body: omit(value, ['confirm']) })
+      await mutation.mutateAsync({
+        body: {
+          ...omit(value, ['confirm']),
+          ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+        },
+      })
     }
   }
 
@@ -212,11 +221,13 @@ function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps
 
         <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
 
+        {botCheck.widget}
+
         <Group justify="space-between" align="center">
           <AnchorLink to={loginRoute.to} size="sm">
             {t(($) => $.signUp.loginLink)}
           </AnchorLink>
-          <Button type="submit" disabled={waiting} loading={mutation.isPending}>
+          <Button type="submit" disabled={waiting || !botCheck.ready} loading={mutation.isPending}>
             {label}
           </Button>
         </Group>

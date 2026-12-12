@@ -235,6 +235,9 @@ type Environment struct {
 	// The Sign-in providers' OAuth clients (ADR 0048).
 	Signin SigninProviders
 
+	// The Cloudflare Turnstile keys of the bot check (ADR 0237).
+	Turnstile Turnstile
+
 	// The log level: `debug`, `info`, `warn` or `error`, in any case; a value that names no level
 	// stops the start.
 	LogLevel slog.Level `env:"SPHERICON_LOG_LEVEL" envDefault:"info"`
@@ -420,6 +423,9 @@ func Load(envName string) (*Config, error) {
 	}
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
+	}
+	if err := cfg.Turnstile.validate(); err != nil {
+		return nil, err
 	}
 	cfg.ApplyMode(cfg.Mode)
 	return cfg, nil
