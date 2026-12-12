@@ -23,7 +23,7 @@ func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.Inte
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.IntegrationListHeaders{Response: *mapper.IntegrationList(page.Map(integrationResource))}, nil
+	return &externalapi.IntegrationListHeaders{Response: *mapper.IntegrationList(page.Map(mapper.IntegrationToResource))}, nil
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
@@ -36,7 +36,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.IntegrationCreated(integrationResource(v))
+	created := mapper.IntegrationCreated(mapper.IntegrationToResource(v))
 	return &created, nil
 }
 
@@ -46,7 +46,7 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
 	return &read, nil
 }
 
@@ -61,7 +61,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
 	return &read, nil
 }
 
@@ -72,7 +72,7 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	read := mapper.IntegrationETagged(mapper.IntegrationToResource(v))
 	return &read, nil
 }
 
@@ -105,34 +105,4 @@ func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.In
 		return nil, err
 	}
 	return &externalapi.IntegrationsDeleteNoContent{}, nil
-}
-
-// integrationResource maps the Integration's View: the row with goverter, then what the module
-// built beside it (the redacted config and params, the hook URL and the Provider limit).
-func integrationResource(v integrations.View) externalapi.IntegrationResource {
-	res := mapper.IntegrationToResource(v.Row)
-	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.Params = externalapi.JsonObject(v.MaskedParams())
-	res.SecretsRetiring = v.SecretsRetiring
-	res.HookUrl = v.HookURL
-	// The config is a oneOf per provider, which goverter cannot express: only the wrapper
-	// is hand-written, the members are mapped by goverter.
-	cfg := v.Config
-	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case integrations.KindSESCompatible:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
-	case integrations.KindSES:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case integrations.KindInbox:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
-	case integrations.KindTelegram:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case integrations.KindTwilioAPIKey:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
-	case integrations.KindTwilioAuthToken:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
-	}
-	return res
 }

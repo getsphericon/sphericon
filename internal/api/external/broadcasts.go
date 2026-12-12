@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -19,24 +18,13 @@ import (
 // send-class operations. The state rules live in internal/domain/orchestration/broadcasts; these
 // handlers check the scope, call it and map its errors.
 
-// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210) and attaches what the
-// converter cannot see: its figures, and the Recipients counted at Schedule (ADR 0149) or left
-// unsent by Cancel (ADR 0150).
-func broadcastSummary(v broadcasts.View) externalapi.BroadcastSummary {
-	res := mapper.BroadcastToSummary(v.Broadcast)
-	res.Stats = mapper.BroadcastFiguresToResource(v.Stats.Figures())
-	res.Recipients = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Recipients))
-	res.Unsent = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Unsent))
-	return res
-}
-
 // summarized answers a write with the summary of the Broadcast it left, and its Revision as the ETag
 // a later write names (ADR 0222).
 func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHeaders, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastSummarized(broadcastSummary(v))
+	res := mapper.BroadcastSummarized(mapper.BroadcastToSummary(v))
 	return &res, nil
 }
 
@@ -45,7 +33,7 @@ func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.Broadc
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.BroadcastListHeaders{Response: *mapper.BroadcastList(page.Map(broadcastSummary))}, nil
+	return &externalapi.BroadcastListHeaders{Response: *mapper.BroadcastList(page.Map(mapper.BroadcastToSummary))}, nil
 }
 
 // BroadcastsCreate makes a draft Broadcast on the Channel its body names.

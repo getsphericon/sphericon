@@ -14,9 +14,7 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.WorkspaceToResource(sum.Workspace)
-	res.SendCap = mapper.SendCapStatusToResource(sum.SendCap)
-	read := mapper.WorkspaceETagged(res)
+	read := mapper.WorkspaceETagged(mapper.WorkspaceToResource(sum))
 	return &read, nil
 }
 
