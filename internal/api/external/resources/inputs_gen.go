@@ -42,7 +42,7 @@ type InputsImpl struct{}
 func (c *InputsImpl) ApiTokenCreate(source *external.CreateApiTokenInput) apitokens.Input {
 	var apitokensInput apitokens.Input
 	if source != nil {
-		apitokensInput.Name = nameIn((*source).Name)
+		apitokensInput.Name = string((*source).Name)
 		if (*source).Scopes != nil {
 			apitokensInput.Scopes = make([]string, len((*source).Scopes))
 			for i := 0; i < len((*source).Scopes); i++ {
@@ -61,7 +61,7 @@ func (c *InputsImpl) ApplyTagStepIn(source external.ApplyTagStepInput) automatio
 func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
 	if source != nil {
-		automationsCreateInput.Name = nameIn((*source).Name)
+		automationsCreateInput.Name = string((*source).Name)
 		automationsTrigger, err := automationTriggerIn(c, (*source).Trigger)
 		if err != nil {
 			return automationsCreateInput, err
@@ -375,7 +375,7 @@ func (c *InputsImpl) EmailBroadcastContentPatch(source external.EmailBroadcastCo
 }
 func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	pString := nameIn(source.Name)
+	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = emailCreateContent(c, source.Content)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
@@ -530,7 +530,7 @@ func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HT
 func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput
 	if source != nil {
-		integrationsCreateInput.Name = nameIn((*source).Name)
+		integrationsCreateInput.Name = c.externalapiNameToString((*source).Name)
 		integrationsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
 		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
@@ -697,7 +697,7 @@ func (c *InputsImpl) RuleActions(source []external.RuleActionInput) []ruleaction
 func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateInput, error) {
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
-		rulesCreateInput.Name = nameIn((*source).Name)
+		rulesCreateInput.Name = c.externalapiNameToString((*source).Name)
 		if (*source).TriggerEvents != nil {
 			rulesCreateInput.TriggerEvents = make([]string, len((*source).TriggerEvents))
 			for i := 0; i < len((*source).TriggerEvents); i++ {
@@ -743,7 +743,7 @@ func (c *InputsImpl) SMSTestAddress(source *external.TestSendSmsBroadcastInput) 
 func (c *InputsImpl) SegmentCreate(source *external.CreateSegmentInput) (segments.CreateInput, error) {
 	var segmentsCreateInput segments.CreateInput
 	if source != nil {
-		segmentsCreateInput.Name = nameIn((*source).Name)
+		segmentsCreateInput.Name = c.externalapiNameToString((*source).Name)
 		pConditiontreeSegment, err := createSegmentCondition((*source).Condition)
 		if err != nil {
 			return segmentsCreateInput, err
@@ -831,7 +831,7 @@ func (c *InputsImpl) SmsBroadcastContentPatch(source external.SmsBroadcastConten
 }
 func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSmsBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	pString := nameIn(source.Name)
+	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = smsCreateContent(c, source.Content)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
@@ -941,7 +941,7 @@ func (c *InputsImpl) TelegramBroadcastContentPatch(source external.TelegramBroad
 }
 func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
-	pString := nameIn(source.Name)
+	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = telegramCreateContent(c, source.Content)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
@@ -985,7 +985,7 @@ func (c *InputsImpl) TelegramStepIn(source external.TelegramStepInput) automatio
 func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailtemplates.CreateInput {
 	var emailtemplatesCreateInput emailtemplates.CreateInput
 	if source != nil {
-		emailtemplatesCreateInput.Name = nameIn((*source).Name)
+		emailtemplatesCreateInput.Name = c.externalapiNameToString((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
 		emailtemplatesCreateInput.PreviewText = previewTextIn((*source).PreviewText)
 		emailtemplatesCreateInput.Style = messageStyleIn(c, (*source).Style)
@@ -1125,6 +1125,9 @@ func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.Http
 	httpspecCall.Secret = stringIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
+}
+func (c *InputsImpl) externalapiNameToString(source external.Name) string {
+	return string(source)
 }
 func (c *InputsImpl) externalapiRuleActionInputToHttpspecCall(source external.RuleActionInput) httpspec.Call {
 	var httpspecCall httpspec.Call

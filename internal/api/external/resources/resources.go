@@ -267,9 +267,6 @@ func splitStepType(automationstep.Kind) externalapi.SplitStepType {
 func waitForEventStepType(automationstep.Kind) externalapi.WaitForEventStepType {
 	return externalapi.WaitForEventStepTypeWaitForEvent
 }
-func stepName(name string) externalapi.StepName {
-	return externalapi.StepName(name)
-}
 
 // waitForEventAwaits is the arm of what a Wait for event waits for: a oneOf is beyond goverter, so
 // only the switch is written here. One with no arm fails the response.
@@ -409,7 +406,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
-// goverter:extend stepName
 // goverter:extend waitForEventAwaits
 // goverter:extend splitPathStepViews
 // goverter:extend pathStepViews
@@ -859,7 +855,6 @@ type Converter interface {
 	// goverter:map ClaimedAt CreatedAt
 	// goverter:map TemplateID TemplateId | nilEntityID
 	// goverter:map . Status | messageStatus
-	// goverter:map . Destination | messageDestination
 	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
@@ -963,7 +958,7 @@ type Converter interface {
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
-	// goverter:map . TriggerEvents | ruleTriggerEvents
+	// goverter:map . TriggerEvents | github.com/getsphericon/sphericon/internal/domain/orchestration/rules:Triggers
 	RuleVersionToResource(source *ent.RuleVersion) (externalapi.RuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
@@ -1018,8 +1013,6 @@ type Converter interface {
 	// goverter:map Found | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) externalapi.MailFromRecord
 	// goverter:map MailFrom | envelopeMailFrom
-	// goverter:map PermissionNeeded | envelopePermission
-	// goverter:map CheckedAt | envelopeCheckedAt
 	SendingDomainEnvelopeToResource(source sendingdomains.Envelope) externalapi.SendingDomainEnvelope
 	// goverter:map OnMXFailure OnMxFailure
 	SendingDomainMailFromToResource(source messaging.MailFrom) externalapi.SendingDomainMailFrom
@@ -1120,7 +1113,6 @@ type Converter interface {
 	TagToExport(source *ent.Tag) externalapi.ContactExportTag
 	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) externalapi.ContactExportVisitor
-	// goverter:map . Properties | eventProperties
 	// goverter:map . VisitorNamespace | eventVisitorNamespace
 	EventToExport(source *ent.Event) externalapi.ContactExportEvent
 	// goverter:map . SendingSource | unsubscribeSendingSource
@@ -1405,11 +1397,6 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 // goverter:context windowDays
 func windowDaysOf(windowDays int32) int32 { return windowDays }
 
-// eventProperties is an Event's properties as a client sees them.
-func eventProperties(e *ent.Event) externalapi.NilJsonObject {
-	return jsonObject(e.Properties)
-}
-
 func jsonObject(m map[string]any) externalapi.NilJsonObject {
 	return convert.NilObject[externalapi.NilJsonObject](convert.RawObject[externalapi.JsonObject](m))
 }
@@ -1679,14 +1666,6 @@ func messageStatus(c Converter, m *ent.OutboundMessage) externalapi.MessageStatu
 	return c.DeliveryStatusToResource(outboundmessages.DeliveryStatusOf(m))
 }
 
-// messageDestination is null once an Erasure cleared the destination.
-func messageDestination(m *ent.OutboundMessage) externalapi.NilString {
-	if m.Destination == "" {
-		return externalapi.NilString{Null: true}
-	}
-	return externalapi.NewNilString(m.Destination)
-}
-
 // nilSkippedReason is absent on every message but a skipped one.
 func nilSkippedReason(c Converter, v *skipreason.Reason) externalapi.NilSkippedReason {
 	return convert.NilVia[externalapi.NilSkippedReason](v, c.SkippedReasonToResource)
@@ -1843,9 +1822,6 @@ func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsV
 
 // webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
 func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
-
-// ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
-func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVersion, error) {
@@ -2013,23 +1989,7 @@ func minuteOfDay(v int) externalapi.MinuteOfDay { return externalapi.MinuteOfDay
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) externalapi.NilSendingDomainMailFrom {
-	if v == nil {
-		return externalapi.NilSendingDomainMailFrom{Null: true}
-	}
-	return externalapi.NewNilSendingDomainMailFrom(c.SendingDomainMailFromToResource(*v))
-}
-
-// envelopePermission is the permission an unknown envelope needs, null for any other envelope.
-func envelopePermission(v string) externalapi.NilString {
-	if v == "" {
-		return externalapi.NilString{Null: true}
-	}
-	return externalapi.NewNilString(v)
-}
-
-// envelopeCheckedAt is when an envelope was read, null when it never was.
-func envelopeCheckedAt(v *time.Time) externalapi.NilTimestamp {
-	return externalapi.NewNilTimestampFromPtr((*externalapi.Timestamp)(v))
+	return convert.NilVia[externalapi.NilSendingDomainMailFrom](v, c.SendingDomainMailFromToResource)
 }
 
 func controlGroupShare(v int) externalapi.ControlGroupShare {

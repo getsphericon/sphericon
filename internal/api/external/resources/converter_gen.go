@@ -1819,7 +1819,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 		externalapiContactExportEvent.Email = external.NewNilStringFromPtr((*source).Email)
 		externalapiContactExportEvent.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportEvent.Action = (*source).Action
-		externalapiContactExportEvent.Properties = eventProperties(source)
+		externalapiContactExportEvent.Properties = jsonObject((*source).Properties)
 		externalapiContactExportEvent.OccurredAt = timestamp((*source).OccurredAt)
 		externalapiContactExportEvent.Backfill = (*source).Backfill
 		externalapiContactExportEvent.CreatedAt = timestamp((*source).CreatedAt)
@@ -1888,7 +1888,7 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	var externalapiHttpStep external.HttpStep
 	externalapiHttpStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiHttpStep.Type = httpStepType(source.Type)
-	externalapiHttpStep.Name = stepName(source.Name)
+	externalapiHttpStep.Name = external.StepName(source.Name)
 	externalapiHttpStep.Body = source.Body
 	// externalapiHttpStep.URL: ignore
 	if source.Headers != nil {
@@ -2164,7 +2164,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.ID = EntityID((*source).ID)
 		externalapiMessageResource.Channel = string((*source).Channel)
 		externalapiMessageResource.Status = messageStatus(c, source)
-		externalapiMessageResource.Destination = messageDestination(source)
+		externalapiMessageResource.Destination = omitEmpty((*source).Destination)
 		externalapiMessageResource.TemplateId = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		externalapiMessageResource.Failure = external.NewNilStringFromPtr((*source).Failure)
@@ -2640,7 +2640,7 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (external
 	var externalapiRuleVersion external.RuleVersion
 	if source != nil {
 		externalapiRuleVersion.Number = count((*source).Version)
-		externalapiRuleVersion.TriggerEvents = ruleTriggerEvents(source)
+		externalapiRuleVersion.TriggerEvents = rules.Triggers(source)
 		externalapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
 			return externalapiRuleVersion, err
@@ -2778,8 +2778,8 @@ func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.En
 	externalapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
 	externalapiSendingDomainEnvelope.MailFrom = envelopeMailFrom(c, source.MailFrom)
 	externalapiSendingDomainEnvelope.Records = c.MailFromRecordsToResource(source.Records)
-	externalapiSendingDomainEnvelope.PermissionNeeded = envelopePermission(source.PermissionNeeded)
-	externalapiSendingDomainEnvelope.CheckedAt = envelopeCheckedAt(source.CheckedAt)
+	externalapiSendingDomainEnvelope.PermissionNeeded = omitEmpty(source.PermissionNeeded)
+	externalapiSendingDomainEnvelope.CheckedAt = nilTimestamp(source.CheckedAt)
 	return externalapiSendingDomainEnvelope
 }
 func (c *ConverterImpl) SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []external.SendingDomainEnvelope {
@@ -3555,7 +3555,7 @@ func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEve
 	var externalapiWaitForEventStep external.WaitForEventStep
 	externalapiWaitForEventStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiWaitForEventStep.Type = waitForEventStepType(source.Type)
-	externalapiWaitForEventStep.Name = stepName(source.Name)
+	externalapiWaitForEventStep.Name = external.StepName(source.Name)
 	externalapiWaitForEventStep.TimeoutSeconds = count(source.TimeoutSeconds)
 	externalapiWaitForEventAwaits, err := waitForEventAwaits(c, source.Awaits)
 	if err != nil {

@@ -61,7 +61,6 @@ import (
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
-// goverter:extend nameIn
 // goverter:extend namePtrIn
 // goverter:extend nilStringPatch
 // goverter:extend nilEmailPatch
@@ -431,7 +430,6 @@ func ifMatchRevision(ifMatch string) (int64, error) { return problem.RevisionOf(
 
 func stringPatch(o externalapi.OptString) patch.Field[string] { return convert.Patch(o) }
 func namePatch(o externalapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
-func nameIn(n externalapi.Name) string                        { return string(n) }
 func namePtrIn(o externalapi.OptName) *string                 { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
