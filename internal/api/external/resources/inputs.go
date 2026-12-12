@@ -6,9 +6,13 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/go-faster/jx"
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -17,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -25,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -37,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -60,7 +67,6 @@ import (
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
-// goverter:extend nameIn
 // goverter:extend namePtrIn
 // goverter:extend nilStringPatch
 // goverter:extend nilEmailPatch
@@ -100,11 +106,13 @@ import (
 // goverter:extend entityIDIn
 // goverter:extend maxPerSecondPtrIn
 // goverter:extend maxPerDayPtrIn
-// goverter:extend integrationConfigIn
+// goverter:extend nilStringIn
+// goverter:extend configurationSetIn
 // goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
 // goverter:extend timestampIn
+// goverter:extend optTimestampIn
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
 // goverter:extend automationStepsIn
@@ -137,9 +145,9 @@ type Inputs interface {
 	// goverter:map Doc | blocksPatch
 	// goverter:map Style | stylePatch
 	// goverter:map PreviewText | previewTextPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TemplateUpdate(source *externalapi.UpdateTemplateInput, ifMatch string) (emailtemplates.UpdateInput, error)
 	// A lint takes the email's document (ADR 0218) and a style, nil when the request names none.
 	// goverter:map Doc | blocksIn
 	// goverter:map PreviewText | previewTextIn
@@ -161,34 +169,58 @@ type Inputs interface {
 	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
 	// A Broadcast of each Channel: its content is that Channel's, an omitted one the Channel's
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
-	// the request's If-Match, which the handler sets (problem.RevisionOf).
+	// the request's If-Match (ifMatch), as problem.RevisionOf reads it.
 	// goverter:map Content | emailCreateContent
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | emailContentPatch
-	// goverter:ignore Revision
-	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | smsCreateContent
 	SmsBroadcastCreate(source externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | smsContentPatch
-	// goverter:ignore Revision
-	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	SmsBroadcastUpdate(source externalapi.UpdateSmsBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map Content | telegramCreateContent
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentId SegmentID | entityIDPatch
 	// goverter:map Content | telegramContentPatch
-	// goverter:ignore Revision
-	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// The list's filter: the API lists every status and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
-	// goverter:ignore Revision
-	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput) broadcasts.SetSegmentInput
+	// The lists of Automations and Segments: the kept ones, or the archived ones.
+	// goverter:ignore Search States SendsEmail Sort Direction
+	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter
+	// goverter:ignore Search
+	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
+	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
+	// goverter:map . Filter
+	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | auditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
+	// An Erasure names exactly one identifier, which the use case checks.
+	// goverter:map ID ContactID
+	// goverter:ignore UserID
+	ContactErasureIdentifier(source *externalapi.ContactErasureInput) contacterasure.Identifier
+	// goverter:map TemplateId TemplateID
+	// goverter:map Variables | transactionalVariablesIn
+	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
+	// goverter:map Revision | ifMatchRevision
+	// goverter:context ifMatch
+	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput, ifMatch string) (broadcasts.ScheduleInput, error)
+	// goverter:map Revision | ifMatchRevision
+	// goverter:context ifMatch
+	BroadcastSetSegment(source *externalapi.SetBroadcastSegmentInput, ifMatch string) (broadcasts.SetSegmentInput, error)
 	// goverter:map AutomationId AutomationID
 	// goverter:ignore Search WithFailure
 	EnrollmentsFilter(source externalapi.EnrollmentsListParams) automations.EnrollmentsFilter
@@ -204,9 +236,9 @@ type Inputs interface {
 	ContactExport(source *externalapi.ContactExportInput) dataexport.OpenInput
 
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	WebhookUpdate(source *externalapi.UpdateWebhookInput) webhookendpoints.UpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector
 	SendingDomainCreate(source *externalapi.CreateSendingDomainInput) sendingdomains.CreateInput
@@ -218,14 +250,15 @@ type Inputs interface {
 	// goverter:ignore Tags
 	ContactCreate(source *externalapi.CreateContactInput) contacts.CreateInput
 	ContactAttributes(source externalapi.CreateContactInput) contacts.Attributes
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Tags Revision
+	// goverter:ignore Tags
+	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:map . Core
-	ContactUpdate(source *externalapi.UpdateContactInput) contacts.UpdateInput
+	// goverter:context ifMatch
+	ContactUpdate(source *externalapi.UpdateContactInput, ifMatch string) (contacts.UpdateInput, error)
 
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	CustomFieldUpdate(source *externalapi.UpdateCustomFieldInput, ifMatch string) (contacts.CustomFieldUpdateInput, error)
 	// The API asserts a Contact with the API token's authority; only the tracker sends the browser's
 	// guesses, and only the tracker claims (ADR 0171).
 	// goverter:map . Core
@@ -237,17 +270,35 @@ type Inputs interface {
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
+	// The config of each provider as an Integration's create and update name it (ADR 0234): the
+	// module's provider-neutral input holds one. A secret is a KeptSecret on an update and a
+	// NewSecret on a create, which the module reads alike.
+	SmtpConfigIn(source externalapi.SmtpConfigInput) *integrations.SMTPConfig
+	// goverter:ignore Endpoint
+	SesConfigIn(source externalapi.SesConfigInput) *integrations.SESConfig
+	// goverter:ignore Endpoint
+	CreateSesConfigIn(source externalapi.CreateSesConfigInput) *integrations.SESConfig
+	SesCompatibleConfigIn(source externalapi.SesCompatibleConfigInput) *integrations.SESConfig
+	CreateSesCompatibleConfigIn(source externalapi.CreateSesCompatibleConfigInput) *integrations.SESConfig
+	TelegramConfigIn(source externalapi.TelegramConfigInput) *integrations.TelegramConfig
+	CreateTelegramConfigIn(source externalapi.CreateTelegramConfigInput) *integrations.TelegramConfig
+	TwilioApiKeyConfigIn(source externalapi.TwilioApiKeyConfigInput) *integrations.TwilioConfig
+	CreateTwilioApiKeyConfigIn(source externalapi.CreateTwilioApiKeyConfigInput) *integrations.TwilioConfig
+	// goverter:ignore APIKeySID
+	TwilioAuthTokenConfigIn(source externalapi.TwilioAuthTokenConfigInput) *integrations.TwilioConfig
+	// goverter:ignore APIKeySID
+	CreateTwilioAuthTokenConfigIn(source externalapi.CreateTwilioAuthTokenConfigInput) *integrations.TwilioConfig
 	IntegrationCreate(source *externalapi.CreateIntegrationInput) (integrations.CreateInput, error)
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	IntegrationUpdate(source *externalapi.UpdateIntegrationInput) (integrations.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	IntegrationUpdate(source *externalapi.UpdateIntegrationInput, ifMatch string) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *externalapi.CreateSegmentInput) (segments.CreateInput, error)
 	// goverter:map Condition | segmentConditionPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	SegmentUpdate(source *externalapi.UpdateSegmentInput) (segments.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	SegmentUpdate(source *externalapi.UpdateSegmentInput, ifMatch string) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
 
@@ -296,9 +347,9 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	AutomationUpdate(source *externalapi.UpdateAutomationInput) (automations.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 
 	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
 	// goverter:map . Call
@@ -306,9 +357,9 @@ type Inputs interface {
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
-	// The Revision is the request's If-Match, which the handler sets (problem.RevisionOf).
-	// goverter:ignore Revision
-	RuleUpdate(source *externalapi.UpdateRuleInput) (rules.UpdateInput, error)
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	RuleUpdate(source *externalapi.UpdateRuleInput, ifMatch string) (rules.UpdateInput, error)
 
 	ApiTokenCreate(source *externalapi.CreateApiTokenInput) apitokens.Input
 
@@ -406,9 +457,25 @@ func engagementTrackingObservationIn(c Inputs, o externalapi.OptEngagementTracki
 // goverter:context backfill
 func backfillIn(backfill bool) bool { return backfill }
 
+// ifMatchRevisionPtr is the Revision an update names in its If-Match (ADR 0222), or the 400 that
+// refuses one that is no ETag of this API.
+//
+// goverter:context ifMatch
+func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
+	revision, err := problem.RevisionOf(ifMatch)
+	if err != nil {
+		return nil, err
+	}
+	return &revision, nil
+}
+
+// ifMatchRevision is ifMatchRevisionPtr for an operation whose input holds the Revision by value.
+//
+// goverter:context ifMatch
+func ifMatchRevision(ifMatch string) (int64, error) { return problem.RevisionOf(ifMatch) }
+
 func stringPatch(o externalapi.OptString) patch.Field[string] { return convert.Patch(o) }
 func namePatch(o externalapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
-func nameIn(n externalapi.Name) string                        { return string(n) }
 func namePtrIn(o externalapi.OptName) *string                 { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
@@ -482,10 +549,24 @@ func listPtrIn(list []string) *[]string {
 	return &list
 }
 
-// timestampIn is a moment the request may leave out: the zero time when absent.
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }
 
+// optTimestampIn is a moment a query may leave out: the zero time, which is unbounded, when absent.
+func optTimestampIn(o externalapi.OptTimestamp) time.Time {
+	return time.Time(o.Or(externalapi.Timestamp{}))
+}
+
+func auditActorKindIn(o externalapi.OptAuditActorKind) string { return string(o.Or("")) }
+
+func auditActionIn(o externalapi.OptAuditAction) string { return string(o.Or("")) }
+
+// transactionalVariablesIn is the per-call variables of a Transactional send, as the module decodes them.
+func transactionalVariablesIn(o externalapi.OptJsonObject) map[string]json.RawMessage {
+	return lo.MapValues(o.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) })
+}
+
+// timestampIn is a moment the request may leave out: the zero time when absent.
 func timestampIn(o externalapi.OptNilTimestamp) time.Time {
 	v, _ := o.Get()
 	return time.Time(v)
@@ -532,47 +613,40 @@ func stepIDIn(o externalapi.OptStepId) automationstep.ID {
 	return automationstep.ID(o.Or(externalapi.StepId{}))
 }
 
-// automationStepsIn maps a path's Steps onto the module's, each by automationStepIn.
-func automationStepsIn(c Inputs, in []externalapi.AutomationStepInput) ([]automationstep.Step, error) {
+// stepsIn maps a path's Steps onto the module's, each by automationStepIn, and arm reads the union
+// of the path the Steps are on as the root's.
+func stepsIn[T any](c Inputs, in []T, arm func(T) externalapi.AutomationStepInputSum) ([]automationstep.Step, error) {
 	out := make([]automationstep.Step, len(in))
 	for i := range in {
-		st, err := automationStepIn(c, &in[i].OneOf)
+		sum := arm(in[i])
+		st, err := automationStepIn(c, &sum)
 		if err != nil {
 			return nil, err
 		}
 		out[i] = st
 	}
 	return out, nil
+}
+
+// automationStepsIn maps the Steps of the root path onto the module's.
+func automationStepsIn(c Inputs, in []externalapi.AutomationStepInput) ([]automationstep.Step, error) {
+	return stepsIn(c, in, func(s externalapi.AutomationStepInput) externalapi.AutomationStepInputSum { return s.OneOf })
 }
 
 // pathStepsIn maps the Steps of a fork's path onto the module's: the contract's union of a fork's
 // path has the arms of the root's, so each is read as one of those (automationStepIn).
 func pathStepsIn(c Inputs, in []externalapi.PathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.PathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return stepsIn(c, in, func(s externalapi.PathStepInput) externalapi.AutomationStepInputSum {
+		return c.PathStepInputSum(s.OneOf)
+	})
 }
 
 // splitPathStepsIn maps the Steps of a Split's path onto the module's: the contract's union of a
 // Split's path has the arms of the root's, so each is read as one of those (automationStepIn).
 func splitPathStepsIn(c Inputs, in []externalapi.SplitPathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.SplitPathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return stepsIn(c, in, func(s externalapi.SplitPathStepInput) externalapi.AutomationStepInputSum {
+		return c.SplitPathStepInputSum(s.OneOf)
+	})
 }
 
 // automationStepIn maps a Step of the union onto its kind's payload, with the id its arm carries;
@@ -982,30 +1056,32 @@ func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInp
 	return c.TelegramBroadcastContentPatch(in)
 }
 
-// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel, and
-// that Channel.
-func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, channels.Channel) {
+// BroadcastCreate is the domain's create input of a Broadcast's body, whatever its Channel.
+func BroadcastCreate(c Inputs, in *externalapi.CreateBroadcastInput) broadcasts.CreateInput {
 	switch sum := in.OneOf; sum.Type {
 	case externalapi.CreateSmsBroadcastInputCreateBroadcastInputSum:
-		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput), channels.SMS
+		return c.SmsBroadcastCreate(sum.CreateSmsBroadcastInput)
 	case externalapi.CreateTelegramBroadcastInputCreateBroadcastInputSum:
-		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput), channels.Telegram
+		return c.TelegramBroadcastCreate(sum.CreateTelegramBroadcastInput)
 	case externalapi.CreateEmailBroadcastInputCreateBroadcastInputSum:
 	}
-	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput), channels.Email
+	return c.EmailBroadcastCreate(in.OneOf.CreateEmailBroadcastInput)
 }
 
-// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, and the
-// Channel the body names.
-func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, channels.Channel) {
+// BroadcastUpdate is the domain's update of a Broadcast's body, whatever its Channel, on the Revision
+// the request's If-Match names, and the Channel the body names.
+func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch string) (broadcasts.UpdateInput, channels.Channel, error) {
 	switch sum := in.OneOf; sum.Type {
 	case externalapi.UpdateSmsBroadcastInputUpdateBroadcastInputSum:
-		return c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput), channels.SMS
+		out, err := c.SmsBroadcastUpdate(sum.UpdateSmsBroadcastInput, ifMatch)
+		return out, channels.SMS, err
 	case externalapi.UpdateTelegramBroadcastInputUpdateBroadcastInputSum:
-		return c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput), channels.Telegram
+		out, err := c.TelegramBroadcastUpdate(sum.UpdateTelegramBroadcastInput, ifMatch)
+		return out, channels.Telegram, err
 	case externalapi.UpdateEmailBroadcastInputUpdateBroadcastInputSum:
 	}
-	return c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput), channels.Email
+	out, err := c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput, ifMatch)
+	return out, channels.Email, err
 }
 
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.
@@ -1028,106 +1104,60 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputIntegrationConfigInputSum:
-		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
+		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
 	case externalapi.SesConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SesConfigInput
-		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
+		return integrations.ConfigInput{SES: c.SesConfigIn(in.OneOf.SesConfigInput)}, nil
 	case externalapi.SesCompatibleConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SesCompatibleConfigInput
-		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
-			string(c.Endpoint)), nil
+		return integrations.ConfigInput{SES: c.SesCompatibleConfigIn(in.OneOf.SesCompatibleConfigInput)}, nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
-		return telegramConfigIn(string(in.OneOf.TelegramConfigInput.Token)), nil
+		return integrations.ConfigInput{Telegram: c.TelegramConfigIn(in.OneOf.TelegramConfigInput)}, nil
 	case externalapi.TwilioApiKeyConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioApiKeyConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.TwilioApiKeyConfigIn(in.OneOf.TwilioApiKeyConfigInput)}, nil
 	case externalapi.TwilioAuthTokenConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioAuthTokenConfigInput
-		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.TwilioAuthTokenConfigIn(in.OneOf.TwilioAuthTokenConfigInput)}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
 // update's in the secrets it requires (ADR 0234).
-func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputCreateIntegrationConfigInputSum:
-		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
+		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
 	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateSesConfigInput
-		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
+		return integrations.ConfigInput{SES: c.CreateSesConfigIn(in.OneOf.CreateSesConfigInput)}, nil
 	case externalapi.CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateSesCompatibleConfigInput
-		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
-			string(c.Endpoint)), nil
+		return integrations.ConfigInput{SES: c.CreateSesCompatibleConfigIn(in.OneOf.CreateSesCompatibleConfigInput)}, nil
 	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
-		return telegramConfigIn(string(in.OneOf.CreateTelegramConfigInput.Token)), nil
+		return integrations.ConfigInput{Telegram: c.CreateTelegramConfigIn(in.OneOf.CreateTelegramConfigInput)}, nil
 	case externalapi.CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateTwilioApiKeyConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.CreateTwilioApiKeyConfigIn(in.OneOf.CreateTwilioApiKeyConfigInput)}, nil
 	case externalapi.CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateTwilioAuthTokenConfigInput
-		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.CreateTwilioAuthTokenConfigIn(in.OneOf.CreateTwilioAuthTokenConfigInput)}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-func smtpConfigIn(c externalapi.SmtpConfigInput) integrations.ConfigInput {
-	return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-		Host: c.Host, Port: int(c.Port), Username: c.Username.Or(""), Password: c.Password.Or(""),
-		From: string(c.From), FromName: c.FromName.Or(""),
-	}}
-}
+// nilStringIn is a text the request may leave out or null: empty then.
+func nilStringIn(o externalapi.OptNilString) string { return o.Or("") }
 
-// sesFields is what Amazon SES and an SES-compatible service share, as the contract's members
-// carry it.
-type sesFields struct {
-	Region, AccessKeyID, SecretAccessKey, From, FromName, ConfigurationSet string
-}
+// configurationSetIn is an SES configuration set the request may leave out or null: empty then.
+func configurationSetIn(o externalapi.OptNilSesConfigurationSetName) string { return string(o.Or("")) }
 
-// sesConfigIn is an Amazon SES config: it names no endpoint.
-func sesConfigIn(f sesFields) integrations.ConfigInput {
-	return integrations.ConfigInput{SES: &integrations.SESConfig{
-		Region: f.Region, AccessKeyID: f.AccessKeyID, SecretAccessKey: f.SecretAccessKey,
-		From: f.From, FromName: f.FromName, ConfigurationSet: f.ConfigurationSet,
-	}}
-}
-
-// sesCompatibleConfigIn is an SES-compatible service's config: the Amazon SES one and its endpoint.
-func sesCompatibleConfigIn(f sesFields, endpoint string) integrations.ConfigInput {
-	in := sesConfigIn(f)
-	in.SES.Endpoint = endpoint
-	return in
-}
-
-func telegramConfigIn(token string) integrations.ConfigInput {
-	return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: token}}
-}
-
-func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
-	return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-		AccountSID: accountSID, APIKeySID: apiKeySID, Secret: secret, From: from,
-	}}
-}
-
-func integrationConfigPatch(o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigPatch(c Inputs, o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	v, ok := o.Get()
 	if !ok {
 		return patch.Keep[integrations.ConfigInput](), nil
 	}
-	cfg, err := integrationConfigIn(v)
+	cfg, err := integrationConfigIn(c, v)
 	if err != nil {
 		return patch.Field[integrations.ConfigInput]{}, err
 	}

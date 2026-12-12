@@ -6,9 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -26,8 +23,8 @@ func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateT
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EmailTemplateToResource(tpl)
-	return &externalapi.TemplateResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.TemplatesGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.TemplateCreated(tpl)
+	return &created, nil
 }
 
 func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
@@ -38,26 +35,24 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EmailTemplateToResource(tpl)
-	return &externalapi.TemplatesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	etagged := mapper.TemplateETagged(tpl)
+	return &etagged, nil
 }
 
 func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
 	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
-	in := inputs.TemplateUpdate(req)
-	in.Revision = &revision
+	in, err := inputs.TemplateUpdate(req, params.IfMatch)
+	if err != nil {
+		return nil, err
+	}
 	tpl, err := h.templates.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EmailTemplateToResource(tpl)
-	return &externalapi.TemplatesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	etagged := mapper.TemplateETagged(tpl)
+	return &etagged, nil
 }
 
 func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) (*externalapi.TemplatesDeleteNoContent, error) {

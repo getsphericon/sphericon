@@ -7,7 +7,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -20,8 +19,8 @@ func (h *Handlers) EngagementTrackingCreate(ctx context.Context, req *externalap
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EngagementTrackingRecordedToResource(recorded)
-	return &externalapi.RecordedEngagementTrackingConsentHeaders{Location: apilinks.EngagementTrackingGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.EngagementTrackingCreated(recorded)
+	return &created, nil
 }
 
 // EngagementTrackingList lists the Engagement tracking consents that are recorded, a page at a time.

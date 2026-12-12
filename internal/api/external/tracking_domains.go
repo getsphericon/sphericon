@@ -4,10 +4,11 @@ import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 )
 
 // The Tracking domain operations are thin adapters over internal/domain/sending/trackingdomains
@@ -28,10 +29,9 @@ func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.Tracki
 	if err != nil {
 		return nil, err
 	}
-	items := make([]externalapi.TrackingDomainResource, len(rows))
-	for i, d := range rows {
-		items[i] = h.trackingDomainResource(d)
-	}
+	items := lo.Map(rows, func(d *ent.TrackingDomain, _ int) externalapi.TrackingDomainResource {
+		return h.trackingDomainResource(d)
+	})
 	return &externalapi.TrackingDomainListHeaders{Response: externalapi.TrackingDomainList{Items: items}}, nil
 }
 
@@ -42,8 +42,8 @@ func (h *Handlers) TrackingDomainsCreate(ctx context.Context, req *externalapi.S
 	if err != nil {
 		return nil, err
 	}
-	res := h.trackingDomainResource(d)
-	return &externalapi.TrackingDomainResourceHeaders{Location: apilinks.TrackingDomainsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.TrackingDomainCreated(h.trackingDomainResource(d))
+	return &created, nil
 }
 
 // TrackingDomainsGet reads one Tracking domain of the Workspace with the records to publish.

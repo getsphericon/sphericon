@@ -7,9 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -28,25 +26,23 @@ func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.Custo
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CustomFieldToResource(field)
-	return &externalapi.CustomFieldResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	etagged := mapper.CustomFieldETagged(field)
+	return &etagged, nil
 }
 
 // CustomFieldsUpdate renames a Custom field or changes its type through the Custom field retyping
 // use case.
 func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.UpdateCustomFieldInput, params externalapi.CustomFieldsUpdateParams) (*externalapi.CustomFieldResourceHeaders, error) {
-	revision, err := problem.RevisionOf(params.IfMatch)
+	in, err := inputs.CustomFieldUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	in := inputs.CustomFieldUpdate(req)
-	in.Revision = &revision
 	field, err := h.customFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CustomFieldToResource(field)
-	return &externalapi.CustomFieldResourceHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	etagged := mapper.CustomFieldETagged(field)
+	return &etagged, nil
 }
 
 // SendingDomainRatesList returns the (numerator, denominator, rate) triples of ADR 0011
