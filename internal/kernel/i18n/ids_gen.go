@@ -246,7 +246,6 @@ var (
 	ErrorsErasureNothingFound                             = ID{key: "errors.erasure_nothing_found"}
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}
-	ErrorsEventSourceConnecting                           = ID{key: "errors.event_source_connecting"}
 	ErrorsEventSourceNotFound                             = ID{key: "errors.event_source_not_found"}
 	ErrorsExportCursorInvalid                             = ID{key: "errors.export_cursor_invalid"}
 	ErrorsFeedCursorInvalid                               = ID{key: "errors.feed_cursor_invalid"}

@@ -21,14 +21,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 var (
-	// ErrConnecting means a concurrent request made the platform's Event source first: ask again.
-	ErrConnecting = validation.ConflictField(fieldname.Platform, "eventsources: the platform is being connected by another request", i18n.ErrorsEventSourceConnecting)
 	// ErrNotFound means the Workspace has no Event source of the platform: it never connected.
 	ErrNotFound = validation.NotFound("eventsources: event source not found", i18n.ErrorsEventSourceNotFound)
 	// ErrKeyInvalid means the presented Key names no connected Event source of a live Workspace.
@@ -37,7 +34,7 @@ var (
 
 // The unique constraints of the table this package writes (ADR 0106).
 var constraints = db.Declare(
-	db.Refusal("eventsource_workspace_id_platform", ErrConnecting),
+	db.Fault("eventsource_workspace_id_platform", "the first connect claims the row with ON CONFLICT DO NOTHING (IssueKey), and the row that holds the platform is updated"),
 	db.Fault("event_sources_key_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
 
@@ -78,22 +75,35 @@ func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform)
 		return constraints.Write(ctx, ts, func() error {
 			issued := credentials.EventSourceKey.Generate()
 			hash := credentials.HashSecret(issued.Secret)
-			row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
-			switch {
-			case ent.IsNotFound(err):
-				row, err = ts.EventSource().Create().
-					SetPlatform(platform).
-					SetKeyPrefix(issued.Prefix).
-					SetKeyHash(hash).
-					SetKeyIssuedAt(m.now()).
-					Save(ctx)
-			case err == nil:
-				row, err = ts.EventSource().UpdateOneID(row.ID).
-					SetKeyPrefix(issued.Prefix).
-					SetKeyHash(hash).
-					SetKeyIssuedAt(m.now()).
-					Save(ctx)
+			// The first connect claims the platform's row with its Key; a row already there (an earlier
+			// connect, a concurrent one that won the claim) takes the Key by an update, so two
+			// concurrent connects are two regenerations in a row and the later Key holds.
+			id, err := ts.EventSource().Create().
+				SetPlatform(platform).
+				SetKeyPrefix(issued.Prefix).
+				SetKeyHash(hash).
+				SetKeyIssuedAt(m.now()).
+				OnConflictColumns(eventsource.FieldWorkspaceID, eventsource.FieldPlatform).
+				DoNothing().
+				ID(ctx)
+			claimed, err := db.Inserted(err)
+			if err != nil {
+				return err
 			}
+			if claimed {
+				row, err := ts.EventSource().Get(ctx, id)
+				out = Issued{Source: row, Key: issued.Value}
+				return err
+			}
+			row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
+			if err != nil {
+				return err
+			}
+			row, err = ts.EventSource().UpdateOneID(row.ID).
+				SetKeyPrefix(issued.Prefix).
+				SetKeyHash(hash).
+				SetKeyIssuedAt(m.now()).
+				Save(ctx)
 			out = Issued{Source: row, Key: issued.Value}
 			return err
 		})
