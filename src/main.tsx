@@ -58,3 +58,4 @@ createRoot(container, await loadRootOptions()).render(
     <App queryClient={queryClient} router={router} />
   </StrictMode>,
 )
+// probe
