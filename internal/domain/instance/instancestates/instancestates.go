@@ -242,7 +242,7 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		return State{}, err
 	}
 	s := State{
-		SignUp:             m.signUpOf(row.SignUpOpen),
+		SignUp:             m.signUpOf(row.SignUp),
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),

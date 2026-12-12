@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
@@ -82,6 +83,9 @@ type CompletePendingSignupInput struct {
 	ID        int64
 	Consents  consentrecords.Consents
 	SurveyDue bool
+	// SignupOpen: the Instance's sign-up is open, read in tx by the caller (ADR 0237). A
+	// pending sign-up that accepts an Invitation never reads it.
+	SignupOpen bool
 }
 
 // CompletedSignup is the User a completed pending sign-up made, and the pending sign-up it came
@@ -122,9 +126,10 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 			return CompletedSignup{}, db.NotFoundAs(err, ErrPendingSignupGone)
 		}
 	}
-	u, err := completeProviderSignup(ctx, tx, ProviderLogin{
+	u, err := a.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
-		SurveyDue: surveyDue && inv == nil,
+		SurveyDue:  surveyDue && inv == nil,
+		SignupOpen: in.SignupOpen || inv != nil,
 	}, now)
 	if errors.Is(err, ErrEmailTaken) || errors.Is(err, ErrIdentityInUse) {
 		// Another sign-up took the address or the provider account first.
@@ -150,13 +155,19 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 // it then finds, with the Sign-up items answered: the provider's address nobody holds creates the
 // Verified User, one an Unverified User holds takes that User over. Anything else (the provider
 // account linked meanwhile, the address verified by the person who signed up with it) is
-// ErrPendingSignupGone.
-func completeProviderSignup(ctx context.Context, tx *ent.Client, in ProviderLogin, now time.Time) (*ent.User, error) {
-	known, holder, err := signinFacts(ctx, tx, in)
+// ErrPendingSignupGone. A sign-up closed meanwhile, whose address no Join domain admits, is
+// refused with a *SigninRefusedError of signinprovider.ReasonSignupClosed (ADR 0237).
+func (a *Module) completeProviderSignup(ctx context.Context, tx *ent.Client, in ProviderLogin, now time.Time) (*ent.User, error) {
+	_, holder, facts, err := a.signinFacts(ctx, tx, in)
 	if err != nil {
 		return nil, err
 	}
-	switch DecideSignin(factsOf(known, holder, in)).Outcome {
+	switch decided := DecideSignin(facts); decided.Outcome {
+	case SigninRefuse:
+		if decided.Reason == signinprovider.ReasonSignupClosed {
+			return nil, &SigninRefusedError{Reason: decided.Reason}
+		}
+		return nil, ErrPendingSignupGone
 	case SigninCreate:
 		return createProviderUserIn(ctx, tx, in, now)
 	case SigninTakeOver:

@@ -39742,7 +39742,8 @@
           "email_not_trusted",
           "identity_in_use",
           "invitation_email_mismatch",
-          "invitation_invalid"
+          "invitation_invalid",
+          "signup_closed"
         ],
         "description": "Why a provider sign-in did not start a session. The callback redirects to `/login` with\none of these as the `error` query parameter, and the SPA renders it through i18n."
       },

@@ -36,12 +36,12 @@ func (InstanceState) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// ActivityWorkspaceID is Staff's choice of destination for Instance activity (ADR 0225).
 		field.Int64("activity_workspace_id").Optional().Nillable(),
-		// SignUpOpen is a Staff member's choice to open or close sign-up (ADR 0237); empty follows the
-		// Mode's default.
-		field.Bool("sign_up_open").
-			Annotations(Attribute(reasonSetting)).
-			Optional().
-			Nillable(),
+		// SignUp is a Staff member's choice to open or close sign-up (ADR 0237); `mode_default`
+		// follows the Mode (open in saas, closed in selfhosted).
+		field.Enum("sign_up").
+			Values("mode_default", "open", "closed").
+			Default("mode_default").
+			Annotations(Attribute(reasonSetting)),
 		// InstanceID is derived from nothing: random bytes, generated once.
 		field.String("instance_id").
 			Immutable().

@@ -177,19 +177,33 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 // requireOpen is ErrSignupClosed unless sign-up is open (SignUpConfig.SignUpOpen), asked inside a
 // transaction of its own: the answer reads the Users and the switch together.
 func (m *Module) requireOpen(ctx context.Context) error {
-	if m.signUp.SignUpOpen == nil {
-		return errors.New("signup: the module needs the sign-up question")
+	open, err := m.signUpOpen(ctx)
+	if err != nil {
+		return err
 	}
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		open, err := m.signUp.SignUpOpen(ctx, tx)
-		if err != nil {
-			return err
-		}
-		if !open {
-			return ErrSignupClosed
-		}
-		return nil
+	if !open {
+		return ErrSignupClosed
+	}
+	return nil
+}
+
+// signUpOpen asks whether sign-up is open (SignUpConfig.SignUpOpen) in a transaction of its own.
+func (m *Module) signUpOpen(ctx context.Context) (bool, error) {
+	var open bool
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		var err error
+		open, err = m.signUpOpenIn(ctx, tx)
+		return err
 	})
+	return open, err
+}
+
+// signUpOpenIn asks whether sign-up is open on the transaction tx.
+func (m *Module) signUpOpenIn(ctx context.Context, tx *ent.Client) (bool, error) {
+	if m.signUp.SignUpOpen == nil {
+		return false, errors.New("signup: the module needs the sign-up question")
+	}
+	return m.signUp.SignUpOpen(ctx, tx)
 }
 
 // checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a

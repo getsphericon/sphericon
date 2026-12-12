@@ -14651,7 +14651,8 @@ export const SiteSigninError = {
   EMAIL_NOT_TRUSTED: 'email_not_trusted',
   IDENTITY_IN_USE: 'identity_in_use',
   INVITATION_EMAIL_MISMATCH: 'invitation_email_mismatch',
-  INVITATION_INVALID: 'invitation_invalid'
+  INVITATION_INVALID: 'invitation_invalid',
+  SIGNUP_CLOSED: 'signup_closed'
 } as const;
 
 /**

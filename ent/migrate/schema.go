@@ -2489,7 +2489,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "sign_up_open", Type: field.TypeBool, Nullable: true},
+		{Name: "sign_up", Type: field.TypeEnum, Enums: []string{"mode_default", "open", "closed"}, Default: "mode_default"},
 		{Name: "instance_id", Type: field.TypeString},
 		{Name: "telemetry_enabled", Type: field.TypeBool, Default: true},
 		{Name: "notice_acknowledged_at", Type: field.TypeTime, Nullable: true},
