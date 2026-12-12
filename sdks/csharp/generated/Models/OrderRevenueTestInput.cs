@@ -38,7 +38,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("currency", value); }
         }
 #endif
-        /// <summary>Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.</summary>
+        /// <summary>Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.LineFilterInput? Line

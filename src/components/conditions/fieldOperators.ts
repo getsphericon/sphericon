@@ -71,20 +71,10 @@ export function orderLastOperators(t: TFunction): Operator[] {
   return operatorsOfTests(t, leafTests.orderLast)
 }
 
-// The bound of the number of Orders: at least or at most, which the count editor completes.
-export function orderCountOperators(t: TFunction): Operator[] {
-  return Object.values(EventCountOperator).map((op) => ({
-    name: op,
-    label: t(($) => $.conditions.eventOperators[op]),
-  }))
-}
-
-// The bound of the revenue of Orders: at least or at most, which the revenue editor completes.
-export function orderRevenueOperators(t: TFunction): Operator[] {
-  return Object.values(EventCountOperator).map((op) => ({
-    name: op,
-    label: t(($) => $.conditions.revenueOperators[op]),
-  }))
+// The bound of an Order measure: at least or at most, worded by the measure's own labels, which its
+// editor completes.
+export function orderBoundOperators(labels: Record<EventCountOperator, string>): Operator[] {
+  return Object.values(EventCountOperator).map((name) => ({ name, label: labels[name] }))
 }
 
 // A Rule's Event property has no declared type: it is tested as text, compared as a number or

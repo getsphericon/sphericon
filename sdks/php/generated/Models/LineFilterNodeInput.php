@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes FilterPropertyLeafInput, LineFilterInput
+ * Composed type wrapper for classes LineFilterInput, LineFilterPropertyLeafInput
 */
 class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,10 +37,10 @@ class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('property' === $mappingValue) {
-                $result->setFilterPropertyLeafInput(new FilterPropertyLeafInput());
-            } else if ('group' === $mappingValue) {
+            if ('group' === $mappingValue) {
                 $result->setLineFilterInput(new LineFilterInput());
+            } else if ('property' === $mappingValue) {
+                $result->setLineFilterPropertyLeafInput(new LineFilterPropertyLeafInput());
             }
         }
         return $result;
@@ -59,24 +59,12 @@ class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getFilterPropertyLeafInput() !== null) {
-            return $this->getFilterPropertyLeafInput()->getFieldDeserializers();
-        } else if ($this->getLineFilterInput() !== null) {
+        if ($this->getLineFilterInput() !== null) {
             return $this->getLineFilterInput()->getFieldDeserializers();
+        } else if ($this->getLineFilterPropertyLeafInput() !== null) {
+            return $this->getLineFilterPropertyLeafInput()->getFieldDeserializers();
         }
         return [];
-    }
-
-    /**
-     * Gets the FilterPropertyLeafInput property value. Composed type representation for type FilterPropertyLeafInput
-     * @return FilterPropertyLeafInput|null
-    */
-    public function getFilterPropertyLeafInput(): ?FilterPropertyLeafInput {
-        $val = $this->getBackingStore()->get('filterPropertyLeafInput');
-        if (is_null($val) || $val instanceof FilterPropertyLeafInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'filterPropertyLeafInput'");
     }
 
     /**
@@ -92,14 +80,26 @@ class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the LineFilterPropertyLeafInput property value. Composed type representation for type LineFilterPropertyLeafInput
+     * @return LineFilterPropertyLeafInput|null
+    */
+    public function getLineFilterPropertyLeafInput(): ?LineFilterPropertyLeafInput {
+        $val = $this->getBackingStore()->get('lineFilterPropertyLeafInput');
+        if (is_null($val) || $val instanceof LineFilterPropertyLeafInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'lineFilterPropertyLeafInput'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getFilterPropertyLeafInput() !== null) {
-            $writer->writeObjectValue(null, $this->getFilterPropertyLeafInput());
-        } else if ($this->getLineFilterInput() !== null) {
+        if ($this->getLineFilterInput() !== null) {
             $writer->writeObjectValue(null, $this->getLineFilterInput());
+        } else if ($this->getLineFilterPropertyLeafInput() !== null) {
+            $writer->writeObjectValue(null, $this->getLineFilterPropertyLeafInput());
         }
     }
 
@@ -112,19 +112,19 @@ class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
-     * Sets the FilterPropertyLeafInput property value. Composed type representation for type FilterPropertyLeafInput
-     * @param FilterPropertyLeafInput|null $value Value to set for the FilterPropertyLeafInput property.
-    */
-    public function setFilterPropertyLeafInput(?FilterPropertyLeafInput $value): void {
-        $this->getBackingStore()->set('filterPropertyLeafInput', $value);
-    }
-
-    /**
      * Sets the LineFilterInput property value. Composed type representation for type LineFilterInput
      * @param LineFilterInput|null $value Value to set for the LineFilterInput property.
     */
     public function setLineFilterInput(?LineFilterInput $value): void {
         $this->getBackingStore()->set('lineFilterInput', $value);
+    }
+
+    /**
+     * Sets the LineFilterPropertyLeafInput property value. Composed type representation for type LineFilterPropertyLeafInput
+     * @param LineFilterPropertyLeafInput|null $value Value to set for the LineFilterPropertyLeafInput property.
+    */
+    public function setLineFilterPropertyLeafInput(?LineFilterPropertyLeafInput $value): void {
+        $this->getBackingStore()->set('lineFilterPropertyLeafInput', $value);
     }
 
 }

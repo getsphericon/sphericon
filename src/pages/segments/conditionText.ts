@@ -95,6 +95,11 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     return text
   }
 
+  const inWindow = (text: string, days: number | undefined): string =>
+    days === undefined
+      ? text
+      : t(($) => $.segments.conditionText.inLastDays, { test: text, count: days })
+
   // An order test: how many Orders or their revenue in a currency, in how many days back; or when the
   // last one was placed; of the Orders with a line that matches its line filter, if it has one. The
   // revenue of those is "revenue of Orders with…": their whole revenue, not the lines'.
@@ -102,41 +107,48 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     const { test } = leaf
     const line = test.line !== undefined && test.line.entries.length > 0 ? test.line : undefined
     const filter = line === undefined ? '' : joined(line, lineNode)
-    if (test.measure === 'last') {
-      const last = typed(
-        t(($) => $.segments.conditionText.orderLast),
-        test.when,
-      )
-      return line === undefined
-        ? last
-        : t(($) => $.segments.conditionText.orderWith, { test: last, filter })
-    }
     let text: string
-    if (test.measure === 'revenue') {
-      const amount = words.formatMoney(test.amount, test.currency)
-      const atLeast = test.operator === EventCountOperator.AT_LEAST
-      if (line === undefined) {
-        text = atLeast
-          ? t(($) => $.segments.conditionText.orderRevenueAtLeast, { amount })
-          : t(($) => $.segments.conditionText.orderRevenueAtMost, { amount })
-      } else {
-        text = atLeast
-          ? t(($) => $.segments.conditionText.orderRevenueWithAtLeast, { amount, filter })
-          : t(($) => $.segments.conditionText.orderRevenueWithAtMost, { amount, filter })
+    switch (test.measure) {
+      case 'last': {
+        const last = typed(
+          t(($) => $.segments.conditionText.orderLast),
+          test.when,
+        )
+        text =
+          line === undefined
+            ? last
+            : t(($) => $.segments.conditionText.orderWith, { test: last, filter })
+        break
       }
-    } else if (test.operator === EventCountOperator.AT_LEAST) {
-      text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
-    } else {
-      text =
-        test.times === 0
-          ? t(($) => $.segments.conditionText.noOrders)
-          : t(($) => $.segments.conditionText.orderAtMost, { count: test.times })
-    }
-    if (test.withinDays !== undefined) {
-      text = t(($) => $.segments.conditionText.inLastDays, { test: text, count: test.withinDays })
-    }
-    if (line !== undefined && test.measure === 'count') {
-      text = t(($) => $.segments.conditionText.orderWith, { test: text, filter })
+      case 'revenue': {
+        const amount = words.formatMoney(test.amount, test.currency)
+        const atLeast = test.operator === EventCountOperator.AT_LEAST
+        if (line === undefined) {
+          text = atLeast
+            ? t(($) => $.segments.conditionText.orderRevenueAtLeast, { amount })
+            : t(($) => $.segments.conditionText.orderRevenueAtMost, { amount })
+        } else {
+          text = atLeast
+            ? t(($) => $.segments.conditionText.orderRevenueWithAtLeast, { amount, filter })
+            : t(($) => $.segments.conditionText.orderRevenueWithAtMost, { amount, filter })
+        }
+        text = inWindow(text, test.withinDays)
+        break
+      }
+      case 'count':
+        if (test.operator === EventCountOperator.AT_LEAST) {
+          text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
+        } else {
+          text =
+            test.times === 0
+              ? t(($) => $.segments.conditionText.noOrders)
+              : t(($) => $.segments.conditionText.orderAtMost, { count: test.times })
+        }
+        text = inWindow(text, test.withinDays)
+        if (line !== undefined) {
+          text = t(($) => $.segments.conditionText.orderWith, { test: text, filter })
+        }
+        break
     }
     return text
   }

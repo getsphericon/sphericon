@@ -8,7 +8,11 @@ import {
   handleSiteSegmentsUnarchive,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type {
+  LineKey,
+  SiteContactResource,
+  SiteSegmentResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -354,7 +358,7 @@ test('the segment actions menu archives the segment, and its archived page resto
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
 })
 
-const line = (key: string, value: string) => ({
+const line = (key: LineKey, value: string) => ({
   kind: 'group' as const,
   combinator: 'and' as const,
   entries: [

@@ -59,7 +59,7 @@ class OrderCountTestInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
      * @return LineFilterInput|null
     */
     public function getLine(): ?LineFilterInput {
@@ -139,7 +139,7 @@ class OrderCountTestInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
      * @param LineFilterInput|null $value Value to set for the line property.
     */
     public function setLine(?LineFilterInput $value): void {

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link FilterPropertyLeaf}, {@link LineFilter}
+ * Composed type wrapper for classes {@link LineFilterPropertyLeaf}, {@link LineFilter}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class LineFilterNode implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,10 +38,10 @@ public class LineFilterNode implements BackedModel, ComposedTypeWrapper, Parsabl
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("property".equalsIgnoreCase(mappingValue)) {
-                result.setFilterPropertyLeaf(new FilterPropertyLeaf());
-            } else if ("group".equalsIgnoreCase(mappingValue)) {
+            if ("group".equalsIgnoreCase(mappingValue)) {
                 result.setLineFilter(new LineFilter());
+            } else if ("property".equalsIgnoreCase(mappingValue)) {
+                result.setLineFilterPropertyLeaf(new LineFilterPropertyLeaf());
             }
         }
         return result;
@@ -60,20 +60,12 @@ public class LineFilterNode implements BackedModel, ComposedTypeWrapper, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getFilterPropertyLeaf() != null) {
-            return this.getFilterPropertyLeaf().getFieldDeserializers();
-        } else if (this.getLineFilter() != null) {
+        if (this.getLineFilter() != null) {
             return this.getLineFilter().getFieldDeserializers();
+        } else if (this.getLineFilterPropertyLeaf() != null) {
+            return this.getLineFilterPropertyLeaf().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-    }
-    /**
-     * Gets the FilterPropertyLeaf property value. Composed type representation for type {@link FilterPropertyLeaf}
-     * @return a {@link FilterPropertyLeaf}
-     */
-    @jakarta.annotation.Nullable
-    public FilterPropertyLeaf getFilterPropertyLeaf() {
-        return this.backingStore.get("filterPropertyLeaf");
     }
     /**
      * Gets the LineFilter property value. Composed type representation for type {@link LineFilter}
@@ -84,15 +76,23 @@ public class LineFilterNode implements BackedModel, ComposedTypeWrapper, Parsabl
         return this.backingStore.get("lineFilter");
     }
     /**
+     * Gets the LineFilterPropertyLeaf property value. Composed type representation for type {@link LineFilterPropertyLeaf}
+     * @return a {@link LineFilterPropertyLeaf}
+     */
+    @jakarta.annotation.Nullable
+    public LineFilterPropertyLeaf getLineFilterPropertyLeaf() {
+        return this.backingStore.get("lineFilterPropertyLeaf");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getFilterPropertyLeaf() != null) {
-            writer.writeObjectValue(null, this.getFilterPropertyLeaf());
-        } else if (this.getLineFilter() != null) {
+        if (this.getLineFilter() != null) {
             writer.writeObjectValue(null, this.getLineFilter());
+        } else if (this.getLineFilterPropertyLeaf() != null) {
+            writer.writeObjectValue(null, this.getLineFilterPropertyLeaf());
         }
     }
     /**
@@ -104,17 +104,17 @@ public class LineFilterNode implements BackedModel, ComposedTypeWrapper, Parsabl
         this.backingStore = value;
     }
     /**
-     * Sets the FilterPropertyLeaf property value. Composed type representation for type {@link FilterPropertyLeaf}
-     * @param value Value to set for the FilterPropertyLeaf property.
-     */
-    public void setFilterPropertyLeaf(@jakarta.annotation.Nullable final FilterPropertyLeaf value) {
-        this.backingStore.set("filterPropertyLeaf", value);
-    }
-    /**
      * Sets the LineFilter property value. Composed type representation for type {@link LineFilter}
      * @param value Value to set for the LineFilter property.
      */
     public void setLineFilter(@jakarta.annotation.Nullable final LineFilter value) {
         this.backingStore.set("lineFilter", value);
+    }
+    /**
+     * Sets the LineFilterPropertyLeaf property value. Composed type representation for type {@link LineFilterPropertyLeaf}
+     * @param value Value to set for the LineFilterPropertyLeaf property.
+     */
+    public void setLineFilterPropertyLeaf(@jakarta.annotation.Nullable final LineFilterPropertyLeaf value) {
+        this.backingStore.set("lineFilterPropertyLeaf", value);
     }
 }

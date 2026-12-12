@@ -5774,7 +5774,7 @@ export type LineFilterNode = ({
   kind: 'group';
 } & LineFilter) | ({
   kind: 'property';
-} & FilterPropertyLeaf);
+} & LineFilterPropertyLeaf);
 
 /**
  * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
@@ -5784,7 +5784,58 @@ export type LineFilterNodeInput = ({
   kind: 'group';
 } & LineFilterInput) | ({
   kind: 'property';
-} & FilterPropertyLeafInput);
+} & LineFilterPropertyLeafInput);
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export type LineFilterPropertyLeaf = {
+  kind: 'property';
+  /**
+   * The line's key
+   */
+  key: LineKey;
+  /**
+   * What it asks of the key's value
+   */
+  test: PropertyTest;
+};
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export type LineFilterPropertyLeafInput = {
+  kind: 'property';
+  /**
+   * The line's key
+   */
+  key: LineKey;
+  /**
+   * What it asks of the key's value
+   */
+  test: PropertyTestInput;
+};
+
+/**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export const LineKey = {
+  PRODUCT_ID: 'product_id',
+  SKU: 'sku',
+  NAME: 'name',
+  CATEGORY: 'category',
+  BRAND: 'brand',
+  VARIANT: 'variant',
+  QUANTITY: 'quantity',
+  PRICE: 'price'
+} as const;
+
+/**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export type LineKey = typeof LineKey[keyof typeof LineKey];
 
 /**
  * How often one link of a broadcast's or an automation's emails was clicked
@@ -6280,8 +6331,7 @@ export type OrderCountTest = {
    */
   withinDays?: number;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the measure is taken over the Orders that pass, whole.
    */
   line?: LineFilter;
@@ -6308,8 +6358,7 @@ export type OrderCountTestInput = {
    */
   withinDays?: number;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the measure is taken over the Orders that pass, whole.
    */
   line?: LineFilterInput;
@@ -6326,8 +6375,7 @@ export type OrderLastTest = {
    */
   when: OrderLastWhen;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the last Order is the last of those that pass.
    */
   line?: LineFilter;
@@ -6344,8 +6392,7 @@ export type OrderLastTestInput = {
    */
   when: OrderLastWhenInput;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the last Order is the last of those that pass.
    */
   line?: LineFilterInput;
@@ -6422,8 +6469,7 @@ export type OrderRevenueTest = {
    */
   withinDays?: number;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
    */
   line?: LineFilter;
@@ -6455,8 +6501,7 @@ export type OrderRevenueTestInput = {
    */
   withinDays?: number;
   /**
-   * Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
    */
   line?: LineFilterInput;

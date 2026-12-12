@@ -25973,9 +25973,9 @@ func (s *LineFilterNodeInput) SetOneOf(val LineFilterNodeInputSum) {
 // LineFilterNodeInputSum represents sum type.
 type LineFilterNodeInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                    LineFilterNodeInputSumType
-	LineFilterInput         LineFilterInput
-	FilterPropertyLeafInput FilterPropertyLeafInput
+	Type                        LineFilterNodeInputSumType
+	LineFilterInput             LineFilterInput
+	LineFilterPropertyLeafInput LineFilterPropertyLeafInput
 }
 
 // LineFilterNodeInputSumType is oneOf type of LineFilterNodeInputSum.
@@ -25983,8 +25983,8 @@ type LineFilterNodeInputSumType string
 
 // Possible values for LineFilterNodeInputSumType.
 const (
-	LineFilterInputLineFilterNodeInputSum         LineFilterNodeInputSumType = "group"
-	FilterPropertyLeafInputLineFilterNodeInputSum LineFilterNodeInputSumType = "property"
+	LineFilterInputLineFilterNodeInputSum             LineFilterNodeInputSumType = "group"
+	LineFilterPropertyLeafInputLineFilterNodeInputSum LineFilterNodeInputSumType = "property"
 )
 
 // IsLineFilterInput reports whether LineFilterNodeInputSum is LineFilterInput.
@@ -25992,9 +25992,9 @@ func (s LineFilterNodeInputSum) IsLineFilterInput() bool {
 	return s.Type == LineFilterInputLineFilterNodeInputSum
 }
 
-// IsFilterPropertyLeafInput reports whether LineFilterNodeInputSum is FilterPropertyLeafInput.
-func (s LineFilterNodeInputSum) IsFilterPropertyLeafInput() bool {
-	return s.Type == FilterPropertyLeafInputLineFilterNodeInputSum
+// IsLineFilterPropertyLeafInput reports whether LineFilterNodeInputSum is LineFilterPropertyLeafInput.
+func (s LineFilterNodeInputSum) IsLineFilterPropertyLeafInput() bool {
+	return s.Type == LineFilterPropertyLeafInputLineFilterNodeInputSum
 }
 
 // SetLineFilterInput sets LineFilterNodeInputSum to LineFilterInput.
@@ -26018,33 +26018,33 @@ func NewLineFilterInputLineFilterNodeInputSum(v LineFilterInput) LineFilterNodeI
 	return s
 }
 
-// SetFilterPropertyLeafInput sets LineFilterNodeInputSum to FilterPropertyLeafInput.
-func (s *LineFilterNodeInputSum) SetFilterPropertyLeafInput(v FilterPropertyLeafInput) {
-	s.Type = FilterPropertyLeafInputLineFilterNodeInputSum
-	s.FilterPropertyLeafInput = v
+// SetLineFilterPropertyLeafInput sets LineFilterNodeInputSum to LineFilterPropertyLeafInput.
+func (s *LineFilterNodeInputSum) SetLineFilterPropertyLeafInput(v LineFilterPropertyLeafInput) {
+	s.Type = LineFilterPropertyLeafInputLineFilterNodeInputSum
+	s.LineFilterPropertyLeafInput = v
 }
 
-// GetFilterPropertyLeafInput returns FilterPropertyLeafInput and true boolean if LineFilterNodeInputSum is FilterPropertyLeafInput.
-func (s LineFilterNodeInputSum) GetFilterPropertyLeafInput() (v FilterPropertyLeafInput, ok bool) {
-	if !s.IsFilterPropertyLeafInput() {
+// GetLineFilterPropertyLeafInput returns LineFilterPropertyLeafInput and true boolean if LineFilterNodeInputSum is LineFilterPropertyLeafInput.
+func (s LineFilterNodeInputSum) GetLineFilterPropertyLeafInput() (v LineFilterPropertyLeafInput, ok bool) {
+	if !s.IsLineFilterPropertyLeafInput() {
 		return v, false
 	}
-	return s.FilterPropertyLeafInput, true
+	return s.LineFilterPropertyLeafInput, true
 }
 
-// NewFilterPropertyLeafInputLineFilterNodeInputSum returns new LineFilterNodeInputSum from FilterPropertyLeafInput.
-func NewFilterPropertyLeafInputLineFilterNodeInputSum(v FilterPropertyLeafInput) LineFilterNodeInputSum {
+// NewLineFilterPropertyLeafInputLineFilterNodeInputSum returns new LineFilterNodeInputSum from LineFilterPropertyLeafInput.
+func NewLineFilterPropertyLeafInputLineFilterNodeInputSum(v LineFilterPropertyLeafInput) LineFilterNodeInputSum {
 	var s LineFilterNodeInputSum
-	s.SetFilterPropertyLeafInput(v)
+	s.SetLineFilterPropertyLeafInput(v)
 	return s
 }
 
 // LineFilterNodeSum represents sum type.
 type LineFilterNodeSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type               LineFilterNodeSumType
-	LineFilter         LineFilter
-	FilterPropertyLeaf FilterPropertyLeaf
+	Type                   LineFilterNodeSumType
+	LineFilter             LineFilter
+	LineFilterPropertyLeaf LineFilterPropertyLeaf
 }
 
 // LineFilterNodeSumType is oneOf type of LineFilterNodeSum.
@@ -26052,16 +26052,16 @@ type LineFilterNodeSumType string
 
 // Possible values for LineFilterNodeSumType.
 const (
-	LineFilterLineFilterNodeSum         LineFilterNodeSumType = "group"
-	FilterPropertyLeafLineFilterNodeSum LineFilterNodeSumType = "property"
+	LineFilterLineFilterNodeSum             LineFilterNodeSumType = "group"
+	LineFilterPropertyLeafLineFilterNodeSum LineFilterNodeSumType = "property"
 )
 
 // IsLineFilter reports whether LineFilterNodeSum is LineFilter.
 func (s LineFilterNodeSum) IsLineFilter() bool { return s.Type == LineFilterLineFilterNodeSum }
 
-// IsFilterPropertyLeaf reports whether LineFilterNodeSum is FilterPropertyLeaf.
-func (s LineFilterNodeSum) IsFilterPropertyLeaf() bool {
-	return s.Type == FilterPropertyLeafLineFilterNodeSum
+// IsLineFilterPropertyLeaf reports whether LineFilterNodeSum is LineFilterPropertyLeaf.
+func (s LineFilterNodeSum) IsLineFilterPropertyLeaf() bool {
+	return s.Type == LineFilterPropertyLeafLineFilterNodeSum
 }
 
 // SetLineFilter sets LineFilterNodeSum to LineFilter.
@@ -26085,25 +26085,260 @@ func NewLineFilterLineFilterNodeSum(v LineFilter) LineFilterNodeSum {
 	return s
 }
 
-// SetFilterPropertyLeaf sets LineFilterNodeSum to FilterPropertyLeaf.
-func (s *LineFilterNodeSum) SetFilterPropertyLeaf(v FilterPropertyLeaf) {
-	s.Type = FilterPropertyLeafLineFilterNodeSum
-	s.FilterPropertyLeaf = v
+// SetLineFilterPropertyLeaf sets LineFilterNodeSum to LineFilterPropertyLeaf.
+func (s *LineFilterNodeSum) SetLineFilterPropertyLeaf(v LineFilterPropertyLeaf) {
+	s.Type = LineFilterPropertyLeafLineFilterNodeSum
+	s.LineFilterPropertyLeaf = v
 }
 
-// GetFilterPropertyLeaf returns FilterPropertyLeaf and true boolean if LineFilterNodeSum is FilterPropertyLeaf.
-func (s LineFilterNodeSum) GetFilterPropertyLeaf() (v FilterPropertyLeaf, ok bool) {
-	if !s.IsFilterPropertyLeaf() {
+// GetLineFilterPropertyLeaf returns LineFilterPropertyLeaf and true boolean if LineFilterNodeSum is LineFilterPropertyLeaf.
+func (s LineFilterNodeSum) GetLineFilterPropertyLeaf() (v LineFilterPropertyLeaf, ok bool) {
+	if !s.IsLineFilterPropertyLeaf() {
 		return v, false
 	}
-	return s.FilterPropertyLeaf, true
+	return s.LineFilterPropertyLeaf, true
 }
 
-// NewFilterPropertyLeafLineFilterNodeSum returns new LineFilterNodeSum from FilterPropertyLeaf.
-func NewFilterPropertyLeafLineFilterNodeSum(v FilterPropertyLeaf) LineFilterNodeSum {
+// NewLineFilterPropertyLeafLineFilterNodeSum returns new LineFilterNodeSum from LineFilterPropertyLeaf.
+func NewLineFilterPropertyLeafLineFilterNodeSum(v LineFilterPropertyLeaf) LineFilterNodeSum {
 	var s LineFilterNodeSum
-	s.SetFilterPropertyLeaf(v)
+	s.SetLineFilterPropertyLeaf(v)
 	return s
+}
+
+// A test of one key of the line a line filter is about. It names no subject, and only a `LineKey` is a
+// key of a line.
+// Ref: #/components/schemas/LineFilterPropertyLeaf
+type LineFilterPropertyLeaf struct {
+	Kind LineFilterPropertyLeafKind `json:"kind"`
+	// The line's key.
+	Key LineKey `json:"key"`
+	// What it asks of the key's value.
+	Test PropertyTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LineFilterPropertyLeaf) GetKind() LineFilterPropertyLeafKind {
+	return s.Kind
+}
+
+// GetKey returns the value of Key.
+func (s *LineFilterPropertyLeaf) GetKey() LineKey {
+	return s.Key
+}
+
+// GetTest returns the value of Test.
+func (s *LineFilterPropertyLeaf) GetTest() PropertyTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *LineFilterPropertyLeaf) SetKind(val LineFilterPropertyLeafKind) {
+	s.Kind = val
+}
+
+// SetKey sets the value of Key.
+func (s *LineFilterPropertyLeaf) SetKey(val LineKey) {
+	s.Key = val
+}
+
+// SetTest sets the value of Test.
+func (s *LineFilterPropertyLeaf) SetTest(val PropertyTest) {
+	s.Test = val
+}
+
+// A test of one key of the line a line filter is about. It names no subject, and only a `LineKey` is a
+// key of a line.
+// Ref: #/components/schemas/LineFilterPropertyLeafInput
+type LineFilterPropertyLeafInput struct {
+	Kind LineFilterPropertyLeafInputKind `json:"kind"`
+	// The line's key.
+	Key LineKey `json:"key"`
+	// What it asks of the key's value.
+	Test PropertyTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LineFilterPropertyLeafInput) GetKind() LineFilterPropertyLeafInputKind {
+	return s.Kind
+}
+
+// GetKey returns the value of Key.
+func (s *LineFilterPropertyLeafInput) GetKey() LineKey {
+	return s.Key
+}
+
+// GetTest returns the value of Test.
+func (s *LineFilterPropertyLeafInput) GetTest() PropertyTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *LineFilterPropertyLeafInput) SetKind(val LineFilterPropertyLeafInputKind) {
+	s.Kind = val
+}
+
+// SetKey sets the value of Key.
+func (s *LineFilterPropertyLeafInput) SetKey(val LineKey) {
+	s.Key = val
+}
+
+// SetTest sets the value of Test.
+func (s *LineFilterPropertyLeafInput) SetTest(val PropertyTestInput) {
+	s.Test = val
+}
+
+type LineFilterPropertyLeafInputKind string
+
+const (
+	LineFilterPropertyLeafInputKindProperty LineFilterPropertyLeafInputKind = "property"
+)
+
+// AllValues returns all LineFilterPropertyLeafInputKind values.
+func (LineFilterPropertyLeafInputKind) AllValues() []LineFilterPropertyLeafInputKind {
+	return []LineFilterPropertyLeafInputKind{
+		LineFilterPropertyLeafInputKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LineFilterPropertyLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LineFilterPropertyLeafInputKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LineFilterPropertyLeafInputKind) UnmarshalText(data []byte) error {
+	switch LineFilterPropertyLeafInputKind(data) {
+	case LineFilterPropertyLeafInputKindProperty:
+		*s = LineFilterPropertyLeafInputKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type LineFilterPropertyLeafKind string
+
+const (
+	LineFilterPropertyLeafKindProperty LineFilterPropertyLeafKind = "property"
+)
+
+// AllValues returns all LineFilterPropertyLeafKind values.
+func (LineFilterPropertyLeafKind) AllValues() []LineFilterPropertyLeafKind {
+	return []LineFilterPropertyLeafKind{
+		LineFilterPropertyLeafKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LineFilterPropertyLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LineFilterPropertyLeafKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LineFilterPropertyLeafKind) UnmarshalText(data []byte) error {
+	switch LineFilterPropertyLeafKind(data) {
+	case LineFilterPropertyLeafKindProperty:
+		*s = LineFilterPropertyLeafKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests.
+// Ref: #/components/schemas/LineKey
+type LineKey string
+
+const (
+	LineKeyProductID LineKey = "product_id"
+	LineKeySku       LineKey = "sku"
+	LineKeyName      LineKey = "name"
+	LineKeyCategory  LineKey = "category"
+	LineKeyBrand     LineKey = "brand"
+	LineKeyVariant   LineKey = "variant"
+	LineKeyQuantity  LineKey = "quantity"
+	LineKeyPrice     LineKey = "price"
+)
+
+// AllValues returns all LineKey values.
+func (LineKey) AllValues() []LineKey {
+	return []LineKey{
+		LineKeyProductID,
+		LineKeySku,
+		LineKeyName,
+		LineKeyCategory,
+		LineKeyBrand,
+		LineKeyVariant,
+		LineKeyQuantity,
+		LineKeyPrice,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LineKey) MarshalText() ([]byte, error) {
+	switch s {
+	case LineKeyProductID:
+		return []byte(s), nil
+	case LineKeySku:
+		return []byte(s), nil
+	case LineKeyName:
+		return []byte(s), nil
+	case LineKeyCategory:
+		return []byte(s), nil
+	case LineKeyBrand:
+		return []byte(s), nil
+	case LineKeyVariant:
+		return []byte(s), nil
+	case LineKeyQuantity:
+		return []byte(s), nil
+	case LineKeyPrice:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LineKey) UnmarshalText(data []byte) error {
+	switch LineKey(data) {
+	case LineKeyProductID:
+		*s = LineKeyProductID
+		return nil
+	case LineKeySku:
+		*s = LineKeySku
+		return nil
+	case LineKeyName:
+		*s = LineKeyName
+		return nil
+	case LineKeyCategory:
+		*s = LineKeyCategory
+		return nil
+	case LineKeyBrand:
+		*s = LineKeyBrand
+		return nil
+	case LineKeyVariant:
+		*s = LineKeyVariant
+		return nil
+	case LineKeyQuantity:
+		*s = LineKeyQuantity
+		return nil
+	case LineKeyPrice:
+		*s = LineKeyPrice
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // How often one link of a broadcast's or an automation's emails was clicked.
@@ -36354,9 +36589,9 @@ type OrderCountTest struct {
 	Times int32 `json:"times"`
 	// Count only the Orders placed in the last this many days; absent counts all time.
 	WithinDays OptInt32 `json:"withinDays"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the measure is taken over the Orders that pass, whole.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the measure is taken over the Orders that
+	// pass, whole.
 	Line OptLineFilter `json:"line"`
 }
 
@@ -36423,9 +36658,9 @@ type OrderCountTestInput struct {
 	Times int32 `json:"times"`
 	// Count only the Orders placed in the last this many days; absent counts all time.
 	WithinDays OptInt32 `json:"withinDays"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the measure is taken over the Orders that pass, whole.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the measure is taken over the Orders that
+	// pass, whole.
 	Line OptLineFilterInput `json:"line"`
 }
 
@@ -36554,9 +36789,8 @@ type OrderLastTest struct {
 	Measure OrderLastTestMeasure `json:"measure"`
 	// Before or after a moment, or within the last days, of the placement of the last Order.
 	When OrderLastWhen `json:"when"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the last Order is the last of those that pass.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the last Order is the last of those that pass.
 	Line OptLineFilter `json:"line"`
 }
 
@@ -36597,9 +36831,8 @@ type OrderLastTestInput struct {
 	Measure OrderLastTestInputMeasure `json:"measure"`
 	// Before or after a moment, or within the last days, of the placement of the last Order.
 	When OrderLastWhenInput `json:"when"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the last Order is the last of those that pass.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the last Order is the last of those that pass.
 	Line OptLineFilterInput `json:"line"`
 }
 
@@ -37012,10 +37245,9 @@ type OrderRevenueTest struct {
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
 	WithinDays OptInt32 `json:"withinDays"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the
-	// lines' amounts.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the revenue is the whole net revenue of the
+	// Orders that pass, never the lines' amounts.
 	Line OptLineFilter `json:"line"`
 }
 
@@ -37095,10 +37327,9 @@ type OrderRevenueTestInput struct {
 	Currency CurrencyCode `json:"currency"`
 	// Sum only the Orders placed in the last this many days; absent sums all time.
 	WithinDays OptInt32 `json:"withinDays"`
-	// Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`, `sku`,
-	// `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An Order
-	// without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the
-	// lines' amounts.
+	// Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR
+	// 0162, ADR 0180). An Order without lines matches none; the revenue is the whole net revenue of the
+	// Orders that pass, never the lines' amounts.
 	Line OptLineFilterInput `json:"line"`
 }
 

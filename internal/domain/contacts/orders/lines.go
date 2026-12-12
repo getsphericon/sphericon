@@ -3,15 +3,14 @@ package orders
 import (
 	"encoding/json"
 	"math"
+
+	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 )
 
 // Line is one line of an Order (ADR 0162): a copy of a product of its latest Order Completed or
-// Order Updated, with the keys of lineKeys that the product held and nothing else. It holds no
+// Order Updated, with the keys of the contract's LineKeys that the product held and nothing else. It holds no
 // personal data, so it crosses the queue and stays on an anonymous Order.
 type Line = map[string]any
-
-// lineKeys are the keys of a product that a line keeps, which a line filter tests (ADR 0180).
-var lineKeys = []string{"product_id", "sku", "name", "category", "brand", "variant", "quantity", "price"}
 
 // LinesOf reads the lines of the `products` of an order Event's properties, in the order the Event
 // sent them. A product that is no object, or holds none of the keys with a text, number or boolean
@@ -19,18 +18,8 @@ var lineKeys = []string{"product_id", "sku", "name", "category", "brand", "varia
 // when the Event sent no list of products, and an empty list, which says the Order has no line, when
 // it sent a list that held none.
 func LinesOf(props map[string]any) []Line {
-	var products []any
-	switch p := props[propProducts].(type) {
-	case []any:
-		products = p
-	case []Line:
-		if p == nil {
-			return nil
-		}
-		for _, l := range p {
-			products = append(products, l)
-		}
-	default:
+	products, ok := props[propProducts].([]any)
+	if !ok {
 		return nil
 	}
 	lines := make([]Line, 0, len(products))
@@ -40,9 +29,9 @@ func LinesOf(props map[string]any) []Line {
 			continue
 		}
 		line := Line{}
-		for _, key := range lineKeys {
-			if v, ok := fields[key]; ok && scalar(v) {
-				line[key] = v
+		for _, key := range conditiontree.LineKeys {
+			if v, ok := fields[string(key)]; ok && scalar(v) {
+				line[string(key)] = v
 			}
 		}
 		if len(line) > 0 {
@@ -50,6 +39,15 @@ func LinesOf(props map[string]any) []Line {
 		}
 	}
 	return lines
+}
+
+// productsOf is lines as the list of products an Event's properties hold, which LinesOf reads again.
+func productsOf(lines []Line) []any {
+	products := make([]any, len(lines))
+	for i, l := range lines {
+		products[i] = l
+	}
+	return products
 }
 
 // scalar reports whether v is a JSON text, boolean or finite number.

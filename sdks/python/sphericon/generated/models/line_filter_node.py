@@ -6,21 +6,21 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .filter_property_leaf import FilterPropertyLeaf
     from .line_filter import LineFilter
+    from .line_filter_property_leaf import LineFilterPropertyLeaf
 
 @dataclass
 class LineFilterNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes FilterPropertyLeaf, LineFilter
+    Composed type wrapper for classes LineFilter, LineFilterPropertyLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Composed type representation for type FilterPropertyLeaf
-    filter_property_leaf: Optional[FilterPropertyLeaf] = None
     # Composed type representation for type LineFilter
     line_filter: Optional[LineFilter] = None
+    # Composed type representation for type LineFilterPropertyLeaf
+    line_filter_property_leaf: Optional[LineFilterPropertyLeaf] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> LineFilterNode:
@@ -37,14 +37,14 @@ class LineFilterNode(BackedModel, ComposedTypeWrapper, Parsable):
         except AttributeError:
             mapping_value = None
         result = LineFilterNode()
-        if mapping_value and mapping_value.casefold() == "property".casefold():
-            from .filter_property_leaf import FilterPropertyLeaf
-
-            result.filter_property_leaf = FilterPropertyLeaf()
-        elif mapping_value and mapping_value.casefold() == "group".casefold():
+        if mapping_value and mapping_value.casefold() == "group".casefold():
             from .line_filter import LineFilter
 
             result.line_filter = LineFilter()
+        elif mapping_value and mapping_value.casefold() == "property".casefold():
+            from .line_filter_property_leaf import LineFilterPropertyLeaf
+
+            result.line_filter_property_leaf = LineFilterPropertyLeaf()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -52,13 +52,13 @@ class LineFilterNode(BackedModel, ComposedTypeWrapper, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .filter_property_leaf import FilterPropertyLeaf
         from .line_filter import LineFilter
+        from .line_filter_property_leaf import LineFilterPropertyLeaf
 
-        if self.filter_property_leaf:
-            return self.filter_property_leaf.get_field_deserializers()
         if self.line_filter:
             return self.line_filter.get_field_deserializers()
+        if self.line_filter_property_leaf:
+            return self.line_filter_property_leaf.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -69,9 +69,9 @@ class LineFilterNode(BackedModel, ComposedTypeWrapper, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        if self.filter_property_leaf is not None:
-            writer.write_object_value(None, self.filter_property_leaf)
-        elif self.line_filter is not None:
+        if self.line_filter is not None:
             writer.write_object_value(None, self.line_filter)
+        elif self.line_filter_property_leaf is not None:
+            writer.write_object_value(None, self.line_filter_property_leaf)
     
 

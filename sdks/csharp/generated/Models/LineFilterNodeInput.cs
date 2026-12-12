@@ -9,29 +9,13 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.FilterPropertyLeafInput"/>, <see cref="global::Sphericon.Generated.Models.LineFilterInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.LineFilterInput"/>, <see cref="global::Sphericon.Generated.Models.LineFilterPropertyLeafInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class LineFilterNodeInput : IBackedModel, IComposedTypeWrapper, IParsable
     {
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.FilterPropertyLeafInput"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.FilterPropertyLeafInput? FilterPropertyLeafInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FilterPropertyLeafInput?>("FilterPropertyLeafInput"); }
-            set { BackingStore?.Set("FilterPropertyLeafInput", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.FilterPropertyLeafInput FilterPropertyLeafInput
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.FilterPropertyLeafInput>("FilterPropertyLeafInput"); }
-            set { BackingStore?.Set("FilterPropertyLeafInput", value); }
-        }
-#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.LineFilterInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -46,6 +30,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilterInput>("LineFilterInput"); }
             set { BackingStore?.Set("LineFilterInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.LineFilterPropertyLeafInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.LineFilterPropertyLeafInput? LineFilterPropertyLeafInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilterPropertyLeafInput?>("LineFilterPropertyLeafInput"); }
+            set { BackingStore?.Set("LineFilterPropertyLeafInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.LineFilterPropertyLeafInput LineFilterPropertyLeafInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.LineFilterPropertyLeafInput>("LineFilterPropertyLeafInput"); }
+            set { BackingStore?.Set("LineFilterPropertyLeafInput", value); }
         }
 #endif
         /// <summary>
@@ -65,13 +65,13 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
             var mappingValue = parseNode.GetChildNode("kind")?.GetStringValue();
             var result = new global::Sphericon.Generated.Models.LineFilterNodeInput();
-            if("property".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
-            {
-                result.FilterPropertyLeafInput = new global::Sphericon.Generated.Models.FilterPropertyLeafInput();
-            }
-            else if("group".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            if("group".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.LineFilterInput = new global::Sphericon.Generated.Models.LineFilterInput();
+            }
+            else if("property".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.LineFilterPropertyLeafInput = new global::Sphericon.Generated.Models.LineFilterPropertyLeafInput();
             }
             return result;
         }
@@ -81,13 +81,13 @@ namespace Sphericon.Generated.Models
         /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
         public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
         {
-            if(FilterPropertyLeafInput != null)
-            {
-                return FilterPropertyLeafInput.GetFieldDeserializers();
-            }
-            else if(LineFilterInput != null)
+            if(LineFilterInput != null)
             {
                 return LineFilterInput.GetFieldDeserializers();
+            }
+            else if(LineFilterPropertyLeafInput != null)
+            {
+                return LineFilterPropertyLeafInput.GetFieldDeserializers();
             }
             return new Dictionary<string, Action<IParseNode>>();
         }
@@ -98,13 +98,13 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            if(FilterPropertyLeafInput != null)
-            {
-                writer.WriteObjectValue<global::Sphericon.Generated.Models.FilterPropertyLeafInput>(null, FilterPropertyLeafInput);
-            }
-            else if(LineFilterInput != null)
+            if(LineFilterInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.LineFilterInput>(null, LineFilterInput);
+            }
+            else if(LineFilterPropertyLeafInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.LineFilterPropertyLeafInput>(null, LineFilterPropertyLeafInput);
             }
         }
     }

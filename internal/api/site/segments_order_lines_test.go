@@ -1,13 +1,20 @@
 package site_test
 
 import (
+	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/order"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The line filter of an order test (ADR 0162, ADR 0180): the shop's Events carry `products`, the
@@ -48,7 +55,7 @@ func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testin
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	holdingY := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
 	holdingZ := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Z"))))
-	s.at(noonDaysAgo(0), "Order Cancelled", map[string]string{"order_id": `"LN-1"`})
+	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"LN-1"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	cancelled := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
@@ -171,10 +178,41 @@ func TestAMalformedProductIsSkippedAndTheEventAccepted(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	bought := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("sku", "eq", "Y"))))
-	copied := acmeCount(t, c, orderWithLine(lineGroup("and", lineText("secret", "eq", "nope"))))
 	counted := acmeCount(t, c, orderCount("atLeast", 2, ""))
 
 	assert.Equal(t, int32(1), bought)
-	assert.Equal(t, int32(0), copied, "nothing but the eight keys of a product is copied")
 	assert.Equal(t, int32(1), counted, "the Order was recorded")
+}
+
+// A key a line never keeps would save and match nothing for ever, so the save refuses it, at any depth.
+func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	save := func(filter string) error {
+		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Mug buyers", Condition: oneLeaf(t, orderWithLine(filter))},
+			siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		return err
+	}
+
+	topLevel := save(lineGroup("and", lineText("url", "eq", "https://example.com/mug")))
+	nested := save(lineGroup("and", lineGroup("or", lineText("sku", "eq", "Y"), lineText("coupon", "eq", "SECRET"))))
+	known := save(lineGroup("and", lineText("sku", "eq", "Y")))
+
+	testhelper.SiteRefusal(t, topLevel, http.StatusBadRequest)
+	testhelper.SiteRefusal(t, nested, http.StatusBadRequest)
+	assert.NoError(t, known)
+}
+
+// Erasure removes the Contact's personal data; a line holds none, so the Order keeps its lines.
+func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
+	env, s := setup(t)
+	placed(s, "ER-1", "100", 3, "products", `[{"sku":"X"},{"sku":"Y","name":"Cap"}]`)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+
+	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	require.NoError(t, err)
+
+	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
+	assert.Nil(t, kept.ContactID)
+	assert.Equal(t, []map[string]any{{"sku": "X"}, {"sku": "Y", "name": "Cap"}}, kept.Lines)
 }

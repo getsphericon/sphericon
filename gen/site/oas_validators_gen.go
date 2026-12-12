@@ -11444,8 +11444,8 @@ func (s LineFilterNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case FilterPropertyLeafInputLineFilterNodeInputSum:
-		if err := s.FilterPropertyLeafInput.Validate(); err != nil {
+	case LineFilterPropertyLeafInputLineFilterNodeInputSum:
+		if err := s.LineFilterPropertyLeafInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -11461,13 +11461,144 @@ func (s LineFilterNodeSum) Validate() error {
 			return err
 		}
 		return nil
-	case FilterPropertyLeafLineFilterNodeSum:
-		if err := s.FilterPropertyLeaf.Validate(); err != nil {
+	case LineFilterPropertyLeafLineFilterNodeSum:
+		if err := s.LineFilterPropertyLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *LineFilterPropertyLeaf) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Key.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "key",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *LineFilterPropertyLeafInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Key.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "key",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s LineFilterPropertyLeafInputKind) Validate() error {
+	switch s {
+	case "property":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s LineFilterPropertyLeafKind) Validate() error {
+	switch s {
+	case "property":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s LineKey) Validate() error {
+	switch s {
+	case "product_id":
+		return nil
+	case "sku":
+		return nil
+	case "name":
+		return nil
+	case "category":
+		return nil
+	case "brand":
+		return nil
+	case "variant":
+		return nil
+	case "quantity":
+		return nil
+	case "price":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
 	}
 }
 

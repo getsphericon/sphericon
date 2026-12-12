@@ -1512,6 +1512,20 @@ export const zLegalDocumentLabel = z.string().min(1).max(64);
 export const zLegalDocumentMarkdown = z.string().max(100000);
 
 /**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export const zLineKey = z.enum([
+  'product_id',
+  'sku',
+  'name',
+  'category',
+  'brand',
+  'variant',
+  'quantity',
+  'price'
+]);
+
+/**
  * How often one link of a broadcast's or an automation's emails was clicked
  */
 export const zLinkClicks = z.object({
@@ -6013,6 +6027,16 @@ export const zFilterPropertyLeaf = z.object({
 });
 
 /**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export const zLineFilterPropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  key: zLineKey,
+  test: zPropertyTest
+});
+
+/**
  * A test of a text value. On a Contact attribute or an Event's property, contains is a
  * case-insensitive substring. On a Custom field, contains holds when the field's value is a list
  * that holds `value`, and a number or boolean field's eq and neq compare the text of its value.
@@ -6059,6 +6083,16 @@ export const zPropertyTestInput = z.discriminatedUnion('kind', [
 export const zFilterPropertyLeafInput = z.strictObject({
   kind: z.enum(['property']),
   key: z.string(),
+  test: zPropertyTestInput
+});
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export const zLineFilterPropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  key: zLineKey,
   test: zPropertyTestInput
 });
 
@@ -9055,7 +9089,7 @@ export const zLineFilterInput = z.strictObject({
  */
 export const zLineFilterNode = z.discriminatedUnion('kind', [
   zLineFilter.extend({ kind: z.literal('group') }),
-  zFilterPropertyLeaf.extend({ kind: z.literal('property') })
+  zLineFilterPropertyLeaf.extend({ kind: z.literal('property') })
 ]);
 
 /**
@@ -9064,7 +9098,7 @@ export const zLineFilterNode = z.discriminatedUnion('kind', [
  */
 export const zLineFilterNodeInput = z.discriminatedUnion('kind', [
   zLineFilterInput.extend({ kind: z.literal('group') }),
-  zFilterPropertyLeafInput.extend({ kind: z.literal('property') })
+  zLineFilterPropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
 
 /**

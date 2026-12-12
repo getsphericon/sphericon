@@ -132,7 +132,7 @@ func Read(props map[string]any) map[string]any {
 		}
 	}
 	if lines := LinesOf(props); lines != nil {
-		kept[propProducts] = lines
+		kept[propProducts] = productsOf(lines)
 	}
 	return kept
 }

@@ -95,6 +95,11 @@ interface PlaceConditions {
 }
 export type ConditionPlace = keyof PlaceConditions
 
+// A filter's property tests name no subject: they test the one Event or line it is about.
+export function isFilterPlace(place: ConditionPlace): boolean {
+  return place === 'eventFilter' || place === 'lineFilter'
+}
+
 // A Condition the builder loads: a Segment's, a Rule's, a Branch path's, a Wait for event's or an
 // Event filter, as read or as sent.
 export type AnyCondition =
@@ -145,7 +150,21 @@ export const orderFields = {
   count: 'order:count',
   revenue: 'order:revenue',
   last: 'order:last',
-} as const
+} as const satisfies Record<OrderLeaf['test']['measure'], string>
+
+// The measure an order field edits, none for a field that is no order's. A new measure fails the
+// build here until its field is named.
+export function orderMeasureOf(field: string): OrderLeaf['test']['measure'] | undefined {
+  switch (field) {
+    case orderFields.count:
+      return 'count'
+    case orderFields.revenue:
+      return 'revenue'
+    case orderFields.last:
+      return 'last'
+  }
+  return undefined
+}
 const orderFieldPrefix = 'order:'
 
 // A sent-by test is edited as a rule on the field "sentBy:<sender>", whose one operator names the
@@ -513,31 +532,38 @@ type OrderNode = OrderLeaf | OrderLeafInput | Extract<NodeDraft, { kind: 'order'
 // bound's), the last Order's placement as the moment or the window it is tested by.
 function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
   const { test } = node
-  if (test.measure === 'count') {
-    return {
-      field: orderFields.count,
-      operator: test.operator,
-      value: eventCountOf(test.times, test.withinDays, test.line),
+  let rule: Omit<RuleType, 'id'>
+  switch (test.measure) {
+    case 'count':
+      rule = {
+        field: orderFields.count,
+        operator: test.operator,
+        value: eventCountOf(test.times, test.withinDays, test.line),
+      }
+      break
+    case 'revenue':
+      rule = {
+        field: orderFields.revenue,
+        operator: test.operator,
+        value: orderRevenueOf({
+          amount: test.amount,
+          currency: test.currency,
+          withinDays: test.withinDays,
+          filter: test.line,
+        }),
+      }
+      break
+    case 'last': {
+      const when = testRule(test.when, timeZone)
+      rule = {
+        field: orderFields.last,
+        operator: when.operator,
+        value: orderLastOf(when.value, test.line),
+      }
+      break
     }
   }
-  if (test.measure === 'revenue') {
-    return {
-      field: orderFields.revenue,
-      operator: test.operator,
-      value: orderRevenueOf({
-        amount: test.amount,
-        currency: test.currency,
-        withinDays: test.withinDays,
-        filter: test.line,
-      }),
-    }
-  }
-  const when = testRule(test.when, timeZone)
-  return {
-    field: orderFields.last,
-    operator: when.operator,
-    value: orderLastOf(when.value, test.line),
-  }
+  return rule
 }
 
 // A node of a Condition the builder loads: read, sent, or a draft it handed out.
@@ -748,40 +774,50 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
 
 // toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
 function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
-  if (rule.field === orderFields.count) {
-    const count = eventCount(rule.value)
-    const operator = eventOperatorByName.get(rule.operator)
-    if (operator === undefined) {
-      return []
+  const operator = eventOperatorByName.get(rule.operator)
+  let leaf: NodeDraft[] = []
+  switch (orderMeasureOf(rule.field)) {
+    case 'count': {
+      const count = eventCount(rule.value)
+      if (operator === undefined) {
+        break
+      }
+      const times = count.times === undefined ? {} : { times: count.times }
+      const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
+      const line = count.filter === undefined ? {} : { line: count.filter }
+      leaf = [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span, ...line } }]
+      break
     }
-    const times = count.times === undefined ? {} : { times: count.times }
-    const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
-    const line = count.filter === undefined ? {} : { line: count.filter }
-    return [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span, ...line } }]
-  }
-  if (rule.field === orderFields.revenue) {
-    const revenue = orderRevenue(rule.value)
-    const operator = eventOperatorByName.get(rule.operator)
-    if (operator === undefined) {
-      return []
+    case 'revenue': {
+      const revenue = orderRevenue(rule.value)
+      if (operator === undefined) {
+        break
+      }
+      const amount = revenue.amount === undefined ? {} : { amount: revenue.amount }
+      const currency = revenue.currency === undefined ? {} : { currency: revenue.currency }
+      const span = revenue.withinDays === undefined ? {} : { withinDays: revenue.withinDays }
+      const line = revenue.filter === undefined ? {} : { line: revenue.filter }
+      leaf = [
+        {
+          kind: 'order',
+          test: { measure: 'revenue', operator, ...amount, ...currency, ...span, ...line },
+        },
+      ]
+      break
     }
-    const amount = revenue.amount === undefined ? {} : { amount: revenue.amount }
-    const currency = revenue.currency === undefined ? {} : { currency: revenue.currency }
-    const span = revenue.withinDays === undefined ? {} : { withinDays: revenue.withinDays }
-    const line = revenue.filter === undefined ? {} : { line: revenue.filter }
-    return [
-      {
-        kind: 'order',
-        test: { measure: 'revenue', operator, ...amount, ...currency, ...span, ...line },
-      },
-    ]
+    case 'last': {
+      const last = orderLast(rule.value)
+      const when = takes(leafTests.orderLast, toTest(rule.operator, last.when, timeZone))
+      const line = last.filter === undefined ? {} : { line: last.filter }
+      if (when?.kind === 'moment' || when?.kind === 'withinLast') {
+        leaf = [{ kind: 'order', test: { measure: 'last', when, ...line } }]
+      }
+      break
+    }
+    case undefined:
+      break
   }
-  const last = orderLast(rule.value)
-  const when = takes(leafTests.orderLast, toTest(rule.operator, last.when, timeZone))
-  const line = last.filter === undefined ? {} : { line: last.filter }
-  return when?.kind === 'moment' || when?.kind === 'withinLast'
-    ? [{ kind: 'order', test: { measure: 'last', when, ...line } }]
-    : []
+  return leaf
 }
 
 const senderByName = byName(MessageSender)
@@ -986,7 +1022,7 @@ export function toCondition<P extends ConditionPlace>(
   place: P,
 ): PlaceConditions[P] | undefined {
   const parsed = conditionSchemas[place].safeParse(
-    place === 'eventFilter' || place === 'lineFilter' ? subjectless(draft) : draft,
+    isFilterPlace(place) ? subjectless(draft) : draft,
   )
   return parsed.success ? parsed.data : undefined
 }

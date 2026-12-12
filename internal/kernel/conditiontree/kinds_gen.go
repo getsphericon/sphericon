@@ -136,6 +136,23 @@ var EngagementTrackingTests = []TestKind{
 	TestPresence,
 }
 
+// OrderMeasure is what an order leaf's test measures.
+type OrderMeasure string
+
+// The discriminator values of the contract's unions, in the order they first name them.
+const (
+	MeasureCount   OrderMeasure = "count"
+	MeasureRevenue OrderMeasure = "revenue"
+	MeasureLast    OrderMeasure = "last"
+)
+
+// OrderMeasures is every OrderMeasure an order leaf takes.
+var OrderMeasures = []OrderMeasure{
+	MeasureCount,
+	MeasureRevenue,
+	MeasureLast,
+}
+
 // Source is whose properties a property leaf reads.
 type Source string
 

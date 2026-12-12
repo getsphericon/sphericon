@@ -7,22 +7,19 @@ import { useTranslation } from 'react-i18next'
 import { siteWorkspacesGetRevenueSettingsOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zOrderRevenueTestInput } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { minorUnitDigits } from '../../utils/money.ts'
+import { minorUnitDigits, toMajorUnits, toMinorUnits } from '../../utils/money.ts'
 import { orderRevenue, orderRevenueOf } from './condition.ts'
 import { LineFilterButton } from './LineFilterButton.tsx'
+import { least, typed } from './numberInput.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 const CURRENCIES = Intl.supportedValuesOf('currency')
-const leastDays = zOrderRevenueTestInput.shape.withinDays.unwrap().minValue ?? undefined
+const leastAmount = least(zOrderRevenueTestInput.shape.amount.minValue)
+const leastDays = least(zOrderRevenueTestInput.shape.withinDays.unwrap().minValue)
 
 const AMOUNT_WIDTH = 120
 const CURRENCY_WIDTH = 96
 const DAYS_WIDTH = 72
-
-// A typed number, or nothing for a cleared input.
-function typed(input: unknown): number | undefined {
-  return typeof input === 'number' ? input : undefined
-}
 
 // OrderRevenueEditor is the value editor of the net revenue of Orders (ADR 0162): the amount, typed
 // in the currency's units and held in its minor unit, the currency of the Orders summed, and the
@@ -41,7 +38,6 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
   })
   const reporting = settings.data?.reportingCurrency ?? undefined
   const value = orderRevenue(props.value)
-  const digits = minorUnitDigits(value.currency ?? reporting ?? 'USD', locale)
   const change = (next: ReturnType<typeof orderRevenue>) =>
     props.handleOnChange(orderRevenueOf(next))
 
@@ -68,9 +64,11 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
       return
     }
     // The typed figure stays: 500 in euros is 500 in dollars, in the units of the new currency.
-    const major = value.amount === undefined ? undefined : value.amount / 10 ** digits
+    // An amount held before any currency was chosen is kept as it is.
     const amount =
-      major === undefined ? undefined : Math.round(major * 10 ** minorUnitDigits(currency, locale))
+      value.amount === undefined || value.currency === undefined
+        ? value.amount
+        : toMinorUnits(toMajorUnits(value.amount, value.currency, locale), currency, locale)
     change({ ...value, amount, currency })
   }
 
@@ -86,16 +84,25 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
         hideControls
         aria-label={t(($) => $.segments.orderRevenueAmountLabel)}
         placeholder={t(($) => $.segments.orderRevenueAmountLabel)}
-        min={0}
-        decimalScale={digits}
+        {...leastAmount}
+        // The units of the amount are the currency's: none is typed before one is chosen.
+        disabled={value.currency === undefined}
+        decimalScale={value.currency === undefined ? 0 : minorUnitDigits(value.currency, locale)}
         allowNegative={false}
-        value={value.amount === undefined ? '' : value.amount / 10 ** digits}
+        value={
+          value.amount === undefined || value.currency === undefined
+            ? ''
+            : toMajorUnits(value.amount, value.currency, locale)
+        }
         error={value.amount === undefined ? t(($) => $.validation.required) : undefined}
         onChange={(input) => {
           const major = typed(input)
           change({
             ...value,
-            amount: major === undefined ? undefined : Math.round(major * 10 ** digits),
+            amount:
+              major === undefined || value.currency === undefined
+                ? undefined
+                : toMinorUnits(major, value.currency, locale),
           })
         }}
       />
@@ -118,7 +125,7 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
         hideControls
         aria-label={t(($) => $.segments.eventWindowLabel)}
         placeholder={t(($) => $.segments.eventWindowEver)}
-        {...(leastDays === undefined ? {} : { min: leastDays })}
+        {...leastDays}
         allowDecimal={false}
         allowNegative={false}
         value={value.withinDays ?? ''}

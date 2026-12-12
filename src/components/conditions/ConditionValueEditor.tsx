@@ -1,4 +1,4 @@
-import { Autocomplete, Group, TextInput } from '@mantine/core'
+import { Autocomplete, Group, Select, TextInput } from '@mantine/core'
 import { MantineValueEditor } from '@react-querybuilder/mantine'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import type { ReactNode } from 'react'
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import {
   leafKindOf,
   namedOperator,
-  orderFields,
+  orderMeasureOf,
   propertyValue,
   propertyValueOf,
 } from './condition.ts'
@@ -29,13 +29,7 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
       editor = <EventCountEditor {...props} />
       break
     case 'order':
-      if (props.field === orderFields.count) {
-        editor = <OrderCountEditor {...props} />
-      } else if (props.field === orderFields.revenue) {
-        editor = <OrderRevenueEditor {...props} />
-      } else {
-        editor = <OrderLastEditor {...props} />
-      }
+      editor = <OrderEditor {...props} />
       break
     case 'property':
       editor = <PropertyEditor {...props} />
@@ -55,6 +49,26 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
   return editor
 }
 
+// OrderEditor is the editor of an order field, by the measure it edits.
+function OrderEditor(props: MantineValueEditorProps) {
+  let editor: ReactNode
+  switch (orderMeasureOf(props.field)) {
+    case 'count':
+      editor = <OrderCountEditor {...props} />
+      break
+    case 'revenue':
+      editor = <OrderRevenueEditor {...props} />
+      break
+    case 'last':
+      editor = <OrderLastEditor {...props} />
+      break
+    case undefined:
+      editor = <MantineValueEditor {...props} />
+      break
+  }
+  return editor
+}
+
 // PropertyEditor edits the key of the Event's property in an input of its own, with the keys the
 // builder suggests, then the value its test compares with; a presence test compares with none. A
 // blank key stays blank and is marked required.
@@ -62,28 +76,49 @@ function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const context: ValueEditorContext = props.context ?? {}
   const { key, value } = propertyValue(props.value)
+  const keyLabel = t(($) => $.segments.propertyKeyLabel)
+  const keyError = key === '' ? t(($) => $.validation.required) : undefined
+  const keys = context.propertyKeys ?? []
+  let keyEditor: ReactNode
+  if (keys.length === 0) {
+    keyEditor = (
+      <TextInput
+        aria-label={keyLabel}
+        placeholder={keyLabel}
+        value={key}
+        error={keyError}
+        onChange={(event) =>
+          props.handleOnChange(propertyValueOf(event.currentTarget.value, value))
+        }
+      />
+    )
+  } else if (context.onlyPropertyKeys === true) {
+    keyEditor = (
+      <Select
+        aria-label={keyLabel}
+        placeholder={keyLabel}
+        data={[...keys]}
+        value={key === '' ? null : key}
+        allowDeselect={false}
+        error={keyError}
+        onChange={(next) => props.handleOnChange(propertyValueOf(next ?? '', value))}
+      />
+    )
+  } else {
+    keyEditor = (
+      <Autocomplete
+        aria-label={keyLabel}
+        placeholder={keyLabel}
+        data={[...keys]}
+        value={key}
+        error={keyError}
+        onChange={(next) => props.handleOnChange(propertyValueOf(next, value))}
+      />
+    )
+  }
   return (
     <Group gap="xs" wrap="nowrap" align="flex-start">
-      {context.propertyKeys === undefined || context.propertyKeys.length === 0 ? (
-        <TextInput
-          aria-label={t(($) => $.segments.propertyKeyLabel)}
-          placeholder={t(($) => $.segments.propertyKeyLabel)}
-          value={key}
-          error={key === '' ? t(($) => $.validation.required) : undefined}
-          onChange={(event) =>
-            props.handleOnChange(propertyValueOf(event.currentTarget.value, value))
-          }
-        />
-      ) : (
-        <Autocomplete
-          aria-label={t(($) => $.segments.propertyKeyLabel)}
-          placeholder={t(($) => $.segments.propertyKeyLabel)}
-          data={[...context.propertyKeys]}
-          value={key}
-          error={key === '' ? t(($) => $.validation.required) : undefined}
-          onChange={(next) => props.handleOnChange(propertyValueOf(next, value))}
-        />
-      )}
+      {keyEditor}
       {isPresence(props.operator) ? null : (
         <PropertyValueEditor {...props} propertyKey={key} value={value} />
       )}

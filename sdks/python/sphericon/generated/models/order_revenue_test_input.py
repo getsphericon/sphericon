@@ -22,7 +22,7 @@ class OrderRevenueTestInput(BackedModel, Parsable):
     amount: Optional[int] = None
     # The currency of the Orders summed and of the bound
     currency: Optional[str] = None
-    # Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+    # Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
     line: Optional[LineFilterInput] = None
     # The measure property
     measure: Optional[OrderRevenueTestInput_measure] = None

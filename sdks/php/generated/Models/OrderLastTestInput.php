@@ -57,7 +57,7 @@ class OrderLastTestInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
      * @return LineFilterInput|null
     */
     public function getLine(): ?LineFilterInput {
@@ -111,7 +111,7 @@ class OrderLastTestInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
      * @param LineFilterInput|null $value Value to set for the line property.
     */
     public function setLine(?LineFilterInput $value): void {

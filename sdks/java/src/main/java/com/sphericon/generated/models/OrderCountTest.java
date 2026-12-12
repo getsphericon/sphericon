@@ -73,7 +73,7 @@ public class OrderCountTest implements AdditionalDataHolder, BackedModel, Parsab
         return deserializerMap;
     }
     /**
-     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
      * @return a {@link LineFilter}
      */
     @jakarta.annotation.Nullable
@@ -141,7 +141,7 @@ public class OrderCountTest implements AdditionalDataHolder, BackedModel, Parsab
         this.backingStore = value;
     }
     /**
-     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
      * @param value Value to set for the line property.
      */
     public void setLine(@jakarta.annotation.Nullable final LineFilter value) {

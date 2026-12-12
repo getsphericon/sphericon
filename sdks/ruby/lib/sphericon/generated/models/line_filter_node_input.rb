@@ -5,22 +5,13 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes FilterPropertyLeafInput, LineFilterInput
+      # Composed type wrapper for classes LineFilterInput, LineFilterPropertyLeafInput
       class LineFilterNodeInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
         # Stores model information.
         attr_accessor :backing_store
-
-        # Composed type representation for type FilterPropertyLeafInput
-        def filter_property_leaf_input
-          @backing_store.get("FilterPropertyLeafInput")
-        end
-
-        def filter_property_leaf_input=(value)
-          @backing_store.set("FilterPropertyLeafInput", value)
-        end
 
         # Composed type representation for type LineFilterInput
         def line_filter_input
@@ -29,6 +20,15 @@ module Sphericon
 
         def line_filter_input=(value)
           @backing_store.set("LineFilterInput", value)
+        end
+
+        # Composed type representation for type LineFilterPropertyLeafInput
+        def line_filter_property_leaf_input
+          @backing_store.get("LineFilterPropertyLeafInput")
+        end
+
+        def line_filter_property_leaf_input=(value)
+          @backing_store.set("LineFilterPropertyLeafInput", value)
         end
 
         # Instantiates a new LineFilterNodeInput and sets the default values.
@@ -45,13 +45,13 @@ module Sphericon
 
           result = LineFilterNodeInput.new
           mapping_value = parse_node.get_child_node("kind")&.get_string_value
-          if mapping_value&.downcase == "property".downcase
-            result.filter_property_leaf_input = Sphericon::Generated::Models::FilterPropertyLeafInput.new
-          elsif mapping_value&.downcase == "group".downcase
+          if mapping_value&.downcase == "group".downcase
             result.line_filter_input = Sphericon::Generated::Models::LineFilterInput.new
+          elsif mapping_value&.downcase == "property".downcase
+            result.line_filter_property_leaf_input = Sphericon::Generated::Models::LineFilterPropertyLeafInput.new
           else
-            result.filter_property_leaf_input = Sphericon::Generated::Models::FilterPropertyLeafInput.new
             result.line_filter_input = Sphericon::Generated::Models::LineFilterInput.new
+            result.line_filter_property_leaf_input = Sphericon::Generated::Models::LineFilterPropertyLeafInput.new
           end
           result
         end
@@ -59,7 +59,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("FilterPropertyLeafInput"), @backing_store.get("LineFilterInput")) if @backing_store.get("FilterPropertyLeafInput") || @backing_store.get("LineFilterInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("LineFilterInput"), @backing_store.get("LineFilterPropertyLeafInput")) if @backing_store.get("LineFilterInput") || @backing_store.get("LineFilterPropertyLeafInput")
 
           {}
         end
@@ -70,7 +70,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("FilterPropertyLeafInput"), @backing_store.get("LineFilterInput")].compact
+          composed_values = [@backing_store.get("LineFilterInput"), @backing_store.get("LineFilterPropertyLeafInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

@@ -30,6 +30,7 @@ import {
   EngagementTrackingChannel,
   EngagementTrackingState,
   EventCountOperator,
+  LineKey,
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
@@ -46,6 +47,7 @@ import {
   customFieldId,
   eventFieldId,
   eventPresets,
+  isFilterPlace,
   orderFields,
   ruleTestsOpen,
   sentByFieldId,
@@ -66,9 +68,8 @@ import {
   inputTypeOf,
   inputTypeOfField,
   operatorsOf,
-  orderCountOperators,
+  orderBoundOperators,
   orderLastOperators,
-  orderRevenueOperators,
   propertyOperators,
   tagOperators,
   trackingOperators,
@@ -110,13 +111,19 @@ function contactFields(t: TFunction): Field[] {
     {
       name: orderFields.count,
       label: t(($) => $.conditions.fields.orderCount),
-      operators: orderCountOperators(t),
+      operators: orderBoundOperators({
+        atLeast: t(($) => $.conditions.eventOperators.atLeast),
+        atMost: t(($) => $.conditions.eventOperators.atMost),
+      }),
       defaultOperator: EventCountOperator.AT_LEAST,
     },
     {
       name: orderFields.revenue,
       label: t(($) => $.conditions.fields.orderRevenue),
-      operators: orderRevenueOperators(t),
+      operators: orderBoundOperators({
+        atLeast: t(($) => $.conditions.revenueOperators.atLeast),
+        atMost: t(($) => $.conditions.revenueOperators.atMost),
+      }),
       defaultOperator: EventCountOperator.AT_LEAST,
     },
     {
@@ -205,7 +212,7 @@ const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Fi
 // What a place reads of the Workspace's catalogue to offer the Contact's fields: an Event filter
 // and a line filter offer none.
 function testsContact(place: ConditionPlace): boolean {
-  return place !== 'eventFilter' && place !== 'lineFilter'
+  return !isFilterPlace(place)
 }
 
 interface ConditionBuilderProps {
@@ -231,6 +238,8 @@ interface ConditionBuilderProps {
   // The keys offered for a property test: those seen on recent Events of the action an Event filter
   // is about. A suggestion, not a limit.
   propertyKeys?: readonly string[]
+  // Whether propertyKeys are the only keys: a line filter's are, and the key is chosen from them.
+  onlyPropertyKeys?: boolean
   // The fields the caller adds after the place's own, built by it and kept stable across renders:
   // an Event filter's what sent a message's System event, a Branch path's what the Enrollment met
   // before the Branch (branchFields.ts). No other place adds any.
@@ -344,6 +353,7 @@ export function ConditionBuilder({
   place,
   propertyValues,
   propertyKeys,
+  onlyPropertyKeys,
   extraFields,
   onBlur,
 }: ConditionBuilderProps) {
@@ -406,6 +416,7 @@ export function ConditionBuilder({
     () => ({
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
+      ...(onlyPropertyKeys === true ? { onlyPropertyKeys } : {}),
       ...(testsContact(place)
         ? {
             workspaceId,
@@ -414,7 +425,7 @@ export function ConditionBuilder({
           }
         : {}),
     }),
-    [propertyValues, propertyKeys, place, workspaceId],
+    [propertyValues, propertyKeys, onlyPropertyKeys, place, workspaceId],
   )
   const operators = useMemo(() => attributeOperators(t), [t])
 
@@ -435,8 +446,7 @@ export function ConditionBuilder({
             context={context}
             onQueryChange={(next) => {
               const read = toDraft(next, timeZone)
-              const draft =
-                place === 'eventFilter' || place === 'lineFilter' ? subjectless(read) : read
+              const draft = isFilterPlace(place) ? subjectless(read) : read
               setEdited({ draft, query: next })
               onChange(draft)
             }}
@@ -602,19 +612,9 @@ export function EventFilterBuilder({
   )
 }
 
-// The keys of a line of an Order, which a line filter tests (ADR 0162, ADR 0180): the product keys
-// an Order keeps, a suggestion for the key of a property test, as the keys seen on recent Events are
-// an Event filter's.
-const LINE_KEYS: readonly string[] = [
-  'product_id',
-  'sku',
-  'name',
-  'category',
-  'brand',
-  'variant',
-  'quantity',
-  'price',
-]
+// The keys of a line of an Order, which a line filter tests (ADR 0162): the contract's LineKeys, and
+// no other, since a key a line never keeps would match nothing.
+const LINE_KEYS: readonly string[] = Object.values(LineKey)
 
 // LineFilterBuilder is the builder of the filter of the lines of an order test's Orders (ADR 0162):
 // property tests of the keys of one line, under groups, as an Event filter's are of an Event's.
@@ -626,6 +626,7 @@ export function LineFilterBuilder({ workspaceId, label, value, onChange }: LineF
       place="lineFilter"
       value={value}
       propertyKeys={LINE_KEYS}
+      onlyPropertyKeys
       onChange={onChange}
     />
   )

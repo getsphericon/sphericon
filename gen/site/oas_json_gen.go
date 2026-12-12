@@ -36919,14 +36919,14 @@ func (s LineFilterNodeInputSum) encodeFields(e *jx.Encoder) {
 				e.ArrEnd()
 			}
 		}
-	case FilterPropertyLeafInputLineFilterNodeInputSum:
+	case LineFilterPropertyLeafInputLineFilterNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("property")
 		{
-			s := s.FilterPropertyLeafInput
+			s := s.LineFilterPropertyLeafInput
 			{
 				e.FieldStart("key")
-				e.Str(s.Key)
+				s.Key.Encode(e)
 			}
 			{
 				e.FieldStart("test")
@@ -36963,7 +36963,7 @@ func (s *LineFilterNodeInputSum) Decode(d *jx.Decoder) error {
 					s.Type = LineFilterInputLineFilterNodeInputSum
 					found = true
 				case "property":
-					s.Type = FilterPropertyLeafInputLineFilterNodeInputSum
+					s.Type = LineFilterPropertyLeafInputLineFilterNodeInputSum
 					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
@@ -36983,8 +36983,8 @@ func (s *LineFilterNodeInputSum) Decode(d *jx.Decoder) error {
 		if err := s.LineFilterInput.Decode(d); err != nil {
 			return err
 		}
-	case FilterPropertyLeafInputLineFilterNodeInputSum:
-		if err := s.FilterPropertyLeafInput.Decode(d); err != nil {
+	case LineFilterPropertyLeafInputLineFilterNodeInputSum:
+		if err := s.LineFilterPropertyLeafInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -37039,14 +37039,14 @@ func (s LineFilterNodeSum) encodeFields(e *jx.Encoder) {
 				e.ArrEnd()
 			}
 		}
-	case FilterPropertyLeafLineFilterNodeSum:
+	case LineFilterPropertyLeafLineFilterNodeSum:
 		e.FieldStart("kind")
 		e.Str("property")
 		{
-			s := s.FilterPropertyLeaf
+			s := s.LineFilterPropertyLeaf
 			{
 				e.FieldStart("key")
-				e.Str(s.Key)
+				s.Key.Encode(e)
 			}
 			{
 				e.FieldStart("test")
@@ -37083,7 +37083,7 @@ func (s *LineFilterNodeSum) Decode(d *jx.Decoder) error {
 					s.Type = LineFilterLineFilterNodeSum
 					found = true
 				case "property":
-					s.Type = FilterPropertyLeafLineFilterNodeSum
+					s.Type = LineFilterPropertyLeafLineFilterNodeSum
 					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
@@ -37103,8 +37103,8 @@ func (s *LineFilterNodeSum) Decode(d *jx.Decoder) error {
 		if err := s.LineFilter.Decode(d); err != nil {
 			return err
 		}
-	case FilterPropertyLeafLineFilterNodeSum:
-		if err := s.FilterPropertyLeaf.Decode(d); err != nil {
+	case LineFilterPropertyLeafLineFilterNodeSum:
+		if err := s.LineFilterPropertyLeaf.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -37122,6 +37122,382 @@ func (s LineFilterNodeSum) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *LineFilterNodeSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *LineFilterPropertyLeaf) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *LineFilterPropertyLeaf) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("key")
+		s.Key.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfLineFilterPropertyLeaf = [3]string{
+	0: "kind",
+	1: "key",
+	2: "test",
+}
+
+// Decode decodes LineFilterPropertyLeaf from json.
+func (s *LineFilterPropertyLeaf) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LineFilterPropertyLeaf to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "key":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Key.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"key\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode LineFilterPropertyLeaf")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfLineFilterPropertyLeaf) {
+					name = jsonFieldsNameOfLineFilterPropertyLeaf[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *LineFilterPropertyLeaf) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LineFilterPropertyLeaf) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *LineFilterPropertyLeafInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *LineFilterPropertyLeafInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("key")
+		s.Key.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfLineFilterPropertyLeafInput = [3]string{
+	0: "kind",
+	1: "key",
+	2: "test",
+}
+
+// Decode decodes LineFilterPropertyLeafInput from json.
+func (s *LineFilterPropertyLeafInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LineFilterPropertyLeafInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "key":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Key.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"key\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode LineFilterPropertyLeafInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfLineFilterPropertyLeafInput) {
+					name = jsonFieldsNameOfLineFilterPropertyLeafInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *LineFilterPropertyLeafInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LineFilterPropertyLeafInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes LineFilterPropertyLeafInputKind as json.
+func (s LineFilterPropertyLeafInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LineFilterPropertyLeafInputKind from json.
+func (s *LineFilterPropertyLeafInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LineFilterPropertyLeafInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LineFilterPropertyLeafInputKind(v) {
+	case LineFilterPropertyLeafInputKindProperty:
+		*s = LineFilterPropertyLeafInputKindProperty
+	default:
+		*s = LineFilterPropertyLeafInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LineFilterPropertyLeafInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LineFilterPropertyLeafInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes LineFilterPropertyLeafKind as json.
+func (s LineFilterPropertyLeafKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LineFilterPropertyLeafKind from json.
+func (s *LineFilterPropertyLeafKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LineFilterPropertyLeafKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LineFilterPropertyLeafKind(v) {
+	case LineFilterPropertyLeafKindProperty:
+		*s = LineFilterPropertyLeafKindProperty
+	default:
+		*s = LineFilterPropertyLeafKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LineFilterPropertyLeafKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LineFilterPropertyLeafKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes LineKey as json.
+func (s LineKey) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes LineKey from json.
+func (s *LineKey) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode LineKey to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch LineKey(v) {
+	case LineKeyProductID:
+		*s = LineKeyProductID
+	case LineKeySku:
+		*s = LineKeySku
+	case LineKeyName:
+		*s = LineKeyName
+	case LineKeyCategory:
+		*s = LineKeyCategory
+	case LineKeyBrand:
+		*s = LineKeyBrand
+	case LineKeyVariant:
+		*s = LineKeyVariant
+	case LineKeyQuantity:
+		*s = LineKeyQuantity
+	case LineKeyPrice:
+		*s = LineKeyPrice
+	default:
+		*s = LineKey(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s LineKey) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *LineKey) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

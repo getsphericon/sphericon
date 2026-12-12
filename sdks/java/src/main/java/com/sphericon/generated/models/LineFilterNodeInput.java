@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link FilterPropertyLeafInput}, {@link LineFilterInput}
+ * Composed type wrapper for classes {@link LineFilterInput}, {@link LineFilterPropertyLeafInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,10 +38,10 @@ public class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Pa
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("property".equalsIgnoreCase(mappingValue)) {
-                result.setFilterPropertyLeafInput(new FilterPropertyLeafInput());
-            } else if ("group".equalsIgnoreCase(mappingValue)) {
+            if ("group".equalsIgnoreCase(mappingValue)) {
                 result.setLineFilterInput(new LineFilterInput());
+            } else if ("property".equalsIgnoreCase(mappingValue)) {
+                result.setLineFilterPropertyLeafInput(new LineFilterPropertyLeafInput());
             }
         }
         return result;
@@ -60,20 +60,12 @@ public class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getFilterPropertyLeafInput() != null) {
-            return this.getFilterPropertyLeafInput().getFieldDeserializers();
-        } else if (this.getLineFilterInput() != null) {
+        if (this.getLineFilterInput() != null) {
             return this.getLineFilterInput().getFieldDeserializers();
+        } else if (this.getLineFilterPropertyLeafInput() != null) {
+            return this.getLineFilterPropertyLeafInput().getFieldDeserializers();
         }
         return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-    }
-    /**
-     * Gets the FilterPropertyLeafInput property value. Composed type representation for type {@link FilterPropertyLeafInput}
-     * @return a {@link FilterPropertyLeafInput}
-     */
-    @jakarta.annotation.Nullable
-    public FilterPropertyLeafInput getFilterPropertyLeafInput() {
-        return this.backingStore.get("filterPropertyLeafInput");
     }
     /**
      * Gets the LineFilterInput property value. Composed type representation for type {@link LineFilterInput}
@@ -84,15 +76,23 @@ public class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Pa
         return this.backingStore.get("lineFilterInput");
     }
     /**
+     * Gets the LineFilterPropertyLeafInput property value. Composed type representation for type {@link LineFilterPropertyLeafInput}
+     * @return a {@link LineFilterPropertyLeafInput}
+     */
+    @jakarta.annotation.Nullable
+    public LineFilterPropertyLeafInput getLineFilterPropertyLeafInput() {
+        return this.backingStore.get("lineFilterPropertyLeafInput");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getFilterPropertyLeafInput() != null) {
-            writer.writeObjectValue(null, this.getFilterPropertyLeafInput());
-        } else if (this.getLineFilterInput() != null) {
+        if (this.getLineFilterInput() != null) {
             writer.writeObjectValue(null, this.getLineFilterInput());
+        } else if (this.getLineFilterPropertyLeafInput() != null) {
+            writer.writeObjectValue(null, this.getLineFilterPropertyLeafInput());
         }
     }
     /**
@@ -104,17 +104,17 @@ public class LineFilterNodeInput implements BackedModel, ComposedTypeWrapper, Pa
         this.backingStore = value;
     }
     /**
-     * Sets the FilterPropertyLeafInput property value. Composed type representation for type {@link FilterPropertyLeafInput}
-     * @param value Value to set for the FilterPropertyLeafInput property.
-     */
-    public void setFilterPropertyLeafInput(@jakarta.annotation.Nullable final FilterPropertyLeafInput value) {
-        this.backingStore.set("filterPropertyLeafInput", value);
-    }
-    /**
      * Sets the LineFilterInput property value. Composed type representation for type {@link LineFilterInput}
      * @param value Value to set for the LineFilterInput property.
      */
     public void setLineFilterInput(@jakarta.annotation.Nullable final LineFilterInput value) {
         this.backingStore.set("lineFilterInput", value);
+    }
+    /**
+     * Sets the LineFilterPropertyLeafInput property value. Composed type representation for type {@link LineFilterPropertyLeafInput}
+     * @param value Value to set for the LineFilterPropertyLeafInput property.
+     */
+    public void setLineFilterPropertyLeafInput(@jakarta.annotation.Nullable final LineFilterPropertyLeafInput value) {
+        this.backingStore.set("lineFilterPropertyLeafInput", value);
     }
 }

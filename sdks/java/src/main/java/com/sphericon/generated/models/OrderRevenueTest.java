@@ -90,7 +90,7 @@ public class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Pars
         return deserializerMap;
     }
     /**
-     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
      * @return a {@link LineFilter}
      */
     @jakarta.annotation.Nullable
@@ -165,7 +165,7 @@ public class OrderRevenueTest implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("currency", value);
     }
     /**
-     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines&apos; amounts.
      * @param value Value to set for the line property.
      */
     public void setLine(@jakarta.annotation.Nullable final LineFilter value) {

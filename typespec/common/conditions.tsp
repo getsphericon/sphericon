@@ -506,6 +506,30 @@ model FilterPropertyLeafOf<Test> {
   test: Test;
 }
 
+/** A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests */
+enum LineKey {
+  product_id,
+  sku,
+  name,
+  category,
+  brand,
+  variant,
+  quantity,
+  price,
+}
+
+/** A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line. */
+model LineFilterPropertyLeafOf<Test> {
+  kind: "property";
+
+  /** The line's key */
+  key: LineKey;
+
+  /** What it asks of the key's value */
+  test: Test;
+}
+
 model AttributeLeaf is AttributeLeafOf<AttributeTest>;
 model AttributeLeafInput is AttributeLeafOf<AttributeTestInput>;
 model BirthdayLeaf is BirthdayLeafOf<BirthdayTest>;
@@ -539,8 +563,7 @@ model OrderCountTestOf<Filter> {
   @minValue(1)
   withinDays?: int32;
 
-  /** Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the measure is taken over the Orders that pass, whole. */
   line?: Filter;
 }
@@ -570,8 +593,7 @@ model OrderRevenueTestOf<Filter> {
   @minValue(1)
   withinDays?: int32;
 
-  /** Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts. */
   line?: Filter;
 }
@@ -602,8 +624,7 @@ model OrderLastTestOf<When, Filter> {
   /** Before or after a moment, or within the last days, of the placement of the last Order */
   when: When;
 
-  /** Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,
-   * `sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
    * Order without lines matches none; the last Order is the last of those that pass. */
   line?: Filter;
 }
@@ -664,6 +685,8 @@ model WaitForEventPropertyLeafInput is PropertyLeafOf<
 >;
 model FilterPropertyLeaf is FilterPropertyLeafOf<PropertyTest>;
 model FilterPropertyLeafInput is FilterPropertyLeafOf<PropertyTestInput>;
+model LineFilterPropertyLeaf is LineFilterPropertyLeafOf<PropertyTest>;
+model LineFilterPropertyLeafInput is LineFilterPropertyLeafOf<PropertyTestInput>;
 
 /** A group of a Condition: its entries combined with and/or, optionally negated. An empty group
  * matches every Contact (an empty negated group matches none). */
@@ -880,7 +903,7 @@ model EventFilterInput is ConditionOf<EventFilterNodeInput>;
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union LineFilterNode {
   group: LineFilter,
-  property: FilterPropertyLeaf,
+  property: LineFilterPropertyLeaf,
 }
 
 /** An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
@@ -888,7 +911,7 @@ union LineFilterNode {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union LineFilterNodeInput {
   group: LineFilterInput,
-  property: FilterPropertyLeafInput,
+  property: LineFilterPropertyLeafInput,
 }
 
 /** The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one

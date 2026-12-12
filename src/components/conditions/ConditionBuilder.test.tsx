@@ -14,6 +14,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import {
   EventCountOperator,
+  LineKey,
   MomentOperator,
   NumberOperator,
   PresenceOperator,
@@ -742,9 +743,8 @@ test("an order test's line filter offers the eight keys of a line", async () => 
   await dialog.getByRole('button', { name: 'Add rule' }).click()
   await dialog.getByLabelText('Event property name').click()
 
-  const keys = ['product_id', 'sku', 'name', 'category', 'brand', 'variant', 'quantity', 'price']
   await Promise.all(
-    keys.map(async (key) => {
+    Object.values(LineKey).map(async (key) => {
       await expect.element(screen.getByRole('option', { name: key, exact: true })).toBeVisible()
     }),
   )
@@ -759,7 +759,8 @@ test("an order test's line filter takes the operators of an Event filter and kee
   await screen.getByRole('button', { name: 'Filter by lines' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('button', { name: 'Add rule' }).click()
-  await dialog.getByLabelText('Event property name').fill('sku')
+  await dialog.getByLabelText('Event property name').click()
+  await screen.getByRole('option', { name: 'sku', exact: true }).click()
   await dialog.getByRole('combobox', { name: 'Operator' }).click()
   await Promise.all(
     ['is', 'is not', 'contains', 'begins with'].map(async (operator) => {

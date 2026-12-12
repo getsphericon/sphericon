@@ -13,23 +13,13 @@ import {
   isCountOperator,
 } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
+import { least, NUMBER_WIDTH, typed } from './numberInput.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 // The least count and window the contract takes (atLeast's own floor of one is the server's), as
 // the inputs' min.
-function least(min: number | null): { min?: number } {
-  return min === null ? {} : { min }
-}
 const leastTimes = least(zEventLeafInput.shape.times.minValue)
 const leastDays = least(zEventLeafInput.shape.withinDays.unwrap().minValue)
-
-// A count or a window holds a few digits: the inputs keep to them, so the units sit beside.
-const NUMBER_WIDTH = 72
-
-// A typed number, or nothing for a cleared input.
-function typed(input: unknown): number | undefined {
-  return typeof input === 'number' ? input : undefined
-}
 
 // EventCountEditor is the value editor of an event field: its count (for atLeast and atMost; a
 // preset has its own), its window in days, blank for all time, and the filter of the Events it

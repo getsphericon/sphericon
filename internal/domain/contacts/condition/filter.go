@@ -156,6 +156,25 @@ func checkSenders(action string, g filterGroup) error {
 	return nil
 }
 
+// checkLineKeys refuses a test of a key a line never keeps: it would save and match no Order.
+func checkLineKeys(g filterGroup) error {
+	for i, n := range g.entries {
+		switch n := n.(type) {
+		case filterGroup:
+			if err := checkLineKeys(n); err != nil {
+				return fmt.Errorf("entry %d: %w", i, err)
+			}
+		case filterLeaf:
+			if !slices.Contains(conditiontree.LineKeys, conditiontree.LineKey(n.key)) {
+				return fmt.Errorf("entry %d: %q is no key of a line", i, n.key)
+			}
+		case sentByLeaf:
+			// decodeFilterOf admits no sent-by test in a line filter.
+		}
+	}
+	return nil
+}
+
 // Path is a property filter compiled to one SQL/JSON path (ADR 0180), independent of the object it
 // runs on: an Event's properties, an Order's line, the properties of the Event a Rule handles.
 type Path struct {
@@ -200,6 +219,9 @@ func CompileEventFilter(action string, f conditiontree.EventFilter) (Path, error
 func CompileLineFilter(f conditiontree.LineFilter) (Path, error) {
 	tree, err := decodeFilterOf(f.Group, conditiontree.LineFilterKinds)
 	if err != nil {
+		return Path{}, err
+	}
+	if err := checkLineKeys(tree); err != nil {
 		return Path{}, err
 	}
 	b := newPathBuilder()

@@ -73,7 +73,7 @@ func (in FinancialInput) OrderEvent() events.OrderEvent {
 		props[propRefundID] = in.RefundKey
 	}
 	if in.Lines != nil {
-		props[propProducts] = in.Lines
+		props[propProducts] = productsOf(in.Lines)
 	}
 	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey}
 }

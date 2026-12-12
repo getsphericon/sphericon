@@ -56,7 +56,7 @@ public class OrderLastTestInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * Gets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
      * @return a {@link LineFilterInput}
      */
     @jakarta.annotation.Nullable
@@ -98,7 +98,7 @@ public class OrderLastTestInput implements BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys: `product_id`,`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
+     * Sets the line property value. Narrow the Orders to those with a line matching this filter on the line&apos;s keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the last Order is the last of those that pass.
      * @param value Value to set for the line property.
      */
     public void setLine(@jakarta.annotation.Nullable final LineFilterInput value) {

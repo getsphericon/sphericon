@@ -28542,13 +28542,13 @@
             "$ref": "#/components/schemas/LineFilter"
           },
           {
-            "$ref": "#/components/schemas/FilterPropertyLeaf"
+            "$ref": "#/components/schemas/LineFilterPropertyLeaf"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "property": "#/components/schemas/FilterPropertyLeaf",
+            "property": "#/components/schemas/LineFilterPropertyLeaf",
             "group": "#/components/schemas/LineFilter"
           }
         },
@@ -28561,17 +28561,61 @@
             "$ref": "#/components/schemas/LineFilterInput"
           },
           {
-            "$ref": "#/components/schemas/FilterPropertyLeafInput"
+            "$ref": "#/components/schemas/LineFilterPropertyLeafInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "property": "#/components/schemas/FilterPropertyLeafInput",
+            "property": "#/components/schemas/LineFilterPropertyLeafInput",
             "group": "#/components/schemas/LineFilterInput"
           }
         },
         "description": "An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.\nA line holds no sender and no Contact, so nothing else is admitted (ADR 0180)."
+      },
+      "LineFilterPropertyLeaf": {
+        "type": "object",
+        "required": ["kind", "key", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "$ref": "#/components/schemas/LineKey",
+            "description": "The line's key"
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTest",
+            "description": "What it asks of the key's value"
+          }
+        },
+        "description": "A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`\nis a key of a line."
+      },
+      "LineFilterPropertyLeafInput": {
+        "type": "object",
+        "required": ["kind", "key", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "$ref": "#/components/schemas/LineKey",
+            "description": "The line's key"
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTestInput",
+            "description": "What it asks of the key's value"
+          }
+        },
+        "description": "A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`\nis a key of a line.",
+        "additionalProperties": false
+      },
+      "LineKey": {
+        "type": "string",
+        "enum": ["product_id", "sku", "name", "category", "brand", "variant", "quantity", "price"],
+        "description": "A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests"
       },
       "LinkClickWebhookData": {
         "type": "object",
@@ -29626,7 +29670,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilter",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
           }
         },
         "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162)."
@@ -29657,7 +29701,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilterInput",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
           }
         },
         "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162).",
@@ -29677,7 +29721,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilter",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
           }
         },
         "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)"
@@ -29696,7 +29740,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilterInput",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
           }
         },
         "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)",
@@ -29801,7 +29845,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilter",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
           }
         },
         "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162)."
@@ -29836,7 +29880,7 @@
           },
           "line": {
             "$ref": "#/components/schemas/LineFilterInput",
-            "description": "Narrow the Orders to those with a line matching this filter on the line's keys: `product_id`,\n`sku`, `name`, `category`, `brand`, `variant`, `quantity` and `price` (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
           }
         },
         "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162).",

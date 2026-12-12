@@ -400,10 +400,11 @@ func jsonPath(key string, at target, filter string, vars map[string]any) (predic
 }
 
 // eventCount is what one operator of an event leaf means: the least times it takes, and the test of
-// the Contact's count, given the correlated subquery that selects it.
+// the Contact's aggregate against a bound, given the correlated subquery that selects it (the
+// count of its Events, or the net revenue of an order test's Orders).
 type eventCount struct {
 	least int
-	holds func(count *sql.Selector, times int) *sql.Predicate
+	holds func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate
 }
 
 // eventCountOf is what op means, or a refusal of an operator outside the contract. Without a GROUP
@@ -411,12 +412,12 @@ type eventCount struct {
 func eventCountOf(op conditiontree.EventCountOperator) (eventCount, error) {
 	switch op {
 	case conditiontree.AtLeast:
-		return eventCount{least: 1, holds: func(count *sql.Selector, times int) *sql.Predicate {
-			return sql.Exists(count.Having(sql.GTE(sql.Count("*"), times)))
+		return eventCount{least: 1, holds: func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {
+			return sql.Exists(selected.Having(sql.GTE(aggregate, bound)))
 		}}, nil
 	case conditiontree.AtMost:
-		return eventCount{least: 0, holds: func(count *sql.Selector, times int) *sql.Predicate {
-			return sql.NotExists(count.Having(sql.GT(sql.Count("*"), times)))
+		return eventCount{least: 0, holds: func(selected *sql.Selector, aggregate string, bound any) *sql.Predicate {
+			return sql.NotExists(selected.Having(sql.GT(aggregate, bound)))
 		}}, nil
 	}
 	return eventCount{}, fmt.Errorf("unsupported operator %q for event leaf", op)
@@ -454,7 +455,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 		for _, p := range preds {
 			p(count)
 		}
-		return l.count.holds(count, l.times)
+		return l.count.holds(count, sql.Count("*"), l.times)
 	}
 	if !engagement || c.counted {
 		return predicate.Contact(func(s *sql.Selector) { s.Where(counted(s)) }), nil

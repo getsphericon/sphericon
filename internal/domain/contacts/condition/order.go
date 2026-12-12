@@ -37,7 +37,7 @@ type orderCountLeaf struct {
 // over all time or within the last withinDays days of their placement. Nothing is converted and no
 // Workspace setting is read: the bound names its currency (ADR 0162).
 type orderRevenueLeaf struct {
-	operator   conditiontree.EventCountOperator
+	count      eventCount
 	amount     int64
 	currency   string
 	withinDays *int
@@ -65,13 +65,13 @@ func (l orderLastLeaf) compile(_ context.Context, c *compiler) (predicate.Contac
 
 // storedOrder is an order leaf's stored `test`, with the fields of every measure.
 type storedOrder struct {
-	Measure    string          `json:"measure"`
-	Operator   string          `json:"operator"`
-	Times      *int            `json:"times"`
-	Amount     *int64          `json:"amount"`
-	Currency   *string         `json:"currency"`
-	WithinDays *int            `json:"withinDays"`
-	When       json.RawMessage `json:"when"`
+	Measure    conditiontree.OrderMeasure `json:"measure"`
+	Operator   string                     `json:"operator"`
+	Times      *int                       `json:"times"`
+	Amount     *int64                     `json:"amount"`
+	Currency   *string                    `json:"currency"`
+	WithinDays *int                       `json:"withinDays"`
+	When       json.RawMessage            `json:"when"`
 	// Line narrows the Orders to those with a line that matches (ADR 0162, ADR 0180).
 	Line *conditiontree.LineFilter `json:"line"`
 }
@@ -86,7 +86,7 @@ func decodeOrder(l entry) (node, error) {
 		return nil, fmt.Errorf("malformed order test: %w", err)
 	}
 	switch t.Measure {
-	case "count":
+	case conditiontree.MeasureCount:
 		count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
 		if err != nil {
 			return nil, err
@@ -97,19 +97,17 @@ func decodeOrder(l entry) (node, error) {
 		if err := validation.Min(fieldname.Times, *t.Times, bounds.ConditionEventTimesMin); err != nil {
 			return nil, boundError{err}
 		}
-		if t.WithinDays != nil {
-			if err := validation.Min(fieldname.WithinDays, *t.WithinDays, bounds.ConditionWithinDaysMin); err != nil {
-				return nil, boundError{err}
-			}
+		if err := checkWindow(t.WithinDays); err != nil {
+			return nil, err
 		}
 		line, err := decodeLine(t.Line)
 		if err != nil {
 			return nil, err
 		}
 		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays, line: line}, nil
-	case "revenue":
+	case conditiontree.MeasureRevenue:
 		return decodeOrderRevenue(t)
-	case "last":
+	case conditiontree.MeasureLast:
 		when, err := decodeTest(t.When, orderTestKinds)
 		if err != nil {
 			return nil, fmt.Errorf("order last: %w", err)
@@ -126,7 +124,8 @@ func decodeOrder(l entry) (node, error) {
 // decodeOrderRevenue reads the revenue measure: its operator, its amount in the minor unit, its
 // currency and its window.
 func decodeOrderRevenue(t storedOrder) (node, error) {
-	if _, err := eventCountOf(conditiontree.EventCountOperator(t.Operator)); err != nil {
+	count, err := eventCountOf(conditiontree.EventCountOperator(t.Operator))
+	if err != nil {
 		return nil, err
 	}
 	if t.Amount == nil {
@@ -141,19 +140,28 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 	if err := validation.Pattern(fieldname.Currency, *t.Currency, bounds.CurrencyCodePattern); err != nil {
 		return nil, boundError{err}
 	}
-	if t.WithinDays != nil {
-		if err := validation.Min(fieldname.WithinDays, *t.WithinDays, bounds.ConditionWithinDaysMin); err != nil {
-			return nil, boundError{err}
-		}
+	if err := checkWindow(t.WithinDays); err != nil {
+		return nil, err
 	}
 	line, err := decodeLine(t.Line)
 	if err != nil {
 		return nil, err
 	}
 	return orderRevenueLeaf{
-		operator: conditiontree.EventCountOperator(t.Operator), amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
+		count: count, amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
 		line: line,
 	}, nil
+}
+
+// checkWindow refuses a window of fewer days than the contract takes; nil is all time.
+func checkWindow(withinDays *int) error {
+	if withinDays == nil {
+		return nil
+	}
+	if err := validation.Min(fieldname.WithinDays, *withinDays, bounds.ConditionWithinDaysMin); err != nil {
+		return boundError{err}
+	}
+	return nil
 }
 
 // decodeLine compiles an order test's line filter to its path, nil when it has none.
@@ -216,15 +224,20 @@ func placedSince(at time.Time) func(*sql.Selector) *sql.Predicate {
 	return func(m *sql.Selector) *sql.Predicate { return sql.GTE(m.C(ordermovement.FieldOccurredAt), at) }
 }
 
+// placedIn is the placement test of the window of withinDays days, nil for all time.
+func (c *compiler) placedIn(withinDays *int) func(*sql.Selector) *sql.Predicate {
+	if withinDays == nil {
+		return nil
+	}
+	return placedSince(c.since(*withinDays))
+}
+
 // orderCount is: the Contact has at least (or at most) times Orders placed in the window.
 func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
-	var placed func(*sql.Selector) *sql.Predicate
-	if l.withinDays != nil {
-		placed = placedSince(c.since(*l.withinDays))
-	}
+	placed := c.placedIn(l.withinDays)
 	return predicate.Contact(func(s *sql.Selector) {
 		count := ordersOf(s, placed, l.line, sql.Count("*"))
-		s.Where(l.count.holds(count, l.times))
+		s.Where(l.count.holds(count, sql.Count("*"), l.times))
 	})
 }
 
@@ -233,27 +246,14 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 // zero and take a cancellation to zero, so a refund made after the window lowers an Order placed in
 // it; no Order is a sum of zero.
 func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
-	var placed func(*sql.Selector) *sql.Predicate
-	if l.withinDays != nil {
-		placed = placedSince(c.since(*l.withinDays))
-	}
+	placed := c.placedIn(l.withinDays)
 	return predicate.Contact(func(s *sql.Selector) {
 		orders := ordersOf(s, placed, l.line, order.FieldID)
 		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
 		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
 		movements.Where(sql.In(movements.C(ordermovement.FieldOrderID), orders))
 		net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
-		// The bound is an argument of the builder it is written into, so its placeholder takes the
-		// number the whole statement gives it.
-		compared := func(op string) *sql.Predicate {
-			// raw sql: the HAVING of a COALESCE over an aggregate, which an ent predicate does not write.
-			return sql.P(func(b *sql.Builder) { b.WriteString(net).WriteString(op).Arg(l.amount) })
-		}
-		if l.operator == conditiontree.AtLeast {
-			s.Where(sql.Exists(movements.Having(compared(" >= "))))
-			return
-		}
-		s.Where(sql.NotExists(movements.Having(compared(" > "))))
+		s.Where(l.count.holds(movements, net, l.amount))
 	})
 }
 
