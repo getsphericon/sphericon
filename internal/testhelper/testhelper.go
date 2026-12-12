@@ -21,7 +21,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -73,6 +76,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
+	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 
 	// The pgx driver behind database/sql.
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -822,6 +827,14 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
+	// The daily prunes of the Captured messages, the Unverified Users, the Passkey challenges and the
+	// Start tokens, and the erase of the Workspaces whose deletion is due.
+	appCfg := do.MustInvoke[*config.Config](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneCapturedMessagesArgs](jobs.Deps{Ent: client, CapturedMessages: do.MustInvoke[*capturedmessages.Module](injector), Retention: jobs.Retention{CapturedMessages: appCfg.TestInboxRetention}}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneUnverifiedUsersArgs](jobs.Deps{Ent: client, UnverifiedPrune: do.MustInvoke[*unverifieduserprune.UseCase](injector), Retention: jobs.Retention{UnverifiedUsers: appCfg.UnverifiedUserRetention}}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PrunePasskeyChallengesArgs](jobs.Deps{Ent: client, Passkeys: do.MustInvoke[*passkeys.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneStartTokensArgs](jobs.Deps{Ent: client, Chats: do.MustInvoke[*bindings.Chats](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Ent: client, Deletion: do.MustInvoke[*workspacedeletion.UseCase](injector)}))
 	// The Mailbox providers' lookup (ADR 0185), which LookUpMailboxProviders runs.
 	add(tb, p, sqlDB, cfg, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
