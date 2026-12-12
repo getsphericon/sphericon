@@ -35,7 +35,12 @@ jobs:
       changed: ${{ steps.gate.outputs.changed }}
 
     steps:
-      - name: Compare with the last successful scheduled run
+      # The jobs that read only our code are skipped when the last scheduled run tested this same
+      # commit and every one of them passed there (or was skipped, as that night's own commit had
+      # passed before). The run's own conclusion is not the test: a job that reads the outside world
+      # (vulnerabilities, links) can fail it while main stands still, and every night would then
+      # test the same code again.
+      - name: Compare with the last scheduled run
         id: gate
         run: |
           if [ "$EVENT" != schedule ]; then
@@ -43,13 +48,22 @@ jobs:
             echo "Not a scheduled run: run everything."
             exit 0
           fi
-          last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
-          echo "last successful scheduled run: ${last:-none}; this run: $SHA"
-          if [ "$last" = "$SHA" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "main has not changed since then: the code jobs are skipped."
-          else
+          read -r last_id last_sha < <(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&status=completed&per_page=1" \
+            --jq '.workflow_runs[0] | "\(.id // "") \(.head_sha // "")"')
+          echo "last scheduled run: ${last_id:-none} on ${last_sha:-none}; this run: $SHA"
+          if [ -z "$last_id" ] || [ "$last_sha" != "$SHA" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          failed=$(gh api --paginate "repos/$REPO/actions/runs/$last_id/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name | test("^(gate|vulnerabilities|links|ci-timing)$") | not)
+              | select(.conclusion != "success" and .conclusion != "skipped") | .name')
+          if [ -n "$failed" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            printf 'not passed there, so tested again:\n%s\n' "$failed"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "main has not changed since its code jobs passed: they are skipped."
           fi
         env:
           GH_TOKEN: ${{ github.token }}
