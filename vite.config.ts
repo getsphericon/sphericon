@@ -240,12 +240,9 @@ export default defineConfig({
             // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
             // HTML too: Mantine's markup buries the tree in a CI log.
             locators: { errorFormat: 'aria' },
-            // A UI test that fails on CI leaves a Playwright trace (its actions, the DOM at each,
-            // the network) in .vitest/traces, which the job uploads; it opens on
-            // trace.playwright.dev. A passing test's trace is dropped.
-            trace: process.env.CI
-              ? { mode: 'retain-on-failure', tracesDir: '.vitest/traces' }
-              : 'off',
+            // No Playwright trace (Vitest's default, off): recording one for every test, as
+            // retain-on-failure does, doubled the shards' time on CI. A failing test is rerun with
+            // --browser.trace=on to see its trace.
             headless: true, // the dev/CI container has no display
           },
         },
