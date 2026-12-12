@@ -41,15 +41,15 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     envelopes: Optional[list[SendingDomainEnvelope]] = None
     # Unique identifier
     id: Optional[str] = None
-    # When the DKIM DNS was most recently checked (null = never)
+    # When the DNS record was most recently checked (null = never)
     last_checked_at: Optional[Timestamp] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     # When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
     verification_lost_at: Optional[Timestamp] = None
-    # Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+    # Whether the domain is verified now: its DNS record was found
     verified: Optional[bool] = None
-    # When the domain most recently became verified (null = never); kept after a loss
+    # When the domain most recently became verified (null = never verified or pending)
     verified_at: Optional[Timestamp] = None
     
     @staticmethod

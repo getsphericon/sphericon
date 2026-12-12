@@ -2921,9 +2921,9 @@ func (c *ConverterImpl) JoinDomainToResource(source *ent.JoinDomain) site.SiteJo
 		siteapiSiteJoinDomainResource.ID = EntityID((*source).ID)
 		siteapiSiteJoinDomainResource.Domain = (*source).Domain
 		siteapiSiteJoinDomainResource.Verified = joinDomainVerified((*source))
-		siteapiSiteJoinDomainResource.Record = joinDomainRecord((*source))
 		siteapiSiteJoinDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
 		siteapiSiteJoinDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
+		siteapiSiteJoinDomainResource.Record = joinDomainRecord((*source))
 		siteapiSiteJoinDomainResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteJoinDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -4184,29 +4184,29 @@ func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) site
 		siteapiSendingDomainResource.DkimSelector = *pString2
 	}
 	siteapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.LastCheckedAt
+	}
+	siteapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.VerifiedAt
+	}
+	siteapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime2)
 	siteapiSendingDomainResource.DkimRecord = c.DnsRecordToResource(source.Records.DKIM)
 	siteapiSendingDomainResource.Envelopes = c.SendingDomainEnvelopesToResource(source.Envelopes)
 	siteapiSendingDomainResource.DmarcRecord = c.DnsRecordToResource(source.Records.DMARC)
-	var pTimeTime *time.Time
-	if source.Domain != nil {
-		pTimeTime = source.Domain.DmarcCheckedAt
-	}
-	siteapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime)
-	var pTimeTime2 *time.Time
-	if source.Domain != nil {
-		pTimeTime2 = source.Domain.DmarcFoundAt
-	}
-	siteapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Domain != nil {
-		pTimeTime3 = source.Domain.LastCheckedAt
+		pTimeTime3 = source.Domain.DmarcCheckedAt
 	}
-	siteapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime3)
+	siteapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime3)
 	var pTimeTime4 *time.Time
 	if source.Domain != nil {
-		pTimeTime4 = source.Domain.VerifiedAt
+		pTimeTime4 = source.Domain.DmarcFoundAt
 	}
-	siteapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime4)
+	siteapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Domain != nil {
 		pTimeTime5 = source.Domain.VerificationLostAt

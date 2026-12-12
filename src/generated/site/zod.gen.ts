@@ -6530,6 +6530,15 @@ export const zDestinationSuppression = z.object({
 });
 
 /**
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published.
+ */
+export const zDnsProof = z.object({
+  verified: z.boolean(),
+  lastCheckedAt: zTimestamp.nullable(),
+  verifiedAt: zTimestamp.nullable()
+});
+
+/**
  * A link a browser follows once, in the session that asked for it, within a minute
  */
 export const zDownloadLink = z.object({
@@ -6732,13 +6741,13 @@ export const zSendingDomainResource = z.object({
   domain: z.string(),
   dkimSelector: z.string(),
   verified: z.boolean(),
+  lastCheckedAt: zTimestamp.nullable(),
+  verifiedAt: zTimestamp.nullable(),
   dkimRecord: zDnsRecord,
   envelopes: z.array(zSendingDomainEnvelope),
   dmarcRecord: zDnsRecord,
   dmarcCheckedAt: zTimestamp.nullable(),
   dmarcFoundAt: zTimestamp.nullable(),
-  lastCheckedAt: zTimestamp.nullable(),
-  verifiedAt: zTimestamp.nullable(),
   verificationLostAt: zTimestamp.nullable(),
   discardedAt: zTimestamp.nullable(),
   createdAt: zTimestamp,
@@ -7365,9 +7374,9 @@ export const zSiteJoinDomainResource = z.object({
   id: zEntityId,
   domain: z.string(),
   verified: z.boolean(),
-  record: zDnsRecord,
   lastCheckedAt: zTimestamp.nullable(),
   verifiedAt: zTimestamp.nullable(),
+  record: zDnsRecord,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });

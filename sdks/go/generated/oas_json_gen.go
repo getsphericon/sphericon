@@ -65003,6 +65003,14 @@ func (s *SendingDomainResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Verified)
 	}
 	{
+		e.FieldStart("lastCheckedAt")
+		s.LastCheckedAt.Encode(e)
+	}
+	{
+		e.FieldStart("verifiedAt")
+		s.VerifiedAt.Encode(e)
+	}
+	{
 		e.FieldStart("dkimRecord")
 		s.DkimRecord.Encode(e)
 	}
@@ -65027,14 +65035,6 @@ func (s *SendingDomainResource) encodeFields(e *jx.Encoder) {
 		s.DmarcFoundAt.Encode(e)
 	}
 	{
-		e.FieldStart("lastCheckedAt")
-		s.LastCheckedAt.Encode(e)
-	}
-	{
-		e.FieldStart("verifiedAt")
-		s.VerifiedAt.Encode(e)
-	}
-	{
 		e.FieldStart("verificationLostAt")
 		s.VerificationLostAt.Encode(e)
 	}
@@ -65057,13 +65057,13 @@ var jsonFieldsNameOfSendingDomainResource = [15]string{
 	1:  "domain",
 	2:  "dkimSelector",
 	3:  "verified",
-	4:  "dkimRecord",
-	5:  "envelopes",
-	6:  "dmarcRecord",
-	7:  "dmarcCheckedAt",
-	8:  "dmarcFoundAt",
-	9:  "lastCheckedAt",
-	10: "verifiedAt",
+	4:  "lastCheckedAt",
+	5:  "verifiedAt",
+	6:  "dkimRecord",
+	7:  "envelopes",
+	8:  "dmarcRecord",
+	9:  "dmarcCheckedAt",
+	10: "dmarcFoundAt",
 	11: "verificationLostAt",
 	12: "discardedAt",
 	13: "createdAt",
@@ -65125,8 +65125,28 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"verified\"")
 			}
-		case "dkimRecord":
+		case "lastCheckedAt":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.LastCheckedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastCheckedAt\"")
+			}
+		case "verifiedAt":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.VerifiedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifiedAt\"")
+			}
+		case "dkimRecord":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.DkimRecord.Decode(d); err != nil {
 					return err
@@ -65136,7 +65156,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dkimRecord\"")
 			}
 		case "envelopes":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Envelopes = make([]SendingDomainEnvelope, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -65154,7 +65174,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"envelopes\"")
 			}
 		case "dmarcRecord":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.DmarcRecord.Decode(d); err != nil {
 					return err
@@ -65164,7 +65184,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dmarcRecord\"")
 			}
 		case "dmarcCheckedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.DmarcCheckedAt.Decode(d); err != nil {
 					return err
@@ -65174,7 +65194,7 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dmarcCheckedAt\"")
 			}
 		case "dmarcFoundAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.DmarcFoundAt.Decode(d); err != nil {
 					return err
@@ -65182,26 +65202,6 @@ func (s *SendingDomainResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"dmarcFoundAt\"")
-			}
-		case "lastCheckedAt":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				if err := s.LastCheckedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"lastCheckedAt\"")
-			}
-		case "verifiedAt":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.VerifiedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"verifiedAt\"")
 			}
 		case "verificationLostAt":
 			requiredBitSet[1] |= 1 << 3
