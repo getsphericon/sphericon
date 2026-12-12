@@ -9,12 +9,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// webhookResource maps the endpoint with its decrypted signing secret, which the
-// UI displays for signature verification.
+// webhookResource maps the endpoint with its decrypted signing secret.
 func webhookResource(e webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource {
-	res := mapper.WebhookEndpointToResource(e.WebhookEndpoint)
-	res.Secret = e.Secret
-	return res
+	return mapper.WebhookEndpointToResource(e)
 }
 
 func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebhooksListParams) (*siteapi.SiteWebhooksListOK, error) {
@@ -45,9 +42,7 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	res.RecentAttempts = mapper.WebhookAttemptsToResources(e.WebhookEndpoint.Edges.Attempts)
-	return &res, nil
+	return new(webhookResource(e)), nil
 }
 
 func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpdateWebhookInput, params siteapi.SiteWebhooksUpdateParams) (*siteapi.SiteWebhookEndpointResource, error) {
