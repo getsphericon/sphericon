@@ -368,16 +368,7 @@ func (u *UseCase) summarizeAll(ctx context.Context, wss []*ent.Workspace) ([]Sum
 		return nil, err
 	}
 	return lo.Map(wss, func(ws *ent.Workspace, _ int) Summary {
-		return Summary{
-			Workspace:       ws,
-			Holds:           standings[ws.ID].Holds(),
-			SendCap:         sendCaps[ws.ID],
-			ShortLinkLength: linkLengths[ws.ID],
-			SMSMaxLength:    u.outbound.SMSLengthLimit(),
-			TrackingTarget:  u.trackingDomains.Target(),
-
-			SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
-		}
+		return u.summaryOf(ws, standings[ws.ID].Holds(), sendCaps[ws.ID], linkLengths[ws.ID])
 	}), nil
 }
 
@@ -396,14 +387,20 @@ func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	if err != nil {
 		return Summary{}, err
 	}
+	return u.summaryOf(ws, standing.Holds(), sendCap, linkLength), nil
+}
+
+// summaryOf is the Summary of ws from the parts a read of one or of many has read: the one place a
+// Summary is built.
+func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *providerlimit.SendCapStatus, linkLength int) Summary {
 	return Summary{
 		Workspace:       ws,
-		Holds:           standing.Holds(),
+		Holds:           held,
 		SendCap:         sendCap,
 		ShortLinkLength: linkLength,
 		SMSMaxLength:    u.outbound.SMSLengthLimit(),
 		TrackingTarget:  u.trackingDomains.Target(),
 
 		SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
-	}, nil
+	}
 }

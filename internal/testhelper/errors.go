@@ -23,8 +23,9 @@ func ErrOf[T any](_ T, err error) error {
 	return err
 }
 
-// ResponseOf is the body of a call that answers it with the headers the server writes, for a test
-// that reads only the body.
+// ResponseOf is the body of a call whose answer wraps it with the headers its handler sets (ETag,
+// Location, Set-Cookie), for a test that reads only the body. The headers the server writes itself
+// (the rate limit, the version, the replay mark) are no field of the wrapper.
 func ResponseOf[H interface{ GetResponse() T }, T any](res H, err error) (*T, error) {
 	if err != nil {
 		return nil, err

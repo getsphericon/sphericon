@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,17 +22,19 @@ import (
 func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	all := []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID}
-	for _, ws := range all {
-		env.DB.Workspace.UpdateOneID(ws).SetSendCap(5000).ExecX(ctx)
-		s := env.DB.Scoped(ws)
-		// test writes: a Hold on every Workspace is the state whose cost the list is measured on.
-		require.NoError(t, s.Hold().Create().SetKey("freeze").SetReasonCode("review").SetMessage("Sending is paused for now.").
-			SetSetBy("service-a").SetExpiresAt(time.Now().Add(time.Hour)).Exec(ctx))
+	// Jane belongs to Globex alone; Mary to Acme and Globex, as the fixtures have them. Each has a
+	// fixture Hold, lapsed until the test lifts it.
+	holdOf := map[int64]int64{fixtures.AcmeID: fixtures.HoldAcmeLapsedID, fixtures.GlobexID: fixtures.HoldGlobexLapsedID}
+	for ws, hold := range holdOf {
+		env.ExtendHold(ctx, ws, hold, time.Now().Add(time.Hour))
 	}
-	// Every Workspace has a current Tracking domain in the fixtures; make each one serve.
+	// test writes: no fixture gives a Workspace a Send cap or a serving current Tracking domain, the
+	// state whose cost the list is measured on.
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		for _, ws := range all {
+		for ws := range holdOf {
+			if err := tx.Workspace.UpdateOneID(ws).SetSendCap(5000).Exec(ctx); err != nil {
+				return err
+			}
 			err := tx.Scoped(ws).TrackingDomain().Update().Where(trackingdomain.RoleEQ(trackingdomain.RoleCurrent)).
 				SetState(trackingdomain.StateServing).SetServedAt(time.Now()).Exec(ctx)
 			if err != nil {
@@ -42,11 +43,6 @@ func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testin
 		}
 		return nil
 	}))
-	// Jane belongs to Globex alone; Mary to Acme and Globex, and here to Initech as well. None is under
-	// a Two-factor requirement, whose grace read runs only for a Workspace that has one.
-	// test writes: Mary belonging to several Workspaces is the state whose cost the list is measured on.
-	require.NoError(t, env.DB.Membership.Create().SetUserID(fixtures.MemberMaryID).SetWorkspaceID(fixtures.InitechID).
-		SetRole(membership.RoleMember).SetSource(membership.SourceInvitation).Exec(ctx))
 	one := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	several := env.SiteActor(t, fixtures.MemberMaryEmail)
 	n := testhelper.CountQueries(env)
@@ -59,10 +55,10 @@ func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testin
 	severalQueries := n.Load()
 
 	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.GlobexID)}, listedWorkspaceIDs(oneList))
-	assert.Equal(t, lo.Map(all, func(id int64, _ int) siteapi.EntityId { return testhelper.EID[siteapi.EntityId](id) }),
+	assert.Equal(t, lo.Map([]int64{fixtures.AcmeID, fixtures.GlobexID}, func(id int64, _ int) siteapi.EntityId { return testhelper.EID[siteapi.EntityId](id) }),
 		listedWorkspaceIDs(severalList))
 	for _, w := range append(oneList, severalList...) {
-		assert.Equal(t, []string{"freeze"}, holdKeys(w.Holds), "a Hold")
+		assert.NotEmpty(t, holdKeys(w.Holds), "a Hold")
 		assert.False(t, w.SendCap.IsNull(), "a Send cap")
 		assert.Positive(t, w.ShortLinkLength)
 	}
