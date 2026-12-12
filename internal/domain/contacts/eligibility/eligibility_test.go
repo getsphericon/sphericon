@@ -479,16 +479,39 @@ func TestACheckOnAChannelNoRuleNamesAsksForAConfirmation(t *testing.T) {
 	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
 }
 
+// unconfirmedMailable is the Contacts of a Workspace UnconfirmedMailable keeps.
+func unconfirmedMailable(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
+	t.Helper()
+	ids, err := env.DB.Scoped(ws).Contact().Query().Where(eligibility.UnconfirmedMailable()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
 // Turning confirmed opt-in on grandfathers the addresses that are mailable and hold no Confirmation:
 // not the confirmed ones, nor the suppressed ones, nor those that opted out of everything, but those
-// that opted out of one source only.
+// that opted out of one source only. It reads the stores, never the Workspace's policy, so it holds
+// whether the Workspace requires confirmed opt-in already (Lumon) or not (Tyrell).
 func TestUnconfirmedMailableIsTheMailableAddressesWithoutAConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	kept, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().Where(eligibility.UnconfirmedMailable()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	tyrell := unconfirmedMailable(t, env, fixtures.TyrellID)
+	lumon := unconfirmedMailable(t, env, fixtures.LumonID)
 
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []int64{fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixUnsubBroadcastsID}, kept)
+	assert.ElementsMatch(t, []int64{fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixUnsubBroadcastsID}, tyrell)
+	assert.ElementsMatch(t, []int64{fixtures.LumonMatrixCleanID, fixtures.LumonMatrixUnsubAutomationID, fixtures.LumonMatrixUnsubBroadcastsID}, lumon)
+}
+
+// A Contact in the Control group is as mailable as one outside it: the group is about marketing
+// messages, not about the address.
+func TestUnconfirmedMailableKeepsTheControlGroup(t *testing.T) {
+	env := testhelper.Setup(t)
+	before := unconfirmedMailable(t, env, fixtures.AcmeID)
+	require.Contains(t, before, int64(fixtures.ContactAliceID))
+
+	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
+	after := unconfirmedMailable(t, env, fixtures.AcmeID)
+
+	assert.Equal(t, before, after)
 }
 
 // The module is built.
