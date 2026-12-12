@@ -69,7 +69,7 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 		Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("repeat-buyer")}},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, int64(rule.Response.ID)))})
+	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
 	require.NoError(t, err)
 	perform := func() {
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
