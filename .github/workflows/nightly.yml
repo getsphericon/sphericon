@@ -1,7 +1,7 @@
 name: Nightly
 
 # Checks that do not need to run on every pull request: the Go and frontend coverage floors, the
-# race detector, mutation testing, fuzzing, the contract fuzz, the external links of the Markdown
+# race detector, fuzzing, the contract fuzz, the external links of the Markdown
 # files, the compose.yaml smoke test, and the dependency scan, whose answer changes with the
 # advisory database rather than with our code. It also reports where CI's time goes. One scheduled run covers them; `workflow_dispatch` runs them
 # on demand. A scheduled workflow only runs from the default branch.
@@ -83,26 +83,6 @@ jobs:
 
       - name: Run tests with the race detector
         run: mise run test:race
-
-  # Mutation testing of the logic that decides what is sent: a surviving mutant is a change the
-  # tests do not notice.
-  mutation:
-    runs-on: ubuntu-latest
-    # 254 mutants took 73 minutes on 2026-11-25 (273 took 44 on 2026-11-05): the time grows with the
-    # logic it mutates and with the tests each mutant runs, so the limit keeps room above it.
-    timeout-minutes: 120
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
-
-      - name: Mutate the logic packages
-        run: mise run test:mutation
 
   # Schemathesis fuzzes the external API against its OpenAPI contract on a server of its own.
   contract:

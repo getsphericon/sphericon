@@ -27,6 +27,8 @@ uv = "latest"
 "aqua:boyter/scc" = "latest"
 "github:daveshanley/vacuum" = "latest"
 "github:google/osv-scanner" = "latest"
+# Mutation testing (test:mutation). Pinned: in its 0.x releases a minor release may change the flags.
+"github:go-gremlins/gremlins" = "0.8.0"
 "github:mokevnin/heavy" = "0.1.2"
 "github:sbdchd/squawk" = "latest"
 zizmor = "latest"
