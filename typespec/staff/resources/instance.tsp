@@ -74,6 +74,29 @@ model StaffInstanceState {
 
   /** The Send cap every new Workspace starts with; absent on an Instance that has no Send caps */
   defaultSendCap?: StaffDefaultSendCap;
+
+  /** Whether a person can sign up with a password (ADR 0237) */
+  signUp: StaffInstanceSignUp;
+}
+
+/** The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by
+ * default in the selfhosted Mode, until a Staff member sets it either way. */
+model StaffInstanceSignUp {
+  /** Whether sign-up is open now: always open while the Instance has no User, else the Staff
+   * member's choice, else the Mode's default */
+  open: boolean;
+
+  /** What the Mode alone decides: open in the saas Mode, closed in the selfhosted Mode */
+  modeDefault: boolean;
+
+  /** Whether a Staff member set the switch, as opposed to it following the Mode's default */
+  set: boolean;
+}
+
+/** The sign-up switch a Staff member sets */
+model StaffInstanceSignUpInput {
+  /** Whether sign-up is open */
+  open: boolean;
 }
 
 /** Which Instance settings a Staff member may write in this deployment. */
@@ -129,6 +152,9 @@ model StaffActivityWorkspaceList {
 enum InstanceAuditAction {
   /** Changed the default Send cap of new workspaces */
   defaultSendCapChange: "instance.default_send_cap_change",
+
+  /** Opened or closed sign-up */
+  signUpChange: "instance.sign_up_change",
 
   /** Changed where the Instance records activity Events */
   activityDestinationChange: "instance.activity_destination_change",
@@ -232,6 +258,16 @@ namespace StaffInstance {
   @route("/telemetry/preview")
   @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
   op previewTelemetryReport(): JsonObject | Problem;
+
+  /** Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member.
+   * Recorded in the Instance audit log. Idempotent: setting the value it already has records
+   * nothing. Answers the switch as it now stands. */
+  @put
+  @route("/sign-up")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsWrite])
+  op setSignUp(@body body: StaffInstanceSignUpInput):
+    | StaffInstanceSignUp
+    | Problem;
 
   /** Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created
    * from now on starts with it; existing Workspaces keep theirs. Recorded in the Instance audit

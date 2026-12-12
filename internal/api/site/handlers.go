@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
@@ -147,6 +148,9 @@ type Deps struct {
 	// Signin is the Sign-in providers the Instance enabled (ADR 0048); none enabled when
 	// no provider is configured.
 	Signin *signinprovider.Providers
+	// BotCheck is the bot check of the guarded requests (ADR 0237); nil or off without the
+	// operator's Turnstile keys.
+	BotCheck *botcheck.Guard
 	// Migrations runs the pending migrations from the error page of a development server
 	// (ADR 0033); nil on any other, which leaves the operation answering 404.
 	Migrations Migrations

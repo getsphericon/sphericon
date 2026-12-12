@@ -112,7 +112,7 @@ Workspace, ask a Permission or tell the Owners something), the raw-client holder
 `invitations`, `joindomains`, `noticedelivery` (Notice delivery, which has no table: the Notices
 a domain event calls for, worded from what the event carries), `oauthclients`, `passkeys`, `secondfactors`, `signup` (the Sign-up,
 which has no table: every step that makes a User Verified with its first Workspace), `signupitems`,
-`signupsurveyresponses`, `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
+`signupsurveyresponses`, `signupswitch` (the sign-up switch, ADR 0237, which `instancestates` changes and audits and the Sign-up and `users` read in the transaction that creates a User), `staffmembers`, `suspension`, `users`, `usertombstones` and `workspacefeed`,
 and `login`, `userlogin`, `admission`, `signinprovider`, `accountlink` and `downloadlinks` (the one-time
 link to a file the app writes as it is read, ADR 0138) (all `domain-identity`).
 An identity module imports no module of another context: not `providerlimit`, not `contacts`.

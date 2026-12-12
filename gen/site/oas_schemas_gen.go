@@ -34175,6 +34175,9 @@ const (
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
@@ -34214,6 +34217,9 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
+		ProblemCodeSignupClosed,
+		ProblemCodeBotCheckFailed,
+		ProblemCodeBotCheckUnavailable,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePreconditionRequired,
@@ -34277,6 +34283,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
+		return []byte(s), nil
+	case ProblemCodeSignupClosed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckFailed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckUnavailable:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
@@ -34377,6 +34389,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+		return nil
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
+		return nil
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+		return nil
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
@@ -48989,6 +49010,11 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteForgotPasswordInput
 type SiteForgotPasswordInput struct {
 	Email EmailAddress `json:"email"`
+	// The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`.
+	// Required while the operator's Turnstile keys are set: a missing or refused token answers 400
+	// `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys are
+	// set. A token made for another action is refused.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetEmail returns the value of Email.
@@ -48996,9 +49022,19 @@ func (s *SiteForgotPasswordInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteForgotPasswordInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetEmail sets the value of Email.
 func (s *SiteForgotPasswordInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // An opt-out that stands for a looked-up address or number: what it is of, how and when the person
@@ -53825,6 +53861,11 @@ func (s *SiteRequireSecondFactorInput) SetRevision(val jx.Raw) {
 // Ref: #/components/schemas/SiteResendVerificationInput
 type SiteResendVerificationInput struct {
 	Email EmailAddress `json:"email"`
+	// The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`.
+	// Required while the operator's Turnstile keys are set: a missing or refused token answers 400
+	// `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys are
+	// set. A token made for another action is refused.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetEmail returns the value of Email.
@@ -53832,9 +53873,19 @@ func (s *SiteResendVerificationInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteResendVerificationInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetEmail sets the value of Email.
 func (s *SiteResendVerificationInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteResendVerificationInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // Set a new password using a reset token.
@@ -57659,6 +57710,11 @@ type SiteSignUpInput struct {
 	// consent left out is not recorded. Each answered item is recorded as accepted or declined, and each
 	// notice in effect as shown. Absent or empty with no items in effect.
 	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
+	// The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a site
+	// key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys are set:
+	// a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering 503
+	// `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetName returns the value of Name.
@@ -57681,6 +57737,11 @@ func (s *SiteSignUpInput) GetSignupItems() []SiteSignupItemAnswer {
 	return s.SignupItems
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteSignUpInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetName sets the value of Name.
 func (s *SiteSignUpInput) SetName(val UserName) {
 	s.Name = val
@@ -57699,6 +57760,11 @@ func (s *SiteSignUpInput) SetPassword(val OptString) {
 // SetSignupItems sets the value of SignupItems.
 func (s *SiteSignUpInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteSignUpInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
@@ -57792,11 +57858,18 @@ func (s *SiteSigninProvider) SetDisplayName(val string) {
 	s.DisplayName = val
 }
 
-// The Sign-in providers this Instance has configured. Empty on an Instance that configured none, which
-// leaves the login and sign-up pages as they are.
+// What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance has
+// configured (none leaves the pages as they are) and whether sign-up is open.
 // Ref: #/components/schemas/SiteSigninProviders
 type SiteSigninProviders struct {
 	Items []SiteSigninProvider `json:"items"`
+	// Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+	// closing shows at once; while it is false the sign-up page says sign-up is by invitation.
+	SignUpOpen bool `json:"signUpOpen"`
+	// The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys. The
+	// Sign-up, the verification resend and the password recovery page render the widget with it, and load
+	// no script of Cloudflare's without it.
+	TurnstileSiteKey OptString `json:"turnstileSiteKey"`
 }
 
 // GetItems returns the value of Items.
@@ -57804,9 +57877,29 @@ func (s *SiteSigninProviders) GetItems() []SiteSigninProvider {
 	return s.Items
 }
 
+// GetSignUpOpen returns the value of SignUpOpen.
+func (s *SiteSigninProviders) GetSignUpOpen() bool {
+	return s.SignUpOpen
+}
+
+// GetTurnstileSiteKey returns the value of TurnstileSiteKey.
+func (s *SiteSigninProviders) GetTurnstileSiteKey() OptString {
+	return s.TurnstileSiteKey
+}
+
 // SetItems sets the value of Items.
 func (s *SiteSigninProviders) SetItems(val []SiteSigninProvider) {
 	s.Items = val
+}
+
+// SetSignUpOpen sets the value of SignUpOpen.
+func (s *SiteSigninProviders) SetSignUpOpen(val bool) {
+	s.SignUpOpen = val
+}
+
+// SetTurnstileSiteKey sets the value of TurnstileSiteKey.
+func (s *SiteSigninProviders) SetTurnstileSiteKey(val OptString) {
+	s.TurnstileSiteKey = val
 }
 
 // A Sign-up item in effect, with the label of its current Legal document version: what the sign-up

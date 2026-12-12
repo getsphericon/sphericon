@@ -186,7 +186,9 @@ or `AGENTS.md`.
     500, with no fallback in `problem`. 401: no credential, or an invalid one (a sign-in that does not hold). 403: a
     valid credential without the scope or Permission, a step the caller did not prove, or an address
     not proven yet. 428: an input only this
-    case needs is missing. 402: a capability the Instance's License does not include. 422: an `Idempotency-Key` kept for another request (`validation.Unprocessable`, ADR 0222), the
+    case needs is missing. 402: a capability the Instance's License does not include. 503: a service the request needs
+    did not answer (`validation.Unavailable`, `KindUnavailable`, the bot check's vendor, ADR 0237): the
+    request is refused, not let through, and the answer carries `Retry-After`. 422: an `Idempotency-Key` kept for another request (`validation.Unprocessable`, ADR 0222), the
     only 422. 404: not found, or a Workspace the caller is not a member of. A
     refusal's kind is its status and nothing else; what a client tells apart within a status is the
     code the refusal is marked with (`Coded`, from the contract's `ProblemCode`, the error catalog:

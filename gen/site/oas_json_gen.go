@@ -50450,6 +50450,12 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeStaffTotpReconfirmationRequired
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:
@@ -80699,10 +80705,17 @@ func (s *SiteForgotPasswordInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("email")
 		s.Email.Encode(e)
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteForgotPasswordInput = [1]string{
+var jsonFieldsNameOfSiteForgotPasswordInput = [2]string{
 	0: "email",
+	1: "turnstileToken",
 }
 
 // Decode decodes SiteForgotPasswordInput from json.
@@ -80723,6 +80736,16 @@ func (s *SiteForgotPasswordInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -91708,10 +91731,17 @@ func (s *SiteResendVerificationInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("email")
 		s.Email.Encode(e)
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteResendVerificationInput = [1]string{
+var jsonFieldsNameOfSiteResendVerificationInput = [2]string{
 	0: "email",
+	1: "turnstileToken",
 }
 
 // Decode decodes SiteResendVerificationInput from json.
@@ -91732,6 +91762,16 @@ func (s *SiteResendVerificationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -99864,13 +99904,20 @@ func (s *SiteSignUpInput) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSignUpInput = [4]string{
+var jsonFieldsNameOfSiteSignUpInput = [5]string{
 	0: "name",
 	1: "email",
 	2: "password",
 	3: "signupItems",
+	4: "turnstileToken",
 }
 
 // Decode decodes SiteSignUpInput from json.
@@ -99928,6 +99975,16 @@ func (s *SiteSignUpInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"signupItems\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -100431,10 +100488,22 @@ func (s *SiteSigninProviders) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("signUpOpen")
+		e.Bool(s.SignUpOpen)
+	}
+	{
+		if s.TurnstileSiteKey.Set {
+			e.FieldStart("turnstileSiteKey")
+			s.TurnstileSiteKey.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSigninProviders = [1]string{
+var jsonFieldsNameOfSiteSigninProviders = [3]string{
 	0: "items",
+	1: "signUpOpen",
+	2: "turnstileSiteKey",
 }
 
 // Decode decodes SiteSigninProviders from json.
@@ -100464,6 +100533,28 @@ func (s *SiteSigninProviders) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
+		case "signUpOpen":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SignUpOpen = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"signUpOpen\"")
+			}
+		case "turnstileSiteKey":
+			if err := func() error {
+				s.TurnstileSiteKey.Reset()
+				if err := s.TurnstileSiteKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileSiteKey\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -100474,7 +100565,7 @@ func (s *SiteSigninProviders) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

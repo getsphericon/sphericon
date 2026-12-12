@@ -2228,6 +2228,9 @@ export const zProblemCode = z.enum([
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
+  'signup_closed',
+  'bot_check_failed',
+  'bot_check_unavailable',
   'migrations_pending',
   'revision_changed',
   'precondition_required',
@@ -3568,7 +3571,8 @@ export const zSiteEventReference = z.object({
  * Request a password-reset link (always accepted; no account enumeration)
  */
 export const zSiteForgotPasswordInput = z.strictObject({
-  email: zEmailAddress
+  email: zEmailAddress,
+  turnstileToken: z.string().exactOptional()
 });
 
 /**
@@ -4132,7 +4136,8 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
  * Ask for the verification link again (same address wait whatever the account state)
  */
 export const zSiteResendVerificationInput = z.strictObject({
-  email: zEmailAddress
+  email: zEmailAddress,
+  turnstileToken: z.string().exactOptional()
 });
 
 /**
@@ -4612,7 +4617,8 @@ export const zSiteSigninError = z.enum([
   'email_not_trusted',
   'identity_in_use',
   'invitation_email_mismatch',
-  'invitation_invalid'
+  'invitation_invalid',
+  'signup_closed'
 ]);
 
 /**
@@ -4638,11 +4644,13 @@ export const zSiteSigninProvider = z.object({
 });
 
 /**
- * The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are.
+ * What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open.
  */
 export const zSiteSigninProviders = z.object({
-  items: z.array(zSiteSigninProvider)
+  items: z.array(zSiteSigninProvider),
+  signUpOpen: z.boolean(),
+  turnstileSiteKey: z.string().exactOptional()
 });
 
 /**
@@ -8165,7 +8173,8 @@ export const zSiteSignUpInput = z.strictObject({
   name: zUserName,
   email: zEmailAddress,
   password: z.string().exactOptional(),
-  signupItems: z.array(zSiteSignupItemAnswer).exactOptional()
+  signupItems: z.array(zSiteSignupItemAnswer).exactOptional(),
+  turnstileToken: z.string().exactOptional()
 });
 
 /**

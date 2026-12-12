@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -132,6 +133,8 @@ var process = sync.OnceValues(func() (testProcess, error) {
 	// A developer's own environment may enable Sign-in providers; no test starts from them, each
 	// one enables what it needs (WithSignin, WithSigninGitHub).
 	cfg.Signin = config.SigninProviders{}
+	// Nor a Turnstile bot check: WithTurnstile turns it on.
+	cfg.Turnstile = config.Turnstile{}
 	// The dev stack serves the tracker on its own host; a test starts on the app origin.
 	cfg.TrackerURL = ""
 	return testProcess{cfg: cfg, cleaner: cleaner}, nil
@@ -232,6 +235,10 @@ type setup struct {
 	mail addresscheck.Resolver
 	// signinEndpoints point the Sign-in registry at a fake provider (WithSignin).
 	signinEndpoints app.SigninEndpoints
+	// turnstileURL points the bot check at a fake `siteverify` (WithTurnstile).
+	turnstileURL app.TurnstileVerifyURL
+	// firstRun, set by WithFirstRun, empties the fixtures but the Staff members'.
+	firstRun func(txDB *sql.DB, cfg *config.Config, dir string) error
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -307,6 +314,11 @@ func WithSNSCertificates(c preset.Certificates) Option { return func(s *setup) {
 
 // DuringCustomerSend runs a provider action before it returns its acceptance to the sender.
 func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCustomerSend = f } }
+
+// WithFirstRun builds the Instance as it is before anyone has signed up: every fixture table is
+// emptied but the Staff members', so there is no User, Workspace or Sign-up item, and a test of what
+// a first run does (sign-up is open whatever the switch) asks the real thing.
+func WithFirstRun() Option { return func(s *setup) { s.firstRun = emptyFixtures } }
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
 // really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
@@ -439,6 +451,10 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		txDB.SetMaxOpenConns(committedConns)
 	}
 
+	if st.firstRun != nil {
+		require.NoError(t, st.firstRun(txDB, &cfg, t.TempDir()))
+	}
+
 	// Captured sends of the jobs tests work at once, for assertions.
 	systemMail := &CapturingSender{}
 	customerMail := &CapturingSender{duringSend: st.duringCustomerSend}
@@ -490,6 +506,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue[apisite.Migrations](injector, nil)
 	do.OverrideValue(injector, app.OAuthFetcher{Doer: oauthFetcher})
 	do.OverrideValue(injector, st.signinEndpoints)
+	if st.turnstileURL != "" {
+		do.OverrideValue(injector, st.turnstileURL)
+	}
 	do.OverrideValue(injector, certs)
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
 	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox.
@@ -840,4 +859,29 @@ func fixtureStorage(i do.Injector) (app.Storage, error) {
 		return app.Storage{}, fmt.Errorf("store the fixture files: %w", err)
 	}
 	return app.Storage{Bucket: bucket}, nil
+}
+
+// emptyFixtures loads the fixture library over txDB with every fixture table of the project empty
+// but the Staff members' (WithFirstRun): the library replaces the contents of each table a file
+// names, so an empty file empties it, written into the empty directory. Like fixtureStorage it opens with a background context:
+// Setup has none to pass, and a test that holds one is not asked to pass it (contextcheck): WithFirstRun only names it, as fixtureStorage is named.
+func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string) error {
+	root := filepath.Join(projectRoot(), "fixtures")
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		if filepath.Ext(e.Name()) != ".yml" || strings.HasPrefix(e.Name(), "staff_") {
+			continue
+		}
+		if err := os.WriteFile(filepath.Join(empty, e.Name()), []byte("[]\n"), 0o600); err != nil {
+			return err
+		}
+	}
+	cipher, err := secrets.NewCipher(cfg.EncryptionKey)
+	if err != nil {
+		return err
+	}
+	return fixtures.Load(context.Background(), txDB, cipher, empty)
 }

@@ -6,15 +6,35 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+// ErrSignupClosed is a password Sign-up on an Instance whose sign-up is closed (ADR 0237). It is
+// decided before the form or the address is read, so every address gets the same answer (ADR
+// 0031); the message points to an Invitation or a Sign-in provider.
+var ErrSignupClosed = validation.Denied("signup: sign-up is closed on this instance", i18n.ErrorsSignupClosed).Coded(validation.CodeSignupClosed)
+
+// The refusals of the address check of a password Sign-up (ADR 0117, ADR 0237), each reported
+// against the email.
+var (
+	// ErrEmailDisposable is an address at a disposable mailbox provider.
+	ErrEmailDisposable = validation.RefuseField(fieldname.Email, "signup: the email is at a disposable mailbox provider", i18n.ErrorsEmailDisposable)
+	// ErrEmailDomainNoMail is an address whose domain DNS says cannot receive mail.
+	ErrEmailDomainNoMail = validation.RefuseField(fieldname.Email, "signup: the email's domain does not accept mail", i18n.ErrorsEmailDomainNoMail)
 )
 
 // SignUpInput is the Sign-up form as typed.
@@ -24,6 +44,9 @@ type SignUpInput struct {
 	Password string
 	// SignupItems is the answers to the Sign-up items the form showed (ADR 0062).
 	SignupItems []consentrecords.Answer
+	// BotToken is the token of the page's bot-check widget (ADR 0237), checked only while the
+	// Instance has the operator's keys.
+	BotToken string
 }
 
 // SignUpResult is the answer of a Sign-up that went through. With verification required, Browser
@@ -49,21 +72,36 @@ type SignUpConfig struct {
 	RequireVerification bool
 	// SurveyDue reports whether a new User owes the Sign-up survey (ADR 0055).
 	SurveyDue func() bool
+	// Mail is the DNS the address check reads an address's domain from (ADR 0117); nil leaves
+	// every domain's verdict unknown, so only a disposable address is refused.
+	Mail addresscheck.Resolver
 	// SystemSender is whether the Instance has a System sender to mail the verification link
 	// with. Without one a request of a link still goes out as an event, and the operator is
 	// alerted (ADR 0229).
 	SystemSender bool
+	// Switch is the sign-up switch (ADR 0237), asked on the transaction that creates the User.
+	Switch *signupswitch.Module
+	// BotCheck checks the token of the bot-check widget (ADR 0237); nil, or a Guard that is off,
+	// checks nothing.
+	BotCheck *botcheck.Guard
 }
 
 // SignUp is a person creating a User for themself with a name, an email and a password (the
-// Sign-up, ADR 0030), open on every Instance (ADR 0063). It checks the form, and then, on an
+// Sign-up, ADR 0030), open while the Instance's switch says so (ADR 0237). It checks the form, and then, on an
 // Instance that requires email verification, does the same work for every address so that
 // nobody but its owner learns that an address is Taken (ADR 0031). A refused form is a
 // *validation.FieldsError naming every field, the Sign-up items' answers included (ADR 0062).
 //
 // The order is the operation's contract:
 //
-//  1. the form is checked before any work, so a refused one costs no hash;
+//  0. a closed sign-up refuses first, ErrSignupClosed, before the form or the address is read, so
+//     every address gets the same answer (ADR 0031, ADR 0237);
+//     0b. with the bot check on, the token is verified next, before the form, the address, the mail
+//     budget or any write (ErrFailed, ErrUnavailable, ADR 0237);
+//  1. the form is checked before any work, so a refused one costs no hash, and then, in both
+//     Modes and before the mail budget, the address (checkAddress, ADR 0117): a disposable
+//     address and a domain without mail are refused as field errors on the email, whatever
+//     account the address has;
 //  2. with verification required, every address costs the same: a slot of its mail budget, a
 //     password hash, a lookup, a write (the create, or the replace that a Verified User's row
 //     ignores) and exactly one published event. A refusal stops before changing the User. Only
@@ -79,12 +117,21 @@ type SignUpConfig struct {
 //     Workspace.
 func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
+	if err := m.requireOpenFirst(ctx); err != nil {
+		return SignUpResult{}, err
+	}
+	if err := cfg.BotCheck.Check(ctx, botcheck.ActionSignUp, in.BotToken); err != nil {
+		return SignUpResult{}, err
+	}
 	form, formErr := users.CheckForm(in.Name, in.Email, in.Password)
 	consents, err := m.consents.Check(ctx, in.SignupItems, consentrecord.SourceSignUpForm)
 	if err := validation.Fields(formErr, err); err != nil {
 		return SignUpResult{}, err
 	}
 	name, email := form.Name, form.Email
+	if err := m.checkAddress(ctx, email); err != nil {
+		return SignUpResult{}, err
+	}
 	if !cfg.RequireVerification {
 		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
 	}
@@ -126,6 +173,43 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	return SignUpResult{Browser: browser, Verification: schedule}, nil
 }
 
+// requireOpen is ErrSignupClosed unless sign-up is open (signupswitch.Module.OpenIn), read on tx.
+// The password Sign-up asks it twice: first before the form and the address are read, so every
+// address gets the same answer, then in the transaction that creates the User (ADR 0237).
+func (m *Module) requireOpen(ctx context.Context, tx *ent.Client) error {
+	open, err := m.signUp.Switch.OpenIn(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if !open {
+		return ErrSignupClosed
+	}
+	return nil
+}
+
+// requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a
+// read that decides nothing but the refusal, which the creating transaction confirms.
+func (m *Module) requireOpenFirst(ctx context.Context) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		return m.requireOpen(ctx, tx)
+	})
+}
+
+// checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a
+// domain whose verdict is no mail are refused on the email. An unknown verdict (a DNS timeout) is
+// accepted, and so is a role address. It is a step of its own, before the mail budget is taken;
+// a Sign-in provider sign-up, whose address the provider proved, never calls it.
+func (m *Module) checkAddress(ctx context.Context, email string) error {
+	if slices.Contains(addresscheck.Flags(email), addresscheck.Disposable) {
+		return ErrEmailDisposable
+	}
+	domain := addresscheck.Domain(email)
+	if addresscheck.Domains(ctx, m.signUp.Mail, []string{domain})[domain] == addresscheck.NoMail {
+		return ErrEmailDomainNoMail
+	}
+	return nil
+}
+
 // surveyDue reports whether a new User owes the Sign-up survey (SignUpConfig.SurveyDue); a
 // config without the check owes none.
 func (m *Module) surveyDue() bool {
@@ -151,7 +235,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		return nil, err
 	}
 	if !found {
-		usr, err = m.users.CreateUnverified(ctx, n)
+		usr, err = m.createUnverified(ctx, n)
 		if !errors.Is(err, users.ErrEmailTaken) {
 			return usr, err
 		}
@@ -166,6 +250,21 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		}
 	}
 	return m.users.ReplaceUnverifiedPassword(ctx, users.ReplaceUnverifiedPasswordInput{UserID: usr.ID, PasswordHash: n.PasswordHash, Consents: n.Consents})
+}
+
+// createUnverified creates the Unverified User of a new address, asking the switch once more in
+// the transaction that creates it (ADR 0237): a sign-up closed since the first question refuses it.
+func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
+	var created *ent.User
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		if err := m.requireOpen(ctx, tx); err != nil {
+			return err
+		}
+		var err error
+		created, err = m.users.CreateUnverifiedIn(ctx, tx, n)
+		return err
+	})
+	return created, err
 }
 
 // signUpVerified is a Sign-up on an Instance that does not require email verification: the

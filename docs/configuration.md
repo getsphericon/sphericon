@@ -135,7 +135,7 @@ larger one is answered `413` with the limit. Raise it for a large migration.
 default); a larger one is refused before it is stored, answered `413` with the limit.
  - The per-policy rate limits (ADR 0025); `0` disables a limit.
    - `SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE` (default: `60`) - Requests per minute per client IP and endpoint on the public human-facing endpoints
-(signup, invitation accept, consent confirm); over it `429` with `Retry-After`.
+(password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
    - `SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND` (default: `20`) - Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 with `Retry-After`.
    - `SPHERICON_RATE_LIMIT_API_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on `/api` and `/mcp`, stacked on the burst limit.
@@ -156,6 +156,7 @@ apart from `/api`, `/mcp` and `/collect`.
 of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
 available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
    - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR` (default: `10`) - Forgot-password requests per client IP per hour; over it `429`.
+   - `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (default: `5`) - Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
  - `SPHERICON_UNVERIFIED_USER_RETENTION` (default: `168h`) - The age past which an Unverified User with no Membership is deleted by a daily job, freeing
 the address, a Go duration; `0` disables it (ADR 0030).
  - `SPHERICON_EVENT_LIVE_WINDOW` (default: `72h`) - The age past which the external API refuses a live Event as history that belongs in a
@@ -183,8 +184,9 @@ followed; a malformed value stops the start. Leave it empty on a multi-tenant ho
 locks the Telemetry setting in the Staff console (ADR 0032).
 When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.
  - `SPHERICON_MODE` (default: `selfhosted`) - The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
-Release check and the Telemetry report, and decides the email verification gate and the
-Sign-up survey. Any other value stops the start.
+Release check and the Telemetry report, and decides the email verification gate, the
+Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
+the console overrides (ADR 0237). Any other value stops the start.
  - `SPHERICON_SENTRY_DSN` - The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).
@@ -197,6 +199,12 @@ Google Cloud app.
 as the callback URL of the Instance's GitHub OAuth app.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_ID` - The OAuth client id of the provider's app; set, it enables the provider.
      - `SPHERICON_SIGNIN_GITHUB_CLIENT_SECRET` - The OAuth client secret of the provider's app.
+ - The Cloudflare Turnstile keys of the bot check (ADR 0237).
+   - `SPHERICON_TURNSTILE_SITE_KEY` - The site key of the Turnstile widget, public: the sign-up, verification and password recovery
+pages render the widget with it. Set together with `SPHERICON_TURNSTILE_SECRET_KEY`; both
+empty turns the bot check off.
+   - `SPHERICON_TURNSTILE_SECRET_KEY` - The secret key of the Turnstile widget, with which the server verifies each token with
+Cloudflare before the request does anything. Set together with `SPHERICON_TURNSTILE_SITE_KEY`.
  - `SPHERICON_LOG_LEVEL` (default: `info`) - The log level: `debug`, `info`, `warn` or `error`, in any case; a value that names no level
 stops the start.
  - `SPHERICON_LOG_FORMAT` (default: `json`) - The log format: `json`, or `text` for coloured human-readable lines; any other value stops the

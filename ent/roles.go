@@ -5816,6 +5816,63 @@ const (
 	RoleOf_ServiceCredentialCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for SignUpSetting.
+const (
+	TypeOf_SignUpSetting             = TypeEntity
+	TypeOf_SignUpSettings            = TypeOther
+	TypeOf_SignUpSettingMutation     = TypeOther
+	TypeOf_SignUpSettingClient       = TypeClient
+	TypeOf_SignUpSettingQuery        = TypeQuery
+	TypeOf_SignUpSettingSelect       = TypeQuery
+	TypeOf_SignUpSettingGroupBy      = TypeQuery
+	TypeOf_SignUpSettingCreate       = TypeCreate
+	TypeOf_SignUpSettingCreateBulk   = TypeCreate
+	TypeOf_SignUpSettingUpdate       = TypeUpdate
+	TypeOf_SignUpSettingUpdateOne    = TypeUpdate
+	TypeOf_SignUpSettingDelete       = TypeDelete
+	TypeOf_SignUpSettingDeleteOne    = TypeDelete
+	TypeOf_SignUpSettingUpsert       = TypeUpsert
+	TypeOf_SignUpSettingUpsertOne    = TypeUpsert
+	TypeOf_SignUpSettingUpsertBulk   = TypeUpsert
+	EntityOf_SignUpSettings          = "SignUpSetting"
+	EntityOf_SignUpSetting           = "SignUpSetting"
+	EntityOf_SignUpSettingMutation   = "SignUpSetting"
+	EntityOf_SignUpSettingClient     = "SignUpSetting"
+	EntityOf_SignUpSettingQuery      = "SignUpSetting"
+	EntityOf_SignUpSettingSelect     = "SignUpSetting"
+	EntityOf_SignUpSettingGroupBy    = "SignUpSetting"
+	EntityOf_SignUpSettingCreate     = "SignUpSetting"
+	EntityOf_SignUpSettingCreateBulk = "SignUpSetting"
+	EntityOf_SignUpSettingUpdate     = "SignUpSetting"
+	EntityOf_SignUpSettingUpdateOne  = "SignUpSetting"
+	EntityOf_SignUpSettingDelete     = "SignUpSetting"
+	EntityOf_SignUpSettingDeleteOne  = "SignUpSetting"
+	EntityOf_SignUpSettingUpsert     = "SignUpSetting"
+	EntityOf_SignUpSettingUpsertOne  = "SignUpSetting"
+	EntityOf_SignUpSettingUpsertBulk = "SignUpSetting"
+)
+
+// The reads and the writes ent's methods for SignUpSetting start.
+const (
+	RoleOf_SignUpSettingClient_Create                = RoleStart
+	RoleOf_SignUpSettingClient_CreateBulk            = RoleStart
+	RoleOf_SignUpSettingClient_MapCreateBulk         = RoleStart
+	RoleOf_SignUpSettingClient_Update                = RoleStart
+	RoleOf_SignUpSettingClient_UpdateOne             = RoleStart
+	RoleOf_SignUpSettingClient_Delete                = RoleStart
+	RoleOf_SignUpSettingClient_Query                 = RoleRead
+	RoleOf_SignUpSettingClient_UpdateOneID           = RoleStart
+	RoleOf_SignUpSettingClient_DeleteOne             = RoleStart
+	RoleOf_SignUpSettingClient_DeleteOneID           = RoleStart
+	RoleOf_SignUpSettingClient_Get                   = RoleRead
+	RoleOf_SignUpSettingClient_GetX                  = RoleRead
+	RoleOf_SignUpSetting_Update                      = RoleStart
+	RoleOf_SignUpSettingCreate_OnConflict            = RoleStart
+	RoleOf_SignUpSettingCreate_OnConflictColumns     = RoleStart
+	RoleOf_SignUpSettingCreateBulk_OnConflict        = RoleStart
+	RoleOf_SignUpSettingCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for SignupItem.
 const (
 	TypeOf_SignupItem             = TypeEntity

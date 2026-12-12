@@ -292,7 +292,12 @@ func (UnimplementedHandler) SiteAuthSecondFactor(ctx context.Context, req *SiteL
 // is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
 // Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
 // its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
-// address answers 409. Sign-up is open on every Instance (ADR 0063).
+// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
+// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
+// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read. With
+// the operator's Turnstile keys set the bot check runs next, before the address check, the budgets and
+// any write (ADR 0237): 400 `bot_check_failed` for a missing or refused token, 503
+// `bot_check_unavailable` with `Retry-After` when Cloudflare does not answer.
 //
 // POST /auth/sign-up
 func (UnimplementedHandler) SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (r *SiteVerificationRequestAcceptedHeaders, _ error) {
@@ -406,7 +411,7 @@ func (UnimplementedHandler) SiteAuthUndoEmailChange(ctx context.Context, req *Si
 // otherwise the request must carry a password, which replaces it, and without one the answer is 428
 // and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
 // length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-// address it was sent to. Rate limited like Sign-up.
+// address it was sent to. Rate limited by the human-endpoint limit.
 //
 // POST /auth/verify-email
 func (UnimplementedHandler) SiteAuthVerifyEmail(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (r *SiteVerifyEmailResultHeaders, _ error) {

@@ -67,6 +67,7 @@ forbid_symbol:
       - internal/domain/identity/signup/*.go
       - internal/domain/identity/signupitems/*.go
       - internal/domain/identity/signupsurveyresponses/*.go
+      - internal/domain/identity/signupswitch/*.go
       - internal/domain/identity/staffmembers/*.go
       - internal/domain/identity/suspension/*.go
       - internal/domain/identity/users/*.go

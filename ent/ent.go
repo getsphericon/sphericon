@@ -100,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
@@ -269,6 +270,7 @@ func checkColumn(t, c string) error {
 			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,
 			sendingwindow.Table:                 sendingwindow.ValidColumn,
 			servicecredential.Table:             servicecredential.ValidColumn,
+			signupsetting.Table:                 signupsetting.ValidColumn,
 			signupitem.Table:                    signupitem.ValidColumn,
 			signupsurveyresponse.Table:          signupsurveyresponse.ValidColumn,
 			staffinvitation.Table:               staffinvitation.ValidColumn,

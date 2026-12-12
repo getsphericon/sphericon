@@ -138,6 +138,8 @@ var (
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
+	ErrorsBotCheckFailed                                  = ID{key: "errors.bot_check_failed"}
+	ErrorsBotCheckUnavailable                             = ID{key: "errors.bot_check_unavailable"}
 	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
 	ErrorsBrandkitNotSaved                                = ID{key: "errors.brandkit_not_saved"}
@@ -228,6 +230,7 @@ var (
 	ErrorsDestinationInvalid                              = ID{key: "errors.destination_invalid"}
 	ErrorsDkimSelectorInvalid                             = ID{key: "errors.dkim_selector_invalid"}
 	ErrorsDownloadLinkInvalid                             = ID{key: "errors.download_link_invalid"}
+	ErrorsEmailDisposable                                 = ID{key: "errors.email_disposable"}
 	ErrorsEmailDomainNoMail                               = ID{key: "errors.email_domain_no_mail"}
 	ErrorsEmailExists                                     = ID{key: "errors.email_exists"}
 	ErrorsEmailInvalid                                    = ID{key: "errors.email_invalid"}
@@ -439,6 +442,7 @@ var (
 	ErrorsServiceCredentialScope                          = ID{key: "errors.service_credential_scope"}
 	ErrorsSigninPendingGone                               = ID{key: "errors.signin_pending_gone"}
 	ErrorsSigninProviderUnknown                           = ID{key: "errors.signin_provider_unknown"}
+	ErrorsSignupClosed                                    = ID{key: "errors.signup_closed"}
 	ErrorsSignupItemDeleteMailings                        = ID{key: "errors.signup_item_delete_mailings"}
 	ErrorsSignupItemKeyTaken                              = ID{key: "errors.signup_item_key_taken"}
 	ErrorsSignupItemMailingsKind                          = ID{key: "errors.signup_item_mailings_kind"}

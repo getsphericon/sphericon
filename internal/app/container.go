@@ -67,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
@@ -82,6 +83,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
@@ -173,7 +175,7 @@ import (
 //
 // The seams below are the services a test harness replaces with do.Override or
 // do.OverrideValue before it invokes anything (an override does not reach a dependent that is
-// already built): Clock, Version, Database, SystemSender, SigninEndpoints,
+// already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
 // *preset.Registry, preset.Certificates, integrations.Confirmer, *db.SchemaWatch and
@@ -202,6 +204,7 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, Clock(time.Now))
 	do.ProvideValue(injector, Version(buildinfo.Current().Version))
 	do.ProvideValue(injector, SigninEndpoints{})
+	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
 	do.ProvideValue[preset.Certificates](injector, preset.NewSNSCertificates())
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
@@ -250,6 +253,10 @@ type SystemSender struct {
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
 // fake; none in production.
 type SigninEndpoints map[string]signinprovider.Endpoints
+
+// TurnstileVerifyURL is where the bot check's tokens are verified (ADR 0237): Cloudflare's
+// `siteverify`, replaced by a test's fake.
+type TurnstileVerifyURL string
 
 // Storage is the bucket of the image library's files (SPHERICON_BLOB_URL, ADR 0078), nil when the
 // Instance has none. The test harness puts the fixture Images' files in its own.
@@ -665,6 +672,10 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*suspension.Suspender, error) {
 		return suspension.NewSuspender(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	// The sign-up switch (ADR 0237): open by default in the saas Mode only.
+	do.Lazy(func(i do.Injector) (*signupswitch.Module, error) {
+		return signupswitch.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
+	}),
 	// The default Send cap a new Workspace starts with (ADR 0146), suspension's, given whether the
 	// Instance has Send caps: identity sits below sending, so it takes the flag as a plain bool.
 	do.Lazy(func(i do.Injector) (*suspension.DefaultSendCap, error) {
@@ -688,7 +699,7 @@ var identityPackage = do.Package(
 		return users.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), passwords, do.MustInvoke[*consentrecords.Module](i), prover,
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
-				JoinDomains: do.MustInvoke[*joindomains.Module](i),
+				JoinDomains: do.MustInvoke[*joindomains.Module](i), SignUp: do.MustInvoke[*signupswitch.Module](i),
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -699,6 +710,17 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*users.Links, error) {
 		return users.NewLinks(do.MustInvoke[*users.Module](i), do.MustInvoke[*authtoken.Signer](i)), nil
 	}),
+	// The bot check of the Sign-up, the verification resend and the password recovery request
+	// (ADR 0237): off without the operator's Turnstile keys.
+	do.Lazy(func(i do.Injector) (*botcheck.Guard, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		if !cfg.Turnstile.Enabled() {
+			return botcheck.New(nil, ""), nil
+		}
+		verifier := botcheck.NewTurnstile(string(do.MustInvoke[TurnstileVerifyURL](i)), cfg.Turnstile.SecretKey, cfg.AppURL.Host(),
+			httptelemetry.New(httptelemetry.WithTimeout(botcheck.TurnstileTimeout)))
+		return botcheck.New(verifier, cfg.Turnstile.SiteKey), nil
+	}),
 	do.Lazy(func(i do.Injector) (*signup.Module, error) {
 		return signup.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*users.Links](i),
 			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
@@ -707,7 +729,10 @@ var identityPackage = do.Package(
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
+				Mail:                do.MustInvoke[addresscheck.Resolver](i),
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
+				Switch:              do.MustInvoke[*signupswitch.Module](i),
+				BotCheck:            do.MustInvoke[*botcheck.Guard](i),
 			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
@@ -1163,7 +1188,7 @@ var instancePackage = do.Package(
 			return nil, err
 		}
 		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt, licenseFeatures(lic)), do.MustInvoke[Clock](i),
-			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
+			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
 	}),
 )
 
@@ -1517,7 +1542,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
-		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil),
+		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),
@@ -1542,6 +1567,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
 		EventLog:        do.MustInvoke[*eventlog.UseCase](i),
 		Signin:          do.MustInvoke[*signinprovider.Providers](i),
+		BotCheck:        do.MustInvoke[*botcheck.Guard](i),
 		Migrations:      do.MustInvoke[apisite.Migrations](i),
 	}, nil
 }

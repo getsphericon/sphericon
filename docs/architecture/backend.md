@@ -90,10 +90,12 @@ which satisfies `login.Throttle`. Handlers switch on the per-step outcomes (`log
 
 ## Sign-up
 
-**Sign-up sequence**: `signup.Module.SignUp` (ADR 0030, 0031; the Sign-up, a domain module of
+**Sign-up sequence**: `signup.Module.SignUp` (ADR 0030, 0031, 0237; the Sign-up, a domain module of
 identity without a table, `internal/domain/identity/signup`, ADR 0102, which also holds every other
 step that makes a User Verified with its first Workspace) is the one place of a Sign-up with a password, shaped
-like `login`: the form first, then the same work for every address (a mail budget slot, the hash, the
+like `login`: first whether sign-up is open (`signupswitch.Module.OpenIn`, an identity module the Instance states
+change through, as the default Send cap; a closed one is `ErrSignupClosed` before anything reads the
+form or the address, and the transaction that creates the User asks again), then the form, then the same work for every address (a mail budget slot, the hash, the
 lookup, one write and exactly one published event, ADR 0105) so a Taken address is not learnable, the recovery
 from a race on the unique email, the replaced password of an Unverified User, and the Sign-up
 browser's value (drawn here; its hash is `users.BrowserHash` and the verification link checks it

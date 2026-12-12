@@ -25,6 +25,7 @@ var permissions = map[staffapi.OperationName][]staffpermission.Permission{
 	staffapi.StaffInstancePreviewTelemetryReportOperation:   {staffpermission.InstanceSettingsRead},
 	staffapi.StaffInstanceSetActivityDestinationOperation:   {staffpermission.InstanceActivityDestinationWrite},
 	staffapi.StaffInstanceSetDefaultSendCapOperation:        {staffpermission.InstanceSettingsWrite},
+	staffapi.StaffInstanceSetSignUpOperation:                {staffpermission.InstanceSettingsWrite},
 	staffapi.StaffInstanceSetTelemetryOperation:             {staffpermission.InstanceSettingsWrite},
 	staffapi.StaffInvitationsCancelOperation:                {staffpermission.StaffInvitationsCancel},
 	staffapi.StaffInvitationsCreateOperation:                {staffpermission.StaffInvitationsCreate},

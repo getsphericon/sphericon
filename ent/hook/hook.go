@@ -1053,6 +1053,18 @@ func (f ServiceCredentialFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ServiceCredentialMutation", m)
 }
 
+// The SignUpSettingFunc type is an adapter to allow the use of ordinary
+// function as SignUpSetting mutator.
+type SignUpSettingFunc func(context.Context, *ent.SignUpSettingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SignUpSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SignUpSettingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SignUpSettingMutation", m)
+}
+
 // The SignupItemFunc type is an adapter to allow the use of ordinary
 // function as SignupItem mutator.
 type SignupItemFunc func(context.Context, *ent.SignupItemMutation) (ent.Value, error)

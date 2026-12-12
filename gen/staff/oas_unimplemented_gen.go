@@ -199,6 +199,17 @@ func (UnimplementedHandler) StaffInstanceSetDefaultSendCap(ctx context.Context, 
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceSetSignUp implements StaffInstance_setSignUp operation.
+//
+// Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member. Recorded in
+// the Instance audit log. Idempotent: setting the value it already has records nothing. Answers the
+// switch as it now stands.
+//
+// PUT /instance/sign-up
+func (UnimplementedHandler) StaffInstanceSetSignUp(ctx context.Context, req *StaffInstanceSignUpInput) (r *StaffInstanceSignUp, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceSetTelemetry implements StaffInstance_setTelemetry operation.
 //
 // Switch the Telemetry report on or off. Answers 409 while the environment decides.

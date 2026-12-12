@@ -54,7 +54,7 @@ const ATTESTATION: RegistrationResponseJSON = {
 function serve(list: SitePasskeyList) {
   worker.use(
     handleSitePasskeysList({ body: list }),
-    handleSiteAuthSigninProviders({ body: { items: [] } }),
+    handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: true } }),
   )
 }
 
@@ -150,7 +150,7 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
         identityProofFresh: fresh,
       }),
     ),
-    handleSiteAuthSigninProviders({ body: { items: [] } }),
+    handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: true } }),
   )
   registration.check.mockResolvedValue(ASSERTION)
   const finished: unknown[] = []

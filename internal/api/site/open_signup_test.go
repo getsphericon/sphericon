@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -10,9 +11,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,10 +26,48 @@ func selfHosted(t *testing.T) *testhelper.TestEnv {
 	return testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 }
 
-// ADR 0063: sign-up is always open, so a second person signs up on a self-hosted Instance that
-// already has an Owner and works in a first Workspace of their own.
-func TestASecondPersonSignsUpOnASelfHostedInstanceAndGetsTheirOwnWorkspace(t *testing.T) {
+// setSignUpSwitch is a Staff member opening or closing sign-up, as the console does.
+func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
+	t.Helper()
+	staff := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffEnrolledID)
+	_, err := testhelper.Module[*instancestates.Module](env).SetSignUp(t.Context(), staff, open)
+	require.NoError(t, err)
+}
+
+// refusedAsClosed is the answer of a closed sign-up, which must read the same whatever the address.
+func refusedAsClosed(t *testing.T, err error) siteapi.ProblemDetails {
+	t.Helper()
+	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	assert.Equal(t, siteapi.ProblemCodeSignupClosed, problem.Code)
+	return problem
+}
+
+// signUpAs is the password Sign-up of one address, whatever the Mode asks of it afterwards.
+func signUpAs(t *testing.T, env *testhelper.TestEnv, email string) error {
+	t.Helper()
+	return trySignUpWithPassword(t, env, "Grace Hopper", email, formPassword)
+}
+
+func TestAPasswordSignUpOnASelfHostedInstanceIsClosedByDefault(t *testing.T) {
 	env := selfHosted(t)
+
+	refusedAsClosed(t, signUpAs(t, env, "grace@example.com"))
+
+	_, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Only(t.Context())
+	assert.Error(t, err, "nothing was created")
+}
+
+func TestAPasswordSignUpOnASaasInstanceIsOpenByDefault(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+
+	err := signUpAs(t, env, "grace@example.com")
+
+	require.NoError(t, err)
+}
+
+func TestAStaffMemberOpensSignUpOnASelfHostedInstance(t *testing.T) {
+	env := selfHosted(t)
+	setSignUpSwitch(t, env, true)
 
 	signUpWithPassword(t, env, "Grace Hopper", "grace@example.com", formPassword)
 
@@ -37,7 +79,61 @@ func TestASecondPersonSignsUpOnASelfHostedInstanceAndGetsTheirOwnWorkspace(t *te
 	assert.Equal(t, []string{users.FirstWorkspaceName}, names)
 }
 
-func TestAnOwnerMadeByCreateOwnerSignsIn(t *testing.T) {
+func TestAStaffMemberClosesSignUpOnASaasInstance(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	setSignUpSwitch(t, env, false)
+
+	refusedAsClosed(t, signUpAs(t, env, "grace@example.com"))
+}
+
+func TestAClosedSignUpRefusesEveryAddressTheSameWay(t *testing.T) {
+	env := selfHosted(t)
+
+	fresh := refusedAsClosed(t, signUpAs(t, env, "grace@example.com"))
+	existing := refusedAsClosed(t, signUpAs(t, env, fixtures.OwnerJaneEmail))
+	unverified := refusedAsClosed(t, signUpAs(t, env, fixtures.FreshUnverifiedUserEmail))
+	// acme.com is a verified Join domain; a password Sign-up proves no address, so it is refused too.
+	joinDomain := refusedAsClosed(t, signUpAs(t, env, "newcomer@acme.com"))
+
+	assert.Equal(t, fresh, existing, "the answer does not say whether an address has an account (ADR 0031)")
+	assert.Equal(t, fresh, unverified)
+	assert.Equal(t, fresh, joinDomain, "nor whether its domain is a Join domain")
+	assert.Contains(t, fresh.Detail.Value, "invitation", "the message points to an Invitation")
+}
+
+func TestAClosedSignUpRefusesBeforeItReadsTheForm(t *testing.T) {
+	env := selfHosted(t)
+
+	err := trySignUpWithPassword(t, env, "Grace Hopper", "grace@example.com", "x")
+
+	refusedAsClosed(t, err)
+}
+
+func TestTheFirstSignUpOfAnEmptyInstanceSucceedsWhateverTheSwitch(t *testing.T) {
+	for _, mode := range []config.Mode{config.ModeSelfHosted, config.ModeSaaS} {
+		for _, open := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s with the switch open=%t", mode, open), func(t *testing.T) {
+				env := testhelper.Setup(t, testhelper.WithMode(mode), testhelper.WithFirstRun())
+				setSignUpSwitch(t, env, open)
+
+				err := signUpAs(t, env, "first@example.com")
+
+				require.NoError(t, err)
+			})
+		}
+	}
+}
+
+func TestAnInvitationAcceptCreatesItsUserOnAClosedInstance(t *testing.T) {
+	env := selfHosted(t)
+
+	acceptAnonymously(t, env, fixtures.InvitationAcmeColleagueToken)
+
+	member := isMemberOfAcme(t, env, fixtures.InvitationAcmeColleagueEmail)
+	assert.True(t, member)
+}
+
+func TestAnOwnerMadeByCreateOwnerSignsInOnAClosedInstance(t *testing.T) {
 	env := selfHosted(t)
 
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
@@ -49,4 +145,28 @@ func TestAnOwnerMadeByCreateOwnerSignsIn(t *testing.T) {
 	var body siteapi.SiteLoginResult
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
 	assert.Equal(t, siteapi.SiteLoginOutcomeSession, body.Outcome)
+}
+
+func TestThePublicAnswerTheAuthPagesFetchSaysWhetherSignUpIsOpen(t *testing.T) {
+	env := selfHosted(t)
+	read := func() bool {
+		providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+		require.NoError(t, err)
+		return providers.SignUpOpen
+	}
+
+	assert.False(t, read(), "closed by default in selfhosted")
+	setSignUpSwitch(t, env, true)
+	assert.True(t, read(), "a Staff member's opening shows at once")
+	setSignUpSwitch(t, env, false)
+	assert.False(t, read())
+}
+
+func TestTheAuthPagesAnswerIsOpenOnAnEmptyInstance(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithFirstRun())
+
+	providers, err := env.SiteAnonymous(t).SiteAuthSigninProviders(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, providers.SignUpOpen)
 }

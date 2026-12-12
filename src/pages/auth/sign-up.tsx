@@ -22,6 +22,8 @@ import {
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../../generated/site/zod.gen.ts'
+import { signinProvidersOptions } from '../../hooks/signinProvidersOptions.ts'
+import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { useVerificationMailWait } from '../../hooks/useVerificationMailWait.ts'
@@ -71,7 +73,7 @@ export function SignUpPage() {
       <PageHeader title={t(($) => $.signUp.title)} />
 
       <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signUp.errorTitle)}>
-        <SignUpForm
+        <SignUpOrInvitationOnly
           email={editedAddress}
           verificationRequired={!usableAtOnce}
           onSignedUp={async (email) => {
@@ -90,16 +92,35 @@ export function SignUpPage() {
   )
 }
 
+// The form while the Instance's sign-up is open, and what a closed one says in its place (ADR
+// 0237). The answer is the one the Sign-in provider buttons read, which a Staff member's closing
+// changes at once.
+function SignUpOrInvitationOnly(props: SignUpFormProps) {
+  const { t } = useTranslation()
+  const { signUpOpen } = useSuspenseQuery(signinProvidersOptions()).data
+  if (signUpOpen) {
+    return <SignUpForm {...props} />
+  }
+  return (
+    <Card withBorder padding="xl">
+      <Stack gap="xs">
+        <Text fw={500}>{t(($) => $.signUp.invitationOnlyTitle)}</Text>
+        <Text c="dimmed" size="sm">
+          {t(($) => $.signUp.invitationOnlyBody)}
+        </Text>
+      </Stack>
+    </Card>
+  )
+}
+
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-function SignUpForm({
-  email,
-  verificationRequired,
-  onSignedUp,
-}: {
+interface SignUpFormProps {
   email: string
   verificationRequired: boolean
   onSignedUp: (email: string) => Promise<void>
-}) {
+}
+
+function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
@@ -127,6 +148,7 @@ function SignUpForm({
   })
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
+  const botCheck = useBotCheck('sign_up')
   const mutation = useResourceMutation({
     mutation: siteAuthSignUpMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
@@ -138,6 +160,8 @@ function SignUpForm({
       await onSignedUp(variables.body.email)
     },
     handleError: ({ nextRequestAt }, variables) => {
+      // The token is spent by any answer that refuses the request: the widget makes a new one.
+      botCheck.reset()
       if (!nextRequestAt) {
         return false
       }
@@ -156,7 +180,12 @@ function SignUpForm({
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SignUpValues) {
     if (!waiting && !mutation.isPending) {
-      await mutation.mutateAsync({ body: omit(value, ['confirm']) })
+      await mutation.mutateAsync({
+        body: {
+          ...omit(value, ['confirm']),
+          ...botCheck.body,
+        },
+      })
     }
   }
 
@@ -192,11 +221,13 @@ function SignUpForm({
 
         <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
 
+        {botCheck.widget}
+
         <Group justify="space-between" align="center">
           <AnchorLink to={loginRoute.to} size="sm">
             {t(($) => $.signUp.loginLink)}
           </AnchorLink>
-          <Button type="submit" disabled={waiting} loading={mutation.isPending}>
+          <Button type="submit" disabled={waiting || !botCheck.ready} loading={mutation.isPending}>
             {label}
           </Button>
         </Group>

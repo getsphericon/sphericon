@@ -103,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
@@ -308,6 +309,8 @@ type Client struct {
 	SendingWindow *SendingWindowClient
 	// ServiceCredential is the client for interacting with the ServiceCredential builders.
 	ServiceCredential *ServiceCredentialClient
+	// SignUpSetting is the client for interacting with the SignUpSetting builders.
+	SignUpSetting *SignUpSettingClient
 	// SignupItem is the client for interacting with the SignupItem builders.
 	SignupItem *SignupItemClient
 	// SignupSurveyResponse is the client for interacting with the SignupSurveyResponse builders.
@@ -452,6 +455,7 @@ func (c *Client) init() {
 	c.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(c.config)
 	c.SendingWindow = NewSendingWindowClient(c.config)
 	c.ServiceCredential = NewServiceCredentialClient(c.config)
+	c.SignUpSetting = NewSignUpSettingClient(c.config)
 	c.SignupItem = NewSignupItemClient(c.config)
 	c.SignupSurveyResponse = NewSignupSurveyResponseClient(c.config)
 	c.StaffInvitation = NewStaffInvitationClient(c.config)
@@ -654,6 +658,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
 		SendingWindow:                 NewSendingWindowClient(cfg),
 		ServiceCredential:             NewServiceCredentialClient(cfg),
+		SignUpSetting:                 NewSignUpSettingClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
 		StaffInvitation:               NewStaffInvitationClient(cfg),
@@ -783,6 +788,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
 		SendingWindow:                 NewSendingWindowClient(cfg),
 		ServiceCredential:             NewServiceCredentialClient(cfg),
+		SignUpSetting:                 NewSignUpSettingClient(cfg),
 		SignupItem:                    NewSignupItemClient(cfg),
 		SignupSurveyResponse:          NewSignupSurveyResponseClient(cfg),
 		StaffInvitation:               NewStaffInvitationClient(cfg),
@@ -856,12 +862,12 @@ func (c *Client) Use(hooks ...Hook) {
 		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
 		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -892,12 +898,12 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
 		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
-		c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
-		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookEndpoint,
-		c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
+		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
+		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
+		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
+		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1080,6 +1086,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SendingWindow.mutate(ctx, m)
 	case *ServiceCredentialMutation:
 		return c.ServiceCredential.mutate(ctx, m)
+	case *SignUpSettingMutation:
+		return c.SignUpSetting.mutate(ctx, m)
 	case *SignupItemMutation:
 		return c.SignupItem.mutate(ctx, m)
 	case *SignupSurveyResponseMutation:
@@ -16036,6 +16044,139 @@ func (c *ServiceCredentialClient) mutate(ctx context.Context, m *ServiceCredenti
 	}
 }
 
+// SignUpSettingClient is a client for the SignUpSetting schema.
+type SignUpSettingClient struct {
+	config
+}
+
+// NewSignUpSettingClient returns a client for the SignUpSetting from the given config.
+func NewSignUpSettingClient(c config) *SignUpSettingClient {
+	return &SignUpSettingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `signupsetting.Hooks(f(g(h())))`.
+func (c *SignUpSettingClient) Use(hooks ...Hook) {
+	c.hooks.SignUpSetting = append(c.hooks.SignUpSetting, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `signupsetting.Intercept(f(g(h())))`.
+func (c *SignUpSettingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SignUpSetting = append(c.inters.SignUpSetting, interceptors...)
+}
+
+// Create returns a builder for creating a SignUpSetting entity.
+func (c *SignUpSettingClient) Create() *SignUpSettingCreate {
+	mutation := newSignUpSettingMutation(c.config, OpCreate)
+	return &SignUpSettingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SignUpSetting entities.
+func (c *SignUpSettingClient) CreateBulk(builders ...*SignUpSettingCreate) *SignUpSettingCreateBulk {
+	return &SignUpSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SignUpSettingClient) MapCreateBulk(slice any, setFunc func(*SignUpSettingCreate, int)) *SignUpSettingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SignUpSettingCreateBulk{err: fmt.Errorf("calling to SignUpSettingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SignUpSettingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SignUpSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SignUpSetting.
+func (c *SignUpSettingClient) Update() *SignUpSettingUpdate {
+	mutation := newSignUpSettingMutation(c.config, OpUpdate)
+	return &SignUpSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SignUpSettingClient) UpdateOne(_m *SignUpSetting) *SignUpSettingUpdateOne {
+	mutation := newSignUpSettingMutation(c.config, OpUpdateOne, withSignUpSetting(_m))
+	return &SignUpSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SignUpSettingClient) UpdateOneID(id int64) *SignUpSettingUpdateOne {
+	mutation := newSignUpSettingMutation(c.config, OpUpdateOne, withSignUpSettingID(id))
+	return &SignUpSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SignUpSetting.
+func (c *SignUpSettingClient) Delete() *SignUpSettingDelete {
+	mutation := newSignUpSettingMutation(c.config, OpDelete)
+	return &SignUpSettingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SignUpSettingClient) DeleteOne(_m *SignUpSetting) *SignUpSettingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SignUpSettingClient) DeleteOneID(id int64) *SignUpSettingDeleteOne {
+	builder := c.Delete().Where(signupsetting.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SignUpSettingDeleteOne{builder}
+}
+
+// Query returns a query builder for SignUpSetting.
+func (c *SignUpSettingClient) Query() *SignUpSettingQuery {
+	return &SignUpSettingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSignUpSetting},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SignUpSetting entity by its id.
+func (c *SignUpSettingClient) Get(ctx context.Context, id int64) (*SignUpSetting, error) {
+	return c.Query().Where(signupsetting.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SignUpSettingClient) GetX(ctx context.Context, id int64) *SignUpSetting {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SignUpSettingClient) Hooks() []Hook {
+	return c.hooks.SignUpSetting
+}
+
+// Interceptors returns the client interceptors.
+func (c *SignUpSettingClient) Interceptors() []Interceptor {
+	return c.inters.SignUpSetting
+}
+
+func (c *SignUpSettingClient) mutate(ctx context.Context, m *SignUpSettingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SignUpSettingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SignUpSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SignUpSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SignUpSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SignUpSetting mutation op: %q", m.Op())
+	}
+}
+
 // SignupItemClient is a client for the SignupItem schema.
 type SignupItemClient struct {
 	config
@@ -21180,8 +21321,8 @@ type (
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
 		Workspace, WorkspaceStanding []ent.Hook
@@ -21205,8 +21346,8 @@ type (
 		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
 		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
 		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
-		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
 		Workspace, WorkspaceStanding []ent.Interceptor

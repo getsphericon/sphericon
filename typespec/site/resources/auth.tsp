@@ -20,6 +20,12 @@ model SiteSignUpInput {
    * optional consent left out is not recorded. Each answered item is recorded as accepted or
    * declined, and each notice in effect as shown. Absent or empty with no items in effect. */
   signupItems?: SiteSignupItemAnswer[];
+
+  /** The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a
+   * site key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys
+   * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
+   * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request. */
+  turnstileToken?: string;
 }
 
 /** Sign in with an email and password. The email is a plain string: a malformed
@@ -56,11 +62,23 @@ model SiteLoginSecondFactorInput {
 /** Request a password-reset link (always accepted; no account enumeration) */
 model SiteForgotPasswordInput {
   email: EmailAddress;
+
+  /** The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused. */
+  turnstileToken?: string;
 }
 
 /** Ask for the verification link again (same address wait whatever the account state) */
 model SiteResendVerificationInput {
   email: EmailAddress;
+
+  /** The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused. */
+  turnstileToken?: string;
 }
 
 /** Set a new password using a reset token */
@@ -138,10 +156,19 @@ model SiteSigninProvider {
   displayName: string;
 }
 
-/** The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are. */
+/** What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open. */
 model SiteSigninProviders {
   items: SiteSigninProvider[];
+
+  /** Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+   * closing shows at once; while it is false the sign-up page says sign-up is by invitation. */
+  signUpOpen: boolean;
+
+  /** The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.
+   * The Sign-up, the verification resend and the password recovery page render the widget with it,
+   * and load no script of Cloudflare's without it. */
+  turnstileSiteKey?: string;
 }
 
 /** Why a provider sign-in did not start a session. The callback redirects to `/login` with
@@ -173,6 +200,9 @@ enum SiteSigninError {
 
   /** Accepting an Invitation: the link is not a pending Invitation (unknown, expired or used) */
   invitationInvalid: "invitation_invalid",
+
+  /** The Instance's sign-up is closed and the address is on no Join domain that admits it (ADR 0237) */
+  signupClosed: "signup_closed",
 }
 
 /** The accepted verification mail request (ADR 0223). */
@@ -196,11 +226,17 @@ namespace SiteAuth {
    * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
    * mail to carry that notice and no link: the request creates a Verified User with its
    * first Workspace at once (202, no session and no cookie: the User signs in next), and
-   * a taken address answers 409. Sign-up is open on every Instance (ADR 0063). */
+   * a taken address answers 409. While the Instance has no User sign-up is open; after that a
+   * Staff member's switch decides, by default open in the saas Mode and closed in the selfhosted
+   * Mode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,
+   * before the address is read. With the operator's Turnstile keys set the bot check runs next,
+   * before the address check, the budgets and any write (ADR 0237): 400 `bot_check_failed` for a
+   * missing or refused token, 503 `bot_check_unavailable` with `Retry-After` when Cloudflare does
+   * not answer. */
   @useAuth(NoAuth)
   @post
   @route("/sign-up")
-  @rateLimited("human")
+  @rateLimited("signup")
   op signUp(@body body: SiteSignUpInput):
     | {
         @statusCode statusCode: 202;
@@ -408,6 +444,7 @@ namespace SiteAuth {
   @useAuth(NoAuth)
   @post
   @route("/reset-password")
+  @rateLimited("human")
   op resetPassword(@body body: SiteResetPasswordInput): OkResponse | Problem;
 
   /** Complete a Sign-up from the verification link (the token is the
@@ -419,7 +456,7 @@ namespace SiteAuth {
    * one the answer is 428 and nothing changes, the link stays valid (a mail scanner
    * consumes nothing); a password outside the length rule answers 400, and the link stays
    * valid too. A link is single use and scoped to the address it was sent to.
-   * Rate limited like Sign-up. */
+   * Rate limited by the human-endpoint limit. */
   @useAuth(NoAuth)
   @post
   @route("/verify-email")

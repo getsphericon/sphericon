@@ -1,10 +1,13 @@
 import { HttpResponse } from 'msw'
+import { useImperativeHandle } from 'react'
+import type { Ref } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import {
   handleSiteUserGetMe,
   handleSiteAuthSignUp,
   handleSiteAuthResendVerification,
+  handleSiteAuthSigninProviders,
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
@@ -14,6 +17,39 @@ import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
+
+// Cloudflare's widget is stubbed at its module boundary: a button stands for the person (or the
+// invisible check) getting a token, and a reset is recorded.
+const SOLVE = 'Solve check'
+const widget = vi.hoisted(() => ({
+  renders: [] as { siteKey: string; action: string }[],
+  resets: 0,
+}))
+vi.mock('@marsidev/react-turnstile', () => ({
+  Turnstile: (props: {
+    siteKey: string
+    options?: { action?: string }
+    onSuccess?: (token: string) => void
+    ref?: Ref<{ reset: () => void }>
+  }) => {
+    useImperativeHandle(props.ref, () => ({
+      reset: () => {
+        widget.resets += 1
+      },
+    }))
+    widget.renders.push({ siteKey: props.siteKey, action: props.options?.action ?? '' })
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          props.onSuccess?.(`token-${widget.resets}`)
+        }}
+      >
+        {SOLVE}
+      </button>
+    )
+  },
+}))
 
 async function openSignUp() {
   worker.use(handleSiteUserGetMe(() => problem(401)))
@@ -34,6 +70,28 @@ async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
   await screen.getByRole('button', { name: 'Sign up' }).click()
 }
+
+test('a closed sign-up says it is by invitation instead of showing the form', async () => {
+  worker.use(
+    handleSiteUserGetMe(() => problem(401)),
+    handleSiteAuthSigninProviders({
+      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: false },
+    }),
+  )
+  const { screen } = await renderApp('/sign-up')
+
+  await expect.element(screen.getByText('Sign-up is by invitation')).toBeVisible()
+  expect(screen.getByLabelText(/^Email/).query()).toBeNull()
+  await expect.element(screen.getByRole('link', { name: /Google/ })).toBeVisible()
+  await expectAccessible()
+})
+
+test('an open sign-up shows the form', async () => {
+  const { screen } = await openSignUp()
+
+  await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
+  expect(screen.getByText('Sign-up is by invitation').query()).toBeNull()
+})
 
 test('keeps the check-email page and address when the browser opens its URL again', async () => {
   const resends: unknown[] = []
@@ -443,4 +501,62 @@ test('shows the refusal of a required acceptance under its box', async () => {
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+})
+
+test('without a site key no widget is rendered and the Sign-up carries no token', async () => {
+  widget.renders.length = 0
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return new HttpResponse(null, { status: 202 })
+    }),
+  )
+  const { screen } = await openSignUp()
+
+  await fillAndSubmit(screen)
+
+  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
+  expect(widget.renders).toEqual([])
+  expect(bodies).toEqual([expect.not.objectContaining({ turnstileToken: expect.anything() })])
+})
+
+test('with a site key the form waits for a token, sends it, and checks again after a refusal', async () => {
+  widget.renders.length = 0
+  widget.resets = 0
+  const bodies: { turnstileToken?: string }[] = []
+  const answers = inTurn<Response>(
+    () => problem(400, { code: 'bot_check_failed', detail: 'the bot check failed' }),
+    () => new HttpResponse(null, { status: 202 }),
+  )
+  worker.use(
+    handleSiteAuthSigninProviders({
+      body: { items: [], signUpOpen: true, turnstileSiteKey: 'site-key' },
+    }),
+    handleSiteAuthSignUp(async ({ request }) => {
+      bodies.push(await request.json())
+      return answers()
+    }),
+  )
+  const { screen } = await openSignUp()
+  await expect.element(screen.getByRole('button', { name: 'Solve check' })).toBeVisible()
+  expect(widget.renders[0]).toEqual({ siteKey: 'site-key', action: 'sign_up' })
+
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+  // The submit waits for a prerequisite, so the form says which (docs/standards/ui.md).
+  await expect.element(screen.getByText('Checking that you are not a bot…')).toBeVisible()
+  await screen.getByRole('button', { name: 'Solve check' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
+  expect(screen.getByText('Checking that you are not a bot…').query()).toBeNull()
+  await fillAndSubmit(screen)
+
+  await expect.element(screen.getByText('the bot check failed')).toBeInTheDocument()
+  expect(bodies.map((b) => b.turnstileToken)).toEqual(['token-0'])
+  expect(widget.resets).toBe(1)
+  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
+
+  await screen.getByRole('button', { name: 'Solve check' }).click()
+  await screen.getByRole('button', { name: 'Sign up' }).click()
+  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
+  expect(bodies.map((b) => b.turnstileToken)).toEqual(['token-0', 'token-1'])
 })

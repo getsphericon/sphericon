@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/caarlos0/env/v11"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -214,4 +215,44 @@ func TestEveryVariableIsInTheReference(t *testing.T) {
 	for _, name := range config.Variables() {
 		require.Contains(t, reference, "`"+name+"`", "%s is missing from docs/configuration.md: run `mise run generate:configdoc`", name)
 	}
+}
+
+func TestTheSignupLimitDefaultsToFiveAnHourAndFollowsTheEnvironment(t *testing.T) {
+	unset(t, "SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR")
+	limits, err := env.ParseAs[config.RateLimits]()
+	require.NoError(t, err)
+	require.Equal(t, 5, limits.SignupIP)
+
+	t.Setenv("SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR", "0")
+	limits, err = env.ParseAs[config.RateLimits]()
+	require.NoError(t, err)
+	require.Equal(t, 0, limits.SignupIP)
+}
+
+func TestConfigLoadRefusesOneTurnstileKeyWithoutTheOther(t *testing.T) {
+	for name, tc := range map[string]struct{ site, secret, missing string }{
+		"secret missing": {"site", "", "SPHERICON_TURNSTILE_SECRET_KEY"},
+		"site missing":   {"", "secret", "SPHERICON_TURNSTILE_SITE_KEY"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SPHERICON_TURNSTILE_SITE_KEY", tc.site)
+			t.Setenv("SPHERICON_TURNSTILE_SECRET_KEY", tc.secret)
+			_, err := config.Load(config.EnvTest)
+			require.ErrorContains(t, err, tc.missing)
+		})
+	}
+}
+
+func TestConfigLoadTurnstileKeysBothSetOrBothEmpty(t *testing.T) {
+	t.Setenv("SPHERICON_TURNSTILE_SITE_KEY", "")
+	t.Setenv("SPHERICON_TURNSTILE_SECRET_KEY", "")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.False(t, cfg.Turnstile.Enabled())
+
+	t.Setenv("SPHERICON_TURNSTILE_SITE_KEY", "site")
+	t.Setenv("SPHERICON_TURNSTILE_SECRET_KEY", "secret")
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.True(t, cfg.Turnstile.Enabled())
 }

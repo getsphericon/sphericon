@@ -44,6 +44,10 @@ import (
 // database to come back, short enough that a client's events stay fresh.
 const CollectRetryAfter = "5"
 
+// UnavailableRetryAfter is the Retry-After (seconds) of a refusal because a service the request
+// needs did not answer (validation.KindUnavailable).
+const UnavailableRetryAfter = 10
+
 // NextRequestAt is the wire form of the time a verification mail request will be accepted again
 // (ADR 0223). The contract's timestamp has whole seconds, so it rounds up: a client never retries
 // before the server would accept.
@@ -158,6 +162,13 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	}
 	// A refusal of a module that every surface answers alike (review rule 15).
 	if status, body, ok := refusal(err); ok {
+		if status == http.StatusServiceUnavailable {
+			// A refusal because a service did not answer: the request may be sent again shortly.
+			if ex != nil {
+				ex.w.Header().Set("Retry-After", strconv.Itoa(UnavailableRetryAfter))
+			}
+			body.RetryAfter = siteapi.NewOptInt32(UnavailableRetryAfter)
+		}
 		return status, body
 	}
 	code := http.StatusInternalServerError

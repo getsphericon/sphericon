@@ -3,6 +3,7 @@ import type { ButtonProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { siteAuthResendVerificationMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useBotCheck } from '../hooks/useBotCheck.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
 
@@ -16,17 +17,21 @@ interface ResendVerificationButtonProps {
 export function ResendVerificationButton({ email, variant }: ResendVerificationButtonProps) {
   const { t } = useTranslation()
   const wait = useVerificationMailWait(email)
+  const botCheck = useBotCheck('verification_resend')
   const mutation = useResourceMutation({
     mutation: siteAuthResendVerificationMutation(),
     successMessage: t(($) => $.login.resendSuccess),
     errorTitle: t(($) => $.login.resendErrorTitle),
     onDone: ({ nextRequestAt }, variables) => {
+      // A token is good for one request: the button may be pressed again, so it gets a new one.
+      botCheck.reset()
       if (nextRequestAt) {
         wait.remember(variables.body.email, nextRequestAt)
       }
     },
     // A refused request names the wait that applies; another refusal (the IP limit) has none.
     handleError: ({ nextRequestAt }, variables) => {
+      botCheck.reset()
       if (!nextRequestAt) {
         return false
       }
@@ -42,13 +47,23 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
     label = t(($) => $.login.resendIn, { seconds: wait.seconds })
   }
   return (
-    <Button
-      variant={variant}
-      loading={mutation.isPending}
-      disabled={mutation.isPending || wait.seconds > 0}
-      onClick={() => mutation.mutate({ body: { email } })}
-    >
-      {label}
-    </Button>
+    <>
+      {botCheck.widget}
+      <Button
+        variant={variant}
+        loading={mutation.isPending}
+        disabled={mutation.isPending || wait.seconds > 0 || !botCheck.ready}
+        onClick={() =>
+          mutation.mutate({
+            body: {
+              email,
+              ...botCheck.body,
+            },
+          })
+        }
+      >
+        {label}
+      </Button>
+    </>
   )
 }

@@ -158,6 +158,14 @@ type Invoker interface {
 	//
 	// PUT /instance/default-send-cap
 	StaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput) (*StaffDefaultSendCapChange, error)
+	// StaffInstanceSetSignUp invokes StaffInstance_setSignUp operation.
+	//
+	// Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member. Recorded in
+	// the Instance audit log. Idempotent: setting the value it already has records nothing. Answers the
+	// switch as it now stands.
+	//
+	// PUT /instance/sign-up
+	StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (*StaffInstanceSignUp, error)
 	// StaffInstanceSetTelemetry invokes StaffInstance_setTelemetry operation.
 	//
 	// Switch the Telemetry report on or off. Answers 409 while the environment decides.
@@ -2467,6 +2475,124 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceSetDefaultSendCapResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffInstanceSetSignUp invokes StaffInstance_setSignUp operation.
+//
+// Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member. Recorded in
+// the Instance audit log. Idempotent: setting the value it already has records nothing. Answers the
+// switch as it now stands.
+//
+// PUT /instance/sign-up
+func (c *Client) StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (*StaffInstanceSignUp, error) {
+	res, err := c.sendStaffInstanceSetSignUp(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (res *StaffInstanceSignUp, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_setSignUp"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/instance/sign-up"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceSetSignUpOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/instance/sign-up"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffInstanceSetSignUpRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetSignUpOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceSetSignUpResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

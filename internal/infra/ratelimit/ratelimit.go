@@ -62,6 +62,8 @@ const (
 	PolicyEventSource = "event-source"
 	// PolicyForgotIP is the per-IP cap on forgot-password requests.
 	PolicyForgotIP = "forgot-password-ip"
+	// PolicySignup is the per-IP cap on Sign-up requests (ADR 0237).
+	PolicySignup = "signup"
 	// PolicyService is the budget of the internal listener's service endpoints per
 	// Service credential.
 	PolicyService = "service"
@@ -283,6 +285,7 @@ type Limiter struct {
 	eventSource *Policy
 	service     *Policy
 	forgotIP    *Policy
+	signupIP    *Policy
 }
 
 // New builds the policies from limits.
@@ -299,6 +302,7 @@ func New(limits config.RateLimits) *Limiter {
 		eventSource: NewPolicy(PolicyEventSource, limits.EventSource, window),
 		service:     NewPolicy(PolicyService, limits.ServicePerMinute, window),
 		forgotIP:    NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
+		signupIP:    NewPolicy(PolicySignup, limits.SignupIP, time.Hour),
 	}
 }
 
@@ -463,6 +467,10 @@ func (l *Limiter) Middleware(next http.Handler) http.Handler {
 			if !l.forgotIP.Allow(w, r, ip) {
 				return
 			}
+		case RouteLimitSignup:
+			if !l.signupIP.Allow(w, r, ip) {
+				return
+			}
 		case RouteLimitLogin:
 			// The per-IP login cap spans accounts (password spraying) and every login step; the
 			// per-account delay follows in the operations, which know the address.
@@ -495,6 +503,8 @@ const (
 	RouteLimitLogin RouteLimit = "login"
 	// RouteLimitForgotPassword is the budget of the password reset requests.
 	RouteLimitForgotPassword RouteLimit = "forgot_password"
+	// RouteLimitSignup is the per-IP hourly budget of Sign-up.
+	RouteLimitSignup RouteLimit = "signup"
 	// RouteLimitHuman is a budget of its own for each public form a person submits.
 	RouteLimitHuman RouteLimit = "human"
 )

@@ -32,7 +32,9 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 // browser cookie is SameSite=Strict: the browser withholds it on the cross-site click from the
 // mail, but sends it on the page's own request that follows (same site), which carries the token.
 func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (*siteapi.SiteVerificationRequestAccepted, error) {
-	schedule, err := h.Requests.Verification(ctx, string(req.Email), params.SIGNUPBROWSER.Or(""))
+	resend := inputs.ResendVerification(req)
+	resend.Browser = params.SIGNUPBROWSER.Or("")
+	schedule, err := h.Requests.Verification(ctx, resend)
 	if err != nil {
 		return nil, err
 	}

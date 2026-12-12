@@ -36,6 +36,7 @@ export const zImageUrl = z.string().max(2048).regex(/^https:\/\/\S+$/);
  */
 export const zInstanceAuditAction = z.enum([
   'instance.default_send_cap_change',
+  'instance.sign_up_change',
   'instance.activity_destination_change',
   'instance.signup_item_add',
   'instance.signup_item_change',
@@ -116,6 +117,9 @@ export const zProblemCode = z.enum([
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
+  'signup_closed',
+  'bot_check_failed',
+  'bot_check_unavailable',
   'migrations_pending',
   'revision_changed',
   'precondition_required',
@@ -295,6 +299,23 @@ export const zStaffAuthenticatorReplacement = z.object({
 });
 
 /**
+ * The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by
+ * default in the selfhosted Mode, until a Staff member sets it either way.
+ */
+export const zStaffInstanceSignUp = z.object({
+  open: z.boolean(),
+  modeDefault: z.boolean(),
+  set: z.boolean()
+});
+
+/**
+ * The sign-up switch a Staff member sets
+ */
+export const zStaffInstanceSignUpInput = z.strictObject({
+  open: z.boolean()
+});
+
+/**
  * Switch the Telemetry report on or off
  */
 export const zStaffInstanceTelemetryInput = z.strictObject({
@@ -324,7 +345,8 @@ export const zStaffInstanceState = z.object({
   noticeAcknowledged: z.boolean(),
   latestRelease: z.string().exactOptional(),
   telemetrySchemaUrl: z.string(),
-  defaultSendCap: zStaffDefaultSendCap.exactOptional()
+  defaultSendCap: zStaffDefaultSendCap.exactOptional(),
+  signUp: zStaffInstanceSignUp
 });
 
 /**
@@ -815,6 +837,13 @@ export const zStaffInstanceGetLicenseResponse = zStaffLicense;
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zStaffInstanceAcknowledgeNoticeResponse = z.void();
+
+export const zStaffInstanceSetSignUpBody = zStaffInstanceSignUpInput;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceSetSignUpResponse = zStaffInstanceSignUp;
 
 export const zStaffInstanceSetTelemetryBody = zStaffInstanceTelemetryInput;
 

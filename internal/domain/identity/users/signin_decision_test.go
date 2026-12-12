@@ -59,11 +59,63 @@ func TestDecideSigninATrustedEmailOfAnUnverifiedUserTakesItOver(t *testing.T) {
 	assert.Equal(t, users.SigninTakeOver, got.Outcome)
 }
 
-// ADR 0063: sign-up is always open, so an address nobody holds creates a User.
-func TestDecideSigninAnAddressNobodyHoldsCreates(t *testing.T) {
-	got := users.DecideSignin(users.SigninFacts{})
+// ADR 0237: on an Instance whose sign-up is open, an address nobody holds creates a User.
+func TestDecideSigninAnAddressNobodyHoldsCreatesWhileSignupIsOpen(t *testing.T) {
+	got := users.DecideSignin(users.SigninFacts{SignupOpen: true})
 
 	assert.Equal(t, users.SigninDecision{Outcome: users.SigninCreate}, got)
+}
+
+// ADR 0237: a closed sign-up still creates the User of an address on a verified Join domain whose
+// Workspace has Domain join on.
+func TestDecideSigninAnAddressNobodyHoldsCreatesOnAClosedInstanceWhenAJoinDomainAdmitsIt(t *testing.T) {
+	got := users.DecideSignin(users.SigninFacts{JoinDomainAdmits: true})
+
+	assert.Equal(t, users.SigninDecision{Outcome: users.SigninCreate}, got)
+}
+
+// ADR 0237: any other address nobody holds is refused on a closed Instance, with signup_closed.
+func TestDecideSigninAnAddressNobodyHoldsIsRefusedOnAClosedInstance(t *testing.T) {
+	got := users.DecideSignin(users.SigninFacts{})
+
+	assert.Equal(t, users.SigninDecision{Outcome: users.SigninRefuse, Reason: signinprovider.ReasonSignupClosed}, got)
+}
+
+// A closed sign-up holds pending, as an open one does, only what a Join domain admits.
+func TestDecideSigninAClosedInstanceHoldsPendingOnlyAJoinDomainAddress(t *testing.T) {
+	admitted := users.DecideSignin(users.SigninFacts{SignupItemsInEffect: true, JoinDomainAdmits: true})
+	other := users.DecideSignin(users.SigninFacts{SignupItemsInEffect: true})
+
+	assert.Equal(t, users.SigninPending, admitted.Outcome)
+	assert.Equal(t, users.SigninDecision{Outcome: users.SigninRefuse, Reason: signinprovider.ReasonSignupClosed}, other)
+}
+
+// Existing Users, links and take-overs do not depend on the switch or the Join domain.
+func TestDecideSigninTheSwitchAndTheJoinDomainNeverChangeWhatAnExistingUserGets(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		facts := drawFacts(t)
+		facts.EmailHolder = rapid.SampledFrom([]*users.EmailHolder{{}, {Verified: true}, {Verified: true, Proven: true}}).Draw(t, "existing holder")
+		facts.SignupOpen, facts.JoinDomainAdmits = true, false
+		open := users.DecideSignin(facts)
+		facts.SignupOpen = false
+		closed := users.DecideSignin(facts)
+
+		require.Equal(t, open, closed)
+	})
+}
+
+// A closed Instance refuses exactly the address nobody holds that no Join domain admits.
+func TestDecideSigninRefusesWithSignupClosedExactlyAnAddressNobodyHoldsOutsideEveryJoinDomain(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		facts := drawFacts(t)
+		facts.KnownIdentity = false
+		facts.TrustFailure = ""
+
+		got := users.DecideSignin(facts)
+
+		closedOut := facts.EmailHolder == nil && !facts.SignupOpen && !facts.JoinDomainAdmits
+		require.Equal(t, closedOut, got.Reason == signinprovider.ReasonSignupClosed)
+	})
 }
 
 // Only a provider whose proof of the email is not accepted is refused, and only for a subject
@@ -71,6 +123,7 @@ func TestDecideSigninAnAddressNobodyHoldsCreates(t *testing.T) {
 func TestDecideSigninRefusesExactlyAnUntrustedEmailOfAnUnknownSubject(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		facts := drawFacts(t)
+		facts.SignupOpen = true
 
 		got := users.DecideSignin(facts)
 
@@ -84,6 +137,7 @@ func TestDecideSigninATrustedEmailOfAnUnknownSubjectCreatesOnlyWhenNobodyHoldsIt
 		facts := drawFacts(t)
 		facts.KnownIdentity = false
 		facts.TrustFailure = ""
+		facts.SignupOpen = true
 
 		got := users.DecideSignin(facts)
 
@@ -93,7 +147,7 @@ func TestDecideSigninATrustedEmailOfAnUnknownSubjectCreatesOnlyWhenNobodyHoldsIt
 
 // ADR 0062: a Sign-in provider creates no User before the Sign-up items are answered.
 func TestDecideSigninAnAddressNobodyHoldsIsHeldPendingWhileSignupItemsAreInEffect(t *testing.T) {
-	got := users.DecideSignin(users.SigninFacts{SignupItemsInEffect: true})
+	got := users.DecideSignin(users.SigninFacts{SignupItemsInEffect: true, SignupOpen: true})
 
 	assert.Equal(t, users.SigninDecision{Outcome: users.SigninPending}, got)
 }
@@ -112,6 +166,7 @@ func TestDecideSigninATakeoverIsHeldPendingWhileSignupItemsAreInEffect(t *testin
 func TestDecideSigninHoldsPendingExactlyWhatWouldBeCreatedOrTakenOverWhileItemsAreInEffect(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		facts := drawFacts(t)
+		facts.SignupOpen = true
 		without := facts
 		without.SignupItemsInEffect = false
 
@@ -141,6 +196,8 @@ func drawFacts(t *rapid.T) users.SigninFacts {
 		TrustFailure:  rapid.SampledFrom([]signinprovider.Reason{"", signinprovider.ReasonEmailUnverified, signinprovider.ReasonEmailNotTrusted}).Draw(t, "trust"),
 
 		SignupItemsInEffect: rapid.Bool().Draw(t, "items"),
+		SignupOpen:          rapid.Bool().Draw(t, "open"),
+		JoinDomainAdmits:    rapid.Bool().Draw(t, "join"),
 	}
 	facts.EmailHolder = rapid.SampledFrom([]*users.EmailHolder{nil, {}, {Verified: true}, {Verified: true, Proven: true}}).Draw(t, "holder")
 	return facts

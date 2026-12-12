@@ -1336,6 +1336,12 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeStaffTotpReconfirmationRequired
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:

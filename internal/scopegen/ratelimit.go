@@ -7,7 +7,7 @@ import (
 )
 
 // rateLimitExtension is the policy under which the server limits an operation per client address
-// (`@rateLimited`): login, forgot_password or human.
+// (`@rateLimited`): login, forgot_password, signup or human.
 const rateLimitExtension = "x-rate-limit"
 
 // SiteRateLimits is the /site part of the rate limiter's routes: each operation the contract marks

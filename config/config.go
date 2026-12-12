@@ -224,8 +224,9 @@ type Environment struct {
 	// When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.
 	DoNotTrack bool `env:"SPHERICON_DO_NOT_TRACK"`
 	// The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
-	// Release check and the Telemetry report, and decides the email verification gate and the
-	// Sign-up survey. Any other value stops the start.
+	// Release check and the Telemetry report, and decides the email verification gate, the
+	// Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
+	// the console overrides (ADR 0237). Any other value stops the start.
 	Mode Mode `env:"SPHERICON_MODE" envDefault:"selfhosted"`
 	// The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 	// served. Empty leaves the browser reporting off.
@@ -233,6 +234,9 @@ type Environment struct {
 
 	// The Sign-in providers' OAuth clients (ADR 0048).
 	Signin SigninProviders
+
+	// The Cloudflare Turnstile keys of the bot check (ADR 0237).
+	Turnstile Turnstile
 
 	// The log level: `debug`, `info`, `warn` or `error`, in any case; a value that names no level
 	// stops the start.
@@ -350,7 +354,7 @@ type BodyLimits struct {
 // disables it. They are core, never gated by the EE licence.
 type RateLimits struct {
 	// Requests per minute per client IP and endpoint on the public human-facing endpoints
-	// (signup, invitation accept, consent confirm); over it `429` with `Retry-After`.
+	// (password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
 	Human int `env:"SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE" envDefault:"60"`
 	// Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 	// with `Retry-After`.
@@ -384,6 +388,8 @@ type RateLimits struct {
 	ForgotAddress int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR" envDefault:"3"`
 	// Forgot-password requests per client IP per hour; over it `429`.
 	ForgotIP int `env:"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR" envDefault:"10"`
+	// Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
+	SignupIP int `env:"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR" envDefault:"5"`
 }
 
 // DBPool bounds the Postgres connections one replica may open: the
@@ -420,6 +426,9 @@ func Load(envName string) (*Config, error) {
 	}
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
+	}
+	if err := cfg.Turnstile.validate(); err != nil {
+		return nil, err
 	}
 	cfg.ApplyMode(cfg.Mode)
 	return cfg, nil

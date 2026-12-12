@@ -107,6 +107,7 @@ var Kinds = map[string]Kind{
 	"SendingDomainEnvelope":         {Table: "sending_domain_envelopes", Kind: schema.Kind{WorkspaceOwned: true}},
 	"SendingWindow":                 {Table: "sending_windows", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ServiceCredential":             {Table: "service_credentials", Kind: schema.Kind{}},
+	"SignUpSetting":                 {Table: "sign_up_setting", Kind: schema.Kind{}},
 	"SignupItem":                    {Table: "signup_items", Kind: schema.Kind{Discardable: true}},
 	"SignupSurveyResponse":          {Table: "signup_survey_responses", Kind: schema.Kind{}},
 	"StaffInvitation":               {Table: "staff_invitations", Kind: schema.Kind{}},

@@ -59,6 +59,7 @@ export type ImageUrl = string;
  */
 export const InstanceAuditAction = {
   INSTANCE_DEFAULT_SEND_CAP_CHANGE: 'instance.default_send_cap_change',
+  INSTANCE_SIGN_UP_CHANGE: 'instance.sign_up_change',
   INSTANCE_ACTIVITY_DESTINATION_CHANGE: 'instance.activity_destination_change',
   INSTANCE_SIGNUP_ITEM_ADD: 'instance.signup_item_add',
   INSTANCE_SIGNUP_ITEM_CHANGE: 'instance.signup_item_change',
@@ -146,6 +147,9 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
+  SIGNUP_CLOSED: 'signup_closed',
+  BOT_CHECK_FAILED: 'bot_check_failed',
+  BOT_CHECK_UNAVAILABLE: 'bot_check_unavailable',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   PRECONDITION_REQUIRED: 'precondition_required',
@@ -472,6 +476,36 @@ export type StaffInstanceAuditEntryResource = {
 };
 
 /**
+ * The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by
+ * default in the selfhosted Mode, until a Staff member sets it either way.
+ */
+export type StaffInstanceSignUp = {
+  /**
+   * Whether sign-up is open now: always open while the Instance has no User, else the Staff
+   * member's choice, else the Mode's default
+   */
+  open: boolean;
+  /**
+   * What the Mode alone decides: open in the saas Mode, closed in the selfhosted Mode
+   */
+  modeDefault: boolean;
+  /**
+   * Whether a Staff member set the switch, as opposed to it following the Mode's default
+   */
+  set: boolean;
+};
+
+/**
+ * The sign-up switch a Staff member sets
+ */
+export type StaffInstanceSignUpInput = {
+  /**
+   * Whether sign-up is open
+   */
+  open: boolean;
+};
+
+/**
  * The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff
  * member sees and decides about the Instance itself.
  */
@@ -499,6 +533,10 @@ export type StaffInstanceState = {
    * The Send cap every new Workspace starts with; absent on an Instance that has no Send caps
    */
   defaultSendCap?: StaffDefaultSendCap;
+  /**
+   * Whether a person can sign up with a password (ADR 0237)
+   */
+  signUp: StaffInstanceSignUp;
 };
 
 /**
@@ -1558,6 +1596,36 @@ export type StaffInstanceAcknowledgeNoticeResponses = {
 };
 
 export type StaffInstanceAcknowledgeNoticeResponse = StaffInstanceAcknowledgeNoticeResponses[keyof StaffInstanceAcknowledgeNoticeResponses];
+
+export type StaffInstanceSetSignUpData = {
+  body: StaffInstanceSignUpInput;
+  path?: never;
+  query?: never;
+  url: '/instance/sign-up';
+};
+
+export type StaffInstanceSetSignUpErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceSetSignUpError = StaffInstanceSetSignUpErrors[keyof StaffInstanceSetSignUpErrors];
+
+export type StaffInstanceSetSignUpResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffInstanceSignUp;
+};
+
+export type StaffInstanceSetSignUpResponse = StaffInstanceSetSignUpResponses[keyof StaffInstanceSetSignUpResponses];
 
 export type StaffInstanceSetTelemetryData = {
   body: StaffInstanceTelemetryInput;

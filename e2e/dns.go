@@ -40,13 +40,18 @@ func StartDNS() (*DNS, func(), error) {
 	}
 	d := &DNS{srv: srv}
 	for _, domain := range mailDomains {
-		if err := d.publish(domain, dns.TypeMX, "10 mx."+domain+"."); err != nil {
+		if err := d.PublishMX(domain); err != nil {
 			stop()
 			return nil, nil, err
 		}
 	}
 	srv.PatchNet(net.DefaultResolver)
 	return d, stop, nil
+}
+
+// PublishMX gives domain a mail exchanger, as a domain that receives mail has one.
+func (d *DNS) PublishMX(domain string) error {
+	return d.publish(domain, dns.TypeMX, "10 mx."+domain+".")
 }
 
 // PublishTXT publishes a TXT record with value at name.

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -290,5 +291,6 @@ func UsersModules(env *TestEnv) users.Modules {
 		Memberships: Module[*memberships.Module](env),
 		Invitations: Module[*invitations.Module](env),
 		JoinDomains: Module[*joindomains.Module](env),
+		SignUp:      Module[*signupswitch.Module](env),
 	}
 }

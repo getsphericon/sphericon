@@ -131,6 +131,23 @@ enum ProblemCode {
    * (ADR 0061); another Role in the Workspace may perform it */
   permissionRequired: "permission_required",
 
+  /** The Instance's sign-up is closed (ADR 0237): a password Sign-up is refused for every address
+   * alike, whether or not it has an account, and the message points to an Invitation or a
+   * Sign-in provider. A Staff member opens it in the console */
+  @status(403)
+  signupClosed: "signup_closed",
+
+  /** The bot check of a guarded request failed (ADR 0237): its Turnstile token is missing, refused,
+   * spent, or was solved for another request or another host. Nothing was done; the client renders
+   * the check again and sends the request with the new token */
+  @status(400)
+  botCheckFailed: "bot_check_failed",
+
+  /** The bot check could not be made (ADR 0237): Cloudflare did not answer in time or failed. The
+   * request is refused rather than let through, nothing was done; `Retry-After` says when to try again */
+  @status(503)
+  botCheckUnavailable: "bot_check_unavailable",
+
   /** A development server's database has not run the migrations this build needs
    * (ADR 0033); `POST /site/schema/migrations` runs them. A production Instance never
    * sends it: its start guard refuses to start instead */

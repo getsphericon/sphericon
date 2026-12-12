@@ -91,6 +91,7 @@ type InstanceAuditAction string
 
 const (
 	InstanceAuditActionInstanceDefaultSendCapChange      InstanceAuditAction = "instance.default_send_cap_change"
+	InstanceAuditActionInstanceSignUpChange              InstanceAuditAction = "instance.sign_up_change"
 	InstanceAuditActionInstanceActivityDestinationChange InstanceAuditAction = "instance.activity_destination_change"
 	InstanceAuditActionInstanceSignupItemAdd             InstanceAuditAction = "instance.signup_item_add"
 	InstanceAuditActionInstanceSignupItemChange          InstanceAuditAction = "instance.signup_item_change"
@@ -110,6 +111,7 @@ const (
 func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 	return []InstanceAuditAction{
 		InstanceAuditActionInstanceDefaultSendCapChange,
+		InstanceAuditActionInstanceSignUpChange,
 		InstanceAuditActionInstanceActivityDestinationChange,
 		InstanceAuditActionInstanceSignupItemAdd,
 		InstanceAuditActionInstanceSignupItemChange,
@@ -130,6 +132,8 @@ func (InstanceAuditAction) AllValues() []InstanceAuditAction {
 func (s InstanceAuditAction) MarshalText() ([]byte, error) {
 	switch s {
 	case InstanceAuditActionInstanceDefaultSendCapChange:
+		return []byte(s), nil
+	case InstanceAuditActionInstanceSignUpChange:
 		return []byte(s), nil
 	case InstanceAuditActionInstanceActivityDestinationChange:
 		return []byte(s), nil
@@ -167,6 +171,9 @@ func (s *InstanceAuditAction) UnmarshalText(data []byte) error {
 	switch InstanceAuditAction(data) {
 	case InstanceAuditActionInstanceDefaultSendCapChange:
 		*s = InstanceAuditActionInstanceDefaultSendCapChange
+		return nil
+	case InstanceAuditActionInstanceSignUpChange:
+		*s = InstanceAuditActionInstanceSignUpChange
 		return nil
 	case InstanceAuditActionInstanceActivityDestinationChange:
 		*s = InstanceAuditActionInstanceActivityDestinationChange
@@ -1243,6 +1250,9 @@ const (
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
@@ -1282,6 +1292,9 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
+		ProblemCodeSignupClosed,
+		ProblemCodeBotCheckFailed,
+		ProblemCodeBotCheckUnavailable,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePreconditionRequired,
@@ -1345,6 +1358,12 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
+		return []byte(s), nil
+	case ProblemCodeSignupClosed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckFailed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckUnavailable:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
@@ -1445,6 +1464,15 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+		return nil
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
+		return nil
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+		return nil
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
@@ -2316,6 +2344,66 @@ type StaffInstanceSetActivityDestinationNoContent struct{}
 // StaffInstanceSetTelemetryNoContent is response for StaffInstanceSetTelemetry operation.
 type StaffInstanceSetTelemetryNoContent struct{}
 
+// The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by default in
+// the selfhosted Mode, until a Staff member sets it either way.
+// Ref: #/components/schemas/StaffInstanceSignUp
+type StaffInstanceSignUp struct {
+	// Whether sign-up is open now: always open while the Instance has no User, else the Staff member's
+	// choice, else the Mode's default.
+	Open bool `json:"open"`
+	// What the Mode alone decides: open in the saas Mode, closed in the selfhosted Mode.
+	ModeDefault bool `json:"modeDefault"`
+	// Whether a Staff member set the switch, as opposed to it following the Mode's default.
+	Set bool `json:"set"`
+}
+
+// GetOpen returns the value of Open.
+func (s *StaffInstanceSignUp) GetOpen() bool {
+	return s.Open
+}
+
+// GetModeDefault returns the value of ModeDefault.
+func (s *StaffInstanceSignUp) GetModeDefault() bool {
+	return s.ModeDefault
+}
+
+// GetSet returns the value of Set.
+func (s *StaffInstanceSignUp) GetSet() bool {
+	return s.Set
+}
+
+// SetOpen sets the value of Open.
+func (s *StaffInstanceSignUp) SetOpen(val bool) {
+	s.Open = val
+}
+
+// SetModeDefault sets the value of ModeDefault.
+func (s *StaffInstanceSignUp) SetModeDefault(val bool) {
+	s.ModeDefault = val
+}
+
+// SetSet sets the value of Set.
+func (s *StaffInstanceSignUp) SetSet(val bool) {
+	s.Set = val
+}
+
+// The sign-up switch a Staff member sets.
+// Ref: #/components/schemas/StaffInstanceSignUpInput
+type StaffInstanceSignUpInput struct {
+	// Whether sign-up is open.
+	Open bool `json:"open"`
+}
+
+// GetOpen returns the value of Open.
+func (s *StaffInstanceSignUpInput) GetOpen() bool {
+	return s.Open
+}
+
+// SetOpen sets the value of Open.
+func (s *StaffInstanceSignUpInput) SetOpen(val bool) {
+	s.Open = val
+}
+
 // The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff member
 // sees and decides about the Instance itself.
 // Ref: #/components/schemas/StaffInstanceState
@@ -2333,6 +2421,8 @@ type StaffInstanceState struct {
 	TelemetrySchemaUrl string `json:"telemetrySchemaUrl"`
 	// The Send cap every new Workspace starts with; absent on an Instance that has no Send caps.
 	DefaultSendCap OptStaffDefaultSendCap `json:"defaultSendCap"`
+	// Whether a person can sign up with a password (ADR 0237).
+	SignUp StaffInstanceSignUp `json:"signUp"`
 }
 
 // GetTelemetry returns the value of Telemetry.
@@ -2360,6 +2450,11 @@ func (s *StaffInstanceState) GetDefaultSendCap() OptStaffDefaultSendCap {
 	return s.DefaultSendCap
 }
 
+// GetSignUp returns the value of SignUp.
+func (s *StaffInstanceState) GetSignUp() StaffInstanceSignUp {
+	return s.SignUp
+}
+
 // SetTelemetry sets the value of Telemetry.
 func (s *StaffInstanceState) SetTelemetry(val StaffInstanceTelemetry) {
 	s.Telemetry = val
@@ -2383,6 +2478,11 @@ func (s *StaffInstanceState) SetTelemetrySchemaUrl(val string) {
 // SetDefaultSendCap sets the value of DefaultSendCap.
 func (s *StaffInstanceState) SetDefaultSendCap(val OptStaffDefaultSendCap) {
 	s.DefaultSendCap = val
+}
+
+// SetSignUp sets the value of SignUp.
+func (s *StaffInstanceState) SetSignUp(val StaffInstanceSignUp) {
+	s.SignUp = val
 }
 
 // The Telemetry report setting as it applies right now (ADR 0032).

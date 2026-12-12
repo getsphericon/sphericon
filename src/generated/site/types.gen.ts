@@ -6936,6 +6936,9 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
+  SIGNUP_CLOSED: 'signup_closed',
+  BOT_CHECK_FAILED: 'bot_check_failed',
+  BOT_CHECK_UNAVAILABLE: 'bot_check_unavailable',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   PRECONDITION_REQUIRED: 'precondition_required',
@@ -11884,6 +11887,13 @@ export type SiteEventSourceResource = {
  */
 export type SiteForgotPasswordInput = {
   email: EmailAddress;
+  /**
+   * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused.
+   */
+  turnstileToken?: string;
 };
 
 /**
@@ -13330,6 +13340,13 @@ export type SiteRequireSecondFactorInput = {
  */
 export type SiteResendVerificationInput = {
   email: EmailAddress;
+  /**
+   * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused.
+   */
+  turnstileToken?: string;
 };
 
 /**
@@ -14694,6 +14711,13 @@ export type SiteSignUpInput = {
    * declined, and each notice in effect as shown. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
+  /**
+   * The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a
+   * site key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys
+   * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
+   * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
+   */
+  turnstileToken?: string;
 };
 
 /**
@@ -14709,7 +14733,8 @@ export const SiteSigninError = {
   EMAIL_NOT_TRUSTED: 'email_not_trusted',
   IDENTITY_IN_USE: 'identity_in_use',
   INVITATION_EMAIL_MISMATCH: 'invitation_email_mismatch',
-  INVITATION_INVALID: 'invitation_invalid'
+  INVITATION_INVALID: 'invitation_invalid',
+  SIGNUP_CLOSED: 'signup_closed'
 } as const;
 
 /**
@@ -14765,11 +14790,22 @@ export type SiteSigninProvider = {
 };
 
 /**
- * The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are.
+ * What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open.
  */
 export type SiteSigninProviders = {
   items: Array<SiteSigninProvider>;
+  /**
+   * Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+   * closing shows at once; while it is false the sign-up page says sign-up is by invitation.
+   */
+  signUpOpen: boolean;
+  /**
+   * The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.
+   * The Sign-up, the verification resend and the password recovery page render the widget with it,
+   * and load no script of Cloudflare's without it.
+   */
+  turnstileSiteKey?: string;
 };
 
 /**

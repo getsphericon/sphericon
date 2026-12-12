@@ -394,10 +394,15 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 	in := users.CompletePendingSignupInput{ID: id, Consents: consents, SurveyDue: m.surveyDue()}
 	var taken *ent.PendingSignup
 	completed, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+		// The decision, the switch included, is taken again in the transaction that creates the
+		// User: a sign-up closed while the person answered the items is respected (ADR 0237).
 		done, err := m.users.CompletePendingSignupIn(ctx, tx, in)
 		taken = done.Pending
 		return m.provedIn(ctx, tx, done.User, err)
 	})
+	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinprovider.ReasonSignupClosed {
+		return nil, ErrSignupClosed
+	}
 	if err != nil {
 		return nil, err
 	}

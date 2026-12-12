@@ -317,10 +317,11 @@ func TestSigninACallbackForAProviderThatIsNotEnabledLandsOnLogin(t *testing.T) {
 	assert.Equal(t, signinprovider.ReasonProviderUnavailable, code)
 }
 
-// ADR 0063: sign-up is always open, so a provider's first login creates a User on a
-// self-hosted Instance that already has its Owners.
-func TestSigninANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) {
+// ADR 0237: a provider's first login creates a User on a self-hosted Instance that already has
+// its Owners once a Staff member opened its sign-up.
+func TestSigninANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	setSignUpSwitch(t, env, true)
 
 	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
@@ -440,8 +441,8 @@ func TestSigninProvidersAreListedOnlyWhenConfigured(t *testing.T) {
 	none := without.NewRedirectBrowser(t).Get(t, "/site/auth/signin-providers")
 
 	assert.Equal(t, http.StatusOK, listed.StatusCode)
-	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"}]}`, listed.Body)
-	assert.JSONEq(t, `{"items":[]}`, none.Body)
+	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"}],"signUpOpen":true}`, listed.Body)
+	assert.JSONEq(t, `{"items":[],"signUpOpen":true}`, none.Body)
 }
 
 func TestSigninStartIsNotFoundWhenNoProviderIsConfigured(t *testing.T) {

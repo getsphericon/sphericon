@@ -76,6 +76,8 @@ func (s InstanceAuditAction) Validate() error {
 	switch s {
 	case "instance.default_send_cap_change":
 		return nil
+	case "instance.sign_up_change":
+		return nil
 	case "instance.activity_destination_change":
 		return nil
 	case "instance.signup_item_add":
@@ -214,6 +216,12 @@ func (s ProblemCode) Validate() error {
 	case "staff_totp_reconfirmation_required":
 		return nil
 	case "permission_required":
+		return nil
+	case "signup_closed":
+		return nil
+	case "bot_check_failed":
+		return nil
+	case "bot_check_unavailable":
 		return nil
 	case "migrations_pending":
 		return nil

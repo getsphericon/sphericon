@@ -165,7 +165,9 @@ test('an invitation offers each enabled provider and hands the provider flow its
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
-    handleSiteAuthSigninProviders({ body: { items: [{ name: 'google', displayName: 'Google' }] } }),
+    handleSiteAuthSigninProviders({
+      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
+    }),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 

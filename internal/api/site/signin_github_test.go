@@ -127,8 +127,9 @@ func TestSigninGitHubADeniedConsentLandsOnLoginWithAnError(t *testing.T) {
 	assert.Equal(t, signinprovider.ReasonDenied, code)
 }
 
-func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstance(t *testing.T) {
+func TestSigninGitHubANewPersonGetsAnAccountOnASelfHostedInstanceWhoseSignUpIsOpen(t *testing.T) {
 	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	setSignUpSwitch(t, env, true)
 
 	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), octo)
 
@@ -145,5 +146,5 @@ func TestSigninProvidersListsBothWhenBothAreConfigured(t *testing.T) {
 
 	listed := env.NewRedirectBrowser(t).Get(t, "/site/auth/signin-providers")
 
-	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"},{"name":"github","displayName":"GitHub"}]}`, listed.Body)
+	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"},{"name":"github","displayName":"GitHub"}],"signUpOpen":true}`, listed.Body)
 }

@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
@@ -130,6 +131,8 @@ type State struct {
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
 	DefaultSendCap *DefaultSendCap
+	// SignUp is the sign-up switch (ADR 0237).
+	SignUp SignUp
 }
 
 // DefaultSendCap is the Send cap every new Workspace starts with (ADR 0067), suspension's
@@ -154,6 +157,8 @@ type Module struct {
 	// defaultSendCap is suspension's default Send cap, which a Staff member sets here (ADR 0146);
 	// it knows whether the Instance has Send caps (ADR 0067), and so a default.
 	defaultSendCap *suspension.DefaultSendCap
+	// signUp is the sign-up switch, signupswitch's, which a Staff member sets here (ADR 0237).
+	signUp *signupswitch.Module
 	// releases is the Release check's source of the newest release; nil asks nobody.
 	releases ReleaseSource
 	// host is what the Telemetry report says about the running binary.
@@ -168,13 +173,13 @@ type Module struct {
 
 // New builds the module on the Instance clock now. A Staff member sees and sets the default Send
 // cap through defaultSendCap, suspension's (ADR 0067, ADR 0146; nil, as in a test that does not
-// exercise it, shows none), and reads the Instance audit log that records the change, audit (nil
+// exercise it, shows none) and the sign-up switch through signUp, signupswitch's (ADR 0237), and reads the Instance audit log that records the change, audit (nil
 // in a test that exercises neither). The Release check asks releases
 // for the newest release (nil asks nobody). The Telemetry report says host about the running binary
 // (read by the wiring) and is sent through receiver, the client of the Telemetry contract's
 // receiver (built by the wiring from config.TelemetryReceiverURL; nil builds the report for the
 // preview and never sends it). log takes the lines of both. now and log are required.
-func New(client *ent.Client, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap,
+func New(client *ent.Client, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap, signUp *signupswitch.Module,
 	audit *instanceauditentries.Log, releases ReleaseSource, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger,
 ) *Module {
 	if now == nil {
@@ -184,7 +189,7 @@ func New(client *ent.Client, env Environment, now func() time.Time, defaultSendC
 		panic("instancestates: the module needs a logger")
 	}
 	return &Module{
-		ent: client, env: env, now: now, defaultSendCap: defaultSendCap,
+		ent: client, env: env, now: now, defaultSendCap: defaultSendCap, signUp: signUp,
 		releases: releases, host: host, receiver: receiver, log: log, audit: audit,
 	}
 }
@@ -236,7 +241,12 @@ func (m *Module) State(ctx context.Context) (State, error) {
 	if err != nil {
 		return State{}, err
 	}
+	signUp, err := m.signUp.State(ctx)
+	if err != nil {
+		return State{}, err
+	}
 	s := State{
+		SignUp:             signUp,
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),

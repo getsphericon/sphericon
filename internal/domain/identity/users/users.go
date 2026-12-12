@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -66,11 +67,14 @@ type Module struct {
 
 // Modules are the modules a User's own steps write the rows of other modules through: the
 // Memberships an accepted Invitation and a domain join make, the Invitation an acceptance marks
-// accepted, and the verified Join domain a domain join reads.
+// accepted, the verified Join domain a domain join reads and the sign-up switch.
 type Modules struct {
 	Memberships *memberships.Module
 	Invitations *invitations.Module
 	JoinDomains *joindomains.Module
+	// SignUp is the sign-up switch a provider sign-in reads, on the transaction it decides or
+	// creates in, when it would create a User (ADR 0237).
+	SignUp *signupswitch.Module
 }
 
 // New builds Module over the ent client; the bus opens the transactions that span several writes
@@ -202,27 +206,36 @@ func (n NewUser) checked() (NewUser, error) {
 // address is verified from the Sign-up browser, or replaced on the link. A taken address is
 // ErrEmailTaken. SurveyDue marks the User as owing the Sign-up survey (the Instance asks it).
 func (a *Module) CreateUnverified(ctx context.Context, n NewUser) (*ent.User, error) {
+	var created *ent.User
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		var err error
+		created, err = a.CreateUnverifiedIn(ctx, tx, n)
+		return err
+	})
+	return created, err
+}
+
+// CreateUnverifiedIn is CreateUnverified on the caller's transaction tx, so
+// the Sign-up can read the sign-up switch in the transaction that creates the User (ADR 0237).
+func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUser) (*ent.User, error) {
 	n, err := n.checked()
 	if err != nil {
 		return nil, err
 	}
 	var created *ent.User
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		err := constraints.Write(ctx, tx, func() error {
-			var err error
-			created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
-				SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, a.now())).Save(ctx)
-			return err
-		})
-		if err != nil {
-			return err
-		}
-		if err := pub.Publish(ctx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
-			return err
-		}
-		return a.consents.Write(ctx, tx, created.ID, n.Consents)
+	err = constraints.Write(ctx, tx, func() error {
+		var err error
+		created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
+			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, a.now())).Save(ctx)
+		return err
 	})
-	return created, err
+	if err != nil {
+		return nil, err
+	}
+	if err := a.bus.PublishIn(ctx, tx, &events.UserSignUpStarted{UserID: created.ID, OccurredAt: created.CreatedAt}); err != nil {
+		return nil, err
+	}
+	return created, a.consents.Write(ctx, tx, created.ID, n.Consents)
 }
 
 // ReplaceUnverifiedPassword is a repeated Sign-up of an address (ADR 0030): it

@@ -10,6 +10,7 @@ import (
 	staffinvitation "github.com/getsphericon/sphericon/ent/staffinvitation"
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -72,6 +73,13 @@ func (c *ConverterImpl) InstanceAuditEntryToResource(source *ent.InstanceAuditEn
 	}
 	return staffapiStaffInstanceAuditEntryResource
 }
+func (c *ConverterImpl) InstanceSignUpToResource(source signupswitch.State) staff.StaffInstanceSignUp {
+	var staffapiStaffInstanceSignUp staff.StaffInstanceSignUp
+	staffapiStaffInstanceSignUp.Open = source.Open
+	staffapiStaffInstanceSignUp.ModeDefault = source.ModeDefault
+	staffapiStaffInstanceSignUp.Set = source.Set
+	return staffapiStaffInstanceSignUp
+}
 func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) staff.StaffInstanceState {
 	var staffapiStaffInstanceState staff.StaffInstanceState
 	staffapiStaffInstanceState.Telemetry = c.instancestatesSettingToStaffapiStaffInstanceTelemetry(source.Telemetry)
@@ -79,6 +87,7 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
 	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
+	staffapiStaffInstanceState.SignUp = c.InstanceSignUpToResource(source.SignUp)
 	return staffapiStaffInstanceState
 }
 func (c *ConverterImpl) InstanceTelemetryLockToResource(source instancestates.Lock) staff.StaffInstanceTelemetryLock {

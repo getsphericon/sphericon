@@ -17,14 +17,24 @@ import (
 )
 
 // SiteAuthSigninProviders lists the Sign-in providers the Instance enabled, for the buttons
-// of the login and sign up pages (empty when none is configured).
-func (h *Handlers) SiteAuthSigninProviders(context.Context) (*siteapi.SiteSigninProviders, error) {
+// of the login and sign up pages (empty when none is configured), and whether sign-up is open
+// (ADR 0237), asked at every request so that a Staff member's closing shows at once.
+func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSigninProviders, error) {
+	signUpOpen, err := h.Instance.SignUpOpen(ctx)
+	if err != nil {
+		return nil, err
+	}
 	enabled := h.Signin.Enabled()
 	items := make([]siteapi.SiteSigninProvider, len(enabled))
 	for i, p := range enabled {
 		items[i] = siteapi.SiteSigninProvider{Name: p.Name, DisplayName: p.DisplayName}
 	}
-	return &siteapi.SiteSigninProviders{Items: items}, nil
+	res := &siteapi.SiteSigninProviders{Items: items, SignUpOpen: signUpOpen}
+	// The widget's site key, only while the bot check is on (ADR 0237).
+	if key := h.BotCheck.SiteKey(); key != "" {
+		res.TurnstileSiteKey = siteapi.NewOptString(key)
+	}
+	return res, nil
 }
 
 // SiteAuthSigninStart begins a provider sign-in (ADR 0048): it draws the flow, keeps it in
