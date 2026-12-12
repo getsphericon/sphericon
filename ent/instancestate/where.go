@@ -70,11 +70,6 @@ func ActivityWorkspaceID(v int64) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldActivityWorkspaceID, v))
 }
 
-// SignUpOpen applies equality check predicate on the "sign_up_open" field. It's identical to SignUpOpenEQ.
-func SignUpOpen(v bool) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldEQ(FieldSignUpOpen, v))
-}
-
 // InstanceID applies equality check predicate on the "instance_id" field. It's identical to InstanceIDEQ.
 func InstanceID(v string) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldInstanceID, v))
@@ -215,24 +210,24 @@ func ActivityWorkspaceIDNotNil() predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldNotNull(FieldActivityWorkspaceID))
 }
 
-// SignUpOpenEQ applies the EQ predicate on the "sign_up_open" field.
-func SignUpOpenEQ(v bool) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldEQ(FieldSignUpOpen, v))
+// SignUpEQ applies the EQ predicate on the "sign_up" field.
+func SignUpEQ(v SignUp) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldSignUp, v))
 }
 
-// SignUpOpenNEQ applies the NEQ predicate on the "sign_up_open" field.
-func SignUpOpenNEQ(v bool) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldNEQ(FieldSignUpOpen, v))
+// SignUpNEQ applies the NEQ predicate on the "sign_up" field.
+func SignUpNEQ(v SignUp) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNEQ(FieldSignUp, v))
 }
 
-// SignUpOpenIsNil applies the IsNil predicate on the "sign_up_open" field.
-func SignUpOpenIsNil() predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldIsNull(FieldSignUpOpen))
+// SignUpIn applies the In predicate on the "sign_up" field.
+func SignUpIn(vs ...SignUp) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIn(FieldSignUp, vs...))
 }
 
-// SignUpOpenNotNil applies the NotNil predicate on the "sign_up_open" field.
-func SignUpOpenNotNil() predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldNotNull(FieldSignUpOpen))
+// SignUpNotIn applies the NotIn predicate on the "sign_up" field.
+func SignUpNotIn(vs ...SignUp) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotIn(FieldSignUp, vs...))
 }
 
 // InstanceIDEQ applies the EQ predicate on the "instance_id" field.

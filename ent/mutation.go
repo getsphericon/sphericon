@@ -52918,7 +52918,7 @@ type InstanceStateMutation struct {
 	id                        *int64
 	created_at                *time.Time
 	updated_at                *time.Time
-	sign_up_open              *bool
+	sign_up                   *instancestate.SignUp
 	instance_id               *string
 	telemetry_enabled         *bool
 	notice_acknowledged_at    *time.Time
@@ -53158,53 +53158,40 @@ func (m *InstanceStateMutation) ResetActivityWorkspaceID() {
 	delete(m.clearedFields, instancestate.FieldActivityWorkspaceID)
 }
 
-// SetSignUpOpen sets the "sign_up_open" field.
-func (m *InstanceStateMutation) SetSignUpOpen(b bool) {
-	m.sign_up_open = &b
+// SetSignUp sets the "sign_up" field.
+func (m *InstanceStateMutation) SetSignUp(iu instancestate.SignUp) {
+	m.sign_up = &iu
 }
 
-// SignUpOpen returns the value of the "sign_up_open" field in the mutation.
-func (m *InstanceStateMutation) SignUpOpen() (r bool, exists bool) {
-	v := m.sign_up_open
+// SignUp returns the value of the "sign_up" field in the mutation.
+func (m *InstanceStateMutation) SignUp() (r instancestate.SignUp, exists bool) {
+	v := m.sign_up
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSignUpOpen returns the old "sign_up_open" field's value of the InstanceState entity.
+// OldSignUp returns the old "sign_up" field's value of the InstanceState entity.
 // If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InstanceStateMutation) OldSignUpOpen(ctx context.Context) (v *bool, err error) {
+func (m *InstanceStateMutation) OldSignUp(ctx context.Context) (v instancestate.SignUp, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSignUpOpen is only allowed on UpdateOne operations")
+		return v, errors.New("OldSignUp is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSignUpOpen requires an ID field in the mutation")
+		return v, errors.New("OldSignUp requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSignUpOpen: %w", err)
+		return v, fmt.Errorf("querying old value for OldSignUp: %w", err)
 	}
-	return oldValue.SignUpOpen, nil
+	return oldValue.SignUp, nil
 }
 
-// ClearSignUpOpen clears the value of the "sign_up_open" field.
-func (m *InstanceStateMutation) ClearSignUpOpen() {
-	m.sign_up_open = nil
-	m.clearedFields[instancestate.FieldSignUpOpen] = struct{}{}
-}
-
-// SignUpOpenCleared returns if the "sign_up_open" field was cleared in this mutation.
-func (m *InstanceStateMutation) SignUpOpenCleared() bool {
-	_, ok := m.clearedFields[instancestate.FieldSignUpOpen]
-	return ok
-}
-
-// ResetSignUpOpen resets all changes to the "sign_up_open" field.
-func (m *InstanceStateMutation) ResetSignUpOpen() {
-	m.sign_up_open = nil
-	delete(m.clearedFields, instancestate.FieldSignUpOpen)
+// ResetSignUp resets all changes to the "sign_up" field.
+func (m *InstanceStateMutation) ResetSignUp() {
+	m.sign_up = nil
 }
 
 // SetInstanceID sets the "instance_id" field.
@@ -53546,8 +53533,8 @@ func (m *InstanceStateMutation) Fields() []string {
 	if m.activity_workspace != nil {
 		fields = append(fields, instancestate.FieldActivityWorkspaceID)
 	}
-	if m.sign_up_open != nil {
-		fields = append(fields, instancestate.FieldSignUpOpen)
+	if m.sign_up != nil {
+		fields = append(fields, instancestate.FieldSignUp)
 	}
 	if m.instance_id != nil {
 		fields = append(fields, instancestate.FieldInstanceID)
@@ -53581,8 +53568,8 @@ func (m *InstanceStateMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case instancestate.FieldActivityWorkspaceID:
 		return m.ActivityWorkspaceID()
-	case instancestate.FieldSignUpOpen:
-		return m.SignUpOpen()
+	case instancestate.FieldSignUp:
+		return m.SignUp()
 	case instancestate.FieldInstanceID:
 		return m.InstanceID()
 	case instancestate.FieldTelemetryEnabled:
@@ -53610,8 +53597,8 @@ func (m *InstanceStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldUpdatedAt(ctx)
 	case instancestate.FieldActivityWorkspaceID:
 		return m.OldActivityWorkspaceID(ctx)
-	case instancestate.FieldSignUpOpen:
-		return m.OldSignUpOpen(ctx)
+	case instancestate.FieldSignUp:
+		return m.OldSignUp(ctx)
 	case instancestate.FieldInstanceID:
 		return m.OldInstanceID(ctx)
 	case instancestate.FieldTelemetryEnabled:
@@ -53654,12 +53641,12 @@ func (m *InstanceStateMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActivityWorkspaceID(v)
 		return nil
-	case instancestate.FieldSignUpOpen:
-		v, ok := value.(bool)
+	case instancestate.FieldSignUp:
+		v, ok := value.(instancestate.SignUp)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSignUpOpen(v)
+		m.SetSignUp(v)
 		return nil
 	case instancestate.FieldInstanceID:
 		v, ok := value.(string)
@@ -53739,9 +53726,6 @@ func (m *InstanceStateMutation) ClearedFields() []string {
 	if m.FieldCleared(instancestate.FieldActivityWorkspaceID) {
 		fields = append(fields, instancestate.FieldActivityWorkspaceID)
 	}
-	if m.FieldCleared(instancestate.FieldSignUpOpen) {
-		fields = append(fields, instancestate.FieldSignUpOpen)
-	}
 	if m.FieldCleared(instancestate.FieldNoticeAcknowledgedAt) {
 		fields = append(fields, instancestate.FieldNoticeAcknowledgedAt)
 	}
@@ -53770,9 +53754,6 @@ func (m *InstanceStateMutation) ClearField(name string) error {
 	switch name {
 	case instancestate.FieldActivityWorkspaceID:
 		m.ClearActivityWorkspaceID()
-		return nil
-	case instancestate.FieldSignUpOpen:
-		m.ClearSignUpOpen()
 		return nil
 	case instancestate.FieldNoticeAcknowledgedAt:
 		m.ClearNoticeAcknowledgedAt()
@@ -53803,8 +53784,8 @@ func (m *InstanceStateMutation) ResetField(name string) error {
 	case instancestate.FieldActivityWorkspaceID:
 		m.ResetActivityWorkspaceID()
 		return nil
-	case instancestate.FieldSignUpOpen:
-		m.ResetSignUpOpen()
+	case instancestate.FieldSignUp:
+		m.ResetSignUp()
 		return nil
 	case instancestate.FieldInstanceID:
 		m.ResetInstanceID()
