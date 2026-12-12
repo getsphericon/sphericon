@@ -92,7 +92,7 @@ module Sphericon
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "lastSeenAt" => ->(n) { @backing_store.set("lastSeenAt", n.get_date_time_value) },
-            "namespace" => ->(n) { @backing_store.set("namespace", n.get_enum_value(Sphericon::Generated::Models::ContactExportVisitorNamespace)) },
+            "namespace" => ->(n) { @backing_store.set("namespace", n.get_enum_value(Sphericon::Generated::Models::VisitorNamespace)) },
             "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) }
           }
         end

@@ -23641,7 +23641,7 @@
           "visitorNamespace": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ContactExportVisitorNamespace"
+                "$ref": "#/components/schemas/VisitorNamespace"
               },
               {
                 "type": "null"
@@ -24118,7 +24118,7 @@
             "description": "The visitor id the tracker or the platform assigned"
           },
           "namespace": {
-            "$ref": "#/components/schemas/ContactExportVisitorNamespace",
+            "$ref": "#/components/schemas/VisitorNamespace",
             "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
@@ -24131,11 +24131,6 @@
           }
         },
         "description": "An anonymous device (visitor) bound to the contact"
-      },
-      "ContactExportVisitorNamespace": {
-        "type": "string",
-        "enum": ["tracker", "segment", "rudderstack"],
-        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "ContactImportAttribute": {
         "type": "string",
@@ -44956,6 +44951,11 @@
         "type": "string",
         "maxLength": 100,
         "description": "What a User is called, as a person sets it: at most 100 characters. Surrounding spaces are\ntrimmed; an empty name, or one with a control, line-breaking or invisible character, is refused\nby the handler (400), which applies the same limit to a Sign-in provider's name."
+      },
+      "VisitorNamespace": {
+        "type": "string",
+        "enum": ["tracker", "segment", "rudderstack"],
+        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "WaitForEventAwaits": {
         "type": "object",

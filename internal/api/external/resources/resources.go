@@ -1238,7 +1238,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	VisitorNamespaceToResource(source eventsource.Platform) externalapi.ContactExportVisitorNamespace
+	VisitorNamespaceToResource(source eventsource.Platform) externalapi.VisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2117,22 +2117,22 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
 // (the export loads the Event source edge).
-func visitorNamespace(c Converter, v *ent.Visitor) externalapi.ContactExportVisitorNamespace {
+func visitorNamespace(c Converter, v *ent.Visitor) externalapi.VisitorNamespace {
 	if v.Edges.EventSource == nil {
-		return externalapi.ContactExportVisitorNamespaceTracker
+		return externalapi.VisitorNamespaceTracker
 	}
 	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
 }
 
 // eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
-func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilContactExportVisitorNamespace {
+func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilVisitorNamespace {
 	switch {
 	case e.VisitorID == nil:
-		return externalapi.NilContactExportVisitorNamespace{Null: true}
+		return externalapi.NilVisitorNamespace{Null: true}
 	case e.Edges.EventSource == nil:
-		return externalapi.NewNilContactExportVisitorNamespace(externalapi.ContactExportVisitorNamespaceTracker)
+		return externalapi.NewNilVisitorNamespace(externalapi.VisitorNamespaceTracker)
 	}
-	return externalapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
+	return externalapi.NewNilVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

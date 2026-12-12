@@ -24,6 +24,7 @@
 package contacterasure
 
 import (
+	"cmp"
 	"context"
 	"strconv"
 
@@ -32,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -66,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // The refusals of an Erasure, one per meaning.
@@ -90,16 +93,21 @@ type Identifier struct {
 	ContactID int64
 	Email     *string
 	VisitorID *string
-	UserID    int64
+	// VisitorNamespace is whose id VisitorID is: the tracker's when empty, else the platform of the
+	// Event source of the Workspace whose Visitor it is (ADR 0236). The same text in two namespaces is
+	// two Visitors.
+	VisitorNamespace visitornamespace.Namespace
+	UserID           int64
 }
 
 // subject is the checked Identifier Erase resolves: one of its fields is set, an address in its
 // canonical form.
 type subject struct {
-	ContactID int64
-	Email     string
-	VisitorID string
-	UserID    int64
+	ContactID        int64
+	Email            string
+	VisitorID        string
+	VisitorNamespace visitornamespace.Namespace
+	UserID           int64
 }
 
 // checked is the subject an Identifier names: exactly one of its fields is given (ErrIdentifier
@@ -110,7 +118,7 @@ func (i Identifier) checked() (subject, error) {
 	if given != 1 || (i.VisitorID != nil && *i.VisitorID == "") {
 		return subject{}, ErrIdentifier
 	}
-	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), UserID: i.UserID}
+	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), VisitorNamespace: cmp.Or(i.VisitorNamespace, visitornamespace.Tracker), UserID: i.UserID}
 	if i.Email != nil {
 		email, err := normalizeEmail(*i.Email)
 		if err != nil {
@@ -418,8 +426,19 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if err != nil {
 		return nil, err
 	}
+	sources, err := s.EventSource().Query().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	namespaceOf := lo.SliceToMap(sources, func(e *ent.EventSource) (int64, visitornamespace.Namespace) {
+		return e.ID, visitornamespace.OfPlatform(string(e.Platform))
+	})
 	t.Visitors = lo.Map(bound, func(v *ent.Visitor, _ int) events.VisitorRef {
-		return events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}
+		ns := visitornamespace.Tracker
+		if v.EventSourceID != nil {
+			ns = namespaceOf[*v.EventSourceID]
+		}
+		return events.VisitorRef{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID, Namespace: ns}
 	})
 	if t.TelegramUsers, err = u.chats.DestinationsOf(ctx, s, c.ID); err != nil {
 		return nil, err
@@ -439,8 +458,15 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 	case id.Email != "":
 		c, err = s.Contact().Query().Where(contact.Email(id.Email)).Only(ctx)
 	case id.VisitorID != "":
-		var v *ent.Visitor
-		v, err = s.Visitor().Query().Where(visitors.Ref{VisitorID: id.VisitorID}.Match()...).Only(ctx)
+		var (
+			ref   events.VisitorRef
+			found bool
+			v     *ent.Visitor
+		)
+		if ref, found, err = visitorRef(ctx, s, id); err != nil || !found {
+			return nil, err
+		}
+		v, err = s.Visitor().Query().Where(visitors.Ref{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}.Match()...).Only(ctx)
 		if err == nil && v.ContactID != nil {
 			c, err = s.Contact().Get(ctx, *v.ContactID)
 		}
@@ -467,6 +493,23 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 	return locked.Contact(), err
 }
 
+// visitorRef is the Visitor the subject's visitor id names in its namespace: the tracker's, or the one
+// of the Workspace's Event source of that platform. found is false for a platform the Workspace has
+// no Event source of, which holds no Visitors.
+func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.VisitorRef, found bool, err error) {
+	ref = events.VisitorRef{VisitorID: id.VisitorID, Namespace: id.VisitorNamespace}
+	platform, ok := id.VisitorNamespace.Platform()
+	if !ok {
+		return ref, true, nil
+	}
+	sourceID, err := s.EventSource().Query().Where(eventsource.PlatformEQ(eventsource.Platform(platform))).OnlyID(ctx)
+	if ent.IsNotFound(err) {
+		return ref, false, nil
+	}
+	ref.EventSourceID = &sourceID
+	return ref, err == nil, err
+}
+
 // resolveContactless resolves an email or visitor id that has no Contact: it is a
 // subject only if something in the Workspace refers to it.
 func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
@@ -489,8 +532,16 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)
 		}
 	case id.VisitorID != "":
-		t = &Target{Visitors: []events.VisitorRef{{VisitorID: id.VisitorID}}, SubjectID: id.VisitorID}
-		known, err = s.Visitor().Query().Where(visitors.Ref{VisitorID: id.VisitorID}.Match()...).Exist(ctx)
+		ref, found, refErr := visitorRef(ctx, s, id)
+		if refErr != nil {
+			return nil, refErr
+		}
+		if !found {
+			// A platform with no Event source in the Workspace has no Visitors: nothing is found.
+			return nil, ErrNothingFound
+		}
+		t = &Target{Visitors: []events.VisitorRef{ref}, SubjectID: id.VisitorID}
+		known, err = s.Visitor().Query().Where(visitors.Ref{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}.Match()...).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.Event().Query().Where(t.Visitors[0].EventMatch()).Exist(ctx)
 		}

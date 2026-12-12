@@ -144,6 +144,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 const (
@@ -42019,8 +42020,8 @@ type ErasureMutation struct {
 	contact_id           *int64
 	addcontact_id        *int64
 	subject_id           *string
-	visitor_ids          *[]string
-	appendvisitor_ids    []string
+	visitors             *[]visitornamespace.Visitor
+	appendvisitors       []visitornamespace.Visitor
 	email_hash_encrypted *string
 	phone_hash_encrypted *string
 	erased_at            *time.Time
@@ -42386,55 +42387,55 @@ func (m *ErasureMutation) ResetSubjectID() {
 	m.subject_id = nil
 }
 
-// SetVisitorIds sets the "visitor_ids" field.
-func (m *ErasureMutation) SetVisitorIds(s []string) {
-	m.visitor_ids = &s
-	m.appendvisitor_ids = nil
+// SetVisitors sets the "visitors" field.
+func (m *ErasureMutation) SetVisitors(v []visitornamespace.Visitor) {
+	m.visitors = &v
+	m.appendvisitors = nil
 }
 
-// VisitorIds returns the value of the "visitor_ids" field in the mutation.
-func (m *ErasureMutation) VisitorIds() (r []string, exists bool) {
-	v := m.visitor_ids
+// Visitors returns the value of the "visitors" field in the mutation.
+func (m *ErasureMutation) Visitors() (r []visitornamespace.Visitor, exists bool) {
+	v := m.visitors
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldVisitorIds returns the old "visitor_ids" field's value of the Erasure entity.
+// OldVisitors returns the old "visitors" field's value of the Erasure entity.
 // If the Erasure object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ErasureMutation) OldVisitorIds(ctx context.Context) (v []string, err error) {
+func (m *ErasureMutation) OldVisitors(ctx context.Context) (v []visitornamespace.Visitor, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVisitorIds is only allowed on UpdateOne operations")
+		return v, errors.New("OldVisitors is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVisitorIds requires an ID field in the mutation")
+		return v, errors.New("OldVisitors requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVisitorIds: %w", err)
+		return v, fmt.Errorf("querying old value for OldVisitors: %w", err)
 	}
-	return oldValue.VisitorIds, nil
+	return oldValue.Visitors, nil
 }
 
-// AppendVisitorIds adds s to the "visitor_ids" field.
-func (m *ErasureMutation) AppendVisitorIds(s []string) {
-	m.appendvisitor_ids = append(m.appendvisitor_ids, s...)
+// AppendVisitors adds v to the "visitors" field.
+func (m *ErasureMutation) AppendVisitors(v []visitornamespace.Visitor) {
+	m.appendvisitors = append(m.appendvisitors, v...)
 }
 
-// AppendedVisitorIds returns the list of values that were appended to the "visitor_ids" field in this mutation.
-func (m *ErasureMutation) AppendedVisitorIds() ([]string, bool) {
-	if len(m.appendvisitor_ids) == 0 {
+// AppendedVisitors returns the list of values that were appended to the "visitors" field in this mutation.
+func (m *ErasureMutation) AppendedVisitors() ([]visitornamespace.Visitor, bool) {
+	if len(m.appendvisitors) == 0 {
 		return nil, false
 	}
-	return m.appendvisitor_ids, true
+	return m.appendvisitors, true
 }
 
-// ResetVisitorIds resets all changes to the "visitor_ids" field.
-func (m *ErasureMutation) ResetVisitorIds() {
-	m.visitor_ids = nil
-	m.appendvisitor_ids = nil
+// ResetVisitors resets all changes to the "visitors" field.
+func (m *ErasureMutation) ResetVisitors() {
+	m.visitors = nil
+	m.appendvisitors = nil
 }
 
 // SetEmailHashEncrypted sets the "email_hash_encrypted" field.
@@ -42651,8 +42652,8 @@ func (m *ErasureMutation) Fields() []string {
 	if m.subject_id != nil {
 		fields = append(fields, erasure.FieldSubjectID)
 	}
-	if m.visitor_ids != nil {
-		fields = append(fields, erasure.FieldVisitorIds)
+	if m.visitors != nil {
+		fields = append(fields, erasure.FieldVisitors)
 	}
 	if m.email_hash_encrypted != nil {
 		fields = append(fields, erasure.FieldEmailHashEncrypted)
@@ -42683,8 +42684,8 @@ func (m *ErasureMutation) Field(name string) (ent.Value, bool) {
 		return m.ContactID()
 	case erasure.FieldSubjectID:
 		return m.SubjectID()
-	case erasure.FieldVisitorIds:
-		return m.VisitorIds()
+	case erasure.FieldVisitors:
+		return m.Visitors()
 	case erasure.FieldEmailHashEncrypted:
 		return m.EmailHashEncrypted()
 	case erasure.FieldPhoneHashEncrypted:
@@ -42712,8 +42713,8 @@ func (m *ErasureMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldContactID(ctx)
 	case erasure.FieldSubjectID:
 		return m.OldSubjectID(ctx)
-	case erasure.FieldVisitorIds:
-		return m.OldVisitorIds(ctx)
+	case erasure.FieldVisitors:
+		return m.OldVisitors(ctx)
 	case erasure.FieldEmailHashEncrypted:
 		return m.OldEmailHashEncrypted(ctx)
 	case erasure.FieldPhoneHashEncrypted:
@@ -42771,12 +42772,12 @@ func (m *ErasureMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubjectID(v)
 		return nil
-	case erasure.FieldVisitorIds:
-		v, ok := value.([]string)
+	case erasure.FieldVisitors:
+		v, ok := value.([]visitornamespace.Visitor)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetVisitorIds(v)
+		m.SetVisitors(v)
 		return nil
 	case erasure.FieldEmailHashEncrypted:
 		v, ok := value.(string)
@@ -42902,8 +42903,8 @@ func (m *ErasureMutation) ResetField(name string) error {
 	case erasure.FieldSubjectID:
 		m.ResetSubjectID()
 		return nil
-	case erasure.FieldVisitorIds:
-		m.ResetVisitorIds()
+	case erasure.FieldVisitors:
+		m.ResetVisitors()
 		return nil
 	case erasure.FieldEmailHashEncrypted:
 		m.ResetEmailHashEncrypted()

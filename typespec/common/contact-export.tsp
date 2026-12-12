@@ -88,18 +88,6 @@ model ContactExportTag {
   createdAt: Timestamp;
 }
 
-/** The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors */
-enum ContactExportVisitorNamespace {
-  /** The tracker on the customer's site */
-  tracker,
-
-  /** Segment */
-  segment,
-
-  /** RudderStack */
-  rudderstack,
-}
-
 /** An anonymous device (visitor) bound to the contact */
 model ContactExportVisitor {
   /** Unique identifier */
@@ -109,7 +97,7 @@ model ContactExportVisitor {
   visitorId: string;
 
   /** Whose id it is: the tracker's or a customer data platform's */
-  `namespace`: ContactExportVisitorNamespace;
+  `namespace`: VisitorNamespace;
 
   /** When the visitor was last seen */
   lastSeenAt: Timestamp;
@@ -130,7 +118,7 @@ model ContactExportEvent {
   visitorId: string | null;
 
   /** The namespace of that visitor id; null when the event has no visitor */
-  visitorNamespace: ContactExportVisitorNamespace | null;
+  visitorNamespace: VisitorNamespace | null;
 
   /** Canonical subject identifier */
   @untrusted

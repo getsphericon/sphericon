@@ -52,6 +52,9 @@ model ExportEventRow {
   /** The anonymous device the Event came from */
   visitorId: string | null;
 
+  /** The namespace of that visitor id; null when the Event has no visitor */
+  visitorNamespace: VisitorNamespace | null;
+
   /** Canonical subject identifier snapshot; empty for an anonymous Event */
   subjectId: string;
 

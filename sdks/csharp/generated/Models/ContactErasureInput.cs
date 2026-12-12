@@ -64,6 +64,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("visitorId", value); }
         }
 #endif
+        /// <summary>Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing</summary>
+        public global::Sphericon.Generated.Models.VisitorNamespace? VisitorNamespace
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VisitorNamespace?>("visitorNamespace"); }
+            set { BackingStore?.Set("visitorNamespace", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactErasureInput"/> and sets the default values.
         /// </summary>
@@ -92,6 +98,7 @@ namespace Sphericon.Generated.Models
                 { "email", n => { Email = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "visitorId", n => { VisitorId = n.GetStringValue(); } },
+                { "visitorNamespace", n => { VisitorNamespace = n.GetEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>(); } },
             };
         }
         /// <summary>
@@ -104,6 +111,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("email", Email);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("visitorId", VisitorId);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>("visitorNamespace", VisitorNamespace);
         }
     }
 }

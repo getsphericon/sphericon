@@ -125,7 +125,7 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
             'sourceId' => fn(ParseNode $n) => $o->setSourceId($n->getObjectValue([ContactExportEvent_sourceId::class, 'createFromDiscriminatorValue'])),
             'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getObjectValue([ContactExportEvent_visitorId::class, 'createFromDiscriminatorValue'])),
-            'visitorNamespace' => fn(ParseNode $n) => $o->setVisitorNamespace($n->getEnumValue(ContactExportVisitorNamespace::class)),
+            'visitorNamespace' => fn(ParseNode $n) => $o->setVisitorNamespace($n->getEnumValue(VisitorNamespace::class)),
         ];
     }
 
@@ -215,11 +215,11 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
-     * @return ContactExportVisitorNamespace|null
+     * @return VisitorNamespace|null
     */
-    public function getVisitorNamespace(): ?ContactExportVisitorNamespace {
+    public function getVisitorNamespace(): ?VisitorNamespace {
         $val = $this->getBackingStore()->get('visitorNamespace');
-        if (is_null($val) || $val instanceof ContactExportVisitorNamespace) {
+        if (is_null($val) || $val instanceof VisitorNamespace) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'visitorNamespace'");
@@ -351,9 +351,9 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
-     * @param ContactExportVisitorNamespace|null $value Value to set for the visitorNamespace property.
+     * @param VisitorNamespace|null $value Value to set for the visitorNamespace property.
     */
-    public function setVisitorNamespace(?ContactExportVisitorNamespace $value): void {
+    public function setVisitorNamespace(?VisitorNamespace $value): void {
         $this->getBackingStore()->set('visitorNamespace', $value);
     }
 

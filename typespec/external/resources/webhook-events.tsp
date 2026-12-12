@@ -62,8 +62,8 @@ model ContactErasedWebhookData {
   /** The erased Contact's id, which points at nothing any more; null when no Contact matched */
   contactId: EntityId | null;
 
-  /** The anonymous devices erased with the person */
-  visitorIds: string[];
+  /** The anonymous devices erased with the person, each with the namespace its id is in */
+  visitors: ErasedVisitor[];
 
   /** SHA-256 (hex) of the lowercased email address; null when there was none */
   emailHash: string | null;
@@ -204,6 +204,15 @@ model SmsConfirmedWebhookData {
   brand: string | null;
 }
 
+/** An anonymous device with the namespace its id is in */
+model ErasedVisitor {
+  /** The visitor id */
+  visitorId: string;
+
+  /** Whose id it is: the tracker's or a customer data platform's */
+  `namespace`: VisitorNamespace;
+}
+
 /** The data of a customer's own Event, whose `type` is its action */
 model CustomerEventWebhookData {
   /** The Contact the Event resolved to; null for an anonymous Event */
@@ -211,6 +220,9 @@ model CustomerEventWebhookData {
 
   /** The anonymous device the Event came from */
   visitorId: string | null;
+
+  /** The namespace of that visitor id; null when the Event has no visitor */
+  visitorNamespace: VisitorNamespace | null;
 
   /** The subject id the Event named */
   subjectId: string | null;

@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // VisitorRef names a Visitor in the Events and Tracking attempts: its id and the Event source whose
@@ -15,6 +16,9 @@ import (
 type VisitorRef struct {
 	EventSourceID *int64
 	VisitorID     string
+	// Namespace is the word of the Visitor's namespace (the tracker's, or its Event source's platform),
+	// which an Erasure carries into the contact.erased Event; it selects nothing, EventSourceID does.
+	Namespace visitornamespace.Namespace
 }
 
 // EventMatch selects the Events of the Visitor.

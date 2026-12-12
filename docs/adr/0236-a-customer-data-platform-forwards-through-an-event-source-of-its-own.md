@@ -48,7 +48,11 @@ names (ADR 0072). What the customer had to write is the same translation for eve
   the tracker's Visitors. An Event and a Tracking attempt of it record that namespace as a column
   beside the visitor id (`event_source_id`, null for the tracker's), so stitching, erasure and the
   Data export match a Visitor by both and never mix an `anonymousId` with a tracker id of the same
-  text; the export names the namespace as `tracker`, `segment` or `rudderstack`. An `identify` that
+  text. Every public surface that shows a visitor id shows the namespace beside it, as `tracker`,
+  `segment` or `rudderstack`: the Data export, the Events and Erasures export streams, the customer
+  Event and `contact.erased` webhooks (an erased Visitor is `{visitorId, namespace}`), and an
+  Erasure by visitor id takes an optional `visitorNamespace` (the tracker's by default), resolved to
+  the Workspace's Event source of that platform, none being nothing found. An `identify` that
   carries both ids binds it and stitches its Events, by the claim or the proven rule. Tracker consent does not apply: the platform filters by consent
   before it forwards, and sphericon has no browser signal to check it against.
 - **A `userId` that matches no Contact creates one, as a claim.** Its Subject ID is the `userId`, its

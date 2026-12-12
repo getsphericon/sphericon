@@ -3656,17 +3656,17 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 	}
 	return externalapiUnsubscribeResource
 }
-func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) external.ContactExportVisitorNamespace {
-	var externalapiContactExportVisitorNamespace external.ContactExportVisitorNamespace
+func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) external.VisitorNamespace {
+	var externalapiVisitorNamespace external.VisitorNamespace
 	switch source {
 	case eventsource.PlatformRudderstack:
-		externalapiContactExportVisitorNamespace = external.ContactExportVisitorNamespaceRudderstack
+		externalapiVisitorNamespace = external.VisitorNamespaceRudderstack
 	case eventsource.PlatformSegment:
-		externalapiContactExportVisitorNamespace = external.ContactExportVisitorNamespaceSegment
+		externalapiVisitorNamespace = external.VisitorNamespaceSegment
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiContactExportVisitorNamespace
+	return externalapiVisitorNamespace
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExportVisitor {
 	var externalapiContactExportVisitor external.ContactExportVisitor

@@ -56,6 +56,7 @@ import "../common/sending-rules.tsp";
 import "../common/control-group.tsp";
 import "../common/permissions.tsp";
 import "../common/signup-items.tsp";
+import "../common/visitor-namespace.tsp";
 import "./resources/consent.tsp";
 import "./resources/sms-consent.tsp";
 import "./resources/engagement-tracking.tsp";

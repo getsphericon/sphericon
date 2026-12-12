@@ -304,6 +304,9 @@ model ContactErasureInput {
 
   /** The anonymous visitor id to erase: an anonymous visitor and its events */
   visitorId?: string;
+
+  /** Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing */
+  visitorNamespace?: VisitorNamespace;
 }
 
 /** The download of `ContactExportDownload` with the rate limit headers */

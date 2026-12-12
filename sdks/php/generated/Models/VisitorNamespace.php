@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Models;
 
 use Microsoft\Kiota\Abstractions\Enum;
 
-class ContactExportVisitorNamespace extends Enum {
+class VisitorNamespace extends Enum {
     public const TRACKER = "tracker";
     public const SEGMENT = "segment";
     public const RUDDERSTACK = "rudderstack";

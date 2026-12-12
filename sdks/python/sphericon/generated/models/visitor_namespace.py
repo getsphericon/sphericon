@@ -1,6 +1,6 @@
 from enum import Enum
 
-class ContactExportVisitorNamespace(str, Enum):
+class VisitorNamespace(str, Enum):
     Tracker = "tracker",
     Segment = "segment",
     Rudderstack = "rudderstack",
