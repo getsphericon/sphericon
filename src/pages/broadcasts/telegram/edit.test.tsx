@@ -6,7 +6,6 @@ import {
   handleSiteBroadcastsOutsideWindow,
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
-  handleSiteImagesUpload,
   handleSiteIntegrationsList,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -28,7 +27,12 @@ import {
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
-import { pickPicture, servePictureUploads, UPLOADED_PICTURE } from '../../../test/pictureUpload.ts'
+import {
+  holdPictureUploads,
+  pickPicture,
+  servePictureUploads,
+  UPLOADED_PICTURE,
+} from '../../../test/pictureUpload.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
@@ -188,23 +192,14 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
 // upload answers.
 test('Save is disabled while the message picture uploads', async () => {
   const saved = serve()
-  const upload = Promise.withResolvers<Response>()
-  worker.use(handleSiteImagesUpload(async () => upload.promise))
+  const release = holdPictureUploads()
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('textbox', { name: 'Message' }).fill('Hello')
   await pickPicture(screen, 'Add an image')
 
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  upload.resolve(
-    HttpResponse.json({
-      id: testId(30),
-      url: UPLOADED_PICTURE,
-      type: 'png',
-      size: 4,
-      createdAt: TIMESTAMPS.createdAt,
-    }),
-  )
+  release()
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => saved).toMatchObject([{ content: { imageUrl: UPLOADED_PICTURE } }])

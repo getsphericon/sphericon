@@ -11,7 +11,6 @@ import {
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
   handleSiteEventsPropertyKeys,
-  handleSiteImagesUpload,
   handleSiteTagsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
@@ -46,6 +45,12 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
+import {
+  holdPictureUploads,
+  PASTED_PICTURE_NAME,
+  pastePicture,
+  UPLOADED_PICTURE,
+} from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -553,37 +558,18 @@ test('an email step is written in the editor, with its preview text and style, a
 // Closing the dialog takes the editor away, and with it the address an upload puts into the
 // message: while a picture uploads, Done is disabled and the dialog stays open.
 test('the message dialog stays open while a picture uploads', async () => {
-  // The upload answers when the test says so.
-  const upload = Promise.withResolvers<Response>()
-  const { screen } = await renderEditor(
-    stored([AUTHORED]),
-    handleSiteImagesUpload(async () => upload.promise),
-  )
+  const release = holdPictureUploads()
+  const { screen } = await renderEditor(stored([AUTHORED]))
   const dialog = await openMessage(screen)
-  const files = new DataTransfer()
-  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
   await screen.getByText('Hello').click()
-  screen
-    .getByText('Hello')
-    .element()
-    .dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
-    )
+  pastePicture(screen.getByText('Hello').element())
 
   await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeDisabled()
   await expect.element(dialog).toBeVisible()
-  upload.resolve(
-    HttpResponse.json({
-      id: testId(30),
-      url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
-      type: 'png',
-      size: 4,
-      createdAt: NOW,
-    }),
-  )
+  release()
   await expect
-    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
-    .toMatch(/^https:/)
+    .element(dialog.getByRole('img', { name: PASTED_PICTURE_NAME }))
+    .toHaveAttribute('src', UPLOADED_PICTURE)
   await expect.element(dialog.getByRole('button', { name: 'Done' })).toBeEnabled()
   await dialog.getByRole('button', { name: 'Done' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
