@@ -11823,6 +11823,13 @@ export type SiteEventResource = {
  */
 export type SiteForgotPasswordInput = {
   email: EmailAddress;
+  /**
+   * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused.
+   */
+  turnstileToken?: string;
 };
 
 /**
@@ -13265,6 +13272,13 @@ export type SiteRequireSecondFactorInput = {
  */
 export type SiteResendVerificationInput = {
   email: EmailAddress;
+  /**
+   * The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`. Required
+   * while the operator's Turnstile keys are set: a missing or refused token answers 400
+   * `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys
+   * are set. A token made for another action is refused.
+   */
+  turnstileToken?: string;
 };
 
 /**

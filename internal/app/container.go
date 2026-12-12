@@ -1521,7 +1521,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Users:           do.MustInvoke[*users.Module](i),
 		Invitations:     do.MustInvoke[*invitations.Module](i),
 		Memberships:     do.MustInvoke[*memberships.Module](i),
-		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil),
+		Requests:        users.NewRequests(do.MustInvoke[*users.Module](i), do.MustInvoke[*throttle.Attempts](i), cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)),
 		OAuth:           do.MustInvoke[*oauthclients.Module](i),
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),

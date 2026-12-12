@@ -48729,6 +48729,11 @@ func (s *SiteEventsListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteForgotPasswordInput
 type SiteForgotPasswordInput struct {
 	Email EmailAddress `json:"email"`
+	// The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `password_recovery`.
+	// Required while the operator's Turnstile keys are set: a missing or refused token answers 400
+	// `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys are
+	// set. A token made for another action is refused.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetEmail returns the value of Email.
@@ -48736,9 +48741,19 @@ func (s *SiteForgotPasswordInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteForgotPasswordInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetEmail sets the value of Email.
 func (s *SiteForgotPasswordInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // An opt-out that stands for a looked-up address or number: what it is of, how and when the person
@@ -53553,6 +53568,11 @@ func (s *SiteRequireSecondFactorInput) SetRevision(val jx.Raw) {
 // Ref: #/components/schemas/SiteResendVerificationInput
 type SiteResendVerificationInput struct {
 	Email EmailAddress `json:"email"`
+	// The token of the Turnstile widget (ADR 0237), as on Sign-up with the action `verification_resend`.
+	// Required while the operator's Turnstile keys are set: a missing or refused token answers 400
+	// `bot_check_failed`, Cloudflare not answering 503 `bot_check_unavailable`; ignored when no keys are
+	// set. A token made for another action is refused.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetEmail returns the value of Email.
@@ -53560,9 +53580,19 @@ func (s *SiteResendVerificationInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteResendVerificationInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetEmail sets the value of Email.
 func (s *SiteResendVerificationInput) SetEmail(val EmailAddress) {
 	s.Email = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteResendVerificationInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // Set a new password using a reset token.

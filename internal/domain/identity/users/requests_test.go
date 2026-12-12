@@ -21,7 +21,7 @@ func requests(env *testhelper.TestEnv) *users.Requests {
 	attempts := throttle.NewAttempts(env.DB, time.Now,
 		throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(1)),
 		throttle.WithRule(throttle.KindEmailChange, throttle.ResetRule(1)))
-	return users.NewRequests(testhelper.Module[*users.Module](env), attempts, true, true)
+	return users.NewRequests(testhelper.Module[*users.Module](env), attempts, true, true, nil)
 }
 
 // published are the account's events the test's requests published, oldest first.
@@ -38,10 +38,10 @@ func TestAPasswordResetIsPublishedForEveryAddressAndDeliveredOnlyToAUser(t *test
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	require.NoError(t, r.PasswordReset(t.Context(), "  "+fixtures.OwnerJohnEmail+" "))
-	require.NoError(t, r.PasswordReset(t.Context(), "nobody@example.com"))
-	require.NoError(t, r.PasswordReset(t.Context(), fixtures.OwnerJohnEmail))
-	require.NoError(t, r.PasswordReset(t.Context(), "   "))
+	require.NoError(t, r.PasswordReset(t.Context(), "  "+fixtures.OwnerJohnEmail+" ", ""))
+	require.NoError(t, r.PasswordReset(t.Context(), "nobody@example.com", ""))
+	require.NoError(t, r.PasswordReset(t.Context(), fixtures.OwnerJohnEmail, ""))
+	require.NoError(t, r.PasswordReset(t.Context(), "   ", ""))
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
@@ -57,9 +57,9 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	_, err := r.Verification(t.Context(), fixtures.FreshUnverifiedUserEmail, "browser-1")
+	_, err := r.Verification(t.Context(), users.ResendInput{Email: fixtures.FreshUnverifiedUserEmail, Browser: "browser-1"})
 	require.NoError(t, err)
-	_, err = r.Verification(t.Context(), fixtures.OwnerJohnEmail, "")
+	_, err = r.Verification(t.Context(), users.ResendInput{Email: fixtures.OwnerJohnEmail})
 	require.NoError(t, err)
 
 	queued := published(t, env)
