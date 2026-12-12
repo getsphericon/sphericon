@@ -21,7 +21,10 @@ import type {
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
+  SiteContactHoldings,
   SiteContactListItem,
+  SendingSource,
+  StandingOptOut,
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
@@ -696,5 +699,46 @@ export function liveAutomation(
     revision: 1,
     ...TIMESTAMPS,
     ...fields,
+  }
+}
+
+// A Condition group of the entries given, matching when all of them do.
+export const and = (...entries: SegmentCondition['entries']): SegmentCondition => ({
+  kind: 'group',
+  combinator: 'and',
+  entries,
+})
+
+// A Condition entry testing that a text property equals a value.
+export const propertyIs = (key: string, value: string): SegmentCondition['entries'][number] => ({
+  kind: 'property',
+  key,
+  test: { kind: 'text', operator: 'eq', value },
+})
+
+// A standing opt-out of a Sending source, made by hand at the start of 2026 unless the fields given
+// say otherwise.
+export function optOut(
+  sendingSource: SendingSource,
+  over: Partial<StandingOptOut> = {},
+): StandingOptOut {
+  return { sendingSource, optedOutAt: TIMESTAMPS.createdAt, via: 'manual', message: null, ...over }
+}
+
+// What a lookup holds for an address, from an all-zero baseline: a Contact not held, nothing counted,
+// no refusal standing.
+export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHoldings {
+  return {
+    addressKind: 'email_address',
+    contactHeld: false,
+    events: 0,
+    deliveryRecords: 0,
+    unsubscribes: 0,
+    suppressions: 0,
+    capturedMessages: 0,
+    standingOptOuts: [],
+    activeSuppressions: [],
+    trackingRefusals: [],
+    ...over,
   }
 }

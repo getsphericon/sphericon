@@ -7,15 +7,12 @@ import {
   handleSiteContactsLookup,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type {
-  SiteContactHoldings,
-  SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { answerOf } from '../../../test/answers.ts'
 import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { holdings, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -31,19 +28,14 @@ const workspace: SiteWorkspaceResource = workspacePayload({
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 
-// No refusal stands: the lists of an answer whose counts hold none.
-const noneStanding = { standingOptOuts: [], activeSuppressions: [], trackingRefusals: [] }
-
-const held: SiteContactHoldings = {
-  addressKind: 'email_address',
+const held = holdings({
   contactHeld: true,
   events: 12,
   deliveryRecords: 3,
   unsubscribes: 1,
   suppressions: 2,
   capturedMessages: 4,
-  ...noneStanding,
-}
+})
 
 // The text of each cell of each row of the page's table, the header row's none.
 function tableCells(screen: Screen): string[][] {
@@ -84,18 +76,7 @@ test('contacts:erase looks up an address and sees what is held as counts', async
 test('an address nothing holds says nothing is held', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({
-      body: {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 0,
-        unsubscribes: 0,
-        suppressions: 0,
-        capturedMessages: 0,
-        ...noneStanding,
-      },
-    }),
+    handleSiteContactsLookup({ body: holdings() }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -159,18 +140,7 @@ test('a found Contact can be exported by the looked-up address', async () => {
 test('Export is disabled when the address has no Contact', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({
-      body: {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 4,
-        deliveryRecords: 0,
-        unsubscribes: 0,
-        suppressions: 0,
-        capturedMessages: 0,
-        ...noneStanding,
-      },
-    }),
+    handleSiteContactsLookup({ body: holdings({ events: 4 }) }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -192,8 +162,6 @@ test('without contacts:erase the section is not offered', async () => {
     .element(screen.getByLabelText('Email address or phone number'))
     .not.toBeInTheDocument()
 })
-
-const noOptOuts = { unsubscribes: 0, suppressions: 0, capturedMessages: 0, ...noneStanding }
 
 test('Erase asks for a confirmation that says what is removed, anonymized and kept, then erases', async () => {
   const erased: (string | null)[] = []
@@ -232,16 +200,7 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup(() => Response.json(current)),
     handleSiteContactsErase(() => {
-      current = {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 0,
-        unsubscribes: 1,
-        suppressions: 2,
-        capturedMessages: 0,
-        ...noneStanding,
-      }
+      current = holdings({ unsubscribes: 1, suppressions: 2 })
       return new Response(null, { status: 204 })
     }),
   )
@@ -262,29 +221,8 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
 test('Erase is enabled for delivery records alone and disabled when only opt-outs remain', async () => {
   // What a lookup finds for each address.
   const lookups = new Map<string | null, unknown>([
-    [
-      'records@example.com',
-      {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 2,
-        ...noOptOuts,
-      },
-    ],
-    [
-      'kept@example.com',
-      {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 0,
-        unsubscribes: 1,
-        suppressions: 1,
-        capturedMessages: 0,
-        ...noneStanding,
-      },
-    ],
+    ['records@example.com', holdings({ deliveryRecords: 2 })],
+    ['kept@example.com', holdings({ unsubscribes: 1, suppressions: 1 })],
   ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
@@ -305,16 +243,7 @@ test('Erase is enabled for delivery records alone and disabled when only opt-out
 test('Erase is enabled for captured messages alone, shown as a count', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({
-      body: {
-        addressKind: 'email_address',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 0,
-        ...noOptOuts,
-        capturedMessages: 2,
-      },
-    }),
+    handleSiteContactsLookup({ body: holdings({ capturedMessages: 2 }) }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -403,7 +332,13 @@ test('an address no refusal stands for shows the empty list', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup({
-      body: { ...held, unsubscribes: 0, suppressions: 1, ...noneStanding },
+      body: holdings({
+        contactHeld: true,
+        events: 12,
+        deliveryRecords: 3,
+        suppressions: 1,
+        capturedMessages: 4,
+      }),
     }),
   )
 
@@ -420,26 +355,21 @@ test('a phone number shows its refusals without the counts and actions of an add
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup(({ request }) => {
       asked.push(new URL(request.url).searchParams.get('address'))
-      return Response.json({
-        addressKind: 'phone_number',
-        contactHeld: false,
-        events: 0,
-        deliveryRecords: 0,
-        unsubscribes: 1,
-        suppressions: 0,
-        capturedMessages: 0,
-        standingOptOuts: [
-          {
-            channel: 'sms',
-            sendingSource: { kind: 'everything' },
-            automationName: null,
-            via: 'keyword',
-            optedOutAt: '2026-01-05T00:00:00Z',
-          },
-        ],
-        activeSuppressions: [],
-        trackingRefusals: [],
-      } satisfies SiteContactHoldings)
+      return Response.json(
+        holdings({
+          addressKind: 'phone_number',
+          unsubscribes: 1,
+          standingOptOuts: [
+            {
+              channel: 'sms',
+              sendingSource: { kind: 'everything' },
+              automationName: null,
+              via: 'keyword',
+              optedOutAt: '2026-01-05T00:00:00Z',
+            },
+          ],
+        }),
+      )
     }),
   )
 
