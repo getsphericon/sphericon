@@ -48,13 +48,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -1316,10 +1320,52 @@ type Converter interface {
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhook.ErrorKind) siteapi.WebhookErrorKind
+	// What an HTTP step's dry run answered: the body when it rendered, else the error kind and its detail.
+	// goverter:map Body | optNonEmpty
+	// goverter:map ErrorKind | optDryRunErrorKind
+	// goverter:map Detail | optNonEmpty
+	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHttpStepResult
+	// A page of the Contacts a Segment matches right now.
+	// goverter:map Contacts Items
+	// goverter:map Next NextCursor | omitEmpty
+	SegmentContactPageToResource(source segments.ContactPage) siteapi.SiteSegmentContactList
+	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
+	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
 	WebhookTestResultToResource(source webhookendpoints.TestResult) siteapi.WebhookTestResult
+	// The Identity secret a regenerate answers, shown once.
+	// goverter:map Secret | optNonEmpty
+	IdentitySecretToResource(source IdentitySecret) siteapi.SiteIdentitySecretResource
+	// What an SMS's unsaved text renders to, and its part count.
+	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSmsResult
+	// The state of a User's Second factor beside the standing of their password.
+	// goverter:autoMap Status
+	// goverter:autoMap Standing
+	SecondFactorStatusToResource(source SecondFactorState) siteapi.SiteSecondFactorStatus
+	// goverter:map ID EnrollmentId
+	// goverter:map URI OtpauthUri
+	SecondFactorEnrollmentToResource(source *secondfactors.Enrollment) siteapi.SiteSecondFactorEnrollment
+	// A token a mint answers: the value shown once, and the token's resource.
+	// goverter:map Value Token
+	// goverter:map Token Resource
+	TokenMintedToResource(source apitokens.Minted) siteapi.SiteCreateTokenResponse
+	// goverter:map Value Token
+	// goverter:map Token Resource
+	PersonalTokenMintedToResource(source apitokens.Minted) siteapi.SiteCreatePersonalTokenResponse
+	// An Event source with the key shown once.
+	// goverter:map Source Resource
+	EventSourceIssuedToResource(source eventsources.Issued) siteapi.SiteEventSourceKeyResponse
+	// goverter:map Days RetentionDays | nilRetentionDays
+	AuditRetentionToResource(source auditlog.RetentionWindow) siteapi.SiteAuditRetention
+	// The Identities linked to a User beside the standing of their password.
+	// goverter:map Rows Items
+	// goverter:autoMap Standing
+	LinkedIdentitiesToResource(source LinkedIdentities) siteapi.SiteLinkedIdentities
+	// goverter:map Rows Items
+	// goverter:autoMap Standing
+	PasskeyListToResource(source PasskeyList) siteapi.SitePasskeyList
 	// The Sign-in providers the Instance enabled, for the buttons of the login and sign up pages.
 	// goverter:useEmptyOnNil:slice
 	SigninProvidersToResources(source []signinprovider.Info) []siteapi.SiteSigninProvider
@@ -2639,3 +2685,42 @@ func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload 
 
 // optNonZeroString is the string, absent when it is empty.
 func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }
+
+// optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
+func optDryRunErrorKind(kind string) siteapi.OptAutomationHttpErrorKind {
+	return convert.OptNonZero[siteapi.OptAutomationHttpErrorKind](siteapi.AutomationHttpErrorKind(kind))
+}
+
+// Standing is how a User stands with their password: whether one is set and whether the session
+// proved the identity lately. The Account pages answer it beside their own lists.
+type Standing struct {
+	PasswordSet        bool
+	IdentityProofFresh bool
+}
+
+// nilRetentionDays is the Audit log's retention window in days, null while entries are kept for good.
+func nilRetentionDays(days *int) siteapi.NilRetentionDays {
+	return siteapi.NewNilRetentionDaysFromPtr((*siteapi.RetentionDays)(convert.Int32Ptr(days)))
+}
+
+// SecondFactorState is a User's Second factor and the standing of their password.
+type SecondFactorState struct {
+	Status   secondfactors.Status
+	Standing Standing
+}
+
+// LinkedIdentities are the Identities linked to a User and the standing of their password.
+type LinkedIdentities struct {
+	Rows     []*ent.UserIdentity
+	Standing Standing
+}
+
+// PasskeyList is a User's Passkeys, whether the Instance offers Passkeys, and the standing of their password.
+type PasskeyList struct {
+	Rows      []*ent.Passkey
+	Available bool
+	Standing  Standing
+}
+
+// IdentitySecret is a Workspace's Identity secret, shown once when it is generated.
+type IdentitySecret struct{ Secret string }

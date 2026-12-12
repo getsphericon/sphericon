@@ -15,12 +15,5 @@ func (h *Handlers) AutomationsDryRunHttpStep(ctx context.Context, req *externala
 	if err != nil {
 		return nil, err
 	}
-	out := externalapi.DryRunHttpStepResult{}
-	if res.ErrorKind != "" {
-		out.ErrorKind = externalapi.NewOptAutomationHttpErrorKind(externalapi.AutomationHttpErrorKind(res.ErrorKind))
-		out.Detail = externalapi.NewOptString(res.Detail)
-	} else {
-		out.Body = externalapi.NewOptString(res.Body)
-	}
-	return &out, nil
+	return new(mapper.DryRunHttpStepToResult(res)), nil
 }

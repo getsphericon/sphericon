@@ -2,12 +2,10 @@ package external
 
 import (
 	"context"
-	"strconv"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -25,15 +23,7 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 	if err != nil {
 		return nil, err
 	}
-	results := make([]externalapi.EventResult, len(recorded.Items))
-	for i, o := range recorded.Items {
-		results[i] = externalapi.EventResult{Index: int32(i), Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}
-		if o.Err != nil {
-			results[i].Status = externalapi.EventResultStatusFailed
-			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/events/"+strconv.Itoa(i)))
-		}
-	}
-	return &externalapi.RecordEventsResult{Results: results}, nil
+	return new(mapper.EventsRecordedToResult(recorded, ctx)), nil
 }
 
 func (h *Handlers) EventActionsList(ctx context.Context, params externalapi.EventActionsListParams) (*externalapi.EventActionList, error) {

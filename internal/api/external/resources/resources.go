@@ -5,9 +5,11 @@
 package resources
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -31,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -59,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -437,6 +441,27 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
+	// A batch of Events the module recorded each on its own: a failed one carries the problem it alone
+	// would have been answered with, so the converter takes the request's context.
+	// goverter:context ctx
+	// goverter:map Items Results | eventResults
+	EventsRecordedToResult(source batch.Result[struct{}], ctx context.Context) externalapi.RecordEventsResult
+	// A batch of Contacts the module upserted each on its own, like the Events above.
+	// goverter:context ctx
+	// goverter:map Items Results | contactBatchResults
+	ContactsUpsertedToResult(source batch.Result[contacts.Result], ctx context.Context) externalapi.UpsertContactsResult
+	// What an HTTP step's dry run answered: the body when it rendered, else the error kind and its detail.
+	// goverter:map Body | optNonEmpty
+	// goverter:map ErrorKind | optDryRunErrorKind
+	// goverter:map Detail | optNonEmpty
+	DryRunHttpStepToResult(source automations.DryRunResult) externalapi.DryRunHttpStepResult
+	// What a test send answered: the status and the failure kind are left out when there are none.
+	// goverter:map Status | optStatus
+	// goverter:map Kind | optWebhookErrorKindOf
+	WebhookTestResultToResource(source webhookendpoints.TestResult) externalapi.WebhookTestResult
+	// The lint's errors and warnings of a message that is not saved.
+	// goverter:map . Errors | lintErrors
+	LintReportToResult(source emailrender.Report) externalapi.LintEmailResult
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
@@ -2209,4 +2234,69 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) externalapi
 // broadcastFigures are the figures every Channel reports of a Broadcast.
 func broadcastFigures(c Converter, st broadcasts.Stats) externalapi.BroadcastFigures {
 	return c.BroadcastFiguresToResource(st.Figures())
+}
+
+// optStatus is the HTTP status of a test send, absent when the receiver was never reached.
+func optStatus(status int) externalapi.OptInt32 {
+	return convert.OptNonZero[externalapi.OptInt32](narrow.Int32(status))
+}
+
+// optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
+func optWebhookErrorKindOf(c Converter, kind webhook.ErrorKind) externalapi.OptWebhookErrorKind {
+	if kind == "" {
+		return externalapi.OptWebhookErrorKind{}
+	}
+	return externalapi.NewOptWebhookErrorKind(c.WebhookErrorKindToResource(kind))
+}
+
+// optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
+func optDryRunErrorKind(kind string) externalapi.OptAutomationHttpErrorKind {
+	return convert.OptNonZero[externalapi.OptAutomationHttpErrorKind](externalapi.AutomationHttpErrorKind(kind))
+}
+
+// eventResults is the answer per Event of a batch, in the order of the request.
+// goverter:context ctx
+//
+//nolint:revive // goverter passes a context argument after the source
+func eventResults(items []batch.Item[struct{}], ctx context.Context) []externalapi.EventResult {
+	results := make([]externalapi.EventResult, len(items))
+	for i, o := range items {
+		results[i] = externalapi.EventResult{Index: narrow.Int32(i), Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}
+		if o.Err != nil {
+			results[i].Status = externalapi.EventResultStatusFailed
+			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/events/"+strconv.Itoa(i)))
+		}
+	}
+	return results
+}
+
+// contactBatchResults is the answer per Contact of a batch, in the order of the request.
+// goverter:context ctx
+//
+//nolint:revive // goverter passes a context argument after the source
+func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx context.Context) []externalapi.ContactBatchItemResult {
+	results := make([]externalapi.ContactBatchItemResult, len(items))
+	for i, o := range items {
+		results[i].Index = narrow.Int32(i)
+		results[i].Error = externalapi.NilProblemDetails{Null: true}
+		switch {
+		case o.Err != nil:
+			results[i].Status = externalapi.ContactBatchStatusFailed
+			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/contacts/"+strconv.Itoa(i)))
+		case o.Value.Created:
+			results[i].Status = externalapi.ContactBatchStatusCreated
+		default:
+			results[i].Status = externalapi.ContactBatchStatusUpdated
+		}
+		if o.Err == nil {
+			results[i].ContactId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](o.Value.Contact.ID))
+			results[i].Warnings = c.ContactBatchWarnings(o.Value.Warnings)
+		}
+	}
+	return results
+}
+
+// lintErrors is the one finding a message that cannot render carries, none for one that renders.
+func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFinding {
+	return c.LintFindingsToResource(report.Errors())
 }

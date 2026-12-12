@@ -31,10 +31,7 @@ func (h *Handlers) SiteTokensCreate(ctx context.Context, req *siteapi.SiteCreate
 		return nil, err
 	}
 
-	return &siteapi.SiteCreateTokenResponse{
-		Token:    minted.Value,
-		Resource: mapper.TokenToResource(minted.Token),
-	}, nil
+	return new(mapper.TokenMintedToResource(minted)), nil
 }
 
 // SiteTokensUpdate renames an active workspace API token.

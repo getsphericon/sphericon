@@ -3,13 +3,10 @@ package external
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
@@ -92,25 +89,5 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 	if err != nil {
 		return nil, err
 	}
-	outcomes := upserted.Items
-
-	results := make([]externalapi.ContactBatchItemResult, len(outcomes))
-	for i, o := range outcomes {
-		results[i].Index = int32(i)
-		results[i].Error = externalapi.NilProblemDetails{Null: true}
-		switch {
-		case o.Err != nil:
-			results[i].Status = externalapi.ContactBatchStatusFailed
-			results[i].Error = externalapi.NewNilProblemDetails(problem.ExternalItem(ctx, o.Err, "/contacts/"+strconv.Itoa(i)))
-		case o.Value.Created:
-			results[i].Status = externalapi.ContactBatchStatusCreated
-		default:
-			results[i].Status = externalapi.ContactBatchStatusUpdated
-		}
-		if o.Err == nil {
-			results[i].ContactId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](o.Value.Contact.ID))
-			results[i].Warnings = mapper.ContactBatchWarnings(o.Value.Warnings)
-		}
-	}
-	return &externalapi.UpsertContactsResult{Results: results}, nil
+	return new(mapper.ContactsUpsertedToResult(upserted, ctx)), nil
 }

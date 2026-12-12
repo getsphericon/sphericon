@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // WebhooksRegenerateSecret replaces the endpoint's signing secret. The new secret is
@@ -27,12 +26,5 @@ func (h *Handlers) WebhooksTest(ctx context.Context, req *externalapi.TestWebhoo
 	if err != nil {
 		return nil, err
 	}
-	out := externalapi.WebhookTestResult{Delivered: res.Delivered}
-	if res.Status != 0 {
-		out.Status = externalapi.NewOptInt32(narrow.Int32(res.Status))
-	}
-	if res.Kind != "" {
-		out.Kind = externalapi.NewOptWebhookErrorKind(mapper.WebhookErrorKindToResource(res.Kind))
-	}
-	return &out, nil
+	return new(mapper.WebhookTestResultToResource(res)), nil
 }

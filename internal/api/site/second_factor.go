@@ -8,7 +8,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // SiteSecondFactorGetStatus answers whether the User has a Second factor, a pending
@@ -20,10 +19,7 @@ func (h *Handlers) SiteSecondFactorGetStatus(ctx context.Context) (*siteapi.Site
 		return nil, err
 	}
 	passwordSet, proofFresh := h.passwordStanding(ctx, u)
-	return &siteapi.SiteSecondFactorStatus{
-		Enabled: st.Enabled, Pending: st.Pending, RecoveryCodesRemaining: narrow.Int32(st.RecoveryCodesRemaining),
-		PasswordSet: passwordSet, IdentityProofFresh: proofFresh,
-	}, nil
+	return new(mapper.SecondFactorStatusToResource(resources.SecondFactorState{Status: st, Standing: resources.Standing{PasswordSet: passwordSet, IdentityProofFresh: proofFresh}})), nil
 }
 
 // SiteSecondFactorStartEnrollment creates a pending TOTP secret (ADR 0020) once the User proves
@@ -34,7 +30,7 @@ func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: resources.EntityID(e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
+	return new(mapper.SecondFactorEnrollmentToResource(e)), nil
 }
 
 // SiteSecondFactorConfirmEnrollment activates the pending secret with the password

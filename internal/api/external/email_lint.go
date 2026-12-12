@@ -15,5 +15,5 @@ func (h *Handlers) EmailLintLint(ctx context.Context, req *externalapi.LintEmail
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.LintEmailResult{Errors: mapper.LintFindingsToResource(report.Errors()), Warnings: mapper.LintFindingsToResource(report.Warnings)}, nil
+	return new(mapper.LintReportToResult(report)), nil
 }

@@ -40,12 +40,16 @@ import (
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	eventsources "github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -599,6 +603,12 @@ func (c *ConverterImpl) AuditFacetsToResource(source auditlog.Facets) site.SiteA
 		siteapiSiteAuditFacets.TargetTypes[k] = source.TargetTypes[k]
 	}
 	return siteapiSiteAuditFacets
+}
+func (c *ConverterImpl) AuditRetentionToResource(source auditlog.RetentionWindow) site.SiteAuditRetention {
+	var siteapiSiteAuditRetention site.SiteAuditRetention
+	siteapiSiteAuditRetention.RetentionDays = nilRetentionDays(source.Days)
+	siteapiSiteAuditRetention.Revision = revision(source.Revision)
+	return siteapiSiteAuditRetention
 }
 func (c *ConverterImpl) AuditTargetToResource(source auditlog.View) site.AuditTarget {
 	var siteapiAuditTarget site.AuditTarget
@@ -2229,6 +2239,13 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 	}
 	return pSiteapiSiteDomainJoinResource
 }
+func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) site.DryRunHttpStepResult {
+	var siteapiDryRunHttpStepResult site.DryRunHttpStepResult
+	siteapiDryRunHttpStepResult.Body = optNonEmpty(source.Body)
+	siteapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(source.ErrorKind)
+	siteapiDryRunHttpStepResult.Detail = optNonEmpty(source.Detail)
+	return siteapiDryRunHttpStepResult
+}
 func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView) (site.SiteAutomationResource, error) {
 	var siteapiSiteAutomationResource site.SiteAutomationResource
 	var pInt64 *int64
@@ -2743,6 +2760,12 @@ func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site
 	siteapiSiteEventReference.Name = source.Name
 	return siteapiSiteEventReference
 }
+func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) site.SiteEventSourceKeyResponse {
+	var siteapiSiteEventSourceKeyResponse site.SiteEventSourceKeyResponse
+	siteapiSiteEventSourceKeyResponse.Key = source.Key
+	siteapiSiteEventSourceKeyResponse.Resource = c.EventSourceToResource(source.Source)
+	return siteapiSiteEventSourceKeyResponse
+}
 func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) site.EventSourcePlatform {
 	var siteapiEventSourcePlatform site.EventSourcePlatform
 	switch source {
@@ -2972,6 +2995,11 @@ func (c *ConverterImpl) IdentitiesToResources(source []*ent.UserIdentity) []site
 		siteapiSiteLinkedIdentityList[i] = c.IdentityToResource(source[i])
 	}
 	return siteapiSiteLinkedIdentityList
+}
+func (c *ConverterImpl) IdentitySecretToResource(source IdentitySecret) site.SiteIdentitySecretResource {
+	var siteapiSiteIdentitySecretResource site.SiteIdentitySecretResource
+	siteapiSiteIdentitySecretResource.Secret = optNonEmpty(source.Secret)
+	return siteapiSiteIdentitySecretResource
 }
 func (c *ConverterImpl) IdentityToResource(source *ent.UserIdentity) site.SiteLinkedIdentity {
 	var siteapiSiteLinkedIdentity site.SiteLinkedIdentity
@@ -3275,6 +3303,13 @@ func (c *ConverterImpl) LinkClicksToResource(source []linkclick.Clicks) []site.L
 		}
 	}
 	return siteapiLinkClicksList
+}
+func (c *ConverterImpl) LinkedIdentitiesToResource(source LinkedIdentities) site.SiteLinkedIdentities {
+	var siteapiSiteLinkedIdentities site.SiteLinkedIdentities
+	siteapiSiteLinkedIdentities.Items = c.IdentitiesToResources(source.Rows)
+	siteapiSiteLinkedIdentities.PasswordSet = source.Standing.PasswordSet
+	siteapiSiteLinkedIdentities.IdentityProofFresh = source.Standing.IdentityProofFresh
+	return siteapiSiteLinkedIdentities
 }
 func (c *ConverterImpl) LintCodeToResource(source emailrender.Code) site.LintCode {
 	var siteapiLintCode site.LintCode
@@ -3679,6 +3714,14 @@ func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.Ownersh
 	siteapiDnsRecord.Value = source.Value
 	return siteapiDnsRecord
 }
+func (c *ConverterImpl) PasskeyListToResource(source PasskeyList) site.SitePasskeyList {
+	var siteapiSitePasskeyList site.SitePasskeyList
+	siteapiSitePasskeyList.Items = c.PasskeysToResources(source.Rows)
+	siteapiSitePasskeyList.Available = source.Available
+	siteapiSitePasskeyList.PasswordSet = source.Standing.PasswordSet
+	siteapiSitePasskeyList.IdentityProofFresh = source.Standing.IdentityProofFresh
+	return siteapiSitePasskeyList
+}
 func (c *ConverterImpl) PasskeyToResource(source *ent.Passkey) site.SitePasskey {
 	var siteapiSitePasskey site.SitePasskey
 	if source != nil {
@@ -3906,6 +3949,12 @@ func (c *ConverterImpl) PersonalScopesToResources(source []tokenscope.PersonalSc
 		siteapiPersonalScopeList[i] = c.PersonalScopeToResource(source[i])
 	}
 	return siteapiPersonalScopeList
+}
+func (c *ConverterImpl) PersonalTokenMintedToResource(source apitokens.Minted) site.SiteCreatePersonalTokenResponse {
+	var siteapiSiteCreatePersonalTokenResponse site.SiteCreatePersonalTokenResponse
+	siteapiSiteCreatePersonalTokenResponse.Token = source.Value
+	siteapiSiteCreatePersonalTokenResponse.Resource = c.PersonalTokenToResource(source.Token)
+	return siteapiSiteCreatePersonalTokenResponse
 }
 func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SitePersonalTokenResource {
 	var siteapiSitePersonalTokenResource site.SitePersonalTokenResource
@@ -4421,6 +4470,37 @@ func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) sit
 	}
 	siteapiSiteEmailTemplateResource.UpdatedAt = timestampOf(pTimeTime2)
 	return siteapiSiteEmailTemplateResource
+}
+func (c *ConverterImpl) SecondFactorEnrollmentToResource(source *secondfactors.Enrollment) site.SiteSecondFactorEnrollment {
+	var siteapiSiteSecondFactorEnrollment site.SiteSecondFactorEnrollment
+	if source != nil {
+		siteapiSiteSecondFactorEnrollment.EnrollmentId = EntityID((*source).ID)
+		siteapiSiteSecondFactorEnrollment.Secret = (*source).Secret
+		siteapiSiteSecondFactorEnrollment.OtpauthUri = (*source).URI
+	}
+	return siteapiSiteSecondFactorEnrollment
+}
+func (c *ConverterImpl) SecondFactorStatusToResource(source SecondFactorState) site.SiteSecondFactorStatus {
+	var siteapiSiteSecondFactorStatus site.SiteSecondFactorStatus
+	siteapiSiteSecondFactorStatus.Enabled = source.Status.Enabled
+	siteapiSiteSecondFactorStatus.Pending = source.Status.Pending
+	siteapiSiteSecondFactorStatus.RecoveryCodesRemaining = count(source.Status.RecoveryCodesRemaining)
+	siteapiSiteSecondFactorStatus.PasswordSet = source.Standing.PasswordSet
+	siteapiSiteSecondFactorStatus.IdentityProofFresh = source.Standing.IdentityProofFresh
+	return siteapiSiteSecondFactorStatus
+}
+func (c *ConverterImpl) SegmentContactPageToResource(source segments.ContactPage) site.SiteSegmentContactList {
+	var siteapiSiteSegmentContactList site.SiteSegmentContactList
+	siteapiSiteSegmentContactList.Items = c.ContactsToResources(source.Contacts)
+	siteapiSiteSegmentContactList.NextCursor = omitEmpty(source.Next)
+	return siteapiSiteSegmentContactList
+}
+func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) site.SitePreviewSegmentResult {
+	var siteapiSitePreviewSegmentResult site.SitePreviewSegmentResult
+	siteapiSitePreviewSegmentResult.Count = count(source.Count)
+	siteapiSitePreviewSegmentResult.UnknownEngagement = count(source.UnknownEngagement)
+	siteapiSitePreviewSegmentResult.Recipients = optInt32(source.Recipients)
+	return siteapiSitePreviewSegmentResult
 }
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegmentResource, error) {
 	var siteapiSiteSegmentResource site.SiteSegmentResource
@@ -4989,6 +5069,12 @@ func (c *ConverterImpl) SmsOptOutToResource(source *confirmations.SMSOptOut) sit
 	}
 	return siteapiSmsOptOut
 }
+func (c *ConverterImpl) SmsPreviewToResult(source outboundmessages.SMSPreview) site.SitePreviewSmsResult {
+	var siteapiSitePreviewSmsResult site.SitePreviewSmsResult
+	siteapiSitePreviewSmsResult.Text = source.Text
+	siteapiSitePreviewSmsResult.Parts = count(source.Parts)
+	return siteapiSitePreviewSmsResult
+}
 func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) site.SmsStep {
 	var siteapiSmsStep site.SmsStep
 	siteapiSmsStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -5409,6 +5495,12 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTextOperator
+}
+func (c *ConverterImpl) TokenMintedToResource(source apitokens.Minted) site.SiteCreateTokenResponse {
+	var siteapiSiteCreateTokenResponse site.SiteCreateTokenResponse
+	siteapiSiteCreateTokenResponse.Token = source.Value
+	siteapiSiteCreateTokenResponse.Resource = c.TokenToResource(source.Token)
+	return siteapiSiteCreateTokenResponse
 }
 func (c *ConverterImpl) TokenToResource(source *ent.ApiToken) site.SiteApiTokenResource {
 	var siteapiSiteApiTokenResource site.SiteApiTokenResource

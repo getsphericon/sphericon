@@ -18,9 +18,7 @@ func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedI
 		return nil, err
 	}
 	passwordSet, proofFresh := h.passwordStanding(ctx, u)
-	return &siteapi.SiteLinkedIdentities{
-		Items: mapper.IdentitiesToResources(rows), PasswordSet: passwordSet, IdentityProofFresh: proofFresh,
-	}, nil
+	return new(mapper.LinkedIdentitiesToResource(resources.LinkedIdentities{Rows: rows, Standing: resources.Standing{PasswordSet: passwordSet, IdentityProofFresh: proofFresh}})), nil
 }
 
 // SiteIdentitiesLink begins linking a provider account to the session User once they prove their

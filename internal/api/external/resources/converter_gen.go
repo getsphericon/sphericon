@@ -4,6 +4,7 @@
 package resources
 
 import (
+	"context"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
@@ -54,6 +55,7 @@ import (
 	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
 	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	closedset "github.com/getsphericon/sphericon/internal/kernel/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -1329,6 +1331,11 @@ func (c *ConverterImpl) ContactsToResources(source []*ent.Contact) []external.Co
 	}
 	return externalapiContactResourceList
 }
+func (c *ConverterImpl) ContactsUpsertedToResult(source batch.Result[contacts.Result], context context.Context) external.UpsertContactsResult {
+	var externalapiUpsertContactsResult external.UpsertContactsResult
+	externalapiUpsertContactsResult.Results = contactBatchResults(c, source.Items, context)
+	return externalapiUpsertContactsResult
+}
 func (c *ConverterImpl) ControlGroupComparisonToResource(source orders.Comparison) external.ControlGroupComparison {
 	var externalapiControlGroupComparison external.ControlGroupComparison
 	externalapiControlGroupComparison.ControlGroup = source.ControlGroup
@@ -1523,6 +1530,13 @@ func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) extern
 	externalapiDnsRecord.Host = source.Host
 	externalapiDnsRecord.Value = source.Value
 	return externalapiDnsRecord
+}
+func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) external.DryRunHttpStepResult {
+	var externalapiDryRunHttpStepResult external.DryRunHttpStepResult
+	externalapiDryRunHttpStepResult.Body = optNonEmpty(source.Body)
+	externalapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(source.ErrorKind)
+	externalapiDryRunHttpStepResult.Detail = optNonEmpty(source.Detail)
+	return externalapiDryRunHttpStepResult
 }
 func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
@@ -1862,6 +1876,11 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 	}
 	return externalapiContactExportEvent
 }
+func (c *ConverterImpl) EventsRecordedToResult(source batch.Result[struct{}], context context.Context) external.RecordEventsResult {
+	var externalapiRecordEventsResult external.RecordEventsResult
+	externalapiRecordEventsResult.Results = eventResults(source.Items, context)
+	return externalapiRecordEventsResult
+}
 func (c *ConverterImpl) FrequencyCapChannelToResource(source channels.Channel) external.FrequencyCapChannel {
 	var externalapiFrequencyCapChannel external.FrequencyCapChannel
 	switch source {
@@ -2155,6 +2174,12 @@ func (c *ConverterImpl) LintFindingsToResource(source []emailrender.Finding) []e
 		externalapiLintFindingList[i] = c.LintFindingToResource(source[i])
 	}
 	return externalapiLintFindingList
+}
+func (c *ConverterImpl) LintReportToResult(source emailrender.Report) external.LintEmailResult {
+	var externalapiLintEmailResult external.LintEmailResult
+	externalapiLintEmailResult.Errors = lintErrors(c, source)
+	externalapiLintEmailResult.Warnings = c.LintFindingsToResource(source.Warnings)
+	return externalapiLintEmailResult
 }
 func (c *ConverterImpl) MailFromRecordToResource(source sendingdomains.MailFromRecord) external.MailFromRecord {
 	var externalapiMailFromRecord external.MailFromRecord
@@ -3823,6 +3848,13 @@ func (c *ConverterImpl) WebhookList(source pagination.NewestPage[external.Webhoo
 	externalapiWebhookList.Items = source.Items
 	externalapiWebhookList.NextCursor = omitEmpty(source.Next)
 	return &externalapiWebhookList
+}
+func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.TestResult) external.WebhookTestResult {
+	var externalapiWebhookTestResult external.WebhookTestResult
+	externalapiWebhookTestResult.Delivered = source.Delivered
+	externalapiWebhookTestResult.Status = optStatus(source.Status)
+	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
+	return externalapiWebhookTestResult
 }
 func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.WebhookResource {
 	var externalapiWebhookResource external.WebhookResource
