@@ -113,7 +113,7 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 	firedOn := func() []string {
 		listed, err := author.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleId: rule.Response.ID})
 		require.NoError(t, err)
-		return lo.Map(listed.Response.Items, func(f externalapi.RuleFiringResource, _ int) string { return f.EventSourceId })
+		return lo.Map(listed.Items, func(f externalapi.RuleFiringResource, _ int) string { return f.EventSourceId })
 	}
 
 	bobOrders(t, shop, "F-1")

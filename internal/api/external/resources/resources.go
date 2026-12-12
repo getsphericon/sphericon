@@ -84,6 +84,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 // automationVersionOrNull is a version of the Automation, or null when it has none.
@@ -439,33 +440,23 @@ type Converter interface {
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
-	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
-	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
-	// handler runs, SphericonVersion, which the version middleware writes, and IdempotentReplayed,
-	// which only the Idempotency-Key replay writes: each has one writer, so a handler leaves them
-	// unset. A converter ignores them one by one: goverter has no setting that ignores a field in
-	// every method of a converter, and the wrappers are distinct generated types.
+	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (sdks/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | contactLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
-	// 0210). Its figures are derived from its recipients and their Outbound messages, which the
-	// mapper cannot see: the handler attaches them (BroadcastFiguresToResource).
-	// goverter:ignore Stats
-	// Recipients are counted by Schedule (ADR 0149): the handler attaches them to its answer.
-	// goverter:ignore Recipients
-	// The unsent are counted by Cancel (ADR 0150): the handler attaches them to its answer.
-	// goverter:ignore Unsent
-	BroadcastToSummary(source *ent.Broadcast) externalapi.BroadcastSummary
+	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
+	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
+	// goverter:autoMap Broadcast
+	// goverter:map Stats | broadcastFigures
+	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
 	// goverter:map Sent SentCount
@@ -497,97 +488,79 @@ type Converter interface {
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
 	// A Broadcast summary a write answers: its Revision is the ETag a later write names (ADR 0222).
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response | keepSummary
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastSummarized(source externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | broadcastLocation
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | automationResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	AutomationETagged(source *ent.Automation) (externalapi.AutomationsGetOKHeaders, error)
 	// An Automation a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | automationLocation
 	// goverter:map . Response | automationResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	AutomationCreated(source *ent.Automation) (externalapi.AutomationResourceHeaders, error)
 	// A Rule a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | ruleResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	RuleETagged(source *ent.Rule) (externalapi.RulesGetOKHeaders, error)
 	// A Rule a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | ruleLocation
 	// goverter:map . Response | ruleResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	RuleCreated(source *ent.Rule) (externalapi.RuleResourceHeaders, error)
 	// A Segment a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | segmentResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SegmentETagged(source *ent.Segment) (externalapi.SegmentsGetOKHeaders, error)
 	// A Segment a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | segmentLocation
 	// goverter:map . Response | segmentResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
 	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | templateResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TemplateETagged(source *ent.EmailTemplate) externalapi.TemplatesGetOKHeaders
 	// A Template a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | templateLocation
 	// goverter:map . Response | templateResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TemplateCreated(source *ent.EmailTemplate) externalapi.TemplateResourceHeaders
 	// A Custom field a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | customFieldResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	CustomFieldETagged(source *ent.CustomField) externalapi.CustomFieldResourceHeaders
 	// The Brand kit a read answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BrandKitETagged(source brandkits.Kit) externalapi.BrandKitResourceHeaders
 	// A Suppression a create answers: where it is read.
 	// goverter:map ID Location | suppressionLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SuppressionCreated(source *ent.Suppression) externalapi.SuppressionResourceHeaders
 	// An Unsubscribe a create answers: where it is read.
 	// goverter:map ID Location | unsubscribeLocation
 	// goverter:map . Response | unsubscribeResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	UnsubscribeCreated(source *ent.Unsubscribe) externalapi.UnsubscribeResourceHeaders
 	// A Confirmation a create answers: where it is read.
 	// goverter:map ID Location | confirmationLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ConfirmationCreated(source *ent.Confirmation) externalapi.ConfirmationResourceHeaders
 	// An Engagement tracking consent a create answers: where it is read.
 	// goverter:map Consent.ID Location | engagementTrackingLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	EngagementTrackingCreated(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsentHeaders
 	// A minted token a create answers, with its secret, once, and where it is read.
 	// goverter:map Token Location | tokenLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TokenMinted(source apitokens.Minted) externalapi.CreateApiTokenResponseHeaders
 	// goverter:map Value Token
 	// goverter:map Token TokenInfo
@@ -596,45 +569,38 @@ type Converter interface {
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WebhookETagged(source externalapi.WebhookResource) externalapi.WebhooksGetOKHeaders
 	// A Webhook a create answers: where it is read and its Revision as the ETag.
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map ID Location | webhookLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WebhookCreated(source externalapi.WebhookResource) externalapi.WebhookResourceHeaders
 	// An Integration a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	IntegrationETagged(source externalapi.IntegrationResource) externalapi.IntegrationsGetOKHeaders
 	// An Integration a create answers: where it is read and its Revision as the ETag.
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map ID Location | integrationLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	IntegrationCreated(source externalapi.IntegrationResource) externalapi.IntegrationResourceHeaders
 	// The Workspace a read answers: its Revision is the ETag (ADR 0222).
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WorkspaceETagged(source externalapi.WorkspaceResource) externalapi.WorkspaceResourceHeaders
 	// A Sending domain a create answers: where it is read.
 	// goverter:skipCopySameType
 	// goverter:map ID Location | sendingDomainLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SendingDomainCreated(source externalapi.SendingDomainResource) externalapi.SendingDomainResourceHeaders
 	// A Tracking domain a create answers: where it is read.
 	// goverter:skipCopySameType
 	// goverter:map ID Location | trackingDomainLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TrackingDomainCreated(source externalapi.TrackingDomainResource) externalapi.TrackingDomainResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
@@ -815,7 +781,8 @@ type Converter interface {
 	ApplyTagStepToResource(source automations.TagView) externalapi.ApplyTagStep
 	RemoveTagStepToResource(source automations.TagView) externalapi.RemoveTagStep
 	// The URL and the signing secret are never read back: they read blank (ADR 0206).
-	// goverter:ignore URL Secret
+	// goverter:map URL | blank
+	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) externalapi.HttpStep
 	EndStepToResource(source automations.EndView) externalapi.EndStep
 	BranchStepToResource(source automations.BranchView) (externalapi.BranchStep, error)
@@ -835,19 +802,17 @@ type Converter interface {
 	WaitForEventStepToResource(source automations.WaitForEventView) (externalapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (externalapi.SplitPath, error)
 	// A header's value is never read back: it reads blank (ADR 0206).
-	// goverter:ignore Value
+	// goverter:map Value | blank
 	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
 	TelegramButtonToResource(source telegramrender.Button) externalapi.TelegramButton
 
-	// The config is a oneOf the generator cannot express, and the params, hook URL and
-	// retiring secrets come from the integrations module (decryption, instance URL), and
-	// the Provider limit from providerlimit.Module.Statuses: the handler attaches them.
-	// goverter:ignore Config
-	// goverter:ignore Params
-	// goverter:ignore SecretsRetiring
-	// goverter:ignore HookUrl
-	// goverter:ignore ProviderLimit
-	IntegrationToResource(source *ent.Integration) externalapi.IntegrationResource
+	// The Integration's View: the row by name, and beside it what the integrations module built (the
+	// params as /api shows them, the hook URL, the retiring secrets and the Provider limit). The
+	// config is a oneOf, which integrationConfig wraps.
+	// goverter:autoMap Row
+	// goverter:map Config | integrationConfig
+	// goverter:map . Params | maskedParams
+	IntegrationToResource(source integrations.View) externalapi.IntegrationResource
 
 	// A Message is the delivery record of one send: its status folds in what the provider reported.
 	// goverter:map ClaimedAt CreatedAt
@@ -905,15 +870,14 @@ type Converter interface {
 	ProviderLimitToStatus(source providerlimit.Status) externalapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
 	SendCapToResource(source providerlimit.SendCapStatus) externalapi.SendCap
-	// The Send cap that applies (outboundmessages.Module.SendCapStatus), null when none does.
-	SendCapStatusToResource(source *providerlimit.SendCapStatus) externalapi.NilSendCap
 
 	// The numeric key stays internal: the contract's id is the Workspace id.
-	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
-	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
-	// goverter:ignore SendCap
-	// goverter:map . PostalAddress | workspaceAddress
-	WorkspaceToResource(source *ent.Workspace) externalapi.WorkspaceResource
+	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus),
+	// which the Summary carries beside the row.
+	// goverter:autoMap Workspace
+	// goverter:map SendCap SendCap
+	// goverter:map Workspace PostalAddress | workspaceAddress
+	WorkspaceToResource(source workspaceview.Summary) externalapi.WorkspaceResource
 	// goverter:map Line2 Line2 | optNonEmpty
 	// goverter:map Line3 Line3 | optNonEmpty
 	// goverter:map Sublocality Sublocality | optNonEmpty
@@ -2210,3 +2174,39 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) externalapi.NilSe
 func EntityID(key int64) externalapi.EntityId { return convert.ID[externalapi.EntityId](key) }
 
 func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }
+
+// blank is a secret the contract never reads back: it reads blank (ADR 0206).
+func blank() string { return "" }
+
+// maskedParams is the Integration's params as /api reads them: each secret with a stored value shown
+// as its mask.
+func maskedParams(v integrations.View) externalapi.JsonObject {
+	return externalapi.JsonObject(v.MaskedParams())
+}
+
+// integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
+// of the provider it is for.
+func integrationConfig(c Converter, cfg integrations.RedactedConfig) externalapi.IntegrationConfig {
+	switch cfg.Kind() {
+	case integrations.KindSMTP:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}
+	case integrations.KindSESCompatible:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}
+	case integrations.KindSES:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}
+	case integrations.KindInbox:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
+	case integrations.KindTelegram:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}
+	case integrations.KindTwilioAPIKey:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}
+	case integrations.KindTwilioAuthToken:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
+	}
+	return externalapi.IntegrationConfig{}
+}
+
+// broadcastFigures are the figures every Channel reports of a Broadcast.
+func broadcastFigures(c Converter, st broadcasts.Stats) externalapi.BroadcastFigures {
+	return c.BroadcastFiguresToResource(st.Figures())
+}

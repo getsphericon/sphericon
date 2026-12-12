@@ -30,9 +30,9 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	}
 	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
-	u, err := url.Parse(link.Response.URL)
+	u, err := url.Parse(link.URL)
 	require.NoError(t, err)
-	return u.Query().Get("start"), &link.Response
+	return u.Query().Get("start"), link
 }
 
 // onBot names the bot a link is issued for.

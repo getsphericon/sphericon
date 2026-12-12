@@ -31,7 +31,7 @@ func TestTagChangesRecordSystemEvents(t *testing.T) {
 	}
 	remove := func() {
 		t.Helper()
-		_, err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: bob, TagId: tagIDNamed(ctx, t, c, "vip")})
+		err := c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactId: bob, TagId: tagIDNamed(ctx, t, c, "vip")})
 		require.NoError(t, err)
 	}
 

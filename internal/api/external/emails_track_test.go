@@ -39,7 +39,7 @@ func sendLinked(t *testing.T, env *testhelper.TestEnv, dest string, track extern
 		Track:       track,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	return &res.Response
+	return res
 }
 
 func get(t *testing.T, env *testhelper.TestEnv, path string) *httptest.ResponseRecorder {

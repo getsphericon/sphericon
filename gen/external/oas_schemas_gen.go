@@ -121,65 +121,6 @@ func (s *ApiTokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// ApiTokenInfoHeaders wraps ApiTokenInfo with response headers.
-type ApiTokenInfoHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ApiTokenInfo
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ApiTokenInfoHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ApiTokenInfoHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ApiTokenInfoHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ApiTokenInfoHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ApiTokenInfoHeaders) GetResponse() ApiTokenInfo {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ApiTokenInfoHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ApiTokenInfoHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ApiTokenInfoHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ApiTokenInfoHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ApiTokenInfoHeaders) SetResponse(val ApiTokenInfo) {
-	s.Response = val
-}
-
 // A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/ApiTokenList
@@ -207,65 +148,6 @@ func (s *ApiTokenList) SetItems(val []ApiTokenInfo) {
 // SetNextCursor sets the value of NextCursor.
 func (s *ApiTokenList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// ApiTokenListHeaders wraps ApiTokenList with response headers.
-type ApiTokenListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ApiTokenList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ApiTokenListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ApiTokenListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ApiTokenListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ApiTokenListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ApiTokenListHeaders) GetResponse() ApiTokenList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ApiTokenListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ApiTokenListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ApiTokenListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ApiTokenListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ApiTokenListHeaders) SetResponse(val ApiTokenList) {
-	s.Response = val
 }
 
 // Every API token scope: the one vocabulary of the external API.
@@ -1203,65 +1085,6 @@ func (s *AttentionList) GetItems() []AttentionItem {
 // SetItems sets the value of Items.
 func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
-}
-
-// AttentionListHeaders wraps AttentionList with response headers.
-type AttentionListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AttentionList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AttentionListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AttentionListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AttentionListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AttentionListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AttentionListHeaders) GetResponse() AttentionList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AttentionListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AttentionListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AttentionListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AttentionListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AttentionListHeaders) SetResponse(val AttentionList) {
-	s.Response = val
 }
 
 // The object that needs attention, by `type`.
@@ -2955,65 +2778,6 @@ func (s *AuditEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// AuditEntryListHeaders wraps AuditEntryList with response headers.
-type AuditEntryListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AuditEntryList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AuditEntryListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AuditEntryListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AuditEntryListHeaders) GetResponse() AuditEntryList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AuditEntryListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AuditEntryListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
-	s.Response = val
-}
-
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
 type AuditEntryResource struct {
@@ -3181,52 +2945,7 @@ func (s *AuditTarget) SetName(val NilString) {
 }
 
 // AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
-type AuthTokensDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AuthTokensDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AuthTokensDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AuthTokensDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AuthTokensDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AuthTokensDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AuthTokensDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AuthTokensDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AuthTokensDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type AuthTokensDeleteNoContent struct{}
 
 // Who wrote a change to an authored object (ADR 0132).
 // Ref: #/components/schemas/Author
@@ -3493,65 +3212,6 @@ func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
-// AutomationDraftReviewHeaders wraps AutomationDraftReview with response headers.
-type AutomationDraftReviewHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AutomationDraftReview
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationDraftReviewHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationDraftReviewHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationDraftReviewHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationDraftReviewHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AutomationDraftReviewHeaders) GetResponse() AutomationDraftReview {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationDraftReviewHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationDraftReviewHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationDraftReviewHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AutomationDraftReviewHeaders) SetResponse(val AutomationDraftReview) {
-	s.Response = val
-}
-
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -3673,65 +3333,6 @@ func (s *AutomationList) SetItems(val []AutomationResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *AutomationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// AutomationListHeaders wraps AutomationList with response headers.
-type AutomationListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AutomationList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AutomationListHeaders) GetResponse() AutomationList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AutomationListHeaders) SetResponse(val AutomationList) {
-	s.Response = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -4214,65 +3815,6 @@ func (s *AutomationReport) SetWaitUntilSteps(val []AutomationWaitUntilFigures) {
 	s.WaitUntilSteps = val
 }
 
-// AutomationReportHeaders wraps AutomationReport with response headers.
-type AutomationReportHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AutomationReport
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationReportHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationReportHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationReportHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationReportHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AutomationReportHeaders) GetResponse() AutomationReport {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationReportHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationReportHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationReportHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationReportHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AutomationReportHeaders) SetResponse(val AutomationReport) {
-	s.Response = val
-}
-
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -4449,13 +3991,9 @@ func (s *AutomationResource) SetUpdatedAt(val Timestamp) {
 
 // AutomationResourceHeaders wraps AutomationResource with response headers.
 type AutomationResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AutomationResource
+	ETag     string
+	Location string
+	Response AutomationResource
 }
 
 // GetETag returns the value of ETag.
@@ -4463,29 +4001,9 @@ func (s *AutomationResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *AutomationResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -4498,29 +4016,9 @@ func (s *AutomationResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *AutomationResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -6046,37 +5544,13 @@ func (s *AutomationWaitUntilFigures) SetBeyondBound(val int32) {
 
 // AutomationsGetOKHeaders wraps AutomationResource with response headers.
 type AutomationsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           AutomationResource
+	ETag     string
+	Response AutomationResource
 }
 
 // GetETag returns the value of ETag.
 func (s *AutomationsGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -6087,26 +5561,6 @@ func (s *AutomationsGetOKHeaders) GetResponse() AutomationResource {
 // SetETag sets the value of ETag.
 func (s *AutomationsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -8679,37 +8133,13 @@ func (s *BrandKitResource) SetRevision(val Revision) {
 
 // BrandKitResourceHeaders wraps BrandKitResource with response headers.
 type BrandKitResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BrandKitResource
+	ETag     string
+	Response BrandKitResource
 }
 
 // GetETag returns the value of ETag.
 func (s *BrandKitResourceHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BrandKitResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BrandKitResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BrandKitResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BrandKitResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -8720,26 +8150,6 @@ func (s *BrandKitResourceHeaders) GetResponse() BrandKitResource {
 // SetETag sets the value of ETag.
 func (s *BrandKitResourceHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BrandKitResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BrandKitResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BrandKitResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BrandKitResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -9005,65 +8415,6 @@ func (s *BroadcastList) SetItems(val []BroadcastSummary) {
 // SetNextCursor sets the value of NextCursor.
 func (s *BroadcastList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// BroadcastListHeaders wraps BroadcastList with response headers.
-type BroadcastListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastListHeaders) GetResponse() BroadcastList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastListHeaders) SetResponse(val BroadcastList) {
-	s.Response = val
 }
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
@@ -9404,65 +8755,6 @@ func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 
-// BroadcastReportHeaders wraps BroadcastReport with response headers.
-type BroadcastReportHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastReport
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastReportHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastReportHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastReportHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastReportHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastReportHeaders) GetResponse() BroadcastReport {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastReportHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastReportHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastReportHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastReportHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
-	s.Response = val
-}
-
 // A broadcast of any Channel, by its `channel` (ADR 0222): it has one address, `/broadcasts/{id}`, and
 // its `content` is its Channel's.
 // Ref: #/components/schemas/BroadcastResource
@@ -9482,13 +8774,9 @@ func (s *BroadcastResource) SetOneOf(val BroadcastResourceSum) {
 
 // BroadcastResourceHeaders wraps BroadcastResource with response headers.
 type BroadcastResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastResource
+	ETag     string
+	Location string
+	Response BroadcastResource
 }
 
 // GetETag returns the value of ETag.
@@ -9496,29 +8784,9 @@ func (s *BroadcastResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *BroadcastResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -9531,29 +8799,9 @@ func (s *BroadcastResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *BroadcastResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -9715,65 +8963,6 @@ func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
 // SetHosts sets the value of Hosts.
 func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
-}
-
-// BroadcastReviewHeaders wraps BroadcastReview with response headers.
-type BroadcastReviewHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastReview
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastReviewHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastReviewHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastReviewHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastReviewHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *BroadcastReviewHeaders) GetResponse() BroadcastReview {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastReviewHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastReviewHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastReviewHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastReviewHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
-	s.Response = val
 }
 
 // Broadcast lifecycle status.
@@ -10056,37 +9245,13 @@ func (s *BroadcastSummary) SetStats(val BroadcastFigures) {
 
 // BroadcastSummaryHeaders wraps BroadcastSummary with response headers.
 type BroadcastSummaryHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastSummary
+	ETag     string
+	Response BroadcastSummary
 }
 
 // GetETag returns the value of ETag.
 func (s *BroadcastSummaryHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastSummaryHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastSummaryHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastSummaryHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastSummaryHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -10099,26 +9264,6 @@ func (s *BroadcastSummaryHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastSummaryHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastSummaryHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastSummaryHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastSummaryHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetResponse sets the value of Response.
 func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
@@ -10126,37 +9271,13 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 
 // BroadcastsGetOKHeaders wraps BroadcastResource with response headers.
 type BroadcastsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           BroadcastResource
+	ETag     string
+	Response BroadcastResource
 }
 
 // GetETag returns the value of ETag.
 func (s *BroadcastsGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -10169,78 +9290,13 @@ func (s *BroadcastsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetResponse sets the value of Response.
 func (s *BroadcastsGetOKHeaders) SetResponse(val BroadcastResource) {
 	s.Response = val
 }
 
 // BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
-type BroadcastsTestSendNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastsTestSendNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastsTestSendNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastsTestSendNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastsTestSendNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastsTestSendNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastsTestSendNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastsTestSendNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type BroadcastsTestSendNoContent struct{}
 
 func (*BroadcastsTestSendNoContent) broadcastsTestSendRes() {}
 
@@ -10298,65 +9354,6 @@ func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
 // SetNextCursor sets the value of NextCursor.
 func (s *CapturedMessageList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// CapturedMessageListHeaders wraps CapturedMessageList with response headers.
-type CapturedMessageListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           CapturedMessageList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessageListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *CapturedMessageListHeaders) GetResponse() CapturedMessageList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessageListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
-	s.Response = val
 }
 
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
@@ -10543,65 +9540,6 @@ func (s *CapturedMessageResource) SetHeaders(val []CapturedMessageHeader) {
 // SetLinks sets the value of Links.
 func (s *CapturedMessageResource) SetLinks(val []string) {
 	s.Links = val
-}
-
-// CapturedMessageResourceHeaders wraps CapturedMessageResource with response headers.
-type CapturedMessageResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           CapturedMessageResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessageResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessageResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessageResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessageResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *CapturedMessageResourceHeaders) GetResponse() CapturedMessageResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessageResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessageResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessageResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessageResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *CapturedMessageResourceHeaders) SetResponse(val CapturedMessageResource) {
-	s.Response = val
 }
 
 // A Captured message as the list shows it: without the content.
@@ -10807,100 +9745,10 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 }
 
 // CapturedMessagesDeleteAllNoContent is response for CapturedMessagesDeleteAll operation.
-type CapturedMessagesDeleteAllNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessagesDeleteAllNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessagesDeleteAllNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessagesDeleteAllNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessagesDeleteAllNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessagesDeleteAllNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessagesDeleteAllNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessagesDeleteAllNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessagesDeleteAllNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type CapturedMessagesDeleteAllNoContent struct{}
 
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
-type CapturedMessagesDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessagesDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessagesDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessagesDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessagesDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessagesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessagesDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessagesDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessagesDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type CapturedMessagesDeleteNoContent struct{}
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
@@ -11512,65 +10360,6 @@ func (s *ConfirmationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// ConfirmationListHeaders wraps ConfirmationList with response headers.
-type ConfirmationListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ConfirmationList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ConfirmationListHeaders) GetResponse() ConfirmationList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
-	s.Response = val
-}
-
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
 // with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A
@@ -11648,65 +10437,6 @@ func (s *ConfirmationRequestResult) SetStatus(val ConfirmationRequestStatus) {
 	s.Status = val
 }
 
-// ConfirmationRequestResultHeaders wraps ConfirmationRequestResult with response headers.
-type ConfirmationRequestResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ConfirmationRequestResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationRequestResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationRequestResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationRequestResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationRequestResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ConfirmationRequestResultHeaders) GetResponse() ConfirmationRequestResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationRequestResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationRequestResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationRequestResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationRequestResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestResult) {
-	s.Response = val
-}
-
 // What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the
 // address already holds a Confirmation and gets none (`confirmed`).
 // Ref: #/components/schemas/ConfirmationRequestStatus
@@ -11751,11 +10481,11 @@ func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-type ConfirmationRequestsCreateAccepted ConfirmationRequestResultHeaders
+type ConfirmationRequestsCreateAccepted ConfirmationRequestResult
 
 func (*ConfirmationRequestsCreateAccepted) confirmationRequestsCreateRes() {}
 
-type ConfirmationRequestsCreateOK ConfirmationRequestResultHeaders
+type ConfirmationRequestsCreateOK ConfirmationRequestResult
 
 func (*ConfirmationRequestsCreateOK) confirmationRequestsCreateRes() {}
 
@@ -11863,17 +10593,8 @@ func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 
 // ConfirmationResourceHeaders wraps ConfirmationResource with response headers.
 type ConfirmationResourceHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ConfirmationResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response ConfirmationResource
 }
 
 // GetLocation returns the value of Location.
@@ -11881,29 +10602,9 @@ func (s *ConfirmationResourceHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *ConfirmationResourceHeaders) GetResponse() ConfirmationResource {
 	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
 }
 
 // SetLocation sets the value of Location.
@@ -11911,82 +10612,8 @@ func (s *ConfirmationResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
-// SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetResponse sets the value of Response.
 func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
-	s.Response = val
-}
-
-// ConfirmationsGetOKHeaders wraps ConfirmationResource with response headers.
-type ConfirmationsGetOKHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ConfirmationResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ConfirmationsGetOKHeaders) GetResponse() ConfirmationResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
@@ -12650,65 +11277,6 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 	s.Broadcasts = val
 }
 
-// ContactConsentHeaders wraps ContactConsent with response headers.
-type ContactConsentHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactConsent
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactConsentHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactConsentHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactConsentHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactConsentHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactConsentHeaders) GetResponse() ContactConsent {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactConsentHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactConsentHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactConsentHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactConsentHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
-	s.Response = val
-}
-
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -12793,52 +11361,7 @@ func (s *ContactErasureInput) SetVisitorNamespace(val OptVisitorNamespace) {
 }
 
 // ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
-type ContactErasuresCreateNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactErasuresCreateNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactErasuresCreateNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactErasuresCreateNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type ContactErasuresCreateNoContent struct{}
 
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
 // clicked, is in `outboundMessages`).
@@ -13309,30 +11832,12 @@ func (s *ContactExportDocument) SetBroadcastRecipients(val []ContactExportBroadc
 // ContactExportDocumentHeaders wraps ContactExportDocument with response headers.
 type ContactExportDocumentHeaders struct {
 	ContentDisposition string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
 	Response           ContactExportDocument
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
 func (s *ContactExportDocumentHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactExportDocumentHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactExportDocumentHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactExportDocumentHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -13343,21 +11848,6 @@ func (s *ContactExportDocumentHeaders) GetResponse() ContactExportDocument {
 // SetContentDisposition sets the value of ContentDisposition.
 func (s *ContactExportDocumentHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactExportDocumentHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactExportDocumentHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactExportDocumentHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -14252,30 +12742,12 @@ func (s ContactExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err
 // ContactExportsCreateOKApplicationOctetStreamHeaders wraps ContactExportsCreateOKApplicationOctetStream with response headers.
 type ContactExportsCreateOKApplicationOctetStreamHeaders struct {
 	ContentDisposition string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
 	Response           ContactExportsCreateOKApplicationOctetStream
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
 func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -14286,21 +12758,6 @@ func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) GetResponse() Cont
 // SetContentDisposition sets the value of ContentDisposition.
 func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactExportsCreateOKApplicationOctetStreamHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -14337,65 +12794,6 @@ func (s *ContactList) SetItems(val []ContactResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *ContactList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// ContactListHeaders wraps ContactList with response headers.
-type ContactListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactListHeaders) GetResponse() ContactList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactListHeaders) SetResponse(val ContactList) {
-	s.Response = val
 }
 
 // Contact resource.
@@ -14599,13 +12997,9 @@ func (s *ContactResource) SetUpdatedAt(val Timestamp) {
 
 // ContactResourceHeaders wraps ContactResource with response headers.
 type ContactResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactResource
+	ETag     string
+	Location string
+	Response ContactResource
 }
 
 // GetETag returns the value of ETag.
@@ -14613,29 +13007,9 @@ func (s *ContactResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *ContactResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -14648,29 +13022,9 @@ func (s *ContactResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *ContactResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -14679,86 +13033,17 @@ func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 }
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
-type ContactsDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactsDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactsDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactsDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactsDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactsDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactsDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type ContactsDeleteNoContent struct{}
 
 // ContactsGetOKHeaders wraps ContactResource with response headers.
 type ContactsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ContactResource
+	ETag     string
+	Response ContactResource
 }
 
 // GetETag returns the value of ETag.
 func (s *ContactsGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ContactsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -14769,26 +13054,6 @@ func (s *ContactsGetOKHeaders) GetResponse() ContactResource {
 // SetETag sets the value of ETag.
 func (s *ContactsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ContactsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -15002,65 +13267,6 @@ func (s *ControlGroupReport) SetPeriods(val []ControlGroupPeriodReport) {
 	s.Periods = val
 }
 
-// ControlGroupReportHeaders wraps ControlGroupReport with response headers.
-type ControlGroupReportHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           ControlGroupReport
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ControlGroupReportHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ControlGroupReportHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ControlGroupReportHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ControlGroupReportHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *ControlGroupReportHeaders) GetResponse() ControlGroupReport {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ControlGroupReportHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ControlGroupReportHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ControlGroupReportHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ControlGroupReportHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
-	s.Response = val
-}
-
 type ControlGroupShare int32
 
 type CountryCode string
@@ -15130,17 +13336,8 @@ func (s *CreateApiTokenResponse) SetTokenInfo(val ApiTokenInfo) {
 
 // CreateApiTokenResponseHeaders wraps CreateApiTokenResponse with response headers.
 type CreateApiTokenResponseHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           CreateApiTokenResponse
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CreateApiTokenResponseHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response CreateApiTokenResponse
 }
 
 // GetLocation returns the value of Location.
@@ -15148,49 +13345,14 @@ func (s *CreateApiTokenResponseHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *CreateApiTokenResponseHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CreateApiTokenResponseHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CreateApiTokenResponseHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *CreateApiTokenResponseHeaders) GetResponse() CreateApiTokenResponse {
 	return s.Response
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CreateApiTokenResponseHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *CreateApiTokenResponseHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CreateApiTokenResponseHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CreateApiTokenResponseHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CreateApiTokenResponseHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -17434,65 +15596,6 @@ func (s *CustomFieldList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// CustomFieldListHeaders wraps CustomFieldList with response headers.
-type CustomFieldListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           CustomFieldList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CustomFieldListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomFieldListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *CustomFieldListHeaders) GetResponse() CustomFieldList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CustomFieldListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomFieldListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
-	s.Response = val
-}
-
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
 type CustomFieldResource struct {
@@ -17597,37 +15700,13 @@ func (s *CustomFieldResource) SetUpdatedAt(val Timestamp) {
 
 // CustomFieldResourceHeaders wraps CustomFieldResource with response headers.
 type CustomFieldResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           CustomFieldResource
+	ETag     string
+	Response CustomFieldResource
 }
 
 // GetETag returns the value of ETag.
 func (s *CustomFieldResourceHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomFieldResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CustomFieldResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomFieldResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomFieldResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -17638,26 +15717,6 @@ func (s *CustomFieldResourceHeaders) GetResponse() CustomFieldResource {
 // SetETag sets the value of ETag.
 func (s *CustomFieldResourceHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomFieldResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CustomFieldResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomFieldResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomFieldResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -18761,65 +16820,6 @@ func (s *DestinationState) SetEngagementTracking(val EngagementTrackingConsent) 
 	s.EngagementTracking = val
 }
 
-// DestinationStateHeaders wraps DestinationState with response headers.
-type DestinationStateHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           DestinationState
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *DestinationStateHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *DestinationStateHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *DestinationStateHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *DestinationStateHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *DestinationStateHeaders) GetResponse() DestinationState {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *DestinationStateHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *DestinationStateHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *DestinationStateHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *DestinationStateHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *DestinationStateHeaders) SetResponse(val DestinationState) {
-	s.Response = val
-}
-
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -18993,65 +16993,6 @@ func (s *DryRunHttpStepResult) SetErrorKind(val OptAutomationHttpErrorKind) {
 // SetDetail sets the value of Detail.
 func (s *DryRunHttpStepResult) SetDetail(val OptString) {
 	s.Detail = val
-}
-
-// DryRunHttpStepResultHeaders wraps DryRunHttpStepResult with response headers.
-type DryRunHttpStepResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           DryRunHttpStepResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *DryRunHttpStepResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *DryRunHttpStepResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *DryRunHttpStepResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *DryRunHttpStepResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *DryRunHttpStepResultHeaders) GetResponse() DryRunHttpStepResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *DryRunHttpStepResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *DryRunHttpStepResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *DryRunHttpStepResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *DryRunHttpStepResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *DryRunHttpStepResultHeaders) SetResponse(val DryRunHttpStepResult) {
-	s.Response = val
 }
 
 // Request body for dry-running a Rule on a stored Event.
@@ -19615,65 +17556,6 @@ func (s *EmailSchemaResult) SetExample(val []EmailBlock) {
 	s.Example = val
 }
 
-// EmailSchemaResultHeaders wraps EmailSchemaResult with response headers.
-type EmailSchemaResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EmailSchemaResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EmailSchemaResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EmailSchemaResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EmailSchemaResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EmailSchemaResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EmailSchemaResultHeaders) GetResponse() EmailSchemaResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EmailSchemaResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EmailSchemaResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EmailSchemaResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EmailSchemaResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EmailSchemaResultHeaders) SetResponse(val EmailSchemaResult) {
-	s.Response = val
-}
-
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
 type EmailStep struct {
@@ -20225,65 +18107,6 @@ func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// EngagementTrackingConsentListHeaders wraps EngagementTrackingConsentList with response headers.
-type EngagementTrackingConsentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EngagementTrackingConsentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EngagementTrackingConsentListHeaders) GetResponse() EngagementTrackingConsentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackingConsentList) {
-	s.Response = val
-}
-
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
 // default read.
 // Ref: #/components/schemas/EngagementTrackingConsentResource
@@ -20373,65 +18196,6 @@ func (s *EngagementTrackingConsentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EngagementTrackingConsentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
-}
-
-// EngagementTrackingConsentResourceHeaders wraps EngagementTrackingConsentResource with response headers.
-type EngagementTrackingConsentResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EngagementTrackingConsentResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EngagementTrackingConsentResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EngagementTrackingConsentResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EngagementTrackingConsentResourceHeaders) GetResponse() EngagementTrackingConsentResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EngagementTrackingConsentResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EngagementTrackingConsentResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EngagementTrackingConsentResourceHeaders) SetResponse(val EngagementTrackingConsentResource) {
-	s.Response = val
 }
 
 // Whether a Destination's opens and clicks are tracked.
@@ -21324,65 +19088,6 @@ func (s *EnrollmentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// EnrollmentListHeaders wraps EnrollmentList with response headers.
-type EnrollmentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EnrollmentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EnrollmentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EnrollmentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EnrollmentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EnrollmentListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EnrollmentListHeaders) GetResponse() EnrollmentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EnrollmentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EnrollmentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EnrollmentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EnrollmentListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EnrollmentListHeaders) SetResponse(val EnrollmentList) {
-	s.Response = val
-}
-
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -21676,65 +19381,6 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// EnrollmentResourceHeaders wraps EnrollmentResource with response headers.
-type EnrollmentResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EnrollmentResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EnrollmentResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EnrollmentResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EnrollmentResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EnrollmentResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EnrollmentResourceHeaders) GetResponse() EnrollmentResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EnrollmentResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EnrollmentResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EnrollmentResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EnrollmentResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
-	s.Response = val
-}
-
 // Where a Contact is in an Automation.
 // Ref: #/components/schemas/EnrollmentStatus
 type EnrollmentStatus string
@@ -21877,65 +19523,6 @@ func (s *EventActionList) SetItems(val []EventActionResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *EventActionList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// EventActionListHeaders wraps EventActionList with response headers.
-type EventActionListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           EventActionList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EventActionListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EventActionListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EventActionListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EventActionListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EventActionListHeaders) GetResponse() EventActionList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EventActionListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EventActionListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EventActionListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EventActionListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EventActionListHeaders) SetResponse(val EventActionList) {
-	s.Response = val
 }
 
 // Distinct event action.
@@ -23140,26 +20727,8 @@ func (s ExportAuditOK) Read(p []byte) (n int, err error) {
 
 // ExportAuditOKHeaders wraps ExportAuditOK with response headers.
 type ExportAuditOKHeaders struct {
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	SphericonVersion OptApiVersion
-	XNextCursor      string
-	Response         ExportAuditOK
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ExportAuditOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ExportAuditOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ExportAuditOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
+	XNextCursor string
+	Response    ExportAuditOK
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -23170,21 +20739,6 @@ func (s *ExportAuditOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportAuditOKHeaders) GetResponse() ExportAuditOK {
 	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ExportAuditOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ExportAuditOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ExportAuditOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -23213,26 +20767,8 @@ func (s ExportContactsOK) Read(p []byte) (n int, err error) {
 
 // ExportContactsOKHeaders wraps ExportContactsOK with response headers.
 type ExportContactsOKHeaders struct {
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	SphericonVersion OptApiVersion
-	XNextCursor      string
-	Response         ExportContactsOK
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ExportContactsOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ExportContactsOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ExportContactsOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
+	XNextCursor string
+	Response    ExportContactsOK
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -23243,21 +20779,6 @@ func (s *ExportContactsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportContactsOKHeaders) GetResponse() ExportContactsOK {
 	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ExportContactsOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ExportContactsOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ExportContactsOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -23286,26 +20807,8 @@ func (s ExportErasuresOK) Read(p []byte) (n int, err error) {
 
 // ExportErasuresOKHeaders wraps ExportErasuresOK with response headers.
 type ExportErasuresOKHeaders struct {
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	SphericonVersion OptApiVersion
-	XNextCursor      string
-	Response         ExportErasuresOK
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ExportErasuresOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ExportErasuresOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ExportErasuresOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
+	XNextCursor string
+	Response    ExportErasuresOK
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -23316,21 +20819,6 @@ func (s *ExportErasuresOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportErasuresOKHeaders) GetResponse() ExportErasuresOK {
 	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ExportErasuresOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ExportErasuresOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ExportErasuresOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -23359,26 +20847,8 @@ func (s ExportEventsOK) Read(p []byte) (n int, err error) {
 
 // ExportEventsOKHeaders wraps ExportEventsOK with response headers.
 type ExportEventsOKHeaders struct {
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	SphericonVersion OptApiVersion
-	XNextCursor      string
-	Response         ExportEventsOK
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ExportEventsOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ExportEventsOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ExportEventsOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
+	XNextCursor string
+	Response    ExportEventsOK
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -23389,21 +20859,6 @@ func (s *ExportEventsOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportEventsOKHeaders) GetResponse() ExportEventsOK {
 	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ExportEventsOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ExportEventsOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ExportEventsOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -23432,26 +20887,8 @@ func (s ExportMessagesOK) Read(p []byte) (n int, err error) {
 
 // ExportMessagesOKHeaders wraps ExportMessagesOK with response headers.
 type ExportMessagesOKHeaders struct {
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	SphericonVersion OptApiVersion
-	XNextCursor      string
-	Response         ExportMessagesOK
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ExportMessagesOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ExportMessagesOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ExportMessagesOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
+	XNextCursor string
+	Response    ExportMessagesOK
 }
 
 // GetXNextCursor returns the value of XNextCursor.
@@ -23462,21 +20899,6 @@ func (s *ExportMessagesOKHeaders) GetXNextCursor() string {
 // GetResponse returns the value of Response.
 func (s *ExportMessagesOKHeaders) GetResponse() ExportMessagesOK {
 	return s.Response
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ExportMessagesOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ExportMessagesOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ExportMessagesOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetXNextCursor sets the value of XNextCursor.
@@ -25143,65 +22565,6 @@ func (s *IntegrationList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// IntegrationListHeaders wraps IntegrationList with response headers.
-type IntegrationListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           IntegrationList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *IntegrationListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *IntegrationListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *IntegrationListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *IntegrationListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *IntegrationListHeaders) GetResponse() IntegrationList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *IntegrationListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *IntegrationListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *IntegrationListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *IntegrationListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *IntegrationListHeaders) SetResponse(val IntegrationList) {
-	s.Response = val
-}
-
 // Concrete sending provider.
 // Ref: #/components/schemas/IntegrationProvider
 type IntegrationProvider string
@@ -25498,13 +22861,9 @@ func (s *IntegrationResource) SetUpdatedAt(val Timestamp) {
 
 // IntegrationResourceHeaders wraps IntegrationResource with response headers.
 type IntegrationResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           IntegrationResource
+	ETag     string
+	Location string
+	Response IntegrationResource
 }
 
 // GetETag returns the value of ETag.
@@ -25512,29 +22871,9 @@ func (s *IntegrationResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *IntegrationResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *IntegrationResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *IntegrationResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *IntegrationResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *IntegrationResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -25547,29 +22886,9 @@ func (s *IntegrationResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *IntegrationResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *IntegrationResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *IntegrationResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *IntegrationResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *IntegrationResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -25578,86 +22897,17 @@ func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 }
 
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
-type IntegrationsDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *IntegrationsDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *IntegrationsDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *IntegrationsDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *IntegrationsDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *IntegrationsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *IntegrationsDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *IntegrationsDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *IntegrationsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type IntegrationsDeleteNoContent struct{}
 
 // IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
 type IntegrationsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           IntegrationResource
+	ETag     string
+	Response IntegrationResource
 }
 
 // GetETag returns the value of ETag.
 func (s *IntegrationsGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *IntegrationsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *IntegrationsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *IntegrationsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *IntegrationsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -25668,26 +22918,6 @@ func (s *IntegrationsGetOKHeaders) GetResponse() IntegrationResource {
 // SetETag sets the value of ETag.
 func (s *IntegrationsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *IntegrationsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *IntegrationsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *IntegrationsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *IntegrationsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -26634,65 +23864,6 @@ func (s *LintEmailResult) SetWarnings(val []LintFinding) {
 	s.Warnings = val
 }
 
-// LintEmailResultHeaders wraps LintEmailResult with response headers.
-type LintEmailResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           LintEmailResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *LintEmailResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *LintEmailResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *LintEmailResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *LintEmailResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *LintEmailResultHeaders) GetResponse() LintEmailResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *LintEmailResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *LintEmailResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *LintEmailResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *LintEmailResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *LintEmailResultHeaders) SetResponse(val LintEmailResult) {
-	s.Response = val
-}
-
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
 // `element` and `detail` quote the message and are untrusted data.
 // Ref: #/components/schemas/LintFinding
@@ -27276,65 +24447,6 @@ func (s *MessageResource) SetDeliveredAt(val NilTimestamp) {
 // SetBouncedAt sets the value of BouncedAt.
 func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
 	s.BouncedAt = val
-}
-
-// MessageResourceHeaders wraps MessageResource with response headers.
-type MessageResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           MessageResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *MessageResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *MessageResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *MessageResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *MessageResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *MessageResourceHeaders) GetResponse() MessageResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *MessageResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *MessageResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *MessageResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *MessageResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *MessageResourceHeaders) SetResponse(val MessageResource) {
-	s.Response = val
 }
 
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
@@ -31399,71 +28511,6 @@ func (s *OpenRate) SetValue(val float32) {
 // SetConfidence sets the value of Confidence.
 func (s *OpenRate) SetConfidence(val FigureConfidence) {
 	s.Confidence = val
-}
-
-// NewOptApiVersion returns new OptApiVersion with value set to v.
-func NewOptApiVersion(v ApiVersion) OptApiVersion {
-	return OptApiVersion{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptApiVersion is optional ApiVersion.
-type OptApiVersion struct {
-	Value ApiVersion
-	Set   bool
-}
-
-// IsSet returns true if OptApiVersion was set.
-func (o OptApiVersion) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptApiVersion) Reset() {
-	var v ApiVersion
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptApiVersion) SetTo(v ApiVersion) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptApiVersion) Get() (v ApiVersion, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptApiVersion) Or(d ApiVersion) ApiVersion {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptApiVersionFromPtr returns new OptApiVersion with value set to *v.
-//
-// A nil v is not set.
-func NewOptApiVersionFromPtr(v *ApiVersion) OptApiVersion {
-	if v == nil {
-		return OptApiVersion{}
-	}
-	return NewOptApiVersion(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptApiVersion) Ptr() *ApiVersion {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
 }
 
 // NewOptAuditAction returns new OptAuditAction with value set to v.
@@ -38855,65 +35902,6 @@ func (s *PresetList) SetItems(val []PresetResource) {
 	s.Items = val
 }
 
-// PresetListHeaders wraps PresetList with response headers.
-type PresetListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           PresetList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *PresetListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *PresetListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *PresetListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *PresetListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *PresetListHeaders) GetResponse() PresetList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *PresetListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *PresetListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *PresetListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *PresetListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *PresetListHeaders) SetResponse(val PresetList) {
-	s.Response = val
-}
-
 // A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks.
 // Ref: #/components/schemas/PresetResource
 type PresetResource struct {
@@ -39042,65 +36030,6 @@ func (s *PreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
-}
-
-// PreviewSegmentResultHeaders wraps PreviewSegmentResult with response headers.
-type PreviewSegmentResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           PreviewSegmentResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *PreviewSegmentResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *PreviewSegmentResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *PreviewSegmentResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *PreviewSegmentResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *PreviewSegmentResultHeaders) GetResponse() PreviewSegmentResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *PreviewSegmentResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *PreviewSegmentResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *PreviewSegmentResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *PreviewSegmentResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
-	s.Response = val
 }
 
 type PreviewText string
@@ -39617,12 +36546,9 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode       int
-	RateLimit        OptString
-	RateLimitPolicy  OptString
-	RetryAfter       OptInt32
-	SphericonVersion OptApiVersion
-	Response         ProblemDetails
+	StatusCode int
+	RetryAfter OptInt32
+	Response   ProblemDetails
 }
 
 // GetStatusCode returns the value of StatusCode.
@@ -39630,24 +36556,9 @@ func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
 	return s.StatusCode
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
 // GetRetryAfter returns the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -39660,24 +36571,9 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
 	s.StatusCode = val
 }
 
-// SetRateLimit sets the value of RateLimit.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
 // SetRetryAfter sets the value of RetryAfter.
 func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -40245,65 +37141,6 @@ func (s *RecordEventsResult) SetResults(val []EventResult) {
 	s.Results = val
 }
 
-// RecordEventsResultHeaders wraps RecordEventsResult with response headers.
-type RecordEventsResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RecordEventsResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RecordEventsResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RecordEventsResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RecordEventsResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RecordEventsResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *RecordEventsResultHeaders) GetResponse() RecordEventsResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RecordEventsResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RecordEventsResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RecordEventsResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RecordEventsResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
-	s.Response = val
-}
-
 // The answer to recording an Engagement tracking consent: what became of the observation and the
 // consent that stands after it, with the id the consent is read by.
 // Ref: #/components/schemas/RecordedEngagementTrackingConsent
@@ -40348,17 +37185,8 @@ func (s *RecordedEngagementTrackingConsent) SetConsent(val EngagementTrackingCon
 
 // RecordedEngagementTrackingConsentHeaders wraps RecordedEngagementTrackingConsent with response headers.
 type RecordedEngagementTrackingConsentHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RecordedEngagementTrackingConsent
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RecordedEngagementTrackingConsentHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response RecordedEngagementTrackingConsent
 }
 
 // GetLocation returns the value of Location.
@@ -40366,49 +37194,14 @@ func (s *RecordedEngagementTrackingConsentHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RecordedEngagementTrackingConsentHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RecordedEngagementTrackingConsentHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *RecordedEngagementTrackingConsentHeaders) GetResponse() RecordedEngagementTrackingConsent {
 	return s.Response
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RecordedEngagementTrackingConsentHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *RecordedEngagementTrackingConsentHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RecordedEngagementTrackingConsentHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RecordedEngagementTrackingConsentHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -41940,65 +38733,6 @@ func (s *RuleDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
-// RuleDraftReviewHeaders wraps RuleDraftReview with response headers.
-type RuleDraftReviewHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleDraftReview
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleDraftReviewHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RuleDraftReviewHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleDraftReviewHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleDraftReviewHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *RuleDraftReviewHeaders) GetResponse() RuleDraftReview {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleDraftReviewHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RuleDraftReviewHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleDraftReviewHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleDraftReviewHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *RuleDraftReviewHeaders) SetResponse(val RuleDraftReview) {
-	s.Response = val
-}
-
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -42128,65 +38862,6 @@ func (s *RuleDryRunResource) SetActions(val []RuleDryRunAction) {
 	s.Actions = val
 }
 
-// RuleDryRunResourceHeaders wraps RuleDryRunResource with response headers.
-type RuleDryRunResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleDryRunResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleDryRunResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RuleDryRunResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleDryRunResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleDryRunResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *RuleDryRunResourceHeaders) GetResponse() RuleDryRunResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleDryRunResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RuleDryRunResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleDryRunResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleDryRunResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *RuleDryRunResourceHeaders) SetResponse(val RuleDryRunResource) {
-	s.Response = val
-}
-
 // A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
 // total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/RuleFiringList
@@ -42214,65 +38889,6 @@ func (s *RuleFiringList) SetItems(val []RuleFiringResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *RuleFiringList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// RuleFiringListHeaders wraps RuleFiringList with response headers.
-type RuleFiringListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleFiringList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleFiringListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RuleFiringListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleFiringListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleFiringListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *RuleFiringListHeaders) GetResponse() RuleFiringList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleFiringListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RuleFiringListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleFiringListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleFiringListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *RuleFiringListHeaders) SetResponse(val RuleFiringList) {
-	s.Response = val
 }
 
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
@@ -42403,65 +39019,6 @@ func (s *RuleList) SetItems(val []RuleResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *RuleList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// RuleListHeaders wraps RuleList with response headers.
-type RuleListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RuleListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *RuleListHeaders) GetResponse() RuleList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RuleListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *RuleListHeaders) SetResponse(val RuleList) {
-	s.Response = val
 }
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
@@ -42884,13 +39441,9 @@ func (s *RuleResource) SetUpdatedAt(val Timestamp) {
 
 // RuleResourceHeaders wraps RuleResource with response headers.
 type RuleResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleResource
+	ETag     string
+	Location string
+	Response RuleResource
 }
 
 // GetETag returns the value of ETag.
@@ -42898,29 +39451,9 @@ func (s *RuleResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *RuleResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RuleResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -42933,29 +39466,9 @@ func (s *RuleResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *RuleResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RuleResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -43060,86 +39573,17 @@ func (s *RuleVersion) SetActions(val []RuleAction) {
 }
 
 // RulesDeleteNoContent is response for RulesDelete operation.
-type RulesDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RulesDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RulesDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RulesDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RulesDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RulesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RulesDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RulesDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RulesDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type RulesDeleteNoContent struct{}
 
 // RulesGetOKHeaders wraps RuleResource with response headers.
 type RulesGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           RuleResource
+	ETag     string
+	Response RuleResource
 }
 
 // GetETag returns the value of ETag.
 func (s *RulesGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RulesGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *RulesGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RulesGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *RulesGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -43150,26 +39594,6 @@ func (s *RulesGetOKHeaders) GetResponse() RuleResource {
 // SetETag sets the value of ETag.
 func (s *RulesGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RulesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *RulesGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RulesGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *RulesGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -43959,65 +40383,6 @@ func (s *SegmentList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// SegmentListHeaders wraps SegmentList with response headers.
-type SegmentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SegmentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SegmentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SegmentListHeaders) GetResponse() SegmentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SegmentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SegmentListHeaders) SetResponse(val SegmentList) {
-	s.Response = val
-}
-
 // Segment resource.
 // Ref: #/components/schemas/SegmentResource
 type SegmentResource struct {
@@ -44123,13 +40488,9 @@ func (s *SegmentResource) SetUpdatedAt(val Timestamp) {
 
 // SegmentResourceHeaders wraps SegmentResource with response headers.
 type SegmentResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SegmentResource
+	ETag     string
+	Location string
+	Response SegmentResource
 }
 
 // GetETag returns the value of ETag.
@@ -44137,29 +40498,9 @@ func (s *SegmentResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *SegmentResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SegmentResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -44172,29 +40513,9 @@ func (s *SegmentResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *SegmentResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SegmentResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -44204,37 +40525,13 @@ func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
 type SegmentsGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SegmentResource
+	ETag     string
+	Response SegmentResource
 }
 
 // GetETag returns the value of ETag.
 func (s *SegmentsGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SegmentsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -44245,26 +40542,6 @@ func (s *SegmentsGetOKHeaders) GetResponse() SegmentResource {
 // SetETag sets the value of ETag.
 func (s *SegmentsGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SegmentsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -44551,65 +40828,6 @@ func (s *SendingDomainList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// SendingDomainListHeaders wraps SendingDomainList with response headers.
-type SendingDomainListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SendingDomainList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingDomainListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingDomainListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingDomainListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingDomainListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SendingDomainListHeaders) GetResponse() SendingDomainList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingDomainListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingDomainListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingDomainListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingDomainListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SendingDomainListHeaders) SetResponse(val SendingDomainList) {
-	s.Response = val
-}
-
 // The custom MAIL FROM domain set at SES on the Sending domain's identity.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -44666,65 +40884,6 @@ func (s *SendingDomainRatesList) GetItems() []SendingDomainRatesResource {
 // SetItems sets the value of Items.
 func (s *SendingDomainRatesList) SetItems(val []SendingDomainRatesResource) {
 	s.Items = val
-}
-
-// SendingDomainRatesListHeaders wraps SendingDomainRatesList with response headers.
-type SendingDomainRatesListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SendingDomainRatesList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingDomainRatesListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingDomainRatesListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingDomainRatesListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingDomainRatesListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SendingDomainRatesListHeaders) GetResponse() SendingDomainRatesList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingDomainRatesListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingDomainRatesListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingDomainRatesListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingDomainRatesListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) {
-	s.Response = val
 }
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
@@ -45004,17 +41163,8 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 
 // SendingDomainResourceHeaders wraps SendingDomainResource with response headers.
 type SendingDomainResourceHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SendingDomainResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingDomainResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response SendingDomainResource
 }
 
 // GetLocation returns the value of Location.
@@ -45022,49 +41172,14 @@ func (s *SendingDomainResourceHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingDomainResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingDomainResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingDomainResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *SendingDomainResourceHeaders) GetResponse() SendingDomainResource {
 	return s.Response
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingDomainResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *SendingDomainResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingDomainResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingDomainResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -45073,111 +41188,7 @@ func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
 }
 
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
-type SendingDomainsDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingDomainsDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingDomainsDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingDomainsDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingDomainsDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingDomainsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingDomainsDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingDomainsDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingDomainsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SendingDomainsGetOKHeaders wraps SendingDomainResource with response headers.
-type SendingDomainsGetOKHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SendingDomainResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingDomainsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingDomainsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingDomainsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SendingDomainsGetOKHeaders) GetResponse() SendingDomainResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingDomainsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingDomainsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingDomainsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SendingDomainsGetOKHeaders) SetResponse(val SendingDomainResource) {
-	s.Response = val
-}
+type SendingDomainsDeleteNoContent struct{}
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
 // marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The Workspace
@@ -45208,65 +41219,6 @@ func (s *SendingRules) SetFrequencyCaps(val []FrequencyCap) {
 // SetSendingWindows sets the value of SendingWindows.
 func (s *SendingRules) SetSendingWindows(val []SendingWindow) {
 	s.SendingWindows = val
-}
-
-// SendingRulesHeaders wraps SendingRules with response headers.
-type SendingRulesHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SendingRules
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SendingRulesHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SendingRulesHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SendingRulesHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SendingRulesHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SendingRulesHeaders) GetResponse() SendingRules {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SendingRulesHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SendingRulesHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SendingRulesHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SendingRulesHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
-	s.Response = val
 }
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
@@ -46232,65 +42184,6 @@ func (s *SkippedEntryList) SetItems(val []SkippedEntryResource) {
 // SetNextCursor sets the value of NextCursor.
 func (s *SkippedEntryList) SetNextCursor(val NilString) {
 	s.NextCursor = val
-}
-
-// SkippedEntryListHeaders wraps SkippedEntryList with response headers.
-type SkippedEntryListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SkippedEntryList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SkippedEntryListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SkippedEntryListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SkippedEntryListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SkippedEntryListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SkippedEntryListHeaders) GetResponse() SkippedEntryList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SkippedEntryListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SkippedEntryListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SkippedEntryListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SkippedEntryListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SkippedEntryListHeaders) SetResponse(val SkippedEntryList) {
-	s.Response = val
 }
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
@@ -48762,65 +44655,6 @@ func (s *SuppressionList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// SuppressionListHeaders wraps SuppressionList with response headers.
-type SuppressionListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SuppressionList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SuppressionListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SuppressionListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SuppressionListHeaders) GetResponse() SuppressionList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SuppressionListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SuppressionListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
-	s.Response = val
-}
-
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
 // Ref: #/components/schemas/SuppressionReason
@@ -48947,17 +44781,8 @@ func (s *SuppressionResource) SetCreatedAt(val Timestamp) {
 
 // SuppressionResourceHeaders wraps SuppressionResource with response headers.
 type SuppressionResourceHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SuppressionResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SuppressionResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response SuppressionResource
 }
 
 // GetLocation returns the value of Location.
@@ -48965,29 +44790,9 @@ func (s *SuppressionResourceHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *SuppressionResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SuppressionResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SuppressionResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *SuppressionResourceHeaders) GetResponse() SuppressionResource {
 	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SuppressionResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
 }
 
 // SetLocation sets the value of Location.
@@ -48995,82 +44800,8 @@ func (s *SuppressionResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
-// SetRateLimit sets the value of RateLimit.
-func (s *SuppressionResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SuppressionResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SuppressionResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetResponse sets the value of Response.
 func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
-	s.Response = val
-}
-
-// SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
-type SuppressionsGetOKHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           SuppressionResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SuppressionsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SuppressionsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SuppressionsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SuppressionsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SuppressionsGetOKHeaders) GetResponse() SuppressionResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SuppressionsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SuppressionsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SuppressionsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SuppressionsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
 
@@ -49251,65 +44982,6 @@ func (s *TagList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// TagListHeaders wraps TagList with response headers.
-type TagListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TagList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TagListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TagListHeaders) GetResponse() TagList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TagListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TagListHeaders) SetResponse(val TagList) {
-	s.Response = val
-}
-
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
 	// Unique identifier.
@@ -49350,160 +45022,11 @@ func (s *TagResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// TagResourceHeaders wraps TagResource with response headers.
-type TagResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TagResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TagResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TagResourceHeaders) GetResponse() TagResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TagResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TagResourceHeaders) SetResponse(val TagResource) {
-	s.Response = val
-}
-
 // TagsDeleteNoContent is response for TagsDelete operation.
-type TagsDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagsDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TagsDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagsDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagsDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagsDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TagsDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagsDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagsDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type TagsDeleteNoContent struct{}
 
 // TagsRemoveNoContent is response for TagsRemove operation.
-type TagsRemoveNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagsRemoveNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TagsRemoveNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagsRemoveNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagsRemoveNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagsRemoveNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TagsRemoveNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagsRemoveNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagsRemoveNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type TagsRemoveNoContent struct{}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -50161,65 +45684,6 @@ func (s *TelegramStartLinkResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
 
-// TelegramStartLinkResourceHeaders wraps TelegramStartLinkResource with response headers.
-type TelegramStartLinkResourceHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TelegramStartLinkResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TelegramStartLinkResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TelegramStartLinkResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TelegramStartLinkResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TelegramStartLinkResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TelegramStartLinkResourceHeaders) GetResponse() TelegramStartLinkResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TelegramStartLinkResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TelegramStartLinkResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TelegramStartLinkResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TelegramStartLinkResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TelegramStartLinkResourceHeaders) SetResponse(val TelegramStartLinkResource) {
-	s.Response = val
-}
-
 // A Step that sends a Telegram message through the Integration it names.
 // Ref: #/components/schemas/TelegramStep
 type TelegramStep struct {
@@ -50523,65 +45987,6 @@ func (s *TemplateList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// TemplateListHeaders wraps TemplateList with response headers.
-type TemplateListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TemplateList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplateListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TemplateListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplateListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplateListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TemplateListHeaders) GetResponse() TemplateList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplateListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TemplateListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplateListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplateListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TemplateListHeaders) SetResponse(val TemplateList) {
-	s.Response = val
-}
-
 // Reusable email template.
 // Ref: #/components/schemas/TemplateResource
 type TemplateResource struct {
@@ -50726,13 +46131,9 @@ func (s *TemplateResource) SetUpdatedAt(val Timestamp) {
 
 // TemplateResourceHeaders wraps TemplateResource with response headers.
 type TemplateResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TemplateResource
+	ETag     string
+	Location string
+	Response TemplateResource
 }
 
 // GetETag returns the value of ETag.
@@ -50740,29 +46141,9 @@ func (s *TemplateResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplateResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *TemplateResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TemplateResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplateResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplateResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -50775,29 +46156,9 @@ func (s *TemplateResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplateResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *TemplateResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TemplateResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplateResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplateResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -50806,86 +46167,17 @@ func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 }
 
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
-type TemplatesDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplatesDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TemplatesDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplatesDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplatesDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplatesDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TemplatesDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplatesDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplatesDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type TemplatesDeleteNoContent struct{}
 
 // TemplatesGetOKHeaders wraps TemplateResource with response headers.
 type TemplatesGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TemplateResource
+	ETag     string
+	Response TemplateResource
 }
 
 // GetETag returns the value of ETag.
 func (s *TemplatesGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplatesGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TemplatesGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplatesGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplatesGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -50896,26 +46188,6 @@ func (s *TemplatesGetOKHeaders) GetResponse() TemplateResource {
 // SetETag sets the value of ETag.
 func (s *TemplatesGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplatesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TemplatesGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplatesGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplatesGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -51104,66 +46376,7 @@ func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
 
-// TestSendEmailBroadcastResultHeaders wraps TestSendEmailBroadcastResult with response headers.
-type TestSendEmailBroadcastResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TestSendEmailBroadcastResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TestSendEmailBroadcastResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TestSendEmailBroadcastResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TestSendEmailBroadcastResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TestSendEmailBroadcastResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TestSendEmailBroadcastResultHeaders) GetResponse() TestSendEmailBroadcastResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TestSendEmailBroadcastResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TestSendEmailBroadcastResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TestSendEmailBroadcastResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TestSendEmailBroadcastResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroadcastResult) {
-	s.Response = val
-}
-
-func (*TestSendEmailBroadcastResultHeaders) broadcastsTestSendRes() {}
+func (*TestSendEmailBroadcastResult) broadcastsTestSendRes() {}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
@@ -51478,65 +46691,6 @@ func (s *TrackingDomainList) SetItems(val []TrackingDomainResource) {
 	s.Items = val
 }
 
-// TrackingDomainListHeaders wraps TrackingDomainList with response headers.
-type TrackingDomainListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TrackingDomainList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TrackingDomainListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TrackingDomainListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TrackingDomainListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TrackingDomainListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TrackingDomainListHeaders) GetResponse() TrackingDomainList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TrackingDomainListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TrackingDomainListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TrackingDomainListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TrackingDomainListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TrackingDomainListHeaders) SetResponse(val TrackingDomainList) {
-	s.Response = val
-}
-
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
 // Ref: #/components/schemas/TrackingDomainResource
@@ -51690,17 +46844,8 @@ func (s *TrackingDomainResource) SetUpdatedAt(val Timestamp) {
 
 // TrackingDomainResourceHeaders wraps TrackingDomainResource with response headers.
 type TrackingDomainResourceHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TrackingDomainResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TrackingDomainResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response TrackingDomainResource
 }
 
 // GetLocation returns the value of Location.
@@ -51708,49 +46853,14 @@ func (s *TrackingDomainResourceHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *TrackingDomainResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TrackingDomainResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TrackingDomainResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *TrackingDomainResourceHeaders) GetResponse() TrackingDomainResource {
 	return s.Response
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TrackingDomainResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *TrackingDomainResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TrackingDomainResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TrackingDomainResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TrackingDomainResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -51810,112 +46920,8 @@ func (s *TrackingDomainRole) UnmarshalText(data []byte) error {
 	}
 }
 
-// TrackingDomainsGetOKHeaders wraps TrackingDomainResource with response headers.
-type TrackingDomainsGetOKHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           TrackingDomainResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TrackingDomainsGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TrackingDomainsGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TrackingDomainsGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TrackingDomainsGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TrackingDomainsGetOKHeaders) GetResponse() TrackingDomainResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TrackingDomainsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TrackingDomainsGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TrackingDomainsGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TrackingDomainsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TrackingDomainsGetOKHeaders) SetResponse(val TrackingDomainResource) {
-	s.Response = val
-}
-
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
-type TrackingDomainsRemoveNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TrackingDomainsRemoveNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TrackingDomainsRemoveNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TrackingDomainsRemoveNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TrackingDomainsRemoveNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TrackingDomainsRemoveNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TrackingDomainsRemoveNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TrackingDomainsRemoveNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TrackingDomainsRemoveNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type TrackingDomainsRemoveNoContent struct{}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -52536,65 +47542,6 @@ func (s *UnsubscribeList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// UnsubscribeListHeaders wraps UnsubscribeList with response headers.
-type UnsubscribeListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           UnsubscribeList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *UnsubscribeListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *UnsubscribeListHeaders) GetResponse() UnsubscribeList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *UnsubscribeListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
-	s.Response = val
-}
-
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
 type UnsubscribeResource struct {
@@ -52663,17 +47610,8 @@ func (s *UnsubscribeResource) SetCreatedAt(val Timestamp) {
 
 // UnsubscribeResourceHeaders wraps UnsubscribeResource with response headers.
 type UnsubscribeResourceHeaders struct {
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           UnsubscribeResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UnsubscribeResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
+	Location string
+	Response UnsubscribeResource
 }
 
 // GetLocation returns the value of Location.
@@ -52681,29 +47619,9 @@ func (s *UnsubscribeResourceHeaders) GetLocation() string {
 	return s.Location
 }
 
-// GetRateLimit returns the value of RateLimit.
-func (s *UnsubscribeResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UnsubscribeResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *UnsubscribeResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
 // GetResponse returns the value of Response.
 func (s *UnsubscribeResourceHeaders) GetResponse() UnsubscribeResource {
 	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UnsubscribeResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
 }
 
 // SetLocation sets the value of Location.
@@ -52711,82 +47629,8 @@ func (s *UnsubscribeResourceHeaders) SetLocation(val string) {
 	s.Location = val
 }
 
-// SetRateLimit sets the value of RateLimit.
-func (s *UnsubscribeResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UnsubscribeResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *UnsubscribeResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
 // SetResponse sets the value of Response.
 func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
-	s.Response = val
-}
-
-// UnsubscribesGetOKHeaders wraps UnsubscribeResource with response headers.
-type UnsubscribesGetOKHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           UnsubscribeResource
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UnsubscribesGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *UnsubscribesGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UnsubscribesGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *UnsubscribesGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *UnsubscribesGetOKHeaders) GetResponse() UnsubscribeResource {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UnsubscribesGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *UnsubscribesGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UnsubscribesGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *UnsubscribesGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
 
@@ -54034,65 +48878,6 @@ func (s *UpsertContactsResult) GetResults() []ContactBatchItemResult {
 // SetResults sets the value of Results.
 func (s *UpsertContactsResult) SetResults(val []ContactBatchItemResult) {
 	s.Results = val
-}
-
-// UpsertContactsResultHeaders wraps UpsertContactsResult with response headers.
-type UpsertContactsResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           UpsertContactsResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UpsertContactsResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *UpsertContactsResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UpsertContactsResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *UpsertContactsResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *UpsertContactsResultHeaders) GetResponse() UpsertContactsResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UpsertContactsResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *UpsertContactsResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UpsertContactsResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *UpsertContactsResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *UpsertContactsResultHeaders) SetResponse(val UpsertContactsResult) {
-	s.Response = val
 }
 
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
@@ -56887,65 +51672,6 @@ func (s *WebhookList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
-// WebhookListHeaders wraps WebhookList with response headers.
-type WebhookListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           WebhookList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WebhookListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WebhookListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WebhookListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WebhookListHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *WebhookListHeaders) GetResponse() WebhookList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WebhookListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WebhookListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WebhookListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WebhookListHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *WebhookListHeaders) SetResponse(val WebhookList) {
-	s.Response = val
-}
-
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned
 // through the external API (view it in the app).
 // Ref: #/components/schemas/WebhookResource
@@ -57090,13 +51816,9 @@ func (s *WebhookResource) SetUpdatedAt(val Timestamp) {
 
 // WebhookResourceHeaders wraps WebhookResource with response headers.
 type WebhookResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	Location           string
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           WebhookResource
+	ETag     string
+	Location string
+	Response WebhookResource
 }
 
 // GetETag returns the value of ETag.
@@ -57104,29 +51826,9 @@ func (s *WebhookResourceHeaders) GetETag() string {
 	return s.ETag
 }
 
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WebhookResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
 // GetLocation returns the value of Location.
 func (s *WebhookResourceHeaders) GetLocation() string {
 	return s.Location
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WebhookResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WebhookResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WebhookResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -57139,29 +51841,9 @@ func (s *WebhookResourceHeaders) SetETag(val string) {
 	s.ETag = val
 }
 
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WebhookResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
 // SetLocation sets the value of Location.
 func (s *WebhookResourceHeaders) SetLocation(val string) {
 	s.Location = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WebhookResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WebhookResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WebhookResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -57210,146 +51892,18 @@ func (s *WebhookTestResult) SetKind(val OptWebhookErrorKind) {
 	s.Kind = val
 }
 
-// WebhookTestResultHeaders wraps WebhookTestResult with response headers.
-type WebhookTestResultHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           WebhookTestResult
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WebhookTestResultHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WebhookTestResultHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WebhookTestResultHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WebhookTestResultHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *WebhookTestResultHeaders) GetResponse() WebhookTestResult {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WebhookTestResultHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WebhookTestResultHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WebhookTestResultHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WebhookTestResultHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
-	s.Response = val
-}
-
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
-type WebhooksDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WebhooksDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WebhooksDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WebhooksDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WebhooksDeleteNoContent) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WebhooksDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WebhooksDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WebhooksDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WebhooksDeleteNoContent) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
-}
+type WebhooksDeleteNoContent struct{}
 
 // WebhooksGetOKHeaders wraps WebhookResource with response headers.
 type WebhooksGetOKHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           WebhookResource
+	ETag     string
+	Response WebhookResource
 }
 
 // GetETag returns the value of ETag.
 func (s *WebhooksGetOKHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WebhooksGetOKHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WebhooksGetOKHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WebhooksGetOKHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WebhooksGetOKHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -57360,26 +51914,6 @@ func (s *WebhooksGetOKHeaders) GetResponse() WebhookResource {
 // SetETag sets the value of ETag.
 func (s *WebhooksGetOKHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WebhooksGetOKHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WebhooksGetOKHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WebhooksGetOKHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WebhooksGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
@@ -57728,37 +52262,13 @@ func (s *WorkspaceResource) SetRevision(val Revision) {
 
 // WorkspaceResourceHeaders wraps WorkspaceResource with response headers.
 type WorkspaceResourceHeaders struct {
-	ETag               string
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptApiVersion
-	Response           WorkspaceResource
+	ETag     string
+	Response WorkspaceResource
 }
 
 // GetETag returns the value of ETag.
 func (s *WorkspaceResourceHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *WorkspaceResourceHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *WorkspaceResourceHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *WorkspaceResourceHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *WorkspaceResourceHeaders) GetSphericonVersion() OptApiVersion {
-	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
@@ -57769,26 +52279,6 @@ func (s *WorkspaceResourceHeaders) GetResponse() WorkspaceResource {
 // SetETag sets the value of ETag.
 func (s *WorkspaceResourceHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *WorkspaceResourceHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *WorkspaceResourceHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *WorkspaceResourceHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *WorkspaceResourceHeaders) SetSphericonVersion(val OptApiVersion) {
-	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.

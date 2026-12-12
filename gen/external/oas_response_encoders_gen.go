@@ -15,77 +15,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeAttentionGetResponse(response *AttentionListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAttentionGetResponse(response *AttentionList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -93,77 +28,12 @@ func encodeAttentionGetResponse(response *AttentionListHeaders, w http.ResponseW
 	return nil
 }
 
-func encodeAuditEntriesListResponse(response *AuditEntryListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAuditEntriesListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -171,77 +41,12 @@ func encodeAuditEntriesListResponse(response *AuditEntryListHeaders, w http.Resp
 	return nil
 }
 
-func encodeAuthMeGetResponse(response *ApiTokenInfoHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthMeGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -251,25 +56,10 @@ func encodeAuthMeGetResponse(response *ApiTokenInfoHeaders, w http.ResponseWrite
 
 func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -280,51 +70,6 @@ func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, 
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -341,25 +86,10 @@ func encodeAuthTokensBootstrapResponse(response *CreateApiTokenResponseHeaders, 
 
 func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -370,51 +100,6 @@ func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w h
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -430,147 +115,17 @@ func encodeAuthTokensCreateResponse(response *CreateApiTokenResponseHeaders, w h
 }
 
 func encodeAuthTokensDeleteResponse(response *AuthTokensDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeAuthTokensGetResponse(response *ApiTokenInfoHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthTokensGetResponse(response *ApiTokenInfo, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -578,77 +133,12 @@ func encodeAuthTokensGetResponse(response *ApiTokenInfoHeaders, w http.ResponseW
 	return nil
 }
 
-func encodeAuthTokensListResponse(response *ApiTokenListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAuthTokensListResponse(response *ApiTokenList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -658,7 +148,7 @@ func encodeAuthTokensListResponse(response *ApiTokenListHeaders, w http.Response
 
 func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -672,66 +162,6 @@ func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -748,7 +178,7 @@ func encodeAutomationsArchiveResponse(response *AutomationsGetOKHeaders, w http.
 
 func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -764,21 +194,6 @@ func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -789,51 +204,6 @@ func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -850,7 +220,7 @@ func encodeAutomationsCreateResponse(response *AutomationResourceHeaders, w http
 
 func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -866,66 +236,6 @@ func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -938,77 +248,12 @@ func encodeAutomationsDeactivateResponse(response *AutomationsGetOKHeaders, w ht
 	return nil
 }
 
-func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1018,7 +263,7 @@ func encodeAutomationsDryRunHttpStepResponse(response *DryRunHttpStepResultHeade
 
 func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1034,66 +279,6 @@ func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.Resp
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -1106,77 +291,12 @@ func encodeAutomationsGetResponse(response *AutomationsGetOKHeaders, w http.Resp
 	return nil
 }
 
-func encodeAutomationsListResponse(response *AutomationListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsListResponse(response *AutomationList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1186,7 +306,7 @@ func encodeAutomationsListResponse(response *AutomationListHeaders, w http.Respo
 
 func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1202,66 +322,6 @@ func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -1274,77 +334,12 @@ func encodeAutomationsPublishResponse(response *AutomationsGetOKHeaders, w http.
 	return nil
 }
 
-func encodeAutomationsReportResponse(response *AutomationReportHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsReportResponse(response *AutomationReport, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1354,7 +349,7 @@ func encodeAutomationsReportResponse(response *AutomationReportHeaders, w http.R
 
 func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1370,66 +365,6 @@ func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.R
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -1442,77 +377,12 @@ func encodeAutomationsRevertResponse(response *AutomationsGetOKHeaders, w http.R
 	return nil
 }
 
-func encodeAutomationsReviewResponse(response *AutomationDraftReviewHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeAutomationsReviewResponse(response *AutomationDraftReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -1522,7 +392,7 @@ func encodeAutomationsReviewResponse(response *AutomationDraftReviewHeaders, w h
 
 func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1536,66 +406,6 @@ func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w htt
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -1612,7 +422,7 @@ func encodeAutomationsUnarchiveResponse(response *AutomationsGetOKHeaders, w htt
 
 func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1626,66 +436,6 @@ func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.R
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -1702,7 +452,7 @@ func encodeAutomationsUpdateResponse(response *AutomationsGetOKHeaders, w http.R
 
 func encodeBrandKitGetResponse(response *BrandKitResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1716,66 +466,6 @@ func encodeBrandKitGetResponse(response *BrandKitResourceHeaders, w http.Respons
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -1792,7 +482,7 @@ func encodeBrandKitGetResponse(response *BrandKitResourceHeaders, w http.Respons
 
 func encodeBroadcastsArchiveResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1806,66 +496,6 @@ func encodeBroadcastsArchiveResponse(response *BroadcastSummaryHeaders, w http.R
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -1882,7 +512,7 @@ func encodeBroadcastsArchiveResponse(response *BroadcastSummaryHeaders, w http.R
 
 func encodeBroadcastsCancelResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1896,66 +526,6 @@ func encodeBroadcastsCancelResponse(response *BroadcastSummaryHeaders, w http.Re
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -1972,7 +542,7 @@ func encodeBroadcastsCancelResponse(response *BroadcastSummaryHeaders, w http.Re
 
 func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -1988,21 +558,6 @@ func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.R
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -2013,51 +568,6 @@ func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.R
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -2074,7 +584,7 @@ func encodeBroadcastsCreateResponse(response *BroadcastResourceHeaders, w http.R
 
 func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2090,66 +600,6 @@ func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.Respon
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -2162,77 +612,12 @@ func encodeBroadcastsGetResponse(response *BroadcastsGetOKHeaders, w http.Respon
 	return nil
 }
 
-func encodeBroadcastsListResponse(response *BroadcastListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsListResponse(response *BroadcastList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2240,77 +625,12 @@ func encodeBroadcastsListResponse(response *BroadcastListHeaders, w http.Respons
 	return nil
 }
 
-func encodeBroadcastsReportResponse(response *BroadcastReportHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsReportResponse(response *BroadcastReport, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2318,77 +638,12 @@ func encodeBroadcastsReportResponse(response *BroadcastReportHeaders, w http.Res
 	return nil
 }
 
-func encodeBroadcastsReviewResponse(response *BroadcastReviewHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -2398,7 +653,7 @@ func encodeBroadcastsReviewResponse(response *BroadcastReviewHeaders, w http.Res
 
 func encodeBroadcastsScheduleResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2412,66 +667,6 @@ func encodeBroadcastsScheduleResponse(response *BroadcastSummaryHeaders, w http.
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -2488,7 +683,7 @@ func encodeBroadcastsScheduleResponse(response *BroadcastSummaryHeaders, w http.
 
 func encodeBroadcastsSetSegmentResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2502,66 +697,6 @@ func encodeBroadcastsSetSegmentResponse(response *BroadcastSummaryHeaders, w htt
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -2578,77 +713,12 @@ func encodeBroadcastsSetSegmentResponse(response *BroadcastSummaryHeaders, w htt
 
 func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
-	case *TestSendEmailBroadcastResultHeaders:
+	case *TestSendEmailBroadcastResult:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.IdempotentReplayed.Get(); ok {
-						return e.EncodeValue(conv.BoolToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Idempotent-Replayed header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
-				}
-			}
-		}
 		w.WriteHeader(200)
 
 		e := new(jx.Encoder)
-		response.Response.Encode(e)
+		response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -2656,71 +726,6 @@ func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.Res
 		return nil
 
 	case *BroadcastsTestSendNoContent:
-		w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.IdempotentReplayed.Get(); ok {
-						return e.EncodeValue(conv.BoolToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Idempotent-Replayed header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
-				}
-			}
-		}
 		w.WriteHeader(204)
 
 		return nil
@@ -2732,7 +737,7 @@ func encodeBroadcastsTestSendResponse(response BroadcastsTestSendRes, w http.Res
 
 func encodeBroadcastsUnarchiveResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2746,66 +751,6 @@ func encodeBroadcastsUnarchiveResponse(response *BroadcastSummaryHeaders, w http
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -2822,7 +767,7 @@ func encodeBroadcastsUnarchiveResponse(response *BroadcastSummaryHeaders, w http
 
 func encodeBroadcastsUnscheduleResponse(response *BroadcastSummaryHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2836,66 +781,6 @@ func encodeBroadcastsUnscheduleResponse(response *BroadcastSummaryHeaders, w htt
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -2912,7 +797,7 @@ func encodeBroadcastsUnscheduleResponse(response *BroadcastSummaryHeaders, w htt
 
 func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -2928,66 +813,6 @@ func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.Res
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -3001,218 +826,23 @@ func encodeBroadcastsUpdateResponse(response *BroadcastsGetOKHeaders, w http.Res
 }
 
 func encodeCapturedMessagesDeleteResponse(response *CapturedMessagesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
 func encodeCapturedMessagesDeleteAllResponse(response *CapturedMessagesDeleteAllNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeCapturedMessagesGetResponse(response *CapturedMessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeCapturedMessagesGetResponse(response *CapturedMessageResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3220,77 +850,12 @@ func encodeCapturedMessagesGetResponse(response *CapturedMessageResourceHeaders,
 	return nil
 }
 
-func encodeCapturedMessagesListResponse(response *CapturedMessageListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeCapturedMessagesListResponse(response *CapturedMessageList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3302,75 +867,10 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 	switch response := response.(type) {
 	case *ConfirmationRequestsCreateOK:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.IdempotentReplayed.Get(); ok {
-						return e.EncodeValue(conv.BoolToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Idempotent-Replayed header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
-				}
-			}
-		}
 		w.WriteHeader(200)
 
 		e := new(jx.Encoder)
-		response.Response.Encode(e)
+		response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -3379,75 +879,10 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 
 	case *ConfirmationRequestsCreateAccepted:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Idempotent-Replayed" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Idempotent-Replayed",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.IdempotentReplayed.Get(); ok {
-						return e.EncodeValue(conv.BoolToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Idempotent-Replayed header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
-				}
-			}
-		}
 		w.WriteHeader(202)
 
 		e := new(jx.Encoder)
-		response.Response.Encode(e)
+		response.Encode(e)
 		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
@@ -3461,25 +896,10 @@ func encodeConfirmationRequestsCreateResponse(response ConfirmationRequestsCreat
 
 func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -3490,51 +910,6 @@ func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w 
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -3549,77 +924,12 @@ func encodeConfirmationsCreateResponse(response *ConfirmationResourceHeaders, w 
 	return nil
 }
 
-func encodeConfirmationsGetResponse(response *ConfirmationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsGetResponse(response *ConfirmationResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3627,77 +937,12 @@ func encodeConfirmationsGetResponse(response *ConfirmationsGetOKHeaders, w http.
 	return nil
 }
 
-func encodeConfirmationsListResponse(response *ConfirmationListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsListResponse(response *ConfirmationList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3705,77 +950,12 @@ func encodeConfirmationsListResponse(response *ConfirmationListHeaders, w http.R
 	return nil
 }
 
-func encodeContactConsentsGetResponse(response *ContactConsentHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactConsentsGetResponse(response *ContactConsent, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -3784,71 +964,6 @@ func encodeContactConsentsGetResponse(response *ContactConsentHeaders, w http.Re
 }
 
 func encodeContactErasuresCreateResponse(response *ContactErasuresCreateNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
@@ -3858,7 +973,7 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 	switch response := response.(type) {
 	case *ContactExportDocumentHeaders:
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -3872,51 +987,6 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 					return e.EncodeValue(conv.StringToString(response.ContentDisposition))
 				}); err != nil {
 					return errors.Wrap(err, "encode Content-Disposition header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
 				}
 			}
 		}
@@ -3932,7 +1002,7 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 
 	case *ContactExportsCreateOKApplicationOctetStreamHeaders:
 		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
 		{
 			h := uri.NewHeaderEncoder(w.Header())
@@ -3946,51 +1016,6 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 					return e.EncodeValue(conv.StringToString(response.ContentDisposition))
 				}); err != nil {
 					return errors.Wrap(err, "encode Content-Disposition header")
-				}
-			}
-			// Encode "RateLimit" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimit.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit header")
-				}
-			}
-			// Encode "RateLimit-Policy" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "RateLimit-Policy",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.RateLimitPolicy.Get(); ok {
-						return e.EncodeValue(conv.StringToString(val))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode RateLimit-Policy header")
-				}
-			}
-			// Encode "Sphericon-Version" header.
-			{
-				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Sphericon-Version",
-					Explode: false,
-				}
-				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					if val, ok := response.SphericonVersion.Get(); ok {
-						return e.EncodeValue(conv.StringToString(string(val)))
-					}
-					return nil
-				}); err != nil {
-					return errors.Wrap(err, "encode Sphericon-Version header")
 				}
 			}
 		}
@@ -4011,77 +1036,12 @@ func encodeContactExportsCreateResponse(response ContactExportsCreateRes, w http
 	}
 }
 
-func encodeContactsBatchUpsertResponse(response *UpsertContactsResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsBatchUpsertResponse(response *UpsertContactsResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4091,7 +1051,7 @@ func encodeContactsBatchUpsertResponse(response *UpsertContactsResultHeaders, w 
 
 func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4107,21 +1067,6 @@ func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.Respo
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -4132,51 +1077,6 @@ func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -4192,71 +1092,6 @@ func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.Respo
 }
 
 func encodeContactsDeleteResponse(response *ContactsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
@@ -4264,7 +1099,7 @@ func encodeContactsDeleteResponse(response *ContactsDeleteNoContent, w http.Resp
 
 func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4280,66 +1115,6 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -4352,77 +1127,12 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeContactsListResponse(response *ContactListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsListResponse(response *ContactList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4432,7 +1142,7 @@ func encodeContactsListResponse(response *ContactListHeaders, w http.ResponseWri
 
 func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4446,66 +1156,6 @@ func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.Respons
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -4522,7 +1172,7 @@ func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.Respons
 
 func encodeCustomFieldsGetResponse(response *CustomFieldResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4538,66 +1188,6 @@ func encodeCustomFieldsGetResponse(response *CustomFieldResourceHeaders, w http.
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -4610,77 +1200,12 @@ func encodeCustomFieldsGetResponse(response *CustomFieldResourceHeaders, w http.
 	return nil
 }
 
-func encodeCustomFieldsListResponse(response *CustomFieldListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4690,7 +1215,7 @@ func encodeCustomFieldsListResponse(response *CustomFieldListHeaders, w http.Res
 
 func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -4706,66 +1231,6 @@ func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -4778,77 +1243,12 @@ func encodeCustomFieldsUpdateResponse(response *CustomFieldResourceHeaders, w ht
 	return nil
 }
 
-func encodeDestinationsLookupResponse(response *DestinationStateHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeDestinationsLookupResponse(response *DestinationState, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4856,77 +1256,12 @@ func encodeDestinationsLookupResponse(response *DestinationStateHeaders, w http.
 	return nil
 }
 
-func encodeEmailLintLintResponse(response *LintEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailLintLintResponse(response *LintEmailResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -4934,77 +1269,12 @@ func encodeEmailLintLintResponse(response *LintEmailResultHeaders, w http.Respon
 	return nil
 }
 
-func encodeEmailSchemaGetResponse(response *EmailSchemaResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailSchemaGetResponse(response *EmailSchemaResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5012,77 +1282,12 @@ func encodeEmailSchemaGetResponse(response *EmailSchemaResultHeaders, w http.Res
 	return nil
 }
 
-func encodeEmailsSendResponse(response *MessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEmailsSendResponse(response *MessageResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(202)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5092,25 +1297,10 @@ func encodeEmailsSendResponse(response *MessageResourceHeaders, w http.ResponseW
 
 func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTrackingConsentHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -5121,51 +1311,6 @@ func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTracking
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -5180,77 +1325,12 @@ func encodeEngagementTrackingCreateResponse(response *RecordedEngagementTracking
 	return nil
 }
 
-func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5258,77 +1338,12 @@ func encodeEngagementTrackingGetResponse(response *EngagementTrackingConsentReso
 	return nil
 }
 
-func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5336,77 +1351,12 @@ func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentLis
 	return nil
 }
 
-func encodeEnrollmentsGetResponse(response *EnrollmentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEnrollmentsGetResponse(response *EnrollmentResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5414,77 +1364,12 @@ func encodeEnrollmentsGetResponse(response *EnrollmentResourceHeaders, w http.Re
 	return nil
 }
 
-func encodeEnrollmentsListResponse(response *EnrollmentListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEnrollmentsListResponse(response *EnrollmentList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5492,77 +1377,12 @@ func encodeEnrollmentsListResponse(response *EnrollmentListHeaders, w http.Respo
 	return nil
 }
 
-func encodeEventActionsListResponse(response *EventActionListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEventActionsListResponse(response *EventActionList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5570,77 +1390,12 @@ func encodeEventActionsListResponse(response *EventActionListHeaders, w http.Res
 	return nil
 }
 
-func encodeEventsCreateResponse(response *RecordEventsResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeEventsCreateResponse(response *RecordEventsResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -5650,55 +1405,10 @@ func encodeEventsCreateResponse(response *RecordEventsResultHeaders, w http.Resp
 
 func encodeExportAuditResponse(response *ExportAuditOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Sphericon-Version,X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -5727,55 +1437,10 @@ func encodeExportAuditResponse(response *ExportAuditOKHeaders, w http.ResponseWr
 
 func encodeExportContactsResponse(response *ExportContactsOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Sphericon-Version,X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -5804,55 +1469,10 @@ func encodeExportContactsResponse(response *ExportContactsOKHeaders, w http.Resp
 
 func encodeExportErasuresResponse(response *ExportErasuresOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Sphericon-Version,X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -5881,55 +1501,10 @@ func encodeExportErasuresResponse(response *ExportErasuresOKHeaders, w http.Resp
 
 func encodeExportEventsResponse(response *ExportEventsOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Sphericon-Version,X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -5958,55 +1533,10 @@ func encodeExportEventsResponse(response *ExportEventsOKHeaders, w http.Response
 
 func encodeExportMessagesResponse(response *ExportMessagesOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/x-ndjson")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Sphericon-Version,X-Next-Cursor")
+	w.Header().Set("Access-Control-Expose-Headers", "X-Next-Cursor")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 		// Encode "X-Next-Cursor" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -6035,7 +1565,7 @@ func encodeExportMessagesResponse(response *ExportMessagesOKHeaders, w http.Resp
 
 func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6051,21 +1581,6 @@ func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -6076,51 +1591,6 @@ func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w ht
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -6136,71 +1606,6 @@ func encodeIntegrationsCreateResponse(response *IntegrationResourceHeaders, w ht
 }
 
 func encodeIntegrationsDeleteResponse(response *IntegrationsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
@@ -6208,7 +1613,7 @@ func encodeIntegrationsDeleteResponse(response *IntegrationsDeleteNoContent, w h
 
 func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6224,66 +1629,6 @@ func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.Re
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -6296,77 +1641,12 @@ func encodeIntegrationsGetResponse(response *IntegrationsGetOKHeaders, w http.Re
 	return nil
 }
 
-func encodeIntegrationsListResponse(response *IntegrationListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeIntegrationsListResponse(response *IntegrationList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -6376,7 +1656,7 @@ func encodeIntegrationsListResponse(response *IntegrationListHeaders, w http.Res
 
 func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6390,66 +1670,6 @@ func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders,
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -6466,7 +1686,7 @@ func encodeIntegrationsRegenerateKeyResponse(response *IntegrationsGetOKHeaders,
 
 func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6482,66 +1702,6 @@ func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -6554,77 +1714,12 @@ func encodeIntegrationsUpdateResponse(response *IntegrationsGetOKHeaders, w http
 	return nil
 }
 
-func encodeMessagesGetResponse(response *MessageResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeMessagesGetResponse(response *MessageResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -6632,77 +1727,12 @@ func encodeMessagesGetResponse(response *MessageResourceHeaders, w http.Response
 	return nil
 }
 
-func encodePresetsListResponse(response *PresetListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodePresetsListResponse(response *PresetList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -6710,77 +1740,12 @@ func encodePresetsListResponse(response *PresetListHeaders, w http.ResponseWrite
 	return nil
 }
 
-func encodeRuleFiringsListResponse(response *RuleFiringListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeRuleFiringsListResponse(response *RuleFiringList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -6790,7 +1755,7 @@ func encodeRuleFiringsListResponse(response *RuleFiringListHeaders, w http.Respo
 
 func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6804,21 +1769,6 @@ func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWri
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
 			}
 		}
 		// Encode "Location" header.
@@ -6831,51 +1781,6 @@ func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWri
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -6892,7 +1797,7 @@ func encodeRulesCreateResponse(response *RuleResourceHeaders, w http.ResponseWri
 
 func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -6906,66 +1811,6 @@ func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseW
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -6981,147 +1826,17 @@ func encodeRulesDeactivateResponse(response *RulesGetOKHeaders, w http.ResponseW
 }
 
 func encodeRulesDeleteResponse(response *RulesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeRulesDryRunResponse(response *RuleDryRunResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesDryRunResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -7131,7 +1846,7 @@ func encodeRulesDryRunResponse(response *RuleDryRunResourceHeaders, w http.Respo
 
 func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7147,66 +1862,6 @@ func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, 
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -7219,77 +1874,12 @@ func encodeRulesGetResponse(response *RulesGetOKHeaders, w http.ResponseWriter, 
 	return nil
 }
 
-func encodeRulesListResponse(response *RuleListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesListResponse(response *RuleList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -7299,7 +1889,7 @@ func encodeRulesListResponse(response *RuleListHeaders, w http.ResponseWriter, s
 
 func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7313,66 +1903,6 @@ func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWrit
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -7389,7 +1919,7 @@ func encodeRulesPublishResponse(response *RulesGetOKHeaders, w http.ResponseWrit
 
 func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7405,66 +1935,6 @@ func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -7477,77 +1947,12 @@ func encodeRulesRevertResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 	return nil
 }
 
-func encodeRulesReviewResponse(response *RuleDraftReviewHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeRulesReviewResponse(response *RuleDraftReview, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -7557,7 +1962,7 @@ func encodeRulesReviewResponse(response *RuleDraftReviewHeaders, w http.Response
 
 func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7571,66 +1976,6 @@ func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -7647,7 +1992,7 @@ func encodeRulesUpdateResponse(response *RulesGetOKHeaders, w http.ResponseWrite
 
 func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7661,66 +2006,6 @@ func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.Respon
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -7737,7 +2022,7 @@ func encodeSegmentsArchiveResponse(response *SegmentsGetOKHeaders, w http.Respon
 
 func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7753,21 +2038,6 @@ func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.Respo
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -7778,51 +2048,6 @@ func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -7839,7 +2064,7 @@ func encodeSegmentsCreateResponse(response *SegmentResourceHeaders, w http.Respo
 
 func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -7855,66 +2080,6 @@ func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -7927,77 +2092,12 @@ func encodeSegmentsGetResponse(response *SegmentsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeSegmentsListResponse(response *SegmentListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSegmentsListResponse(response *SegmentList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8005,77 +2105,12 @@ func encodeSegmentsListResponse(response *SegmentListHeaders, w http.ResponseWri
 	return nil
 }
 
-func encodeSegmentsPreviewResponse(response *PreviewSegmentResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSegmentsPreviewResponse(response *PreviewSegmentResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8085,7 +2120,7 @@ func encodeSegmentsPreviewResponse(response *PreviewSegmentResultHeaders, w http
 
 func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -8099,66 +2134,6 @@ func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.Resp
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -8175,7 +2150,7 @@ func encodeSegmentsUnarchiveResponse(response *SegmentsGetOKHeaders, w http.Resp
 
 func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -8191,66 +2166,6 @@ func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.Respons
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -8263,77 +2178,12 @@ func encodeSegmentsUpdateResponse(response *SegmentsGetOKHeaders, w http.Respons
 	return nil
 }
 
-func encodeSendingDomainRatesListResponse(response *SendingDomainRatesListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainRatesListResponse(response *SendingDomainRatesList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8343,25 +2193,10 @@ func encodeSendingDomainRatesListResponse(response *SendingDomainRatesListHeader
 
 func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -8372,51 +2207,6 @@ func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, 
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -8432,147 +2222,17 @@ func encodeSendingDomainsCreateResponse(response *SendingDomainResourceHeaders, 
 }
 
 func encodeSendingDomainsDeleteResponse(response *SendingDomainsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeSendingDomainsGetResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsGetResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8580,77 +2240,12 @@ func encodeSendingDomainsGetResponse(response *SendingDomainsGetOKHeaders, w htt
 	return nil
 }
 
-func encodeSendingDomainsListResponse(response *SendingDomainListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsListResponse(response *SendingDomainList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8658,77 +2253,12 @@ func encodeSendingDomainsListResponse(response *SendingDomainListHeaders, w http
 	return nil
 }
 
-func encodeSendingDomainsUpdateResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsUpdateResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8736,77 +2266,12 @@ func encodeSendingDomainsUpdateResponse(response *SendingDomainsGetOKHeaders, w 
 	return nil
 }
 
-func encodeSendingDomainsVerifyResponse(response *SendingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSendingDomainsVerifyResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8814,77 +2279,12 @@ func encodeSendingDomainsVerifyResponse(response *SendingDomainsGetOKHeaders, w 
 	return nil
 }
 
-func encodeSkippedEntriesListResponse(response *SkippedEntryListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSkippedEntriesListResponse(response *SkippedEntryList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -8894,25 +2294,10 @@ func encodeSkippedEntriesListResponse(response *SkippedEntryListHeaders, w http.
 
 func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -8923,51 +2308,6 @@ func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w ht
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -8982,77 +2322,12 @@ func encodeSuppressionsCreateResponse(response *SuppressionResourceHeaders, w ht
 	return nil
 }
 
-func encodeSuppressionsGetResponse(response *SuppressionsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsGetResponse(response *SuppressionResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9060,77 +2335,12 @@ func encodeSuppressionsGetResponse(response *SuppressionsGetOKHeaders, w http.Re
 	return nil
 }
 
-func encodeSuppressionsListResponse(response *SuppressionListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsListResponse(response *SuppressionList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9138,77 +2348,12 @@ func encodeSuppressionsListResponse(response *SuppressionListHeaders, w http.Res
 	return nil
 }
 
-func encodeTagsApplyResponse(response *TagResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsApplyResponse(response *TagResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9217,147 +2362,17 @@ func encodeTagsApplyResponse(response *TagResourceHeaders, w http.ResponseWriter
 }
 
 func encodeTagsDeleteResponse(response *TagsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTagsListResponse(response *TagListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9365,77 +2380,12 @@ func encodeTagsListResponse(response *TagListHeaders, w http.ResponseWriter, spa
 	return nil
 }
 
-func encodeTagsListForContactResponse(response *TagListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListForContactResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9444,147 +2394,17 @@ func encodeTagsListForContactResponse(response *TagListHeaders, w http.ResponseW
 }
 
 func encodeTagsRemoveResponse(response *TagsRemoveNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9594,7 +2414,7 @@ func encodeTelegramStartLinksIssueResponse(response *TelegramStartLinkResourceHe
 
 func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -9610,21 +2430,6 @@ func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.Res
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -9635,51 +2440,6 @@ func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.Res
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -9695,71 +2455,6 @@ func encodeTemplatesCreateResponse(response *TemplateResourceHeaders, w http.Res
 }
 
 func encodeTemplatesDeleteResponse(response *TemplatesDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
@@ -9767,7 +2462,7 @@ func encodeTemplatesDeleteResponse(response *TemplatesDeleteNoContent, w http.Re
 
 func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -9783,66 +2478,6 @@ func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.Response
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -9855,77 +2490,12 @@ func encodeTemplatesGetResponse(response *TemplatesGetOKHeaders, w http.Response
 	return nil
 }
 
-func encodeTemplatesListResponse(response *TemplateListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTemplatesListResponse(response *TemplateList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -9935,7 +2505,7 @@ func encodeTemplatesListResponse(response *TemplateListHeaders, w http.ResponseW
 
 func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -9949,66 +2519,6 @@ func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.ETag))
 			}); err != nil {
 				return errors.Wrap(err, "encode ETag header")
-			}
-		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -10025,25 +2535,10 @@ func encodeTemplatesUpdateResponse(response *TemplatesGetOKHeaders, w http.Respo
 
 func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -10054,51 +2549,6 @@ func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -10113,77 +2563,12 @@ func encodeTrackingDomainsCreateResponse(response *TrackingDomainResourceHeaders
 	return nil
 }
 
-func encodeTrackingDomainsGetResponse(response *TrackingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsGetResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -10191,77 +2576,12 @@ func encodeTrackingDomainsGetResponse(response *TrackingDomainsGetOKHeaders, w h
 	return nil
 }
 
-func encodeTrackingDomainsListResponse(response *TrackingDomainListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsListResponse(response *TrackingDomainList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -10270,147 +2590,17 @@ func encodeTrackingDomainsListResponse(response *TrackingDomainListHeaders, w ht
 }
 
 func encodeTrackingDomainsRemoveResponse(response *TrackingDomainsRemoveNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeTrackingDomainsVerifyResponse(response *TrackingDomainsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeTrackingDomainsVerifyResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -10420,25 +2610,10 @@ func encodeTrackingDomainsVerifyResponse(response *TrackingDomainsGetOKHeaders, 
 
 func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -10449,51 +2624,6 @@ func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w ht
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -10508,77 +2638,12 @@ func encodeUnsubscribesCreateResponse(response *UnsubscribeResourceHeaders, w ht
 	return nil
 }
 
-func encodeUnsubscribesGetResponse(response *UnsubscribesGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesGetResponse(response *UnsubscribeResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -10586,77 +2651,12 @@ func encodeUnsubscribesGetResponse(response *UnsubscribesGetOKHeaders, w http.Re
 	return nil
 }
 
-func encodeUnsubscribesListResponse(response *UnsubscribeListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesListResponse(response *UnsubscribeList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -10666,7 +2666,7 @@ func encodeUnsubscribesListResponse(response *UnsubscribeListHeaders, w http.Res
 
 func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Location,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag,Location")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -10682,21 +2682,6 @@ func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.Respo
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
 		// Encode "Location" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -10707,51 +2692,6 @@ func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.Respo
 				return e.EncodeValue(conv.StringToString(response.Location))
 			}); err != nil {
 				return errors.Wrap(err, "encode Location header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}
@@ -10767,71 +2707,6 @@ func encodeWebhooksCreateResponse(response *WebhookResourceHeaders, w http.Respo
 }
 
 func encodeWebhooksDeleteResponse(response *WebhooksDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(204)
 
 	return nil
@@ -10839,7 +2714,7 @@ func encodeWebhooksDeleteResponse(response *WebhooksDeleteNoContent, w http.Resp
 
 func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -10855,66 +2730,6 @@ func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWr
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -10927,77 +2742,12 @@ func encodeWebhooksGetResponse(response *WebhooksGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeWebhooksListResponse(response *WebhookListHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeWebhooksListResponse(response *WebhookList, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -11007,7 +2757,7 @@ func encodeWebhooksListResponse(response *WebhookListHeaders, w http.ResponseWri
 
 func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -11023,66 +2773,6 @@ func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w ht
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -11095,77 +2785,12 @@ func encodeWebhooksRegenerateSecretResponse(response *WebhooksGetOKHeaders, w ht
 	return nil
 }
 
-func encodeWebhooksTestResponse(response *WebhookTestResultHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeWebhooksTestResponse(response *WebhookTestResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -11175,7 +2800,7 @@ func encodeWebhooksTestResponse(response *WebhookTestResultHeaders, w http.Respo
 
 func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -11191,66 +2816,6 @@ func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.Respons
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -11263,77 +2828,12 @@ func encodeWebhooksUpdateResponse(response *WebhooksGetOKHeaders, w http.Respons
 	return nil
 }
 
-func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReportHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReport, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -11343,7 +2843,7 @@ func encodeWorkspaceControlGroupReportResponse(response *ControlGroupReportHeade
 
 func encodeWorkspaceGetResponse(response *WorkspaceResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Etag,Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Etag")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
@@ -11359,66 +2859,6 @@ func encodeWorkspaceGetResponse(response *WorkspaceResourceHeaders, w http.Respo
 				return errors.Wrap(err, "encode ETag header")
 			}
 		}
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
 	}
 	w.WriteHeader(200)
 
@@ -11431,77 +2871,12 @@ func encodeWorkspaceGetResponse(response *WorkspaceResourceHeaders, w http.Respo
 	return nil
 }
 
-func encodeWorkspaceSendingRulesResponse(response *SendingRulesHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeWorkspaceSendingRulesResponse(response *SendingRules, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Access-Control-Expose-Headers", "Idempotent-Replayed,Ratelimit,Ratelimit-Policy,Sphericon-Version")
-	// Encoding response headers.
-	{
-		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "Idempotent-Replayed" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Idempotent-Replayed",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.IdempotentReplayed.Get(); ok {
-					return e.EncodeValue(conv.BoolToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Idempotent-Replayed header")
-			}
-		}
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
-			}
-		}
-	}
 	w.WriteHeader(200)
 
 	e := new(jx.Encoder)
-	response.Response.Encode(e)
+	response.Encode(e)
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
@@ -11511,40 +2886,10 @@ func encodeWorkspaceSendingRulesResponse(response *SendingRulesHeaders, w http.R
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/problem+json")
-	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After,Sphericon-Version")
+	w.Header().Set("Access-Control-Expose-Headers", "Retry-After")
 	// Encoding response headers.
 	{
 		h := uri.NewHeaderEncoder(w.Header())
-		// Encode "RateLimit" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimit.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit header")
-			}
-		}
-		// Encode "RateLimit-Policy" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "RateLimit-Policy",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.RateLimitPolicy.Get(); ok {
-					return e.EncodeValue(conv.StringToString(val))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode RateLimit-Policy header")
-			}
-		}
 		// Encode "Retry-After" header.
 		{
 			cfg := uri.HeaderParameterEncodingConfig{
@@ -11558,21 +2903,6 @@ func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.R
 				return nil
 			}); err != nil {
 				return errors.Wrap(err, "encode Retry-After header")
-			}
-		}
-		// Encode "Sphericon-Version" header.
-		{
-			cfg := uri.HeaderParameterEncodingConfig{
-				Name:    "Sphericon-Version",
-				Explode: false,
-			}
-			if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-				if val, ok := response.SphericonVersion.Get(); ok {
-					return e.EncodeValue(conv.StringToString(string(val)))
-				}
-				return nil
-			}); err != nil {
-				return errors.Wrap(err, "encode Sphericon-Version header")
 			}
 		}
 	}

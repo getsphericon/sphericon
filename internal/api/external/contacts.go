@@ -13,13 +13,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactListHeaders, error) {
+func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactList, error) {
 	page, err := h.Contacts.Page(ctx, auth.TokenScoped(ctx), inputs.ContactsPage(params))
 	if err != nil {
 		return nil, err
 	}
 
-	return &externalapi.ContactListHeaders{Response: *mapper.ContactList(page)}, nil
+	return mapper.ContactList(page), nil
 }
 
 func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {
@@ -68,29 +68,26 @@ func tokenRequester(ctx context.Context) contacterasure.Requester {
 
 // ContactsDelete is Erasure (ADR 0021): deleting a Contact removes its personal data.
 // It has its own scope, separate from contacts:write, because it is irreversible.
-func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) (*externalapi.ContactsDeleteNoContent, error) {
+func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) error {
 	id := resources.EntityKey(params.ID)
 
 	err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
 		tokenRequester(ctx))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &externalapi.ContactsDeleteNoContent{}, nil
+	return nil
 }
 
 // ContactErasuresCreate is Erasure by id, email address or visitor id, named in the body so no
 // personal data is in a URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id.
 // Exactly one identifier is required: the erasure use case refuses anything else.
-func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) (*externalapi.ContactErasuresCreateNoContent, error) {
-	if err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx)); err != nil {
-		return nil, err
-	}
-	return &externalapi.ContactErasuresCreateNoContent{}, nil
+func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) error {
+	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx))
 }
 
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
-func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResultHeaders, error) {
+func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {
 	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactIntakes(req.Contacts))
 	if err != nil {
 		return nil, err
@@ -115,5 +112,5 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 			results[i].Warnings = mapper.ContactBatchWarnings(o.Value.Warnings)
 		}
 	}
-	return &externalapi.UpsertContactsResultHeaders{Response: externalapi.UpsertContactsResult{Results: results}}, nil
+	return &externalapi.UpsertContactsResult{Results: results}, nil
 }

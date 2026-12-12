@@ -148,11 +148,11 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   or that error (`testhelper.SiteRefusal` and its kin read it in a test). Every success response of
   /api declares the optional `RateLimit` and `RateLimit-Policy` headers and the `Sphericon-Version`
   one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
-  `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222), so ogen wraps it in a `<T>Headers` (an
-  empty success in a `…NoContent`): the handler returns `&externalapi.<T>Headers{Response: v}` and
-  leaves the headers unset, because the rate-limit and version middlewares are their one writer and
-  ogen writes only a header that is set; a converter of such a wrapper ignores them
-  (`goverter:ignore`). The other surfaces declare none of the three. An operation of /api that does not
+  `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222). The published contract, the SDKs and that check
+  keep them, but the server's ogen types do not: `mise run generate:ogen` builds `gen/external` from the
+  contract through `sdks/ogen-server.jq`, which drops these headers and `Idempotent-Replayed` (each has one
+  writer, the middleware or the Idempotency-Key replay, never a handler), so no converter or handler maps
+  them and an answer with no other header is the bare `T` (an empty success is `error` alone). The other surfaces declare none of the three. An operation of /api that does not
   return `| ApiProblem` (the `Problem` with the version header, which the check accepts as the
   `Problem`) fails `tsp compile` (`@everyOperationDeclares("problem")` on every surface but
   the Telemetry report's, whose client alone is generated here), and ogen fails without the

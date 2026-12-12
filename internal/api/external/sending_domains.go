@@ -15,13 +15,13 @@ import (
 // can set `verified`: only the live DKIM check does.
 
 // SendingDomainsList returns the Workspace's Sending domains with the DNS records to publish.
-func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainListHeaders, error) {
+func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.SendingDomainsListParams) (*externalapi.SendingDomainList, error) {
 	s := auth.TokenScoped(ctx)
 	page, err := h.SendingDomains.Page(ctx, s, pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SendingDomainListHeaders{Response: *mapper.SendingDomainList(page.Map(mapper.SendingDomainToResource))}, nil
+	return mapper.SendingDomainList(page.Map(mapper.SendingDomainToResource)), nil
 }
 
 // SendingDomainsCreate adds a Sending domain; the DKIM keypair is minted and sealed.
@@ -36,7 +36,7 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 }
 
 // SendingDomainsGet returns one Sending domain.
-func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.SendingDomainsGetParams) (*externalapi.SendingDomainsGetOKHeaders, error) {
+func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.SendingDomainsGetParams) (*externalapi.SendingDomainResource, error) {
 	s := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
 	row, err := h.SendingDomains.Get(ctx, s, id)
@@ -44,11 +44,11 @@ func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.Sen
 		return nil, err
 	}
 	res := mapper.SendingDomainToResource(row)
-	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // SendingDomainsUpdate changes the DKIM selector, which unverifies the domain.
-func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.UpdateSendingDomainInput, params externalapi.SendingDomainsUpdateParams) (*externalapi.SendingDomainsGetOKHeaders, error) {
+func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.UpdateSendingDomainInput, params externalapi.SendingDomainsUpdateParams) (*externalapi.SendingDomainResource, error) {
 	s := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
 	row, err := h.SendingDomains.Update(ctx, s, id, inputs.SendingDomainUpdate(req))
@@ -56,21 +56,18 @@ func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.Up
 		return nil, err
 	}
 	res := mapper.SendingDomainToResource(row)
-	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // SendingDomainsDelete deletes a Sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
-func (h *Handlers) SendingDomainsDelete(ctx context.Context, params externalapi.SendingDomainsDeleteParams) (*externalapi.SendingDomainsDeleteNoContent, error) {
-	if err := h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
-		return nil, err
-	}
-	return &externalapi.SendingDomainsDeleteNoContent{}, nil
+func (h *Handlers) SendingDomainsDelete(ctx context.Context, params externalapi.SendingDomainsDeleteParams) error {
+	return h.SendingDomainDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 }
 
 // SendingDomainsVerify runs the live DNS check and returns the domain as the check left it
 // (`verified`, `lastCheckedAt`, the envelopes).
-func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.SendingDomainsVerifyParams) (*externalapi.SendingDomainsGetOKHeaders, error) {
+func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.SendingDomainsVerifyParams) (*externalapi.SendingDomainResource, error) {
 	id := resources.EntityKey(params.ID)
 	s := auth.TokenScoped(ctx)
 	row, err := h.SendingDomains.Verify(ctx, s, id)
@@ -78,5 +75,5 @@ func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.
 		return nil, err
 	}
 	res := mapper.SendingDomainToResource(row)
-	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }

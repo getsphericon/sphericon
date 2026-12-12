@@ -75,6 +75,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"time"
 )
 
@@ -349,11 +350,7 @@ func (c *ConverterImpl) AutomationCreated(source *ent.Automation) (external.Auto
 	var externalapiAutomationResourceHeaders external.AutomationResourceHeaders
 	if source != nil {
 		externalapiAutomationResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiAutomationResourceHeaders.IdempotentReplayed: ignore
 		externalapiAutomationResourceHeaders.Location = automationLocation((*source).ID)
-		// externalapiAutomationResourceHeaders.RateLimit: ignore
-		// externalapiAutomationResourceHeaders.RateLimitPolicy: ignore
-		// externalapiAutomationResourceHeaders.SphericonVersion: ignore
 		externalapiAutomationResource, err := automationResource(c, source)
 		if err != nil {
 			return externalapiAutomationResourceHeaders, err
@@ -376,10 +373,6 @@ func (c *ConverterImpl) AutomationETagged(source *ent.Automation) (external.Auto
 	var externalapiAutomationsGetOKHeaders external.AutomationsGetOKHeaders
 	if source != nil {
 		externalapiAutomationsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiAutomationsGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiAutomationsGetOKHeaders.RateLimit: ignore
-		// externalapiAutomationsGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiAutomationsGetOKHeaders.SphericonVersion: ignore
 		externalapiAutomationResource, err := automationResource(c, source)
 		if err != nil {
 			return externalapiAutomationsGetOKHeaders, err
@@ -391,7 +384,7 @@ func (c *ConverterImpl) AutomationETagged(source *ent.Automation) (external.Auto
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
 	externalapiAutomationHttpHeader.Name = source.Name
-	// externalapiAutomationHttpHeader.Value: ignore
+	externalapiAutomationHttpHeader.Value = blank()
 	return externalapiAutomationHttpHeader
 }
 func (c *ConverterImpl) AutomationList(source pagination.NewestPage[*ent.Automation]) (*external.AutomationList, error) {
@@ -669,10 +662,6 @@ func (c *ConverterImpl) BranchStepToResource(source automations.BranchView) (ext
 func (c *ConverterImpl) BrandKitETagged(source brandkits.Kit) external.BrandKitResourceHeaders {
 	var externalapiBrandKitResourceHeaders external.BrandKitResourceHeaders
 	externalapiBrandKitResourceHeaders.ETag = etag.Of(source.Revision)
-	// externalapiBrandKitResourceHeaders.IdempotentReplayed: ignore
-	// externalapiBrandKitResourceHeaders.RateLimit: ignore
-	// externalapiBrandKitResourceHeaders.RateLimitPolicy: ignore
-	// externalapiBrandKitResourceHeaders.SphericonVersion: ignore
 	externalapiBrandKitResourceHeaders.Response = c.BrandKitToResource(source)
 	return externalapiBrandKitResourceHeaders
 }
@@ -711,11 +700,7 @@ func (c *ConverterImpl) BroadcastCreated(source *ent.Broadcast) external.Broadca
 	var externalapiBroadcastResourceHeaders external.BroadcastResourceHeaders
 	if source != nil {
 		externalapiBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiBroadcastResourceHeaders.IdempotentReplayed: ignore
 		externalapiBroadcastResourceHeaders.Location = broadcastLocation(source)
-		// externalapiBroadcastResourceHeaders.RateLimit: ignore
-		// externalapiBroadcastResourceHeaders.RateLimitPolicy: ignore
-		// externalapiBroadcastResourceHeaders.SphericonVersion: ignore
 		externalapiBroadcastResourceHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastResourceHeaders
@@ -724,10 +709,6 @@ func (c *ConverterImpl) BroadcastETagged(source *ent.Broadcast) external.Broadca
 	var externalapiBroadcastsGetOKHeaders external.BroadcastsGetOKHeaders
 	if source != nil {
 		externalapiBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiBroadcastsGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiBroadcastsGetOKHeaders.RateLimit: ignore
-		// externalapiBroadcastsGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiBroadcastsGetOKHeaders.SphericonVersion: ignore
 		externalapiBroadcastsGetOKHeaders.Response = broadcastResource(c, source)
 	}
 	return externalapiBroadcastsGetOKHeaders
@@ -856,33 +837,89 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) exter
 func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) external.BroadcastSummaryHeaders {
 	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
 	externalapiBroadcastSummaryHeaders.ETag = revisionETag(source.Revision)
-	// externalapiBroadcastSummaryHeaders.IdempotentReplayed: ignore
-	// externalapiBroadcastSummaryHeaders.RateLimit: ignore
-	// externalapiBroadcastSummaryHeaders.RateLimitPolicy: ignore
-	// externalapiBroadcastSummaryHeaders.SphericonVersion: ignore
 	externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
 	return externalapiBroadcastSummaryHeaders
 }
-func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) external.BroadcastSummary {
+func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.BroadcastSummary {
 	var externalapiBroadcastSummary external.BroadcastSummary
-	if source != nil {
-		externalapiBroadcastSummary.ID = EntityID((*source).ID)
-		externalapiBroadcastSummary.Name = (*source).Name
-		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
-		externalapiBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiBroadcastSummary.Status = c.BroadcastStatusToResource((*source).Status)
-		externalapiBroadcastSummary.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		externalapiBroadcastSummary.SentAt = nilTimestamp((*source).SentAt)
-		externalapiBroadcastSummary.FailedAt = nilTimestamp((*source).FailedAt)
-		externalapiBroadcastSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		externalapiBroadcastSummary.Revision = revision((*source).Revision)
-		externalapiBroadcastSummary.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiBroadcastSummary.UpdatedAt = timestamp((*source).UpdatedAt)
-		externalapiBroadcastSummary.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		// externalapiBroadcastSummary.Recipients: ignore
-		// externalapiBroadcastSummary.Unsent: ignore
-		// externalapiBroadcastSummary.Stats: ignore
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
 	}
+	if pInt64 != nil {
+		externalapiBroadcastSummary.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		externalapiBroadcastSummary.Name = *pString
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Broadcast != nil {
+		pChannelsChannel = &source.Broadcast.Channel
+	}
+	if pChannelsChannel != nil {
+		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = source.Broadcast.SegmentID
+	}
+	externalapiBroadcastSummary.SegmentId = nilEntityID(pInt642)
+	var pBroadcastStatus *broadcast.Status
+	if source.Broadcast != nil {
+		pBroadcastStatus = &source.Broadcast.Status
+	}
+	if pBroadcastStatus != nil {
+		externalapiBroadcastSummary.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	}
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.ScheduledAt
+	}
+	externalapiBroadcastSummary.ScheduledAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.SentAt
+	}
+	externalapiBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.FailedAt
+	}
+	externalapiBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = &source.Broadcast.Revision
+	}
+	if pInt643 != nil {
+		externalapiBroadcastSummary.Revision = revision(*pInt643)
+	}
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.CreatedAt
+	}
+	externalapiBroadcastSummary.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	externalapiBroadcastSummary.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime6)
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	externalapiBroadcastSummary.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	externalapiBroadcastSummary.Recipients = optInt32(source.Recipients)
+	externalapiBroadcastSummary.Unsent = optInt32(source.Unsent)
+	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
 }
 func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
@@ -1050,11 +1087,7 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) externa
 func (c *ConverterImpl) ConfirmationCreated(source *ent.Confirmation) external.ConfirmationResourceHeaders {
 	var externalapiConfirmationResourceHeaders external.ConfirmationResourceHeaders
 	if source != nil {
-		// externalapiConfirmationResourceHeaders.IdempotentReplayed: ignore
 		externalapiConfirmationResourceHeaders.Location = confirmationLocation((*source).ID)
-		// externalapiConfirmationResourceHeaders.RateLimit: ignore
-		// externalapiConfirmationResourceHeaders.RateLimitPolicy: ignore
-		// externalapiConfirmationResourceHeaders.SphericonVersion: ignore
 		externalapiConfirmationResourceHeaders.Response = c.entConfirmationToExternalapiConfirmationResource((*source))
 	}
 	return externalapiConfirmationResourceHeaders
@@ -1220,11 +1253,7 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 	var externalapiContactResourceHeaders external.ContactResourceHeaders
 	if source != nil {
 		externalapiContactResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiContactResourceHeaders.IdempotentReplayed: ignore
 		externalapiContactResourceHeaders.Location = contactLocation(source)
-		// externalapiContactResourceHeaders.RateLimit: ignore
-		// externalapiContactResourceHeaders.RateLimitPolicy: ignore
-		// externalapiContactResourceHeaders.SphericonVersion: ignore
 		externalapiContactResourceHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactResourceHeaders
@@ -1233,10 +1262,6 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
 	if source != nil {
 		externalapiContactsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiContactsGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiContactsGetOKHeaders.RateLimit: ignore
-		// externalapiContactsGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiContactsGetOKHeaders.SphericonVersion: ignore
 		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactsGetOKHeaders
@@ -1340,10 +1365,6 @@ func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.Cus
 	var externalapiCustomFieldResourceHeaders external.CustomFieldResourceHeaders
 	if source != nil {
 		externalapiCustomFieldResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiCustomFieldResourceHeaders.IdempotentReplayed: ignore
-		// externalapiCustomFieldResourceHeaders.RateLimit: ignore
-		// externalapiCustomFieldResourceHeaders.RateLimitPolicy: ignore
-		// externalapiCustomFieldResourceHeaders.SphericonVersion: ignore
 		externalapiCustomFieldResourceHeaders.Response = customFieldResource(c, source)
 	}
 	return externalapiCustomFieldResourceHeaders
@@ -1650,11 +1671,7 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 }
 func (c *ConverterImpl) EngagementTrackingCreated(source engagementtracking.Recorded) external.RecordedEngagementTrackingConsentHeaders {
 	var externalapiRecordedEngagementTrackingConsentHeaders external.RecordedEngagementTrackingConsentHeaders
-	// externalapiRecordedEngagementTrackingConsentHeaders.IdempotentReplayed: ignore
 	externalapiRecordedEngagementTrackingConsentHeaders.Location = engagementTrackingLocation(source.Consent.ID)
-	// externalapiRecordedEngagementTrackingConsentHeaders.RateLimit: ignore
-	// externalapiRecordedEngagementTrackingConsentHeaders.RateLimitPolicy: ignore
-	// externalapiRecordedEngagementTrackingConsentHeaders.SphericonVersion: ignore
 	externalapiRecordedEngagementTrackingConsentHeaders.Response = c.EngagementTrackingRecordedToResource(source)
 	return externalapiRecordedEngagementTrackingConsentHeaders
 }
@@ -1909,14 +1926,14 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHttpStep.Type = httpStepType(source.Type)
 	externalapiHttpStep.Name = external.StepName(source.Name)
 	externalapiHttpStep.Body = source.Body
-	// externalapiHttpStep.URL: ignore
+	externalapiHttpStep.URL = blank()
 	if source.Headers != nil {
 		externalapiHttpStep.Headers = make([]external.AutomationHttpHeader, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
 			externalapiHttpStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 		}
 	}
-	// externalapiHttpStep.Secret: ignore
+	externalapiHttpStep.Secret = blank()
 	externalapiHttpStep.HasSecret = source.HasSecret
 	return externalapiHttpStep
 }
@@ -1937,21 +1954,13 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) ex
 func (c *ConverterImpl) IntegrationCreated(source external.IntegrationResource) external.IntegrationResourceHeaders {
 	var externalapiIntegrationResourceHeaders external.IntegrationResourceHeaders
 	externalapiIntegrationResourceHeaders.ETag = revisionETag(source.Revision)
-	// externalapiIntegrationResourceHeaders.IdempotentReplayed: ignore
 	externalapiIntegrationResourceHeaders.Location = integrationLocation(source.ID)
-	// externalapiIntegrationResourceHeaders.RateLimit: ignore
-	// externalapiIntegrationResourceHeaders.RateLimitPolicy: ignore
-	// externalapiIntegrationResourceHeaders.SphericonVersion: ignore
 	externalapiIntegrationResourceHeaders.Response = source
 	return externalapiIntegrationResourceHeaders
 }
 func (c *ConverterImpl) IntegrationETagged(source external.IntegrationResource) external.IntegrationsGetOKHeaders {
 	var externalapiIntegrationsGetOKHeaders external.IntegrationsGetOKHeaders
 	externalapiIntegrationsGetOKHeaders.ETag = revisionETag(source.Revision)
-	// externalapiIntegrationsGetOKHeaders.IdempotentReplayed: ignore
-	// externalapiIntegrationsGetOKHeaders.RateLimit: ignore
-	// externalapiIntegrationsGetOKHeaders.RateLimitPolicy: ignore
-	// externalapiIntegrationsGetOKHeaders.SphericonVersion: ignore
 	externalapiIntegrationsGetOKHeaders.Response = source
 	return externalapiIntegrationsGetOKHeaders
 }
@@ -1979,28 +1988,97 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	}
 	return externalapiIntegrationProvider
 }
-func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) external.IntegrationResource {
+func (c *ConverterImpl) IntegrationToResource(source integrations.View) external.IntegrationResource {
 	var externalapiIntegrationResource external.IntegrationResource
-	if source != nil {
-		externalapiIntegrationResource.ID = EntityID((*source).ID)
-		externalapiIntegrationResource.Name = (*source).Name
-		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource((*source).Channel)
-		externalapiIntegrationResource.Provider = c.IntegrationProviderToResource((*source).Provider)
-		externalapiIntegrationResource.Enabled = (*source).Enabled
-		externalapiIntegrationResource.IsDefault = (*source).IsDefault
-		externalapiIntegrationResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
-		externalapiIntegrationResource.MaxPerDay = nilInt32((*source).MaxPerDay)
-		// externalapiIntegrationResource.ProviderLimit: ignore
-		// externalapiIntegrationResource.Config: ignore
-		externalapiIntegrationResource.Preset = external.NewNilStringFromPtr((*source).Preset)
-		// externalapiIntegrationResource.Params: ignore
-		// externalapiIntegrationResource.SecretsRetiring: ignore
-		// externalapiIntegrationResource.HookUrl: ignore
-		externalapiIntegrationResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		externalapiIntegrationResource.Revision = revision((*source).Revision)
-		externalapiIntegrationResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiIntegrationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Row != nil {
+		pInt64 = &source.Row.ID
 	}
+	if pInt64 != nil {
+		externalapiIntegrationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Row != nil {
+		pString = &source.Row.Name
+	}
+	if pString != nil {
+		externalapiIntegrationResource.Name = *pString
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Row != nil {
+		pChannelsChannel = &source.Row.Channel
+	}
+	if pChannelsChannel != nil {
+		externalapiIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
+	}
+	var pProvidersProvider *providers.Provider
+	if source.Row != nil {
+		pProvidersProvider = &source.Row.Provider
+	}
+	if pProvidersProvider != nil {
+		externalapiIntegrationResource.Provider = c.IntegrationProviderToResource(*pProvidersProvider)
+	}
+	var pBool *bool
+	if source.Row != nil {
+		pBool = &source.Row.Enabled
+	}
+	if pBool != nil {
+		externalapiIntegrationResource.Enabled = *pBool
+	}
+	var pBool2 *bool
+	if source.Row != nil {
+		pBool2 = &source.Row.IsDefault
+	}
+	if pBool2 != nil {
+		externalapiIntegrationResource.IsDefault = *pBool2
+	}
+	var pInt *int
+	if source.Row != nil {
+		pInt = source.Row.MaxPerSecond
+	}
+	externalapiIntegrationResource.MaxPerSecond = nilInt32(pInt)
+	var pInt2 *int
+	if source.Row != nil {
+		pInt2 = source.Row.MaxPerDay
+	}
+	externalapiIntegrationResource.MaxPerDay = nilInt32(pInt2)
+	externalapiIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
+	externalapiIntegrationResource.Config = integrationConfig(c, source.Config)
+	var pString2 *string
+	if source.Row != nil {
+		pString2 = source.Row.Preset
+	}
+	externalapiIntegrationResource.Preset = external.NewNilStringFromPtr(pString2)
+	externalapiIntegrationResource.Params = maskedParams(source)
+	if source.SecretsRetiring != nil {
+		externalapiIntegrationResource.SecretsRetiring = make([]string, len(source.SecretsRetiring))
+		for i := 0; i < len(source.SecretsRetiring); i++ {
+			externalapiIntegrationResource.SecretsRetiring[i] = source.SecretsRetiring[i]
+		}
+	}
+	externalapiIntegrationResource.HookUrl = source.HookURL
+	var pTimeTime *time.Time
+	if source.Row != nil {
+		pTimeTime = source.Row.DiscardedAt
+	}
+	externalapiIntegrationResource.DiscardedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Row != nil {
+		pInt642 = &source.Row.Revision
+	}
+	if pInt642 != nil {
+		externalapiIntegrationResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Row != nil {
+		pTimeTime2 = &source.Row.CreatedAt
+	}
+	externalapiIntegrationResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Row != nil {
+		pTimeTime3 = &source.Row.UpdatedAt
+	}
+	externalapiIntegrationResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
 	return externalapiIntegrationResource
 }
 func (c *ConverterImpl) KeptEventToResource(source automations.KeptEvent) external.KeptEvent {
@@ -2505,11 +2583,7 @@ func (c *ConverterImpl) RuleCreated(source *ent.Rule) (external.RuleResourceHead
 	var externalapiRuleResourceHeaders external.RuleResourceHeaders
 	if source != nil {
 		externalapiRuleResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiRuleResourceHeaders.IdempotentReplayed: ignore
 		externalapiRuleResourceHeaders.Location = ruleLocation((*source).ID)
-		// externalapiRuleResourceHeaders.RateLimit: ignore
-		// externalapiRuleResourceHeaders.RateLimitPolicy: ignore
-		// externalapiRuleResourceHeaders.SphericonVersion: ignore
 		externalapiRuleResource, err := ruleResource(c, source)
 		if err != nil {
 			return externalapiRuleResourceHeaders, err
@@ -2563,10 +2637,6 @@ func (c *ConverterImpl) RuleETagged(source *ent.Rule) (external.RulesGetOKHeader
 	var externalapiRulesGetOKHeaders external.RulesGetOKHeaders
 	if source != nil {
 		externalapiRulesGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiRulesGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiRulesGetOKHeaders.RateLimit: ignore
-		// externalapiRulesGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiRulesGetOKHeaders.SphericonVersion: ignore
 		externalapiRuleResource, err := ruleResource(c, source)
 		if err != nil {
 			return externalapiRulesGetOKHeaders, err
@@ -2685,11 +2755,7 @@ func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentRes
 	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
 	if source != nil {
 		externalapiSegmentResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiSegmentResourceHeaders.IdempotentReplayed: ignore
 		externalapiSegmentResourceHeaders.Location = segmentLocation((*source).ID)
-		// externalapiSegmentResourceHeaders.RateLimit: ignore
-		// externalapiSegmentResourceHeaders.RateLimitPolicy: ignore
-		// externalapiSegmentResourceHeaders.SphericonVersion: ignore
 		externalapiSegmentResource, err := segmentResource(c, source)
 		if err != nil {
 			return externalapiSegmentResourceHeaders, err
@@ -2702,10 +2768,6 @@ func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGe
 	var externalapiSegmentsGetOKHeaders external.SegmentsGetOKHeaders
 	if source != nil {
 		externalapiSegmentsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiSegmentsGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiSegmentsGetOKHeaders.RateLimit: ignore
-		// externalapiSegmentsGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiSegmentsGetOKHeaders.SphericonVersion: ignore
 		externalapiSegmentResource, err := segmentResource(c, source)
 		if err != nil {
 			return externalapiSegmentsGetOKHeaders, err
@@ -2761,9 +2823,6 @@ func (c *ConverterImpl) SegmentsToResources(source []*ent.Segment) ([]external.S
 	}
 	return externalapiSegmentResourceList, nil
 }
-func (c *ConverterImpl) SendCapStatusToResource(source *providerlimit.SendCapStatus) external.NilSendCap {
-	return nilSendCap(c, source)
-}
 func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) external.SendCap {
 	var externalapiSendCap external.SendCap
 	externalapiSendCap.PerDay = maxPerDay(source.PerDay)
@@ -2772,11 +2831,7 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) ex
 }
 func (c *ConverterImpl) SendingDomainCreated(source external.SendingDomainResource) external.SendingDomainResourceHeaders {
 	var externalapiSendingDomainResourceHeaders external.SendingDomainResourceHeaders
-	// externalapiSendingDomainResourceHeaders.IdempotentReplayed: ignore
 	externalapiSendingDomainResourceHeaders.Location = sendingDomainLocation(source.ID)
-	// externalapiSendingDomainResourceHeaders.RateLimit: ignore
-	// externalapiSendingDomainResourceHeaders.RateLimitPolicy: ignore
-	// externalapiSendingDomainResourceHeaders.SphericonVersion: ignore
 	externalapiSendingDomainResourceHeaders.Response = source
 	return externalapiSendingDomainResourceHeaders
 }
@@ -3257,11 +3312,7 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) ex
 func (c *ConverterImpl) SuppressionCreated(source *ent.Suppression) external.SuppressionResourceHeaders {
 	var externalapiSuppressionResourceHeaders external.SuppressionResourceHeaders
 	if source != nil {
-		// externalapiSuppressionResourceHeaders.IdempotentReplayed: ignore
 		externalapiSuppressionResourceHeaders.Location = suppressionLocation((*source).ID)
-		// externalapiSuppressionResourceHeaders.RateLimit: ignore
-		// externalapiSuppressionResourceHeaders.RateLimitPolicy: ignore
-		// externalapiSuppressionResourceHeaders.SphericonVersion: ignore
 		externalapiSuppressionResourceHeaders.Response = c.entSuppressionToExternalapiSuppressionResource((*source))
 	}
 	return externalapiSuppressionResourceHeaders
@@ -3419,11 +3470,7 @@ func (c *ConverterImpl) TemplateCreated(source *ent.EmailTemplate) external.Temp
 	var externalapiTemplateResourceHeaders external.TemplateResourceHeaders
 	if source != nil {
 		externalapiTemplateResourceHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiTemplateResourceHeaders.IdempotentReplayed: ignore
 		externalapiTemplateResourceHeaders.Location = templateLocation((*source).ID)
-		// externalapiTemplateResourceHeaders.RateLimit: ignore
-		// externalapiTemplateResourceHeaders.RateLimitPolicy: ignore
-		// externalapiTemplateResourceHeaders.SphericonVersion: ignore
 		externalapiTemplateResourceHeaders.Response = templateResource(c, source)
 	}
 	return externalapiTemplateResourceHeaders
@@ -3432,10 +3479,6 @@ func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.Temp
 	var externalapiTemplatesGetOKHeaders external.TemplatesGetOKHeaders
 	if source != nil {
 		externalapiTemplatesGetOKHeaders.ETag = etag.Of((*source).Revision)
-		// externalapiTemplatesGetOKHeaders.IdempotentReplayed: ignore
-		// externalapiTemplatesGetOKHeaders.RateLimit: ignore
-		// externalapiTemplatesGetOKHeaders.RateLimitPolicy: ignore
-		// externalapiTemplatesGetOKHeaders.SphericonVersion: ignore
 		externalapiTemplatesGetOKHeaders.Response = templateResource(c, source)
 	}
 	return externalapiTemplatesGetOKHeaders
@@ -3464,21 +3507,13 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 }
 func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiTokenResponseHeaders {
 	var externalapiCreateApiTokenResponseHeaders external.CreateApiTokenResponseHeaders
-	// externalapiCreateApiTokenResponseHeaders.IdempotentReplayed: ignore
 	externalapiCreateApiTokenResponseHeaders.Location = tokenLocation(source.Token)
-	// externalapiCreateApiTokenResponseHeaders.RateLimit: ignore
-	// externalapiCreateApiTokenResponseHeaders.RateLimitPolicy: ignore
-	// externalapiCreateApiTokenResponseHeaders.SphericonVersion: ignore
 	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
 	return externalapiCreateApiTokenResponseHeaders
 }
 func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainResource) external.TrackingDomainResourceHeaders {
 	var externalapiTrackingDomainResourceHeaders external.TrackingDomainResourceHeaders
-	// externalapiTrackingDomainResourceHeaders.IdempotentReplayed: ignore
 	externalapiTrackingDomainResourceHeaders.Location = trackingDomainLocation(source.ID)
-	// externalapiTrackingDomainResourceHeaders.RateLimit: ignore
-	// externalapiTrackingDomainResourceHeaders.RateLimitPolicy: ignore
-	// externalapiTrackingDomainResourceHeaders.SphericonVersion: ignore
 	externalapiTrackingDomainResourceHeaders.Response = source
 	return externalapiTrackingDomainResourceHeaders
 }
@@ -3615,11 +3650,7 @@ func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.Reda
 func (c *ConverterImpl) UnsubscribeCreated(source *ent.Unsubscribe) external.UnsubscribeResourceHeaders {
 	var externalapiUnsubscribeResourceHeaders external.UnsubscribeResourceHeaders
 	if source != nil {
-		// externalapiUnsubscribeResourceHeaders.IdempotentReplayed: ignore
 		externalapiUnsubscribeResourceHeaders.Location = unsubscribeLocation((*source).ID)
-		// externalapiUnsubscribeResourceHeaders.RateLimit: ignore
-		// externalapiUnsubscribeResourceHeaders.RateLimitPolicy: ignore
-		// externalapiUnsubscribeResourceHeaders.SphericonVersion: ignore
 		externalapiUnsubscribeResourceHeaders.Response = unsubscribeResource(c, source)
 	}
 	return externalapiUnsubscribeResourceHeaders
@@ -3747,11 +3778,7 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 func (c *ConverterImpl) WebhookCreated(source external.WebhookResource) external.WebhookResourceHeaders {
 	var externalapiWebhookResourceHeaders external.WebhookResourceHeaders
 	externalapiWebhookResourceHeaders.ETag = revisionETag(source.Revision)
-	// externalapiWebhookResourceHeaders.IdempotentReplayed: ignore
 	externalapiWebhookResourceHeaders.Location = webhookLocation(source.ID)
-	// externalapiWebhookResourceHeaders.RateLimit: ignore
-	// externalapiWebhookResourceHeaders.RateLimitPolicy: ignore
-	// externalapiWebhookResourceHeaders.SphericonVersion: ignore
 	externalapiWebhookResourceHeaders.Response = source
 	return externalapiWebhookResourceHeaders
 }
@@ -3772,10 +3799,6 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 func (c *ConverterImpl) WebhookETagged(source external.WebhookResource) external.WebhooksGetOKHeaders {
 	var externalapiWebhooksGetOKHeaders external.WebhooksGetOKHeaders
 	externalapiWebhooksGetOKHeaders.ETag = revisionETag(source.Revision)
-	// externalapiWebhooksGetOKHeaders.IdempotentReplayed: ignore
-	// externalapiWebhooksGetOKHeaders.RateLimit: ignore
-	// externalapiWebhooksGetOKHeaders.RateLimitPolicy: ignore
-	// externalapiWebhooksGetOKHeaders.SphericonVersion: ignore
 	externalapiWebhooksGetOKHeaders.Response = source
 	return externalapiWebhooksGetOKHeaders
 }
@@ -3846,31 +3869,71 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
 	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders
 	externalapiWorkspaceResourceHeaders.ETag = revisionETag(source.Revision)
-	// externalapiWorkspaceResourceHeaders.IdempotentReplayed: ignore
-	// externalapiWorkspaceResourceHeaders.RateLimit: ignore
-	// externalapiWorkspaceResourceHeaders.RateLimitPolicy: ignore
-	// externalapiWorkspaceResourceHeaders.SphericonVersion: ignore
 	externalapiWorkspaceResourceHeaders.Response = source
 	return externalapiWorkspaceResourceHeaders
 }
-func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.WorkspaceResource {
+func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
-	if source != nil {
-		externalapiWorkspaceResource.ID = EntityID((*source).ID)
-		externalapiWorkspaceResource.Name = (*source).Name
-		externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source)
-		externalapiWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
-		externalapiWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource((*source).EngagementTrackingDefault)
-		externalapiWorkspaceResource.LinkIdentityEnabled = (*source).LinkIdentityEnabled
-		if (*source).LinkIdentityHosts != nil {
-			externalapiWorkspaceResource.LinkIdentityHosts = make([]string, len((*source).LinkIdentityHosts))
-			for i := 0; i < len((*source).LinkIdentityHosts); i++ {
-				externalapiWorkspaceResource.LinkIdentityHosts[i] = (*source).LinkIdentityHosts[i]
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
+	}
+	if pInt64 != nil {
+		externalapiWorkspaceResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		externalapiWorkspaceResource.Name = *pString
+	}
+	externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source.Workspace)
+	var pBool *bool
+	if source.Workspace != nil {
+		pBool = &source.Workspace.RequireConfirmedOptIn
+	}
+	if pBool != nil {
+		externalapiWorkspaceResource.RequireConfirmedOptIn = *pBool
+	}
+	var pWorkspaceEngagementTrackingDefault *workspace.EngagementTrackingDefault
+	if source.Workspace != nil {
+		pWorkspaceEngagementTrackingDefault = &source.Workspace.EngagementTrackingDefault
+	}
+	if pWorkspaceEngagementTrackingDefault != nil {
+		externalapiWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pWorkspaceEngagementTrackingDefault)
+	}
+	var pBool2 *bool
+	if source.Workspace != nil {
+		pBool2 = &source.Workspace.LinkIdentityEnabled
+	}
+	if pBool2 != nil {
+		externalapiWorkspaceResource.LinkIdentityEnabled = *pBool2
+	}
+	var pStringList *[]string
+	if source.Workspace != nil {
+		pStringList = &source.Workspace.LinkIdentityHosts
+	}
+	if pStringList != nil {
+		if (*pStringList) != nil {
+			externalapiWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
+			for i := 0; i < len((*pStringList)); i++ {
+				externalapiWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
 			}
 		}
-		externalapiWorkspaceResource.Timezone = workspaceTimezone((*source).Timezone)
-		// externalapiWorkspaceResource.SendCap: ignore
-		externalapiWorkspaceResource.Revision = revision((*source).Revision)
+	}
+	var pString2 *string
+	if source.Workspace != nil {
+		pString2 = source.Workspace.Timezone
+	}
+	externalapiWorkspaceResource.Timezone = workspaceTimezone(pString2)
+	externalapiWorkspaceResource.SendCap = nilSendCap(c, source.SendCap)
+	var pInt642 *int64
+	if source.Workspace != nil {
+		pInt642 = &source.Workspace.Revision
+	}
+	if pInt642 != nil {
+		externalapiWorkspaceResource.Revision = revision(*pInt642)
 	}
 	return externalapiWorkspaceResource
 }
