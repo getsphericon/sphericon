@@ -15,6 +15,7 @@ import {
   handleStaffInstanceListAuditEntries,
   handleStaffInstanceSetActivityDestination,
   handleStaffInstanceSetDefaultSendCap,
+  handleStaffInstanceSetSignUp,
   handleStaffInstanceSetTelemetry,
 } from '../generated/staff/msw.gen.ts'
 import {
@@ -47,6 +48,7 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
   telemetry: { enabled: true, locked: false },
   noticeAcknowledged: true,
   telemetrySchemaUrl: 'https://docs.example.test/telemetry-schema',
+  signUp: { open: false, modeDefault: false, set: false },
   ...over,
 })
 
@@ -132,6 +134,60 @@ test('a Staff member switches the report off', async () => {
 
   await expect.element(toggle).not.toBeChecked()
   await expect.element(screen.getByText('Usage report setting saved')).toBeInTheDocument()
+})
+
+test('the Sign-up card shows the switch and the default of the Mode, and a Staff member opens sign-up', async () => {
+  let current = state()
+  const bodies: unknown[] = []
+  worker.use(
+    handleStaffInstanceGetState(() => HttpResponse.json(current)),
+    handleStaffInstanceSetSignUp(async ({ request }) => {
+      const body = await request.json()
+      bodies.push(body)
+      current = state({ signUp: { open: body.open, modeDefault: false, set: true } })
+      return HttpResponse.json(current.signUp)
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+  const toggle = screen.getByRole('switch', { name: 'Anyone can sign up' })
+  await expect.element(toggle).not.toBeChecked()
+  await expect
+    .element(screen.getByText('Following the default of this deployment: closed'))
+    .toBeInTheDocument()
+  expect(screen.getByText('Open sign-up on a self-hosted instance').query()).toBeNull()
+
+  await toggle.click()
+
+  await expect.element(toggle).toBeChecked()
+  expect(bodies).toEqual([{ open: true }])
+  await expect
+    .element(screen.getByText('Set by a Staff member (the default of this deployment is closed)'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Open sign-up on a self-hosted instance')).toBeVisible()
+})
+
+test('the Sign-up card warns only of an open sign-up on a self-hosted Instance', async () => {
+  worker.use(
+    handleStaffInstanceGetState({
+      body: state({ signUp: { open: true, modeDefault: true, set: false } }),
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await expect
+    .element(screen.getByText('Following the default of this deployment: open'))
+    .toBeInTheDocument()
+  expect(screen.getByText('Open sign-up on a self-hosted instance').query()).toBeNull()
+})
+
+test('a Staff member without the write permission sees the Sign-up switch but cannot set it', async () => {
+  worker.use(
+    staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_READ),
+    handleStaffInstanceGetState({ body: state() }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  await expect.element(screen.getByRole('switch', { name: 'Anyone can sign up' })).toBeDisabled()
 })
 
 test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {

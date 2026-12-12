@@ -70,6 +70,11 @@ func ActivityWorkspaceID(v int64) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldActivityWorkspaceID, v))
 }
 
+// SignUpOpen applies equality check predicate on the "sign_up_open" field. It's identical to SignUpOpenEQ.
+func SignUpOpen(v bool) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldSignUpOpen, v))
+}
+
 // InstanceID applies equality check predicate on the "instance_id" field. It's identical to InstanceIDEQ.
 func InstanceID(v string) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldInstanceID, v))
@@ -208,6 +213,26 @@ func ActivityWorkspaceIDIsNil() predicate.InstanceState {
 // ActivityWorkspaceIDNotNil applies the NotNil predicate on the "activity_workspace_id" field.
 func ActivityWorkspaceIDNotNil() predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldNotNull(FieldActivityWorkspaceID))
+}
+
+// SignUpOpenEQ applies the EQ predicate on the "sign_up_open" field.
+func SignUpOpenEQ(v bool) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldSignUpOpen, v))
+}
+
+// SignUpOpenNEQ applies the NEQ predicate on the "sign_up_open" field.
+func SignUpOpenNEQ(v bool) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNEQ(FieldSignUpOpen, v))
+}
+
+// SignUpOpenIsNil applies the IsNil predicate on the "sign_up_open" field.
+func SignUpOpenIsNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIsNull(FieldSignUpOpen))
+}
+
+// SignUpOpenNotNil applies the NotNil predicate on the "sign_up_open" field.
+func SignUpOpenNotNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotNull(FieldSignUpOpen))
 }
 
 // InstanceIDEQ applies the EQ predicate on the "instance_id" field.

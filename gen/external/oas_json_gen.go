@@ -56013,6 +56013,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeStaffTotpReconfirmationRequired
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:

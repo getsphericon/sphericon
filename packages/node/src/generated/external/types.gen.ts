@@ -9329,6 +9329,7 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
+  SIGNUP_CLOSED: 'signup_closed',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   PRECONDITION_REQUIRED: 'precondition_required',

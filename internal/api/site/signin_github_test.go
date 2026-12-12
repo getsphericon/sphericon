@@ -145,5 +145,5 @@ func TestSigninProvidersListsBothWhenBothAreConfigured(t *testing.T) {
 
 	listed := env.NewRedirectBrowser(t).Get(t, "/site/auth/signin-providers")
 
-	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"},{"name":"github","displayName":"GitHub"}]}`, listed.Body)
+	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"},{"name":"github","displayName":"GitHub"}],"signUpOpen":true}`, listed.Body)
 }

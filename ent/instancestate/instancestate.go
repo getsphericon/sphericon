@@ -20,6 +20,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldActivityWorkspaceID holds the string denoting the activity_workspace_id field in the database.
 	FieldActivityWorkspaceID = "activity_workspace_id"
+	// FieldSignUpOpen holds the string denoting the sign_up_open field in the database.
+	FieldSignUpOpen = "sign_up_open"
 	// FieldInstanceID holds the string denoting the instance_id field in the database.
 	FieldInstanceID = "instance_id"
 	// FieldTelemetryEnabled holds the string denoting the telemetry_enabled field in the database.
@@ -51,6 +53,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldActivityWorkspaceID,
+	FieldSignUpOpen,
 	FieldInstanceID,
 	FieldTelemetryEnabled,
 	FieldNoticeAcknowledgedAt,
@@ -103,6 +106,11 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByActivityWorkspaceID orders the results by the activity_workspace_id field.
 func ByActivityWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityWorkspaceID, opts...).ToFunc()
+}
+
+// BySignUpOpen orders the results by the sign_up_open field.
+func BySignUpOpen(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSignUpOpen, opts...).ToFunc()
 }
 
 // ByInstanceID orders the results by the instance_id field.

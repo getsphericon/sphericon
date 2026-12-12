@@ -5,6 +5,7 @@ import {
   handleSiteUserGetMe,
   handleSiteAuthSignUp,
   handleSiteAuthResendVerification,
+  handleSiteAuthSigninProviders,
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
@@ -34,6 +35,28 @@ async function fillAndSubmit(screen: Screen) {
   await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
   await screen.getByRole('button', { name: 'Sign up' }).click()
 }
+
+test('a closed sign-up says it is by invitation instead of showing the form', async () => {
+  worker.use(
+    handleSiteUserGetMe(() => problem(401)),
+    handleSiteAuthSigninProviders({
+      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: false },
+    }),
+  )
+  const { screen } = await renderApp('/sign-up')
+
+  await expect.element(screen.getByText('Sign-up is by invitation')).toBeVisible()
+  expect(screen.getByLabelText(/^Email/).query()).toBeNull()
+  await expect.element(screen.getByRole('link', { name: /Google/ })).toBeVisible()
+  await expectAccessible()
+})
+
+test('an open sign-up shows the form', async () => {
+  const { screen } = await openSignUp()
+
+  await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
+  expect(screen.getByText('Sign-up is by invitation').query()).toBeNull()
+})
 
 test('keeps the check-email page and address when the browser opens its URL again', async () => {
   const resends: unknown[] = []

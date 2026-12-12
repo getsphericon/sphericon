@@ -21,6 +21,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
+// ErrSignupClosed is a password Sign-up on an Instance whose sign-up is closed (ADR 0237). It is
+// decided before the form or the address is read, so every address gets the same answer (ADR
+// 0031); the message points to an Invitation or a Sign-in provider.
+var ErrSignupClosed = validation.Denied("signup: sign-up is closed on this instance", i18n.ErrorsSignupClosed).Coded(validation.CodeSignupClosed)
+
 // The refusals of the address check of a password Sign-up (ADR 0117, ADR 0237), each reported
 // against the email.
 var (
@@ -69,16 +74,22 @@ type SignUpConfig struct {
 	// with. Without one a request of a link still goes out as an event, and the operator is
 	// alerted (ADR 0229).
 	SystemSender bool
+	// SignUpOpen answers whether sign-up is open, on the transaction it is given (ADR 0237). The
+	// Instance-states module owns the answer, which sits above identity, so the wiring hands it
+	// in; the same question serves every step that creates a User for a stranger.
+	SignUpOpen func(ctx context.Context, tx *ent.Client) (bool, error)
 }
 
 // SignUp is a person creating a User for themself with a name, an email and a password (the
-// Sign-up, ADR 0030), open on every Instance (ADR 0063). It checks the form, and then, on an
+// Sign-up, ADR 0030), open while the Instance's switch says so (ADR 0237). It checks the form, and then, on an
 // Instance that requires email verification, does the same work for every address so that
 // nobody but its owner learns that an address is Taken (ADR 0031). A refused form is a
 // *validation.FieldsError naming every field, the Sign-up items' answers included (ADR 0062).
 //
 // The order is the operation's contract:
 //
+//  0. a closed sign-up refuses first, ErrSignupClosed, before the form or the address is read, so
+//     every address gets the same answer (ADR 0031, ADR 0237);
 //  1. the form is checked before any work, so a refused one costs no hash, and then, in both
 //     Modes and before the mail budget, the address (checkAddress, ADR 0117): a disposable
 //     address and a domain without mail are refused as field errors on the email, whatever
@@ -98,6 +109,9 @@ type SignUpConfig struct {
 //     Workspace.
 func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
+	if err := m.requireOpen(ctx); err != nil {
+		return SignUpResult{}, err
+	}
 	form, formErr := users.CheckForm(in.Name, in.Email, in.Password)
 	consents, err := m.consents.Check(ctx, in.SignupItems, consentrecord.SourceSignUpForm)
 	if err := validation.Fields(formErr, err); err != nil {
@@ -146,6 +160,24 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		slog.WarnContext(ctx, "signup: request not published", "event", request.EventName(), "error", err)
 	}
 	return SignUpResult{Browser: browser, Verification: schedule}, nil
+}
+
+// requireOpen is ErrSignupClosed unless sign-up is open (SignUpConfig.SignUpOpen), asked inside a
+// transaction of its own: the answer reads the Users and the switch together.
+func (m *Module) requireOpen(ctx context.Context) error {
+	if m.signUp.SignUpOpen == nil {
+		return errors.New("signup: the module needs the sign-up question")
+	}
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		open, err := m.signUp.SignUpOpen(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if !open {
+			return ErrSignupClosed
+		}
+		return nil
+	})
 }
 
 // checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a

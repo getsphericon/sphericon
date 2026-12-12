@@ -49,6 +49,9 @@ type Environment struct {
 	DoNotTrack bool
 	// ReleaseCheck is whether the Mode enables the Release check by default.
 	ReleaseCheck bool
+	// SignUpOpenByDefault is whether the Mode opens sign-up until a Staff member decides: the saas
+	// Mode does, the selfhosted Mode does not (ADR 0237).
+	SignUpOpenByDefault bool
 	// Dev is a development or test environment: neither the Telemetry report nor the
 	// Release check ever runs there.
 	Dev bool
@@ -67,7 +70,7 @@ type Environment struct {
 // when its license key lapsed (zero unless it has) and the License features in effect.
 func EnvironmentOf(cfg *config.Config, version string, licenseExpiredAt time.Time, licenseFeatures []LicenseFeature) Environment {
 	return Environment{Telemetry: cfg.Telemetry, DoNotTrack: cfg.DoNotTrack, ReleaseCheck: cfg.ReleaseCheck,
-		Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt,
+		SignUpOpenByDefault: cfg.Mode.SaaS(), Dev: cfg.IsDev, SchemaURL: config.TelemetrySchemaURL, Version: version, LicenseExpiredAt: licenseExpiredAt,
 		LicenseFeatures: licenseFeatures}
 }
 
@@ -130,6 +133,8 @@ type State struct {
 	TelemetrySchemaURL string
 	// DefaultSendCap is the Send cap of new Workspaces; nil on an Instance that has no Send caps.
 	DefaultSendCap *DefaultSendCap
+	// SignUp is the sign-up switch (ADR 0237).
+	SignUp SignUp
 }
 
 // DefaultSendCap is the Send cap every new Workspace starts with (ADR 0067), suspension's
@@ -237,6 +242,7 @@ func (m *Module) State(ctx context.Context) (State, error) {
 		return State{}, err
 	}
 	s := State{
+		SignUp:             m.signUpOf(row.SignUpOpen),
 		Telemetry:          Effective(m.env, row.TelemetryEnabled),
 		NoticeAcknowledged: row.NoticeAcknowledgedAt != nil,
 		LatestRelease:      lo.EmptyableToPtr(m.newer(row.LatestRelease)),

@@ -22,7 +22,7 @@ import { SecurityPage } from './security.tsx'
 
 const SECURITY = routeMount(securityRoute)
 
-const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }] }
+const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true }
 // The proof a User with a password gives for a link.
 const WITH_PASSWORD = { passwordSet: true, identityProofFresh: false }
 

@@ -20,6 +20,7 @@ import { ActivityDestinationCard } from './ActivityDestinationCard.tsx'
 import { DefaultSendCapCard, NoDefaultSendCapAlert } from './DefaultSendCapCard.tsx'
 import { formatLongDate } from './format.ts'
 import { InstanceAuditLogCard } from './InstanceAuditLogCard.tsx'
+import { SignUpCard } from './SignUpCard.tsx'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
@@ -96,6 +97,7 @@ function InstanceState() {
       {state.defaultSendCap ? (
         <DefaultSendCapCard defaultSendCap={state.defaultSendCap} readOnly={!canWrite} />
       ) : null}
+      <SignUpCard signUp={state.signUp} readOnly={!canWrite} />
       <TelemetrySection state={state} canWrite={canWrite} />
     </>
   )

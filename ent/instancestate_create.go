@@ -65,6 +65,20 @@ func (_c *InstanceStateCreate) SetNillableActivityWorkspaceID(v *int64) *Instanc
 	return _c
 }
 
+// SetSignUpOpen sets the "sign_up_open" field.
+func (_c *InstanceStateCreate) SetSignUpOpen(v bool) *InstanceStateCreate {
+	_c.mutation.SetSignUpOpen(v)
+	return _c
+}
+
+// SetNillableSignUpOpen sets the "sign_up_open" field if the given value is not nil.
+func (_c *InstanceStateCreate) SetNillableSignUpOpen(v *bool) *InstanceStateCreate {
+	if v != nil {
+		_c.SetSignUpOpen(*v)
+	}
+	return _c
+}
+
 // SetInstanceID sets the "instance_id" field.
 func (_c *InstanceStateCreate) SetInstanceID(v string) *InstanceStateCreate {
 	_c.mutation.SetInstanceID(v)
@@ -268,6 +282,10 @@ func (_c *InstanceStateCreate) createSpec() (*InstanceState, *sqlgraph.CreateSpe
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.SignUpOpen(); ok {
+		_spec.SetField(instancestate.FieldSignUpOpen, field.TypeBool, value)
+		_node.SignUpOpen = &value
+	}
 	if value, ok := _c.mutation.InstanceID(); ok {
 		_spec.SetField(instancestate.FieldInstanceID, field.TypeString, value)
 		_node.InstanceID = value
@@ -388,6 +406,24 @@ func (u *InstanceStateUpsert) UpdateActivityWorkspaceID() *InstanceStateUpsert {
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (u *InstanceStateUpsert) ClearActivityWorkspaceID() *InstanceStateUpsert {
 	u.SetNull(instancestate.FieldActivityWorkspaceID)
+	return u
+}
+
+// SetSignUpOpen sets the "sign_up_open" field.
+func (u *InstanceStateUpsert) SetSignUpOpen(v bool) *InstanceStateUpsert {
+	u.Set(instancestate.FieldSignUpOpen, v)
+	return u
+}
+
+// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
+func (u *InstanceStateUpsert) UpdateSignUpOpen() *InstanceStateUpsert {
+	u.SetExcluded(instancestate.FieldSignUpOpen)
+	return u
+}
+
+// ClearSignUpOpen clears the value of the "sign_up_open" field.
+func (u *InstanceStateUpsert) ClearSignUpOpen() *InstanceStateUpsert {
+	u.SetNull(instancestate.FieldSignUpOpen)
 	return u
 }
 
@@ -561,6 +597,27 @@ func (u *InstanceStateUpsertOne) UpdateActivityWorkspaceID() *InstanceStateUpser
 func (u *InstanceStateUpsertOne) ClearActivityWorkspaceID() *InstanceStateUpsertOne {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.ClearActivityWorkspaceID()
+	})
+}
+
+// SetSignUpOpen sets the "sign_up_open" field.
+func (u *InstanceStateUpsertOne) SetSignUpOpen(v bool) *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetSignUpOpen(v)
+	})
+}
+
+// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
+func (u *InstanceStateUpsertOne) UpdateSignUpOpen() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateSignUpOpen()
+	})
+}
+
+// ClearSignUpOpen clears the value of the "sign_up_open" field.
+func (u *InstanceStateUpsertOne) ClearSignUpOpen() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearSignUpOpen()
 	})
 }
 
@@ -914,6 +971,27 @@ func (u *InstanceStateUpsertBulk) UpdateActivityWorkspaceID() *InstanceStateUpse
 func (u *InstanceStateUpsertBulk) ClearActivityWorkspaceID() *InstanceStateUpsertBulk {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.ClearActivityWorkspaceID()
+	})
+}
+
+// SetSignUpOpen sets the "sign_up_open" field.
+func (u *InstanceStateUpsertBulk) SetSignUpOpen(v bool) *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetSignUpOpen(v)
+	})
+}
+
+// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
+func (u *InstanceStateUpsertBulk) UpdateSignUpOpen() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateSignUpOpen()
+	})
+}
+
+// ClearSignUpOpen clears the value of the "sign_up_open" field.
+func (u *InstanceStateUpsertBulk) ClearSignUpOpen() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearSignUpOpen()
 	})
 }
 

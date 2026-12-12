@@ -1088,6 +1088,71 @@
         "x-required-permissions": ["instance_settings.write"]
       }
     },
+    "/instance/sign-up": {
+      "put": {
+        "operationId": "StaffInstance_setSignUp",
+        "description": "Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member.\nRecorded in the Instance audit log. Idempotent: setting the value it already has records\nnothing. Answers the switch as it now stands.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInstanceSignUp"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Instance"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInstanceSignUpInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["instance_settings.write"]
+      }
+    },
     "/instance/telemetry": {
       "put": {
         "operationId": "StaffInstance_setTelemetry",
@@ -3114,6 +3179,7 @@
         "type": "string",
         "enum": [
           "instance.default_send_cap_change",
+          "instance.sign_up_change",
           "instance.activity_destination_change",
           "instance.signup_item_add",
           "instance.signup_item_change",
@@ -3191,6 +3257,7 @@
           "email_verification_required",
           "staff_totp_reconfirmation_required",
           "permission_required",
+          "signup_closed",
           "migrations_pending",
           "revision_changed",
           "precondition_required",
@@ -3279,6 +3346,10 @@
             "code": "unavailable",
             "status": 503,
             "generic": true
+          },
+          {
+            "code": "signup_closed",
+            "status": 403
           },
           {
             "code": "revision_changed",
@@ -3678,9 +3749,40 @@
         },
         "description": "One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the\nInstance itself, or the Instance changed it"
       },
+      "StaffInstanceSignUp": {
+        "type": "object",
+        "required": ["open", "modeDefault", "set"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether sign-up is open now: always open while the Instance has no User, else the Staff\nmember's choice, else the Mode's default"
+          },
+          "modeDefault": {
+            "type": "boolean",
+            "description": "What the Mode alone decides: open in the saas Mode, closed in the selfhosted Mode"
+          },
+          "set": {
+            "type": "boolean",
+            "description": "Whether a Staff member set the switch, as opposed to it following the Mode's default"
+          }
+        },
+        "description": "The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by\ndefault in the selfhosted Mode, until a Staff member sets it either way."
+      },
+      "StaffInstanceSignUpInput": {
+        "type": "object",
+        "required": ["open"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether sign-up is open"
+          }
+        },
+        "description": "The sign-up switch a Staff member sets",
+        "additionalProperties": false
+      },
       "StaffInstanceState": {
         "type": "object",
-        "required": ["telemetry", "noticeAcknowledged", "telemetrySchemaUrl"],
+        "required": ["telemetry", "noticeAcknowledged", "telemetrySchemaUrl", "signUp"],
         "properties": {
           "telemetry": {
             "$ref": "#/components/schemas/StaffInstanceTelemetry",
@@ -3701,6 +3803,10 @@
           "defaultSendCap": {
             "$ref": "#/components/schemas/StaffDefaultSendCap",
             "description": "The Send cap every new Workspace starts with; absent on an Instance that has no Send caps"
+          },
+          "signUp": {
+            "$ref": "#/components/schemas/StaffInstanceSignUp",
+            "description": "Whether a person can sign up with a password (ADR 0237)"
           }
         },
         "description": "The Instance's own settings and state, which belong to no Workspace (ADR 0063): what a Staff\nmember sees and decides about the Instance itself."

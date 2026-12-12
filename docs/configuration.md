@@ -182,8 +182,9 @@ followed; a malformed value stops the start. Leave it empty on a multi-tenant ho
 locks the Telemetry setting in the Staff console (ADR 0032).
 When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.
  - `SPHERICON_MODE` (default: `selfhosted`) - The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
-Release check and the Telemetry report, and decides the email verification gate and the
-Sign-up survey. Any other value stops the start.
+Release check and the Telemetry report, and decides the email verification gate, the
+Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
+the console overrides (ADR 0237). Any other value stops the start.
  - `SPHERICON_SENTRY_DSN` - The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).

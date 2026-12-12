@@ -24,7 +24,7 @@ export const worker = setupWorker(
   handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
   handleSiteWorkspacesList({ body: [workspace()] }),
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
-  handleSiteAuthSigninProviders({ body: { items: [] } }),
+  handleSiteAuthSigninProviders({ body: { items: [], signUpOpen: true } }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
   handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
   // Account settings list the optional consents in effect; by default the Instance has none.

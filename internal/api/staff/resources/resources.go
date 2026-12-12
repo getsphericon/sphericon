@@ -85,6 +85,7 @@ type Converter interface {
 	InstanceStateToResource(source instancestates.State) staffapi.StaffInstanceState
 	// goverter:useEmptyOnNil:slice
 	LicenseToResource(source instancestates.License) staffapi.StaffLicense
+	InstanceSignUpToResource(source instancestates.SignUp) staffapi.StaffInstanceSignUp
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
 	DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staffapi.StaffDefaultSendCapChange
 

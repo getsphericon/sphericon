@@ -27,6 +27,9 @@ import (
 // (ADR 0067).
 const ActionDefaultSendCapChange = "instance.default_send_cap_change"
 
+// ActionSignUpChange records a Staff member opening or closing sign-up (ADR 0237).
+const ActionSignUpChange = "instance.sign_up_change"
+
 // ActionActivityDestinationChange records a change to the Instance activity destination.
 const ActionActivityDestinationChange = "instance.activity_destination_change"
 
@@ -34,6 +37,7 @@ const ActionActivityDestinationChange = "instance.activity_destination_change"
 // the Sign-up items and Staff access modules record through their injected recorders.
 var Actions = append([]string{
 	ActionDefaultSendCapChange,
+	ActionSignUpChange,
 	ActionActivityDestinationChange,
 	staffmembers.ActionInvitationCreate,
 	staffmembers.ActionInvitationReissue,

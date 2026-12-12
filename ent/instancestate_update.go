@@ -56,6 +56,26 @@ func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
 	return _u
 }
 
+// SetSignUpOpen sets the "sign_up_open" field.
+func (_u *InstanceStateUpdate) SetSignUpOpen(v bool) *InstanceStateUpdate {
+	_u.mutation.SetSignUpOpen(v)
+	return _u
+}
+
+// SetNillableSignUpOpen sets the "sign_up_open" field if the given value is not nil.
+func (_u *InstanceStateUpdate) SetNillableSignUpOpen(v *bool) *InstanceStateUpdate {
+	if v != nil {
+		_u.SetSignUpOpen(*v)
+	}
+	return _u
+}
+
+// ClearSignUpOpen clears the value of the "sign_up_open" field.
+func (_u *InstanceStateUpdate) ClearSignUpOpen() *InstanceStateUpdate {
+	_u.mutation.ClearSignUpOpen()
+	return _u
+}
+
 // SetTelemetryEnabled sets the "telemetry_enabled" field.
 func (_u *InstanceStateUpdate) SetTelemetryEnabled(v bool) *InstanceStateUpdate {
 	_u.mutation.SetTelemetryEnabled(v)
@@ -220,6 +240,12 @@ func (_u *InstanceStateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.SignUpOpen(); ok {
+		_spec.SetField(instancestate.FieldSignUpOpen, field.TypeBool, value)
+	}
+	if _u.mutation.SignUpOpenCleared() {
+		_spec.ClearField(instancestate.FieldSignUpOpen, field.TypeBool)
+	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)
 	}
@@ -321,6 +347,26 @@ func (_u *InstanceStateUpdateOne) SetNillableActivityWorkspaceID(v *int64) *Inst
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdateOne {
 	_u.mutation.ClearActivityWorkspaceID()
+	return _u
+}
+
+// SetSignUpOpen sets the "sign_up_open" field.
+func (_u *InstanceStateUpdateOne) SetSignUpOpen(v bool) *InstanceStateUpdateOne {
+	_u.mutation.SetSignUpOpen(v)
+	return _u
+}
+
+// SetNillableSignUpOpen sets the "sign_up_open" field if the given value is not nil.
+func (_u *InstanceStateUpdateOne) SetNillableSignUpOpen(v *bool) *InstanceStateUpdateOne {
+	if v != nil {
+		_u.SetSignUpOpen(*v)
+	}
+	return _u
+}
+
+// ClearSignUpOpen clears the value of the "sign_up_open" field.
+func (_u *InstanceStateUpdateOne) ClearSignUpOpen() *InstanceStateUpdateOne {
+	_u.mutation.ClearSignUpOpen()
 	return _u
 }
 
@@ -517,6 +563,12 @@ func (_u *InstanceStateUpdateOne) sqlSave(ctx context.Context) (_node *InstanceS
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.SignUpOpen(); ok {
+		_spec.SetField(instancestate.FieldSignUpOpen, field.TypeBool, value)
+	}
+	if _u.mutation.SignUpOpenCleared() {
+		_spec.ClearField(instancestate.FieldSignUpOpen, field.TypeBool)
 	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)
