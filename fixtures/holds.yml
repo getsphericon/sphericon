@@ -37,3 +37,30 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+- id: 5703 # fixture: HoldPiedPiperLapsed
+  key: lapsed-piedpiper
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 10
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 5704 # fixture: HoldAviatoLapsed
+  key: lapsed-aviato
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 11
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 5705 # fixture: HoldCyberdyneLapsed
+  key: lapsed-cyberdyne
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 13
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

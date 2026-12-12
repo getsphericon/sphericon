@@ -131,7 +131,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Tenth and eleventh tenants (PiedPiper, Aviato) - Dora is the only Owner of both, so User
-# deletion (ADR 0050) is refused and lists them.
+# deletion (ADR 0050) is refused and lists them. Each has a Send cap, a lapsed Hold and a serving
+# Tracking domain, like Cyberdyne, so the Workspace list is read on a User of several and of one.
 - id: 10 # fixture: PiedPiper
   revision: 1
   name: Pied Piper
@@ -141,6 +142,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 11 # fixture: Aviato
@@ -152,6 +154,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Twelfth tenant (Bluth) - in its 30-day deletion window since 5 days ago (ADR 0043); Dan is
@@ -170,7 +173,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Thirteenth tenant (Cyberdyne) - live; Pru is its only Owner and signs in only through a
-# Sign-in provider, so her User deletion is refused as any sole Owner's is (ADR 0050).
+# Sign-in provider, so her User deletion is refused as any sole Owner's is (ADR 0050). It has a Send
+# cap, a lapsed Hold and a serving Tracking domain.
 - id: 13 # fixture: Cyberdyne
   revision: 1
   name: Cyberdyne
@@ -180,6 +184,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 

@@ -89,6 +89,42 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
 
+# PiedPiper, Aviato and Cyberdyne each serve their current host, with a Send cap and a lapsed Hold:
+# the state the Workspace list's query count is measured on.
+- id: 40 # fixture: TrackingDomainPiedPiper
+  host: t.piedpiper.test
+  ownership_token: fixture-t.piedpiper.test
+  role: current
+  state: serving
+  served_at: '{{daysAgo 3}}'
+  checked_at: '{{daysAgo 1}}'
+  state_changed_at: '{{daysAgo 3}}'
+  workspace_id: 10
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 41 # fixture: TrackingDomainAviato
+  host: t.aviato.test
+  ownership_token: fixture-t.aviato.test
+  role: current
+  state: serving
+  served_at: '{{daysAgo 3}}'
+  checked_at: '{{daysAgo 1}}'
+  state_changed_at: '{{daysAgo 3}}'
+  workspace_id: 11
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 42 # fixture: TrackingDomainCyberdyne
+  host: t.cyberdyne.test
+  ownership_token: fixture-t.cyberdyne.test
+  role: current
+  state: serving
+  served_at: '{{daysAgo 3}}'
+  checked_at: '{{daysAgo 1}}'
+  state_changed_at: '{{daysAgo 3}}'
+  workspace_id: 13
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
 # The dev DNS zone points t.brightpath.localhost at the dev stack's tracking target.
 - id: 20001

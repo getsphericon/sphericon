@@ -2733,10 +2733,22 @@ const (
 	HoldAcmeThirdLapsedID = 5702
 	// HoldAcmeThirdLapsedKey is from fixtures/holds.
 	HoldAcmeThirdLapsedKey = "lapsed-third"
+	// HoldAviatoLapsedID is from fixtures/holds.
+	HoldAviatoLapsedID = 5704
+	// HoldAviatoLapsedKey is from fixtures/holds.
+	HoldAviatoLapsedKey = "lapsed-aviato"
+	// HoldCyberdyneLapsedID is from fixtures/holds.
+	HoldCyberdyneLapsedID = 5705
+	// HoldCyberdyneLapsedKey is from fixtures/holds.
+	HoldCyberdyneLapsedKey = "lapsed-cyberdyne"
 	// HoldGlobexLapsedID is from fixtures/holds.
 	HoldGlobexLapsedID = 900
 	// HoldGlobexLapsedKey is from fixtures/holds.
 	HoldGlobexLapsedKey = "lapsed-globex"
+	// HoldPiedPiperLapsedID is from fixtures/holds.
+	HoldPiedPiperLapsedID = 5703
+	// HoldPiedPiperLapsedKey is from fixtures/holds.
+	HoldPiedPiperLapsedKey = "lapsed-piedpiper"
 	// HoldoutCollectKey is from fixtures/workspaces.
 	HoldoutCollectKey = "omck_test_holdout_collect_key"
 	// HoldoutID is from fixtures/workspaces.
@@ -5041,10 +5053,18 @@ const (
 	TrackingDomainAcmeHost = "t.acme.com"
 	// TrackingDomainAcmeID is from fixtures/tracking_domains.
 	TrackingDomainAcmeID = 1
+	// TrackingDomainAviatoHost is from fixtures/tracking_domains.
+	TrackingDomainAviatoHost = "t.aviato.test"
+	// TrackingDomainAviatoID is from fixtures/tracking_domains.
+	TrackingDomainAviatoID = 41
 	// TrackingDomainClaimHost is from fixtures/tracking_domains.
 	TrackingDomainClaimHost = "t.umbrella.test"
 	// TrackingDomainClaimID is from fixtures/tracking_domains.
 	TrackingDomainClaimID = 20
+	// TrackingDomainCyberdyneHost is from fixtures/tracking_domains.
+	TrackingDomainCyberdyneHost = "t.cyberdyne.test"
+	// TrackingDomainCyberdyneID is from fixtures/tracking_domains.
+	TrackingDomainCyberdyneID = 42
 	// TrackingDomainDNSVerifiedHost is from fixtures/tracking_domains.
 	TrackingDomainDNSVerifiedHost = "t.initech.test"
 	// TrackingDomainDNSVerifiedID is from fixtures/tracking_domains.
@@ -5057,6 +5077,10 @@ const (
 	TrackingDomainGlobexReplacementHost = "mailfrom.mail.globex.test"
 	// TrackingDomainGlobexReplacementID is from fixtures/tracking_domains.
 	TrackingDomainGlobexReplacementID = 2
+	// TrackingDomainPiedPiperHost is from fixtures/tracking_domains.
+	TrackingDomainPiedPiperHost = "t.piedpiper.test"
+	// TrackingDomainPiedPiperID is from fixtures/tracking_domains.
+	TrackingDomainPiedPiperID = 40
 	// TrackingDomainReplacementHost is from fixtures/tracking_domains.
 	TrackingDomainReplacementHost = "go.umbrella.test"
 	// TrackingDomainReplacementID is from fixtures/tracking_domains.
