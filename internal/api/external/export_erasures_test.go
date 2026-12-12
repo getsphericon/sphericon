@@ -167,7 +167,7 @@ func TestExportErasuresNamesTheNamespaceOfAnErasedVisitor(t *testing.T) {
 	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
 		EventSourceID: rudder, VisitorID: anonymousID, Action: "Platform Viewed"}))
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
 		VisitorId:        externalapi.NewOptString(anonymousID),
 		VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceRudderstack),
 	}, externalapi.ContactErasuresCreateParams{})

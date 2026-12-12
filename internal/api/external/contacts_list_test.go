@@ -23,11 +23,11 @@ func contactPages(t *testing.T, c *externalapi.Client, limit int32) ([][]externa
 	for range 100 {
 		page, err := c.ContactsList(t.Context(), params)
 		require.NoError(t, err)
-		pages = append(pages, lo.Map(page.Response.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID }))
-		if page.Response.NextCursor.Null {
-			return pages, &page.Response
+		pages = append(pages, lo.Map(page.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID }))
+		if page.NextCursor.Null {
+			return pages, page
 		}
-		params.Cursor = externalapi.NewOptString(page.Response.NextCursor.Value)
+		params.Cursor = externalapi.NewOptString(page.NextCursor.Value)
 	}
 	require.FailNow(t, "the list never ends")
 	return nil, nil

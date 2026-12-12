@@ -32,7 +32,7 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 		EventSourceID: rudder, VisitorID: sameID, Action: "Platform Viewed"}))
 	client := env.ExternalScoped(t, apitokens.ScopeContactsErase)
 	erase := func(in externalapi.ContactErasureInput) error {
-		_, err := client.ContactErasuresCreate(ctx, &in, externalapi.ContactErasuresCreateParams{})
+		err := client.ContactErasuresCreate(ctx, &in, externalapi.ContactErasuresCreateParams{})
 		return err
 	}
 	namespacesLeft := func() []*int64 {

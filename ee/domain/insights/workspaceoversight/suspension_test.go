@@ -58,7 +58,7 @@ func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageRes
 	if err != nil {
 		return nil, err
 	}
-	return &res.Response, nil
+	return res, nil
 }
 
 // sendOnAPI is trySendOnAPI for a send that is expected to go through.

@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationListHeaders, error) {
+func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.AutomationsListParams) (*externalapi.AutomationList, error) {
 	page, err := h.Automations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.AutomationsListFilter(params))
 	if err != nil {
 		return nil, err
@@ -19,7 +19,7 @@ func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.Autom
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.AutomationListHeaders{Response: *res}, nil
+	return res, nil
 }
 
 // AutomationsCreate always stores an inactive Automation: publishing is the send-class operation.
@@ -107,13 +107,14 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
 // period the request names; the contract's default fills it in when the request names none.
-func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReportHeaders, error) {
+func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReport, error) {
 	period := inputs.AutomationReportPeriod(params.Period.Value)
 	report, err := h.Automations.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), period)
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.AutomationReportHeaders{Response: mapper.AutomationReportToResource(report)}, nil
+	result := mapper.AutomationReportToResource(report)
+	return &result, nil
 }
 
 // AutomationsRevert drops the draft and changes nothing that sends, so it is authoring:
@@ -133,11 +134,11 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 // AutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors of
 // its draft since it was last published and the hosts the version would reach. An authoring read,
 // never send-class.
-func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (*externalapi.AutomationDraftReviewHeaders, error) {
+func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.AutomationsReviewParams) (*externalapi.AutomationDraftReview, error) {
 	r, err := h.Automations.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.AutomationDraftReviewToResource(r)
-	return &externalapi.AutomationDraftReviewHeaders{Response: res}, nil
+	return &res, nil
 }

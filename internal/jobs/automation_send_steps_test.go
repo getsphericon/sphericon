@@ -34,7 +34,7 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	t.Helper()
 	report, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
 	require.NoError(t, err)
-	return &report.Response
+	return report
 }
 
 // stepFigures is the Automation's report of its send steps by Step id, read through /api, as

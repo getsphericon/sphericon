@@ -90,7 +90,7 @@ func TestExternalReadsTheWorkspacesSendingRules(t *testing.T) {
 
 	res, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceSendingRules(t.Context())
 	require.NoError(t, err)
-	ws := res.Response
+	ws := res
 
 	wantCap := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NilCountryCode{Null: true},
 		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(3), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(1440)}

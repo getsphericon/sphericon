@@ -80,7 +80,7 @@ func TestARemovalOfARowInUseAnswers409AlikeOnBothSurfaces(t *testing.T) {
 
 	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
+	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	assert.Equal(t, http.StatusConflict, site.status)

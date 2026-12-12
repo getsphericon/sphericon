@@ -440,21 +440,14 @@ type Converter interface {
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
-	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
-	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
-	// handler runs, SphericonVersion, which the version middleware writes, and IdempotentReplayed,
-	// which only the Idempotency-Key replay writes: each has one writer, so a handler leaves them
-	// unset. A converter ignores them one by one: goverter has no setting that ignores a field in
-	// every method of a converter, and the wrappers are distinct generated types.
+	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (sdks/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | contactLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
@@ -495,97 +488,79 @@ type Converter interface {
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastETagged(source *ent.Broadcast) externalapi.BroadcastsGetOKHeaders
 	// A Broadcast summary a write answers: its Revision is the ETag a later write names (ADR 0222).
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response | keepSummary
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastSummarized(source externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | broadcastLocation
 	// goverter:map . Response | broadcastResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
 	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | automationResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	AutomationETagged(source *ent.Automation) (externalapi.AutomationsGetOKHeaders, error)
 	// An Automation a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | automationLocation
 	// goverter:map . Response | automationResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	AutomationCreated(source *ent.Automation) (externalapi.AutomationResourceHeaders, error)
 	// A Rule a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | ruleResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	RuleETagged(source *ent.Rule) (externalapi.RulesGetOKHeaders, error)
 	// A Rule a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | ruleLocation
 	// goverter:map . Response | ruleResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	RuleCreated(source *ent.Rule) (externalapi.RuleResourceHeaders, error)
 	// A Segment a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | segmentResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SegmentETagged(source *ent.Segment) (externalapi.SegmentsGetOKHeaders, error)
 	// A Segment a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | segmentLocation
 	// goverter:map . Response | segmentResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
 	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | templateResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TemplateETagged(source *ent.EmailTemplate) externalapi.TemplatesGetOKHeaders
 	// A Template a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map ID Location | templateLocation
 	// goverter:map . Response | templateResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TemplateCreated(source *ent.EmailTemplate) externalapi.TemplateResourceHeaders
 	// A Custom field a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | customFieldResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	CustomFieldETagged(source *ent.CustomField) externalapi.CustomFieldResourceHeaders
 	// The Brand kit a read answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BrandKitETagged(source brandkits.Kit) externalapi.BrandKitResourceHeaders
 	// A Suppression a create answers: where it is read.
 	// goverter:map ID Location | suppressionLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SuppressionCreated(source *ent.Suppression) externalapi.SuppressionResourceHeaders
 	// An Unsubscribe a create answers: where it is read.
 	// goverter:map ID Location | unsubscribeLocation
 	// goverter:map . Response | unsubscribeResource
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	UnsubscribeCreated(source *ent.Unsubscribe) externalapi.UnsubscribeResourceHeaders
 	// A Confirmation a create answers: where it is read.
 	// goverter:map ID Location | confirmationLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	ConfirmationCreated(source *ent.Confirmation) externalapi.ConfirmationResourceHeaders
 	// An Engagement tracking consent a create answers: where it is read.
 	// goverter:map Consent.ID Location | engagementTrackingLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	EngagementTrackingCreated(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsentHeaders
 	// A minted token a create answers, with its secret, once, and where it is read.
 	// goverter:map Token Location | tokenLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TokenMinted(source apitokens.Minted) externalapi.CreateApiTokenResponseHeaders
 	// goverter:map Value Token
 	// goverter:map Token TokenInfo
@@ -594,45 +569,38 @@ type Converter interface {
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WebhookETagged(source externalapi.WebhookResource) externalapi.WebhooksGetOKHeaders
 	// A Webhook a create answers: where it is read and its Revision as the ETag.
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map ID Location | webhookLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WebhookCreated(source externalapi.WebhookResource) externalapi.WebhookResourceHeaders
 	// An Integration a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	IntegrationETagged(source externalapi.IntegrationResource) externalapi.IntegrationsGetOKHeaders
 	// An Integration a create answers: where it is read and its Revision as the ETag.
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map ID Location | integrationLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	IntegrationCreated(source externalapi.IntegrationResource) externalapi.IntegrationResourceHeaders
 	// The Workspace a read answers: its Revision is the ETag (ADR 0222).
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	WorkspaceETagged(source externalapi.WorkspaceResource) externalapi.WorkspaceResourceHeaders
 	// A Sending domain a create answers: where it is read.
 	// goverter:skipCopySameType
 	// goverter:map ID Location | sendingDomainLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	SendingDomainCreated(source externalapi.SendingDomainResource) externalapi.SendingDomainResourceHeaders
 	// A Tracking domain a create answers: where it is read.
 	// goverter:skipCopySameType
 	// goverter:map ID Location | trackingDomainLocation
 	// goverter:map . Response
-	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	TrackingDomainCreated(source externalapi.TrackingDomainResource) externalapi.TrackingDomainResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not

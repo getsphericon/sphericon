@@ -26,22 +26,22 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 }
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
-func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionListHeaders, error) {
+func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionList, error) {
 	page, err := h.Suppressions.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SuppressionListHeaders{Response: *mapper.SuppressionList(page)}, nil
+	return mapper.SuppressionList(page), nil
 }
 
 // SuppressionsGet reads a Suppression that stands by its id.
-func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionsGetOKHeaders, error) {
+func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionResource, error) {
 	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.SuppressionToResource(row)
-	return &externalapi.SuppressionsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesCreateParams) (*externalapi.UnsubscribeResourceHeaders, error) {
@@ -58,22 +58,22 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 }
 
 // UnsubscribesList lists the Unsubscribes of the Workspace, a page at a time.
-func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (*externalapi.UnsubscribeListHeaders, error) {
+func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (*externalapi.UnsubscribeList, error) {
 	page, err := h.Unsubscribes.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.UnsubscribeListHeaders{Response: *mapper.UnsubscribeList(page)}, nil
+	return mapper.UnsubscribeList(page), nil
 }
 
 // UnsubscribesGet reads an Unsubscribe by its id.
-func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribesGetOKHeaders, error) {
+func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribeResource, error) {
 	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.UnsubscribeToResource(row)
-	return &externalapi.UnsubscribesGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.CreateConfirmationInput, _ externalapi.ConfirmationsCreateParams) (*externalapi.ConfirmationResourceHeaders, error) {
@@ -86,31 +86,31 @@ func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.Cre
 }
 
 // ConfirmationsList lists the Confirmations of the Workspace, a page at a time.
-func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (*externalapi.ConfirmationListHeaders, error) {
+func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (*externalapi.ConfirmationList, error) {
 	page, err := h.Confirmations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.ConfirmationListHeaders{Response: *mapper.ConfirmationList(page)}, nil
+	return mapper.ConfirmationList(page), nil
 }
 
 // ConfirmationsGet reads a Confirmation by its id.
-func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationsGetOKHeaders, error) {
+func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationResource, error) {
 	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.ConfirmationToResource(row)
-	return &externalapi.ConfirmationsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // DestinationsLookup answers the state of a Destination by its address, which travels in the body:
 // the rows Send eligibility reads for it, whether or not a Contact holds it. It only reads.
-func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationStateHeaders, error) {
+func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationState, error) {
 	read, err := h.Destinations.ReadDestination(ctx, auth.TokenScoped(ctx), inputs.ConsentChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.DestinationStateToResource(read)
-	return &externalapi.DestinationStateHeaders{Response: res}, nil
+	return &res, nil
 }

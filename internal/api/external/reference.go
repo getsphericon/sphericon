@@ -11,12 +11,12 @@ import (
 )
 
 // CustomFieldsList returns one page of the Workspace's Custom fields, newest first (ADR 0222).
-func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldListHeaders, error) {
+func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldList, error) {
 	page, err := h.Contacts.CustomFieldsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.CustomFieldListHeaders{Response: *mapper.CustomFieldList(page)}, nil
+	return mapper.CustomFieldList(page), nil
 }
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
@@ -46,12 +46,12 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 
 // SendingDomainRatesList returns the (numerator, denominator, rate) triples of ADR 0011
 // for every Sending domain, over the trailing window, all in one response (ADR 0222).
-func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (*externalapi.SendingDomainRatesListHeaders, error) {
+func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (*externalapi.SendingDomainRatesList, error) {
 	days := params.WindowDays.Value
 
 	rates, err := h.Reputation.TrailingRates(ctx, auth.TokenScoped(ctx), int(days))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SendingDomainRatesListHeaders{Response: *mapper.SendingDomainRatesList(pagination.NewestPage[reputation.DomainRates]{Items: rates}, days)}, nil
+	return mapper.SendingDomainRatesList(pagination.NewestPage[reputation.DomainRates]{Items: rates}, days), nil
 }

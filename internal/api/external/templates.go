@@ -9,12 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplateListHeaders, error) {
+func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplateList, error) {
 	page, err := h.Templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.TemplateListHeaders{Response: *mapper.TemplateList(page)}, nil
+	return mapper.TemplateList(page), nil
 }
 
 func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput, _ externalapi.TemplatesCreateParams) (*externalapi.TemplateResourceHeaders, error) {
@@ -55,13 +55,13 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	return &etagged, nil
 }
 
-func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) (*externalapi.TemplatesDeleteNoContent, error) {
+func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) error {
 	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
 	err := h.Templates.Delete(ctx, scoped, id)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &externalapi.TemplatesDeleteNoContent{}, nil
+	return nil
 }

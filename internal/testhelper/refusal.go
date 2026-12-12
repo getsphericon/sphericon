@@ -113,8 +113,8 @@ func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.R
 	if err != nil {
 		return err
 	}
-	for i := range res.Response.Results {
-		if failure, ok := res.Response.Results[i].Error.Get(); ok {
+	for i := range res.Results {
+		if failure, ok := res.Results[i].Error.Get(); ok {
 			return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: int(failure.Status.Or(0)), Response: failure}
 		}
 	}

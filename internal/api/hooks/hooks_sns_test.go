@@ -342,7 +342,7 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
 	sendSESPreview(t, env, "preview@example.com")
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{
+	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress("preview@example.com"),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
