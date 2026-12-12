@@ -16,17 +16,16 @@ import {
 } from '../generated/staff/msw.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { staffLicense, testId, TIMESTAMPS } from '../test/payloads.ts'
+import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
-const inviter = {
-  id: testId(1),
-  email: 'staff-owner@example.com',
-  permissions: [StaffPermission.STAFF_INVITATIONS_READ, StaffPermission.STAFF_INVITATIONS_CREATE],
-}
+const inviter = staffMe(
+  [StaffPermission.STAFF_INVITATIONS_READ, StaffPermission.STAFF_INVITATIONS_CREATE],
+  { email: 'staff-owner@example.com' },
+)
 const invitee = { id: testId(2), email: 'new-staff@example.com', permissions: [] }
 const invitation = {
   id: testId(3),

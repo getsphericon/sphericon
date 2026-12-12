@@ -2,7 +2,6 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleStaffMeGet } from '../generated/staff/msw.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   handleStaffWorkspacesList,
@@ -12,25 +11,18 @@ import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { page, testId } from '../test/payloads.ts'
+import { page } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacesPage } from './workspaces.tsx'
 
 const HOME = routeMount(consoleWorkspacesRoute)
 
 beforeEach(() => {
-  worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: [StaffPermission.WORKSPACES_READ],
-      },
-    }),
-  )
+  worker.use(signedInStaff([StaffPermission.WORKSPACES_READ]))
 })
 
 function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceResource {
@@ -146,13 +138,7 @@ test('the row menu suspends the selected workspace after confirmation', async ()
   let record = selected
   const suspended: unknown[] = []
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: Object.values(StaffPermission),
-      },
-    }),
+    signedInStaff(),
     handleStaffWorkspacesList(() => HttpResponse.json(page([workspace(), record]))),
     handleStaffWorkspacesSuspend(async ({ params, request }) => {
       suspended.push({ id: params.workspaceId, body: await request.json() })
@@ -186,13 +172,7 @@ test('the row menu suspends the selected workspace after confirmation', async ()
 
 test('the row menu offers only the actions granted for the current Workspace state', async () => {
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: [StaffPermission.WORKSPACES_READ, StaffPermission.WORKSPACE_SENDING_SUSPEND],
-      },
-    }),
+    signedInStaff([StaffPermission.WORKSPACES_READ, StaffPermission.WORKSPACE_SENDING_SUSPEND]),
     handleStaffWorkspacesList({
       body: page([
         workspace(),

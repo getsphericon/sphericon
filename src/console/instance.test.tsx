@@ -2,7 +2,6 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
-  handleStaffMeGet,
   handleStaffAuthReconfirmTotp,
   handleStaffInstanceAcknowledgeNotice,
   handleStaffInstanceClearActivityDestination,
@@ -37,6 +36,12 @@ import { problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import {
+  confirmStaffSession,
+  reconfirmationRequired,
+  signedInStaff,
+  staffSessionDialog,
+} from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleInstancePage } from './instance.tsx'
 import { InstanceNotice } from './InstanceNotice.tsx'
@@ -52,15 +57,9 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
   ...over,
 })
 
-function staffWithPermissions(...permissions: StaffPermission[]) {
-  return handleStaffMeGet({
-    body: { id: testId(1), email: 'staff@sphericon.test', permissions },
-  })
-}
-
 beforeEach(() => {
   worker.use(
-    staffWithPermissions(...Object.values(StaffPermission)),
+    signedInStaff(),
     handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }),
     handleStaffInstanceGetActivityDestination({ body: {} }),
     handleStaffInstanceGetLicense({ body: staffLicense() }),
@@ -381,7 +380,7 @@ test('the Instance audit log says who changed which setting from what to what', 
 })
 
 test('a Staff member with just the destination grant opens its editor from the console', async () => {
-  worker.use(staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE))
+  worker.use(signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]))
   const { screen } = await renderApp('/console')
 
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
@@ -403,7 +402,7 @@ test('an Instance settings writer can make changes without reading settings', as
   const reads: string[] = []
   const writes: boolean[] = []
   worker.use(
-    staffWithPermissions(StaffPermission.INSTANCE_SETTINGS_WRITE),
+    signedInStaff([StaffPermission.INSTANCE_SETTINGS_WRITE]),
     handleStaffInstanceGetState(({ request }) => {
       reads.push(request.url)
       return problem(403)
@@ -417,9 +416,7 @@ test('an Instance settings writer can make changes without reading settings', as
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderApp('/console')
-  await screen.getByRole('button', { name: 'Toggle navigation' }).click()
-  await screen.getByRole('link', { name: 'Instance', exact: true }).click()
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   await screen.getByRole('button', { name: 'Disable usage report' }).click()
 
   await expect.poll(() => writes).toEqual([false])
@@ -433,10 +430,10 @@ test('an Instance settings writer can make changes without reading settings', as
 
 test('Instance settings permission leaves the destination editor unavailable', async () => {
   worker.use(
-    staffWithPermissions(
+    signedInStaff([
       StaffPermission.INSTANCE_SETTINGS_READ,
       StaffPermission.INSTANCE_SETTINGS_WRITE,
-    ),
+    ]),
     handleStaffInstanceGetState({ body: state() }),
     handleStaffInstanceGetActivityDestination(inTurn<Response>()),
   )
@@ -449,10 +446,6 @@ test('Instance settings permission leaves the destination editor unavailable', a
   await expectAccessible()
 })
 
-function reconfirmationRequired() {
-  return problem(403, { code: ProblemCode.STAFF_TOTP_RECONFIRMATION_REQUIRED })
-}
-
 test('Staff can save and clear the destination after confirming each stale session request', async () => {
   let current: StaffActivityDestination = {}
   const save = inTurn<(input: StaffActivityDestinationInput) => Response>(
@@ -463,7 +456,7 @@ test('Staff can save and clear the destination after confirming each stale sessi
     },
   )
   worker.use(
-    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
+    signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]),
     handleStaffInstanceGetActivityDestination(() => HttpResponse.json(current)),
     handleStaffInstanceListActivityWorkspaces({ body: { items: [acme] } }),
     handleStaffInstanceSetActivityDestination(async ({ request }) => save()(await request.json())),
@@ -480,24 +473,22 @@ test('Staff can save and clear the destination after confirming each stale sessi
   await screen.getByRole('combobox', { name: 'Destination workspace' }).fill('Acme')
   await screen.getByRole('option', { name: /Acme/ }).click()
   await screen.getByRole('button', { name: 'Save destination' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Confirm your Staff session' })
+  const dialog = staffSessionDialog(screen)
   await expect.element(dialog).toBeInTheDocument()
   await expect.element(screen.getByText('Activity collection is off')).toBeInTheDocument()
   await expectAccessible()
-  await dialog.getByLabelText(/^Authentication code/).fill('123456')
-  await dialog.getByRole('button', { name: 'Confirm code' }).click()
+  await confirmStaffSession(screen, '123456')
   await expect.element(screen.getByText(/Recording in Acme/)).toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'Stop collecting' }).click()
-  await dialog.getByLabelText(/^Authentication code/).fill('654321')
-  await dialog.getByRole('button', { name: 'Confirm code' }).click()
+  await confirmStaffSession(screen, '654321')
   await expect.element(screen.getByText('Activity collection is off')).toBeInTheDocument()
   await expect.element(dialog).not.toBeInTheDocument()
 })
 
 test('a permission refusal does not prompt for Staff session confirmation', async () => {
   worker.use(
-    staffWithPermissions(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE),
+    signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]),
     handleStaffInstanceGetActivityDestination({ body: { workspace: acme } }),
     handleStaffInstanceClearActivityDestination(() =>
       problem(403, {

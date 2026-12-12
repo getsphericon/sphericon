@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleStaffInstanceGetLicense, handleStaffMeGet } from '../generated/staff/msw.gen.ts'
+import { handleStaffInstanceGetLicense } from '../generated/staff/msw.gen.ts'
 import { StaffLicenseFeature, StaffPermission } from '../generated/staff/types.gen.ts'
 import {
   handleStaffWorkspaceAuditList,
@@ -21,8 +21,9 @@ import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, staffLicense, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
-import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleWorkspacePage } from './workspace.tsx'
 
@@ -75,26 +76,12 @@ const BELOW_FLOOR = {
 }
 
 beforeEach(() => {
-  worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: Object.values(StaffPermission),
-      },
-    }),
-  )
+  worker.use(signedInStaff())
 })
 
 test('a Workspace viewer sees oversight metadata without privileged controls', async () => {
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: [StaffPermission.WORKSPACES_READ],
-      },
-    }),
+    signedInStaff([StaffPermission.WORKSPACES_READ]),
     handleStaffInstanceGetLicense({
       body: staffLicense({ features: [StaffLicenseFeature.STAFF] }),
     }),
@@ -104,7 +91,7 @@ test('a Workspace viewer sees oversight metadata without privileged controls', a
     }),
   )
 
-  const { screen } = await renderApp(MOUNT.initialPath)
+  const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
   await expect.element(screen.getByRole('tab', { name: 'Audit log' })).not.toBeInTheDocument()

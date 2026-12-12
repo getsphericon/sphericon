@@ -16,12 +16,13 @@ import { StaffJobState, StaffPermission } from '../generated/staff/types.gen.ts'
 import { Route } from '../routes/console/_authed/jobs.tsx'
 import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { staffLicense, testId } from '../test/payloads.ts'
+import { staffLicense, staffMe, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { readAgain } from '../test/queryClients.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
+import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleJobsPage } from './jobs.tsx'
 
@@ -37,7 +38,7 @@ const job: StaffJob = {
 
 async function openJob(permissions: StaffPermission[]) {
   worker.use(
-    handleStaffMeGet({ body: { id: testId(1), email: 'staff@example.test', permissions } }),
+    signedInStaff(permissions),
     handleStaffJobsList({ body: { items: [job], nextCursor: null } }),
   )
   const { screen } = await renderWithRouter(<ConsoleJobsPage />, routeMount(Route))
@@ -91,13 +92,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
 test('the job list loads its second page with Load more and a click on a row opens its job', async () => {
   const nextJob = { ...job, id: testId(742), kind: 'telemetry_report' }
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'staff@example.test',
-        permissions: [StaffPermission.JOBS_READ],
-      },
-    }),
+    signedInStaff([StaffPermission.JOBS_READ]),
     handleStaffInstanceGetLicense({ body: staffLicense() }),
     handleStaffJobsList(({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
@@ -119,7 +114,7 @@ test('the job list loads its second page with Load more and a click on a row ope
       ),
     ),
   )
-  const { screen } = await renderApp('/console/jobs')
+  const { screen } = await renderWithRouter(<ConsoleJobsPage />, routeMount(Route))
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
   await screen.getByRole('button', { name: 'Load more' }).click()
   await expect.element(screen.getByRole('button', { name: nextJob.id })).toBeVisible()
@@ -132,12 +127,7 @@ test('the job list loads its second page with Load more and a click on a row ope
 })
 
 // Each answer is built per request: a Response body is read once.
-const signedIn = () =>
-  HttpResponse.json({
-    id: testId(1),
-    email: 'staff@example.test',
-    permissions: [StaffPermission.JOBS_READ],
-  })
+const signedIn = () => HttpResponse.json(staffMe([StaffPermission.JOBS_READ]))
 const jobsPage = () => HttpResponse.json({ items: [job], nextCursor: null })
 
 test('a Staff console whose session became invalid leads to the login on the next read', async () => {

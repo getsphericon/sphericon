@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
-import { delay, HttpResponse } from 'msw'
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -30,10 +30,13 @@ import {
   emailIntegration,
   page,
   staffLicense,
+  staffMe,
   testId,
   workspace as workspacePayload,
 } from './test/payloads.ts'
 import { problem } from './test/problem.ts'
+import { requestGate } from './test/requestGate.ts'
+import { signedInStaff } from './test/staffSession.ts'
 import { worker } from './test/worker.ts'
 
 // A router with a cache of its own: the guards read the workspaces through it.
@@ -141,11 +144,6 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
   expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
 })
 
-const signedInStaff = () =>
-  handleStaffMeGet({
-    body: { id: testId(1), email: 'ops@example.com', permissions: Object.values(StaffPermission) },
-  })
-
 // The License with its features in effect.
 const instanceWith = (...features: StaffLicenseFeature[]) =>
   handleStaffInstanceGetLicense({ body: staffLicense({ features }) })
@@ -183,12 +181,7 @@ test('the console opens an Enterprise section of an Instance with the staff feat
 
 test('a Staff member without the section permission cannot open the Enterprise section of a licensed Instance', async () => {
   const router = newRouter()
-  worker.use(
-    handleStaffMeGet({
-      body: { id: testId(1), email: 'ops@example.com', permissions: [] },
-    }),
-    instanceWith(StaffLicenseFeature.STAFF),
-  )
+  worker.use(signedInStaff([]), instanceWith(StaffLicenseFeature.STAFF))
 
   await router.navigate({ to: consoleHomeRoute.to })
   expect(router.state.location.pathname).toBe('/console')
@@ -200,13 +193,7 @@ test('a Staff member without the section permission cannot open the Enterprise s
 test('a Staff member without the Instance settings read grant opens the Enterprise section they may use', async () => {
   const router = newRouter()
   worker.use(
-    handleStaffMeGet({
-      body: {
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: [StaffPermission.WORKSPACES_READ],
-      },
-    }),
+    signedInStaff([StaffPermission.WORKSPACES_READ]),
     instanceWith(StaffLicenseFeature.STAFF),
     handleStaffWorkspacesList({ body: page([]) }),
   )
@@ -232,19 +219,17 @@ test('a console of an Instance with the staff feature opens on the Workspaces, a
 test('the console reads the Staff profile and the License together', async () => {
   const router = newRouter()
   const started: string[] = []
+  const profile = requestGate()
   worker.use(
     handleStaffMeGet(async () => {
       started.push('profile')
-      await delay(50)
+      await profile.hold()
       started.push('profile answered')
-      return HttpResponse.json({
-        id: testId(1),
-        email: 'ops@example.com',
-        permissions: Object.values(StaffPermission),
-      })
+      return HttpResponse.json(staffMe())
     }),
     handleStaffInstanceGetLicense(() => {
       started.push('license')
+      profile.release()
       return HttpResponse.json({ features: [] })
     }),
   )

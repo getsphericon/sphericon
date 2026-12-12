@@ -24,12 +24,15 @@ import type {
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
+  SiteAttentionItem,
+  SiteAttentionSubject,
   SiteBroadcastSummary,
   SiteRuleAction,
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
-import type { StaffLicense } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
+import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -604,4 +607,64 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
 // The License of a console with the open-source core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }
+}
+
+type AttentionSubjectType = SiteAttentionSubject['type']
+
+// The type of the object an attention item of each kind is about, null for one about the Workspace
+// as a whole.
+const ATTENTION_SUBJECT_TYPE = {
+  sendingDomainVerificationLost: 'sendingDomain',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
+  integrationProviderStopped: 'integration',
+  integrationProviderRefused: 'integration',
+  broadcastHeld: 'broadcast',
+  automationCannotSend: 'automation',
+  deliverabilityWarning: null,
+  sendCapSpent: null,
+  providerLimitSpent: 'integration',
+  scheduledBroadcastOverSendCap: 'broadcast',
+  integrationProviderProbation: 'integration',
+  integrationProviderSandbox: 'integration',
+  integrationNoPreset: 'integration',
+  enrollmentsFailed: 'automation',
+  broadcastFailed: 'broadcast',
+  webhookDisabled: 'webhookEndpoint',
+  sendingDomainNotBulkReady: 'sendingDomain',
+  postalAddressMissing: null,
+} as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>
+
+// An item of the Needs attention read with no figures, about the object given (a Broadcast and an
+// Integration are email ones); a kind about the Workspace as a whole has no subject. A test spreads
+// only what differs: `{ ...attentionItem(...), count: 2 }`.
+export function attentionItem(
+  { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
+  id = '',
+  name = '',
+): SiteAttentionItem {
+  const type = ATTENTION_SUBJECT_TYPE[kind]
+  let subject: SiteAttentionSubject | null = null
+  if (type === 'broadcast' || type === 'integration') {
+    subject = { type, id, name, channel: 'email' }
+  } else if (type !== null) {
+    subject = { type, id, name }
+  }
+  return {
+    kind,
+    severity,
+    since: null,
+    holdReason: null,
+    abuse: null,
+    estimatedCompletionAt: null,
+    subject,
+    count: 1,
+  }
+}
+
+// The signed-in Staff member `/staff/me` answers: every permission unless some are given.
+export function staffMe(
+  permissions: StaffPermission[] = Object.values(StaffPermission),
+  over: Partial<StaffMeResource> = {},
+): StaffMeResource {
+  return { id: testId(1), email: 'staff@example.test', permissions, ...over }
 }
