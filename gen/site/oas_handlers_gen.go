@@ -6914,7 +6914,7 @@ func (s *Server) handleSiteAuthUndoEmailChangeRequest(args [0]string, argsEscape
 // otherwise the request must carry a password, which replaces it, and without one the answer is 428
 // and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
 // length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-// address it was sent to. Rate limited like Sign-up.
+// address it was sent to. Rate limited by the human-endpoint limit.
 //
 // POST /auth/verify-email
 func (s *Server) handleSiteAuthVerifyEmailRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
