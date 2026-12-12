@@ -38064,8 +38064,12 @@ type SendingDomainResource struct {
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
 	DkimSelector string `json:"dkimSelector"`
-	// Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since.
+	// Whether the domain is verified now: its DNS record was found.
 	Verified bool `json:"verified"`
+	// When the DNS record was most recently checked (null = never).
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
+	// When the domain most recently became verified (null = never verified or pending).
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The required DKIM TXT record.
 	DkimRecord DnsRecord `json:"dkimRecord"`
 	// The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order of
@@ -38080,10 +38084,6 @@ type SendingDomainResource struct {
 	// (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered). The
 	// domain is bulk-ready while it is set (ADR 0012); it never gates sending.
 	DmarcFoundAt NilTimestamp `json:"dmarcFoundAt"`
-	// When the DKIM DNS was most recently checked (null = never).
-	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the domain most recently became verified (null = never); kept after a loss.
-	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or
 	// verified again since).
 	VerificationLostAt NilTimestamp `json:"verificationLostAt"`
@@ -38116,6 +38116,16 @@ func (s *SendingDomainResource) GetVerified() bool {
 	return s.Verified
 }
 
+// GetLastCheckedAt returns the value of LastCheckedAt.
+func (s *SendingDomainResource) GetLastCheckedAt() NilTimestamp {
+	return s.LastCheckedAt
+}
+
+// GetVerifiedAt returns the value of VerifiedAt.
+func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
+	return s.VerifiedAt
+}
+
 // GetDkimRecord returns the value of DkimRecord.
 func (s *SendingDomainResource) GetDkimRecord() DnsRecord {
 	return s.DkimRecord
@@ -38139,16 +38149,6 @@ func (s *SendingDomainResource) GetDmarcCheckedAt() NilTimestamp {
 // GetDmarcFoundAt returns the value of DmarcFoundAt.
 func (s *SendingDomainResource) GetDmarcFoundAt() NilTimestamp {
 	return s.DmarcFoundAt
-}
-
-// GetLastCheckedAt returns the value of LastCheckedAt.
-func (s *SendingDomainResource) GetLastCheckedAt() NilTimestamp {
-	return s.LastCheckedAt
-}
-
-// GetVerifiedAt returns the value of VerifiedAt.
-func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
-	return s.VerifiedAt
 }
 
 // GetVerificationLostAt returns the value of VerificationLostAt.
@@ -38191,6 +38191,16 @@ func (s *SendingDomainResource) SetVerified(val bool) {
 	s.Verified = val
 }
 
+// SetLastCheckedAt sets the value of LastCheckedAt.
+func (s *SendingDomainResource) SetLastCheckedAt(val NilTimestamp) {
+	s.LastCheckedAt = val
+}
+
+// SetVerifiedAt sets the value of VerifiedAt.
+func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
+	s.VerifiedAt = val
+}
+
 // SetDkimRecord sets the value of DkimRecord.
 func (s *SendingDomainResource) SetDkimRecord(val DnsRecord) {
 	s.DkimRecord = val
@@ -38214,16 +38224,6 @@ func (s *SendingDomainResource) SetDmarcCheckedAt(val NilTimestamp) {
 // SetDmarcFoundAt sets the value of DmarcFoundAt.
 func (s *SendingDomainResource) SetDmarcFoundAt(val NilTimestamp) {
 	s.DmarcFoundAt = val
-}
-
-// SetLastCheckedAt sets the value of LastCheckedAt.
-func (s *SendingDomainResource) SetLastCheckedAt(val NilTimestamp) {
-	s.LastCheckedAt = val
-}
-
-// SetVerifiedAt sets the value of VerifiedAt.
-func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
-	s.VerifiedAt = val
 }
 
 // SetVerificationLostAt sets the value of VerificationLostAt.
@@ -50342,14 +50342,14 @@ type SiteJoinDomainResource struct {
 	ID EntityId `json:"id"`
 	// The canonical domain: lower case, Unicode as punycode.
 	Domain string `json:"domain"`
-	// Whether the TXT record was found and the Workspace holds the domain.
+	// Whether the domain is verified now: its DNS record was found.
 	Verified bool `json:"verified"`
+	// When the DNS record was most recently checked (null = never).
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
+	// When the domain most recently became verified (null = never verified or pending).
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The TXT record to publish to prove the domain.
 	Record DnsRecord `json:"record"`
-	// When the TXT record was most recently checked (null = never).
-	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the domain most recently became verified (null = pending).
-	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -50371,11 +50371,6 @@ func (s *SiteJoinDomainResource) GetVerified() bool {
 	return s.Verified
 }
 
-// GetRecord returns the value of Record.
-func (s *SiteJoinDomainResource) GetRecord() DnsRecord {
-	return s.Record
-}
-
 // GetLastCheckedAt returns the value of LastCheckedAt.
 func (s *SiteJoinDomainResource) GetLastCheckedAt() NilTimestamp {
 	return s.LastCheckedAt
@@ -50384,6 +50379,11 @@ func (s *SiteJoinDomainResource) GetLastCheckedAt() NilTimestamp {
 // GetVerifiedAt returns the value of VerifiedAt.
 func (s *SiteJoinDomainResource) GetVerifiedAt() NilTimestamp {
 	return s.VerifiedAt
+}
+
+// GetRecord returns the value of Record.
+func (s *SiteJoinDomainResource) GetRecord() DnsRecord {
+	return s.Record
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -50411,11 +50411,6 @@ func (s *SiteJoinDomainResource) SetVerified(val bool) {
 	s.Verified = val
 }
 
-// SetRecord sets the value of Record.
-func (s *SiteJoinDomainResource) SetRecord(val DnsRecord) {
-	s.Record = val
-}
-
 // SetLastCheckedAt sets the value of LastCheckedAt.
 func (s *SiteJoinDomainResource) SetLastCheckedAt(val NilTimestamp) {
 	s.LastCheckedAt = val
@@ -50424,6 +50419,11 @@ func (s *SiteJoinDomainResource) SetLastCheckedAt(val NilTimestamp) {
 // SetVerifiedAt sets the value of VerifiedAt.
 func (s *SiteJoinDomainResource) SetVerifiedAt(val NilTimestamp) {
 	s.VerifiedAt = val
+}
+
+// SetRecord sets the value of Record.
+func (s *SiteJoinDomainResource) SetRecord(val DnsRecord) {
+	s.Record = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

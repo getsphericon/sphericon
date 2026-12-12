@@ -172,7 +172,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("id", value); }
         }
 #endif
-        /// <summary>When the DKIM DNS was most recently checked (null = never)</summary>
+        /// <summary>When the DNS record was most recently checked (null = never)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.Timestamp? LastCheckedAt
@@ -210,13 +210,13 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("verificationLostAt", value); }
         }
 #endif
-        /// <summary>Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since</summary>
+        /// <summary>Whether the domain is verified now: its DNS record was found</summary>
         public bool? Verified
         {
             get { return BackingStore?.Get<bool?>("verified"); }
             set { BackingStore?.Set("verified", value); }
         }
-        /// <summary>When the domain most recently became verified (null = never); kept after a loss</summary>
+        /// <summary>When the domain most recently became verified (null = never verified or pending)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.Timestamp? VerifiedAt
