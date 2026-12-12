@@ -135,9 +135,7 @@ func (h *Handlers) StaffAuthLogout(ctx context.Context) (*staffapi.StaffAuthLogo
 
 // StaffMeGet is the current Staff member.
 func (h *Handlers) StaffMeGet(ctx context.Context) (*staffapi.StaffMeResource, error) {
-	session := auth.StaffSession(ctx)
-	res := mapper.StaffMemberToMeResource(session.Member)
-	res.TotpConfirmedAt = staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(session.TOTPConfirmedAt()))
+	res := mapper.StaffMemberToMeResource(auth.StaffSession(ctx))
 	return &res, nil
 }
 

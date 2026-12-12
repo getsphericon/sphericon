@@ -55,9 +55,12 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	QueuesToResources(source []*rivertype.Queue) []staffapi.StaffJobQueue
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
+	// The caller's own view: the Staff member of the session and when the session last confirmed
+	// its TOTP.
 	// goverter:useEmptyOnNil:slice
-	// goverter:ignore TotpConfirmedAt
-	StaffMemberToMeResource(source *ent.StaffMember) staffapi.StaffMeResource
+	// goverter:autoMap Member
+	// goverter:map . TotpConfirmedAt | sessionTOTPConfirmedAt
+	StaffMemberToMeResource(source *staffmembers.AuthenticatedSession) staffapi.StaffMeResource
 	// goverter:useEmptyOnNil:slice
 	StaffMemberToAccessResource(source *ent.StaffMember) staffapi.StaffMemberResource
 	// goverter:useEmptyOnNil:slice
@@ -130,6 +133,11 @@ func jobNextCursor(page pagination.CursorPage[*rivertype.JobRow]) staffapi.NilSt
 
 func optTimestamp(t *time.Time) staffapi.OptTimestamp {
 	return staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(t))
+}
+
+// sessionTOTPConfirmedAt is the last TOTP confirmation of the session, absent when it has none.
+func sessionTOTPConfirmedAt(s *staffmembers.AuthenticatedSession) staffapi.OptTimestamp {
+	return optTimestamp(s.TOTPConfirmedAt())
 }
 
 func position(p int) int32 { return narrow.Int32(p) }

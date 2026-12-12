@@ -271,16 +271,34 @@ func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) sta
 	}
 	return staffapiStaffMemberResource
 }
-func (c *ConverterImpl) StaffMemberToMeResource(source *ent.StaffMember) staff.StaffMeResource {
+func (c *ConverterImpl) StaffMemberToMeResource(source *staffmembers.AuthenticatedSession) staff.StaffMeResource {
 	var staffapiStaffMeResource staff.StaffMeResource
 	if source != nil {
-		staffapiStaffMeResource.ID = EntityID((*source).ID)
-		staffapiStaffMeResource.Email = staff.EmailAddress((*source).Email)
-		staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
-		for i := 0; i < len((*source).Permissions); i++ {
-			staffapiStaffMeResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
+		var pInt64 *int64
+		if (*source).Member != nil {
+			pInt64 = &(*source).Member.ID
 		}
-		// staffapiStaffMeResource.TotpConfirmedAt: ignore
+		if pInt64 != nil {
+			staffapiStaffMeResource.ID = EntityID(*pInt64)
+		}
+		var pString *string
+		if (*source).Member != nil {
+			pString = &(*source).Member.Email
+		}
+		if pString != nil {
+			staffapiStaffMeResource.Email = staff.EmailAddress(*pString)
+		}
+		var pStaffpermissionPermissionList *[]staffpermission.Permission
+		if (*source).Member != nil {
+			pStaffpermissionPermissionList = &(*source).Member.Permissions
+		}
+		if pStaffpermissionPermissionList != nil {
+			staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*pStaffpermissionPermissionList)))
+			for i := 0; i < len((*pStaffpermissionPermissionList)); i++ {
+				staffapiStaffMeResource.Permissions[i] = c.StaffPermissionToResource((*pStaffpermissionPermissionList)[i])
+			}
+		}
+		staffapiStaffMeResource.TotpConfirmedAt = sessionTOTPConfirmedAt(source)
 	}
 	return staffapiStaffMeResource
 }

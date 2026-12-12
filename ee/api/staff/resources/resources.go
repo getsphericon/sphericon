@@ -11,12 +11,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
+	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
@@ -61,35 +63,37 @@ type StaffConverter interface {
 	WorkspaceToResource(source *ent.Workspace) staffeeapi.StaffWorkspaceResource
 
 	// The detail page is the metadata of WorkspaceToResource plus figures read through other
-	// modules (the active holds, the abuse state, the deliverability counts): the handler
-	// attaches them, each through its own converter method.
-	// goverter:map AbuseExempt Exempt
-	// goverter:map . Warned | abuseWarned
-	// goverter:map . Suspension | workspaceSuspension
-	// The Send cap is attached through SendCapToResource only on an Instance that has Send caps.
-	// goverter:ignore Holds
-	// goverter:ignore Abuse
-	// goverter:ignore Deliverability
-	// goverter:ignore SendCap
-	WorkspaceDetailToResource(source *ent.Workspace) staffeeapi.StaffWorkspaceDetailResource
+	// modules (the active holds, the abuse state, the deliverability counts), all of the
+	// module's view. The Staff member reading is the context: it marks the Holds they set.
+	// goverter:context staffMemberID
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.AbuseExempt Exempt
+	// goverter:map Workspace Warned | abuseWarned
+	// goverter:map Workspace Suspension | workspaceSuspension
+	// goverter:map . Abuse
+	// The Send cap is present only on an Instance that has Send caps.
+	// goverter:map . SendCap | optSendCap
+	WorkspaceDetailToResource(source workspaceoversight.WorkspaceDetail, staffMemberID int64) staffeeapi.StaffWorkspaceDetailResource
 
-	// goverter:map SendCap PerDay | nilMaxPerDay
-	// The sends of the last 24 hours are read through the Workspace's scope (Module.SentLast24h),
-	// which the mapper cannot see: the handler attaches them.
-	// goverter:ignore SentLast24h
-	SendCapToResource(source *ent.Workspace) staffeeapi.StaffSendCap
+	// goverter:map Workspace.SendCap PerDay | nilMaxPerDay
+	// goverter:map SentLast24h SentLast24h | sentCount
+	SendCapToResource(source workspaceoversight.WorkspaceDetail) staffeeapi.StaffSendCap
 
-	// goverter:ignore SetByCurrentStaff
-	HoldToResource(source *ent.Hold) staffeeapi.StaffHold
+	// A Hold the reading Staff member set is marked; any other leaves the mark absent.
+	// goverter:context staffMemberID
+	// goverter:map . SetByCurrentStaff | setByCurrentStaff
+	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
+	// goverter:context staffMemberID
 	// goverter:useEmptyOnNil:slice
-	HoldsToResources(source []*ent.Hold) []staffeeapi.StaffHold
+	HoldsToResources(source []*ent.Hold, staffMemberID int64) []staffeeapi.StaffHold
 
-	// The detected breach, if any, is attached by the handler.
-	// goverter:map AbuseExempt Exempt
-	// goverter:map . WarningNotifiedAt | abuseWarningNotifiedAt
-	// goverter:map . FreezeNotifiedAt | abuseFreezeNotifiedAt
-	// goverter:ignore Warning
-	AbuseToResource(source *ent.Workspace) staffeeapi.StaffAbuse
+	// The detected breach, if any, is the warning.
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.AbuseExempt Exempt
+	// goverter:map Workspace WarningNotifiedAt | abuseWarningNotifiedAt
+	// goverter:map Workspace FreezeNotifiedAt | abuseFreezeNotifiedAt
+	// goverter:map Breach Warning | abuseWarning
+	AbuseToResource(source workspaceoversight.WorkspaceDetail) staffeeapi.StaffAbuse
 	// goverter:map . Rate | breachRate
 	BreachToWarning(source abusedetector.Breach) staffeeapi.AbuseWarning
 
@@ -173,6 +177,7 @@ type StaffConverter interface {
 // goverter:extend serviceOptEmail
 // goverter:extend serviceOptTimestamp
 // goverter:extend serviceNilTimestampAt
+// goverter:extend userFeedItem
 // goverter:extend count
 type ServiceConverter interface {
 	// The calling credential as it sees itself.
@@ -183,29 +188,28 @@ type ServiceConverter interface {
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []serviceapi.HoldResource
 
-	// The owners are the feed entry's, which the mapper cannot see: the handler attaches them.
-	// goverter:ignore Owners
-	WorkspaceToResource(source *ent.Workspace) serviceapi.ServiceWorkspaceResource
+	// A Workspace of the feed with all of its owners.
+	// goverter:autoMap Workspace
+	WorkspaceToResource(source workspaceoversight.FeedEntry) serviceapi.ServiceWorkspaceResource
 	// goverter:map ID UserId
 	OwnerToResource(source *ent.User) serviceapi.ServiceWorkspaceOwner
 	// goverter:useEmptyOnNil:slice
 	OwnersToResources(source []*ent.User) []serviceapi.ServiceWorkspaceOwner
 
-	// The mailings consent is the feed entry's, which the mapper cannot see: the handler
-	// attaches it.
-	// goverter:ignore DeletedAt
-	// goverter:ignore MailingsConsent
-	// goverter:ignore MailingsConsentChangedAt
-	UserToResource(source *ent.User) serviceapi.ServiceUserResource
+	// goverter:autoMap User
+	// goverter:map Mailing.Accepted MailingsConsent
+	// goverter:map Mailing MailingsConsentChangedAt | mailingDecidedAt
+	// goverter:map . DeletedAt | notDeleted
+	UserToResource(source feedUser) serviceapi.ServiceUserResource
 	// A tombstone carries the deleted User's id and when they were deleted, nothing else.
 	// goverter:map UserID ID
 	// goverter:map CreatedAt DeletedAt
-	// goverter:ignore Name
-	// goverter:ignore Email
-	// goverter:ignore EmailVerifiedAt
-	// goverter:ignore CreatedAt
-	// goverter:ignore MailingsConsent
-	// goverter:ignore MailingsConsentChangedAt
+	// goverter:map . Name | tombstoneName
+	// goverter:map . Email | tombstoneEmail
+	// goverter:map . EmailVerifiedAt | tombstoneNull
+	// goverter:map . CreatedAt | tombstoneCreatedAt
+	// goverter:map . MailingsConsent | tombstoneConsent
+	// goverter:map . MailingsConsentChangedAt | tombstoneNull
 	TombstoneToResource(source *ent.UserTombstone) serviceapi.ServiceUserResource
 
 	// goverter:map CreatedAt ChangedAt
@@ -222,15 +226,12 @@ type ServiceConverter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	UsageListPage(source pagination.Page[serviceapi.WorkspaceUsageResource]) *serviceapi.ServiceUsageListOK
-	// A feed is the module's pagination.CursorPage mapped whole. Each feed item carries an extra
-	// the mapper cannot see (the owners, the mailings consent, the Workspace's public id), so the
-	// handler maps the items (CursorPage.Map) and the page arrives as resources.
+	// A feed is the module's pagination.CursorPage mapped whole, each item with what its entry
+	// carries (the owners, the mailings consent).
 	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	WorkspaceFeedPage(source pagination.CursorPage[serviceapi.ServiceWorkspaceResource]) *serviceapi.ServiceWorkspaceFeedPage
+	WorkspaceFeedPage(source pagination.CursorPage[workspaceoversight.FeedEntry]) *serviceapi.ServiceWorkspaceFeedPage
 	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	UserFeedPage(source pagination.CursorPage[serviceapi.ServiceUserResource]) *serviceapi.ServiceUserFeedPage
+	UserFeedPage(source pagination.CursorPage[workspaceoversight.UserFeedEntry]) *serviceapi.ServiceUserFeedPage
 	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	TrackingHostFeedPage(source pagination.CursorPage[serviceapi.ServiceTrackingHostChange]) *serviceapi.ServiceTrackingHostFeedPage
@@ -243,6 +244,40 @@ type ServiceConverter interface {
 	UsageMetricToResource(source usages.Metric) serviceapi.UsageMetric
 }
 
+// setByCurrentStaff marks a Hold the reading Staff member set; any other leaves the mark absent.
+//
+// goverter:context staffMemberID
+func setByCurrentStaff(h *ent.Hold, staffMemberID int64) staffeeapi.OptBool {
+	if h.StaffMemberID != nil && *h.StaffMemberID == staffMemberID {
+		return staffeeapi.NewOptBool(true)
+	}
+	return staffeeapi.OptBool{}
+}
+
+// optSendCap is the Workspace's Send cap with its sends over the last 24 hours; absent on an
+// Instance without Send caps, where the module reads no sends.
+func optSendCap(c StaffConverter, d workspaceoversight.WorkspaceDetail) staffeeapi.OptStaffSendCap {
+	if d.SentLast24h == nil {
+		return staffeeapi.OptStaffSendCap{}
+	}
+	return staffeeapi.NewOptStaffSendCap(c.SendCapToResource(d))
+}
+
+func sentCount(n *int) int32 {
+	if n == nil {
+		return 0
+	}
+	return narrow.Int32(*n)
+}
+
+// abuseWarning is the abuse detector's warning now: null when the Workspace is under none.
+func abuseWarning(c StaffConverter, b abusedetector.Breach) staffeeapi.NilAbuseWarning {
+	if b.Tier == abusedetector.TierNone {
+		return staffeeapi.NilAbuseWarning{Null: true}
+	}
+	return staffeeapi.NewNilAbuseWarning(c.BreachToWarning(b))
+}
+
 func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timestamp(t) }
 
 func serviceTimestamp(t time.Time) serviceapi.Timestamp { return serviceapi.Timestamp(t) }
@@ -253,6 +288,49 @@ func nilTimestamp(t *time.Time) staffeeapi.NilTimestamp {
 
 func serviceNilTimestamp(t *time.Time) serviceapi.NilTimestamp {
 	return serviceapi.NewNilTimestampFromPtr((*serviceapi.Timestamp)(t))
+}
+
+// feedUser is a feed entry of a User who exists, with the consent to the operator's mailings the
+// entry carries. It is its own type so the one that maps a whole entry (userFeedItem) is not
+// the method that maps it.
+type feedUser struct {
+	User    *ent.User
+	Mailing *consentrecords.Mailing
+}
+
+// userFeedItem is a feed entry as a resource: a tombstone, or the User with the mailings consent
+// the entry carries.
+func userFeedItem(c ServiceConverter, e workspaceoversight.UserFeedEntry) serviceapi.ServiceUserResource {
+	if e.Tombstone != nil {
+		return c.TombstoneToResource(e.Tombstone)
+	}
+	return c.UserToResource(feedUser{User: e.User, Mailing: e.Mailing})
+}
+
+// mailingDecidedAt is when the User last decided on the operator's mailings; null when they
+// never did.
+func mailingDecidedAt(m *consentrecords.Mailing) serviceapi.NilTimestamp {
+	if m == nil {
+		return serviceapi.NilTimestamp{Null: true}
+	}
+	return serviceapi.NewNilTimestamp(serviceapi.Timestamp(m.DecidedAt))
+}
+
+// notDeleted is the deletion time of a User who exists: null.
+func notDeleted(feedUser) serviceapi.NilTimestamp {
+	return serviceapi.NilTimestamp{Null: true}
+}
+
+// A tombstone carries no profile: its name, email and creation time are absent, its
+// verification and consent times null and its consent false.
+func tombstoneName(*ent.UserTombstone) serviceapi.OptString { return serviceapi.OptString{} }
+func tombstoneEmail(*ent.UserTombstone) serviceapi.OptEmailAddress {
+	return serviceapi.OptEmailAddress{}
+}
+func tombstoneCreatedAt(*ent.UserTombstone) serviceapi.OptTimestamp { return serviceapi.OptTimestamp{} }
+func tombstoneConsent(*ent.UserTombstone) bool                      { return false }
+func tombstoneNull(*ent.UserTombstone) serviceapi.NilTimestamp {
+	return serviceapi.NilTimestamp{Null: true}
 }
 
 func serviceOptString(v string) serviceapi.OptString { return serviceapi.NewOptString(v) }

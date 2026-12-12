@@ -7,26 +7,33 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Umbrella requires a Second factor since 2026-03-01, and Rita's grace there ended on 2026-03-08.
 var afterRitasGrace = time.Date(2026, 3, 9, 0, 0, 0, 0, time.UTC)
 
+var maryActor = events.SessionActor(fixtures.MemberMaryID, "Mary")
+
 func TestAMemberIsAdmittedToTheirWorkspaceWithItsScopeAndTheirMembership(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID), WorkspaceID: fixtures.AcmeID})
+	got, err := testhelper.Module[*admission.Module](env).Admit(t.Context(), admission.Request{User: env.User(t, fixtures.MemberMaryID), WorkspaceID: fixtures.AcmeID, Actor: maryActor})
 
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.AcmeMemberMembershipID, got.Membership.ID)
-	assert.EqualValues(t, fixtures.AcmeID, got.Membership.Edges.Workspace.ID, "the Workspace is loaded")
-	assert.EqualValues(t, fixtures.MemberMaryID, got.Membership.Edges.User.ID, "and the User")
+	assert.EqualValues(t, fixtures.AcmeMemberMembershipID, got.Caller.Membership.ID)
+	assert.EqualValues(t, fixtures.AcmeID, got.Caller.Membership.Edges.Workspace.ID, "the Workspace is loaded")
+	assert.EqualValues(t, fixtures.MemberMaryID, got.Caller.User().ID, "and the User")
+	assert.Equal(t, membership.RoleMember, got.Caller.Role())
+	assert.Equal(t, maryActor, got.Caller.Actor, "the actor the request names")
+	assert.False(t, got.Caller.StrongSession)
 	require.NotNil(t, got.Scoped)
 	assert.EqualValues(t, fixtures.AcmeID, got.Scoped.WorkspaceID())
 }

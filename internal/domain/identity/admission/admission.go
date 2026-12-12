@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // Module admits the requests made on a User's own credential.
@@ -44,6 +45,8 @@ type Request struct {
 	// WhileWithheld is what the operation's contract lets through: the Two-factor requirement
 	// withholding the User.
 	WhileWithheld bool
+	// Actor is who acts, as the surface names them in the Audit entries of the request's acts.
+	Actor events.Actor
 	// At is when the request is made, the time the Two-factor grace is checked against.
 	At time.Time
 }
@@ -53,8 +56,10 @@ type Request struct {
 type Admitted struct {
 	// Scoped is the Workspace's scoped client, acting as the User (memberships.Module.ScopeOf).
 	Scoped *ent.Scoped
-	// Membership is the User's Membership of the Workspace, its User and Workspace loaded.
-	Membership *ent.Membership
+	// Caller is who acts in the Workspace: the request's actor, the User's Membership of the
+	// Workspace (its User and Workspace loaded) and whether the session is strong. The one place a
+	// Caller is built (ADR 0052).
+	Caller memberships.Caller
 }
 
 // Admit admits the request, or refuses it: workspaces.ErrNotFound for a Workspace that does not
@@ -67,9 +72,9 @@ func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 		if err != nil {
 			return Admitted{}, err
 		}
-		admitted = Admitted{Scoped: member.Scope, Membership: member.Membership}
+		admitted = Admitted{Scoped: member.Scope, Caller: memberships.Caller{Actor: r.Actor, Membership: member.Membership, StrongSession: r.StrongSession}}
 	}
-	if err := m.admit(ctx, r, admitted.Membership); err != nil {
+	if err := m.admit(ctx, r, admitted.Caller.Membership); err != nil {
 		return Admitted{}, err
 	}
 	return admitted, nil
