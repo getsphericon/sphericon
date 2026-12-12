@@ -217,8 +217,10 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
-  # govulncheck. A new advisory can fail this with no change on our side, which
-  # is why it runs here and not on a pull request.
+  # govulncheck and osv-scanner. A new advisory turns up with no change on our side, which is why
+  # they run here and not on a pull request, and why a finding is a recommendation, not a failure:
+  # it is a warning on the run and a section of its summary, and the job stays green, so a red night
+  # still means our code broke. A check that could not run (the network, the tool) fails the job.
   vulnerabilities:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -232,11 +234,41 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
+      # The exit code that means "found something": govulncheck's 3, osv-scanner's 1; any other
+      # one that is not 0 is an error.
       - name: Check for vulnerable dependencies
-        run: mise run check:vulns
+        run: |
+          status=0
+          mise run check:vulns > "$RUNNER_TEMP/govulncheck.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/govulncheck.txt"
+          if [ "$status" -eq 3 ]; then
+            echo "::warning title=govulncheck::The code calls a dependency or a Go release with a known vulnerability: an upgrade is recommended (the job summary has the list)"
+            {
+              echo "## govulncheck: an upgrade is recommended"
+              echo '```'
+              cat "$RUNNER_TEMP/govulncheck.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
 
       - name: Check the Go and pnpm lockfiles against OSV
-        run: mise run check:osv
+        run: |
+          status=0
+          mise run check:osv > "$RUNNER_TEMP/osv.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/osv.txt"
+          if [ "$status" -eq 1 ]; then
+            echo "::warning title=osv-scanner::A locked dependency has a known vulnerability: an upgrade is recommended (the job summary has the list)"
+            {
+              echo "## osv-scanner: an upgrade is recommended"
+              echo '```'
+              cat "$RUNNER_TEMP/osv.txt"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
 
   # Where CI's time goes, in this run's summary: each CI job's median and max over the last
   # successful pull request runs, with its longest steps (mise run ci:timing).

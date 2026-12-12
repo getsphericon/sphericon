@@ -1035,7 +1035,8 @@ while IFS= read -r -d '' f; do
 done < <(git ls-files -z --cached --others --exclude-standard)
 # A counter, not the array's length: bash 3.2 (macOS) fails on an empty "${files[@]}" under set -u,
 # and mise renders a run script as a Tera template, where the length's brace and hash open a comment.
-[ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 1; }
+# 128, osv-scanner's own code for nothing to scan: its 1 means a finding (the nightly workflow reads it).
+[ "$count" -gt 0 ] || { echo "check:osv: git listed no files" >&2; exit 128; }
 # It prints a "Scanning dir" line for each path it is given; pipefail keeps its exit status.
 osv-scanner scan source --no-ignore --config osv-scanner.toml "${files[@]}" | grep -v '^Scanning dir '
 '''
