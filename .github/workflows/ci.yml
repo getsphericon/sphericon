@@ -21,15 +21,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which test suites a pull request needs, from the files it changes: the Go suites (test,
-  # test-e2e) skip a change that touches only the frontend or the docs, and the frontend suite skips
-  # one that touches only Go or the docs. A file in neither list (the contract, the workflows, mise,
-  # anything new) runs both, and a push to main runs everything, as it seeds the caches. lint, arch
-  # and checks run on every change: they guard both sides and the contract between them. A filter
-  # that keeps a file is a file outside the paths listed after it: each changed file is tested
-  # against every pattern (predicate-quantifier: every). The server SDKs are built from their
-  # committed sources alone (the checks job proves those match the contract), so the sdks job runs
-  # only for a change to them or to the tools that build them.
+  # Which suites a run needs, so that nothing runs twice for the same code. A pull request runs what
+  # its files touch: the Go suites (lint-go, test, test-e2e) skip a change that touches only the
+  # frontend or the docs, and the frontend suite skips one that touches only Go or the docs. A file in
+  # neither list (the contract, the workflows, mise, anything new) runs both. A push to main runs
+  # only the jobs that save a cache the pull requests read (every Go one, the SDKs): the frontend
+  # suite keeps none, and a merged pull request already ran it on the same tree. The release pull
+  # request runs everything: it is the gate before a release, the one run that also covers what was
+  # pushed to main directly. lint, arch and checks run on every change: they guard both sides and the
+  # contract between them. A filter that keeps a file is a file outside the paths listed after it:
+  # each changed file is tested against every pattern (predicate-quantifier: every). The server SDKs
+  # are built from their committed sources alone (the checks job proves those match the contract),
+  # so the sdks job runs only for a change to them or to the tools that build them.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -37,9 +40,9 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
-      frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
-      sdks: ${{ github.event_name != 'pull_request' || steps.sdks.outputs.sdks == 'true' }}
+      backend: ${{ github.event_name != 'pull_request' || github.head_ref == 'release-please--branches--main' || steps.filter.outputs.backend == 'true' }}
+      frontend: ${{ github.event_name == 'pull_request' && (github.head_ref == 'release-please--branches--main' || steps.filter.outputs.frontend == 'true') }}
+      sdks: ${{ github.event_name != 'pull_request' || github.head_ref == 'release-please--branches--main' || steps.sdks.outputs.sdks == 'true' }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -125,7 +128,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # betterleaks scans the whole history.
+          # The secret scan reads the commits between the base and HEAD.
           fetch-depth: 0
           persist-credentials: false
 
@@ -141,6 +144,49 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # check:copies and check:adr build two small tools of this module.
+      - name: Cache Go
+        uses: $/.github/actions/go-cache
+        with:
+          scope: lint-tools
+          fallback: lint
+
+      # The secret scan reads only the commits this run adds: those of the pull request, or those a
+      # push brings to main. Every older commit was scanned by the run that added it.
+      - name: Run checks
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="origin/$BASE_REF..HEAD"
+          else
+            range="$BEFORE..HEAD"
+          fi
+          SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
+
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
+
+  # golangci-lint with our analyzers (check:be), on a change to the Go side only.
+  lint-go:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
 
       # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
       # with the Go build cache and its own analysis cache restored.
@@ -187,8 +233,8 @@ jobs:
             golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
             golangci-lint-${{ runner.os }}-
 
-      - name: Run checks
-        run: mise run check:lint
+      - name: Run golangci-lint
+        run: mise run check:be
 
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
@@ -564,7 +610,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, lint, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
+    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
