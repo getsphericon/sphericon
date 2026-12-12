@@ -9,10 +9,16 @@ note: >-
   first (a Role from one place, a strength from another). The Admission and the tests of the
   modules that take a Caller may build one.
 rule:
-  kind: composite_literal
-  has:
-    field: type
-    regex: '^memberships\.Caller$'
+  any:
+    - kind: composite_literal
+      has:
+        field: type
+        regex: '^memberships\.Caller$'
+    # A zero Caller filled afterwards: `var c memberships.Caller`.
+    - kind: var_spec
+      has:
+        field: type
+        regex: '^memberships\.Caller$'
 files:
   - '**/*.go'
 ignores:
@@ -20,5 +26,4 @@ ignores:
   - gen/**
   - '**/*_test.go'
   - internal/domain/identity/admission/**
-  - internal/domain/identity/memberships/**
   - internal/testhelper/**
