@@ -17,7 +17,7 @@ func webhookResource(e webhookendpoints.Endpoint) externalapi.WebhookResource {
 }
 
 func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookListHeaders, error) {
-	page, err := h.webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.Webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.Webhooks
 func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
-	e, err := h.webhooks.Create(ctx, auth.TokenScoped(ctx), inputs.WebhookCreate(req))
+	e, err := h.Webhooks.Create(ctx, auth.TokenScoped(ctx), inputs.WebhookCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
 	id := resources.EntityKey(params.ID)
 
-	e, err := h.webhooks.Get(ctx, auth.TokenScoped(ctx), id)
+	e, err := h.Webhooks.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	e, err := h.webhooks.Update(ctx, auth.TokenScoped(ctx), id, in)
+	e, err := h.Webhooks.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) (*externalapi.WebhooksDeleteNoContent, error) {
 	id := resources.EntityKey(params.ID)
 
-	err := h.webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
+	err := h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}

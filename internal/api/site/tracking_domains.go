@@ -12,7 +12,7 @@ import (
 
 // SiteTrackingDomainsList lists the Workspace's Tracking domains. Any member.
 func (h *Handlers) SiteTrackingDomainsList(ctx context.Context, _ siteapi.SiteTrackingDomainsListParams) ([]siteapi.TrackingDomainResource, error) {
-	rows, err := h.trackingDomains.List(ctx, workspaceScope(ctx))
+	rows, err := h.TrackingDomains.List(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -21,7 +21,7 @@ func (h *Handlers) SiteTrackingDomainsList(ctx context.Context, _ siteapi.SiteTr
 
 // SiteTrackingDomainsSet sets the Workspace's Tracking domain. Permission tracking_domains:manage.
 func (h *Handlers) SiteTrackingDomainsSet(ctx context.Context, req *siteapi.SetTrackingDomainInput, _ siteapi.SiteTrackingDomainsSetParams) (*siteapi.TrackingDomainResource, error) {
-	d, err := h.trackingDomains.Set(ctx, workspaceScope(ctx), req.Host)
+	d, err := h.TrackingDomains.Set(ctx, workspaceScope(ctx), req.Host)
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +31,7 @@ func (h *Handlers) SiteTrackingDomainsSet(ctx context.Context, req *siteapi.SetT
 
 // SiteTrackingDomainsVerify checks a Tracking domain now. Permission tracking_domains:manage.
 func (h *Handlers) SiteTrackingDomainsVerify(ctx context.Context, params siteapi.SiteTrackingDomainsVerifyParams) (*siteapi.TrackingDomainResource, error) {
-	d, err := h.trackingDomains.Verify(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	d, err := h.TrackingDomains.Verify(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -41,5 +41,5 @@ func (h *Handlers) SiteTrackingDomainsVerify(ctx context.Context, params siteapi
 
 // SiteTrackingDomainsRemove removes a Tracking domain by its role. Permission tracking_domains:manage.
 func (h *Handlers) SiteTrackingDomainsRemove(ctx context.Context, params siteapi.SiteTrackingDomainsRemoveParams) error {
-	return h.trackingDomains.Remove(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.TrackingDomains.Remove(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }

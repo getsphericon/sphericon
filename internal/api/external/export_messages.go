@@ -11,7 +11,7 @@ import (
 // header and gates as the Events stream, over delivery metadata only.
 func (h *Handlers) ExportMessages(ctx context.Context, params externalapi.ExportMessagesParams) (*externalapi.ExportMessagesOKHeaders, error) {
 	limit := int(params.Limit.Value)
-	page, err := h.export.Messages(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
+	page, err := h.Export.Messages(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
 	if err != nil {
 		return nil, err
 	}

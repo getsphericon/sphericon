@@ -9,7 +9,7 @@ import (
 
 // SiteSmsConsentsConfirm records the consent the Contact's phone gave outside sphericon.
 func (h *Handlers) SiteSmsConsentsConfirm(ctx context.Context, req *siteapi.ConsentEvidence, params siteapi.SiteSmsConsentsConfirmParams) (*siteapi.SmsConsent, error) {
-	read, err := h.confirmations.ConfirmContactSMS(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), inputs.ConsentEvidence(req))
+	read, err := h.Confirmations.ConfirmContactSMS(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), inputs.ConsentEvidence(req))
 	if err != nil {
 		return nil, err
 	}

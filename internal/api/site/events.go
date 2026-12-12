@@ -17,7 +17,7 @@ func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEvents
 	f := events.LogFilter{Action: params.Action.Or(""), Email: params.Email.Or(""), IncludeMachine: params.IncludeMachine.Or(false)}
 	f.ContactID = convert.KeyPtr[siteapi.EntityId](params.ContactId)
 	f.BroadcastID, f.AutomationID = convert.KeyPtr[siteapi.EntityId](params.BroadcastId), convert.KeyPtr[siteapi.EntityId](params.AutomationId)
-	page, err := h.eventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.EventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.Si
 }
 
 func (h *Handlers) SiteEventsContactTimeline(ctx context.Context, params siteapi.SiteEventsContactTimelineParams) (*siteapi.SiteContactTimeline, error) {
-	report, err := h.analytics.ContactTimeline(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), params.IncludeMachine.Or(false))
+	report, err := h.Analytics.ContactTimeline(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId), params.IncludeMachine.Or(false))
 	if err != nil {
 		return nil, err
 	}

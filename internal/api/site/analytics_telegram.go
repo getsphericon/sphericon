@@ -11,7 +11,7 @@ import (
 // SiteAnalyticsTelegramReport maps the Telegram report onto the DTO.
 func (h *Handlers) SiteAnalyticsTelegramReport(ctx context.Context, params siteapi.SiteAnalyticsTelegramReportParams) (*siteapi.SiteAnalyticsTelegramReport, error) {
 	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsTelegramReport, error) {
-		report, err := h.analytics.Telegram(ctx, s, w)
+		report, err := h.Analytics.Telegram(ctx, s, w)
 		if err != nil {
 			return nil, err
 		}

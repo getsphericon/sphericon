@@ -20,7 +20,7 @@ func (h *Handlers) SiteUserGetMe(ctx context.Context) (*siteapi.SiteUserResource
 // asking at once, for a User marked earlier too).
 func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 	res := mapper.UserToResource(u)
-	res.SignupSurveyDue = u.SignupSurveyDueAt != nil && h.signupSurvey.Enabled()
+	res.SignupSurveyDue = u.SignupSurveyDueAt != nil && h.SignupSurvey.Enabled()
 	return res
 }
 
@@ -38,13 +38,13 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 		NewPassword:         req.NewPassword.Or(""),
 		CurrentPassword:     req.CurrentPassword.Or(""),
 	}
-	changed, err := h.users.ChangeProfile(ctx, u, change)
+	changed, err := h.Users.ChangeProfile(ctx, u, change)
 	if err != nil {
 		return nil, err
 	}
 	res := &siteapi.SiteUserResourceHeaders{Response: *h.userResource(changed.User)}
 	if changed.PasswordChanged {
-		cookie, err := h.sessions.Issue(changed.User, currentSession(ctx))
+		cookie, err := h.Sessions.Issue(changed.User, currentSession(ctx))
 		if err != nil {
 			return nil, err
 		}
@@ -59,15 +59,15 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 // takes effect once that link is confirmed (SiteAuthConfirmEmailChange). Returns 202.
 func (h *Handlers) SiteUserEmailChange(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
 	u := sessionUser(ctx)
-	return h.requests.EmailChange(ctx, u, inputs.EmailChange(req))
+	return h.Requests.EmailChange(ctx, u, inputs.EmailChange(req))
 }
 
 // SiteUserSignOutEverywhere ends every session of the authenticated user, on
 // every device, and clears the acting browser's cookie: no session survives.
 func (h *Handlers) SiteUserSignOutEverywhere(ctx context.Context) (*siteapi.SiteUserSignOutEverywhereNoContent, error) {
 	a := auth.GetSiteAuth(ctx)
-	if err := h.users.EndSessions(ctx, a.User.ID); err != nil {
+	if err := h.Users.EndSessions(ctx, a.User.ID); err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteUserSignOutEverywhereNoContent{SetCookie: h.sessions.Cleared().String()}, nil
+	return &siteapi.SiteUserSignOutEverywhereNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
 }

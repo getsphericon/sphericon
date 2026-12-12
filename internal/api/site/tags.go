@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteTagsList(ctx context.Context, params siteapi.SiteTagsListParams) (*siteapi.SiteTagsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	all, err := h.tags.List(ctx, scoped, params.Search.Or(""))
+	all, err := h.Tags.List(ctx, scoped, params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -22,7 +22,7 @@ func (h *Handlers) SiteTagsListForContact(ctx context.Context, params siteapi.Si
 	scoped := workspaceScope(ctx)
 	id := resources.EntityKey(params.ContactId)
 
-	mine, err := h.tags.ForContact(ctx, scoped, id)
+	mine, err := h.Tags.ForContact(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (h *Handlers) SiteTagsApply(ctx context.Context, req *siteapi.ApplyTagInput
 	scoped := workspaceScope(ctx)
 	id := resources.EntityKey(params.ContactId)
 
-	t, err := h.contacts.ApplyTag(ctx, scoped, id, string(req.Name))
+	t, err := h.Contacts.ApplyTag(ctx, scoped, id, string(req.Name))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRe
 	scoped := workspaceScope(ctx)
 	id := resources.EntityKey(params.ContactId)
 
-	err := h.contacts.RemoveTag(ctx, scoped, id, params.Name)
+	err := h.Contacts.RemoveTag(ctx, scoped, id, params.Name)
 	if err != nil {
 		return err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) SiteTagsRemove(ctx context.Context, params siteapi.SiteTagsRe
 func (h *Handlers) SiteTagsDelete(ctx context.Context, params siteapi.SiteTagsDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	err := h.tagDeletion.Delete(ctx, scoped, resources.EntityKey(params.ID))
+	err := h.TagDeletion.Delete(ctx, scoped, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}

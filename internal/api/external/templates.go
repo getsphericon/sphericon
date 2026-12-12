@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplateListHeaders, error) {
-	page, err := h.templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.Templates.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
@@ -19,7 +19,7 @@ func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.Templat
 
 func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput, _ externalapi.TemplatesCreateParams) (*externalapi.TemplateResourceHeaders, error) {
 	scoped := auth.TokenScoped(ctx)
-	tpl, err := h.templates.Create(ctx, scoped, inputs.TemplateCreate(req))
+	tpl, err := h.Templates.Create(ctx, scoped, inputs.TemplateCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -31,7 +31,7 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
-	tpl, err := h.templates.Get(ctx, scoped, id)
+	tpl, err := h.Templates.Get(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,7 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	if err != nil {
 		return nil, err
 	}
-	tpl, err := h.templates.Update(ctx, scoped, id, in)
+	tpl, err := h.Templates.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.Templ
 	id := resources.EntityKey(params.ID)
 
 	scoped := auth.TokenScoped(ctx)
-	err := h.templates.Delete(ctx, scoped, id)
+	err := h.Templates.Delete(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}

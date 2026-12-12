@@ -14,7 +14,7 @@ import (
 func (h *Handlers) SiteInvitationsList(ctx context.Context, _ siteapi.SiteInvitationsListParams) ([]siteapi.SiteInvitationResource, error) {
 	s := workspaceScope(ctx)
 
-	invites, err := h.invitations.PendingInvitations(ctx, s)
+	invites, err := h.Invitations.PendingInvitations(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 	in.InvitedBy = a.User.ID
 	// Token, hash, expiry and the upsert are the accounts operation's; the site only
 	// maps its refusals.
-	issued, err := h.invitations.Invite(ctx, s, h.actor(ctx), in)
+	issued, err := h.Invitations.Invite(ctx, s, h.actor(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 
 	// The copy-link is the invite's own delivery, so an Instance without outbound mail still
 	// invites; the Invitation's event mails the link too.
-	inviteURL := pagelinks.InvitationsToken(issued.Token).On(h.appURL)
+	inviteURL := pagelinks.InvitationsToken(issued.Token).On(h.AppURL)
 
 	inv.Edges.Inviter = a.User
 	return &siteapi.SiteCreateInvitationResponse{
@@ -56,13 +56,13 @@ func (h *Handlers) SiteInvitationsDelete(ctx context.Context, params siteapi.Sit
 
 	id := resources.EntityKey(params.ID)
 
-	return h.invitations.RevokeInvitation(ctx, s, h.actor(ctx), id)
+	return h.Invitations.RevokeInvitation(ctx, s, h.actor(ctx), id)
 }
 
 // SitePublicInvitationsLookup reveals a pending invite (workspace + email) so the
 // public accept page can render. Session-less: the token is the authorization.
 func (h *Handlers) SitePublicInvitationsLookup(ctx context.Context, params siteapi.SitePublicInvitationsLookupParams) (*siteapi.SiteInvitationLookupResult, error) {
-	inv, err := h.invitations.PendingInvitation(ctx, params.Token)
+	inv, err := h.Invitations.PendingInvitation(ctx, params.Token)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) SitePublicInvitationsAccept(ctx context.Context, req *siteapi
 	password, _ := req.Password.Get()
 	// Whether a name and a password are needed at all, and their rules, are the acceptance's to
 	// say (a Verified User's address needs neither).
-	return h.users.AcceptInvitationLink(ctx, params.Token, users.InvitationAcceptance{
+	return h.Users.AcceptInvitationLink(ctx, params.Token, users.InvitationAcceptance{
 		Name: string(name), Password: password, SignupItems: inputs.SignupAnswers(req.SignupItems), SessionEmail: sessionEmail,
 	})
 }

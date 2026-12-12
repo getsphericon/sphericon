@@ -11,7 +11,7 @@ import (
 // SitePersonalTokensList returns the Workspace's active Personal tokens the caller may see: their
 // own, or every member's with members:manage (the Policy of apitokens.Module.PersonalTokens).
 func (h *Handlers) SitePersonalTokensList(ctx context.Context, _ siteapi.SitePersonalTokensListParams) ([]siteapi.SitePersonalTokenResource, error) {
-	tokens, err := h.apiTokens.PersonalTokens(ctx, workspaceScope(ctx), callerMembership(ctx))
+	tokens, err := h.APITokens.PersonalTokens(ctx, workspaceScope(ctx), callerMembership(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -22,7 +22,7 @@ func (h *Handlers) SitePersonalTokensList(ctx context.Context, _ siteapi.SitePer
 // SitePersonalTokensCreate mints a Personal token of the caller's own. The full secret is returned
 // once; only its SHA-256 hash and public prefix are stored.
 func (h *Handlers) SitePersonalTokensCreate(ctx context.Context, req *siteapi.SiteCreatePersonalTokenInput, _ siteapi.SitePersonalTokensCreateParams) (*siteapi.SiteCreatePersonalTokenResponse, error) {
-	minted, err := h.apiTokens.MintPersonal(ctx, workspaceScope(ctx), callerMembership(ctx), inputs.PersonalTokenCreate(req))
+	minted, err := h.APITokens.MintPersonal(ctx, workspaceScope(ctx), callerMembership(ctx), inputs.PersonalTokenCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SitePersonalTokensCreate(ctx context.Context, req *siteapi.Si
 // SitePersonalTokensDelete revokes a Personal token: the caller's own, or anyone's with
 // members:manage.
 func (h *Handlers) SitePersonalTokensDelete(ctx context.Context, params siteapi.SitePersonalTokensDeleteParams) error {
-	return h.apiTokens.RevokePersonal(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
+	return h.APITokens.RevokePersonal(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
 }
 
 // SitePersonalTokensGrantableScopes returns the scopes the caller's Role may give a Personal token.

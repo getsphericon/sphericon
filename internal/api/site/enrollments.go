@@ -10,7 +10,7 @@ import (
 
 func (h *Handlers) SiteEnrollmentsList(ctx context.Context, params siteapi.SiteEnrollmentsListParams) (*siteapi.SiteEnrollmentsListOK, error) {
 	ws := workspaceScope(ctx)
-	page, err := h.automations.Enrollments(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.EnrollmentsFilter(params))
+	page, err := h.Automations.Enrollments(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.EnrollmentsFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -19,7 +19,7 @@ func (h *Handlers) SiteEnrollmentsList(ctx context.Context, params siteapi.SiteE
 
 func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEnrollmentsGetParams) (*siteapi.EnrollmentResource, error) {
 	ws := workspaceScope(ctx)
-	r, err := h.automations.Enrollment(ctx, ws, resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
+	r, err := h.Automations.Enrollment(ctx, ws, resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +29,7 @@ func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEn
 
 func (h *Handlers) SiteSkippedEntriesList(ctx context.Context, params siteapi.SiteSkippedEntriesListParams) (*siteapi.SiteSkippedEntriesListOK, error) {
 	ws := workspaceScope(ctx)
-	page, err := h.automations.SkippedEntries(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.SkippedEntriesFilter(params))
+	page, err := h.Automations.SkippedEntries(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.SkippedEntriesFilter(params))
 	if err != nil {
 		return nil, err
 	}

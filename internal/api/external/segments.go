@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.SegmentsListParams) (*externalapi.SegmentListHeaders, error) {
-	page, err := h.segments.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.SegmentsListFilter(params))
+	page, err := h.Segments.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.SegmentsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 	if err != nil {
 		return nil, err
 	}
-	s, err := h.segmentSaving.Create(ctx, ws, in)
+	s, err := h.SegmentSaving.Create(ctx, ws, in)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +37,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Get(ctx, ws, id)
+	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 	if err != nil {
 		return nil, err
 	}
-	s, err := h.segmentSaving.Update(ctx, ws, id, in)
+	s, err := h.SegmentSaving.Update(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.SegmentsArchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Archive(ctx, ws, id)
+	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.SegmentsUnarchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Unarchive(ctx, ws, id)
+	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	if err != nil {
 		return nil, err
 	}
-	preview, err := h.segmentPreview.Run(ctx, auth.TokenScoped(ctx), in)
+	preview, err := h.SegmentPreview.Run(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}

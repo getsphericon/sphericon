@@ -21,7 +21,7 @@ func (h *Handlers) EventsCreate(ctx context.Context, req *externalapi.RecordEven
 	}
 	// The module resolves identity and publishes each Event on its own; rows land
 	// asynchronously (accept-then-process).
-	recorded, err := h.eventrecording.RecordEach(ctx, auth.TokenScoped(ctx), batch)
+	recorded, err := h.EventRecording.RecordEach(ctx, auth.TokenScoped(ctx), batch)
 	if err != nil {
 		return nil, err
 	}

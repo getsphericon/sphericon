@@ -15,7 +15,7 @@ import (
 func (h *Handlers) EngagementTrackingCreate(ctx context.Context, req *externalapi.RecordEngagementTrackingInput, _ externalapi.EngagementTrackingCreateParams) (*externalapi.RecordedEngagementTrackingConsentHeaders, error) {
 	in := inputs.EngagementTracking(req)
 	in.Provenance = engagementtracking.Imported
-	recorded, err := h.tracking.Record(ctx, auth.TokenScoped(ctx), in)
+	recorded, err := h.Tracking.Record(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (h *Handlers) EngagementTrackingCreate(ctx context.Context, req *externalap
 
 // EngagementTrackingList lists the Engagement tracking consents that are recorded, a page at a time.
 func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalapi.EngagementTrackingListParams) (*externalapi.EngagementTrackingConsentListHeaders, error) {
-	page, err := h.tracking.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := h.Tracking.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +34,7 @@ func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalap
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.
 func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi.EngagementTrackingGetParams) (*externalapi.EngagementTrackingConsentResourceHeaders, error) {
-	row, err := h.tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.Tracking.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

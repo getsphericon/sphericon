@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.SiteSendingDomainsListParams) (*siteapi.SiteSendingDomainsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.sendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
+	page, err := h.SendingDomains.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -21,7 +21,7 @@ func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.Si
 func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.CreateSendingDomainInput, _ siteapi.SiteSendingDomainsCreateParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	d, err := h.sendingDomains.Create(ctx, s, inputs.SendingDomainCreate(req))
+	d, err := h.SendingDomains.Create(ctx, s, inputs.SendingDomainCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 	s := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	d, err := h.sendingDomains.Get(ctx, s, id)
+	d, err := h.SendingDomains.Get(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
@@ -44,14 +44,14 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 // SiteSendingDomainsDelete deletes a sending domain for good (ADR 0049): it leaves the list. Live
 // sends from it refuse it with 409.
 func (h *Handlers) SiteSendingDomainsDelete(ctx context.Context, params siteapi.SiteSendingDomainsDeleteParams) error {
-	return h.sendingDomainDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.SendingDomainDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }
 
 func (h *Handlers) SiteSendingDomainsVerify(ctx context.Context, params siteapi.SiteSendingDomainsVerifyParams) (*siteapi.SendingDomainResource, error) {
 	s := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	d, err := h.sendingDomains.Verify(ctx, s, id)
+	d, err := h.SendingDomains.Verify(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}

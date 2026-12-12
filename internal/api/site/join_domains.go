@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteJoinDomainsList(ctx context.Context, _ siteapi.SiteJoinDomainsListParams) ([]siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	rows, err := h.joinDomains.List(ctx, s)
+	rows, err := h.JoinDomains.List(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -23,7 +23,7 @@ func (h *Handlers) SiteJoinDomainsList(ctx context.Context, _ siteapi.SiteJoinDo
 func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJoinDomainInput, _ siteapi.SiteJoinDomainsAddParams) (*siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	d, err := h.joinDomains.Add(ctx, s, req.Domain)
+	d, err := h.JoinDomains.Add(ctx, s, req.Domain)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJ
 func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.SiteJoinDomainsVerifyParams) (*siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
-	d, err := h.joinDomains.Verify(ctx, s, resources.EntityKey(params.ID))
+	d, err := h.JoinDomains.Verify(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,7 @@ func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteJoinDomainsRemove(ctx context.Context, params siteapi.SiteJoinDomainsRemoveParams) error {
 	s := workspaceScope(ctx)
 
-	err := h.joinDomains.Remove(ctx, s, resources.EntityKey(params.ID))
+	err := h.JoinDomains.Remove(ctx, s, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}
@@ -58,7 +58,7 @@ func (h *Handlers) SiteJoinDomainsRemove(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteDomainJoinGet(ctx context.Context, _ siteapi.SiteDomainJoinGetParams) (*siteapi.SiteDomainJoinResource, error) {
 	s := workspaceScope(ctx)
 
-	w, err := h.workspaces.Get(ctx, s)
+	w, err := h.Workspaces.Get(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (h *Handlers) SiteDomainJoinGet(ctx context.Context, _ siteapi.SiteDomainJo
 func (h *Handlers) SiteDomainJoinSet(ctx context.Context, req *siteapi.SiteSetDomainJoinInput, _ siteapi.SiteDomainJoinSetParams) (*siteapi.SiteDomainJoinResource, error) {
 	s := workspaceScope(ctx)
 
-	w, err := h.workspaces.SetDomainJoin(ctx, s, nil, req.Enabled)
+	w, err := h.Workspaces.SetDomainJoin(ctx, s, nil, req.Enabled)
 	if err != nil {
 		return nil, err
 	}

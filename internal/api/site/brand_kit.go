@@ -22,7 +22,7 @@ func (h *Handlers) SiteBrandKitGet(ctx context.Context, _ siteapi.SiteBrandKitGe
 func (h *Handlers) SiteBrandKitSave(ctx context.Context, req *siteapi.SiteSaveBrandKitInput, _ siteapi.SiteBrandKitSaveParams) (*siteapi.BrandKitResource, error) {
 	s := workspaceScope(ctx)
 
-	kit, err := h.brandKitSaving.Save(ctx, s, inputs.BrandKitSave(req))
+	kit, err := h.BrandKitSaving.Save(ctx, s, inputs.BrandKitSave(req))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteBrandKitSave(ctx context.Context, req *siteapi.SiteSaveBr
 func (h *Handlers) SiteBrandKitRecreateStarterTemplates(ctx context.Context, _ siteapi.SiteBrandKitRecreateStarterTemplatesParams) ([]siteapi.SiteEmailTemplateResource, error) {
 	s := workspaceScope(ctx)
 
-	made, err := h.brandKitSaving.RecreateStarterTemplates(ctx, s)
+	made, err := h.BrandKitSaving.RecreateStarterTemplates(ctx, s)
 	if err != nil {
 		return nil, err
 	}

@@ -11,7 +11,7 @@ import (
 // X-Next-Cursor header, behind the same gate as every Export stream.
 func (h *Handlers) ExportErasures(ctx context.Context, params externalapi.ExportErasuresParams) (*externalapi.ExportErasuresOKHeaders, error) {
 	limit := int(params.Limit.Value)
-	page, err := h.export.Erasures(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
+	page, err := h.Export.Erasures(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
 	if err != nil {
 		return nil, err
 	}

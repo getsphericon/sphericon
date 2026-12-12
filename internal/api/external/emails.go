@@ -13,7 +13,7 @@ import (
 // result as the HTTP contract; a request the module refuses is its error. The optional
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResourceHeaders, error) {
-	res, err := h.outbound.SendTransactional(ctx, auth.TokenScoped(ctx), inputs.TransactionalRequest(req))
+	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), inputs.TransactionalRequest(req))
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another
 // Workspace is not found.
 func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (*externalapi.MessageResourceHeaders, error) {
-	msg, err := h.outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	msg, err := h.Outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

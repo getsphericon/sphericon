@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteTransactionalEmailsList(ctx context.Context, params siteapi.SiteTransactionalEmailsListParams) (*siteapi.SiteTransactionalEmailsListOK, error) {
 	s := workspaceScope(ctx)
 
-	page, err := h.outbound.ListTransactional(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), inputs.TransactionalListFilter(params))
+	page, err := h.Outbound.ListTransactional(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), inputs.TransactionalListFilter(params))
 	if err != nil {
 		return nil, err
 	}

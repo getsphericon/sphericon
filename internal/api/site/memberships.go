@@ -13,7 +13,7 @@ import (
 func (h *Handlers) SiteMembershipsList(ctx context.Context, _ siteapi.SiteMembershipsListParams) ([]siteapi.SiteMembershipResource, error) {
 	s := workspaceScope(ctx)
 
-	members, err := h.memberships.Members(ctx, s)
+	members, err := h.Memberships.Members(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 	in.ID = resources.EntityKey(params.ID)
 
 	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
-	updated, err := h.memberships.ChangeRole(ctx, s, caller, in)
+	updated, err := h.Memberships.ChangeRole(ctx, s, caller, in)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 	id := resources.EntityKey(params.ID)
 
 	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
-	err := h.memberships.Remove(ctx, s, caller, id)
+	err := h.Memberships.Remove(ctx, s, caller, id)
 	if err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 // A member resets nobody, and nobody resets their own here (disabling takes a password and a code).
 func (h *Handlers) SiteMembershipsResetSecondFactor(ctx context.Context, params siteapi.SiteMembershipsResetSecondFactorParams) error {
 	callerID := sessionUser(ctx).ID
-	return h.secondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), secondfactors.Caller{
+	return h.SecondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), secondfactors.Caller{
 		UserID: callerID, Role: callerMembership(ctx).Role, Actor: h.actor(ctx),
 	})
 }

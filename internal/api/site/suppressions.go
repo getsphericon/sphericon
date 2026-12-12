@@ -13,7 +13,7 @@ func (h *Handlers) SiteSuppressionsList(ctx context.Context, params siteapi.Site
 	s := workspaceScope(ctx)
 
 	filter := suppressions.ListFilter{Lifted: params.Lifted.Or(false), Search: params.Search.Or("")}
-	page, err := h.suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.Suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), filter)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) SiteSuppressionsList(ctx context.Context, params siteapi.Site
 func (h *Handlers) SiteSuppressionsCreate(ctx context.Context, req *siteapi.SiteCreateSuppressionInput, _ siteapi.SiteSuppressionsCreateParams) (*siteapi.SiteSuppressionResource, error) {
 	s := workspaceScope(ctx)
 
-	created, err := h.suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Value), req.Destination)
+	created, err := h.Suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
 	}
@@ -36,5 +36,5 @@ func (h *Handlers) SiteSuppressionsDelete(ctx context.Context, params siteapi.Si
 	s := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	return h.suppressions.Remove(ctx, s, id)
+	return h.Suppressions.Remove(ctx, s, id)
 }

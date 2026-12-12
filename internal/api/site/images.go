@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteImagesUpload(ctx context.Context, req siteapi.SiteImagesUploadReq, _ siteapi.SiteImagesUploadParams) (*siteapi.SiteImage, error) {
 	in := inputs.ImageUpload(req)
 	in.MembershipID = callerMembership(ctx).ID
-	img, err := h.imageUpload.Upload(ctx, workspaceScope(ctx), in)
+	img, err := h.ImageUpload.Upload(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -22,7 +22,7 @@ func (h *Handlers) SiteImagesUpload(ctx context.Context, req siteapi.SiteImagesU
 
 // SiteImagesList answers a page of the Workspace's image library, newest first.
 func (h *Handlers) SiteImagesList(ctx context.Context, params siteapi.SiteImagesListParams) (*siteapi.SiteImagesListOK, error) {
-	page, err := h.images.List(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.Images.List(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}

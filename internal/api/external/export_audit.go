@@ -12,7 +12,7 @@ import (
 // absent (404), like the Audit log read is without its license.
 func (h *Handlers) ExportAudit(ctx context.Context, params externalapi.ExportAuditParams) (*externalapi.ExportAuditOKHeaders, error) {
 	limit := int(params.Limit.Value)
-	page, err := h.export.Audit(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
+	page, err := h.Export.Audit(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
 	if err != nil {
 		return nil, err
 	}
