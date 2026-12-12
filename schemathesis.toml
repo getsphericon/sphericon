@@ -19,6 +19,11 @@ positive_data_acceptance.expected-statuses = [
   "5xx",
 ]
 
+# A write that names a Revision requires `If-Match` and answers 428 Precondition Required without it
+# (RFC 6585, RFC 9110 section 13.1.1, ADR 0222). The missing_required_header check expects the 4xx of its
+# default list (400, 401, 403, 406, 415, 422), which has no 428: this is that list with 428 added.
+missing_required_header.expected-statuses = [400, 401, 403, 406, 415, 422, 428]
+
 # The run authenticates with a token of the fixtures; fuzzing the operation that revokes a token
 # would soon revoke that one and turn every later request into a 401.
 [[operations]]
