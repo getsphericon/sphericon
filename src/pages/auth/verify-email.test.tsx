@@ -105,6 +105,24 @@ test('shows the invalid-link message with a sign-in link when the link is reject
     .toHaveAttribute('href', loginRoute.to)
 })
 
+test('says the link expired, and offers a way to ask for a new one, when the link is gone', async () => {
+  worker.use(
+    handleSiteAuthVerifyEmail(() =>
+      problem(410, { code: 'gone', detail: 'this verification link has expired' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+
+  await expect.element(screen.getByText('This verification link has expired')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/Sign in to request a new verification link/))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Sign in' }))
+    .toHaveAttribute('href', loginRoute.to)
+})
+
 test('offers no form when the address carries no token', async () => {
   const { screen } = await renderWithRouter(<VerifyEmailPage />, withSearch(mount, { token: '' }))
 

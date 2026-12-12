@@ -498,12 +498,14 @@ var (
 	ErrorsTrackingDomainNotFound                          = ID{key: "errors.tracking_domain_not_found"}
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
+	ErrorsTrackingLinkExpired                             = ID{key: "errors.tracking_link_expired"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
 	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}
+	ErrorsVerifyLinkExpired                               = ID{key: "errors.verify_link_expired"}
 	ErrorsVerifyLinkInvalid                               = ID{key: "errors.verify_link_invalid"}
 	ErrorsVerifyLinkStale                                 = ID{key: "errors.verify_link_stale"}
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}

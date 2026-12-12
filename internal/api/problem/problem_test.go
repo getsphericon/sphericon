@@ -20,6 +20,7 @@ var errMissing = validation.NotFound("thing not found", i18n.ErrorsContactNotFou
 
 var errForbidden = validation.Denied("not allowed", i18n.ErrorsContactNotFound).Coded(validation.CodePermissionRequired)
 
+var errGone = validation.Gone("link expired", i18n.ErrorsContactNotFound)
 var errUnlicensed = validation.Unlicensed("not licensed", i18n.ErrorsContactNotFound)
 
 // errWait is a budget of a module spent for a minute.
@@ -72,6 +73,7 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 		"a coded refusal on a field":    {errForbidden.On("name"), answer{http.StatusForbidden, "permission_required", "contact not found"}},
 		"a coded refusal with args":     {errForbidden.Args(map[string]any{"Max": 1}), answer{http.StatusForbidden, "permission_required", "contact not found"}},
 		"a coded refusal with a detail": {errForbidden.With("why"), answer{http.StatusForbidden, "permission_required", "contact not found: why"}},
+		"a gone refusal":                {errGone, answer{http.StatusGone, "gone", "contact not found"}},
 		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, "license_required", "contact not found"}},
 		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, "rate_limited", "rate limit exceeded, retry later"}},
 		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, "gone", "expired"}},
