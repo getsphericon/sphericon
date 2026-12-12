@@ -172,14 +172,6 @@ func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *sitea
 	return new(h.workspaceResource(v)), nil
 }
 
-// deletedWorkspaceResource is a Workspace in its deletion window with the date its data
-// will be erased.
-func deletedWorkspaceResource(d memberships.DeletedWorkspace) siteapi.SiteDeletedWorkspaceResource {
-	res := mapper.DeletedWorkspaceToResource(d.Workspace)
-	res.OnlyOwner = d.OnlyOwner
-	return res
-}
-
 // SiteWorkspacesListDeleted lists the Workspaces in their deletion window where the caller's Role
 // holds workspace:delete.
 func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
@@ -188,9 +180,7 @@ func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(items, func(d memberships.DeletedWorkspace, _ int) siteapi.SiteDeletedWorkspaceResource {
-		return deletedWorkspaceResource(d)
-	}), nil
+	return mapper.DeletedWorkspacesToResources(items), nil
 }
 
 // SiteWorkspacesDelete deletes a Workspace (Owner only) after the typed name matches.
@@ -199,7 +189,7 @@ func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDe
 	if err != nil {
 		return nil, err
 	}
-	return new(deletedWorkspaceResource(d)), nil
+	return new(mapper.DeletedWorkspaceToResource(d)), nil
 }
 
 // SiteWorkspacesLeave removes the caller's own Membership (Leaving, ADR 0050). Any Role may

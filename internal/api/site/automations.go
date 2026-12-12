@@ -58,14 +58,13 @@ func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteU
 	return editedAutomation(view)
 }
 
-// editedAutomation maps an Automation as its editor reads or saves it and attaches the lint warnings
-// of its email steps (ADR 0040).
+// editedAutomation maps an Automation as its editor reads or saves it, with the lint warnings of
+// its email steps (ADR 0040).
 func editedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResource, error) {
-	res, err := mapper.AutomationToResource(view.Automation)
+	res, err := mapper.EditedAutomationToResource(view)
 	if err != nil {
 		return nil, err
 	}
-	res.Warnings = mapper.AutomationStepsWarningsToResource(view.Warnings)
 	return &res, nil
 }
 
