@@ -35,7 +35,8 @@ race, left to the user.
   test then reads the Order of the Event that started it.
 - **Whatever the outcome.** The Rule and Trigger jobs are queued when the Event is recorded, held
   until its `Order Completed` comes, an identical repeat, or refused as a conflicting one, and when
-  the orders job is discarded past its attempts. A Rule reacts to the Event, which is stored; it is
+  the orders job is discarded past its attempts, which River's end-of-job hook (`HookWorkEnd`) of the
+  worker client tells. A Rule reacts to the Event, which is stored; it is
   not a reaction to a change of the Order, and a failure to record the Order must not swallow it.
 - **Only the order Events.** Every other Event keeps ADR 0101's fan-out. Webhooks, audit and export
   of an order Event stay queued by the producer: none of them reads Orders.
@@ -43,6 +44,11 @@ race, left to the user.
 ## Consequences
 
 - An order Event's Rules and Triggers start one job later than they did.
+- **A job River's rescuer discards is the one outcome that queues nothing.** The rescuer finds a job
+  stuck running (its worker died) and discards it past its attempts without running the worker, so
+  no hook runs and River emits no event for it; there is no River mechanism to hang the reactions
+  on, and a sweeper of our own is not built for it. The Event's Rules and Triggers are then missed,
+  as they were when the producer's own insert was lost.
 - The event registry learns that a consumer may be queued by another consumer instead of the
   producer; the orders consumer is the first.
 

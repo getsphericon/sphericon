@@ -12,7 +12,6 @@ import (
 	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/instance/activityfacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -182,22 +181,15 @@ func projectOrder(p events.Published) (river.JobArgs, error) {
 }
 
 // queueReactions queues the Rule and Trigger jobs of the order Event args name, in the transaction s
-// is bound to. The Contact and the properties come from the Event's row, as the producer would
-// have read them off the event; an Event whose row is gone (Erasure) has no Contact to react to.
+// is bound to, for the Contact the Event's row names (events.ReactionTo).
 func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args OrderEventArgs) error {
 	r := args.Reactions
-	if r == nil || (!r.Rules && !r.Triggers) {
+	if r == nil {
 		return nil
 	}
-	row, err := s.Event().Query().Where(event.ID(r.RowID)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("read the order Event to queue its reactions: %w", err)
-	}
-	if row.ContactID == nil || row.SourceID == nil {
-		return nil
+	reaction, err := events.ReactionTo(ctx, s, r.RowID)
+	if err != nil || reaction == nil {
+		return err
 	}
 	// River redelivers a job (a rescue, a retry of one that completed), and a worked orders job
 	// runs this again: the same args are queued once (River's unique jobs), so each order Event
@@ -205,8 +197,8 @@ func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args 
 	once := &river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
 	if r.Triggers {
 		err = q.Enqueue(ctx, EvaluateTriggerArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: *row.ContactID, Action: args.Action,
-			OccurredAt: args.OccurredAt, SourceID: *row.SourceID, SendLocked: r.SendLocked,
+			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
+			OccurredAt: args.OccurredAt, SourceID: reaction.SourceID, SendLocked: r.SendLocked,
 		}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Automations' evaluation of the order Event: %w", err)
@@ -214,8 +206,8 @@ func queueReactions(ctx context.Context, s *ent.Scoped, q events.Enqueuer, args 
 	}
 	if r.Rules {
 		err = q.Enqueue(ctx, EvaluateRulesArgs{
-			WorkspaceID: args.WorkspaceID, ContactID: *row.ContactID, Action: args.Action,
-			SourceID: *row.SourceID, RecordedAt: r.RecordedAt, Properties: events.BoundedProperties(row.Properties),
+			WorkspaceID: args.WorkspaceID, ContactID: reaction.ContactID, Action: args.Action,
+			SourceID: reaction.SourceID, RecordedAt: r.RecordedAt, Properties: reaction.Properties,
 		}, once)
 		if err != nil {
 			return fmt.Errorf("queue the Rules' evaluation of the order Event: %w", err)

@@ -291,10 +291,12 @@ func BaseConfig() *river.Config {
 
 // WorkerConfig is BaseConfig for a client that works jobs, the worker client and the one a test
 // works a job with: it also cancels a job of an erased Workspace before its worker runs
-// (erasedWorkspace), which the Workspaces tell it.
-func WorkerConfig(ws *workspaces.Module) *river.Config {
+// (erasedWorkspace), which the Workspaces tell it, and ends an orders job through reactions
+// (ADR 0235).
+func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Config {
 	cfg := BaseConfig()
 	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{})
+	cfg.Hooks = append(cfg.Hooks, reactions)
 	return cfg
 }
 
@@ -313,8 +315,7 @@ func Queues() map[string]river.QueueConfig {
 // newRiverConfig builds the river config with periodic, the core's periodic jobs and then the
 // extensions'.
 func newRiverConfig(ws *workspaces.Module, orderReactions *OrderReactions, workers *river.Workers, logger *slog.Logger, periodic []*river.PeriodicJob) *river.Config {
-	cfg := WorkerConfig(ws)
-	cfg.Hooks = append(cfg.Hooks, orderReactions)
+	cfg := WorkerConfig(ws, orderReactions)
 	cfg.CompletedJobRetentionPeriod = completedJobRetention
 	cfg.CancelledJobRetentionPeriod = cancelledJobRetention
 	cfg.DiscardedJobRetentionPeriod = discardedJobRetention

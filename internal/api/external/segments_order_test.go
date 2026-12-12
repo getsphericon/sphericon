@@ -5,9 +5,11 @@ import (
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -84,6 +86,53 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 
 	assert.NotContains(t, afterFirst, "repeat-buyer")
 	assert.Contains(t, afterSecond, "repeat-buyer")
+}
+
+// A Rule on Order Completed still fires once for each Event and records its Firing, though its job now
+// waits for the orders job (ADR 0235): the Firing of an Event is there when the Event's jobs ran, and
+// the same Event's jobs run again without a second one.
+func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testing.T) {
+	env := testhelper.Setup(t)
+	author := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
+	shop := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+	rule, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
+		Name:          "Every order",
+		TriggerEvents: []string{"Order Completed"},
+		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("ordered")}},
+	}, externalapi.RulesCreateParams{})
+	require.NoError(t, err)
+	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
+	require.NoError(t, err)
+	// The Events a Rule fires on are the Order Completed Events the shop sent, each by its source id.
+	sentEvents := func() []string {
+		rows := env.StoredEvents(t, "Order Completed")
+		sent := lo.FilterMap(rows, func(row *ent.Event, _ int) (string, bool) { return lo.FromPtr(row.SourceID), row.SourceID != nil })
+		return sent
+	}
+	firedOn := func() []string {
+		listed, err := author.RuleFiringsList(t.Context(), externalapi.RuleFiringsListParams{RuleId: rule.Response.ID})
+		require.NoError(t, err)
+		return lo.Map(listed.Response.Items, func(f externalapi.RuleFiringResource, _ int) string { return f.EventSourceId })
+	}
+
+	bobOrders(t, shop, "F-1")
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
+	sentOne := sentEvents()
+	afterOne := firedOn()
+	env.RetryJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{})
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
+	afterRetry := firedOn()
+	bobOrders(t, shop, "F-2")
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
+	sentTwo := sentEvents()
+	afterTwo := firedOn()
+	bobTags := siteContact(t, env, fixtures.ContactBobID).Tags
+
+	assert.Equal(t, sentOne, afterOne, "the Event fired the Rule, and the Firing is its own")
+	assert.Equal(t, sentOne, afterRetry, "the same Event fires the Rule once")
+	assert.ElementsMatch(t, sentTwo, afterTwo, "a second Event is a second Firing")
+	assert.Contains(t, bobTags, "ordered")
 }
 
 // The revenue measure through /api (ADR 0162): Bob's 10 USD Order makes a bound of 1000 cents met,

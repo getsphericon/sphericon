@@ -518,39 +518,36 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	workers := func(tb testing.TB) performers {
 		tb.Helper()
 		client := do.MustInvoke[*ent.Client](injector)
-		ws := do.MustInvoke[*workspaces.Module](injector)
+		cfg := workerConfig(injector)
 		p := performers{}
-		// The orders job ends through River's hook, which queues the reactions of one that fails for good.
-		orderConfig := jobs.WorkerConfig(ws)
-		orderConfig.Hooks = append(orderConfig.Hooks, jobs.NewOrderReactions(client, do.MustInvoke[*events.Bus](injector)))
-		add(tb, p, txDB, ws, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
-		add(tb, p, txDB, ws, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSendNoticeWorker(systemSender, do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, cfg, jobs.NewDeliverStaffInvitationWorker(do.MustInvoke[*staffmembers.Module](injector)))
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
-		addConfigured(tb, p, txDB, orderConfig, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
-		add(tb, p, txDB, ws, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
-		add(tb, p, txDB, ws, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
-		add(tb, p, txDB, ws, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
-		add(tb, p, txDB, ws, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender))
-		add[recordedArgs](tb, p, txDB, ws, recordedWorker{})
-		add(tb, p, txDB, ws, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher())))
-		add(tb, p, txDB, ws, jobs.NewEvaluateTriggerWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
+		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
+		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender))
+		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher())))
+		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.
-		add(tb, p, txDB, ws, jobs.NewRunStepWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
+		add(tb, p, txDB, cfg, jobs.NewRunStepWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
 		// The date scheduler's tick and the decision it queues per Automation (ADR 0126).
-		add(tb, p, txDB, ws, jobs.NewDateTickWorker(client, do.MustInvoke[*automations.Module](injector)))
-		add(tb, p, txDB, ws, jobs.NewDecideOccurrencesWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
-		add(tb, p, txDB, ws, jobs.NewEvaluateRulesWorker(client, do.MustInvoke[*rules.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewDateTickWorker(client, do.MustInvoke[*automations.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewDecideOccurrencesWorker(client, do.MustInvoke[*automations.StepExecution](injector)))
+		add(tb, p, txDB, cfg, jobs.NewEvaluateRulesWorker(client, do.MustInvoke[*rules.Module](injector)))
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
-		add(tb, p, txDB, ws, jobs.NewRunRuleActionsWorker(client, do.MustInvoke[*rules.Module](injector),
+		add(tb, p, txDB, cfg, jobs.NewRunRuleActionsWorker(client, do.MustInvoke[*rules.Module](injector),
 			do.MustInvoke[*automations.StepExecution](injector)))
-		add(tb, p, txDB, ws, eejobs.NewEntryEventWorker(edition.Audit))
-		add(tb, p, txDB, ws, eejobs.NewErasureEventWorker(edition.Erasures))
+		add(tb, p, txDB, cfg, eejobs.NewEntryEventWorker(edition.Audit))
+		add(tb, p, txDB, cfg, eejobs.NewErasureEventWorker(edition.Erasures))
 		return p
 	}
 
@@ -779,6 +776,13 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 	return preset.Load(nil)
 })
 
+// workerConfig is the worker client's river configuration over the container's Workspaces and the
+// hook of the orders job.
+func workerConfig(injector do.Injector) *river.Config {
+	return jobs.WorkerConfig(do.MustInvoke[*workspaces.Module](injector),
+		jobs.NewOrderReactions(do.MustInvoke[*ent.Client](injector), do.MustInvoke[*events.Bus](injector)))
+}
+
 // addScheduled registers the workers of the scheduled work a test runs: the Integration quota
 // refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, the
 // prune of the tracking attempts, the CSV import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), the daily
@@ -786,31 +790,31 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 // 0178), and the Mailbox providers' lookup (ADR 0185).
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
-	ws := do.MustInvoke[*workspaces.Module](injector)
-	add(tb, p, sqlDB, ws, jobs.NewRefreshIntegrationQuotaWorker(client, do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewReleaseWebhookWorker(client, do.MustInvoke[*integrations.Module](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewVerifySendingDomainWorker(client, do.MustInvoke[*sendingdomains.Module](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewRunContactImportWorker(client, do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), client))
-	add(tb, p, sqlDB, ws, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), client))
-	add(tb, p, sqlDB, ws, jobs.NewAttentionTickWorker(client, do.MustInvoke[*webhookendpoints.Module](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
-	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
-	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
-	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
-	add(tb, p, sqlDB, ws, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
+	cfg := workerConfig(injector)
+	add(tb, p, sqlDB, cfg, jobs.NewRefreshIntegrationQuotaWorker(client, do.MustInvoke[*integrations.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(client, do.MustInvoke[*integrations.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(client, do.MustInvoke[*sendingdomains.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewRunContactImportWorker(client, do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), client))
+	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), client))
+	add(tb, p, sqlDB, cfg, jobs.NewAttentionTickWorker(client, do.MustInvoke[*webhookendpoints.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Clock: do.MustInvoke[app.Clock](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
 	// The Mailbox providers' lookup (ADR 0185), which LookUpMailboxProviders runs.
-	add(tb, p, sqlDB, ws, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
 	edition := do.MustInvoke[*ee.Edition](injector)
 	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)
 	detector := do.MustInvoke[*abusedetector.Detector](injector)
-	add(tb, p, sqlDB, ws, eejobs.NewRetentionPruneWorker(auditRetention))
-	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceRetentionPruneWorker(auditRetention))
-	add(tb, p, sqlDB, ws, eejobs.NewUsageRefreshWorker(edition.Usage))
-	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceUsageRefreshWorker(edition.Usage))
-	add(tb, p, sqlDB, ws, eejobs.NewAbuseDetectionWorker(detector))
-	add(tb, p, sqlDB, ws, eejobs.NewWorkspaceAbuseDetectionWorker(detector))
+	add(tb, p, sqlDB, cfg, eejobs.NewRetentionPruneWorker(auditRetention))
+	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceRetentionPruneWorker(auditRetention))
+	add(tb, p, sqlDB, cfg, eejobs.NewUsageRefreshWorker(edition.Usage))
+	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceUsageRefreshWorker(edition.Usage))
+	add(tb, p, sqlDB, cfg, eejobs.NewAbuseDetectionWorker(detector))
+	add(tb, p, sqlDB, cfg, eejobs.NewWorkspaceAbuseDetectionWorker(detector))
 }
 
 // MailRecipients is the To address of each sent message, in the order they were sent.
