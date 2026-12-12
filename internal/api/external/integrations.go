@@ -5,6 +5,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"maps"
 	"strconv"
+	"sync"
 
 	"github.com/go-faster/jx"
 
@@ -82,15 +83,23 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 // PresetsList returns the Presets the Instance offers with the params schema of each:
 // how an agent learns what an Integration's `params` takes.
 func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeaders, error) {
-	choosable := h.integrations.Choosable()
-	items := make([]externalapi.PresetResource, 0, len(choosable))
-	for _, p := range choosable {
-		items = append(items, externalapi.PresetResource{
-			Name: p.Name(), Description: p.Description(),
-			ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
-		})
-	}
-	return &externalapi.PresetListHeaders{Response: *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})}, nil
+	return &externalapi.PresetListHeaders{Response: h.presets()}, nil
+}
+
+// presetList is the Presets the Instance offers as the list answers them. The registry is loaded
+// once and never changes, so the list is built on the first request and kept.
+func presetList(m *integrations.Module) func() externalapi.PresetList {
+	return sync.OnceValue(func() externalapi.PresetList {
+		choosable := m.Choosable()
+		items := make([]externalapi.PresetResource, 0, len(choosable))
+		for _, p := range choosable {
+			items = append(items, externalapi.PresetResource{
+				Name: p.Name(), Description: p.Description(),
+				ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
+			})
+		}
+		return *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})
+	})
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up

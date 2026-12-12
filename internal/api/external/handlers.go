@@ -60,16 +60,18 @@ var inputs = &resources.InputsImpl{}
 type Handlers struct {
 	attention *needsattentionreport.UseCase
 	// now is the Instance clock (Deps.Clock).
-	now             func() time.Time
-	revenues        *orders.Revenues
-	workspaceView   *workspaceview.UseCase
-	eventrecording  *eventrecording.Module
-	outbound        *outboundmessages.Module
-	segments        *segments.Module
-	segmentSaving   *segmentsaving.UseCase
-	segmentPreview  *segmentpreview.UseCase
-	webhooks        *webhookendpoints.Module
-	integrations    *integrations.Module
+	now            func() time.Time
+	revenues       *orders.Revenues
+	workspaceView  *workspaceview.UseCase
+	eventrecording *eventrecording.Module
+	outbound       *outboundmessages.Module
+	segments       *segments.Module
+	segmentSaving  *segmentsaving.UseCase
+	segmentPreview *segmentpreview.UseCase
+	webhooks       *webhookendpoints.Module
+	integrations   *integrations.Module
+	// presets is the list of Presets the Instance offers, built on its first read.
+	presets         func() externalapi.PresetList
 	captured        *capturedmessages.Module
 	sendingDomains  *sendingdomains.Module
 	trackingDomains *trackingdomains.Module
@@ -143,7 +145,7 @@ func NewHandlers(d Deps) *Handlers {
 	return &Handlers{
 		attention: d.Attention,
 		now:       d.Clock,
-		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
+		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, presets: presetList(d.Integrations), integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews, reputation: d.Reputation, tokens: d.Tokens,
 		unsubscribes: d.Unsubscribes, destinations: d.Destinations,

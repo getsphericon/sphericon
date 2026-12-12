@@ -1777,9 +1777,9 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		externalapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)
 		externalapiEnrollmentResource.DeferralCause = optDeferralCause(c, (*source).DeferralCause)
-		externalapiEnrollmentResource.Failure = enrollmentFailure(c, (*source))
-		externalapiEnrollmentResource.Awaited = enrollmentAwaited(c, (*source))
-		externalapiEnrollmentResource.HTTP = enrollmentHTTP(c, (*source))
+		externalapiEnrollmentResource.Failure = enrollmentFailure(c, source)
+		externalapiEnrollmentResource.Awaited = enrollmentAwaited(c, source)
+		externalapiEnrollmentResource.HTTP = enrollmentHTTP(c, source)
 		externalapiEnrollmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiEnrollmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -2853,7 +2853,7 @@ func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) exter
 		externalapiSendingDomainResource.ID = EntityID((*source).ID)
 		externalapiSendingDomainResource.Domain = (*source).Domain
 		externalapiSendingDomainResource.DkimSelector = (*source).DkimSelector
-		externalapiSendingDomainResource.Verified = sendingDomainVerified((*source))
+		externalapiSendingDomainResource.Verified = sendingDomainVerified(source)
 		// externalapiSendingDomainResource.DkimRecord: ignore
 		// externalapiSendingDomainResource.Envelopes: ignore
 		// externalapiSendingDomainResource.DmarcRecord: ignore
@@ -3696,11 +3696,11 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) external.
 		for i := 0; i < len((*source).EventTypes); i++ {
 			externalapiWebhookResource.EventTypes[i] = (*source).EventTypes[i]
 		}
-		externalapiWebhookResource.Enabled = webhookEnabled((*source))
+		externalapiWebhookResource.Enabled = webhookEnabled(source)
 		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
-		externalapiWebhookResource.Failure = webhookFailure(c, (*source))
+		externalapiWebhookResource.Failure = webhookFailure(c, source)
 		externalapiWebhookResource.Revision = revision((*source).Revision)
 		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)

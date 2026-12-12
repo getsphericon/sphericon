@@ -1700,8 +1700,8 @@ func enrollmentOccurrence(stored *datetrigger.StoredOccurrence) externalapi.OptE
 
 // enrollmentAwaited is what the enrollment keeps of the Events its Wait for event Steps arrived on
 // (ADR 0136), by name; empty once it ended.
-func enrollmentAwaited(c Converter, r ent.AutomationRun) []externalapi.KeptEvent {
-	return c.KeptEventsToResources(automations.KeptEvents(&r))
+func enrollmentAwaited(c Converter, r *ent.AutomationRun) []externalapi.KeptEvent {
+	return c.KeptEventsToResources(automations.KeptEvents(r))
 }
 
 // awaitedProperties is a kept Event's properties, an empty object when it kept none.
@@ -1711,8 +1711,8 @@ func awaitedProperties(m map[string]any) externalapi.JsonObject {
 
 // enrollmentHTTP is what the enrollment keeps of the responses its HTTP steps received (ADR 0161),
 // by name: empty unless it was read with them, and once it ended.
-func enrollmentHTTP(c Converter, r ent.AutomationRun) []externalapi.KeptResponse {
-	return c.KeptResponsesToResources(automations.KeptResponses(&r))
+func enrollmentHTTP(c Converter, r *ent.AutomationRun) []externalapi.KeptResponse {
+	return c.KeptResponsesToResources(automations.KeptResponses(r))
 }
 
 // keptBody is the JSON object a kept response carried, absent when its body was dropped; a kept
@@ -1734,7 +1734,7 @@ func keptDropped(c Converter, d *automationstep.BodyDropped) externalapi.OptHttp
 }
 
 // enrollmentFailure is the enrollment's failure detail; absent unless it failed.
-func enrollmentFailure(c Converter, r ent.AutomationRun) externalapi.OptEnrollmentFailure {
+func enrollmentFailure(c Converter, r *ent.AutomationRun) externalapi.OptEnrollmentFailure {
 	if r.FailureKind == nil {
 		return externalapi.OptEnrollmentFailure{}
 	}
@@ -1766,8 +1766,8 @@ func auditDiff(d map[string]jx.Raw) externalapi.NilJsonObject {
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
-func webhookFailure(c Converter, e ent.WebhookEndpoint) externalapi.OptWebhookFailure {
-	h := webhookendpoints.HealthOf(&e)
+func webhookFailure(c Converter, e *ent.WebhookEndpoint) externalapi.OptWebhookFailure {
+	h := webhookendpoints.HealthOf(e)
 	if h.ConsecutiveFailures == nil || h.FailingSince == nil || h.LastFailureAt == nil || h.LastErrorKind == nil {
 		return externalapi.OptWebhookFailure{}
 	}
@@ -1820,10 +1820,10 @@ func telegramConfigKind(integrations.RedactedTelegram) externalapi.TelegramConfi
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
-func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsVerified(&d) }
+func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
 // webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
-func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
+func webhookEnabled(e *ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVersion, error) {
