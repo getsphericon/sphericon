@@ -74,6 +74,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"time"
 )
 
 type ConverterImpl struct{}
@@ -2857,25 +2858,73 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 	externalapiSendingDomainRatesResource.BounceRate = c.RateToTriple(source.Bounce)
 	return externalapiSendingDomainRatesResource
 }
-func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) external.SendingDomainResource {
+func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) external.SendingDomainResource {
 	var externalapiSendingDomainResource external.SendingDomainResource
-	if source != nil {
-		externalapiSendingDomainResource.ID = EntityID((*source).ID)
-		externalapiSendingDomainResource.Domain = (*source).Domain
-		externalapiSendingDomainResource.DkimSelector = (*source).DkimSelector
-		externalapiSendingDomainResource.Verified = sendingDomainVerified(source)
-		// externalapiSendingDomainResource.DkimRecord: ignore
-		// externalapiSendingDomainResource.Envelopes: ignore
-		// externalapiSendingDomainResource.DmarcRecord: ignore
-		externalapiSendingDomainResource.DmarcCheckedAt = nilTimestamp((*source).DmarcCheckedAt)
-		externalapiSendingDomainResource.DmarcFoundAt = nilTimestamp((*source).DmarcFoundAt)
-		externalapiSendingDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
-		externalapiSendingDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
-		externalapiSendingDomainResource.VerificationLostAt = nilTimestamp((*source).VerificationLostAt)
-		externalapiSendingDomainResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		externalapiSendingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiSendingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Domain != nil {
+		pInt64 = &source.Domain.ID
 	}
+	if pInt64 != nil {
+		externalapiSendingDomainResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Domain != nil {
+		pString = &source.Domain.Domain
+	}
+	if pString != nil {
+		externalapiSendingDomainResource.Domain = *pString
+	}
+	var pString2 *string
+	if source.Domain != nil {
+		pString2 = &source.Domain.DkimSelector
+	}
+	if pString2 != nil {
+		externalapiSendingDomainResource.DkimSelector = *pString2
+	}
+	externalapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
+	externalapiSendingDomainResource.DkimRecord = c.DnsRecordToResource(source.Records.DKIM)
+	externalapiSendingDomainResource.Envelopes = c.SendingDomainEnvelopesToResource(source.Envelopes)
+	externalapiSendingDomainResource.DmarcRecord = c.DnsRecordToResource(source.Records.DMARC)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.DmarcCheckedAt
+	}
+	externalapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.DmarcFoundAt
+	}
+	externalapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Domain != nil {
+		pTimeTime3 = source.Domain.LastCheckedAt
+	}
+	externalapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Domain != nil {
+		pTimeTime4 = source.Domain.VerifiedAt
+	}
+	externalapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.Domain != nil {
+		pTimeTime5 = source.Domain.VerificationLostAt
+	}
+	externalapiSendingDomainResource.VerificationLostAt = nilTimestamp(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Domain != nil {
+		pTimeTime6 = source.Domain.DiscardedAt
+	}
+	externalapiSendingDomainResource.DiscardedAt = nilTimestamp(pTimeTime6)
+	var pTimeTime7 *time.Time
+	if source.Domain != nil {
+		pTimeTime7 = &source.Domain.CreatedAt
+	}
+	externalapiSendingDomainResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime7)
+	var pTimeTime8 *time.Time
+	if source.Domain != nil {
+		pTimeTime8 = &source.Domain.UpdatedAt
+	}
+	externalapiSendingDomainResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime8)
 	return externalapiSendingDomainResource
 }
 func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) external.SendingRules {
@@ -3446,23 +3495,77 @@ func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role)
 	}
 	return externalapiTrackingDomainRole
 }
-func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) external.TrackingDomainResource {
+func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) external.TrackingDomainResource {
 	var externalapiTrackingDomainResource external.TrackingDomainResource
-	if source != nil {
-		externalapiTrackingDomainResource.ID = EntityID((*source).ID)
-		externalapiTrackingDomainResource.Host = (*source).Host
-		externalapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource((*source).Role)
-		externalapiTrackingDomainResource.State = c.TrackingStateToResource((*source).State)
-		externalapiTrackingDomainResource.Reason = optTrackingReason(c, (*source).Reason)
-		// externalapiTrackingDomainResource.Record: ignore
-		// externalapiTrackingDomainResource.OwnershipRecord: ignore
-		externalapiTrackingDomainResource.ServedAt = nilTimestamp((*source).ServedAt)
-		externalapiTrackingDomainResource.LastCheckedAt = nilTimestamp((*source).CheckedAt)
-		externalapiTrackingDomainResource.StateChangedAt = nilTimestamp((*source).StateChangedAt)
-		externalapiTrackingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiTrackingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Domain != nil {
+		pInt64 = &source.Domain.ID
 	}
+	if pInt64 != nil {
+		externalapiTrackingDomainResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Domain != nil {
+		pString = &source.Domain.Host
+	}
+	if pString != nil {
+		externalapiTrackingDomainResource.Host = *pString
+	}
+	var pTrackingdomainRole *trackingdomain.Role
+	if source.Domain != nil {
+		pTrackingdomainRole = &source.Domain.Role
+	}
+	if pTrackingdomainRole != nil {
+		externalapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource(*pTrackingdomainRole)
+	}
+	var pTrackingdomainState *trackingdomain.State
+	if source.Domain != nil {
+		pTrackingdomainState = &source.Domain.State
+	}
+	if pTrackingdomainState != nil {
+		externalapiTrackingDomainResource.State = c.TrackingStateToResource(*pTrackingdomainState)
+	}
+	var pTrackingdomainReason *trackingdomain.Reason
+	if source.Domain != nil {
+		pTrackingdomainReason = source.Domain.Reason
+	}
+	externalapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackingdomainReason)
+	externalapiTrackingDomainResource.Record = c.CnameRecordToResource(source.Record)
+	externalapiTrackingDomainResource.OwnershipRecord = c.OwnershipRecordToResource(source.OwnershipRecord)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.ServedAt
+	}
+	externalapiTrackingDomainResource.ServedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.CheckedAt
+	}
+	externalapiTrackingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Domain != nil {
+		pTimeTime3 = source.Domain.StateChangedAt
+	}
+	externalapiTrackingDomainResource.StateChangedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Domain != nil {
+		pTimeTime4 = &source.Domain.CreatedAt
+	}
+	externalapiTrackingDomainResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.Domain != nil {
+		pTimeTime5 = &source.Domain.UpdatedAt
+	}
+	externalapiTrackingDomainResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime5)
 	return externalapiTrackingDomainResource
+}
+func (c *ConverterImpl) TrackingDomainsToResources(source []trackingdomains.View) []external.TrackingDomainResource {
+	var externalapiTrackingDomainResourceList []external.TrackingDomainResource
+	externalapiTrackingDomainResourceList = make([]external.TrackingDomainResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiTrackingDomainResourceList[i] = c.TrackingDomainToResource(source[i])
+	}
+	return externalapiTrackingDomainResourceList
 }
 func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) external.TrackingReason {
 	var externalapiTrackingReason external.TrackingReason
@@ -3924,6 +4027,13 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
+}
+func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
+	var externalapiTimestamp external.Timestamp
+	if source != nil {
+		externalapiTimestamp = timestamp((*source))
+	}
+	return externalapiTimestamp
 }
 func (c *ConverterImpl) providerlimitValueToExternalapiProviderLimitValue(source providerlimit.Value) external.ProviderLimitValue {
 	var externalapiProviderLimitValue external.ProviderLimitValue

@@ -5,20 +5,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
-
-// sendingDomainResource maps the View, then attaches what the mapper cannot see of the row: the
-// DNS records the user publishes, which the sendingdomains module derives.
-func (h *Handlers) sendingDomainResource(v sendingdomains.View) siteapi.SendingDomainResource {
-	rec := h.sendingDomains.Records(v.Domain)
-	res := mapper.SendingDomainToResource(v.Domain)
-	res.DkimRecord = mapper.DnsRecordToResource(rec.DKIM)
-	res.DmarcRecord = mapper.DnsRecordToResource(rec.DMARC)
-	res.Envelopes = mapper.SendingDomainEnvelopesToResource(v.Envelopes)
-	return res
-}
 
 func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.SiteSendingDomainsListParams) (*siteapi.SiteSendingDomainsListOK, error) {
 	s := workspaceScope(ctx)
@@ -27,7 +15,7 @@ func (h *Handlers) SiteSendingDomainsList(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SendingDomainsListPage(page.Map(h.sendingDomainResource)), nil
+	return mapper.SendingDomainsListPage(page.Map(mapper.SendingDomainToResource)), nil
 }
 
 func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.CreateSendingDomainInput, _ siteapi.SiteSendingDomainsCreateParams) (*siteapi.SendingDomainResource, error) {
@@ -37,7 +25,7 @@ func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.Cr
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(d)
+	res := mapper.SendingDomainToResource(d)
 	return &res, nil
 }
 
@@ -49,7 +37,7 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(d)
+	res := mapper.SendingDomainToResource(d)
 	return &res, nil
 }
 
@@ -67,6 +55,6 @@ func (h *Handlers) SiteSendingDomainsVerify(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(d)
+	res := mapper.SendingDomainToResource(d)
 	return &res, nil
 }

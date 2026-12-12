@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -22,7 +21,7 @@ func (h *Handlers) SendingDomainsList(ctx context.Context, params externalapi.Se
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.SendingDomainListHeaders{Response: *mapper.SendingDomainList(page.Map(h.sendingDomainResource))}, nil
+	return &externalapi.SendingDomainListHeaders{Response: *mapper.SendingDomainList(page.Map(mapper.SendingDomainToResource))}, nil
 }
 
 // SendingDomainsCreate adds a Sending domain; the DKIM keypair is minted and sealed.
@@ -32,7 +31,7 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.SendingDomainCreated(h.sendingDomainResource(row))
+	created := mapper.SendingDomainCreated(mapper.SendingDomainToResource(row))
 	return &created, nil
 }
 
@@ -44,7 +43,7 @@ func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.Sen
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(row)
+	res := mapper.SendingDomainToResource(row)
 	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
 }
 
@@ -56,7 +55,7 @@ func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.Up
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(row)
+	res := mapper.SendingDomainToResource(row)
 	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
 }
 
@@ -78,17 +77,6 @@ func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.
 	if err != nil {
 		return nil, err
 	}
-	res := h.sendingDomainResource(row)
+	res := mapper.SendingDomainToResource(row)
 	return &externalapi.SendingDomainsGetOKHeaders{Response: res}, nil
-}
-
-// sendingDomainResource maps the View, then attaches what the mapper cannot see of the row: the
-// DNS records the user publishes, which the sendingdomains module derives.
-func (h *Handlers) sendingDomainResource(v sendingdomains.View) externalapi.SendingDomainResource {
-	rec := h.sendingDomains.Records(v.Domain)
-	res := mapper.SendingDomainToResource(v.Domain)
-	res.DkimRecord = mapper.DnsRecordToResource(rec.DKIM)
-	res.DmarcRecord = mapper.DnsRecordToResource(rec.DMARC)
-	res.Envelopes = mapper.SendingDomainEnvelopesToResource(v.Envelopes)
-	return res
 }

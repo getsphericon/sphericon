@@ -31,6 +31,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/qmuntal/stateless"
+	"github.com/samber/lo"
 	"golang.org/x/net/publicsuffix"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -143,8 +144,8 @@ type Record struct {
 	Target string
 }
 
-// Record is the CNAME to publish for the Tracking domain.
-func (m *Module) Record(d *ent.TrackingDomain) Record {
+// record is the CNAME to publish for the Tracking domain.
+func (m *Module) record(d *ent.TrackingDomain) Record {
 	return Record{Host: d.Host, Target: m.Target()}
 }
 
@@ -155,9 +156,22 @@ type OwnershipRecord struct {
 	Value string
 }
 
-// OwnershipRecord is the TXT record to publish for the Tracking domain.
-func (m *Module) OwnershipRecord(d *ent.TrackingDomain) OwnershipRecord {
+// ownershipRecord is the TXT record to publish for the Tracking domain.
+func (m *Module) ownershipRecord(d *ent.TrackingDomain) OwnershipRecord {
 	return OwnershipRecord{Host: OwnershipName(d.Host), Value: ownershipValue(d.OwnershipToken)}
+}
+
+// View is a Tracking domain as its readers see it: the row and the records its owner publishes
+// for it, the CNAME and the ownership TXT.
+type View struct {
+	Domain          *ent.TrackingDomain
+	Record          Record
+	OwnershipRecord OwnershipRecord
+}
+
+// view is the View of d.
+func (m *Module) view(d *ent.TrackingDomain) View {
+	return View{Domain: d, Record: m.record(d), OwnershipRecord: m.ownershipRecord(d)}
 }
 
 // OwnershipName is the name of the TXT record that names the Workspace a host is: a label of its
@@ -176,13 +190,13 @@ func newOwnershipToken() string {
 
 // List returns the Workspace's Tracking domains: the current one, the replacement, then the
 // retired ones, each group by id.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.TrackingDomain, error) {
+func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]View, error) {
 	rows, err := s.TrackingDomain().Query().Order(ent.Asc(trackingdomain.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	slices.SortStableFunc(rows, func(a, b *ent.TrackingDomain) int { return roleRank(a.Role) - roleRank(b.Role) })
-	return rows, nil
+	return lo.Map(rows, func(d *ent.TrackingDomain, _ int) View { return m.view(d) }), nil
 }
 
 func roleRank(r trackingdomain.Role) int {
@@ -197,7 +211,16 @@ func roleRank(r trackingdomain.Role) int {
 }
 
 // Get returns the Workspace's Tracking domain with the id; an unknown id is ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.TrackingDomain, error) {
+func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+	row, err := m.get(ctx, s, id)
+	if err != nil {
+		return View{}, err
+	}
+	return m.view(row), nil
+}
+
+// get is the row of the Tracking domain with the id.
+func (m *Module) get(ctx context.Context, s *ent.Scoped, id int64) (*ent.TrackingDomain, error) {
 	row, err := s.TrackingDomain().Get(ctx, id)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -265,7 +288,16 @@ func CanonicalHost(raw string) (string, bool) {
 // already uses is returned as it is; a retired one is brought back in the same way as a new one,
 // keeping its state, so a host that still serves takes over at once. It returns the row of host.
 // The host is read trimmed: spaces alone are no host.
-func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (*ent.TrackingDomain, error) {
+func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (View, error) {
+	row, err := m.set(ctx, s, raw)
+	if err != nil {
+		return View{}, err
+	}
+	return m.view(row), nil
+}
+
+// set is Set before the row becomes a View.
+func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.TrackingDomain, error) {
 	if m.check == nil {
 		return nil, ErrOff
 	}
@@ -340,7 +372,7 @@ func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
-		row, err := m.Get(ctx, ts, id)
+		row, err := m.get(ctx, ts, id)
 		if err != nil {
 			return err
 		}
@@ -397,16 +429,16 @@ func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publish
 
 // Verify checks the Workspace's Tracking domain now, as the recheck job does, and returns it as
 // the check left it (a retired host whose CNAME is gone is ErrNotFound afterwards).
-func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.TrackingDomain, error) {
+func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	if m.check == nil {
-		return nil, ErrOff
+		return View{}, ErrOff
 	}
-	row, err := m.Get(ctx, s, id)
+	row, err := m.get(ctx, s, id)
 	if err != nil {
-		return nil, err
+		return View{}, err
 	}
 	if err := m.checkRow(ctx, s, row); err != nil {
-		return nil, err
+		return View{}, err
 	}
 	return m.Get(ctx, s, id)
 }
