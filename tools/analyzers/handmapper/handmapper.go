@@ -113,7 +113,10 @@ func reportConverterIgnores(pass *analysis.Pass, skipped func(token.Pos) bool) {
 				continue
 			}
 			for _, spec := range gd.Specs {
-				ts := spec.(*ast.TypeSpec)
+				ts, ok := spec.(*ast.TypeSpec)
+				if !ok {
+					continue
+				}
 				iface, ok := ts.Type.(*ast.InterfaceType)
 				doc := ts.Doc
 				if doc == nil {
@@ -124,7 +127,7 @@ func reportConverterIgnores(pass *analysis.Pass, skipped func(token.Pos) bool) {
 				}
 				ifaceIgnore := hasLine(doc, "goverter:ignore")
 				for _, m := range iface.Methods.List {
-					if len(m.Names) == 0 || !(ifaceIgnore || hasLine(m.Doc, "goverter:ignore")) {
+					if len(m.Names) == 0 || (!ifaceIgnore && !hasLine(m.Doc, "goverter:ignore")) {
 						continue
 					}
 					rule.Report(pass, m.Names[0].Pos(), 1,
