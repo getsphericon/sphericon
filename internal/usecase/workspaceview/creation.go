@@ -55,5 +55,5 @@ func (u *UseCase) memberView(ctx context.Context, usr *ent.User, workspaceID int
 		return View{}, err
 	}
 	m := member.Membership
-	return u.view(ctx, member.Scope, Caller{Membership: m, StrongSession: strongSession}, m.Edges.Workspace)
+	return u.view(ctx, member.Scope, m, strongSession, m.Edges.Workspace)
 }
