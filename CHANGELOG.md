@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.12.0](https://github.com/getsphericon/sphericon/compare/v0.11.0...v0.12.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* sign-up is closed by default on a selfhosted Instance that already has a User. Upgrade: open sign-up in the Staff console (Instance, Sign-up) if the Instance should keep taking new sign-ups; Invitations and `sphericon user create-owner` work whatever the switch.
+* the contact.erased webhook and the Erasures stream replace visitorIds with visitors. Upgrade: read visitors[].visitorId and visitors[].namespace instead of visitorIds.
+* require on an Integration's create what an update may leave blank (ADR 0234) ([#2465](https://github.com/getsphericon/sphericon/issues/2465))
+
+### Features
+
+* a Condition tests a Contact's Orders, and an order Event's Rules run after the Order (ADRs 0162, 0235) ([#2492](https://github.com/getsphericon/sphericon/issues/2492)) ([c9b5236](https://github.com/getsphericon/sphericon/commit/c9b5236de03d0dc16f7db02e41385a2ea8905f53))
+* a visitor id is shown and erased with its namespace on every public surface (ADR 0236) ([#2502](https://github.com/getsphericon/sphericon/issues/2502)) ([9e2eb9f](https://github.com/getsphericon/sphericon/commit/9e2eb9f9028f5e8602e11a82569711ce95527a84))
+* an Event source for customer data platforms: Segment and RudderStack (ADR 0236) ([#2484](https://github.com/getsphericon/sphericon/issues/2484)) ([01cc9f7](https://github.com/getsphericon/sphericon/commit/01cc9f770d7350a311fbc0aec3c1ba24b1d248dc))
+* **console:** one way to load lists, submit forms and preview messages (ADR 0228) ([#2460](https://github.com/getsphericon/sphericon/issues/2460)) ([6d9b5c5](https://github.com/getsphericon/sphericon/commit/6d9b5c593b1820c15a02470f2fe46277cc80a013))
+* require on an Integration's create what an update may leave blank (ADR 0234) ([#2465](https://github.com/getsphericon/sphericon/issues/2465)) ([58ff025](https://github.com/getsphericon/sphericon/commit/58ff02500348c02c73b6259a29827baf492dc5fe))
+* sign-up follows the Mode; Turnstile guards sign-up, resend and password recovery (ADR 0237) ([#2500](https://github.com/getsphericon/sphericon/issues/2500)) ([e6975ef](https://github.com/getsphericon/sphericon/commit/e6975efece1177a2de679467a823866f04f74ac6))
+* start a send only from a verified Sending domain (ADR 0233) ([#2463](https://github.com/getsphericon/sphericon/issues/2463)) ([daa911e](https://github.com/getsphericon/sphericon/commit/daa911e8a5fa71bdadbf26bf40cb31548de354e7))
+
+
+### Bug Fixes
+
+* **analyzers:** count the Event source intake among the HTTP handlers ([#2520](https://github.com/getsphericon/sphericon/issues/2520)) ([39ebda5](https://github.com/getsphericon/sphericon/commit/39ebda5ae902ca2cd47ae3be0e187cc51a620a42))
+* **api:** hold an Idempotency-Key whatever the case of the Bearer scheme ([dca5664](https://github.com/getsphericon/sphericon/commit/dca56640e33f135c4b005c22bd0efc860e4bd965))
+* **api:** refuse an id outside the EntityId pattern with a 400 ([#2494](https://github.com/getsphericon/sphericon/issues/2494)) ([aa73ef4](https://github.com/getsphericon/sphericon/commit/aa73ef41276ddbce580c762a93b7e0e636d980a1))
+* **contenthosts:** treat a name with an empty label as no host ([7573113](https://github.com/getsphericon/sphericon/commit/75731138af0554e32cb1f6b7395bc5e092e9a751))
+* **deps:** move minimatch 11 to a fixed release and record why 10 stands ([003678c](https://github.com/getsphericon/sphericon/commit/003678c1e8ab165d510d521ec0fa4e62867367cb))
+* **docker:** copy the pnpm patches before the install ([8efef0a](https://github.com/getsphericon/sphericon/commit/8efef0a992c6de141dcd8c9c6ef51be7990a804b))
+* review follow-ups of the backend architecture review ([#2461](https://github.com/getsphericon/sphericon/issues/2461)) ([df1371f](https://github.com/getsphericon/sphericon/commit/df1371f1e54d976fdbd7da604e6a874e7eaf8782))
+* **tasks:** keep check:osv's script free of a Tera comment opener ([49b5d97](https://github.com/getsphericon/sphericon/commit/49b5d97aa2487c949841478c433b765e82029532))
+
 ## [0.11.0](https://github.com/getsphericon/sphericon/compare/v0.10.0...v0.11.0) (2026-12-11)
 
 
