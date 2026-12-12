@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,11 +22,9 @@ func TestStaffPermissionsMigrationKeepsExistingStaffAccess(t *testing.T) {
 	client := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB)))
 	member, err := client.StaffMember.Query().Where(staffmember.Email("existing-staff@example.test")).Only(t.Context())
 	require.NoError(t, err)
-	for _, permission := range []staffpermission.Permission{
+	assert.Subset(t, member.Permissions, []staffpermission.Permission{
 		staffpermission.InstanceSettingsRead, staffpermission.InstanceSettingsWrite,
 		staffpermission.SignupItemsRead, staffpermission.SignupItemsWrite, staffpermission.InstanceAuditLogRead,
 		staffpermission.StaffInvitationsCreate, staffpermission.StaffGrantsGrant,
-	} {
-		require.Contains(t, member.Permissions, permission)
-	}
+	})
 }
