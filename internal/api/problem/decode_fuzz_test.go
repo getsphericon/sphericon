@@ -3,6 +3,7 @@ package problem_test
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -127,15 +128,10 @@ func leadsInto(body, pointer string) bool {
 	if pointer == "" {
 		return true
 	}
-	rest, ok := strings.CutPrefix(pointer, "/")
-	if !ok {
+	if !strings.HasPrefix(pointer, "/") {
 		return false
 	}
-	var segments []string
-	for segment := range strings.SplitSeq(rest, "/") {
-		segments = append(segments, strings.NewReplacer("~1", "/", "~0", "~").Replace(segment))
-	}
-	return reaches(doc, segments)
+	return reaches(doc, slices.Collect(jsontext.Pointer(pointer).Tokens()))
 }
 
 func reaches(value any, segments []string) bool {

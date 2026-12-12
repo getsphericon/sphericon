@@ -421,7 +421,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   Wait on the condition (a channel, `assert.Eventually`, a returned handle), and write the logic so
   it can be tested without waiting: a decision that needs elapsed time takes a clock, one that
   needs a run of events is a small pure type fed those events. A test that must move time inside a
-  `testing/synctest` bubble calls `testhelper.Elapse(d)`, which advances the bubble's fake clock
+  `testing/synctest` bubble calls `synctest.Sleep(d)`, which advances the bubble's fake clock
   and returns at once. `forbidigo` rejects `time.Sleep` everywhere.
 - **The Instance reads one clock, `app.Clock`.** A module, use case, handler or worker that reads
   the time takes the clock as a required argument (no "nil is `time.Now`" fallback, which lets a

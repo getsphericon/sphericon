@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"strings"
 	"testing"
 
@@ -90,19 +91,19 @@ func FieldDetails[F any, P interface {
 // FieldPointer is the JSON Pointer of a field a test names the way a form does (`entries[1].name`,
 // `steps.steps[1].doc[0]`), for a table whose rows name their field by suffix.
 func FieldPointer(name string) string {
-	var pointer strings.Builder
+	var pointer jsontext.Pointer
 	for part := range strings.SplitSeq(name, ".") {
 		key, indexes, _ := strings.Cut(part, "[")
 		if key != "" {
-			pointer.WriteString("/" + strings.NewReplacer("~", "~0", "/", "~1").Replace(key))
+			pointer = pointer.AppendToken(key)
 		}
 		for index := range strings.SplitSeq(strings.TrimSuffix(indexes, "]"), "][") {
 			if index != "" {
-				pointer.WriteString("/" + index)
+				pointer = pointer.AppendToken(index)
 			}
 		}
 	}
-	return pointer.String()
+	return string(pointer)
 }
 
 // RecordEvents sends req to POST /events and returns, as the error that Event alone would have been

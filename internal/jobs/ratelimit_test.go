@@ -45,7 +45,7 @@ func driveRecipients(t *testing.T, e *riverEnv, w *jobs.SendRecipientWorker, ids
 				next = at
 			}
 		}
-		testhelper.Elapse(next.Sub(now))
+		synctest.Sleep(next.Sub(now))
 		now = time.Now()
 		for _, id := range ids {
 			at, queued := wake[id]
@@ -191,7 +191,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		assert.Equal(t, emailStep, lo.FromPtr(run.CurrentStepID), "the enrollment keeps its place")
 		assert.Equal(t, transactional, fs.recipients(), "the step has not sent")
 
-		testhelper.Elapse(3 * time.Second)
+		synctest.Sleep(3 * time.Second)
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)
 		withStep := slices.Concat(transactional, []string{fixtures.ContactHoldDemoEmail})
@@ -261,7 +261,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		require.NotNil(t, deferred.ResumeAt)
 		assert.WithinDuration(t, firstRetry, *deferred.ResumeAt, time.Microsecond, "until it is tried again")
 
-		testhelper.Elapse(time.Until(firstRetry))
+		synctest.Sleep(time.Until(firstRetry))
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)
 		again := env.DB.AutomationRun.GetX(ctx, runID)
@@ -274,7 +274,7 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 
 		// A token is back.
 		env.DB.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(1).SetRefilledAt(time.Now()).ExecX(ctx)
-		testhelper.Elapse(time.Until(*again.ResumeAt))
+		synctest.Sleep(time.Until(*again.ResumeAt))
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)
 		require.Equal(t, []string{fixtures.ContactHoldDemoEmail}, fs.recipients(), "the step sends")

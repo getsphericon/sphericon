@@ -25,7 +25,7 @@ func cancelled() context.Context {
 }
 
 // detector is a detector over the fixtures. A test runs it inside a testing/synctest bubble, so
-// testhelper.Elapse moves the detector's clock past the reload intervals at once.
+// synctest.Sleep moves the detector's clock past the reload intervals at once.
 func detector(t *testing.T) *privaterelayranges.Detector {
 	t.Helper()
 	env := testhelper.Setup(t)
@@ -39,7 +39,7 @@ func TestAFailedReloadKeepsTheLastTable(t *testing.T) {
 		d := detector(t)
 		assert.True(t, d.IsMachine(t.Context(), privaterelayranges.IsMachineInput{Kind: privaterelayranges.AnOpen, ClientAddr: relayAddr}), "the first read loads the table")
 
-		testhelper.Elapse(2 * time.Hour) // the copy is stale, and the next read fails
+		synctest.Sleep(2 * time.Hour) // the copy is stale, and the next read fails
 
 		assert.True(t, d.IsMachine(cancelled(), privaterelayranges.IsMachineInput{Kind: privaterelayranges.AnOpen, ClientAddr: relayAddr}))
 	})
@@ -53,7 +53,7 @@ func TestAFailedFirstReadIsTriedAgainAfterAWhile(t *testing.T) {
 
 		assert.False(t, d.IsMachine(t.Context(), privaterelayranges.IsMachineInput{Kind: privaterelayranges.AnOpen, ClientAddr: relayAddr}), "not retried at once")
 
-		testhelper.Elapse(2 * time.Minute)
+		synctest.Sleep(2 * time.Minute)
 		assert.True(t, d.IsMachine(t.Context(), privaterelayranges.IsMachineInput{Kind: privaterelayranges.AnOpen, ClientAddr: relayAddr}))
 	})
 }
