@@ -155,3 +155,13 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 }
+
+func TestAWorkspaceWithinTheLimitsHasNoWarning(t *testing.T) {
+	h := newHarness(t)
+	c, _ := h.staffSession(t)
+
+	detail := h.workspaceDetail(t, c, fixtures.AcmeID)
+
+	assert.True(t, detail.Abuse.Warning.Null, "its rates are under the limits")
+	assert.True(t, detail.Abuse.WarningNotifiedAt.Null)
+}
