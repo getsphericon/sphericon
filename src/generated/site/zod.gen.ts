@@ -9145,7 +9145,7 @@ export const zOrderLeafInput = z.strictObject({
 export const zOrderRevenueTest = z.object({
   measure: z.enum(['revenue']),
   operator: zEventCountOperator,
-  amount: z.int(),
+  amount: z.int().gte(0),
   currency: zCurrencyCode,
   withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   line: zLineFilter.exactOptional()
@@ -9161,7 +9161,7 @@ export const zOrderRevenueTest = z.object({
 export const zOrderRevenueTestInput = z.strictObject({
   measure: z.enum(['revenue']),
   operator: zEventCountOperator,
-  amount: z.int(),
+  amount: z.int().gte(0),
   currency: zCurrencyCode,
   withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   line: zLineFilterInput.exactOptional()
