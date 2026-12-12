@@ -61,6 +61,7 @@ const BROWSER_LOGIC = [
   'src/pages/automations/{momentRules,stepKinds,waitForEventRules,stepSchemas}.test.ts',
   'src/pages/workspace/providerLimit.test.ts',
   'src/pages/workspace/settings/sendingRules.test.ts',
+  'src/pages/segments/conditionText.test.ts',
   'src/components/conditions/fieldOperators.test.ts',
   'src/components/telegram/telegramHtml.test.ts',
   'src/console/format.test.ts',
