@@ -22,6 +22,7 @@ import {
   siteJoinDomainsVerifyMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  DnsProof,
   SiteAddJoinDomainInput,
   SiteJoinDomainResource,
 } from '../../generated/site/types.gen.ts'
@@ -46,11 +47,13 @@ function JoinDomainRow({
 }) {
   const { t } = useTranslation()
   const { formatDate, formatRelative } = useFormat()
+  // The proof fields are the contract's shared DNS proof, which a Sending domain carries too.
+  const proof: DnsProof = domain
   const header = (
     <Group justify="space-between" wrap="nowrap">
       <Group gap="sm">
         <Text fw={600}>{domain.domain}</Text>
-        {domain.verified ? (
+        {proof.verified ? (
           <Badge color="teal" variant="light">
             {t(($) => $.joinDomains.verified)}
           </Badge>
@@ -59,14 +62,14 @@ function JoinDomainRow({
             {t(($) => $.joinDomains.pending)}
           </Badge>
         )}
-        {domain.verifiedAt ? (
+        {proof.verifiedAt ? (
           <Text size="sm" c="dimmed">
-            {t(($) => $.joinDomains.verifiedSince, { date: formatDate(domain.verifiedAt) })}
+            {t(($) => $.joinDomains.verifiedSince, { date: formatDate(proof.verifiedAt) })}
           </Text>
         ) : null}
       </Group>
       <Group gap="xs" wrap="nowrap">
-        {domain.verified ? null : (
+        {proof.verified ? null : (
           <Button size="compact-sm" loading={verifying} onClick={onVerify}>
             {t(($) => $.joinDomains.verify)}
           </Button>
@@ -80,7 +83,7 @@ function JoinDomainRow({
     </Group>
   )
 
-  if (domain.verified) {
+  if (proof.verified) {
     return (
       <Card withBorder padding="sm">
         {header}
@@ -102,8 +105,8 @@ function JoinDomainRow({
           />
         </Stack>
         <Text size="xs" c="dimmed">
-          {domain.lastCheckedAt
-            ? t(($) => $.joinDomains.lastChecked, { when: formatRelative(domain.lastCheckedAt) })
+          {proof.lastCheckedAt
+            ? t(($) => $.joinDomains.lastChecked, { when: formatRelative(proof.lastCheckedAt) })
             : t(($) => $.joinDomains.notChecked)}
         </Text>
       </Stack>

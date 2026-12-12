@@ -5303,7 +5303,7 @@ export type DestinationSuppression = {
 };
 
 /**
- * The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published.
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
  */
 export type DnsProof = {
   /**
@@ -5315,7 +5315,7 @@ export type DnsProof = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the domain most recently became verified (null = never verified or pending)
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
    */
   verifiedAt: Timestamp | null;
 };
@@ -10614,7 +10614,9 @@ export type SendingDomainRatesResource = {
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 export type SendingDomainResource = {
   /**
@@ -10638,7 +10640,7 @@ export type SendingDomainResource = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the domain most recently became verified (null = never verified or pending)
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
    */
   verifiedAt: Timestamp | null;
   /**

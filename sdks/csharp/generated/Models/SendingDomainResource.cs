@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+    /// Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its`verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`since.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SendingDomainResource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -216,7 +216,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("verified"); }
             set { BackingStore?.Set("verified", value); }
         }
-        /// <summary>When the domain most recently became verified (null = never verified or pending)</summary>
+        /// <summary>When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.Timestamp? VerifiedAt

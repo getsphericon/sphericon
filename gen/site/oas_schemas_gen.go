@@ -38055,7 +38055,8 @@ func (s *SendingDomainMailFrom) SetOnMxFailure(val MxFailureBehavior) {
 
 // Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the DKIM TXT
 // record. The private key is never returned. `verified` is re-checked in the background: the domain
-// loses it (`verificationLostAt`) if the DNS record disappears.
+// loses it (`verificationLostAt`) if the DNS record disappears. Its `verifiedAt` is kept after a loss:
+// `verified` means a `verifiedAt` and no `verificationLostAt` since.
 // Ref: #/components/schemas/SendingDomainResource
 type SendingDomainResource struct {
 	// Unique identifier.
@@ -38068,7 +38069,8 @@ type SendingDomainResource struct {
 	Verified bool `json:"verified"`
 	// When the DNS record was most recently checked (null = never).
 	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the domain most recently became verified (null = never verified or pending).
+	// When the domain most recently became verified (null = it has not been, or the resource has dropped
+	// the moment).
 	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The required DKIM TXT record.
 	DkimRecord DnsRecord `json:"dkimRecord"`
@@ -50334,8 +50336,9 @@ func (s *SiteInvitationResource) SetCreatedAt(val Timestamp) {
 type SiteInvitationsDeleteNoContent struct{}
 
 // A Join domain: a domain whose Users may join the Workspace once domain join is on, proven by a TXT
-// record. `verified` is a live property: it holds while the record is published. Any Workspace may
-// claim a domain, and only one holds it verified.
+// record. `verified` is a live property: it holds while the record is published, and `verifiedAt` is
+// null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and
+// only one holds it verified.
 // Ref: #/components/schemas/SiteJoinDomainResource
 type SiteJoinDomainResource struct {
 	// Unique identifier.
@@ -50346,7 +50349,8 @@ type SiteJoinDomainResource struct {
 	Verified bool `json:"verified"`
 	// When the DNS record was most recently checked (null = never).
 	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the domain most recently became verified (null = never verified or pending).
+	// When the domain most recently became verified (null = it has not been, or the resource has dropped
+	// the moment).
 	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The TXT record to publish to prove the domain.
 	Record DnsRecord `json:"record"`

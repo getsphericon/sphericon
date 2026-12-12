@@ -24331,10 +24331,10 @@
                 "type": "null"
               }
             ],
-            "description": "When the domain most recently became verified (null = never verified or pending)"
+            "description": "When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)"
           }
         },
-        "description": "The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published."
+        "description": "The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it."
       },
       "DnsRecord": {
         "type": "object",
@@ -32614,7 +32614,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the domain most recently became verified (null = never verified or pending)"
+            "description": "When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)"
           },
           "dkimRecord": {
             "$ref": "#/components/schemas/DnsRecord",
@@ -32684,7 +32684,7 @@
             "description": "Last update timestamp"
           }
         },
-        "description": "Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the\nDKIM TXT record. The private key is never returned. `verified` is re-checked in the\nbackground: the domain loses it (`verificationLostAt`) if the DNS record disappears.",
+        "description": "Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the\nDKIM TXT record. The private key is never returned. `verified` is re-checked in the\nbackground: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its\n`verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`\nsince.",
         "examples": [
           {
             "id": "6001",

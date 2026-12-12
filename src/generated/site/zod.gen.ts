@@ -6530,7 +6530,7 @@ export const zDestinationSuppression = z.object({
 });
 
 /**
- * The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published.
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
  */
 export const zDnsProof = z.object({
   verified: z.boolean(),
@@ -6734,7 +6734,9 @@ export const zSendingDomainEnvelope = z.object({
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 export const zSendingDomainResource = z.object({
   id: zEntityId,
@@ -7368,7 +7370,7 @@ export const zSiteCreateInvitationResponse = z.object({
 /**
  * A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified.
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
  */
 export const zSiteJoinDomainResource = z.object({
   id: zEntityId,

@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 @dataclass
 class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+    Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its`verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`since.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -49,7 +49,7 @@ class SendingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     verification_lost_at: Optional[Timestamp] = None
     # Whether the domain is verified now: its DNS record was found
     verified: Optional[bool] = None
-    # When the domain most recently became verified (null = never verified or pending)
+    # When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
     verified_at: Optional[Timestamp] = None
     
     @staticmethod

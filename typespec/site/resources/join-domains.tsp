@@ -5,7 +5,7 @@ namespace Sphericon;
 
 /** A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified. */
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified. */
 model SiteJoinDomainResource {
   /** Unique identifier */
   id: EntityId;

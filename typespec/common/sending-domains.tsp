@@ -15,7 +15,7 @@ model CreateSendingDomainInput {
   dkimSelector?: string;
 }
 
-/** The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published. */
+/** The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it. */
 model DnsProof {
   /** Whether the domain is verified now: its DNS record was found */
   verified: boolean;
@@ -23,7 +23,7 @@ model DnsProof {
   /** When the DNS record was most recently checked (null = never) */
   lastCheckedAt: Timestamp | null;
 
-  /** When the domain most recently became verified (null = never verified or pending) */
+  /** When the domain most recently became verified (null = it has not been, or the resource has dropped the moment) */
   verifiedAt: Timestamp | null;
 }
 
@@ -168,7 +168,9 @@ const ExampleSendingDomain: SendingDomainResource = #{
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 @example(ExampleSendingDomain)
 @resource("sending-domains")

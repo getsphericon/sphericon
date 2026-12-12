@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its`verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`since.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -196,7 +196,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("verified");
     }
     /**
-     * Gets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
+     * Gets the verifiedAt property value. When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
@@ -340,7 +340,7 @@ public class SendingDomainResource implements AdditionalDataHolder, BackedModel,
         this.backingStore.set("verified", value);
     }
     /**
-     * Sets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
+     * Sets the verifiedAt property value. When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
      * @param value Value to set for the verifiedAt property.
      */
     public void setVerifiedAt(@jakarta.annotation.Nullable final Timestamp value) {

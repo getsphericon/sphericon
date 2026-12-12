@@ -13,7 +13,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes theDKIM TXT record. The private key is never returned. `verified` is re-checked in thebackground: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its`verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`since.
 */
 class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -256,7 +256,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
+     * Gets the verifiedAt property value. When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
      * @return Timestamp|null
     */
     public function getVerifiedAt(): ?Timestamp {
@@ -419,7 +419,7 @@ class SendingDomainResource implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the verifiedAt property value. When the domain most recently became verified (null = never verified or pending)
+     * Sets the verifiedAt property value. When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
      * @param Timestamp|null $value Value to set for the verifiedAt property.
     */
     public function setVerifiedAt(?Timestamp $value): void {

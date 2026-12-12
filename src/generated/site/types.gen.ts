@@ -4286,7 +4286,7 @@ export type DestinationSuppression = {
 };
 
 /**
- * The proof of a domain by DNS, shared by the Sending domain and the Join domain. `verified` is live: it holds while the record is published.
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
  */
 export type DnsProof = {
   /**
@@ -4298,7 +4298,7 @@ export type DnsProof = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the domain most recently became verified (null = never verified or pending)
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
    */
   verifiedAt: Timestamp | null;
 };
@@ -7920,7 +7920,9 @@ export type SendingDomainMailFrom = {
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 export type SendingDomainResource = {
   /**
@@ -7944,7 +7946,7 @@ export type SendingDomainResource = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the domain most recently became verified (null = never verified or pending)
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
    */
   verifiedAt: Timestamp | null;
   /**
@@ -12232,7 +12234,7 @@ export type SiteInvitationResource = {
 /**
  * A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified.
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
  */
 export type SiteJoinDomainResource = {
   /**
@@ -12252,7 +12254,7 @@ export type SiteJoinDomainResource = {
    */
   lastCheckedAt: Timestamp | null;
   /**
-   * When the domain most recently became verified (null = never verified or pending)
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
    */
   verifiedAt: Timestamp | null;
   /**
