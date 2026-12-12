@@ -30,6 +30,8 @@ class ProblemCode extends Enum {
     public const STAFF_TOTP_RECONFIRMATION_REQUIRED = "staff_totp_reconfirmation_required";
     public const PERMISSION_REQUIRED = "permission_required";
     public const SIGNUP_CLOSED = "signup_closed";
+    public const BOT_CHECK_FAILED = "bot_check_failed";
+    public const BOT_CHECK_UNAVAILABLE = "bot_check_unavailable";
     public const MIGRATIONS_PENDING = "migrations_pending";
     public const REVISION_CHANGED = "revision_changed";
     public const PRECONDITION_REQUIRED = "precondition_required";

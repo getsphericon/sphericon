@@ -138,6 +138,8 @@ var (
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
+	ErrorsBotCheckFailed                                  = ID{key: "errors.bot_check_failed"}
+	ErrorsBotCheckUnavailable                             = ID{key: "errors.bot_check_unavailable"}
 	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
 	ErrorsBrandkitNotSaved                                = ID{key: "errors.brandkit_not_saved"}

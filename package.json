@@ -36,6 +36,7 @@
     "@mantine/notifications": "10.0.0-alpha.0",
     "@mantine/spotlight": "10.0.0-alpha.0",
     "@mantine/tiptap": "10.0.0-alpha.0",
+    "@marsidev/react-turnstile": "1.7.0",
     "@react-querybuilder/mantine": "^8.29.0",
     "@rjsf/core": "6.11.1",
     "@rjsf/mantine": "6.11.1",

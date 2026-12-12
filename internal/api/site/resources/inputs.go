@@ -495,6 +495,7 @@ type Inputs interface {
 
 	BrandKitSave(source *siteapi.SiteSaveBrandKitInput) brandkits.Input
 
+	// goverter:map TurnstileToken BotToken
 	SignUp(source *siteapi.SiteSignUpInput) signup.SignUpInput
 	SignupAnswers(source []siteapi.SiteSignupItemAnswer) []consentrecords.Answer
 

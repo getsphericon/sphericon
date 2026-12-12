@@ -25,6 +25,10 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
 		siteapiProblemCode = site.ProblemCodeArchived
+	case validation.CodeBotCheckFailed:
+		siteapiProblemCode = site.ProblemCodeBotCheckFailed
+	case validation.CodeBotCheckUnavailable:
+		siteapiProblemCode = site.ProblemCodeBotCheckUnavailable
 	case validation.CodeConfirmationEmailRequired:
 		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
 	case validation.CodeEmailVerificationRequired:
@@ -136,6 +140,10 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeAlreadyExists
 	case site.ProblemCodeArchived:
 		collectapiProblemCode = collect.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		collectapiProblemCode = collect.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		collectapiProblemCode = collect.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		collectapiProblemCode = collect.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -265,6 +273,10 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeAlreadyExists
 	case site.ProblemCodeArchived:
 		externalapiProblemCode = external.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		externalapiProblemCode = external.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		externalapiProblemCode = external.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		externalapiProblemCode = external.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -394,6 +406,10 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeAlreadyExists
 	case site.ProblemCodeArchived:
 		serviceapiProblemCode = service.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		serviceapiProblemCode = service.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		serviceapiProblemCode = service.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		serviceapiProblemCode = service.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -539,6 +555,10 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeAlreadyExists
 	case site.ProblemCodeArchived:
 		staffapiProblemCode = staff.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		staffapiProblemCode = staff.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		staffapiProblemCode = staff.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffapiProblemCode = staff.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
@@ -668,6 +688,10 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeAlreadyExists
 	case site.ProblemCodeArchived:
 		staffeeapiProblemCode = staffee.ProblemCodeArchived
+	case site.ProblemCodeBotCheckFailed:
+		staffeeapiProblemCode = staffee.ProblemCodeBotCheckFailed
+	case site.ProblemCodeBotCheckUnavailable:
+		staffeeapiProblemCode = staffee.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:

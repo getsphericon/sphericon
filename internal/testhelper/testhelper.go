@@ -132,6 +132,8 @@ var process = sync.OnceValues(func() (testProcess, error) {
 	// A developer's own environment may enable Sign-in providers; no test starts from them, each
 	// one enables what it needs (WithSignin, WithSigninGitHub).
 	cfg.Signin = config.SigninProviders{}
+	// Nor a Turnstile bot check: WithTurnstile turns it on.
+	cfg.Turnstile = config.Turnstile{}
 	// The dev stack serves the tracker on its own host; a test starts on the app origin.
 	cfg.TrackerURL = ""
 	return testProcess{cfg: cfg, cleaner: cleaner}, nil
@@ -232,6 +234,8 @@ type setup struct {
 	mail addresscheck.Resolver
 	// signinEndpoints point the Sign-in registry at a fake provider (WithSignin).
 	signinEndpoints app.SigninEndpoints
+	// turnstileURL points the bot check at a fake `siteverify` (WithTurnstile).
+	turnstileURL app.TurnstileVerifyURL
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -490,6 +494,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue[apisite.Migrations](injector, nil)
 	do.OverrideValue(injector, app.OAuthFetcher{Doer: oauthFetcher})
 	do.OverrideValue(injector, st.signinEndpoints)
+	if st.turnstileURL != "" {
+		do.OverrideValue(injector, st.turnstileURL)
+	}
 	do.OverrideValue(injector, certs)
 	do.OverrideValue[integrations.Confirmer](injector, confirmations)
 	// A Workspace's mail lands in CustomerMail unless its Integration is a Test inbox.

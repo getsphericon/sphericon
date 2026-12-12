@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -42,6 +43,9 @@ type SignUpInput struct {
 	Password string
 	// SignupItems is the answers to the Sign-up items the form showed (ADR 0062).
 	SignupItems []consentrecords.Answer
+	// BotToken is the token of the page's bot-check widget (ADR 0237), checked only while the
+	// Instance has the operator's keys.
+	BotToken string
 }
 
 // SignUpResult is the answer of a Sign-up that went through. With verification required, Browser
@@ -78,6 +82,9 @@ type SignUpConfig struct {
 	// Instance-states module owns the answer, which sits above identity, so the wiring hands it
 	// in; the same question serves every step that creates a User for a stranger.
 	SignUpOpen func(ctx context.Context, tx *ent.Client) (bool, error)
+	// BotCheck checks the token of the bot-check widget (ADR 0237); nil, or a Guard that is off,
+	// checks nothing.
+	BotCheck *botcheck.Guard
 }
 
 // SignUp is a person creating a User for themself with a name, an email and a password (the
@@ -90,6 +97,8 @@ type SignUpConfig struct {
 //
 //  0. a closed sign-up refuses first, ErrSignupClosed, before the form or the address is read, so
 //     every address gets the same answer (ADR 0031, ADR 0237);
+//     0b. with the bot check on, the token is verified next, before the form, the address, the mail
+//     budget or any write (ErrFailed, ErrUnavailable, ADR 0237);
 //  1. the form is checked before any work, so a refused one costs no hash, and then, in both
 //     Modes and before the mail budget, the address (checkAddress, ADR 0117): a disposable
 //     address and a domain without mail are refused as field errors on the email, whatever
@@ -110,6 +119,9 @@ type SignUpConfig struct {
 func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
 	if err := m.requireOpen(ctx); err != nil {
+		return SignUpResult{}, err
+	}
+	if err := cfg.BotCheck.Check(ctx, botcheck.ActionSignUp, in.BotToken); err != nil {
 		return SignUpResult{}, err
 	}
 	form, formErr := users.CheckForm(in.Name, in.Email, in.Password)

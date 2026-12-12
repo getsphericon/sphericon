@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
@@ -170,7 +171,7 @@ import (
 //
 // The seams below are the services a test harness replaces with do.Override or
 // do.OverrideValue before it invokes anything (an override does not reach a dependent that is
-// already built): Clock, Version, Database, SystemSender, SigninEndpoints,
+// already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
 // *preset.Registry, preset.Certificates, integrations.Confirmer, *db.SchemaWatch and
@@ -199,6 +200,7 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, Clock(time.Now))
 	do.ProvideValue(injector, Version(buildinfo.Current().Version))
 	do.ProvideValue(injector, SigninEndpoints{})
+	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
 	do.ProvideValue[preset.Certificates](injector, preset.NewSNSCertificates())
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
@@ -247,6 +249,10 @@ type SystemSender struct {
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
 // fake; none in production.
 type SigninEndpoints map[string]signinprovider.Endpoints
+
+// TurnstileVerifyURL is where the bot check's tokens are verified (ADR 0237): Cloudflare's
+// `siteverify`, replaced by a test's fake.
+type TurnstileVerifyURL string
 
 // Storage is the bucket of the image library's files (SPHERICON_BLOB_URL, ADR 0078), nil when the
 // Instance has none. The test harness puts the fixture Images' files in its own.
@@ -696,6 +702,17 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*users.Links, error) {
 		return users.NewLinks(do.MustInvoke[*users.Module](i), do.MustInvoke[*authtoken.Signer](i)), nil
 	}),
+	// The bot check of the Sign-up, the verification resend and the password recovery request
+	// (ADR 0237): off without the operator's Turnstile keys.
+	do.Lazy(func(i do.Injector) (*botcheck.Guard, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		if !cfg.Turnstile.Enabled() {
+			return botcheck.New(nil, ""), nil
+		}
+		verifier := botcheck.NewTurnstile(string(do.MustInvoke[TurnstileVerifyURL](i)), cfg.Turnstile.SecretKey, cfg.AppURL.Host(),
+			httptelemetry.New(httptelemetry.WithTimeout(botcheck.TurnstileTimeout)))
+		return botcheck.New(verifier, cfg.Turnstile.SiteKey), nil
+	}),
 	do.Lazy(func(i do.Injector) (*signup.Module, error) {
 		return signup.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*users.Links](i),
 			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
@@ -707,6 +724,7 @@ var identityPackage = do.Package(
 				Mail:                do.MustInvoke[addresscheck.Resolver](i),
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
 				SignUpOpen:          do.MustInvoke[*instancestates.Module](i).SignUpOpenIn,
+				BotCheck:            do.MustInvoke[*botcheck.Guard](i),
 			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
@@ -1527,6 +1545,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),
 		EventLog:        do.MustInvoke[*eventlog.UseCase](i),
 		Signin:          do.MustInvoke[*signinprovider.Providers](i),
+		BotCheck:        do.MustInvoke[*botcheck.Guard](i),
 		Migrations:      do.MustInvoke[apisite.Migrations](i),
 	}, nil
 }

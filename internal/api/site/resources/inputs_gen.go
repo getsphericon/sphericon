@@ -1443,6 +1443,7 @@ func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 		signupSignUpInput.Email = string((*source).Email)
 		signupSignUpInput.Password = stringIn((*source).Password)
 		signupSignUpInput.SignupItems = c.SignupAnswers((*source).SignupItems)
+		signupSignUpInput.BotToken = stringIn((*source).TurnstileToken)
 	}
 	return signupSignUpInput
 }

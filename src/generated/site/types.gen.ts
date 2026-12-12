@@ -6914,6 +6914,8 @@ export const ProblemCode = {
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
   SIGNUP_CLOSED: 'signup_closed',
+  BOT_CHECK_FAILED: 'bot_check_failed',
+  BOT_CHECK_UNAVAILABLE: 'bot_check_unavailable',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   PRECONDITION_REQUIRED: 'precondition_required',
@@ -14627,6 +14629,13 @@ export type SiteSignUpInput = {
    * declined, and each notice in effect as shown. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
+  /**
+   * The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a
+   * site key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys
+   * are set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering
+   * 503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
+   */
+  turnstileToken?: string;
 };
 
 /**
@@ -14708,6 +14717,12 @@ export type SiteSigninProviders = {
    * closing shows at once; while it is false the sign-up page says sign-up is by invitation.
    */
   signUpOpen: boolean;
+  /**
+   * The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.
+   * The Sign-up, the verification resend and the password recovery page render the widget with it,
+   * and load no script of Cloudflare's without it.
+   */
+  turnstileSiteKey?: string;
 };
 
 /**

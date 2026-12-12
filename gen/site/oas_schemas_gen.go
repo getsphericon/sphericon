@@ -34008,6 +34008,8 @@ const (
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
 	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
+	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
+	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
@@ -34048,6 +34050,8 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
 		ProblemCodeSignupClosed,
+		ProblemCodeBotCheckFailed,
+		ProblemCodeBotCheckUnavailable,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePreconditionRequired,
@@ -34113,6 +34117,10 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePermissionRequired:
 		return []byte(s), nil
 	case ProblemCodeSignupClosed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckFailed:
+		return []byte(s), nil
+	case ProblemCodeBotCheckUnavailable:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
@@ -34216,6 +34224,12 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeSignupClosed:
 		*s = ProblemCodeSignupClosed
+		return nil
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+		return nil
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
@@ -57373,6 +57387,11 @@ type SiteSignUpInput struct {
 	// consent left out is not recorded. Each answered item is recorded as accepted or declined, and each
 	// notice in effect as shown. Absent or empty with no items in effect.
 	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
+	// The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a site
+	// key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys are set:
+	// a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering 503
+	// `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request.
+	TurnstileToken OptString `json:"turnstileToken"`
 }
 
 // GetName returns the value of Name.
@@ -57395,6 +57414,11 @@ func (s *SiteSignUpInput) GetSignupItems() []SiteSignupItemAnswer {
 	return s.SignupItems
 }
 
+// GetTurnstileToken returns the value of TurnstileToken.
+func (s *SiteSignUpInput) GetTurnstileToken() OptString {
+	return s.TurnstileToken
+}
+
 // SetName sets the value of Name.
 func (s *SiteSignUpInput) SetName(val UserName) {
 	s.Name = val
@@ -57413,6 +57437,11 @@ func (s *SiteSignUpInput) SetPassword(val OptString) {
 // SetSignupItems sets the value of SignupItems.
 func (s *SiteSignUpInput) SetSignupItems(val []SiteSignupItemAnswer) {
 	s.SignupItems = val
+}
+
+// SetTurnstileToken sets the value of TurnstileToken.
+func (s *SiteSignUpInput) SetTurnstileToken(val OptString) {
+	s.TurnstileToken = val
 }
 
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
@@ -57514,6 +57543,10 @@ type SiteSigninProviders struct {
 	// Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
 	// closing shows at once; while it is false the sign-up page says sign-up is by invitation.
 	SignUpOpen bool `json:"signUpOpen"`
+	// The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys. The
+	// Sign-up, the verification resend and the password recovery page render the widget with it, and load
+	// no script of Cloudflare's without it.
+	TurnstileSiteKey OptString `json:"turnstileSiteKey"`
 }
 
 // GetItems returns the value of Items.
@@ -57526,6 +57559,11 @@ func (s *SiteSigninProviders) GetSignUpOpen() bool {
 	return s.SignUpOpen
 }
 
+// GetTurnstileSiteKey returns the value of TurnstileSiteKey.
+func (s *SiteSigninProviders) GetTurnstileSiteKey() OptString {
+	return s.TurnstileSiteKey
+}
+
 // SetItems sets the value of Items.
 func (s *SiteSigninProviders) SetItems(val []SiteSigninProvider) {
 	s.Items = val
@@ -57534,6 +57572,11 @@ func (s *SiteSigninProviders) SetItems(val []SiteSigninProvider) {
 // SetSignUpOpen sets the value of SignUpOpen.
 func (s *SiteSigninProviders) SetSignUpOpen(val bool) {
 	s.SignUpOpen = val
+}
+
+// SetTurnstileSiteKey sets the value of TurnstileSiteKey.
+func (s *SiteSigninProviders) SetTurnstileSiteKey(val OptString) {
+	s.TurnstileSiteKey = val
 }
 
 // A Sign-up item in effect, with the label of its current Legal document version: what the sign-up

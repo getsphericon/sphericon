@@ -788,7 +788,7 @@
     "/auth/sign-up": {
       "post": {
         "operationId": "SiteAuth_signUp",
-        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. While the Instance has no User sign-up is open; after that a\nStaff member's switch decides, by default open in the saas Mode and closed in the selfhosted\nMode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,\nbefore the address is read.",
+        "description": "Create an Unverified User (ADR 0030): no session, no Workspace. A verification\nmail request is accepted (202) subject to the same address wait as verification resend\n(ADR 0223). An address wait refuses the request with 429, Retry-After, and the\nproblem's `nextRequestAt`, the field the accepted response carries too. The answer is the same for taken and untaken addresses (ADR 0031): the\nowner of a taken address gets a notice by mail instead. Acceptance sets the Sign-up browser cookie (httpOnly, SameSite=Strict,\nscoped to the auth prefix shared by verify and resend), which binds the link to this browser, so the\nheader does not say whether the address is taken either. The password is required\n(400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no\nmail to carry that notice and no link: the request creates a Verified User with its\nfirst Workspace at once (202, no session and no cookie: the User signs in next), and\na taken address answers 409. While the Instance has no User sign-up is open; after that a\nStaff member's switch decides, by default open in the saas Mode and closed in the selfhosted\nMode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,\nbefore the address is read. With the operator's Turnstile keys set the bot check runs next,\nbefore the address check, the budgets and any write (ADR 0237): 400 `bot_check_failed` for a\nmissing or refused token, 503 `bot_check_unavailable` with `Retry-After` when Cloudflare does\nnot answer.",
         "parameters": [],
         "responses": {
           "202": {
@@ -29243,6 +29243,8 @@
           "staff_totp_reconfirmation_required",
           "permission_required",
           "signup_closed",
+          "bot_check_failed",
+          "bot_check_unavailable",
           "migrations_pending",
           "revision_changed",
           "precondition_required",
@@ -29335,6 +29337,14 @@
           {
             "code": "signup_closed",
             "status": 403
+          },
+          {
+            "code": "bot_check_failed",
+            "status": 400
+          },
+          {
+            "code": "bot_check_unavailable",
+            "status": 503
           },
           {
             "code": "revision_changed",
@@ -39712,6 +39722,10 @@
               "$ref": "#/components/schemas/SiteSignupItemAnswer"
             },
             "description": "The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be\nanswered ticked at its current version: one answered unticked is refused on its box\n(`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an\noptional consent left out is not recorded. Each answered item is recorded as accepted or\ndeclined, and each notice in effect as shown. Absent or empty with no items in effect."
+          },
+          "turnstileToken": {
+            "type": "string",
+            "description": "The token of the Turnstile widget (ADR 0237), which the page renders when the Instance has a\nsite key (`SiteSigninProviders.turnstileSiteKey`). Required while the operator's Turnstile keys\nare set: a missing or refused token answers 400 `bot_check_failed`, Cloudflare not answering\n503 `bot_check_unavailable`. Ignored when no keys are set. A token is good for one request."
           }
         },
         "description": "Sign up with a name, an email and a password. The User stays Unverified until the\naddress is proven (ADR 0030); the password is trusted only when the verification link\nis opened in the Sign-up browser.",
@@ -39802,6 +39816,10 @@
           "signUpOpen": {
             "type": "boolean",
             "description": "Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's\nclosing shows at once; while it is false the sign-up page says sign-up is by invitation."
+          },
+          "turnstileSiteKey": {
+            "type": "string",
+            "description": "The site key of the Turnstile bot check (ADR 0237); present only when the operator set the keys.\nThe Sign-up, the verification resend and the password recovery page render the widget with it,\nand load no script of Cloudflare's without it."
           }
         },
         "description": "What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance\nhas configured (none leaves the pages as they are) and whether sign-up is open."

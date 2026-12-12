@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
@@ -163,6 +164,8 @@ type Handlers struct {
 	login *userlogin.Module
 	// signin is the Sign-in providers of the Instance (ADR 0048).
 	signin *signinprovider.Providers
+	// botCheck gives the pages the widget's site key (ADR 0237).
+	botCheck *botcheck.Guard
 	// unsubscribe records an opt-out (a use case, ADR 0102).
 	unsubscribe   *unsubscriberecording.UseCase
 	suppressions  *suppressions.Module
@@ -260,6 +263,9 @@ type Deps struct {
 	// Signin is the Sign-in providers the Instance enabled (ADR 0048); none enabled when
 	// no provider is configured.
 	Signin *signinprovider.Providers
+	// BotCheck is the bot check of the guarded requests (ADR 0237); nil or off without the
+	// operator's Turnstile keys.
+	BotCheck *botcheck.Guard
 	// Migrations runs the pending migrations from the error page of a development server
 	// (ADR 0033); nil on any other, which leaves the operation answering 404.
 	Migrations Migrations
@@ -293,6 +299,7 @@ func NewHandlers(d *Deps) *Handlers {
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, locale: i18n.Normalize(d.Locale), supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, eventLog: d.EventLog, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
 		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, consent: d.Consent, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
 		signin:     d.Signin,
+		botCheck:   d.BotCheck,
 		migrations: d.Migrations,
 		login:      d.UserLogin,
 	}

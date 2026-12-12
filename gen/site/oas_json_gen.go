@@ -50328,6 +50328,10 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodePermissionRequired
 	case ProblemCodeSignupClosed:
 		*s = ProblemCodeSignupClosed
+	case ProblemCodeBotCheckFailed:
+		*s = ProblemCodeBotCheckFailed
+	case ProblemCodeBotCheckUnavailable:
+		*s = ProblemCodeBotCheckUnavailable
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:
@@ -99442,13 +99446,20 @@ func (s *SiteSignUpInput) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSignUpInput = [4]string{
+var jsonFieldsNameOfSiteSignUpInput = [5]string{
 	0: "name",
 	1: "email",
 	2: "password",
 	3: "signupItems",
+	4: "turnstileToken",
 }
 
 // Decode decodes SiteSignUpInput from json.
@@ -99506,6 +99517,16 @@ func (s *SiteSignUpInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"signupItems\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -100013,11 +100034,18 @@ func (s *SiteSigninProviders) encodeFields(e *jx.Encoder) {
 		e.FieldStart("signUpOpen")
 		e.Bool(s.SignUpOpen)
 	}
+	{
+		if s.TurnstileSiteKey.Set {
+			e.FieldStart("turnstileSiteKey")
+			s.TurnstileSiteKey.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSigninProviders = [2]string{
+var jsonFieldsNameOfSiteSigninProviders = [3]string{
 	0: "items",
 	1: "signUpOpen",
+	2: "turnstileSiteKey",
 }
 
 // Decode decodes SiteSigninProviders from json.
@@ -100058,6 +100086,16 @@ func (s *SiteSigninProviders) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"signUpOpen\"")
+			}
+		case "turnstileSiteKey":
+			if err := func() error {
+				s.TurnstileSiteKey.Reset()
+				if err := s.TurnstileSiteKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileSiteKey\"")
 			}
 		default:
 			return d.Skip()
