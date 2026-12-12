@@ -20,7 +20,7 @@ const day = 24 * time.Hour
 
 // ratesOf is the module with the Complaint rate's floor at floor.
 func ratesOf(floor int) *reputation.Module {
-	return reputation.New(floor)
+	return reputation.New(floor, time.Now)
 }
 
 func byDomain(t *testing.T, rates []reputation.DomainRates) map[string]reputation.DomainRates {
@@ -195,4 +195,20 @@ func TestRatesReportsCountErrors(t *testing.T) {
 		_, err := ratesOf(1).Rates(t.Context(), client.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
 		assert.ErrorIs(t, err, assert.AnError, "failing event count #%d", n)
 	}
+}
+
+// TrailingRates reads the window off the module's clock: the same figures as Rates over the same
+// days.
+func TestTrailingRatesAreRatesOverTheClocksWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := ratesOf(1)
+	scope := env.DB.Scoped(fixtures.AcmeID)
+
+	trailing, err := m.TrailingRates(t.Context(), scope, 7)
+	require.NoError(t, err)
+	window, err := m.Rates(t.Context(), scope, reputation.Trailing(7*day, time.Now()))
+	require.NoError(t, err)
+
+	want, got := byDomain(t, window)["mail.acme.com"], byDomain(t, trailing)["mail.acme.com"]
+	assert.Equal(t, want.Bounce, got.Bounce)
 }

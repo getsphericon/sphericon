@@ -3,7 +3,6 @@ package external
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -50,7 +49,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (*externalapi.SendingDomainRatesListHeaders, error) {
 	days := params.WindowDays.Value
 
-	rates, err := h.reputation.Rates(ctx, auth.TokenScoped(ctx), reputation.Trailing(time.Duration(days)*24*time.Hour, h.now()))
+	rates, err := h.reputation.TrailingRates(ctx, auth.TokenScoped(ctx), int(days))
 	if err != nil {
 		return nil, err
 	}

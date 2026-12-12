@@ -4,7 +4,6 @@ package external
 
 import (
 	"context"
-	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
@@ -58,9 +57,7 @@ var mapper = &resources.ConverterImpl{}
 var inputs = &resources.InputsImpl{}
 
 type Handlers struct {
-	attention *needsattentionreport.UseCase
-	// now is the Instance clock (Deps.Clock).
-	now            func() time.Time
+	attention      *needsattentionreport.UseCase
 	revenues       *orders.Revenues
 	workspaceView  *workspaceview.UseCase
 	eventrecording *eventrecording.Module
@@ -139,12 +136,8 @@ type Deps struct {
 }
 
 func NewHandlers(d Deps) *Handlers {
-	if d.Clock == nil {
-		panic("external: Deps.Clock is required: the handlers read the Instance clock")
-	}
 	return &Handlers{
 		attention: d.Attention,
-		now:       d.Clock,
 		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, presets: presetList(d.Integrations), integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
 		broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews, reputation: d.Reputation, tokens: d.Tokens,
