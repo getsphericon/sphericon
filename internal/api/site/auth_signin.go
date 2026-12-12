@@ -9,6 +9,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -24,12 +25,10 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 	if err != nil {
 		return nil, err
 	}
-	res := &siteapi.SiteSigninProviders{Items: mapper.SigninProvidersToResources(h.Signin.Enabled()), SignUpOpen: signUpOpen}
-	// The widget's site key, only while the bot check is on (ADR 0237).
-	if key := h.BotCheck.SiteKey(); key != "" {
-		res.TurnstileSiteKey = siteapi.NewOptString(key)
-	}
-	return res, nil
+	// The widget's site key is empty unless the bot check is on (ADR 0237).
+	return new(mapper.SigninProvidersListToResource(resources.SigninProviders{
+		Items: h.Signin.Enabled(), SignUpOpen: signUpOpen, TurnstileSiteKey: h.BotCheck.SiteKey(),
+	})), nil
 }
 
 // SiteAuthSigninStart begins a provider sign-in (ADR 0048): it draws the flow, keeps it in

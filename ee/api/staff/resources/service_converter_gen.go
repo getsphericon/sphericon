@@ -10,12 +10,24 @@ import (
 	ent "github.com/getsphericon/sphericon/ent"
 	trackinghostchange "github.com/getsphericon/sphericon/ent/trackinghostchange"
 	service "github.com/getsphericon/sphericon/gen/service"
+	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"time"
 )
 
 type ServiceConverterImpl struct{}
 
+func (c *ServiceConverterImpl) HoldClearToResult(source holds.Change) service.HoldClearResult {
+	var serviceapiHoldClearResult service.HoldClearResult
+	serviceapiHoldClearResult.Changed = source.Changed
+	return serviceapiHoldClearResult
+}
+func (c *ServiceConverterImpl) HoldSetToResult(source holds.Change) service.HoldSetResult {
+	var serviceapiHoldSetResult service.HoldSetResult
+	serviceapiHoldSetResult.Changed = source.Changed
+	serviceapiHoldSetResult.Hold = c.HoldToResource(source.Hold)
+	return serviceapiHoldSetResult
+}
 func (c *ServiceConverterImpl) HoldToResource(source *ent.Hold) service.HoldResource {
 	var serviceapiHoldResource service.HoldResource
 	if source != nil {

@@ -10,7 +10,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"time"
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -84,16 +83,7 @@ func (h *Handlers) StaffAuthLogin(ctx context.Context, req *staffapi.StaffLoginI
 	}
 	switch res.Outcome {
 	case login.SecondFactor:
-		out := &staffapi.StaffLoginResult{
-			Outcome:                  staffapi.StaffLoginOutcomeChallenge,
-			Challenge:                res.Challenge,
-			ChallengeLifetimeSeconds: int32(staffmembers.ChallengeLifetime / time.Second),
-		}
-		if key := res.Enrolment; key != nil {
-			out.Outcome = staffapi.StaffLoginOutcomeEnrolment
-			out.Enrolment = staffapi.NewOptStaffEnrolment(staffapi.StaffEnrolment{Secret: key.Secret, URI: key.URI})
-		}
-		return out, nil
+		return new(mapper.StaffLoginToResult(res)), nil
 	case login.Authenticated:
 		// The Staff login always has a second step.
 	}
@@ -151,13 +141,7 @@ func (h *Handlers) StaffMeStartAuthenticatorReplacement(ctx context.Context) (*s
 	if err != nil {
 		return nil, err
 	}
-	return &staffapi.StaffAuthenticatorReplacementHeaders{
-		CacheControl: "no-store",
-		Response: staffapi.StaffAuthenticatorReplacement{
-			Challenge: challenge,
-			Enrolment: staffapi.StaffEnrolment{Secret: key.Secret, URI: key.URI},
-		},
-	}, nil
+	return new(mapper.AuthenticatorReplacementHeaders(resources.AuthenticatorReplacement{Key: key, Challenge: challenge})), nil
 }
 
 func (h *Handlers) StaffMeReplaceAuthenticator(ctx context.Context, req *staffapi.StaffReplaceAuthenticatorInput) (*staffapi.StaffMeReplaceAuthenticatorNoContent, error) {

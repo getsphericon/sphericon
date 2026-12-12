@@ -10,9 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -29,13 +26,18 @@ func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorksp
 // workspaceResource maps the Workspace summary as the member of the View sees it (ADR 0239): by
 // the converter alone, given the Instance's values.
 func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspaceResource {
-	return mapper.WorkspaceToResource(v, resources.Instance{
+	return mapper.WorkspaceToResource(v, h.instanceValues())
+}
+
+// instanceValues are the Instance's values a Workspace resource names beside its own data.
+func (h *Handlers) instanceValues() resources.Instance {
+	return resources.Instance{
 		SupportEmail: h.SupportEmail,
 		MCPURL:       h.Origins.MCP.String(),
 		TrackerURL:   h.Origins.Tracker.String(),
 		AccountLink:  h.AccountLink != nil,
 		ImageUpload:  h.Images.Available(),
-	})
+	}
 }
 
 // SiteWorkspacesCreate creates a Workspace for the authenticated User, who becomes its
@@ -60,7 +62,7 @@ func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAccountLinkResource{URL: h.AccountLink.Address(), Token: token, ExpiresAt: siteapi.Timestamp(expires)}, nil
+	return new(mapper.AccountLinkToResource(resources.AccountLink{URL: h.AccountLink.Address(), Token: token, ExpiresAt: expires})), nil
 }
 
 // SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
@@ -116,11 +118,7 @@ func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUp
 	if err != nil {
 		return nil, err
 	}
-	result := &siteapi.SiteWorkspaceUpdateResult{Workspace: h.workspaceResource(v.View), Warnings: map[string]string{}}
-	if v.PostalCodeWarning {
-		result.Warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
-	}
-	return result, nil
+	return new(mapper.WorkspaceUpdatedToResource(v, h.instanceValues())), nil
 }
 
 // SiteWorkspacesSetTimezone sets the Workspace time zone (Permission workspace:timezone, ADR 0057).

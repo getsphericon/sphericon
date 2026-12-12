@@ -8,6 +8,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -103,15 +104,7 @@ func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetList, erro
 // once and never changes, so the list is built on the first request and kept.
 func presetList(m *integrations.Module) func() externalapi.PresetList {
 	return sync.OnceValue(func() externalapi.PresetList {
-		choosable := m.Choosable()
-		items := make([]externalapi.PresetResource, 0, len(choosable))
-		for _, p := range choosable {
-			items = append(items, externalapi.PresetResource{
-				Name: p.Name(), Description: p.Description(),
-				ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
-			})
-		}
-		return *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})
+		return *mapper.PresetList(pagination.NewestPage[*preset.Preset]{Items: m.Choosable()})
 	})
 }
 

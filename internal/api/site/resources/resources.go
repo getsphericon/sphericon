@@ -97,8 +97,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -112,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -1339,6 +1342,28 @@ type Converter interface {
 	// The Identity secret a regenerate answers, shown once.
 	// goverter:map Secret | optNonEmpty
 	IdentitySecretToResource(source IdentitySecret) siteapi.SiteIdentitySecretResource
+	// The Sign-in providers beside whether sign-up is open and the bot check's site key.
+	// goverter:map TurnstileSiteKey | optNonEmpty
+	SigninProvidersListToResource(source SigninProviders) siteapi.SiteSigninProviders
+	// An Invitation with the one-time accept link.
+	// goverter:map Invitation Resource
+	// goverter:map URL InviteUrl
+	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteCreateInvitationResponse
+	// An update of the Workspace answers it as the list does, with the warning about its postal code.
+	// goverter:context instance
+	// goverter:map View Workspace
+	// goverter:map PostalCodeWarning Warnings | postalCodeWarnings
+	WorkspaceUpdatedToResource(source workspaceview.UpdateResult, instance Instance) siteapi.SiteWorkspaceUpdateResult
+	TelegramPreviewToResult(source outboundmessages.TelegramPreview) siteapi.SitePreviewTelegramResult
+	EmailPreviewToResult(source EmailPreview) siteapi.SitePreviewEmailResult
+	// The Owner's Account link: where it opens, its token and when the token expires.
+	AccountLinkToResource(source AccountLink) siteapi.SiteAccountLinkResource
+	// The distinct Event actions of the Workspace, and those whose filter may name what sent a message.
+	EventActionsToResult(source EventActions) siteapi.SiteEventActionsResult
+	// goverter:useEmptyOnNil:slice
+	EventPropertyKeysToResult(source EventPropertyKeys) siteapi.SiteEventPropertyKeysResult
+	// goverter:useEmptyOnNil:slice
+	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
 	// What an SMS's unsaved text renders to, and its part count.
 	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSmsResult
 	// The state of a User's Second factor beside the standing of their password.
@@ -2725,3 +2750,46 @@ type PasskeyList struct {
 
 // IdentitySecret is a Workspace's Identity secret, shown once when it is generated.
 type IdentitySecret struct{ Secret string }
+
+// SigninProviders are the Sign-in providers the Instance enabled, whether sign-up is open, and the
+// site key of the bot check, empty while it is off.
+type SigninProviders struct {
+	Items            []signinprovider.Info
+	SignUpOpen       bool
+	TurnstileSiteKey string
+}
+
+// InvitationIssued is an Invitation and the one-time link that accepts it.
+type InvitationIssued struct {
+	Invitation *ent.Invitation
+	URL        string
+}
+
+// EmailPreview is the rendered body of an email's unsaved content.
+type EmailPreview struct{ Body string }
+
+// postalCodeWarnings is the advice about the postal code, keyed by the field it is about.
+func postalCodeWarnings(warn bool) siteapi.SiteWorkspaceUpdateResultWarnings {
+	warnings := siteapi.SiteWorkspaceUpdateResultWarnings{}
+	if warn {
+		warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
+	}
+	return warnings
+}
+
+// AccountLink is the Owner's Account link token with where it opens and when it expires.
+type AccountLink struct {
+	URL       string
+	Token     string
+	ExpiresAt time.Time
+}
+
+// EventActions are the Workspace's distinct Event actions and the actions whose filter may name what
+// sent a message.
+type EventActions struct {
+	Actions        []string
+	MessageActions []string
+}
+
+// EventPropertyKeys are the property keys of an action's most recent Events.
+type EventPropertyKeys struct{ Keys []string }

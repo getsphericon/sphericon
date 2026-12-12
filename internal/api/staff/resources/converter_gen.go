@@ -27,6 +27,13 @@ func (c *ConverterImpl) ActivationStartToResource(source staffmembers.Activation
 	staffapiStaffActivationStartResult.Enrolment = c.TOTPKeyToEnrolment(source.Enrolment)
 	return staffapiStaffActivationStartResult
 }
+func (c *ConverterImpl) ActivityDestinationToResource(source *ent.Workspace) staff.StaffActivityDestination {
+	var staffapiStaffActivityDestination staff.StaffActivityDestination
+	if source != nil {
+		staffapiStaffActivityDestination.Workspace = optActivityWorkspace(c, source)
+	}
+	return staffapiStaffActivityDestination
+}
 func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff.StaffActivityWorkspace {
 	var staffapiStaffActivityWorkspace staff.StaffActivityWorkspace
 	if source != nil {
@@ -42,6 +49,18 @@ func (c *ConverterImpl) ActivityWorkspacesToResources(source []*ent.Workspace) [
 		staffapiStaffActivityWorkspaceList[i] = c.ActivityWorkspaceToResource(source[i])
 	}
 	return staffapiStaffActivityWorkspaceList
+}
+func (c *ConverterImpl) AuthenticatorReplacementHeaders(source AuthenticatorReplacement) staff.StaffAuthenticatorReplacementHeaders {
+	var staffapiStaffAuthenticatorReplacementHeaders staff.StaffAuthenticatorReplacementHeaders
+	staffapiStaffAuthenticatorReplacementHeaders.CacheControl = noStore(source)
+	staffapiStaffAuthenticatorReplacementHeaders.Response = c.AuthenticatorReplacementToResource(source)
+	return staffapiStaffAuthenticatorReplacementHeaders
+}
+func (c *ConverterImpl) AuthenticatorReplacementToResource(source AuthenticatorReplacement) staff.StaffAuthenticatorReplacement {
+	var staffapiStaffAuthenticatorReplacement staff.StaffAuthenticatorReplacement
+	staffapiStaffAuthenticatorReplacement.Challenge = source.Challenge
+	staffapiStaffAuthenticatorReplacement.Enrolment = c.TOTPKeyToEnrolment(source.Key)
+	return staffapiStaffAuthenticatorReplacement
 }
 func (c *ConverterImpl) DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staff.StaffDefaultSendCapChange {
 	var staffapiStaffDefaultSendCapChange staff.StaffDefaultSendCapChange
@@ -257,6 +276,14 @@ func (c *ConverterImpl) StaffInvitationsToResources(source []*ent.StaffInvitatio
 		staffapiStaffInvitationResourceList[i] = c.StaffInvitationToResource(source[i])
 	}
 	return staffapiStaffInvitationResourceList
+}
+func (c *ConverterImpl) StaffLoginToResult(source staffmembers.PasswordStep) staff.StaffLoginResult {
+	var staffapiStaffLoginResult staff.StaffLoginResult
+	staffapiStaffLoginResult.Outcome = loginOutcome(source)
+	staffapiStaffLoginResult.Challenge = source.Result.Challenge
+	staffapiStaffLoginResult.ChallengeLifetimeSeconds = challengeLifetimeSeconds(source)
+	staffapiStaffLoginResult.Enrolment = optEnrolment(c, source.Enrolment)
+	return staffapiStaffLoginResult
 }
 func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) staff.StaffMemberResource {
 	var staffapiStaffMemberResource staff.StaffMemberResource

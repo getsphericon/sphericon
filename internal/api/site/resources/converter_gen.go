@@ -130,6 +130,13 @@ func (c *ConverterImpl) AbuseWarningToResource(source abusewarning.Warning) site
 	siteapiAbuseWarning.Rate = source.Rate
 	return siteapiAbuseWarning
 }
+func (c *ConverterImpl) AccountLinkToResource(source AccountLink) site.SiteAccountLinkResource {
+	var siteapiSiteAccountLinkResource site.SiteAccountLinkResource
+	siteapiSiteAccountLinkResource.URL = source.URL
+	siteapiSiteAccountLinkResource.Token = source.Token
+	siteapiSiteAccountLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return siteapiSiteAccountLinkResource
+}
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.SitePostalAddress {
 	var siteapiSitePostalAddress site.SitePostalAddress
 	siteapiSitePostalAddress.Country = source.Country
@@ -2472,6 +2479,11 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	siteapiSiteEmailBroadcastResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	return siteapiSiteEmailBroadcastResource
 }
+func (c *ConverterImpl) EmailPreviewToResult(source EmailPreview) site.SitePreviewEmailResult {
+	var siteapiSitePreviewEmailResult site.SitePreviewEmailResult
+	siteapiSitePreviewEmailResult.Body = source.Body
+	return siteapiSitePreviewEmailResult
+}
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.EmailStep {
 	var siteapiEmailStep site.EmailStep
 	siteapiEmailStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -2696,6 +2708,22 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 	}
 	return siteapiEntryPolicy
 }
+func (c *ConverterImpl) EventActionsToResult(source EventActions) site.SiteEventActionsResult {
+	var siteapiSiteEventActionsResult site.SiteEventActionsResult
+	if source.Actions != nil {
+		siteapiSiteEventActionsResult.Actions = make([]string, len(source.Actions))
+		for i := 0; i < len(source.Actions); i++ {
+			siteapiSiteEventActionsResult.Actions[i] = source.Actions[i]
+		}
+	}
+	if source.MessageActions != nil {
+		siteapiSiteEventActionsResult.MessageActions = make([]string, len(source.MessageActions))
+		for j := 0; j < len(source.MessageActions); j++ {
+			siteapiSiteEventActionsResult.MessageActions[j] = source.MessageActions[j]
+		}
+	}
+	return siteapiSiteEventActionsResult
+}
 func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.BroadcastReference) site.SiteEventBroadcastReference {
 	var siteapiSiteEventBroadcastReference site.SiteEventBroadcastReference
 	siteapiSiteEventBroadcastReference.ID = EntityID(source.ID)
@@ -2753,6 +2781,14 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	}
 	siteapiSiteEventResource.CreatedAt = timestampOf(pTimeTime2)
 	return siteapiSiteEventResource
+}
+func (c *ConverterImpl) EventPropertyKeysToResult(source EventPropertyKeys) site.SiteEventPropertyKeysResult {
+	var siteapiSiteEventPropertyKeysResult site.SiteEventPropertyKeysResult
+	siteapiSiteEventPropertyKeysResult.Keys = make([]string, len(source.Keys))
+	for i := 0; i < len(source.Keys); i++ {
+		siteapiSiteEventPropertyKeysResult.Keys[i] = source.Keys[i]
+	}
+	return siteapiSiteEventPropertyKeysResult
 }
 func (c *ConverterImpl) EventReferenceToResource(source eventlog.Reference) site.SiteEventReference {
 	var siteapiSiteEventReference site.SiteEventReference
@@ -3213,6 +3249,12 @@ func (c *ConverterImpl) InvitableRoleToResource(source invitation.Role) site.Sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteInvitableRole
+}
+func (c *ConverterImpl) InvitationIssuedToResource(source InvitationIssued) site.SiteCreateInvitationResponse {
+	var siteapiSiteCreateInvitationResponse site.SiteCreateInvitationResponse
+	siteapiSiteCreateInvitationResponse.InviteUrl = source.URL
+	siteapiSiteCreateInvitationResponse.Resource = c.InvitationToResource(source.Invitation)
+	return siteapiSiteCreateInvitationResponse
 }
 func (c *ConverterImpl) InvitationToLookupResult(source *ent.Invitation) *site.SiteInvitationLookupResult {
 	var pSiteapiSiteInvitationLookupResult *site.SiteInvitationLookupResult
@@ -4144,6 +4186,14 @@ func (c *ConverterImpl) RecentActivityItems(source []analyticsreport.RecentActiv
 	}
 	return siteapiSiteRecentActivityItemList
 }
+func (c *ConverterImpl) RecentActivityToResource(source *analyticsreport.RecentActivity) site.SiteRecentActivity {
+	var siteapiSiteRecentActivity site.SiteRecentActivity
+	if source != nil {
+		siteapiSiteRecentActivity.Day = (*source).Day
+		siteapiSiteRecentActivity.Items = c.RecentActivityItems((*source).Items)
+	}
+	return siteapiSiteRecentActivity
+}
 func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) site.RemoveTagStep {
 	var siteapiRemoveTagStep site.RemoveTagStep
 	siteapiRemoveTagStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -4785,6 +4835,13 @@ func (c *ConverterImpl) SetupStepStatusToResource(source setupchecklist.Status) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteSetupStepStatus
+}
+func (c *ConverterImpl) SigninProvidersListToResource(source SigninProviders) site.SiteSigninProviders {
+	var siteapiSiteSigninProviders site.SiteSigninProviders
+	siteapiSiteSigninProviders.Items = c.SigninProvidersToResources(source.Items)
+	siteapiSiteSigninProviders.SignUpOpen = source.SignUpOpen
+	siteapiSiteSigninProviders.TurnstileSiteKey = optNonEmpty(source.TurnstileSiteKey)
+	return siteapiSiteSigninProviders
 }
 func (c *ConverterImpl) SigninProvidersToResources(source []signinprovider.Info) []site.SiteSigninProvider {
 	var siteapiSiteSigninProviderList []site.SiteSigninProvider
@@ -5468,6 +5525,11 @@ func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTel
 	siteapiSiteTelegramConfig.Username = source.Username
 	return siteapiSiteTelegramConfig
 }
+func (c *ConverterImpl) TelegramPreviewToResult(source outboundmessages.TelegramPreview) site.SitePreviewTelegramResult {
+	var siteapiSitePreviewTelegramResult site.SitePreviewTelegramResult
+	siteapiSitePreviewTelegramResult.Text = source.Text
+	return siteapiSitePreviewTelegramResult
+}
 func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) site.TelegramStep {
 	var siteapiTelegramStep site.TelegramStep
 	siteapiTelegramStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -6102,6 +6164,12 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 		siteapiSiteWorkspaceResource.Revision = revision(*pInt642)
 	}
 	return siteapiSiteWorkspaceResource
+}
+func (c *ConverterImpl) WorkspaceUpdatedToResource(source workspaceview.UpdateResult, context Instance) site.SiteWorkspaceUpdateResult {
+	var siteapiSiteWorkspaceUpdateResult site.SiteWorkspaceUpdateResult
+	siteapiSiteWorkspaceUpdateResult.Workspace = c.WorkspaceToResource(source.View, context)
+	siteapiSiteWorkspaceUpdateResult.Warnings = postalCodeWarnings(source.PostalCodeWarning)
+	return siteapiSiteWorkspaceUpdateResult
 }
 func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomations(source analyticsreport.Automations) site.SiteAnalyticsAutomations {
 	var siteapiSiteAnalyticsAutomations site.SiteAnalyticsAutomations

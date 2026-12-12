@@ -312,6 +312,11 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 	}
 	return staffeeapiStaffSuspensionActorKind
 }
+func (c *StaffConverterImpl) WorkspaceChangeToResult(source WorkspaceChange) staffee.StaffWorkspaceChange {
+	var staffeeapiStaffWorkspaceChange staffee.StaffWorkspaceChange
+	staffeeapiStaffWorkspaceChange.Changed = source.Changed
+	return staffeeapiStaffWorkspaceChange
+}
 func (c *StaffConverterImpl) WorkspaceDetailToResource(source workspaceoversight.WorkspaceDetail, context int64) staffee.StaffWorkspaceDetailResource {
 	var staffeeapiStaffWorkspaceDetailResource staffee.StaffWorkspaceDetailResource
 	var pInt64 *int64

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteEmailPreviewRender renders a message's unsaved content on email for its editor's Preview: the
@@ -13,5 +14,5 @@ func (h *Handlers) SiteEmailPreviewRender(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SitePreviewEmailResult{Body: body}, nil
+	return new(mapper.EmailPreviewToResult(resources.EmailPreview{Body: body})), nil
 }

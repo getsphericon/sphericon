@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -83,6 +84,7 @@ type StaffConverter interface {
 	// goverter:context staffMemberID
 	// goverter:map . SetByCurrentStaff | setByCurrentStaff
 	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
+	WorkspaceChangeToResult(source WorkspaceChange) staffeeapi.StaffWorkspaceChange
 	// goverter:context staffMemberID
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold, staffMemberID int64) []staffeeapi.StaffHold
@@ -185,6 +187,8 @@ type ServiceConverter interface {
 	IdentityToResource(source *ent.ServiceCredential) serviceapi.ServiceIdentityResource
 
 	HoldToResource(source *ent.Hold) serviceapi.HoldResource
+	HoldSetToResult(source holds.Change) serviceapi.HoldSetResult
+	HoldClearToResult(source holds.Change) serviceapi.HoldClearResult
 	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []serviceapi.HoldResource
 
@@ -421,3 +425,6 @@ func StaffeeEntityKey(id staffeeapi.EntityId) int64 { return convert.Key(id) }
 func ServiceEntityID(key int64) serviceapi.EntityId { return convert.ID[serviceapi.EntityId](key) }
 
 func ServiceEntityKey(id serviceapi.EntityId) int64 { return convert.Key(id) }
+
+// WorkspaceChange is whether a Staff action changed the Workspace.
+type WorkspaceChange struct{ Changed bool }

@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -1184,8 +1185,11 @@ type Converter interface {
 	// A bounded set answers its items in one response (ADR 0222): no cursor, no total. Its source is
 	// a NewestPage whose Next is never set, which the target has no field for.
 	// goverter:useEmptyOnNil:slice
-	// goverter:skipCopySameType
-	PresetList(source pagination.NewestPage[externalapi.PresetResource]) *externalapi.PresetList
+	PresetList(source pagination.NewestPage[*preset.Preset]) *externalapi.PresetList
+	// A Preset with its params schema (a method of the Preset each: its name, its description and its
+	// schema).
+	// goverter:map ParamsSchema | presetParamsSchema
+	PresetToResource(source *preset.Preset) externalapi.PresetResource
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
 	// goverter:useEmptyOnNil:slice
@@ -2298,4 +2302,8 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 // lintErrors is the one finding a message that cannot render carries, none for one that renders.
 func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFinding {
 	return c.LintFindingsToResource(report.Errors())
+}
+
+func presetParamsSchema(schema map[string]any) externalapi.JsonObject {
+	return externalapi.JsonObject(integrations.RawOf(schema))
 }

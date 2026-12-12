@@ -30,7 +30,7 @@ func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsAc
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteEventActionsResult{Actions: actions, MessageActions: slices.Clone(systemevent.MessageActions)}, nil
+	return new(mapper.EventActionsToResult(resources.EventActions{Actions: actions, MessageActions: slices.Clone(systemevent.MessageActions)})), nil
 }
 
 // SiteEventsPropertyKeys returns the property keys of the action's most recent events, distinct
@@ -40,7 +40,7 @@ func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteEventPropertyKeysResult{Keys: keys}, nil
+	return new(mapper.EventPropertyKeysToResult(resources.EventPropertyKeys{Keys: keys})), nil
 }
 
 func (h *Handlers) SiteEventsContactTimeline(ctx context.Context, params siteapi.SiteEventsContactTimelineParams) (*siteapi.SiteContactTimeline, error) {

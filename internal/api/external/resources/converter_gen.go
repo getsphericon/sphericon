@@ -47,6 +47,7 @@ import (
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	preset "github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -2492,10 +2493,22 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 	}
 	return externalapiPresenceOperator
 }
-func (c *ConverterImpl) PresetList(source pagination.NewestPage[external.PresetResource]) *external.PresetList {
+func (c *ConverterImpl) PresetList(source pagination.NewestPage[*preset.Preset]) *external.PresetList {
 	var externalapiPresetList external.PresetList
-	externalapiPresetList.Items = source.Items
+	externalapiPresetList.Items = make([]external.PresetResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiPresetList.Items[i] = c.PresetToResource(source.Items[i])
+	}
 	return &externalapiPresetList
+}
+func (c *ConverterImpl) PresetToResource(source *preset.Preset) external.PresetResource {
+	var externalapiPresetResource external.PresetResource
+	if source != nil {
+		externalapiPresetResource.Name = (*source).Name()
+		externalapiPresetResource.Description = (*source).Description()
+		externalapiPresetResource.ParamsSchema = presetParamsSchema((*source).ParamsSchema())
+	}
+	return externalapiPresetResource
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) external.ProviderLimitSource {
 	var externalapiProviderLimitSource external.ProviderLimitSource

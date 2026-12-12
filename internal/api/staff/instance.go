@@ -107,11 +107,7 @@ func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*st
 	if err != nil {
 		return nil, err
 	}
-	out := &staffapi.StaffActivityDestination{}
-	if row != nil {
-		out.Workspace.SetTo(mapper.ActivityWorkspaceToResource(row))
-	}
-	return out, nil
+	return new(mapper.ActivityDestinationToResource(row)), nil
 }
 
 // StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
