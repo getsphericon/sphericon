@@ -28,6 +28,21 @@ func namesOf(fields []validation.FieldRefusal) []string {
 	return lo.Map(fields, func(f validation.FieldRefusal, _ int) string { return f.Name })
 }
 
+// requireRefusedAt is that err refuses exactly one field, named path, and returns it.
+func requireRefusedAt(t *testing.T, err error, path string) validation.FieldRefusal {
+	t.Helper()
+	got := refusedFields(t, err)
+	require.Equal(t, []string{path}, namesOf(got))
+	return got[0]
+}
+
+// requireRefused is that Check refuses the document for the reason, at the path.
+func requireRefused(t *testing.T, tc refusal) {
+	t.Helper()
+	field := requireRefusedAt(t, emailblocks.Check([]byte(tc.doc), style), tc.path)
+	assert.Contains(t, field.Messages[0], tc.reason)
+}
+
 // inParagraph is a document of one paragraph, "p1", under a heading, "h1", holding content.
 func inParagraph(content string) []byte {
 	return []byte(`[{"id":"h1","type":"heading","props":{"level":1},"content":[],"children":[` +
@@ -215,13 +230,7 @@ var refusals = []refusal{
 // a person reads: the editor's Preview shows them.
 func TestCheckRefusesWithThePathAndTheReason(t *testing.T) {
 	for _, tc := range refusals {
-		t.Run(tc.name, func(t *testing.T) {
-			err := emailblocks.Check([]byte(tc.doc), style)
-
-			got := refusedFields(t, err)
-			require.Equal(t, []string{tc.path}, namesOf(got))
-			assert.Contains(t, got[0].Messages[0], tc.reason)
-		})
+		t.Run(tc.name, func(t *testing.T) { requireRefused(t, tc) })
 	}
 }
 
@@ -246,35 +255,27 @@ func TestCheckReturnsEveryViolation(t *testing.T) {
 	}, namesOf(got))
 }
 
-// A style is held to the rules of the Brand kit's values it is copied from.
+// A style is held to the rules of the Brand kit's values it is copied from, whether it comes with
+// a document (Check, its fields under "style.") or alone (CheckStyle, as the Brand kit holds its
+// message fields: each under its own name).
 func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
-	for _, tc := range styleRefusals {
-		t.Run(tc.name, func(t *testing.T) {
-			s := style
-			tc.style(&s)
+	for name, check := range map[string]struct {
+		prefix string
+		call   func(emailblocks.Style) error
+	}{
+		"with a document": {"style.", func(s emailblocks.Style) error { return emailblocks.Check([]byte(`[]`), s) }},
+		"alone":           {"", emailblocks.CheckStyle},
+	} {
+		for _, tc := range styleRefusals {
+			t.Run(name+"/"+tc.name, func(t *testing.T) {
+				s := style
+				tc.style(&s)
 
-			err := emailblocks.Check([]byte(`[]`), s)
+				field := requireRefusedAt(t, check.call(s), check.prefix+tc.field)
 
-			got := refusedFields(t, err)
-			require.Equal(t, []string{"style." + tc.field}, namesOf(got))
-			assert.Equal(t, []string{tc.reason}, got[0].Messages)
-		})
-	}
-}
-
-// The Brand kit holds its message fields to the same rules, each under its own name.
-func TestCheckStyleNamesTheStylesFields(t *testing.T) {
-	for _, tc := range styleRefusals {
-		t.Run(tc.name, func(t *testing.T) {
-			s := style
-			tc.style(&s)
-
-			err := emailblocks.CheckStyle(s)
-
-			got := refusedFields(t, err)
-			require.Equal(t, []string{tc.field}, namesOf(got))
-			assert.Equal(t, []string{tc.reason}, got[0].Messages)
-		})
+				assert.Equal(t, []string{tc.reason}, field.Messages)
+			})
+		}
 	}
 }
 
@@ -310,25 +311,14 @@ func TestCheckHoldsTheDocumentToTheLimits(t *testing.T) {
 	nestedDoc := func(depth int) string {
 		return strings.Repeat(`[{"type":"paragraph","children":`, depth) + "[]" + strings.Repeat("}]", depth)
 	}
-	cases := []struct {
-		name   string
-		doc    string
-		path   string
-		reason string
-	}{
+	cases := []refusal{
 		{"too large", `[{"type":"paragraph","content":[{"type":"text","text":"` + strings.Repeat("a", 300<<10) + `"}]}]`, "doc", "bytes and the limit is"},
 		{"too deep", nestedDoc(30), "doc" + strings.Repeat("[0].children", 24) + "[0]", "nests deeper than 24 levels"},
 		{"too many nodes", "[" + strings.Repeat(paragraph+",", 1600) + paragraph + "]", "doc", "more than 3000 blocks and inline content"},
 		{"absurdly deep JSON", strings.Repeat("[", 100000), "doc", "not valid JSON"},
 	}
 	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			err := emailblocks.Check([]byte(tc.doc), style)
-
-			got := refusedFields(t, err)
-			require.Equal(t, []string{tc.path}, namesOf(got))
-			assert.Contains(t, got[0].Messages[0], tc.reason)
-		})
+		t.Run(tc.name, func(t *testing.T) { requireRefused(t, tc) })
 	}
 }
 
