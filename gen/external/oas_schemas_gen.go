@@ -12747,6 +12747,9 @@ type ContactErasureInput struct {
 	Email OptEmailAddress `json:"email"`
 	// The anonymous visitor id to erase: an anonymous visitor and its events.
 	VisitorId OptString `json:"visitorId"`
+	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
+	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
+	VisitorNamespace OptVisitorNamespace `json:"visitorNamespace"`
 }
 
 // GetID returns the value of ID.
@@ -12764,6 +12767,11 @@ func (s *ContactErasureInput) GetVisitorId() OptString {
 	return s.VisitorId
 }
 
+// GetVisitorNamespace returns the value of VisitorNamespace.
+func (s *ContactErasureInput) GetVisitorNamespace() OptVisitorNamespace {
+	return s.VisitorNamespace
+}
+
 // SetID sets the value of ID.
 func (s *ContactErasureInput) SetID(val OptEntityId) {
 	s.ID = val
@@ -12777,6 +12785,11 @@ func (s *ContactErasureInput) SetEmail(val OptEmailAddress) {
 // SetVisitorId sets the value of VisitorId.
 func (s *ContactErasureInput) SetVisitorId(val OptString) {
 	s.VisitorId = val
+}
+
+// SetVisitorNamespace sets the value of VisitorNamespace.
+func (s *ContactErasureInput) SetVisitorNamespace(val OptVisitorNamespace) {
+	s.VisitorNamespace = val
 }
 
 // ContactErasuresCreateNoContent is response for ContactErasuresCreate operation.
@@ -13364,7 +13377,7 @@ type ContactExportEvent struct {
 	// Visitor id the event was tracked under.
 	VisitorId NilString `json:"visitorId"`
 	// The namespace of that visitor id; null when the event has no visitor.
-	VisitorNamespace NilContactExportVisitorNamespace `json:"visitorNamespace"`
+	VisitorNamespace NilVisitorNamespace `json:"visitorNamespace"`
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
 	// Email address associated with the event.
@@ -13399,7 +13412,7 @@ func (s *ContactExportEvent) GetVisitorId() NilString {
 }
 
 // GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactExportEvent) GetVisitorNamespace() NilContactExportVisitorNamespace {
+func (s *ContactExportEvent) GetVisitorNamespace() NilVisitorNamespace {
 	return s.VisitorNamespace
 }
 
@@ -13459,7 +13472,7 @@ func (s *ContactExportEvent) SetVisitorId(val NilString) {
 }
 
 // SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactExportEvent) SetVisitorNamespace(val NilContactExportVisitorNamespace) {
+func (s *ContactExportEvent) SetVisitorNamespace(val NilVisitorNamespace) {
 	s.VisitorNamespace = val
 }
 
@@ -14165,7 +14178,7 @@ type ContactExportVisitor struct {
 	// The visitor id the tracker or the platform assigned.
 	VisitorId string `json:"visitorId"`
 	// Whose id it is: the tracker's or a customer data platform's.
-	Namespace ContactExportVisitorNamespace `json:"namespace"`
+	Namespace VisitorNamespace `json:"namespace"`
 	// When the visitor was last seen.
 	LastSeenAt Timestamp `json:"lastSeenAt"`
 	// Creation timestamp.
@@ -14183,7 +14196,7 @@ func (s *ContactExportVisitor) GetVisitorId() string {
 }
 
 // GetNamespace returns the value of Namespace.
-func (s *ContactExportVisitor) GetNamespace() ContactExportVisitorNamespace {
+func (s *ContactExportVisitor) GetNamespace() VisitorNamespace {
 	return s.Namespace
 }
 
@@ -14208,7 +14221,7 @@ func (s *ContactExportVisitor) SetVisitorId(val string) {
 }
 
 // SetNamespace sets the value of Namespace.
-func (s *ContactExportVisitor) SetNamespace(val ContactExportVisitorNamespace) {
+func (s *ContactExportVisitor) SetNamespace(val VisitorNamespace) {
 	s.Namespace = val
 }
 
@@ -14220,57 +14233,6 @@ func (s *ContactExportVisitor) SetLastSeenAt(val Timestamp) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// The namespace of a visitor id: the tracker's, or that of the customer data platform whose
-// anonymousId it is (ADR 0236). The same text in two namespaces is two visitors.
-// Ref: #/components/schemas/ContactExportVisitorNamespace
-type ContactExportVisitorNamespace string
-
-const (
-	ContactExportVisitorNamespaceTracker     ContactExportVisitorNamespace = "tracker"
-	ContactExportVisitorNamespaceSegment     ContactExportVisitorNamespace = "segment"
-	ContactExportVisitorNamespaceRudderstack ContactExportVisitorNamespace = "rudderstack"
-)
-
-// AllValues returns all ContactExportVisitorNamespace values.
-func (ContactExportVisitorNamespace) AllValues() []ContactExportVisitorNamespace {
-	return []ContactExportVisitorNamespace{
-		ContactExportVisitorNamespaceTracker,
-		ContactExportVisitorNamespaceSegment,
-		ContactExportVisitorNamespaceRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ContactExportVisitorNamespace) MarshalText() ([]byte, error) {
-	switch s {
-	case ContactExportVisitorNamespaceTracker:
-		return []byte(s), nil
-	case ContactExportVisitorNamespaceSegment:
-		return []byte(s), nil
-	case ContactExportVisitorNamespaceRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ContactExportVisitorNamespace) UnmarshalText(data []byte) error {
-	switch ContactExportVisitorNamespace(data) {
-	case ContactExportVisitorNamespaceTracker:
-		*s = ContactExportVisitorNamespaceTracker
-		return nil
-	case ContactExportVisitorNamespaceSegment:
-		*s = ContactExportVisitorNamespaceSegment
-		return nil
-	case ContactExportVisitorNamespaceRudderstack:
-		*s = ContactExportVisitorNamespaceRudderstack
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type ContactExportsCreateOKApplicationOctetStream struct {
@@ -28421,72 +28383,6 @@ func (o NilContactCity) Ptr() *ContactCity {
 	return &v
 }
 
-// NewNilContactExportVisitorNamespace returns new NilContactExportVisitorNamespace with value set to v.
-func NewNilContactExportVisitorNamespace(v ContactExportVisitorNamespace) NilContactExportVisitorNamespace {
-	return NilContactExportVisitorNamespace{
-		Value: v,
-	}
-}
-
-// NilContactExportVisitorNamespace is nullable ContactExportVisitorNamespace.
-type NilContactExportVisitorNamespace struct {
-	Value ContactExportVisitorNamespace
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilContactExportVisitorNamespace) SetTo(v ContactExportVisitorNamespace) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilContactExportVisitorNamespace) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilContactExportVisitorNamespace) SetToNull() {
-	o.Null = true
-	var v ContactExportVisitorNamespace
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilContactExportVisitorNamespace) Get() (v ContactExportVisitorNamespace, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilContactExportVisitorNamespace) Or(d ContactExportVisitorNamespace) ContactExportVisitorNamespace {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilContactExportVisitorNamespaceFromPtr returns new NilContactExportVisitorNamespace with value set to *v.
-//
-// A nil v is null.
-func NewNilContactExportVisitorNamespaceFromPtr(v *ContactExportVisitorNamespace) NilContactExportVisitorNamespace {
-	if v == nil {
-		return NilContactExportVisitorNamespace{
-			Null: true,
-		}
-	}
-	return NewNilContactExportVisitorNamespace(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilContactExportVisitorNamespace) Ptr() *ContactExportVisitorNamespace {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilCountryCode returns new NilCountryCode with value set to v.
 func NewNilCountryCode(v CountryCode) NilCountryCode {
 	return NilCountryCode{
@@ -31120,6 +31016,72 @@ func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilVisitorNamespace returns new NilVisitorNamespace with value set to v.
+func NewNilVisitorNamespace(v VisitorNamespace) NilVisitorNamespace {
+	return NilVisitorNamespace{
+		Value: v,
+	}
+}
+
+// NilVisitorNamespace is nullable VisitorNamespace.
+type NilVisitorNamespace struct {
+	Value VisitorNamespace
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilVisitorNamespace) SetTo(v VisitorNamespace) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilVisitorNamespace) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilVisitorNamespace) SetToNull() {
+	o.Null = true
+	var v VisitorNamespace
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilVisitorNamespace) Get() (v VisitorNamespace, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilVisitorNamespace) Or(d VisitorNamespace) VisitorNamespace {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilVisitorNamespaceFromPtr returns new NilVisitorNamespace with value set to *v.
+//
+// A nil v is null.
+func NewNilVisitorNamespaceFromPtr(v *VisitorNamespace) NilVisitorNamespace {
+	if v == nil {
+		return NilVisitorNamespace{
+			Null: true,
+		}
+	}
+	return NewNilVisitorNamespace(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -36413,6 +36375,71 @@ func NewOptTrackingReasonFromPtr(v *TrackingReason) OptTrackingReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptTrackingReason) Ptr() *TrackingReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptVisitorNamespace returns new OptVisitorNamespace with value set to v.
+func NewOptVisitorNamespace(v VisitorNamespace) OptVisitorNamespace {
+	return OptVisitorNamespace{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptVisitorNamespace is optional VisitorNamespace.
+type OptVisitorNamespace struct {
+	Value VisitorNamespace
+	Set   bool
+}
+
+// IsSet returns true if OptVisitorNamespace was set.
+func (o OptVisitorNamespace) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptVisitorNamespace) Reset() {
+	var v VisitorNamespace
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptVisitorNamespace) SetTo(v VisitorNamespace) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptVisitorNamespace) Get() (v VisitorNamespace, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptVisitorNamespace) Or(d VisitorNamespace) VisitorNamespace {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptVisitorNamespaceFromPtr returns new OptVisitorNamespace with value set to *v.
+//
+// A nil v is not set.
+func NewOptVisitorNamespaceFromPtr(v *VisitorNamespace) OptVisitorNamespace {
+	if v == nil {
+		return OptVisitorNamespace{}
+	}
+	return NewOptVisitorNamespace(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptVisitorNamespace) Ptr() *VisitorNamespace {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -54122,6 +54149,57 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 		return nil
 	case UsedByKindEnrollment:
 		*s = UsedByKindEnrollment
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The namespace of a visitor id: the tracker's, or that of the customer data platform whose
+// anonymousId it is (ADR 0236). The same text in two namespaces is two visitors.
+// Ref: #/components/schemas/VisitorNamespace
+type VisitorNamespace string
+
+const (
+	VisitorNamespaceTracker     VisitorNamespace = "tracker"
+	VisitorNamespaceSegment     VisitorNamespace = "segment"
+	VisitorNamespaceRudderstack VisitorNamespace = "rudderstack"
+)
+
+// AllValues returns all VisitorNamespace values.
+func (VisitorNamespace) AllValues() []VisitorNamespace {
+	return []VisitorNamespace{
+		VisitorNamespaceTracker,
+		VisitorNamespaceSegment,
+		VisitorNamespaceRudderstack,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s VisitorNamespace) MarshalText() ([]byte, error) {
+	switch s {
+	case VisitorNamespaceTracker:
+		return []byte(s), nil
+	case VisitorNamespaceSegment:
+		return []byte(s), nil
+	case VisitorNamespaceRudderstack:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *VisitorNamespace) UnmarshalText(data []byte) error {
+	switch VisitorNamespace(data) {
+	case VisitorNamespaceTracker:
+		*s = VisitorNamespaceTracker
+		return nil
+	case VisitorNamespaceSegment:
+		*s = VisitorNamespaceSegment
+		return nil
+	case VisitorNamespaceRudderstack:
+		*s = VisitorNamespaceRudderstack
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

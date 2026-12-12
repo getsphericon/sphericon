@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // The unique constraint of the Erasures table (ADR 0106): one row per erasure.Requested Event.
@@ -63,7 +64,7 @@ func record(ctx context.Context, client *ent.Client, cipher *secrets.Cipher, env
 	create := client.Scoped(env.WorkspaceID).Erasure().Create().
 		SetErasureKey(env.ID).
 		SetSubjectID(e.SubjectID).
-		SetVisitorIds(append([]string{}, e.VisitorIDs...)).
+		SetVisitors(append([]visitornamespace.Visitor{}, e.Visitors...)).
 		SetErasedAt(env.OccurredAt)
 	if e.ContactID != 0 {
 		create.SetContactID(e.ContactID)

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/erasure"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,7 +53,7 @@ func TestExportErasuresAnnouncesAnErasureByContact(t *testing.T) {
 	require.NotNil(t, row, "the Erasure left a row")
 	assert.Equal(t, testhelper.ID(300), row["contactId"])
 	assert.Equal(t, "user-erin-300", row["subjectId"])
-	assert.Equal(t, []any{"vis-erasable-laptop"}, row["visitorIds"])
+	assert.Equal(t, []any{map[string]any{"visitorId": "vis-erasable-laptop", "namespace": "tracker"}}, row["visitors"])
 	assert.Equal(t, hexSHA256("+14155550300"), row["phoneHash"])
 	assert.NotEmpty(t, row["erasedAt"])
 }
@@ -88,7 +89,7 @@ func TestExportErasuresAnnouncesAnErasureByAddressAlone(t *testing.T) {
 	assert.Nil(t, row["contactId"])
 	assert.Nil(t, row["phoneHash"])
 	assert.Empty(t, row["subjectId"], "the address is not echoed as a subject id")
-	assert.Equal(t, []any{}, row["visitorIds"])
+	assert.Equal(t, []any{}, row["visitors"])
 }
 
 func TestExportErasuresRedeliveryWritesOneRow(t *testing.T) {
@@ -153,4 +154,27 @@ func TestExportErasuresNeverReadAnotherWorkspace(t *testing.T) {
 	require.Equal(t, []int64{fixtures.GlobexErasureID}, globexIDs)
 	acmeRow := acme.row(fixtures.GlobexErasureID)
 	assert.Nil(t, acmeRow, "Acme never sees Globex's row")
+}
+
+// The same text in two namespaces is two Visitors: the row of an Erasure names the namespace of each
+// visitor id it erased, so a consumer deletes the rows of that namespace alone (ADR 0236).
+func TestExportErasuresNamesTheNamespaceOfAnErasedVisitor(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scoped := env.DB.Scoped(fixtures.AcmeID)
+	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
+	const anonymousID = "rudder-anonymous-id"
+	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
+		EventSourceID: rudder, VisitorID: anonymousID, Action: "Platform Viewed"}))
+
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{
+		VisitorId:        externalapi.NewOptString(anonymousID),
+		VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceRudderstack),
+	}, externalapi.ContactErasuresCreateParams{})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
+
+	page := readExportErasures(t, exportClient(t, env, fixtures.AcmeID), "")
+	visitors := lo.Map(page.rows, func(r map[string]any, _ int) any { return r["visitors"] })
+	assert.Contains(t, visitors, any([]any{map[string]any{"visitorId": anonymousID, "namespace": "rudderstack"}}))
 }

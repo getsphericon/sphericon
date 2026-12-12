@@ -5,7 +5,7 @@
 // Handlers hand in a *ent.Scoped and domain-typed input (not their DTOs) and get back
 // the row or a domain refusal: ErrInvalidDomain (a 400), ErrAlreadyExists (a
 // 409), or ErrNotFound for an unknown id. The DKIM private key never leaves the module:
-// callers see the public record only, through Records.
+// callers see the public record only, in the View's Records.
 //
 // Verification stays a live DKIM check, with the DMARC lookup and the read of each email
 // Integration's envelope next to it (ADR 0010, ADR 0012, ADR 0184): Verify and Recheck look the
@@ -205,8 +205,8 @@ type DNSRecords struct {
 	DMARC Record
 }
 
-// Records derives the DNS records for a stored domain. The public key only.
-func (m *Module) Records(d *ent.SendingDomain) DNSRecords {
+// recordsFor derives the DNS records for a stored domain, the View's Records. The public key only.
+func recordsFor(d *ent.SendingDomain) DNSRecords {
 	dkimHost, dkimValue := DKIMRecord(d.DkimSelector, d.Domain, d.DkimPublicKey)
 	dmarcHost, dmarcValue := DMARCRecord(d.Domain)
 	rec := DNSRecords{
@@ -266,7 +266,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 		return pagination.Page[View]{}, err
 	}
 	return page.Map(func(d *ent.SendingDomain) View {
-		return View{Domain: d, Envelopes: envelopes[d.ID]}
+		return newView(d, envelopes[d.ID])
 	}), nil
 }
 
@@ -283,7 +283,7 @@ func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestPar
 		return pagination.NewestPage[View]{}, err
 	}
 	return page.Map(func(d *ent.SendingDomain) View {
-		return View{Domain: d, Envelopes: envelopes[d.ID]}
+		return newView(d, envelopes[d.ID])
 	}), nil
 }
 

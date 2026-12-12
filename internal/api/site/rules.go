@@ -11,7 +11,7 @@ import (
 func (h *Handlers) SiteRulesList(ctx context.Context, params siteapi.SiteRulesListParams) (*siteapi.SiteRulesListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.rules.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
+	page, err := h.Rules.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -26,7 +26,7 @@ func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateR
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Create(ctx, ws, in)
+	r, err := h.Rules.Create(ctx, ws, in)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateR
 func (h *Handlers) SiteRulesGet(ctx context.Context, params siteapi.SiteRulesGetParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Get(ctx, ws, resources.EntityKey(params.ID))
+	r, err := h.Rules.Get(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Update(ctx, ws, resources.EntityKey(params.ID), in)
+	r, err := h.Rules.Update(ctx, ws, resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRulesDeleteParams) error {
 	ws := workspaceScope(ctx)
 
-	err := h.rules.Delete(ctx, ws, resources.EntityKey(params.ID))
+	err := h.Rules.Delete(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return err
 	}
@@ -84,7 +84,7 @@ func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRules
 func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteRulesPublishParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Publish(ctx, ws, resources.EntityKey(params.ID), int64(req.Revision))
+	r, err := h.Rules.Publish(ctx, ws, resources.EntityKey(params.ID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +99,7 @@ func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionIn
 func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRulesRevertParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Revert(ctx, ws, resources.EntityKey(params.ID), nil)
+	r, err := h.Rules.Revert(ctx, ws, resources.EntityKey(params.ID), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRules
 func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteRulesDeactivateParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
-	r, err := h.rules.Deactivate(ctx, ws, resources.EntityKey(params.ID))
+	r, err := h.Rules.Deactivate(ctx, ws, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteR
 func (h *Handlers) SiteRulesDryRun(ctx context.Context, req *siteapi.DryRunRuleInput, params siteapi.SiteRulesDryRunParams) (*siteapi.RuleDryRunResource, error) {
 	ws := workspaceScope(ctx)
 
-	dry, err := h.rules.DryRun(ctx, ws, resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
+	dry, err := h.Rules.DryRun(ctx, ws, resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +141,7 @@ func (h *Handlers) SiteRulesDryRun(ctx context.Context, req *siteapi.DryRunRuleI
 func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteRuleFiringsListParams) (*siteapi.SiteRuleFiringsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	page, err := h.rules.Firings(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.FiringsFilter(params))
+	page, err := h.Rules.Firings(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.FiringsFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +151,7 @@ func (h *Handlers) SiteRuleFiringsList(ctx context.Context, params siteapi.SiteR
 // SiteRulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft
 // since it was last published and the hosts of the HTTP Actions it adds.
 func (h *Handlers) SiteRulesReview(ctx context.Context, params siteapi.SiteRulesReviewParams) (*siteapi.RuleDraftReview, error) {
-	r, err := h.rules.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	r, err := h.Rules.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

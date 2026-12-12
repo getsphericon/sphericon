@@ -17,8 +17,10 @@ class CreateUnsubscribeInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    from .consent_channel import ConsentChannel
+
     # The Channel the destination opted out on; `email` when omitted
-    channel: Optional[ConsentChannel] = None
+    channel: Optional[ConsentChannel] = ConsentChannel("email")
     # What opted out: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the Workspace; an SMS opt-out covers every sender of the Workspace
     destination: Optional[str] = None
     # The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel

@@ -17704,48 +17704,6 @@ func (s *ContactExportVisitor) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ContactExportVisitorNamespace as json.
-func (s ContactExportVisitorNamespace) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ContactExportVisitorNamespace from json.
-func (s *ContactExportVisitorNamespace) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ContactExportVisitorNamespace to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ContactExportVisitorNamespace(v) {
-	case ContactExportVisitorNamespaceTracker:
-		*s = ContactExportVisitorNamespaceTracker
-	case ContactExportVisitorNamespaceSegment:
-		*s = ContactExportVisitorNamespaceSegment
-	case ContactExportVisitorNamespaceRudderstack:
-		*s = ContactExportVisitorNamespaceRudderstack
-	default:
-		*s = ContactExportVisitorNamespace(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ContactExportVisitorNamespace) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ContactExportVisitorNamespace) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ContactImportAttribute as json.
 func (s ContactImportAttribute) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -39868,50 +39826,6 @@ func (s *NilConfirmationProvenance) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes ContactExportVisitorNamespace as json.
-func (o NilContactExportVisitorNamespace) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	e.Str(string(o.Value))
-}
-
-// Decode decodes ContactExportVisitorNamespace from json.
-func (o *NilContactExportVisitorNamespace) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilContactExportVisitorNamespace to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v ContactExportVisitorNamespace
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilContactExportVisitorNamespace) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilContactExportVisitorNamespace) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ContactImportDateFormat as json.
 func (o NilContactImportDateFormat) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -41811,6 +41725,50 @@ func (s NilTimestamp) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilTimestamp) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VisitorNamespace as json.
+func (o NilVisitorNamespace) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes VisitorNamespace from json.
+func (o *NilVisitorNamespace) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilVisitorNamespace to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v VisitorNamespace
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilVisitorNamespace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilVisitorNamespace) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -75158,6 +75116,7 @@ func (s *SiteCreateSuppressionInput) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode SiteCreateSuppressionInput to nil")
 	}
 	var requiredBitSet [1]uint8
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -122181,6 +122140,48 @@ func (s UserName) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *UserName) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VisitorNamespace as json.
+func (s VisitorNamespace) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes VisitorNamespace from json.
+func (s *VisitorNamespace) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode VisitorNamespace to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch VisitorNamespace(v) {
+	case VisitorNamespaceTracker:
+		*s = VisitorNamespaceTracker
+	case VisitorNamespaceSegment:
+		*s = VisitorNamespaceSegment
+	case VisitorNamespaceRudderstack:
+		*s = VisitorNamespaceRudderstack
+	default:
+		*s = VisitorNamespace(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s VisitorNamespace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *VisitorNamespace) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

@@ -2130,7 +2130,7 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetContactID(*src.ContactID)
 				}
 				b.SetSubjectID(src.SubjectID)
-				b.SetVisitorIds(src.VisitorIds)
+				b.SetVisitors(src.Visitors)
 				if src.EmailHashEncrypted != nil {
 					b.SetEmailHashEncrypted(*src.EmailHashEncrypted)
 				}

@@ -13,14 +13,14 @@ import (
 // (whatever the address, ADR 0031). No session starts and no Workspace is made here; they
 // follow the proof.
 func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpInput) (*siteapi.SiteVerificationRequestAcceptedHeaders, error) {
-	res, err := h.signUp.SignUp(ctx, inputs.SignUp(req))
+	res, err := h.SignUp.SignUp(ctx, inputs.SignUp(req))
 	if err != nil {
 		return nil, err
 	}
 	accepted := &siteapi.SiteVerificationRequestAcceptedHeaders{}
 	if res.Browser != "" {
 		accepted.Response.NextRequestAt = problem.NextRequestAt(res.Verification.NextRequestAt)
-		accepted.SetCookie = siteapi.NewOptString(h.sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String())
+		accepted.SetCookie = siteapi.NewOptString(h.Sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String())
 	}
 	return accepted, nil
 }
@@ -34,7 +34,7 @@ func (h *Handlers) SiteAuthSignUp(ctx context.Context, req *siteapi.SiteSignUpIn
 func (h *Handlers) SiteAuthResendVerification(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthResendVerificationParams) (*siteapi.SiteVerificationRequestAccepted, error) {
 	resend := inputs.ResendVerification(req)
 	resend.Browser = params.SIGNUPBROWSER.Or("")
-	schedule, err := h.requests.Verification(ctx, resend)
+	schedule, err := h.Requests.Verification(ctx, resend)
 	if err != nil {
 		return nil, err
 	}

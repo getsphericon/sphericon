@@ -20,18 +20,18 @@ import (
 // of the login and sign up pages (empty when none is configured), and whether sign-up is open
 // (ADR 0237), asked at every request so that a Staff member's closing shows at once.
 func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSigninProviders, error) {
-	signUpOpen, err := h.instance.SignUpOpen(ctx)
+	signUpOpen, err := h.Instance.SignUpOpen(ctx)
 	if err != nil {
 		return nil, err
 	}
-	enabled := h.signin.Enabled()
+	enabled := h.Signin.Enabled()
 	items := make([]siteapi.SiteSigninProvider, len(enabled))
 	for i, p := range enabled {
 		items[i] = siteapi.SiteSigninProvider{Name: p.Name, DisplayName: p.DisplayName}
 	}
 	res := &siteapi.SiteSigninProviders{Items: items, SignUpOpen: signUpOpen}
 	// The widget's site key, only while the bot check is on (ADR 0237).
-	if key := h.botCheck.SiteKey(); key != "" {
+	if key := h.BotCheck.SiteKey(); key != "" {
 		res.TurnstileSiteKey = siteapi.NewOptString(key)
 	}
 	return res, nil
@@ -41,18 +41,18 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 // the signed flow cookie with the `return_to` that survived validation, and redirects the
 // browser to the provider.
 func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAuthSigninStartParams) (*siteapi.SiteAuthSigninStartFound, error) {
-	authURL, flow, err := h.signin.Start(params.Provider, signinprovider.SafeReturnTo(params.ReturnTo.Or("")))
+	authURL, flow, err := h.Signin.Start(params.Provider, signinprovider.SafeReturnTo(params.ReturnTo.Or("")))
 	if err != nil {
 		return nil, err
 	}
 	flow.Invitation = params.Invitation.Or("")
-	sealed, err := h.signin.SealFlow(flow)
+	sealed, err := h.Signin.SealFlow(flow)
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteAuthSigninStartFound{
 		Location:  authURL,
-		SetCookie: h.sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
+		SetCookie: h.Sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
 	}, nil
 }
 
@@ -63,10 +63,10 @@ func (h *Handlers) SiteAuthSigninStart(_ context.Context, params siteapi.SiteAut
 // anything. The sign-in itself is the Sign-up module's (signup.Module.SignInWithProvider); what it
 // did becomes the cookie or the redirect here.
 func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.SiteAuthSigninCallbackParams) (*siteapi.SiteAuthSigninCallbackFound, error) {
-	if !h.signin.Has(params.Provider) {
+	if !h.Signin.Has(params.Provider) {
 		return h.signinRefused(signinprovider.Flow{}, signinprovider.ReasonProviderUnavailable), nil
 	}
-	flow, err := h.signin.OpenFlow(params.SIGNIN.Or(""), params.Provider)
+	flow, err := h.Signin.OpenFlow(params.SIGNIN.Or(""), params.Provider)
 	if err != nil || !flow.StateMatches(params.State.Or("")) {
 		return h.signinRefused(signinprovider.Flow{}, signinprovider.ReasonInvalidState), nil
 	}
@@ -80,10 +80,10 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 	session := params.JWT.Or("")
 	in := inputs.SigninCallback(params)
 	in.Flow = flow
-	if id, epoch, ok := h.sessions.Holder(session); ok {
+	if id, epoch, ok := h.Sessions.Holder(session); ok {
 		in.Session = users.SessionHolder{UserID: id, Epoch: epoch}
 	}
-	res, err := h.signUp.SignInWithProvider(ctx, in)
+	res, err := h.SignUp.SignInWithProvider(ctx, in)
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok {
 		return h.signinRefused(flow, refused.Reason), nil
 	}
@@ -92,14 +92,14 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 	}
 	switch res.Outcome {
 	case signup.PendingSignupKept:
-		token, err := h.links.PendingSignupReference(res.Pending)
+		token, err := h.Links.PendingSignupReference(res.Pending)
 		if err != nil {
 			return nil, err
 		}
 		return h.signinHeld(flow, token), nil
 	case signup.SecondFactorDue:
 		// The login page finishes it through the same second step as after a password.
-		challenge, err := h.login.Challenge(res.User, res.ChallengeBinding, flow.Provider, res.At)
+		challenge, err := h.UserLogin.Challenge(res.User, res.ChallengeBinding, flow.Provider, res.At)
 		if err != nil {
 			return nil, err
 		}
@@ -110,14 +110,14 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 		}
 		return &siteapi.SiteAuthSigninCallbackFound{
 			Location:  pagelinks.LoginSecondFactor().With(next).String(),
-			SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
+			SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 		}, nil
 	case signup.IdentityLinked:
 		// Signing in again with a provider account the User already had is a fresh provider
 		// login. A provider account added now proves nothing about the person (a stolen session
 		// could add its own), so the session keeps the login time it had; every other session
 		// goes on.
-		sess, _ := h.sessions.SessionOf(session)
+		sess, _ := h.Sessions.SessionOf(session)
 		if !res.Added {
 			sess.ProviderLoginAt = res.At
 		}
@@ -132,7 +132,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 // sign-in landed on, to the page the flow began from, or to the home page (the settings page
 // for a link).
 func (h *Handlers) signinLanded(flow signinprovider.Flow, sess auth.Session, res *signup.ProviderSignInResult) (*siteapi.SiteAuthSigninCallbackFound, error) {
-	cookie, err := h.sessions.Issue(res.User, sess)
+	cookie, err := h.Sessions.Issue(res.User, sess)
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ func flowPage(flow signinprovider.Flow, refused bool) applink.Link {
 func (h *Handlers) signinRefused(flow signinprovider.Flow, reason signinprovider.Reason) *siteapi.SiteAuthSigninCallbackFound {
 	return &siteapi.SiteAuthSigninCallbackFound{
 		Location:  flowPage(flow, true).With(url.Values{"error": {string(reason)}}).String(),
-		SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
+		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 	}
 }
 

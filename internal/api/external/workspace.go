@@ -11,7 +11,7 @@ import (
 // (ADR 0067) and its sends over the last 24 hours, and its sending rules (ADR 0134, ADR 0137), which
 // no operation of the surface changes; the Send cap is null when none applies.
 func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceResourceHeaders, error) {
-	sum, err := h.workspaceView.Of(ctx, auth.TokenScoped(ctx))
+	sum, err := h.WorkspaceView.Of(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 // WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in
 // (ADR 0163).
 func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (*externalapi.ControlGroupReportHeaders, error) {
-	periods, err := h.revenues.ControlGroupReport(ctx, auth.TokenScoped(ctx))
+	periods, err := h.Revenues.ControlGroupReport(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}

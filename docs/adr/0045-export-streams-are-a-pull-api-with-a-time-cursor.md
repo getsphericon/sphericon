@@ -32,7 +32,7 @@ endpoints keep their plain JSON; they push single events and are not a bulk tran
   written on every open and click, so that lock would throttle the hot path.
 - **A removed row is announced, never silent.** Erasure deletes customer-tracked Events, so a cursor
   cannot show it. The `erasures` stream carries the keys Erasure matched on (`contact_id`,
-  `subject_id`, `visitor_ids`, and SHA-256 hashes of the lowercased address and phone, never the
+  `subject_id`, `visitors` (each visitor id with its namespace, ADR 0236), and SHA-256 hashes of the lowercased address and phone, never the
   address itself), so the consumer deletes the same rows. The hashes are computed before the
   `contact.erased` message is published, so no address sits in the outbox. A phone's hash is
   reversed by trying every number, so the Erasures table stores both hashes sealed with the

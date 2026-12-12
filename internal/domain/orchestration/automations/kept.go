@@ -46,9 +46,10 @@ type KeptResponse struct {
 
 // KeptEvents are the copies the Enrollment run keeps, by name in its order: run is read with its
 // version and its Step records that keep something, as Enrollment and Enrollments read it, so it is
-// none for a run read without them, and for one that has ended, which keeps none.
+// none for a run read without them, and for one that has ended, which keeps none. A run with no
+// such record builds no Step index.
 func KeptEvents(run *ent.AutomationRun) []KeptEvent {
-	if run.Edges.Version == nil {
+	if run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
 		return nil
 	}
 	kept := keptByName(automationstep.NewIndex(run.Edges.Version.Steps), run.Edges.StepRecords)
@@ -63,7 +64,7 @@ func KeptEvents(run *ent.AutomationRun) []KeptEvent {
 // KeptResponses are the responses the Enrollment run keeps of its HTTP steps, by name in its order,
 // read as KeptEvents reads the copies of Events.
 func KeptResponses(run *ent.AutomationRun) []KeptResponse {
-	if run.Edges.Version == nil {
+	if run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
 		return nil
 	}
 	index := automationstep.NewIndex(run.Edges.Version.Steps)

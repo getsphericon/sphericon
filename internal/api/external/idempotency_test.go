@@ -93,6 +93,27 @@ func TestARepeatReplaysTheStoredAnswerByteForByteAndSaysSo(t *testing.T) {
 	assert.Equal(t, "true", second.Header().Get("Idempotent-Replayed"))
 }
 
+func TestAKeyHoldsWhateverTheCaseOfTheBearerScheme(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
+	body := `{"email":"lower@example.com"}`
+	send := func() *httptest.ResponseRecorder {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(body))
+		req.Header.Set("Authorization", "bearer "+bearer)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Idempotency-Key", "lower-1")
+		return env.Serve(req)
+	}
+
+	first := send()
+	second := send()
+
+	require.Equal(t, http.StatusCreated, first.Code)
+	assert.Equal(t, "true", second.Header().Get("Idempotent-Replayed"))
+	kept := keysNamed(t, env, "lower-1")
+	assert.Equal(t, []string{"lower-1"}, kept)
+}
+
 func TestARefusalIsKeptToo(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)

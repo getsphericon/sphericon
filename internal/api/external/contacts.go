@@ -14,7 +14,7 @@ import (
 )
 
 func (h *Handlers) ContactsList(ctx context.Context, params externalapi.ContactsListParams) (*externalapi.ContactListHeaders, error) {
-	page, err := h.contacts.Page(ctx, auth.TokenScoped(ctx), inputs.ContactsPage(params))
+	page, err := h.Contacts.Page(ctx, auth.TokenScoped(ctx), inputs.ContactsPage(params))
 	if err != nil {
 		return nil, err
 	}
@@ -23,7 +23,7 @@ func (h *Handlers) ContactsList(ctx context.Context, params externalapi.Contacts
 }
 
 func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {
-	c, err := h.contacts.Create(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactCreate(req))
+	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateCo
 func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {
 	id := resources.EntityKey(params.ID)
 
-	c, err := h.contacts.Get(ctx, auth.TokenScoped(ctx), id)
+	c, err := h.Contacts.Get(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	if err != nil {
 		return nil, err
 	}
-	c, err := h.contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
+	c, err := h.Contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +71,7 @@ func tokenRequester(ctx context.Context) contacterasure.Requester {
 func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) (*externalapi.ContactsDeleteNoContent, error) {
 	id := resources.EntityKey(params.ID)
 
-	err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
+	err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
 		tokenRequester(ctx))
 	if err != nil {
 		return nil, err
@@ -83,7 +83,7 @@ func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.Contac
 // personal data is in a URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id.
 // Exactly one identifier is required: the erasure use case refuses anything else.
 func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.ContactErasureInput, _ externalapi.ContactErasuresCreateParams) (*externalapi.ContactErasuresCreateNoContent, error) {
-	if err := h.erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx)); err != nil {
+	if err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), inputs.ContactErasureIdentifier(req), tokenRequester(ctx)); err != nil {
 		return nil, err
 	}
 	return &externalapi.ContactErasuresCreateNoContent{}, nil
@@ -91,7 +91,7 @@ func (h *Handlers) ContactErasuresCreate(ctx context.Context, req *externalapi.C
 
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResultHeaders, error) {
-	upserted, err := h.contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactIntakes(req.Contacts))
+	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contact.SourceAPI, inputs.ContactIntakes(req.Contacts))
 	if err != nil {
 		return nil, err
 	}

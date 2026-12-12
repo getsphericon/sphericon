@@ -57,10 +57,11 @@ public class ContactErasureInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("email", (n) -> { this.setEmail(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
+        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getEnumValue(VisitorNamespace::forValue)); });
         return deserializerMap;
     }
     /**
@@ -80,6 +81,14 @@ public class ContactErasureInput implements BackedModel, Parsable {
         return this.backingStore.get("visitorId");
     }
     /**
+     * Gets the visitorNamespace property value. Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+     * @return a {@link VisitorNamespace}
+     */
+    @jakarta.annotation.Nullable
+    public VisitorNamespace getVisitorNamespace() {
+        return this.backingStore.get("visitorNamespace");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -88,6 +97,7 @@ public class ContactErasureInput implements BackedModel, Parsable {
         writer.writeStringValue("email", this.getEmail());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("visitorId", this.getVisitorId());
+        writer.writeEnumValue("visitorNamespace", this.getVisitorNamespace());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -117,5 +127,12 @@ public class ContactErasureInput implements BackedModel, Parsable {
      */
     public void setVisitorId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("visitorId", value);
+    }
+    /**
+     * Sets the visitorNamespace property value. Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+     * @param value Value to set for the visitorNamespace property.
+     */
+    public void setVisitorNamespace(@jakarta.annotation.Nullable final VisitorNamespace value) {
+        this.backingStore.set("visitorNamespace", value);
     }
 }

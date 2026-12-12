@@ -9,7 +9,7 @@ import (
 
 // AttentionGet reads the same live report as the console.
 func (h *Handlers) AttentionGet(ctx context.Context) (*externalapi.AttentionListHeaders, error) {
-	items, err := h.attention.Items(ctx, auth.TokenScoped(ctx))
+	items, err := h.Attention.Items(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}

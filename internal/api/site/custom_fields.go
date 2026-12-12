@@ -15,7 +15,7 @@ import (
 func (h *Handlers) SiteCustomFieldsList(ctx context.Context, _ siteapi.SiteCustomFieldsListParams) (*siteapi.SiteCustomFieldsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	items, err := h.contacts.CustomFields(ctx, scoped)
+	items, err := h.Contacts.CustomFields(ctx, scoped)
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (h *Handlers) SiteCustomFieldsList(ctx context.Context, _ siteapi.SiteCusto
 
 // SiteCustomFieldsGet returns one Custom field of the Workspace; an unknown id is a 404.
 func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteCustomFieldsGetParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.contacts.CustomField(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	field, err := h.Contacts.CustomField(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteC
 // SiteCustomFieldsUpdate renames a Custom field or changes its type through the Custom field
 // retyping use case (owners and admins: the operation's Permission).
 func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.SiteUpdateCustomFieldInput, params siteapi.SiteCustomFieldsUpdateParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.customFieldRetyping.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.CustomFieldUpdate(req))
+	field, err := h.CustomFieldRetyping.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.CustomFieldUpdate(req))
 	if err != nil {
 		return nil, err
 	}

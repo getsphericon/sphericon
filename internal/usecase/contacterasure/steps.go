@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // detachOptOuts keeps the Unsubscribe and active Suppression rows, which are keyed by
@@ -215,8 +216,10 @@ func publishErased(ctx context.Context, s *ent.Scoped, t *Target, pub events.Pur
 		RequesterKind:  t.Requester.Kind,
 		RequesterID:    t.Requester.ID,
 		ContactID:      t.ContactID,
-		VisitorIDs:     lo.Map(t.Visitors, func(v events.VisitorRef, _ int) string { return v.VisitorID }),
-		EmailHash:      hash(t.Email),
-		PhoneHash:      hash(t.Phone),
+		Visitors: lo.Map(t.Visitors, func(v events.VisitorRef, _ int) visitornamespace.Visitor {
+			return visitornamespace.Visitor{VisitorID: v.VisitorID, Namespace: v.Namespace}
+		}),
+		EmailHash: hash(t.Email),
+		PhoneHash: hash(t.Phone),
 	})
 }

@@ -40,6 +40,15 @@ module Sphericon
           @backing_store.set("visitorId", value)
         end
 
+        # Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+        def visitor_namespace
+          @backing_store.get("visitorNamespace")
+        end
+
+        def visitor_namespace=(value)
+          @backing_store.set("visitorNamespace", value)
+        end
+
         # Instantiates a new ContactErasureInput and sets the default values.
         # @return a void
         def initialize
@@ -61,7 +70,8 @@ module Sphericon
           {
             "email" => ->(n) { @backing_store.set("email", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) }
+            "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) },
+            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_enum_value(Sphericon::Generated::Models::VisitorNamespace)) }
           }
         end
 
@@ -74,6 +84,7 @@ module Sphericon
           writer.write_string_value("email", @backing_store.get("email"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("visitorId", @backing_store.get("visitorId"))
+          writer.write_enum_value("visitorNamespace", @backing_store.get("visitorNamespace"))
         end
       end
     end

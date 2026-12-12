@@ -15,13 +15,13 @@ import (
 // enrollment, and how many Recovery codes are left (never the codes).
 func (h *Handlers) SiteSecondFactorGetStatus(ctx context.Context) (*siteapi.SiteSecondFactorStatus, error) {
 	u := sessionUser(ctx)
-	st, err := h.secondFactor.Status(ctx, u.ID)
+	st, err := h.SecondFactor.Status(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteSecondFactorStatus{
 		Enabled: st.Enabled, Pending: st.Pending, RecoveryCodesRemaining: narrow.Int32(st.RecoveryCodesRemaining),
-		PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.now()),
+		PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.Clock()),
 	}, nil
 }
 
@@ -29,7 +29,7 @@ func (h *Handlers) SiteSecondFactorGetStatus(ctx context.Context) (*siteapi.Site
 // their identity (the module's step): a hijacked session alone cannot enroll a factor of its own.
 func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *siteapi.SiteSecondFactorStartInput) (*siteapi.SiteSecondFactorEnrollment, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
-	e, err := h.secondFactor.StartEnrollment(ctx, u, proof)
+	e, err := h.SecondFactor.StartEnrollment(ctx, u, proof)
 	if err != nil {
 		return nil, err
 	}
@@ -43,11 +43,11 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.SecondFactorConfirm(req)
 	in.Proof = proof
-	issued, err := h.secondFactor.ConfirmEnrollment(ctx, u, in)
+	issued, err := h.SecondFactor.ConfirmEnrollment(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(issued.User, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(issued.User, currentSession(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -58,11 +58,11 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 // password is proven, and reissues the acting session.
 func (h *Handlers) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, req *siteapi.SiteRecoveryCodesInput) (*siteapi.SiteRecoveryCodesHeaders, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
-	issued, err := h.secondFactor.RegenerateRecoveryCodes(ctx, u, proof)
+	issued, err := h.SecondFactor.RegenerateRecoveryCodes(ctx, u, proof)
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(issued.User, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(issued.User, currentSession(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -75,11 +75,11 @@ func (h *Handlers) SiteSecondFactorDisable(ctx context.Context, req *siteapi.Sit
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.SecondFactorDisable(req)
 	in.Proof = proof
-	saved, err := h.secondFactor.Disable(ctx, u, in)
+	saved, err := h.SecondFactor.Disable(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(saved, currentSession(ctx).WithoutSecondFactor())
+	cookie, err := h.Sessions.Issue(saved, currentSession(ctx).WithoutSecondFactor())
 	if err != nil {
 		return nil, err
 	}

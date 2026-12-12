@@ -14,7 +14,7 @@ import (
 func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (*siteapi.SiteContactsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.contacts.ListWithStates(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsListFilter(params))
+	page, err := h.Contacts.ListWithStates(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), inputs.ContactsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteCont
 func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCreateContactInput, _ siteapi.SiteContactsCreateParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	c, err := h.contacts.Create(ctx, scoped, contact.SourceManual, inputs.ContactCreate(req))
+	c, err := h.Contacts.Create(ctx, scoped, contact.SourceManual, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCrea
 func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteContactsGetParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	c, err := h.contacts.Get(ctx, scoped, resources.EntityKey(params.ID))
+	c, err := h.Contacts.Get(ctx, scoped, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	c, err := h.contacts.Update(ctx, scoped, id, inputs.ContactUpdate(req))
+	c, err := h.Contacts.Update(ctx, scoped, id, inputs.ContactUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func (h *Handlers) SiteContactsDelete(ctx context.Context, params siteapi.SiteCo
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	err := h.erasure.Erase(ctx, scoped, contacterasure.Identifier{ContactID: id},
+	err := h.Erasure.Erase(ctx, scoped, contacterasure.Identifier{ContactID: id},
 		contacterasure.Requester{Kind: contacterasure.RequesterUser, ID: auth.GetSiteAuth(ctx).User.ID})
 	if err != nil {
 		return err

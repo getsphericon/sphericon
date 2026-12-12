@@ -73,11 +73,11 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Gets the namespace property value. Whose id it is: the tracker's or a customer data platform's
-     * @return ContactExportVisitorNamespace|null
+     * @return VisitorNamespace|null
     */
-    public function getEscapedNamespace(): ?ContactExportVisitorNamespace {
+    public function getEscapedNamespace(): ?VisitorNamespace {
         $val = $this->getBackingStore()->get('escapedNamespace');
-        if (is_null($val) || $val instanceof ContactExportVisitorNamespace) {
+        if (is_null($val) || $val instanceof VisitorNamespace) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'escapedNamespace'");
@@ -91,7 +91,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
-            'namespace' => fn(ParseNode $n) => $o->setEscapedNamespace($n->getEnumValue(ContactExportVisitorNamespace::class)),
+            'namespace' => fn(ParseNode $n) => $o->setEscapedNamespace($n->getEnumValue(VisitorNamespace::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'lastSeenAt' => fn(ParseNode $n) => $o->setLastSeenAt($n->getDateTimeValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
@@ -173,9 +173,9 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
 
     /**
      * Sets the namespace property value. Whose id it is: the tracker's or a customer data platform's
-     * @param ContactExportVisitorNamespace|null $value Value to set for the namespace property.
+     * @param VisitorNamespace|null $value Value to set for the namespace property.
     */
-    public function setEscapedNamespace(?ContactExportVisitorNamespace $value): void {
+    public function setEscapedNamespace(?VisitorNamespace $value): void {
         $this->getBackingStore()->set('escapedNamespace', $value);
     }
 

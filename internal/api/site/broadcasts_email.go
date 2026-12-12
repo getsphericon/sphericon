@@ -31,7 +31,7 @@ func emailBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
 
 // SiteEmailBroadcastsCreate makes a draft email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateEmailBroadcastInput, _ siteapi.SiteEmailBroadcastsCreateParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.broadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.EmailBroadcastCreate(req))
+	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.EmailBroadcastCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.S
 
 // SiteEmailBroadcastsGet reads an email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.SiteEmailBroadcastsGetParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.broadcastViews.GetOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.Si
 
 // SiteEmailBroadcastsUpdate saves a draft email Broadcast whole (ADR 0203).
 func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateEmailBroadcastInput, params siteapi.SiteEmailBroadcastsUpdateParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.broadcastViews.UpdateOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID), inputs.EmailBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID), inputs.EmailBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 // SiteEmailBroadcastsTestSend sends an email Broadcast's rendered preview to the address the author
 // types: no recipient rows, no tracking, never the audience.
 func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
-	res, err := h.broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.EmailTestAddress(req))
+	res, err := h.Broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.EmailTestAddress(req))
 	if err != nil {
 		return nil, err
 	}

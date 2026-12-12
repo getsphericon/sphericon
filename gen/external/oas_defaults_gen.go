@@ -3,6 +3,22 @@
 package externalapi
 
 // setDefaults set default value of fields.
+func (s *CreateSuppressionInput) setDefaults() {
+	{
+		val := SuppressionChannel("email")
+		s.Channel.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *CreateUnsubscribeInput) setDefaults() {
+	{
+		val := ConsentChannel("email")
+		s.Channel.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *EventTriggerInput) setDefaults() {
 	{
 		val := EntryPolicy("once")
@@ -11,6 +27,14 @@ func (s *EventTriggerInput) setDefaults() {
 	{
 		val := int32(1)
 		s.CooldownHours.SetTo(EntryCooldownHours(val))
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *LookupDestinationInput) setDefaults() {
+	{
+		val := ConsentChannel("email")
+		s.Channel.SetTo(val)
 	}
 }
 

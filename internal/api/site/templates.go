@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteTemplatesList(ctx context.Context, params siteapi.SiteTemplatesListParams) (*siteapi.SiteTemplatesListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.templates.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
+	page, err := h.Templates.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -23,7 +23,7 @@ func (h *Handlers) SiteTemplatesList(ctx context.Context, params siteapi.SiteTem
 func (h *Handlers) SiteTemplatesCreate(ctx context.Context, req *siteapi.SiteCreateTemplateInput, _ siteapi.SiteTemplatesCreateParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
-	saved, err := h.templateViews.Create(ctx, scoped, inputs.TemplateCreate(req))
+	saved, err := h.TemplateViews.Create(ctx, scoped, inputs.TemplateCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemp
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	saved, err := h.templateViews.Get(ctx, scoped, id)
+	saved, err := h.TemplateViews.Get(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpd
 
 	id := resources.EntityKey(params.ID)
 
-	saved, err := h.templateViews.Update(ctx, scoped, id, inputs.TemplateUpdate(req))
+	saved, err := h.TemplateViews.Update(ctx, scoped, id, inputs.TemplateUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +60,7 @@ func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteT
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	err := h.templates.Delete(ctx, scoped, id)
+	err := h.Templates.Delete(ctx, scoped, id)
 	if err != nil {
 		return err
 	}

@@ -77,7 +77,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("lastSeenAt", (n) -> { this.setLastSeenAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("namespace", (n) -> { this.setNamespace(n.getEnumValue(ContactExportVisitorNamespace::forValue)); });
+        deserializerMap.put("namespace", (n) -> { this.setNamespace(n.getEnumValue(VisitorNamespace::forValue)); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
         return deserializerMap;
     }
@@ -99,10 +99,10 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
     }
     /**
      * Gets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
-     * @return a {@link ContactExportVisitorNamespace}
+     * @return a {@link VisitorNamespace}
      */
     @jakarta.annotation.Nullable
-    public ContactExportVisitorNamespace getNamespace() {
+    public VisitorNamespace getNamespace() {
         return this.backingStore.get("namespace");
     }
     /**
@@ -166,7 +166,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
      * Sets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
      * @param value Value to set for the namespace property.
      */
-    public void setNamespace(@jakarta.annotation.Nullable final ContactExportVisitorNamespace value) {
+    public void setNamespace(@jakarta.annotation.Nullable final VisitorNamespace value) {
         this.backingStore.set("namespace", value);
     }
     /**

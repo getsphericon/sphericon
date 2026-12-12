@@ -20,7 +20,7 @@ func webhookResource(e webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointRes
 func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebhooksListParams) (*siteapi.SiteWebhooksListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.webhooks.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
+	page, err := h.Webhooks.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}
@@ -30,7 +30,7 @@ func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebh
 func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWebhookInput, _ siteapi.SiteWebhooksCreateParams) (*siteapi.SiteWebhookEndpointResource, error) {
 	scoped := workspaceScope(ctx)
 
-	e, err := h.webhooks.Create(ctx, scoped, inputs.WebhookCreate(req))
+	e, err := h.Webhooks.Create(ctx, scoped, inputs.WebhookCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	e, err := h.webhooks.GetWithRecentAttempts(ctx, scoped, id)
+	e, err := h.Webhooks.GetWithRecentAttempts(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 
 	id := resources.EntityKey(params.ID)
 
-	e, err := h.webhooks.Update(ctx, scoped, id, inputs.WebhookUpdate(req))
+	e, err := h.Webhooks.Update(ctx, scoped, id, inputs.WebhookUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (h *Handlers) SiteWebhooksDelete(ctx context.Context, params siteapi.SiteWe
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	err := h.webhooks.Delete(ctx, scoped, id)
+	err := h.Webhooks.Delete(ctx, scoped, id)
 	if err != nil {
 		return err
 	}

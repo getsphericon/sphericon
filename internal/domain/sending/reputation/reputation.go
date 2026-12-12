@@ -72,13 +72,14 @@ func Trailing(d time.Duration, now time.Time) Window {
 // Module reads the rates.
 type Module struct {
 	floor int
+	now   func() time.Time
 }
 
 // New builds the module. complaintFloor is the fewest counted deliveries in a window for the
 // Complaint rate to be defined (ADR 0185). Which mail counts is the mark each Event carries,
-// decided when its notice arrived (ADR 0232).
-func New(complaintFloor int) *Module {
-	return &Module{floor: complaintFloor}
+// decided when its notice arrived (ADR 0232). now is the Instance clock, which TrailingRates reads.
+func New(complaintFloor int, now func() time.Time) *Module {
+	return &Module{floor: complaintFloor, now: now}
 }
 
 // ComplaintFloor is the fewest counted deliveries in a window for the Complaint rate to be
@@ -138,6 +139,11 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 		})
 	}
 	return out, nil
+}
+
+// TrailingRates is Rates over the window of the last days days, ending now.
+func (m *Module) TrailingRates(ctx context.Context, s *ent.Scoped, days int) ([]DomainRates, error) {
+	return m.Rates(ctx, s, Trailing(time.Duration(days)*24*time.Hour, m.now()))
 }
 
 // countByDomain counts the Events q selects by the Sending domain each names; a domain none

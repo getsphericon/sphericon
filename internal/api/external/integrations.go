@@ -3,11 +3,7 @@ package external
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"maps"
-	"strconv"
 	"sync"
-
-	"github.com/go-faster/jx"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -23,7 +19,7 @@ import (
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
 func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationListHeaders, error) {
-	page, err := h.integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := h.Integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +32,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Create(ctx, auth.TokenScoped(ctx), in)
+	v, err := h.Integrations.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +42,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 
 // IntegrationsGet returns one Integration with secrets redacted.
 func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.IntegrationsGetParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.View(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +57,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +68,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
 // working at once. Hidden from MCP, because it breaks a working URL and needs a person.
 func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +101,7 @@ func presetList(m *integrations.Module) func() externalapi.PresetList {
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
 func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (*externalapi.IntegrationsDeleteNoContent, error) {
-	if err := h.integrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
+	if err := h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
 		return nil, err
 	}
 	return &externalapi.IntegrationsDeleteNoContent{}, nil
@@ -116,7 +112,7 @@ func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.In
 func integrationResource(v integrations.View) externalapi.IntegrationResource {
 	res := mapper.IntegrationToResource(v.Row)
 	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.Params = externalapi.JsonObject(maskedParams(v))
+	res.Params = externalapi.JsonObject(v.MaskedParams())
 	res.SecretsRetiring = v.SecretsRetiring
 	res.HookUrl = v.HookURL
 	// The config is a oneOf per provider, which goverter cannot express: only the wrapper
@@ -139,17 +135,4 @@ func integrationResource(v integrations.View) externalapi.IntegrationResource {
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
 	}
 	return res
-}
-
-// maskedParams is an Integration's params as /api reads them: each secret with a stored value shown
-// as the mask, which a write may send back to keep it.
-func maskedParams(v integrations.View) map[string]jx.Raw {
-	out := maps.Clone(v.Params)
-	if out == nil {
-		out = map[string]jx.Raw{}
-	}
-	for _, name := range v.SecretsSet {
-		out[name] = jx.Raw(strconv.Quote(integrations.SecretMask))
-	}
-	return out
 }

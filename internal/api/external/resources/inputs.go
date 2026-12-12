@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -130,9 +131,8 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentStatusIn
 type Inputs interface {
-	// The Channel defaults to email, which the handler picks with ConsentChannel and assigns.
 	// goverter:map SendingSource Source | sendingSourceIn
-	// goverter:ignore Channel
+	// goverter:map Channel | consentChannelIn
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
@@ -210,6 +210,7 @@ type Inputs interface {
 	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
 	// An Erasure names exactly one identifier, which the use case checks.
 	// goverter:map ID ContactID
+	// goverter:map VisitorNamespace | visitorNamespaceIn
 	// goverter:ignore UserID
 	ContactErasureIdentifier(source *externalapi.ContactErasureInput) contacterasure.Identifier
 	// goverter:map TemplateId TemplateID
@@ -385,6 +386,8 @@ type Inputs interface {
 	RuleActionType(source externalapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
+	// goverter:enum:transform value
+	VisitorNamespace(source externalapi.VisitorNamespace) visitornamespace.Namespace
 	// The contract's members are named as ent's: goverter matches them by name (ent's Default
 	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
 	EntryPolicy(source externalapi.EntryPolicy) automationversion.EntryPolicy
@@ -1084,12 +1087,28 @@ func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch str
 	return out, channels.Email, err
 }
 
+// consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the
+// decoded request (ogen), so an omitted Channel arrives as that.
+func consentChannelIn(c Inputs, o externalapi.OptConsentChannel) channels.Channel {
+	return c.ConsentChannel(o.Value)
+}
+
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.
 func broadcastChannelPtrIn(c Inputs, o externalapi.OptBroadcastChannel) *channels.Channel {
 	return convert.PtrVia(o, c.BroadcastChannel)
 }
 
 // broadcastChannelsIn is the Channels a list is narrowed to: none for every Channel.
+// visitorNamespaceIn is whose id an Erasure's visitor id is: empty when the request names none, which
+// the use case reads as the tracker's.
+func visitorNamespaceIn(c Inputs, o externalapi.OptVisitorNamespace) visitornamespace.Namespace {
+	v, ok := o.Get()
+	if !ok {
+		return ""
+	}
+	return c.VisitorNamespace(v)
+}
+
 func broadcastChannelsIn(c Inputs, o externalapi.OptBroadcastChannel) []channels.Channel {
 	v, ok := o.Get()
 	if !ok {

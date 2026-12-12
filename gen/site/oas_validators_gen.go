@@ -5290,19 +5290,6 @@ func (s *ContactExportVisitor) Validate() error {
 	return nil
 }
 
-func (s ContactExportVisitorNamespace) Validate() error {
-	switch s {
-	case "tracker":
-		return nil
-	case "segment":
-		return nil
-	case "rudderstack":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s ContactImportAttribute) Validate() error {
 	switch s {
 	case "firstName":
@@ -32135,6 +32122,19 @@ func (s UserName) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
+}
+
+func (s VisitorNamespace) Validate() error {
+	switch s {
+	case "tracker":
+		return nil
+	case "segment":
+		return nil
+	case "rudderstack":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *WaitForEventAwaits) Validate() error {

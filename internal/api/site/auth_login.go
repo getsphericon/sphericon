@@ -24,7 +24,7 @@ import (
 // the counter is not reset: only the second step resets it, else knowing the
 // password would buy a fresh round of code guesses on every login.
 func (h *Handlers) SiteAuthLogin(ctx context.Context, req *siteapi.SiteLoginInput) (*siteapi.SiteLoginResultHeaders, error) {
-	res, err := h.login.Password(ctx, req.Email, req.Password)
+	res, err := h.UserLogin.Password(ctx, req.Email, req.Password)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteAuthLogin(ctx context.Context, req *siteapi.SiteLoginInpu
 			Challenge: siteapi.NewOptString(res.Challenge),
 		}}, nil
 	case login.Authenticated:
-		cookie, err := h.sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPassword})
+		cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPassword})
 		if err != nil {
 			return nil, err
 		}
@@ -55,5 +55,5 @@ func sessionResult(cookie *http.Cookie) *siteapi.SiteLoginResultHeaders {
 // SiteAuthLogout ends the session on this browser by clearing its cookie. A token
 // copied elsewhere stays valid until it expires or the User's epoch is bumped.
 func (h *Handlers) SiteAuthLogout(context.Context) (*siteapi.SiteAuthLogoutNoContent, error) {
-	return &siteapi.SiteAuthLogoutNoContent{SetCookie: h.sessions.Cleared().String()}, nil
+	return &siteapi.SiteAuthLogoutNoContent{SetCookie: h.Sessions.Cleared().String()}, nil
 }

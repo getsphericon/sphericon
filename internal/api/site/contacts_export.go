@@ -13,7 +13,7 @@ import (
 func (h *Handlers) SiteContactsExport(ctx context.Context, params siteapi.SiteContactsExportParams) (siteapi.SiteContactsExportRes, error) {
 	scoped := workspaceScope(ctx)
 
-	d, err := h.exports.Open(ctx, scoped, inputs.ContactExport(params))
+	d, err := h.Exports.Open(ctx, scoped, inputs.ContactExport(params))
 	if err != nil {
 		return nil, err
 	}

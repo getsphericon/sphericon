@@ -4,6 +4,7 @@ import (
 	"context"
 	"maps"
 	"slices"
+	"strconv"
 
 	"github.com/go-faster/jx"
 
@@ -33,6 +34,19 @@ type View struct {
 	// ProviderLimit is the Provider limit as enforced, with the messages sent over the last 24
 	// hours.
 	ProviderLimit providerlimit.Status
+}
+
+// MaskedParams is the params as /api reads them: each secret with a stored value shown as
+// SecretMask, which a write may send back to keep it (Update accepts it).
+func (v View) MaskedParams() map[string]jx.Raw {
+	out := maps.Clone(v.Params)
+	if out == nil {
+		out = map[string]jx.Raw{}
+	}
+	for _, name := range v.SecretsSet {
+		out[name] = jx.Raw(strconv.Quote(SecretMask))
+	}
+	return out
 }
 
 // View reads the Integration of the id as a View. An unknown id is ErrNotFound.

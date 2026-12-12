@@ -16,7 +16,7 @@ import (
 // SiteOAuthDescribe validates an OAuth authorization request for the consent
 // screen (the client is untrusted: only its registered redirect URIs are honored).
 func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAuthDescribeParams) (*siteapi.SiteOAuthAuthorizationRequest, error) {
-	req, err := h.oauth.Describe(ctx, oauthclients.Authorization{
+	req, err := h.OAuth.Describe(ctx, oauthclients.Authorization{
 		ClientID: params.ClientId, RedirectURI: params.RedirectUri, Scope: params.Scope.Or(""),
 	})
 	if err != nil {
@@ -43,7 +43,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 // operation of a Workspace.
 func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
 	session := auth.GetSiteAuth(ctx)
-	target, err := h.oauth.Decide(ctx, oauthclients.Decision{
+	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
 		ClientID:      req.ClientId,
 		RedirectURI:   req.RedirectUri,
 		State:         req.State.Or(""),
@@ -53,7 +53,7 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 			User:          session.User,
 			WorkspaceID:   resources.EntityKey(req.WorkspaceId),
 			StrongSession: currentSession(ctx).Method.Strong(),
-			At:            h.now(),
+			At:            h.Clock(),
 		},
 		Approve:    req.Approve,
 		AllowSend:  req.AllowSend.Or(false),

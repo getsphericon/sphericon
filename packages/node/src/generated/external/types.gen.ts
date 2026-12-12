@@ -3402,9 +3402,9 @@ export type ContactErasedWebhookData = {
    */
   contactId: EntityId | null;
   /**
-   * The anonymous devices erased with the person
+   * The anonymous devices erased with the person, each with the namespace its id is in
    */
-  visitorIds: Array<string>;
+  visitors: Array<ErasedVisitor>;
   /**
    * SHA-256 (hex) of the lowercased email address; null when there was none
    */
@@ -3465,6 +3465,10 @@ export type ContactErasureInput = {
    * The anonymous visitor id to erase: an anonymous visitor and its events
    */
   visitorId?: string;
+  /**
+   * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
+   */
+  visitorNamespace?: VisitorNamespace;
 };
 
 /**
@@ -3667,7 +3671,7 @@ export type ContactExportEvent = {
   /**
    * The namespace of that visitor id; null when the event has no visitor
    */
-  visitorNamespace: ContactExportVisitorNamespace | null;
+  visitorNamespace: VisitorNamespace | null;
   /**
    * Canonical subject identifier
    */
@@ -3960,7 +3964,7 @@ export type ContactExportVisitor = {
   /**
    * Whose id it is: the tracker's or a customer data platform's
    */
-  namespace: ContactExportVisitorNamespace;
+  namespace: VisitorNamespace;
   /**
    * When the visitor was last seen
    */
@@ -3970,20 +3974,6 @@ export type ContactExportVisitor = {
    */
   createdAt: Timestamp;
 };
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const ContactExportVisitorNamespace = {
-  TRACKER: 'tracker',
-  SEGMENT: 'segment',
-  RUDDERSTACK: 'rudderstack'
-} as const;
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export type ContactExportVisitorNamespace = typeof ContactExportVisitorNamespace[keyof typeof ContactExportVisitorNamespace];
 
 /**
  * The data of `contact.field_changed`
@@ -5006,6 +4996,10 @@ export type CustomerEventWebhookData = {
    * The anonymous device the Event came from
    */
   visitorId: string | null;
+  /**
+   * The namespace of that visitor id; null when the Event has no visitor
+   */
+  visitorNamespace: VisitorNamespace | null;
   /**
    * The subject id the Event named
    */
@@ -6667,6 +6661,20 @@ export const EntryPolicy = { ONCE: 'once', AGAIN: 'again' } as const;
 export type EntryPolicy = typeof EntryPolicy[keyof typeof EntryPolicy];
 
 /**
+ * An anonymous device with the namespace its id is in
+ */
+export type ErasedVisitor = {
+  /**
+   * The visitor id
+   */
+  visitorId: string;
+  /**
+   * Whose id it is: the tracker's or a customer data platform's
+   */
+  namespace: VisitorNamespace;
+};
+
+/**
  * A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.
  */
 export type EventActionList = {
@@ -7180,7 +7188,7 @@ export type ExportContactRow = {
 /**
  * One row of the Erasures stream: the keys one Erasure matched on, so a consumer deletes the
  * same rows from its copy. Match on any of them: `contactId` on Events and Contacts,
- * `subjectId` on Events, `visitorIds` on Events, `emailHash` and `phoneHash` against
+ * `subjectId` on Events, `visitors` on Events (an Event matches when its `visitorId` and `visitorNamespace` are both the entry's), `emailHash` and `phoneHash` against
  * the SHA-256 (hex) of the lowercased address or of the phone number as stored. The address
  * and the phone themselves are never part of the stream. A row is never changed once written.
  */
@@ -7198,9 +7206,9 @@ export type ExportErasureRow = {
    */
   subjectId: string;
   /**
-   * The anonymous devices erased with the Contact
+   * The anonymous devices erased with the Contact, each with the namespace its id is in
    */
-  visitorIds: Array<string>;
+  visitors: Array<ErasedVisitor>;
   /**
    * SHA-256, as lowercase hex, of the lowercased email address; absent when there was none
    */
@@ -7247,6 +7255,10 @@ export type ExportEventRow = {
    * The anonymous device the Event came from
    */
   visitorId: string | null;
+  /**
+   * The namespace of that visitor id; null when the Event has no visitor
+   */
+  visitorNamespace: VisitorNamespace | null;
   /**
    * Canonical subject identifier snapshot; empty for an anonymous Event
    */
@@ -13607,6 +13619,20 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 export const Versions = { '1_0_0': '1.0.0' } as const;
 
 export type Versions = typeof Versions[keyof typeof Versions];
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const VisitorNamespace = {
+  TRACKER: 'tracker',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
+} as const;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export type VisitorNamespace = typeof VisitorNamespace[keyof typeof VisitorNamespace];
 
 /**
  * What a Wait for event waits for, by `kind`

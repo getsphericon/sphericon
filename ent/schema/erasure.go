@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // Erasure is one row of a Workspace's Erasures Export stream (ADR 0045, GLOSSARY: Export
@@ -50,8 +52,8 @@ func (Erasure) Fields() []ent.Field {
 		field.String("subject_id").
 			Default("").
 			Immutable(),
-		// The anonymous devices erased with the Contact.
-		field.JSON("visitor_ids", []string{}).
+		// The anonymous devices erased with the Contact, each with the namespace its id is in (ADR 0236).
+		field.JSON("visitors", []visitornamespace.Visitor{}).
 			Immutable(),
 		// SHA-256 (hex) of the lowercased address and of the phone, never the value itself, sealed with
 		// the Instance's cipher (ADR 0045): a phone's hash is reversed by trying every number, so the

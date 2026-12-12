@@ -12,7 +12,7 @@ import (
 // read.
 func (h *Handlers) SiteOptionalConsentsList(ctx context.Context) (*siteapi.SiteOptionalConsentList, error) {
 	a := auth.GetSiteAuth(ctx)
-	consents, err := h.consentRecords.OptionalConsents(ctx, a.User.ID)
+	consents, err := h.ConsentRecords.OptionalConsents(ctx, a.User.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) SiteOptionalConsentsSet(ctx context.Context, req *siteapi.Sit
 	a := auth.GetSiteAuth(ctx)
 	in := inputs.OptionalConsentChange(req)
 	in.Key = string(params.Key)
-	consent, err := h.consentRecords.SetOptionalConsent(ctx, a.User.ID, in)
+	consent, err := h.ConsentRecords.SetOptionalConsent(ctx, a.User.ID, in)
 	if err != nil {
 		return nil, err
 	}

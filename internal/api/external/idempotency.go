@@ -64,7 +64,7 @@ func (i Idempotency) Handler(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		token, bearer := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		token, bearer := bearerToken(r.Header)
 		if !bearer {
 			next.ServeHTTP(w, r)
 			return
@@ -148,4 +148,17 @@ func answerOf(ww middleware.WrapResponseWriter, body []byte) (idempotencykeys.An
 	}
 	keep := status < http.StatusInternalServerError && status != http.StatusTooManyRequests
 	return idempotencykeys.Answer{Status: status, Headers: headers, Body: body}, keep
+}
+
+// bearerToken is the token of the request's Bearer credential, found as the server finds it
+// (ogen's findAuthorization, which it does not export): the scheme in any case, from any
+// Authorization header. A credential the server accepts is never let past the key.
+func bearerToken(h http.Header) (string, bool) {
+	for _, v := range h.Values("Authorization") {
+		scheme, token, ok := strings.Cut(v, " ")
+		if ok && strings.EqualFold(scheme, "Bearer") {
+			return token, true
+		}
+	}
+	return "", false
 }

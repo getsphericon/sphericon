@@ -20,18 +20,18 @@ func (h *Handlers) signinHeld(flow signinprovider.Flow, token string) *siteapi.S
 	}
 	return &siteapi.SiteAuthSigninCallbackFound{
 		Location:  pagelinks.SigninPending().With(next).String(),
-		SetCookie: siteapi.NewOptString(h.sessions.ClearedSigninFlow().String()),
+		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 	}
 }
 
 // SiteAuthSigninPending shows the screen of a pending sign-up who the provider proved.
 func (h *Handlers) SiteAuthSigninPending(ctx context.Context, params siteapi.SiteAuthSigninPendingParams) (*siteapi.SitePendingSignup, error) {
-	pending, err := h.links.PendingSignup(ctx, params.Token)
+	pending, err := h.Links.PendingSignup(ctx, params.Token)
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.PendingSignupToResource(pending)
-	res.Provider = h.signin.DisplayName(pending.Provider)
+	res.Provider = h.Signin.DisplayName(pending.Provider)
 	return res, nil
 }
 
@@ -40,12 +40,12 @@ func (h *Handlers) SiteAuthSigninPending(ctx context.Context, params siteapi.Sit
 // screen's, creates the User and what comes with it in one transaction and records the login, and
 // the session starts as at the end of a provider sign-in, at the time of that sign-in.
 func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi.SiteSigninPendingSubmitInput) (*siteapi.SiteAuthSigninPendingSubmitNoContent, error) {
-	done, err := h.signUp.CompletePendingSignup(ctx, req.Token, inputs.SignupAnswers(req.SignupItems))
+	done, err := h.SignUp.CompletePendingSignup(ctx, req.Token, inputs.SignupAnswers(req.SignupItems))
 	if err != nil {
 		return nil, err
 	}
 	held := done.PendingSignup
-	cookie, err := h.sessions.Issue(done.User, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: held.CreatedAt})
+	cookie, err := h.Sessions.Issue(done.User, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: held.CreatedAt})
 	if err != nil {
 		return nil, err
 	}
@@ -55,5 +55,5 @@ func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi
 // SiteAuthSigninPendingDecline deletes a pending sign-up: nothing is created. A reference that
 // names nothing open any more is declined already.
 func (h *Handlers) SiteAuthSigninPendingDecline(ctx context.Context, req *siteapi.SiteSigninPendingDeclineInput) error {
-	return h.links.DeclinePendingSignup(ctx, req.Token)
+	return h.Links.DeclinePendingSignup(ctx, req.Token)
 }

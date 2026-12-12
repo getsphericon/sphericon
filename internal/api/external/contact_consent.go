@@ -11,7 +11,7 @@ import (
 // ContactConsentsGet reads the Contact's consent on every Channel it has a Destination on (ADR
 // 0141, ADR 0213).
 func (h *Handlers) ContactConsentsGet(ctx context.Context, params externalapi.ContactConsentsGetParams) (*externalapi.ContactConsentHeaders, error) {
-	read, err := h.consent.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId))
+	read, err := h.Consent.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId))
 	if err != nil {
 		return nil, err
 	}

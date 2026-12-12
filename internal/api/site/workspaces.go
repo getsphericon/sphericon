@@ -23,7 +23,7 @@ import (
 // SiteWorkspacesList returns the workspaces the authenticated user is a member of.
 func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	views, err := h.workspaceView.OfMembers(ctx, a.User.ID, a.Method.Strong())
+	views, err := h.WorkspaceView.OfMembers(ctx, a.User.ID, a.Method.Strong())
 	if err != nil {
 		return nil, err
 	}
@@ -44,16 +44,16 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	r := mapper.WorkspaceToResource(sum.Workspace)
 	r.Role = mapper.MembershipRoleToResource(v.Membership.Role)
 	r.SupportEmail = siteapi.NilString{Null: true}
-	if suspension.Is(sum.Workspace) && h.supportEmail != "" {
-		r.SupportEmail = siteapi.NewNilString(h.supportEmail)
+	if suspension.Is(sum.Workspace) && h.SupportEmail != "" {
+		r.SupportEmail = siteapi.NewNilString(h.SupportEmail)
 	}
-	r.McpUrl = h.origins.MCP.String()
-	r.TrackerUrl = h.origins.Tracker.String()
+	r.McpUrl = h.Origins.MCP.String()
+	r.TrackerUrl = h.Origins.Tracker.String()
 	r.TrackingTarget = convert.OptNonZero[siteapi.OptString](sum.TrackingTarget)
 	held := memberships.Permissions(v.Membership.Role)
 	r.Permissions = mapper.PermissionsToResources(held)
-	r.AccountLinkAvailable = h.accountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
-	r.ImageUploadAvailable = h.images.Available()
+	r.AccountLinkAvailable = h.AccountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
+	r.ImageUploadAvailable = h.Images.Available()
 	r.SecondFactorGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(v.SecondFactorGraceEndsAt))
 	r.SecondFactorWithheld = v.SecondFactorWithheld
 	r.SecondFactorRequirementGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(sum.SecondFactorRequirementGraceEndsAt))
@@ -70,7 +70,7 @@ func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCr
 	a := auth.GetSiteAuth(ctx)
 	in := inputs.WorkspaceCreate(req)
 	in.UserID, in.StrongSession = a.User.ID, a.Method.Strong()
-	v, err := h.workspaceView.Create(ctx, in)
+	v, err := h.WorkspaceView.Create(ctx, in)
 	if err != nil {
 		return nil, err
 	}
@@ -83,11 +83,11 @@ func (h *Handlers) SiteWorkspacesCreate(ctx context.Context, req *siteapi.SiteCr
 // configuration it answers 404.
 func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.SiteWorkspacesAccountLinkParams) (*siteapi.SiteAccountLinkResource, error) {
 	s, m := workspaceScope(ctx), callerMembership(ctx)
-	token, expires, err := h.accountLink.Token(accountlink.Subject{UserID: m.UserID, WorkspaceID: s.WorkspaceID(), Role: m.Role}, h.now())
+	token, expires, err := h.AccountLink.Token(accountlink.Subject{UserID: m.UserID, WorkspaceID: s.WorkspaceID(), Role: m.Role}, h.Clock())
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteAccountLinkResource{URL: h.accountLink.Address(), Token: token, ExpiresAt: siteapi.Timestamp(expires)}, nil
+	return &siteapi.SiteAccountLinkResource{URL: h.AccountLink.Address(), Token: token, ExpiresAt: siteapi.Timestamp(expires)}, nil
 }
 
 // SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
@@ -121,7 +121,7 @@ func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context
 // without a Second factor (workspaces.Module.SetSecondFactorRequirement publishes it). Neither names
 // a revision (ADR 0205).
 func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaceview.SetSecondFactorRequirementInput) (siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.SetSecondFactorRequirement(ctx, workspaceScope(ctx), h.viewCaller(ctx), in)
+	v, err := h.WorkspaceView.SetSecondFactorRequirement(ctx, workspaceScope(ctx), h.viewCaller(ctx), in)
 	if err != nil {
 		return siteapi.SiteWorkspaceResource{}, err
 	}
@@ -130,7 +130,7 @@ func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspa
 
 // SiteWorkspacesGet answers one Workspace of the caller's, as the list answers each.
 func (h *Handlers) SiteWorkspacesGet(ctx context.Context, _ siteapi.SiteWorkspacesGetParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.One(ctx, workspaceScope(ctx), h.viewCaller(ctx))
+	v, err := h.WorkspaceView.One(ctx, workspaceScope(ctx), h.viewCaller(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +140,7 @@ func (h *Handlers) SiteWorkspacesGet(ctx context.Context, _ siteapi.SiteWorkspac
 
 // SiteWorkspacesUpdate renames a workspace (Owner and Admin only). The id never changes.
 func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUpdateWorkspaceInput, _ siteapi.SiteWorkspacesUpdateParams) (*siteapi.SiteWorkspaceUpdateResult, error) {
-	v, err := h.workspaceView.Update(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.WorkspaceUpdate(req))
+	v, err := h.WorkspaceView.Update(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.WorkspaceUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -153,7 +153,7 @@ func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUp
 
 // SiteWorkspacesSetTimezone sets the Workspace time zone (Permission workspace:timezone, ADR 0057).
 func (h *Handlers) SiteWorkspacesSetTimezone(ctx context.Context, req *siteapi.SiteWorkspaceTimezoneInput, _ siteapi.SiteWorkspacesSetTimezoneParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.SetTimezone(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.TimezoneSet(req))
+	v, err := h.WorkspaceView.SetTimezone(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.TimezoneSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +164,7 @@ func (h *Handlers) SiteWorkspacesSetTimezone(ctx context.Context, req *siteapi.S
 // SiteWorkspacesSetEngagementTrackingDefault sets the Workspace's Engagement tracking default
 // (Permission workspace:update, ADR 0120).
 func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *siteapi.SiteSetEngagementTrackingDefaultInput, _ siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.SetEngagementTrackingDefault(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.EngagementTrackingDefaultSet(req))
+	v, err := h.WorkspaceView.SetEngagementTrackingDefault(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.EngagementTrackingDefaultSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -175,7 +175,7 @@ func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Contex
 // SiteWorkspacesSetLinkIdentity sets the Workspace's Link identity token settings (Permission
 // workspace:update, ADR 0160).
 func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *siteapi.SiteSetLinkIdentityInput, _ siteapi.SiteWorkspacesSetLinkIdentityParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.SetLinkIdentity(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.LinkIdentitySet(req))
+	v, err := h.WorkspaceView.SetLinkIdentity(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.LinkIdentitySet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -195,7 +195,7 @@ func deletedWorkspaceResource(d memberships.DeletedWorkspace) siteapi.SiteDelete
 // holds workspace:delete.
 func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	items, err := h.memberships.Deleted(ctx, a.User.ID)
+	items, err := h.Memberships.Deleted(ctx, a.User.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -206,7 +206,7 @@ func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.Sit
 
 // SiteWorkspacesDelete deletes a Workspace (Owner only) after the typed name matches.
 func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDeleteWorkspaceInput, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
-	d, err := h.workspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
+	d, err := h.WorkspaceView.Delete(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -219,7 +219,7 @@ func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDe
 func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorkspacesLeaveParams) error {
 	s := workspaceScope(ctx)
 	userID := sessionUser(ctx).ID
-	return h.memberships.Leave(ctx, s, userID)
+	return h.Memberships.Leave(ctx, s, userID)
 }
 
 // SiteWorkspacesRestore restores a Workspace in its deletion window. Its path names no workspaceId
@@ -229,7 +229,7 @@ func (h *Handlers) SiteWorkspacesRestore(ctx context.Context, params siteapi.Sit
 	a := auth.GetSiteAuth(ctx)
 	in := inputs.WorkspaceRestore(params)
 	in.UserID, in.Actor, in.StrongSession = a.User.ID, h.actor(ctx), a.Method.Strong()
-	v, err := h.workspaceView.Restore(ctx, in)
+	v, err := h.WorkspaceView.Restore(ctx, in)
 	if err != nil {
 		return nil, err
 	}
@@ -241,7 +241,7 @@ func (h *Handlers) SiteWorkspacesRestore(ctx context.Context, params siteapi.Sit
 // (every member, ADR 0064).
 func (h *Handlers) SiteWorkspacesGetRevenueSettings(ctx context.Context, _ siteapi.SiteWorkspacesGetRevenueSettingsParams) (*siteapi.SiteRevenueSettingsResource, error) {
 	s := workspaceScope(ctx)
-	w, err := h.workspaces.Get(ctx, s)
+	w, err := h.Workspaces.Get(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -253,7 +253,7 @@ func (h *Handlers) SiteWorkspacesGetRevenueSettings(ctx context.Context, _ sitea
 // (Owner and Admin, Permission revenue:configure, ADR 0064).
 func (h *Handlers) SiteWorkspacesUpdateRevenueSettings(ctx context.Context, req *siteapi.SiteUpdateRevenueSettingsInput, _ siteapi.SiteWorkspacesUpdateRevenueSettingsParams) (*siteapi.SiteRevenueSettingsResource, error) {
 	s := workspaceScope(ctx)
-	w, err := h.workspaces.SetRevenueSettings(ctx, s, inputs.RevenueSettingsSet(req))
+	w, err := h.Workspaces.SetRevenueSettings(ctx, s, inputs.RevenueSettingsSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -264,7 +264,7 @@ func (h *Handlers) SiteWorkspacesUpdateRevenueSettings(ctx context.Context, req 
 // SiteWorkspacesGetSendingRules reads the Frequency caps and the Sending windows (every member,
 // ADR 0134, ADR 0137).
 func (h *Handlers) SiteWorkspacesGetSendingRules(ctx context.Context, _ siteapi.SiteWorkspacesGetSendingRulesParams) (*siteapi.SiteSendingRulesResource, error) {
-	rules, err := h.workspaces.SendingRules(ctx, workspaceScope(ctx))
+	rules, err := h.Workspaces.SendingRules(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -275,7 +275,7 @@ func (h *Handlers) SiteWorkspacesGetSendingRules(ctx context.Context, _ siteapi.
 // SiteWorkspacesReplaceSendingRules replaces the Frequency caps and the Sending windows as a whole
 // (Permission workspace:update, ADR 0137).
 func (h *Handlers) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *siteapi.SiteReplaceSendingRulesInput, _ siteapi.SiteWorkspacesReplaceSendingRulesParams) (*siteapi.SiteSendingRulesResource, error) {
-	rules, err := h.workspaces.ReplaceSendingRules(ctx, workspaceScope(ctx), inputs.SendingRulesReplace(req))
+	rules, err := h.Workspaces.ReplaceSendingRules(ctx, workspaceScope(ctx), inputs.SendingRulesReplace(req))
 	if err != nil {
 		return nil, err
 	}
@@ -286,7 +286,7 @@ func (h *Handlers) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *s
 // SiteWorkspacesSetConfirmedOptIn turns confirmed opt-in on or off (Permission workspace:update,
 // ADR 0013); turning it on grandfathers the addresses mailable now.
 func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *siteapi.SiteSetConfirmedOptInInput, _ siteapi.SiteWorkspacesSetConfirmedOptInParams) (*siteapi.SiteWorkspaceResource, error) {
-	v, err := h.workspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.ConfirmedOptInSet(req))
+	v, err := h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), h.viewCaller(ctx), inputs.ConfirmedOptInSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +297,7 @@ func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *sit
 // SiteWorkspacesGetConfirmationEmail reads the confirmation email's settings (Permission
 // workspace:update, ADR 0013).
 func (h *Handlers) SiteWorkspacesGetConfirmationEmail(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmationEmailParams) (*siteapi.SiteConfirmationEmailResource, error) {
-	w, err := h.workspaces.Get(ctx, workspaceScope(ctx))
+	w, err := h.Workspaces.Get(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -308,7 +308,7 @@ func (h *Handlers) SiteWorkspacesGetConfirmationEmail(ctx context.Context, _ sit
 // SiteWorkspacesUpdateConfirmationEmail sets up the confirmation email (Permission
 // workspace:update, ADR 0013): its From must be on a verified Sending domain.
 func (h *Handlers) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, req *siteapi.SiteUpdateConfirmationEmailInput, _ siteapi.SiteWorkspacesUpdateConfirmationEmailParams) (*siteapi.SiteConfirmationEmailResource, error) {
-	w, err := h.confirmationEmailSaving.Save(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(req))
+	w, err := h.ConfirmationEmailSaving.Save(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -318,7 +318,7 @@ func (h *Handlers) SiteWorkspacesUpdateConfirmationEmail(ctx context.Context, re
 
 // SiteWorkspacesGetControlGroup reads the Control group (every member, ADR 0163).
 func (h *Handlers) SiteWorkspacesGetControlGroup(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
-	g, err := h.workspaces.ControlGroup(ctx, workspaceScope(ctx))
+	g, err := h.Workspaces.ControlGroup(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -329,7 +329,7 @@ func (h *Handlers) SiteWorkspacesGetControlGroup(ctx context.Context, _ siteapi.
 // SiteWorkspacesUpdateControlGroup turns the Control group on or off, changes its share or resets
 // it (Permission revenue:configure, ADR 0163).
 func (h *Handlers) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *siteapi.SiteUpdateControlGroupInput, _ siteapi.SiteWorkspacesUpdateControlGroupParams) (*siteapi.SiteControlGroupResource, error) {
-	g, err := h.workspaces.SetControlGroup(ctx, workspaceScope(ctx), inputs.ControlGroupSet(req))
+	g, err := h.Workspaces.SetControlGroup(ctx, workspaceScope(ctx), inputs.ControlGroupSet(req))
 	if err != nil {
 		return nil, err
 	}
@@ -339,7 +339,7 @@ func (h *Handlers) SiteWorkspacesUpdateControlGroup(ctx context.Context, req *si
 
 // SiteWorkspacesGetControlGroupReport reads the Control group report (every member, ADR 0163).
 func (h *Handlers) SiteWorkspacesGetControlGroupReport(ctx context.Context, _ siteapi.SiteWorkspacesGetControlGroupReportParams) (*siteapi.ControlGroupReport, error) {
-	periods, err := h.revenues.ControlGroupReport(ctx, workspaceScope(ctx))
+	periods, err := h.Revenues.ControlGroupReport(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}

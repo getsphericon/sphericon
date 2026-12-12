@@ -9,7 +9,7 @@ import (
 
 func (h *Handlers) SiteBroadcastLinksList(ctx context.Context, params siteapi.SiteBroadcastLinksListParams) (*siteapi.SiteBroadcastLinkClicksList, error) {
 	ws := workspaceScope(ctx)
-	links, err := h.broadcasts.LinkClicksOf(ctx, ws, resources.EntityKey(params.BroadcastId))
+	links, err := h.Broadcasts.LinkClicksOf(ctx, ws, resources.EntityKey(params.BroadcastId))
 	if err != nil {
 		return nil, err
 	}

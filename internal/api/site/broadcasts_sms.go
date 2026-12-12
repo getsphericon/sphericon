@@ -29,7 +29,7 @@ func smsBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
 
 // SiteSmsBroadcastsCreate makes a draft SMS Broadcast.
 func (h *Handlers) SiteSmsBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateSmsBroadcastInput, _ siteapi.SiteSmsBroadcastsCreateParams) (*siteapi.SiteSmsBroadcastResource, error) {
-	v, err := h.broadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.SmsBroadcastCreate(req))
+	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.SmsBroadcastCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func (h *Handlers) SiteSmsBroadcastsCreate(ctx context.Context, req *siteapi.Sit
 
 // SiteSmsBroadcastsGet reads an SMS Broadcast.
 func (h *Handlers) SiteSmsBroadcastsGet(ctx context.Context, params siteapi.SiteSmsBroadcastsGetParams) (*siteapi.SiteSmsBroadcastResource, error) {
-	v, err := h.broadcastViews.GetOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +47,7 @@ func (h *Handlers) SiteSmsBroadcastsGet(ctx context.Context, params siteapi.Site
 
 // SiteSmsBroadcastsUpdate saves a draft SMS Broadcast whole (ADR 0203).
 func (h *Handlers) SiteSmsBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateSmsBroadcastInput, params siteapi.SiteSmsBroadcastsUpdateParams) (*siteapi.SiteSmsBroadcastResource, error) {
-	v, err := h.broadcastViews.UpdateOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID), inputs.SmsBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID), inputs.SmsBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -57,5 +57,5 @@ func (h *Handlers) SiteSmsBroadcastsUpdate(ctx context.Context, req *siteapi.Sit
 // SiteSmsBroadcastsTestSend sends an SMS Broadcast's rendered text to the number the author types:
 // no recipient rows, no tracking, never the audience.
 func (h *Handlers) SiteSmsBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendSmsBroadcastInput, params siteapi.SiteSmsBroadcastsTestSendParams) error {
-	return h.broadcasts.SendSMSTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.SMSTestAddress(req))
+	return h.Broadcasts.SendSMSTest(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), inputs.SMSTestAddress(req))
 }

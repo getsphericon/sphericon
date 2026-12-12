@@ -591,15 +591,6 @@ export const zContactExportSource = z.enum([
 ]);
 
 /**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const zContactExportVisitorNamespace = z.enum([
-  'tracker',
-  'segment',
-  'rudderstack'
-]);
-
-/**
  * A core attribute a column of an import writes, by the contract's name (ADR 0072)
  */
 export const zContactImportAttribute = z.enum([
@@ -5751,7 +5742,7 @@ export const zSuppressionChannel = z.enum([
  * Site request body for manually suppressing a destination
  */
 export const zSiteCreateSuppressionInput = z.strictObject({
-  channel: zSuppressionChannel.exactOptional(),
+  channel: zSuppressionChannel.optional().default('email'),
   destination: z.string()
 });
 
@@ -6416,24 +6407,6 @@ export const zContactExportContact = z.object({
 });
 
 /**
- * An event tracked for the contact or its visitors
- */
-export const zContactExportEvent = z.object({
-  id: zEntityId,
-  sourceId: z.string().nullable(),
-  visitorId: z.string().nullable(),
-  visitorNamespace: zContactExportVisitorNamespace.nullable(),
-  subjectId: z.string(),
-  email: z.string().nullable(),
-  phone: z.string().nullable(),
-  action: z.string(),
-  properties: zJsonObject.nullable(),
-  occurredAt: zTimestamp,
-  backfill: z.boolean(),
-  createdAt: zTimestamp
-});
-
-/**
  * Delivery metadata of one outbound message; the rendered message is not included
  */
 export const zContactExportOutboundMessage = z.object({
@@ -6499,34 +6472,6 @@ export const zContactExportUnsubscribe = z.object({
   sendingSource: zSendingSource,
   via: zOptOutVia.nullable(),
   createdAt: zTimestamp
-});
-
-/**
- * An anonymous device (visitor) bound to the contact
- */
-export const zContactExportVisitor = z.object({
-  id: zEntityId,
-  visitorId: z.string(),
-  namespace: zContactExportVisitorNamespace,
-  lastSeenAt: zTimestamp,
-  createdAt: zTimestamp
-});
-
-/**
- * Everything held about one contact (subject access, GDPR Art. 15/20). The
- * download is this document streamed member by member; rendered message bodies
- * are never part of it.
- */
-export const zContactExportDocument = z.object({
-  contact: zContactExportContact,
-  tags: z.array(zContactExportTag),
-  visitors: z.array(zContactExportVisitor),
-  unsubscribes: z.array(zContactExportUnsubscribe),
-  suppressions: z.array(zContactExportSuppression),
-  confirmations: z.array(zContactExportConfirmation),
-  events: z.array(zContactExportEvent),
-  outboundMessages: z.array(zContactExportOutboundMessage),
-  broadcastRecipients: z.array(zContactExportBroadcastRecipient)
 });
 
 /**
@@ -8247,6 +8192,61 @@ export const zSiteUpdateMeInput = z.strictObject({
   emailVerified: z.unknown().exactOptional(),
   signupSurveyDue: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional()
+});
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const zVisitorNamespace = z.enum([
+  'tracker',
+  'segment',
+  'rudderstack'
+]);
+
+/**
+ * An event tracked for the contact or its visitors
+ */
+export const zContactExportEvent = z.object({
+  id: zEntityId,
+  sourceId: z.string().nullable(),
+  visitorId: z.string().nullable(),
+  visitorNamespace: zVisitorNamespace.nullable(),
+  subjectId: z.string(),
+  email: z.string().nullable(),
+  phone: z.string().nullable(),
+  action: z.string(),
+  properties: zJsonObject.nullable(),
+  occurredAt: zTimestamp,
+  backfill: z.boolean(),
+  createdAt: zTimestamp
+});
+
+/**
+ * An anonymous device (visitor) bound to the contact
+ */
+export const zContactExportVisitor = z.object({
+  id: zEntityId,
+  visitorId: z.string(),
+  namespace: zVisitorNamespace,
+  lastSeenAt: zTimestamp,
+  createdAt: zTimestamp
+});
+
+/**
+ * Everything held about one contact (subject access, GDPR Art. 15/20). The
+ * download is this document streamed member by member; rendered message bodies
+ * are never part of it.
+ */
+export const zContactExportDocument = z.object({
+  contact: zContactExportContact,
+  tags: z.array(zContactExportTag),
+  visitors: z.array(zContactExportVisitor),
+  unsubscribes: z.array(zContactExportUnsubscribe),
+  suppressions: z.array(zContactExportSuppression),
+  confirmations: z.array(zContactExportConfirmation),
+  events: z.array(zContactExportEvent),
+  outboundMessages: z.array(zContactExportOutboundMessage),
+  broadcastRecipients: z.array(zContactExportBroadcastRecipient)
 });
 
 /**

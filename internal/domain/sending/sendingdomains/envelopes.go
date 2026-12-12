@@ -44,11 +44,17 @@ type Envelope struct {
 	CheckedAt *time.Time
 }
 
-// View is a Sending domain as its readers see it: the row, and the envelope of each email
-// Integration of the Workspace (ADR 0184).
+// View is a Sending domain as its readers see it: the row, the DNS records its owner publishes for
+// it, and the envelope of each email Integration of the Workspace (ADR 0184).
 type View struct {
 	Domain    *ent.SendingDomain
+	Records   DNSRecords
 	Envelopes []Envelope
+}
+
+// newView is the View of d with its envelopes.
+func newView(d *ent.SendingDomain, envelopes []Envelope) View {
+	return View{Domain: d, Records: recordsFor(d), Envelopes: envelopes}
 }
 
 // viewsOf is the View of each of doms, their envelopes read at once.
@@ -59,7 +65,7 @@ func (m *Module) viewsOf(ctx context.Context, s *ent.Scoped, doms []*ent.Sending
 	}
 	views := make([]View, len(doms))
 	for i, d := range doms {
-		views[i] = View{Domain: d, Envelopes: envelopes[d.ID]}
+		views[i] = newView(d, envelopes[d.ID])
 	}
 	return views, nil
 }

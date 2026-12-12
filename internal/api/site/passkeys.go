@@ -16,13 +16,13 @@ import (
 // SitePasskeysList lists the session User's Passkeys, oldest first (ADR 0052).
 func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyList, error) {
 	u := sessionUser(ctx)
-	rows, err := h.passkeys.List(ctx, u.ID)
+	rows, err := h.Passkeys.List(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
 	items := mapper.PasskeysToResources(rows)
 	return &siteapi.SitePasskeyList{
-		Items: items, Available: h.passkeys.Available(), PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.now()),
+		Items: items, Available: h.Passkeys.Available(), PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.Clock()),
 	}, nil
 }
 
@@ -30,7 +30,7 @@ func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyLi
 // ceremony cookie. It writes nothing.
 func (h *Handlers) SitePasskeysBeginRegistration(ctx context.Context) (*siteapi.SitePasskeyRegistrationBegunHeaders, error) {
 	u := sessionUser(ctx)
-	begun, err := h.passkeys.BeginRegistration(ctx, u)
+	begun, err := h.Passkeys.BeginRegistration(ctx, u)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,7 @@ func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *site
 	if err != nil {
 		return nil, err
 	}
-	row, err := h.passkeys.FinishRegistration(ctx, u, passkeys.Registration{Proof: proof, Ceremony: params.PASSKEY.Or(""), Response: response, Name: string(req.Name)})
+	row, err := h.Passkeys.FinishRegistration(ctx, u, passkeys.Registration{Proof: proof, Ceremony: params.PASSKEY.Or(""), Response: response, Name: string(req.Name)})
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ func (h *Handlers) SitePasskeysFinishRegistration(ctx context.Context, req *site
 // User, who holds at least one Passkey, and sets the ceremony cookie.
 func (h *Handlers) SitePasskeysBeginCheck(ctx context.Context) (*siteapi.SitePasskeyCheckBegunHeaders, error) {
 	u := sessionUser(ctx)
-	begun, err := h.passkeys.BeginCheck(ctx, u)
+	begun, err := h.Passkeys.BeginCheck(ctx, u)
 	if err != nil {
 		return nil, err
 	}
@@ -89,12 +89,12 @@ func (h *Handlers) SitePasskeysFinishCheck(ctx context.Context, req *siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	if err := h.passkeys.Check(ctx, u, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response}); err != nil {
+	if err := h.Passkeys.Check(ctx, u, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response}); err != nil {
 		return nil, err
 	}
 	sess := currentSession(ctx)
-	sess.PasskeyCheckAt = h.now()
-	cookie, err := h.sessions.Issue(u, sess)
+	sess.PasskeyCheckAt = h.Clock()
+	cookie, err := h.Sessions.Issue(u, sess)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func decodeOptions[T any](raw []byte) (T, error) {
 
 // ceremonyCookie is the Set-Cookie value that carries a begun ceremony to its finish step.
 func (h *Handlers) ceremonyCookie(path, ceremony string) string {
-	return h.sessions.PasskeyCeremony(path, ceremony, passkeys.CeremonyTTL).String()
+	return h.Sessions.PasskeyCeremony(path, ceremony, passkeys.CeremonyTTL).String()
 }
 
 // SitePasskeysRename renames a Passkey of the session User.
@@ -129,7 +129,7 @@ func (h *Handlers) SitePasskeysRename(ctx context.Context, req *siteapi.SitePass
 	userID := sessionUser(ctx).ID
 	in := inputs.PasskeyRename(req)
 	in.ID = resources.EntityKey(params.ID)
-	row, err := h.passkeys.Rename(ctx, userID, in)
+	row, err := h.Passkeys.Rename(ctx, userID, in)
 	if err != nil {
 		return nil, err
 	}
@@ -144,7 +144,7 @@ func (h *Handlers) SitePasskeysRemove(ctx context.Context, req *siteapi.SitePass
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.PasskeyRemove(params)
 	in.Proof = proof
-	removal, err := h.passkeys.Remove(ctx, u, in)
+	removal, err := h.Passkeys.Remove(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
@@ -152,7 +152,7 @@ func (h *Handlers) SitePasskeysRemove(ctx context.Context, req *siteapi.SitePass
 	if removal.NoneLeft {
 		sess = sess.WithoutPasskeys()
 	}
-	cookie, err := h.sessions.Issue(removal.User, sess)
+	cookie, err := h.Sessions.Issue(removal.User, sess)
 	if err != nil {
 		return nil, err
 	}

@@ -986,14 +986,14 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	JoinDomainsToResources(source []*ent.JoinDomain) []siteapi.SiteJoinDomainResource
 
-	// The DNS records are derived by the sendingdomains module and the envelopes read by its
-	// checks, which the mapper cannot see: the handler attaches them. The private key is never
-	// exposed.
-	// goverter:ignore DkimRecord
-	// goverter:ignore DmarcRecord
-	// goverter:ignore Envelopes
-	// goverter:map . Verified | sendingDomainVerified
-	SendingDomainToResource(source *ent.SendingDomain) siteapi.SendingDomainResource
+	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
+	// read. The private key is never exposed.
+	// goverter:autoMap Domain
+	// goverter:map Domain.Domain Domain
+	// goverter:map Records.DKIM DkimRecord
+	// goverter:map Records.DMARC DmarcRecord
+	// goverter:map Domain Verified | sendingDomainVerified
+	SendingDomainToResource(source sendingdomains.View) siteapi.SendingDomainResource
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
 	// goverter:useEmptyOnNil:slice
@@ -1012,10 +1012,12 @@ type Converter interface {
 	EventSourceToResource(source *ent.EventSource) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []*ent.EventSource) []siteapi.SiteEventSourceResource
 
-	// The CNAME target is the module's, which the mapper cannot see: the handler attaches it.
-	// goverter:ignore Record OwnershipRecord
-	// goverter:map CheckedAt LastCheckedAt
-	TrackingDomainToResource(source *ent.TrackingDomain) siteapi.TrackingDomainResource
+	// The View carries the row and the records the module builds for it.
+	// goverter:autoMap Domain
+	// goverter:map Domain.CheckedAt LastCheckedAt
+	TrackingDomainToResource(source trackingdomains.View) siteapi.TrackingDomainResource
+	// goverter:useEmptyOnNil:slice
+	TrackingDomainsToResources(source []trackingdomains.View) []siteapi.TrackingDomainResource
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) siteapi.CnameRecord
 	// goverter:map . Type | ownershipRecordType
@@ -1105,7 +1107,7 @@ type Converter interface {
 	// goverter:ignore Secret
 	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | webhookEnabled
+	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	WebhookEndpointToResource(source *ent.WebhookEndpoint) siteapi.SiteWebhookEndpointResource
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
@@ -1221,7 +1223,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	VisitorNamespaceToResource(source eventsource.Platform) siteapi.ContactExportVisitorNamespace
+	VisitorNamespaceToResource(source eventsource.Platform) siteapi.VisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2131,10 +2133,7 @@ func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfi
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
-func sendingDomainVerified(d ent.SendingDomain) bool { return sendingdomains.IsVerified(&d) }
-
-// webhookEnabled derives the enabled flag: an endpoint is enabled until it has a disabled moment.
-func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
+func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
 
 // ruleTriggerEvents names a Rule version's Trigger events: the rows of its `triggers` edge.
 func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
@@ -2386,22 +2385,22 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
 // (the export loads the Event source edge).
-func visitorNamespace(c Converter, v *ent.Visitor) siteapi.ContactExportVisitorNamespace {
+func visitorNamespace(c Converter, v *ent.Visitor) siteapi.VisitorNamespace {
 	if v.Edges.EventSource == nil {
-		return siteapi.ContactExportVisitorNamespaceTracker
+		return siteapi.VisitorNamespaceTracker
 	}
 	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
 }
 
 // eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
-func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilContactExportVisitorNamespace {
+func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilVisitorNamespace {
 	switch {
 	case e.VisitorID == nil:
-		return siteapi.NilContactExportVisitorNamespace{Null: true}
+		return siteapi.NilVisitorNamespace{Null: true}
 	case e.Edges.EventSource == nil:
-		return siteapi.NewNilContactExportVisitorNamespace(siteapi.ContactExportVisitorNamespaceTracker)
+		return siteapi.NewNilVisitorNamespace(siteapi.VisitorNamespaceTracker)
 	}
-	return siteapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
+	return siteapi.NewNilVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

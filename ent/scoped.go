@@ -111,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 )
 
 // conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
@@ -41526,13 +41527,13 @@ func (x *ErasureScopedCreate) SetNillableSubjectID(v *string) *ErasureScopedCrea
 
 const RoleOf_ErasureScopedCreate_SetNillableSubjectID = RoleStep
 
-// SetVisitorIds sets the "visitor_ids" field.
-func (x *ErasureScopedCreate) SetVisitorIds(v []string) *ErasureScopedCreate {
-	x.set = append(x.set, func(b *ErasureCreate) { b.SetVisitorIds(v) })
+// SetVisitors sets the "visitors" field.
+func (x *ErasureScopedCreate) SetVisitors(v []visitornamespace.Visitor) *ErasureScopedCreate {
+	x.set = append(x.set, func(b *ErasureCreate) { b.SetVisitors(v) })
 	return x
 }
 
-const RoleOf_ErasureScopedCreate_SetVisitorIds = RoleStep
+const RoleOf_ErasureScopedCreate_SetVisitors = RoleStep
 
 // SetEmailHashEncrypted sets the "email_hash_encrypted" field.
 func (x *ErasureScopedCreate) SetEmailHashEncrypted(v string) *ErasureScopedCreate {

@@ -15,7 +15,7 @@ import (
 // publishing takes the send-class automations:publish (ADR 0016, ADR 0065).
 
 func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RuleListHeaders, error) {
-	page, err := h.rules.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.Rules.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func (h *Handlers) RulesCreate(ctx context.Context, req *externalapi.CreateRuleI
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Create(ctx, auth.TokenScoped(ctx), in)
+	r, err := h.Rules.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func (h *Handlers) RulesCreate(ctx context.Context, req *externalapi.CreateRuleI
 }
 
 func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetParams) (*externalapi.RulesGetOKHeaders, error) {
-	r, err := h.rules.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	r, err := h.Rules.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
+	r, err := h.Rules.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
 func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDeleteParams) (*externalapi.RulesDeleteNoContent, error) {
-	err := h.rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	err := h.Rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +75,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPub
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Publish(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), revision)
+	r, err := h.Rules.Publish(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), revision)
 	if err != nil {
 		return nil, err
 	}
@@ -88,7 +88,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 	if err != nil {
 		return nil, err
 	}
-	r, err := h.rules.Revert(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), &revision)
+	r, err := h.Rules.Revert(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), &revision)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +97,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 
 // RulesDeactivate only stops the Rule firing, so it is authoring: automations:write.
 func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.RulesDeactivateParams) (*externalapi.RulesGetOKHeaders, error) {
-	r, err := h.rules.Deactivate(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	r, err := h.Rules.Deactivate(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 // RulesDryRun reports what a stored Event would do to the Rule. It writes and runs nothing, so
 // reading scope is enough.
 func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.RulesDryRunParams) (*externalapi.RuleDryRunResourceHeaders, error) {
-	dry, err := h.rules.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
+	dry, err := h.Rules.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleI
 
 // RuleFiringsList lists a Rule's Firings, newest first.
 func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringListHeaders, error) {
-	page, err := h.rules.FiringsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.FiringsFilter(params))
+	page, err := h.Rules.FiringsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.FiringsFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -128,7 +128,7 @@ func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleF
 // since it was last published and the hosts of the HTTP Actions it adds. An authoring read, never
 // send-class.
 func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesReviewParams) (*externalapi.RuleDraftReviewHeaders, error) {
-	r, err := h.rules.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	r, err := h.Rules.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}

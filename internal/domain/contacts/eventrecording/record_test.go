@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -262,4 +263,17 @@ func TestADoorHasItsOwnClientEventIDNamespace(t *testing.T) {
 		events.DedupKey(events.SourceAPI, fixtures.AcmeID, "m-1"),
 		events.DedupKey("segment", fixtures.AcmeID, "m-1"),
 	}, dedup)
+}
+
+// The Event of an Event source's Visitor says whose id the Visitor's is, in the platform's word, for
+// the Webhook of the customer's Events (ADR 0236); one of the tracker's says nothing.
+func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventrecording.AnonymousInput{
+		EventSourceID: fixtures.EventSourceAcmeRudderStackID, VisitorID: "rs-anonymous", Action: "Platform Viewed"}))
+
+	got := queuedCollected(t, env)
+	require.Equal(t, []string{"rs-anonymous"}, lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID }))
+	assert.Equal(t, visitornamespace.Rudderstack, got[0].VisitorNamespace)
 }
