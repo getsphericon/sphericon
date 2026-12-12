@@ -184,13 +184,13 @@ func (u *UseCase) OfMembers(ctx context.Context, userID int64, strongSession boo
 	if err != nil {
 		return nil, err
 	}
+	sums, err := u.summarizeAll(ctx, lo.Map(ms, func(m *ent.Membership, _ int) *ent.Workspace { return m.Edges.Workspace }))
+	if err != nil {
+		return nil, err
+	}
 	views := make([]View, len(ms))
 	for i, m := range ms {
-		sum, err := u.summarize(ctx, u.memberships.ScopeOf(m), m.Edges.Workspace)
-		if err != nil {
-			return nil, err
-		}
-		views[i] = View{Membership: m, Summary: sum}
+		views[i] = View{Membership: m, Summary: sums[i]}
 	}
 	if err := u.withGrace(ctx, views, strongSession); err != nil {
 		return nil, err
@@ -347,6 +347,38 @@ func (u *UseCase) withGrace(ctx context.Context, views []View, strongSession boo
 		}
 	}
 	return nil
+}
+
+// summarizeAll reads the summary of each Workspace of wss, in order, through the batched reads of
+// the modules that own them (the standing Holds, the Send cap with its sends, the serving host of the
+// Tracking domain behind the short link length): the queries run are the same for any number of
+// Workspaces. summarize is the read of one.
+func (u *UseCase) summarizeAll(ctx context.Context, wss []*ent.Workspace) ([]Summary, error) {
+	ids := lo.Map(wss, func(ws *ent.Workspace, _ int) int64 { return ws.ID })
+	standings, err := u.holds.StandingsWith(ctx, wss)
+	if err != nil {
+		return nil, err
+	}
+	sendCaps, err := u.outbound.SendCapStatuses(ctx, wss)
+	if err != nil {
+		return nil, err
+	}
+	linkLengths, err := u.outbound.ShortLinkLengths(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(wss, func(ws *ent.Workspace, _ int) Summary {
+		return Summary{
+			Workspace:       ws,
+			Holds:           standings[ws.ID].Holds(),
+			SendCap:         sendCaps[ws.ID],
+			ShortLinkLength: linkLengths[ws.ID],
+			SMSMaxLength:    u.outbound.SMSLengthLimit(),
+			TrackingTarget:  u.trackingDomains.Target(),
+
+			SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
+		}
+	}), nil
 }
 
 // summarize reads the summary of the Workspace ws through s, its scope. ws is its row as it reads

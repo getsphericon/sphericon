@@ -67,7 +67,7 @@ func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
 func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
 	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.Chats = bindings.NewChats(env.Bus, now)
-	mods.Limits = providerlimit.New(now)
+	mods.Limits = providerlimit.New(env.DB, now)
 	mods.Standing = integrations.NewStanding(now)
 	mods.Caps = frequencycap.New(env.Bus, now)
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},

@@ -76,11 +76,13 @@ forbid_symbol:
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
       - internal/domain/sending/frequencycap/*.go
+      - internal/domain/sending/holds/*.go
       - internal/domain/sending/integrations/*.go
       - internal/domain/sending/mailboxproviders/*.go
       - internal/domain/sending/outboundmessages/engagement/*.go
       - internal/domain/sending/outboundmessages/outboundmessagesunchecked/*.go
       - internal/domain/sending/privaterelayranges/*.go
+      - internal/domain/sending/providerlimit/*.go
       - internal/domain/sending/sendingdomains/*.go
       - internal/domain/sending/trackingdomains/*.go
       - internal/domain/sending/trackinghostchanges/*.go

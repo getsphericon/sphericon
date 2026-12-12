@@ -1033,7 +1033,7 @@ var sendingPackage = do.Package(
 	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
 	// at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
-		return providerlimit.New(do.MustInvoke[Clock](i)), nil
+		return providerlimit.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
 	// under.
