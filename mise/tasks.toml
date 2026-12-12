@@ -456,11 +456,12 @@ description = "Mutation testing (gremlins) of the code changed against origin/ma
 extends = "test-db"
 usage = 'arg "[packages]" var=#true help="package directories to mutate (default: eligibility and providerlimit)"'
 # Only the code changed since the merge base with origin/main is mutated (--diff): the whole packages
-# took one to two hours, as every mutant builds a test binary. --test-selection runs, for each mutant,
-# only the tests that execute its line. The gates: 75% of the reached mutants killed (exit 10), 75%
+# took one to two hours, as every mutant builds a test binary. A diff holds a few mutants, so each runs
+# its package's whole suite: --test-selection first maps every test to the lines it executes, which
+# took five minutes on CI for one mutant. The gates: 75% of the reached mutants killed (exit 10), 75%
 # of the changed mutants reached by a test (exit 11), and no mutant the tests could not judge
 # (--fail-on, exit 12). A change that touches no mutant passes (exit 0).
-run = 'eval "set -- $usage_packages"; [ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility ./internal/domain/sending/providerlimit; gremlins unleash --diff origin/main --test-selection --threshold-efficacy 75 --threshold-mcover 75 --fail-on=timed-out,errored "$@"'
+run = 'eval "set -- $usage_packages"; [ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility ./internal/domain/sending/providerlimit; gremlins unleash --diff origin/main --threshold-efficacy 75 --threshold-mcover 75 --fail-on=timed-out,errored "$@"'
 
 ["test:fuzz"]
 description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"

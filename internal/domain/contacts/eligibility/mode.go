@@ -50,7 +50,7 @@ func (m Mode) Kind() ModeKind { return m.kind }
 // Source is the Sending source of a marketing mode: what its message's unsubscribe link scopes, the
 // zero Source for every other mode, whose messages carry none.
 func (m Mode) Source() sendingsource.Source {
-	if m.kind != ModeMarketing {
+	if m.Kind() != ModeMarketing {
 		return sendingsource.Source{}
 	}
 	return m.source
