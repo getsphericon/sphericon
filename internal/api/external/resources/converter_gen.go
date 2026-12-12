@@ -3870,7 +3870,6 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.Work
 		}
 		externalapiWorkspaceResource.Timezone = workspaceTimezone((*source).Timezone)
 		// externalapiWorkspaceResource.SendCap: ignore
-		// externalapiWorkspaceResource.SendingRules: ignore
 		externalapiWorkspaceResource.Revision = revision((*source).Revision)
 	}
 	return externalapiWorkspaceResource

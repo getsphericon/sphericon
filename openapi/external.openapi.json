@@ -14594,7 +14594,7 @@
     "/workspace": {
       "get": {
         "operationId": "Workspace_get",
-        "description": "Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know\nwhether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read the sending\nrules to explain a marketing message that waits or is skipped: a Frequency cap limits the\nmarketing messages one Destination receives per period, and a Sending window the hours a\nmarketing text goes out in the recipient's local time. Read-only: no operation changes the Send\ncap, the postal address, confirmed opt-in, the Engagement tracking default or the sending\nrules.",
+        "description": "Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know\nwhether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking\ndefault.",
         "parameters": [],
         "responses": {
           "200": {
@@ -14732,6 +14732,98 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ControlGroupReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Workspace"],
+        "x-required-scopes": []
+      }
+    },
+    "/workspace/sending-rules": {
+      "get": {
+        "operationId": "Workspace_sendingRules",
+        "description": "Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that\nwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives per\nperiod, and a Sending window the hours a marketing text goes out in the recipient's local time.\nRead-only: only a person changes them, in the console's Workspace settings.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendingRules"
                 }
               }
             }
@@ -32607,7 +32699,32 @@
             "description": "The Sending windows"
           }
         },
-        "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice."
+        "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice.",
+        "examples": [
+          {
+            "frequencyCaps": [
+              {
+                "channel": "sms",
+                "country": null,
+                "maxMessages": 3,
+                "periodMinutes": 1440
+              }
+            ],
+            "sendingWindows": [
+              {
+                "channel": "sms",
+                "country": null,
+                "hours": [
+                  {
+                    "day": "monday",
+                    "startMinute": 480,
+                    "endMinute": 1200
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "SendingSource": {
         "type": "object",
@@ -38365,7 +38482,6 @@
           "linkIdentityHosts",
           "timezone",
           "sendCap",
-          "sendingRules",
           "revision"
         ],
         "properties": {
@@ -38424,10 +38540,6 @@
             ],
             "description": "The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null\nwhen no Send cap applies"
           },
-          "sendingRules": {
-            "$ref": "#/components/schemas/SendingRules",
-            "description": "The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.\nRead-only: only a person changes them, in the console's Workspace settings."
-          },
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the Workspace this answer shows (ADR 0119)"
@@ -38453,10 +38565,6 @@
             "sendCap": {
               "perDay": 50000,
               "sentLast24h": 1200
-            },
-            "sendingRules": {
-              "frequencyCaps": [],
-              "sendingWindows": []
             },
             "revision": 3
           }

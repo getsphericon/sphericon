@@ -553,6 +553,32 @@ export function sendingDomainResourceExample() {
   };
 }
 
+export function sendingRulesExample() {
+  return {
+    frequencyCaps: [
+      {
+        channel: 'sms',
+        country: null,
+        maxMessages: 3,
+        periodMinutes: 1440
+      }
+    ],
+    sendingWindows: [
+      {
+        channel: 'sms',
+        country: null,
+        hours: [
+          {
+            day: 'monday',
+            startMinute: 480,
+            endMinute: 1200
+          }
+        ]
+      }
+    ]
+  };
+}
+
 export function setTrackingDomainInputExample() {
   return {
     host: 't.example.com'

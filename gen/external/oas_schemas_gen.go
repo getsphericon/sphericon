@@ -45210,6 +45210,65 @@ func (s *SendingRules) SetSendingWindows(val []SendingWindow) {
 	s.SendingWindows = val
 }
 
+// SendingRulesHeaders wraps SendingRules with response headers.
+type SendingRulesHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           SendingRules
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SendingRulesHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SendingRulesHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SendingRulesHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SendingRulesHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SendingRulesHeaders) GetResponse() SendingRules {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SendingRulesHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SendingRulesHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SendingRulesHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SendingRulesHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
+	s.Response = val
+}
+
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
 // id.
 // Ref: #/components/schemas/SendingSource
@@ -57563,9 +57622,6 @@ type WorkspaceResource struct {
 	// The Send cap the platform set on the Workspace, with its sends over the last 24 hours; null when no
 	// Send cap applies.
 	SendCap NilSendCap `json:"sendCap"`
-	// The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
-	// Read-only: only a person changes them, in the console's Workspace settings.
-	SendingRules SendingRules `json:"sendingRules"`
 	// The revision of the Workspace this answer shows (ADR 0119).
 	Revision Revision `json:"revision"`
 }
@@ -57613,11 +57669,6 @@ func (s *WorkspaceResource) GetTimezone() TimeZoneName {
 // GetSendCap returns the value of SendCap.
 func (s *WorkspaceResource) GetSendCap() NilSendCap {
 	return s.SendCap
-}
-
-// GetSendingRules returns the value of SendingRules.
-func (s *WorkspaceResource) GetSendingRules() SendingRules {
-	return s.SendingRules
 }
 
 // GetRevision returns the value of Revision.
@@ -57668,11 +57719,6 @@ func (s *WorkspaceResource) SetTimezone(val TimeZoneName) {
 // SetSendCap sets the value of SendCap.
 func (s *WorkspaceResource) SetSendCap(val NilSendCap) {
 	s.SendCap = val
-}
-
-// SetSendingRules sets the value of SendingRules.
-func (s *WorkspaceResource) SetSendingRules(val SendingRules) {
-	s.SendingRules = val
 }
 
 // SetRevision sets the value of Revision.

@@ -86463,27 +86463,22 @@ func (s *WorkspaceResource) encodeFields(e *jx.Encoder) {
 		s.SendCap.Encode(e)
 	}
 	{
-		e.FieldStart("sendingRules")
-		s.SendingRules.Encode(e)
-	}
-	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfWorkspaceResource = [11]string{
-	0:  "id",
-	1:  "name",
-	2:  "postalAddress",
-	3:  "requireConfirmedOptIn",
-	4:  "engagementTrackingDefault",
-	5:  "linkIdentityEnabled",
-	6:  "linkIdentityHosts",
-	7:  "timezone",
-	8:  "sendCap",
-	9:  "sendingRules",
-	10: "revision",
+var jsonFieldsNameOfWorkspaceResource = [10]string{
+	0: "id",
+	1: "name",
+	2: "postalAddress",
+	3: "requireConfirmedOptIn",
+	4: "engagementTrackingDefault",
+	5: "linkIdentityEnabled",
+	6: "linkIdentityHosts",
+	7: "timezone",
+	8: "sendCap",
+	9: "revision",
 }
 
 // Decode decodes WorkspaceResource from json.
@@ -86601,18 +86596,8 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sendCap\"")
 			}
-		case "sendingRules":
-			requiredBitSet[1] |= 1 << 1
-			if err := func() error {
-				if err := s.SendingRules.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"sendingRules\"")
-			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -86632,7 +86617,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

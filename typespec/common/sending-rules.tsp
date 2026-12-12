@@ -83,6 +83,23 @@ model SendingWindow {
  * three marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The
  * Workspace answers for its compliance: the app keeps no table of laws, and the defaults are not
  * legal advice. */
+@example(#{
+  frequencyCaps: #[
+    #{
+      channel: FrequencyCapChannel.sms,
+      country: null,
+      maxMessages: 3,
+      periodMinutes: 1440,
+    }
+  ],
+  sendingWindows: #[
+    #{
+      channel: SendingWindowChannel.sms,
+      country: null,
+      hours: #[#{ day: Weekday.monday, startMinute: 480, endMinute: 1200 }],
+    }
+  ],
+})
 model SendingRules {
   /** The Frequency caps */
   frequencyCaps: FrequencyCap[];
