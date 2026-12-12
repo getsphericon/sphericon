@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -88,4 +89,18 @@ func TestARefusedAddressSpendsNoVerificationBudget(t *testing.T) {
 
 	require.NoError(t, err, "the first request of the address is not made to wait")
 	assert.Equal(t, []noticeHeader{{"ada@gone.test", "Verify your Sphericon email"}}, noticeHeaders(env.SystemMail.Messages()))
+}
+
+// The address check guards a password Sign-up only: a Sign-in provider proved the address (ADR 0237).
+func TestAProviderSignUpWithADisposableDomainAddressIsNotRefused(t *testing.T) {
+	env, fake := signinEnv(t)
+	b := env.NewRedirectBrowser(t)
+	who := testhelper.SigninIdentity{Subject: "google-subject-of-dan", Email: "dan@mailinator.com", EmailVerified: true, HostedDomain: "mailinator.com", Name: "Dan"}
+
+	resp := signInWith(t, fake, b, who, "")
+
+	assert.Equal(t, "/", resp.Header.Get("Location"))
+	created, err := env.DB.User.Query().Where(entuser.Email(who.Email)).Only(t.Context())
+	require.NoError(t, err)
+	assert.NotNil(t, created.EmailVerifiedAt)
 }
