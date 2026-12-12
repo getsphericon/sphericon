@@ -55,7 +55,7 @@ func TestAnOrderCountSkipsACancelledOrderAndCountsEveryPaidOne(t *testing.T) {
 	placed(s, "P-1", "100", 3)
 	placed(s, "P-2", "50", 2)
 	placed(s, "P-3", "500", 1)
-	s.at(noonDaysAgo(0), "Order Cancelled", map[string]string{"order_id": `"P-3"`})
+	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"P-3"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	// Alice's fixture Order and the two paid ones.
@@ -147,7 +147,7 @@ func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
 	placed(s, "V-1", "100", 3)
 	placed(s, "V-2", "50", 2)
 	placed(s, "V-3", "500", 1)
-	s.at(noonDaysAgo(0), "Order Cancelled", map[string]string{"order_id": `"V-3"`})
+	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"V-3"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	enough := acmeCount(t, c, orderRevenue("atLeast", 15000, "USD", within(30)))
