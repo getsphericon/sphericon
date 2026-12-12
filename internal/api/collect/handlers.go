@@ -6,7 +6,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent/contact"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -54,8 +53,6 @@ func (h *Handlers) CollectIdentifyCreate(ctx context.Context, req *collectapi.Co
 		Phone:         (*string)(req.Phone.Ptr()),
 		SubjectID:     (*string)(req.SubjectId.Ptr()),
 		IdentityToken: string(req.IdentityToken.Or("")),
-		// The collect surface's door: a Contact it creates is the tracker's, and only a token proves.
-		Source: contact.SourceTracker,
 	}
 	input.Traits = convert.RawMap(req.Traits.Or(nil))
 	if browser, ok := req.Context.Get(); ok {

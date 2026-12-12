@@ -7,16 +7,14 @@
 //
 // A request is authenticated first (a failed-auth block, the Key, the Workspace's budget of the
 // Event sources: auth.EventSourceSecurity), then its body is read by the one parser of the spec
-// (kernel/segmentspec) and handed to the use case that records it (usecase/eventsourceintake). What
-// differs between platforms is a platform's own handler (platform.go); the answers follow the
-// platforms' retries: 2xx for a message stored, deduplicated or ignored, 401 for a Key that does not
+// (kernel/segmentspec) and handed to the use case that records it (usecase/eventsourceintake). The
+// answers follow the platforms' retries: 2xx for a message stored, deduplicated or ignored, 401 for a Key that does not
 // match, 400 with its reason for a message that can never be valid, 429 over a budget and 5xx only
 // for a failure of ours. Every request after the Key is a tracking attempt in Live Events under its
 // platform; the Authorization header is never stored.
 package sources
 
 import (
-	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -25,8 +23,10 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
@@ -35,21 +35,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 )
 
-// Live Events' outcomes of a request through an Event source.
+// The Live Events outcomes of a request through an Event source are the contract's.
 const (
-	outcomePending   = "pending"
-	outcomeAccepted  = "accepted"
-	outcomeDuplicate = "duplicate"
-	outcomeRejected  = "rejected"
-	outcomeIgnored   = "ignored"
+	outcomePending   = string(siteapi.SiteTrackingOutcomePending)
+	outcomeAccepted  = string(siteapi.SiteTrackingOutcomeAccepted)
+	outcomeDuplicate = string(siteapi.SiteTrackingOutcomeDuplicate)
+	outcomeRejected  = string(siteapi.SiteTrackingOutcomeRejected)
+	outcomeIgnored   = string(siteapi.SiteTrackingOutcomeIgnored)
 )
 
 // New is the handler of the Event sources' paths.
 func New(keys *auth.EventSourceSecurity, intake *eventsourceintake.UseCase, now func() time.Time) http.Handler {
 	h := &handler{keys: keys, intake: intake, now: now}
 	mux := http.NewServeMux()
-	for _, p := range []platform{segment{}, rudderstack{}} {
-		mux.HandleFunc(http.MethodPost+" "+paths.Sources+p.name(), func(w http.ResponseWriter, r *http.Request) { h.serve(p, w, r) })
+	// Both platforms speak the Segment spec, which one parser reads; a quirk of a platform (how it
+	// batches, retries or names its time) is a branch of serve on the platform.
+	for _, name := range eventsources.Platform("").Values() {
+		platform := eventsources.Platform(name)
+		mux.HandleFunc(http.MethodPost+" "+paths.Sources+name, func(w http.ResponseWriter, r *http.Request) { h.serve(platform, w, r) })
 	}
 	return mux
 }
@@ -60,16 +63,16 @@ type handler struct {
 	now    func() time.Time
 }
 
-func (h *handler) serve(p platform, w http.ResponseWriter, r *http.Request) {
+func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	authorization := r.Header.Get("Authorization")
-	authed, err := h.keys.Authenticate(ctx, p.platform(), authorization)
+	authed, err := h.keys.Authenticate(ctx, platform, authorization)
 	if err != nil {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 	s := authed.Scoped
-	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: p.name(), Received: h.now()}
+	attempt := events.TrackingRequest{ID: ulid.Make().String(), Source: string(platform), Received: h.now()}
 	attempt.OmitCredentials(auth.Bearer(authorization))
 
 	body, err := io.ReadAll(r.Body)
@@ -78,16 +81,10 @@ func (h *handler) serve(p platform, w http.ResponseWriter, r *http.Request) {
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
-	message, err := p.message(body)
+	message, err := segmentspec.Parse(body)
 	if err != nil {
-		reason := err.Error()
-		if refusal, ok := errors.AsType[*segmentspec.Error](err); ok {
-			reason = refusal.Reason
-			problem.WriteDetail(ctx, w, http.StatusBadRequest, reason)
-		} else {
-			problem.ErrorHandler(ctx, w, r, err)
-		}
-		h.record(r, s, &attempt, item(message, body), outcomeRejected, reason)
+		h.record(r, s, &attempt, item(message, body), outcomeRejected, validation.Message(err))
+		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 

@@ -272,33 +272,33 @@ func WriteProblem(ctx context.Context, w http.ResponseWriter) {
 
 // Limiter holds every policy built from the configured limits.
 type Limiter struct {
-	human      *Policy
-	apiBurst   *Policy
-	api        *Policy
-	failedAuth *Policy
-	tracking   *recordingPolicy
-	loginIP    *Policy
-	collect    *Policy
-	collectIP  *Policy
-	eventSrc   *Policy
-	service    *Policy
-	forgotIP   *Policy
+	human       *Policy
+	apiBurst    *Policy
+	api         *Policy
+	failedAuth  *Policy
+	tracking    *recordingPolicy
+	loginIP     *Policy
+	collect     *Policy
+	collectIP   *Policy
+	eventSource *Policy
+	service     *Policy
+	forgotIP    *Policy
 }
 
 // New builds the policies from limits.
 func New(limits config.RateLimits) *Limiter {
 	return &Limiter{
-		human:      NewPolicy(PolicyHuman, limits.Human, window),
-		apiBurst:   NewPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
-		api:        NewPolicy(PolicyAPI, limits.APIPerMinute, window),
-		failedAuth: NewPolicy(PolicyFailedAuth, limits.FailedAuth, window),
-		tracking:   newRecordingPolicy(PolicyTracking, limits.Tracking, window),
-		loginIP:    NewPolicy(PolicyLoginIP, limits.LoginIP, window),
-		collect:    NewPolicy(PolicyCollect, limits.Collect, window),
-		collectIP:  NewPolicy(PolicyCollectIP, limits.CollectIP, window),
-		eventSrc:   NewPolicy(PolicyEventSource, limits.EventSource, window),
-		service:    NewPolicy(PolicyService, limits.ServicePerMinute, window),
-		forgotIP:   NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
+		human:       NewPolicy(PolicyHuman, limits.Human, window),
+		apiBurst:    NewPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
+		api:         NewPolicy(PolicyAPI, limits.APIPerMinute, window),
+		failedAuth:  NewPolicy(PolicyFailedAuth, limits.FailedAuth, window),
+		tracking:    newRecordingPolicy(PolicyTracking, limits.Tracking, window),
+		loginIP:     NewPolicy(PolicyLoginIP, limits.LoginIP, window),
+		collect:     NewPolicy(PolicyCollect, limits.Collect, window),
+		collectIP:   NewPolicy(PolicyCollectIP, limits.CollectIP, window),
+		eventSource: NewPolicy(PolicyEventSource, limits.EventSource, window),
+		service:     NewPolicy(PolicyService, limits.ServicePerMinute, window),
+		forgotIP:    NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
 	}
 }
 
@@ -355,7 +355,7 @@ func (e *Exchange) ChargeEventSource(workspaceID int64) error {
 	if !e.chargeOnce() {
 		return nil
 	}
-	return e.limiter.eventSrc.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
+	return e.limiter.eventSource.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
 }
 
 // ChargeService counts the request against the Service credential's budget. Like the

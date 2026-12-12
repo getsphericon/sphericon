@@ -4,8 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // The actions of a page and a screen view. `page.view` is the one the tracker records for a page
@@ -26,7 +24,7 @@ func (u *UseCase) page(ctx context.Context, s *ent.Scoped, in Input) (Result, er
 			props[key] = v
 		}
 	}
-	return u.view(ctx, s, in, actionPageView, props)
+	return u.record(ctx, s, in, actionPageView, props)
 }
 
 // screen records `screen.view` with the name of the screen.
@@ -39,7 +37,7 @@ func (u *UseCase) screen(ctx context.Context, s *ent.Scoped, in Input) (Result, 
 	if name != "" {
 		props["name"] = name
 	}
-	return u.view(ctx, s, in, actionScreenView, props)
+	return u.record(ctx, s, in, actionScreenView, props)
 }
 
 // ignore answers a call type the Event source takes and deliberately never records.
@@ -47,29 +45,4 @@ func ignore(reason string) call {
 	return func(context.Context, *ent.Scoped, Input) (Result, error) {
 		return Result{Outcome: Ignored, Reason: reason}, nil
 	}
-}
-
-// view records a view of the Contact the userId names, which a userId the Workspace does not know
-// creates (ensureContact). A message with an anonymousId alone is the Event of the Event source's
-// Visitor.
-func (u *UseCase) view(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
-	m := in.Message
-	if m.UserID == "" {
-		return u.recordAnonymous(ctx, s, in, action, props)
-	}
-	if err := u.ensureContact(ctx, s, m); err != nil {
-		return Result{}, err
-	}
-	err := u.recording.Record(ctx, s, []eventrecording.Input{{
-		SubjectID:     m.UserID,
-		Action:        action,
-		OccurredAt:    m.At(),
-		Properties:    props,
-		ClientEventID: m.MessageID,
-		Door:          &eventrecording.Door{Namespace: events.EventSourceNamespace(in.SourceID), LateAsBackfill: true},
-	}})
-	if err != nil {
-		return Result{}, err
-	}
-	return Result{Outcome: Stored}, nil
 }

@@ -190,7 +190,8 @@ func TestAKeyThatDoesNotMatchAnswers401(t *testing.T) {
 func TestARemovedEventSourcesKeyAnswers401(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	require.NoError(t, sources.Remove(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID))
+	_, err := sources.Archive(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID)
+	require.NoError(t, err)
 
 	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
 

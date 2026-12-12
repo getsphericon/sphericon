@@ -41,13 +41,6 @@ type Input struct {
 	// beside it must be the same. Empty for a claim.
 	IdentityToken string
 	Traits        map[string]any
-	// Source is the Contact source of a Contact the Identify creates, the rule of the door the call
-	// came through; the zero value is the tracker's (contact.SourceTracker).
-	Source contact.Source
-	// Proven makes the Identify proven without an Identity token, for a door whose callers are
-	// trusted (ADR 0236); the zero value is the collect surface's, proven only by a token that
-	// verifies (ADR 0171).
-	Proven bool
 	// The browser's time zone and language, guesses that only fill the Contact's (ADR 0072).
 	TimeZone, Locale *string
 }
@@ -112,7 +105,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 	if err != nil {
 		return err
 	}
-	proven := input.Proven || input.IdentityToken != ""
+	proven := input.IdentityToken != ""
 	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		trackingintake.Verified(ctx, err == nil)
@@ -130,17 +123,13 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 
-	source := input.Source
-	if source == "" {
-		source = contact.SourceTracker
-	}
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		core, traits := contacts.FromTraits(input.Traits)
 		fields, err := u.contacts.KnownCustomFields(ctx, ts, traits)
 		if err != nil {
 			return err
 		}
-		res, err := u.contacts.UpsertIn(ctx, ts, source, contacts.UpsertInput{
+		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceTracker, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
 			Email:           input.Email,
 			Phone:           input.Phone,
@@ -158,7 +147,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
 		// Contact's, and hands over none of its Bindings (ADR 0171).
-		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: !proven})
+		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{Visitor: visitors.Ref{VisitorID: visitorID}, ContactID: c.ID, Claimed: !proven})
 		if err != nil || !proven {
 			return err
 		}
@@ -194,7 +183,7 @@ func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkId
 		if err != nil {
 			return err
 		}
-		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: true})
+		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{Visitor: visitors.Ref{VisitorID: visitorID}, ContactID: c.ID, Claimed: true})
 		return err
 	})
 }

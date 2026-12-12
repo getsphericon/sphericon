@@ -5,6 +5,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -105,13 +106,13 @@ func TestTracksOfTheSameNewUserAtOnceMakeOneContact(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 	codes := make([]int, 2)
 
+	messages := []string{"track_new_user_email", "track_new_user_again"}
+	bodies := lo.Map(messages, func(message string, _ int) string { return recorded(t, "segment", message) })
 	var wg sync.WaitGroup
-	for i, message := range []string{"track_new_user_email", "track_new_user_again"} {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			codes[i] = deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", message)}).Code
-		}()
+	for i, body := range bodies {
+		wg.Go(func() {
+			codes[i] = deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body}).Code
+		})
 	}
 	wg.Wait()
 

@@ -3,6 +3,8 @@ package eventsourceintake
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -22,7 +24,7 @@ func (u *UseCase) ensureContact(ctx context.Context, s *ent.Scoped, m segmentspe
 	}
 	claim, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
 		SubjectID: &m.UserID,
-		Email:     present(m.Email),
+		Email:     lo.EmptyableToPtr(m.Email),
 		Claimed:   true,
 	})
 	if err != nil {

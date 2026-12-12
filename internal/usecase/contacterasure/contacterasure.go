@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions/suppressionsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes/unsubscribesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
@@ -438,7 +439,7 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 		c, err = s.Contact().Query().Where(contact.Email(id.Email)).Only(ctx)
 	case id.VisitorID != "":
 		var v *ent.Visitor
-		v, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID), visitor.EventSourceIDIsNil()).Only(ctx)
+		v, err = s.Visitor().Query().Where(visitors.Ref{VisitorID: id.VisitorID}.Match()...).Only(ctx)
 		if err == nil && v.ContactID != nil {
 			c, err = s.Contact().Get(ctx, *v.ContactID)
 		}
@@ -488,7 +489,7 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 		}
 	case id.VisitorID != "":
 		t = &Target{VisitorIDs: []string{id.VisitorID}, SubjectID: id.VisitorID}
-		known, err = s.Visitor().Query().Where(visitor.VisitorID(id.VisitorID), visitor.EventSourceIDIsNil()).Exist(ctx)
+		known, err = s.Visitor().Query().Where(visitors.Ref{VisitorID: id.VisitorID}.Match()...).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.Event().Query().Where(event.VisitorID(id.VisitorID)).Exist(ctx)
 		}

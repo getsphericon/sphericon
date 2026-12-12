@@ -90,7 +90,7 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	tracker, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDIsNil()).Only(t.Context())
+	tracker, err := scoped.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
 	require.NoError(t, err)
 	fromSource, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
@@ -138,7 +138,8 @@ func TestRemovingAndRestoringAnEventSourceKeepsItsVisitorsBindings(t *testing.T)
 	sources := testhelper.Module[*eventsources.Module](env)
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
-	require.NoError(t, sources.Remove(t.Context(), scoped, fixtures.EventSourceStarkSegmentID))
+	_, err := sources.Archive(t.Context(), scoped, fixtures.EventSourceStarkSegmentID)
+	require.NoError(t, err)
 	issued, err := sources.Create(t.Context(), scoped, eventsource.PlatformSegment)
 	require.NoError(t, err)
 

@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -71,9 +72,8 @@ func VisitorID(raw string) (string, error) {
 
 // BindInput binds the Visitor VisitorID to the Contact ContactID.
 type BindInput struct {
-	// EventSourceID is the Event source whose Visitor it is; nil for the tracker's.
-	EventSourceID *int64
-	VisitorID     string
+	// Visitor is the Visitor to bind, in the tracker's namespace or an Event source's.
+	Visitor   Ref
 	ContactID int64
 	// Claimed binds as a claim does (ADR 0171): only a Visitor that is anonymous or the Contact's
 	// already. A proven bind moves the Visitor from any Contact.
@@ -87,11 +87,11 @@ type BindInput struct {
 // Contact where it is and stitches nothing. It returns the Visitor as it was seen, before the
 // bind, whose Bindings a proven Identify hands over.
 func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.Visitor, error) {
-	visitorID, err := VisitorID(in.VisitorID)
+	ref, err := in.Visitor.checked()
 	if err != nil {
 		return nil, err
 	}
-	vis, err := findOrCreateVisitor(ctx, s, in.EventSourceID, visitorID, m.now())
+	vis, err := findOrCreateVisitor(ctx, s, ref, m.now())
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 	if err := s.Visitor().UpdateOneID(vis.ID).SetContactID(in.ContactID).SetLastSeenAt(m.now()).Exec(ctx); err != nil {
 		return nil, err
 	}
-	return vis, events.StitchVisitor(ctx, s, events.VisitorKey(in.EventSourceID, visitorID), in.ContactID)
+	return vis, events.StitchVisitor(ctx, s, events.VisitorKey(ref.EventSourceID, ref.VisitorID), in.ContactID)
 }
 
 // EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
@@ -121,7 +121,7 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) 
 	if err != nil {
 		return nil, fmt.Errorf("create visitor: %w", err)
 	}
-	return s.Visitor().Query().Where(visitor.VisitorID(visitorID), visitor.EventSourceIDIsNil()).Only(ctx)
+	return s.Visitor().Query().Where(Ref{VisitorID: visitorID}.Match()...).Only(ctx)
 }
 
 // The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id in the tracker's
@@ -169,7 +169,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				res, ok := resolved[visitorID]
 				if !ok {
 					var err error
-					if res, err = resolveIdentity(ctx, ts, nil, visitorID, now); err != nil {
+					if res, err = resolveIdentity(ctx, ts, Ref{VisitorID: visitorID}, now); err != nil {
 						return err
 					}
 					resolved[visitorID] = res
@@ -206,19 +206,35 @@ type Ref struct {
 	VisitorID     string
 }
 
+// Match is the predicates that select the Visitor the Ref names: its id in the namespace of its
+// Event source, or in the tracker's when it has none.
+func (r Ref) Match() []predicate.Visitor {
+	if r.EventSourceID == nil {
+		return []predicate.Visitor{visitor.VisitorID(r.VisitorID), visitor.EventSourceIDIsNil()}
+	}
+	return []predicate.Visitor{visitor.VisitorID(r.VisitorID), visitor.EventSourceID(*r.EventSourceID)}
+}
+
+// checked is the Ref with its Visitor id checked (VisitorID).
+func (r Ref) checked() (Ref, error) {
+	id, err := VisitorID(r.VisitorID)
+	r.VisitorID = id
+	return r, err
+}
+
 // SeeIn creates the Visitor ref names when it has not been seen and marks it seen now, inside the
 // transaction ts is bound to, and says which Contact it is, if any: an Event of an anonymousId an
 // identify has bound belongs to its Contact.
 func (m *Module) SeeIn(ctx context.Context, ts *ent.Scoped, ref Ref) (Identity, error) {
-	res, err := resolveIdentity(ctx, ts, ref.EventSourceID, ref.VisitorID, m.now())
+	res, err := resolveIdentity(ctx, ts, ref, m.now())
 	if err != nil {
 		return Identity{}, err
 	}
 	return *res, nil
 }
 
-func resolveIdentity(ctx context.Context, s *ent.Scoped, eventSourceID *int64, visitorID string, now time.Time) (*Identity, error) {
-	vis, err := findOrCreateVisitor(ctx, s, eventSourceID, visitorID, now)
+func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (*Identity, error) {
+	vis, err := findOrCreateVisitor(ctx, s, ref, now)
 	if err != nil {
 		return nil, err
 	}
@@ -260,14 +276,14 @@ func checkEvent(evt CollectEventInput) error {
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one
 // statement, so two batches of a new device do not race to create it.
-func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, eventSourceID *int64, visitorID string, now time.Time) (*ent.Visitor, error) {
-	visitorID, err := VisitorID(visitorID)
+func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (*ent.Visitor, error) {
+	ref, err := ref.checked()
 	if err != nil {
 		return nil, err
 	}
 	id, err := s.Visitor().Create().
-		SetVisitorID(visitorID).
-		SetNillableEventSourceID(eventSourceID).
+		SetVisitorID(ref.VisitorID).
+		SetNillableEventSourceID(ref.EventSourceID).
 		SetLastSeenAt(now).
 		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldVisitorID).
 		Update(func(u *ent.VisitorScopedUpsert) { u.UpdateLastSeenAt().UpdateUpdatedAt() }).

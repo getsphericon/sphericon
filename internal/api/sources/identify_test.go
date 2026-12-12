@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -29,14 +28,6 @@ func mailAt(t *testing.T, domains ...string) testhelper.Option {
 		zones[d+"."] = mockdns.Zone{MX: []net.MX{{Host: "mail." + d + ".", Pref: 10}}}
 	}
 	return testhelper.WithMailResolver(dnstest.Resolver(t, zones))
-}
-
-// defineStarkField is a Custom field Stark defines, so that a trait of its key becomes a value.
-func defineStarkField(t *testing.T, env *testhelper.TestEnv, key string, typ customfield.Type) {
-	t.Helper()
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.CustomField.Create().SetWorkspaceID(fixtures.StarkID).SetKey(key).SetName(key).SetType(typ).Exec(t.Context())
-	})
 }
 
 // starkContactIDs are the ids of Stark's Contacts, in order.
@@ -56,7 +47,6 @@ func starkContact(t *testing.T, env *testhelper.TestEnv, subjectID string) *ent.
 
 func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
-	defineStarkField(t, env, "plan", customfield.TypeString)
 
 	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_new_user")})
 
@@ -142,7 +132,7 @@ func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *tes
 // declareServerOnly declares Stark's Segment Event source server-only (or not), as an Owner does.
 func declareServerOnly(t *testing.T, env *testhelper.TestEnv, serverOnly bool) {
 	t.Helper()
-	_, err := testhelper.Module[*eventsources.Module](env).Declare(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID, serverOnly)
+	_, err := testhelper.Module[*eventsources.Module](env).SetServerOnly(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentID, serverOnly)
 	require.NoError(t, err)
 }
 
@@ -152,8 +142,8 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 		firstName  string
 		city       *string
 	}{
-		"not declared": {false, "Clear", lo.ToPtr("Berlin")},
-		"declared":     {true, "Overwritten", lo.ToPtr("Berlin")},
+		"not declared": {false, "Clear", new("Berlin")},
+		"declared":     {true, "Overwritten", new("Berlin")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
@@ -177,7 +167,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 		subjectID  *string
 	}{
 		"not declared": {false, nil},
-		"declared":     {true, lo.ToPtr("user-aliased")},
+		"declared":     {true, new("user-aliased")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)

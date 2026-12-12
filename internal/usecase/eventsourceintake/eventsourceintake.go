@@ -1,13 +1,15 @@
 // Package eventsourceintake is the use case that turns a message a customer data platform forwards
 // through an Event source into what the external API already performs (ADR 0236): a `track` is an
-// Event recorded on the Contact its `userId` names. It composes the Contacts and the Event recording,
+// Event recorded on the Contact its `userId` names, an `identify` creates or fills a Contact, a
+// `page` and a `screen` are views. It composes the Contacts, the Visitors and the Event recording,
 // which belong to no one of them, and it is the one place a call type of the Segment spec is
-// dispatched: a call type that does not have a handler here is answered as ignored, so a later
-// ticket adds its type to `calls` and to nothing else.
+// dispatched: a call type that has no entry in `calls` is answered as ignored.
 package eventsourceintake
 
 import (
 	"context"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -71,8 +73,7 @@ func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Mod
 }
 
 // Receive handles the message in.Message as its call type says. A refusal is a message that can never
-// be valid (a reserved action, an invalid order Event); a call type without a handler yet is
-// ignored.
+// be valid (a reserved action, an invalid order Event); a call type without a handler is ignored.
 func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	handle, ok := u.calls[in.Message.Type]
 	if !ok {
@@ -92,21 +93,29 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 	if err := events.CheckAction(m.Event); err != nil {
 		return Result{}, err
 	}
+	return u.record(ctx, s, in, m.Event, m.Properties)
+}
+
+// record records the Event action of the message on the Contact its userId names, which a userId the
+// Workspace does not know creates (ensureContact). A message with an anonymousId alone is the Event
+// of the Event source's Visitor, made on first sight and anonymous until an identify binds it (ADR 0236).
+func (u *UseCase) record(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
+	m := in.Message
 	if m.UserID == "" {
-		return u.recordAnonymous(ctx, s, in, m.Event, m.Properties)
+		return u.recordAnonymous(ctx, s, in, action, props)
 	}
 	if err := u.ensureContact(ctx, s, m); err != nil {
 		return Result{}, err
 	}
 	err := u.recording.Record(ctx, s, []eventrecording.Input{{
 		SubjectID:     m.UserID,
-		Email:         present(m.Email),
-		Phone:         present(m.Phone),
-		Action:        m.Event,
+		Email:         lo.EmptyableToPtr(m.Email),
+		Phone:         lo.EmptyableToPtr(m.Phone),
+		Action:        action,
 		OccurredAt:    m.At(),
-		Properties:    m.Properties,
+		Properties:    props,
 		ClientEventID: m.MessageID,
-		Door:          &eventrecording.Door{Namespace: events.EventSourceNamespace(in.SourceID), LateAsBackfill: true},
+		Door:          eventrecording.EventSourceDoor(in.SourceID),
 	}})
 	if err != nil {
 		return Result{}, err
@@ -115,7 +124,7 @@ func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, e
 }
 
 // recordAnonymous records the Event of a message with an anonymousId alone on the Event source's
-// Visitor of that id (ADR 0236), made on first sight and anonymous until an identify binds it.
+// Visitor of that id.
 func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
 	m := in.Message
 	err := u.recording.RecordAnonymous(ctx, s, eventrecording.AnonymousInput{
@@ -130,11 +139,4 @@ func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input, 
 		return Result{}, err
 	}
 	return Result{Outcome: Stored}, nil
-}
-
-func present(v string) *string {
-	if v == "" {
-		return nil
-	}
-	return &v
 }

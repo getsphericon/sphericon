@@ -10,6 +10,9 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // The call types of the spec.
@@ -22,12 +25,10 @@ const (
 	TypeAlias    = "alias"
 )
 
-// Error is a message that can never be valid: Reason says why, in words for the sender.
-type Error struct{ Reason string }
+// ErrInvalid is a message that can never be valid; the refusal says why, in words for the sender.
+var ErrInvalid = validation.Refuse("segmentspec: invalid message", i18n.ErrorsEventRejected)
 
-func (e *Error) Error() string { return "segmentspec: " + e.Reason }
-
-func refuse(reason string) error { return &Error{Reason: reason} }
+func refuse(reason string) error { return ErrInvalid.With(reason) }
 
 // Message is one message of the spec. Fields a call type does not use are empty.
 type Message struct {
@@ -60,7 +61,7 @@ func (m Message) At() time.Time {
 }
 
 // Parse reads one message. A body that is not a JSON object, a batch, a message without a type and
-// one that names no one (neither `userId` nor `anonymousId`) are *Error.
+// one that names no one (neither `userId` nor `anonymousId`) are ErrInvalid.
 func Parse(body []byte) (Message, error) {
 	var raw map[string]any
 	if !json.Valid(body) {

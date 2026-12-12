@@ -85,6 +85,12 @@ type Door struct {
 	LateAsBackfill bool
 }
 
+// EventSourceDoor is the door of an Event source (ADR 0236): its client event ids are deduped in the
+// source's own namespace, and a late live Event is a Backfill.
+func EventSourceDoor(sourceID int64) *Door {
+	return &Door{Namespace: events.EventSourceNamespace(sourceID), LateAsBackfill: true}
+}
+
 func (d *Door) namespace() string {
 	if d == nil || d.Namespace == "" {
 		return events.SourceAPI
@@ -205,7 +211,7 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, in Anonymou
 	if err != nil {
 		return err
 	}
-	door := &Door{Namespace: events.EventSourceNamespace(in.EventSourceID), LateAsBackfill: true}
+	door := EventSourceDoor(in.EventSourceID)
 	input := m.settled(Input{
 		Action: in.Action, OccurredAt: in.OccurredAt, Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
 	})
