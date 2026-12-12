@@ -363,6 +363,49 @@ func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.P
 	contactsPageInput.Limit = limitIn(source.Limit)
 	return contactsPageInput
 }
+func (c *InputsImpl) CreateSesCompatibleConfigIn(source external.CreateSesCompatibleConfigInput) *integrations.SESConfig {
+	var integrationsSESConfig integrations.SESConfig
+	integrationsSESConfig.Region = source.Region
+	integrationsSESConfig.AccessKeyID = c.externalapiNewSecretToString(source.AccessKeyId)
+	integrationsSESConfig.SecretAccessKey = c.externalapiNewSecretToString(source.SecretAccessKey)
+	integrationsSESConfig.From = string(source.From)
+	integrationsSESConfig.FromName = nilStringIn(source.FromName)
+	integrationsSESConfig.Endpoint = string(source.Endpoint)
+	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
+	return &integrationsSESConfig
+}
+func (c *InputsImpl) CreateSesConfigIn(source external.CreateSesConfigInput) *integrations.SESConfig {
+	var integrationsSESConfig integrations.SESConfig
+	integrationsSESConfig.Region = source.Region
+	integrationsSESConfig.AccessKeyID = c.externalapiNewSecretToString(source.AccessKeyId)
+	integrationsSESConfig.SecretAccessKey = c.externalapiNewSecretToString(source.SecretAccessKey)
+	integrationsSESConfig.From = string(source.From)
+	integrationsSESConfig.FromName = nilStringIn(source.FromName)
+	// integrationsSESConfig.Endpoint: ignore
+	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
+	return &integrationsSESConfig
+}
+func (c *InputsImpl) CreateTelegramConfigIn(source external.CreateTelegramConfigInput) *integrations.TelegramConfig {
+	var integrationsTelegramConfig integrations.TelegramConfig
+	integrationsTelegramConfig.Token = c.externalapiNewSecretToString(source.Token)
+	return &integrationsTelegramConfig
+}
+func (c *InputsImpl) CreateTwilioApiKeyConfigIn(source external.CreateTwilioApiKeyConfigInput) *integrations.TwilioConfig {
+	var integrationsTwilioConfig integrations.TwilioConfig
+	integrationsTwilioConfig.AccountSID = source.AccountSid
+	integrationsTwilioConfig.APIKeySID = source.ApiKeySid
+	integrationsTwilioConfig.Secret = c.externalapiNewSecretToString(source.Secret)
+	integrationsTwilioConfig.From = source.From
+	return &integrationsTwilioConfig
+}
+func (c *InputsImpl) CreateTwilioAuthTokenConfigIn(source external.CreateTwilioAuthTokenConfigInput) *integrations.TwilioConfig {
+	var integrationsTwilioConfig integrations.TwilioConfig
+	integrationsTwilioConfig.AccountSID = source.AccountSid
+	// integrationsTwilioConfig.APIKeySID: ignore
+	integrationsTwilioConfig.Secret = c.externalapiNewSecretToString(source.Secret)
+	integrationsTwilioConfig.From = source.From
+	return &integrationsTwilioConfig
+}
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput, context string) (contacts.CustomFieldUpdateInput, error) {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
 	if source != nil {
@@ -578,7 +621,7 @@ func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) 
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
 		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
 		integrationsCreateInput.MaxPerDay = maxPerDayPtrIn((*source).MaxPerDay)
-		integrationsConfigInput, err := integrationCreateConfigIn((*source).Config)
+		integrationsConfigInput, err := integrationCreateConfigIn(c, (*source).Config)
 		if err != nil {
 			return integrationsCreateInput, err
 		}
@@ -601,7 +644,7 @@ func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput, 
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
 		integrationsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		integrationsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
-		patchField, err := integrationConfigPatch((*source).Config)
+		patchField, err := integrationConfigPatch(c, (*source).Config)
 		if err != nil {
 			return integrationsUpdateInput, err
 		}
@@ -860,6 +903,28 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 	}
 	return sendingsourceKind
 }
+func (c *InputsImpl) SesCompatibleConfigIn(source external.SesCompatibleConfigInput) *integrations.SESConfig {
+	var integrationsSESConfig integrations.SESConfig
+	integrationsSESConfig.Region = source.Region
+	integrationsSESConfig.AccessKeyID = c.externalapiKeptSecretToString(source.AccessKeyId)
+	integrationsSESConfig.SecretAccessKey = c.externalapiKeptSecretToString(source.SecretAccessKey)
+	integrationsSESConfig.From = string(source.From)
+	integrationsSESConfig.FromName = nilStringIn(source.FromName)
+	integrationsSESConfig.Endpoint = string(source.Endpoint)
+	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
+	return &integrationsSESConfig
+}
+func (c *InputsImpl) SesConfigIn(source external.SesConfigInput) *integrations.SESConfig {
+	var integrationsSESConfig integrations.SESConfig
+	integrationsSESConfig.Region = source.Region
+	integrationsSESConfig.AccessKeyID = c.externalapiKeptSecretToString(source.AccessKeyId)
+	integrationsSESConfig.SecretAccessKey = c.externalapiKeptSecretToString(source.SecretAccessKey)
+	integrationsSESConfig.From = string(source.From)
+	integrationsSESConfig.FromName = nilStringIn(source.FromName)
+	// integrationsSESConfig.Endpoint: ignore
+	integrationsSESConfig.ConfigurationSet = configurationSetIn(source.ConfigurationSet)
+	return &integrationsSESConfig
+}
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
 	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationId)
@@ -906,6 +971,16 @@ func (c *InputsImpl) SmsStepIn(source external.SmsStepInput) automationstep.SMS 
 	automationstepSMS.Text = source.Text
 	automationstepSMS.LinkTracking = boolPtrIn(source.LinkTracking)
 	return automationstepSMS
+}
+func (c *InputsImpl) SmtpConfigIn(source external.SmtpConfigInput) *integrations.SMTPConfig {
+	var integrationsSMTPConfig integrations.SMTPConfig
+	integrationsSMTPConfig.Host = source.Host
+	integrationsSMTPConfig.Port = int32ToInt(source.Port)
+	integrationsSMTPConfig.Username = nilStringIn(source.Username)
+	integrationsSMTPConfig.Password = nilStringIn(source.Password)
+	integrationsSMTPConfig.From = string(source.From)
+	integrationsSMTPConfig.FromName = nilStringIn(source.FromName)
+	return &integrationsSMTPConfig
 }
 func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum
@@ -1016,6 +1091,11 @@ func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegra
 	telegramrenderButton.URL = source.URL
 	return telegramrenderButton
 }
+func (c *InputsImpl) TelegramConfigIn(source external.TelegramConfigInput) *integrations.TelegramConfig {
+	var integrationsTelegramConfig integrations.TelegramConfig
+	integrationsTelegramConfig.Token = c.externalapiKeptSecretToString(source.Token)
+	return &integrationsTelegramConfig
+}
 func (c *InputsImpl) TelegramStepIn(source external.TelegramStepInput) automationstep.Telegram {
 	var automationstepTelegram automationstep.Telegram
 	automationstepTelegram.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
@@ -1067,6 +1147,22 @@ func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmai
 		outboundmessagesTransactionalRequest.Track = boolIn((*source).Track)
 	}
 	return outboundmessagesTransactionalRequest
+}
+func (c *InputsImpl) TwilioApiKeyConfigIn(source external.TwilioApiKeyConfigInput) *integrations.TwilioConfig {
+	var integrationsTwilioConfig integrations.TwilioConfig
+	integrationsTwilioConfig.AccountSID = source.AccountSid
+	integrationsTwilioConfig.APIKeySID = source.ApiKeySid
+	integrationsTwilioConfig.Secret = c.externalapiKeptSecretToString(source.Secret)
+	integrationsTwilioConfig.From = source.From
+	return &integrationsTwilioConfig
+}
+func (c *InputsImpl) TwilioAuthTokenConfigIn(source external.TwilioAuthTokenConfigInput) *integrations.TwilioConfig {
+	var integrationsTwilioConfig integrations.TwilioConfig
+	integrationsTwilioConfig.AccountSID = source.AccountSid
+	// integrationsTwilioConfig.APIKeySID: ignore
+	integrationsTwilioConfig.Secret = c.externalapiKeptSecretToString(source.Secret)
+	integrationsTwilioConfig.From = source.From
+	return &integrationsTwilioConfig
 }
 func (c *InputsImpl) WaitStepIn(source external.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait
@@ -1185,7 +1281,13 @@ func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.Http
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
 }
+func (c *InputsImpl) externalapiKeptSecretToString(source external.KeptSecret) string {
+	return string(source)
+}
 func (c *InputsImpl) externalapiNameToString(source external.Name) string {
+	return string(source)
+}
+func (c *InputsImpl) externalapiNewSecretToString(source external.NewSecret) string {
 	return string(source)
 }
 func (c *InputsImpl) externalapiRuleActionInputToHttpspecCall(source external.RuleActionInput) httpspec.Call {

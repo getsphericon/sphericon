@@ -106,7 +106,8 @@ import (
 // goverter:extend entityIDIn
 // goverter:extend maxPerSecondPtrIn
 // goverter:extend maxPerDayPtrIn
-// goverter:extend integrationConfigIn
+// goverter:extend nilStringIn
+// goverter:extend configurationSetIn
 // goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
@@ -269,6 +270,24 @@ type Inputs interface {
 	ContactIntake(source externalapi.UpsertContactInput) contacts.IntakeInput
 	ContactIntakes(source []externalapi.UpsertContactInput) []contacts.IntakeInput
 
+	// The config of each provider as an Integration's create and update name it (ADR 0234): the
+	// module's provider-neutral input holds one. A secret is a KeptSecret on an update and a
+	// NewSecret on a create, which the module reads alike.
+	SmtpConfigIn(source externalapi.SmtpConfigInput) *integrations.SMTPConfig
+	// goverter:ignore Endpoint
+	SesConfigIn(source externalapi.SesConfigInput) *integrations.SESConfig
+	// goverter:ignore Endpoint
+	CreateSesConfigIn(source externalapi.CreateSesConfigInput) *integrations.SESConfig
+	SesCompatibleConfigIn(source externalapi.SesCompatibleConfigInput) *integrations.SESConfig
+	CreateSesCompatibleConfigIn(source externalapi.CreateSesCompatibleConfigInput) *integrations.SESConfig
+	TelegramConfigIn(source externalapi.TelegramConfigInput) *integrations.TelegramConfig
+	CreateTelegramConfigIn(source externalapi.CreateTelegramConfigInput) *integrations.TelegramConfig
+	TwilioApiKeyConfigIn(source externalapi.TwilioApiKeyConfigInput) *integrations.TwilioConfig
+	CreateTwilioApiKeyConfigIn(source externalapi.CreateTwilioApiKeyConfigInput) *integrations.TwilioConfig
+	// goverter:ignore APIKeySID
+	TwilioAuthTokenConfigIn(source externalapi.TwilioAuthTokenConfigInput) *integrations.TwilioConfig
+	// goverter:ignore APIKeySID
+	CreateTwilioAuthTokenConfigIn(source externalapi.CreateTwilioAuthTokenConfigInput) *integrations.TwilioConfig
 	IntegrationCreate(source *externalapi.CreateIntegrationInput) (integrations.CreateInput, error)
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
@@ -1086,106 +1105,60 @@ var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union of an update onto the module's provider-neutral
 // input; a oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputIntegrationConfigInputSum:
-		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
+		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
 	case externalapi.SesConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SesConfigInput
-		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
+		return integrations.ConfigInput{SES: c.SesConfigIn(in.OneOf.SesConfigInput)}, nil
 	case externalapi.SesCompatibleConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SesCompatibleConfigInput
-		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
-			string(c.Endpoint)), nil
+		return integrations.ConfigInput{SES: c.SesCompatibleConfigIn(in.OneOf.SesCompatibleConfigInput)}, nil
 	case externalapi.InboxConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
-		return telegramConfigIn(string(in.OneOf.TelegramConfigInput.Token)), nil
+		return integrations.ConfigInput{Telegram: c.TelegramConfigIn(in.OneOf.TelegramConfigInput)}, nil
 	case externalapi.TwilioApiKeyConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioApiKeyConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.TwilioApiKeyConfigIn(in.OneOf.TwilioApiKeyConfigInput)}, nil
 	case externalapi.TwilioAuthTokenConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioAuthTokenConfigInput
-		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.TwilioAuthTokenConfigIn(in.OneOf.TwilioAuthTokenConfigInput)}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
 // integrationCreateConfigIn is integrationConfigIn for a create, whose union differs from an
 // update's in the secrets it requires (ADR 0234).
-func integrationCreateConfigIn(in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
 	case externalapi.SmtpConfigInputCreateIntegrationConfigInputSum:
-		return smtpConfigIn(in.OneOf.SmtpConfigInput), nil
+		return integrations.ConfigInput{SMTP: c.SmtpConfigIn(in.OneOf.SmtpConfigInput)}, nil
 	case externalapi.CreateSesConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateSesConfigInput
-		return sesConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))}), nil
+		return integrations.ConfigInput{SES: c.CreateSesConfigIn(in.OneOf.CreateSesConfigInput)}, nil
 	case externalapi.CreateSesCompatibleConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateSesCompatibleConfigInput
-		return sesCompatibleConfigIn(sesFields{Region: c.Region, AccessKeyID: string(c.AccessKeyId), SecretAccessKey: string(c.SecretAccessKey),
-			From: string(c.From), FromName: c.FromName.Or(""), ConfigurationSet: string(c.ConfigurationSet.Or(""))},
-			string(c.Endpoint)), nil
+		return integrations.ConfigInput{SES: c.CreateSesCompatibleConfigIn(in.OneOf.CreateSesCompatibleConfigInput)}, nil
 	case externalapi.InboxConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
-		return telegramConfigIn(string(in.OneOf.CreateTelegramConfigInput.Token)), nil
+		return integrations.ConfigInput{Telegram: c.CreateTelegramConfigIn(in.OneOf.CreateTelegramConfigInput)}, nil
 	case externalapi.CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateTwilioApiKeyConfigInput
-		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.CreateTwilioApiKeyConfigIn(in.OneOf.CreateTwilioApiKeyConfigInput)}, nil
 	case externalapi.CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:
-		c := in.OneOf.CreateTwilioAuthTokenConfigInput
-		return twilioConfigIn(c.AccountSid, "", string(c.Secret), c.From), nil
+		return integrations.ConfigInput{Twilio: c.CreateTwilioAuthTokenConfigIn(in.OneOf.CreateTwilioAuthTokenConfigInput)}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-func smtpConfigIn(c externalapi.SmtpConfigInput) integrations.ConfigInput {
-	return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-		Host: c.Host, Port: int(c.Port), Username: c.Username.Or(""), Password: c.Password.Or(""),
-		From: string(c.From), FromName: c.FromName.Or(""),
-	}}
-}
+// nilStringIn is a text the request may leave out or null: empty then.
+func nilStringIn(o externalapi.OptNilString) string { return o.Or("") }
 
-// sesFields is what Amazon SES and an SES-compatible service share, as the contract's members
-// carry it.
-type sesFields struct {
-	Region, AccessKeyID, SecretAccessKey, From, FromName, ConfigurationSet string
-}
+// configurationSetIn is an SES configuration set the request may leave out or null: empty then.
+func configurationSetIn(o externalapi.OptNilSesConfigurationSetName) string { return string(o.Or("")) }
 
-// sesConfigIn is an Amazon SES config: it names no endpoint.
-func sesConfigIn(f sesFields) integrations.ConfigInput {
-	return integrations.ConfigInput{SES: &integrations.SESConfig{
-		Region: f.Region, AccessKeyID: f.AccessKeyID, SecretAccessKey: f.SecretAccessKey,
-		From: f.From, FromName: f.FromName, ConfigurationSet: f.ConfigurationSet,
-	}}
-}
-
-// sesCompatibleConfigIn is an SES-compatible service's config: the Amazon SES one and its endpoint.
-func sesCompatibleConfigIn(f sesFields, endpoint string) integrations.ConfigInput {
-	in := sesConfigIn(f)
-	in.SES.Endpoint = endpoint
-	return in
-}
-
-func telegramConfigIn(token string) integrations.ConfigInput {
-	return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: token}}
-}
-
-func twilioConfigIn(accountSID, apiKeySID, secret, from string) integrations.ConfigInput {
-	return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-		AccountSID: accountSID, APIKeySID: apiKeySID, Secret: secret, From: from,
-	}}
-}
-
-func integrationConfigPatch(o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+func integrationConfigPatch(c Inputs, o externalapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	v, ok := o.Get()
 	if !ok {
 		return patch.Keep[integrations.ConfigInput](), nil
 	}
-	cfg, err := integrationConfigIn(v)
+	cfg, err := integrationConfigIn(c, v)
 	if err != nil {
 		return patch.Field[integrations.ConfigInput]{}, err
 	}
