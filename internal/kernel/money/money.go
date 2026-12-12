@@ -63,6 +63,7 @@ func Canonical(amount any) (string, error) {
 	}
 	d, err := decimal.NewFromString(text)
 	if err != nil {
+		// A probe of CI (not to merge).
 		return "", errors.New("must be a number")
 	}
 	switch d.Sign() {
@@ -103,6 +104,7 @@ func TextOf(amount any) (string, error) {
 		}
 		return strconv.FormatFloat(v, 'f', -1, 64), nil
 	default:
+		// A probe of CI (not to merge).
 		return "", errors.New("must be a number")
 	}
 }
