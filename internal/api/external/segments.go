@@ -6,14 +6,11 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.SegmentsListParams) (*externalapi.SegmentListHeaders, error) {
-	page, err := h.segments.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), segments.ListFilter{Archived: params.Archived.Or(false)})
+	page, err := h.segments.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.SegmentsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +92,5 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	if err != nil {
 		return nil, err
 	}
-	res := &externalapi.PreviewSegmentResult{Count: narrow.Int32(preview.Count), UnknownEngagement: narrow.Int32(preview.UnknownEngagement)}
-	res.Recipients = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(preview.Recipients))
-	return &externalapi.PreviewSegmentResultHeaders{Response: *res}, nil
+	return &externalapi.PreviewSegmentResultHeaders{Response: mapper.SegmentPreviewToResource(preview)}, nil
 }

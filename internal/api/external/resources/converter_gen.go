@@ -31,6 +31,7 @@ import (
 	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -264,6 +265,12 @@ func (c *ConverterImpl) AuditEntriesToResources(source []auditlog.View) []extern
 		externalapiAuditEntryResourceList[i] = c.AuditEntryToResource(source[i])
 	}
 	return externalapiAuditEntryResourceList
+}
+func (c *ConverterImpl) AuditEntryList(source auditlog.Page) external.AuditEntryList {
+	var externalapiAuditEntryList external.AuditEntryList
+	externalapiAuditEntryList.Items = c.AuditEntriesToResources(source.Entries)
+	externalapiAuditEntryList.NextCursor = omitEmpty(source.Next)
+	return externalapiAuditEntryList
 }
 func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.AuditEntryResource {
 	var externalapiAuditEntryResource external.AuditEntryResource
@@ -2704,6 +2711,13 @@ func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) 
 	externalapiSegmentList.Items = externalapiSegmentResourceList
 	externalapiSegmentList.NextCursor = omitEmpty(source.Next)
 	return &externalapiSegmentList, nil
+}
+func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) external.PreviewSegmentResult {
+	var externalapiPreviewSegmentResult external.PreviewSegmentResult
+	externalapiPreviewSegmentResult.Count = count(source.Count)
+	externalapiPreviewSegmentResult.UnknownEngagement = count(source.UnknownEngagement)
+	externalapiPreviewSegmentResult.Recipients = optInt32(source.Recipients)
+	return externalapiPreviewSegmentResult
 }
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.SegmentResource, error) {
 	var externalapiSegmentResource external.SegmentResource

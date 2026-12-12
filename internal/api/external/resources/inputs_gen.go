@@ -15,6 +15,7 @@ import (
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -23,6 +24,7 @@ import (
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	events "github.com/getsphericon/sphericon/internal/infra/events"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -33,6 +35,7 @@ import (
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -57,6 +60,26 @@ func (c *InputsImpl) ApplyTagStepIn(source external.ApplyTagStepInput) automatio
 	var automationstepApplyTag automationstep.ApplyTag
 	automationstepApplyTag.Tag = source.Tag
 	return automationstepApplyTag
+}
+func (c *InputsImpl) AuditFilter(source external.AuditEntriesListParams) events.AuditFilter {
+	var eventsAuditFilter events.AuditFilter
+	eventsAuditFilter.From = optTimestampIn(source.From)
+	eventsAuditFilter.To = optTimestampIn(source.To)
+	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	eventsAuditFilter.ActorID = stringIn(source.ActorId)
+	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.TargetType = stringIn(source.TargetType)
+	eventsAuditFilter.TargetID = stringIn(source.TargetId)
+	eventsAuditFilter.IP = stringIn(source.IP)
+	eventsAuditFilter.RequestID = stringIn(source.RequestId)
+	return eventsAuditFilter
+}
+func (c *InputsImpl) AuditQuery(source external.AuditEntriesListParams) auditlog.Query {
+	var auditlogQuery auditlog.Query
+	auditlogQuery.Filter = c.AuditFilter(source)
+	auditlogQuery.Cursor = stringIn(source.Cursor)
+	auditlogQuery.Limit = limitIn(source.Limit)
+	return auditlogQuery
 }
 func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
@@ -144,6 +167,16 @@ func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput, co
 		automationsUpdateInput.Steps = pAutomationstepPath
 	}
 	return automationsUpdateInput, nil
+}
+func (c *InputsImpl) AutomationsListFilter(source external.AutomationsListParams) automations.ListFilter {
+	var automationsListFilter automations.ListFilter
+	automationsListFilter.Archived = boolIn(source.Archived)
+	// automationsListFilter.Search: ignore
+	// automationsListFilter.States: ignore
+	// automationsListFilter.SendsEmail: ignore
+	// automationsListFilter.Sort: ignore
+	// automationsListFilter.Direction: ignore
+	return automationsListFilter
 }
 func (c *InputsImpl) BroadcastChannel(source external.BroadcastChannel) channels.Channel {
 	var channelsChannel channels.Channel
@@ -252,6 +285,16 @@ func (c *InputsImpl) ContactEngagementTracking(source external.ContactEngagement
 	engagementtrackingContactObservations.Email = engagementTrackingObservationIn(c, source.Email)
 	engagementtrackingContactObservations.SMS = engagementTrackingObservationIn(c, source.SMS)
 	return engagementtrackingContactObservations
+}
+func (c *InputsImpl) ContactErasureIdentifier(source *external.ContactErasureInput) contacterasure.Identifier {
+	var contacterasureIdentifier contacterasure.Identifier
+	if source != nil {
+		contacterasureIdentifier.ContactID = entityIDIn((*source).ID)
+		contacterasureIdentifier.Email = emailPtrIn((*source).Email)
+		contacterasureIdentifier.VisitorID = stringPtrIn((*source).VisitorId)
+		// contacterasureIdentifier.UserID: ignore
+	}
+	return contacterasureIdentifier
 }
 func (c *InputsImpl) ContactExport(source *external.ContactExportInput) dataexport.OpenInput {
 	var dataexportOpenInput dataexport.OpenInput
@@ -782,6 +825,12 @@ func (c *InputsImpl) SegmentUpdate(source *external.UpdateSegmentInput, context 
 	}
 	return segmentsUpdateInput, nil
 }
+func (c *InputsImpl) SegmentsListFilter(source external.SegmentsListParams) segments.ListFilter {
+	var segmentsListFilter segments.ListFilter
+	segmentsListFilter.Archived = boolIn(source.Archived)
+	// segmentsListFilter.Search: ignore
+	return segmentsListFilter
+}
 func (c *InputsImpl) SendingDomainCreate(source *external.CreateSendingDomainInput) sendingdomains.CreateInput {
 	var sendingdomainsCreateInput sendingdomains.CreateInput
 	if source != nil {
@@ -1008,6 +1057,16 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput, contex
 		emailtemplatesUpdateInput.Doc = blocksPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput, nil
+}
+func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmailInput) outboundmessages.TransactionalRequest {
+	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest
+	if source != nil {
+		outboundmessagesTransactionalRequest.TemplateID = EntityKey((*source).TemplateId)
+		outboundmessagesTransactionalRequest.Destination = string((*source).Destination)
+		outboundmessagesTransactionalRequest.Variables = transactionalVariablesIn((*source).Variables)
+		outboundmessagesTransactionalRequest.Track = boolIn((*source).Track)
+	}
+	return outboundmessagesTransactionalRequest
 }
 func (c *InputsImpl) WaitStepIn(source external.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait

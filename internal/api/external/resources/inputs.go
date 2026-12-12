@@ -4,12 +4,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"time"
+
+	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -18,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -26,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -38,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -105,6 +111,7 @@ import (
 // goverter:extend integrationConfigPatch
 // goverter:extend listPtrIn
 // goverter:extend timestampIn
+// goverter:extend optTimestampIn
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
 // goverter:extend automationStepsIn
@@ -187,6 +194,26 @@ type Inputs interface {
 	// goverter:map Channel Channels | broadcastChannelsIn
 	// goverter:ignore Search Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
+	// The lists of Automations and Segments: the kept ones, or the archived ones.
+	// goverter:ignore Search States SendsEmail Sort Direction
+	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter
+	// goverter:ignore Search
+	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
+	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
+	// goverter:map . Filter
+	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | auditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
+	// An Erasure names exactly one identifier, which the use case checks.
+	// goverter:map ID ContactID
+	// goverter:ignore UserID
+	ContactErasureIdentifier(source *externalapi.ContactErasureInput) contacterasure.Identifier
+	// goverter:map TemplateId TemplateID
+	// goverter:map Variables | transactionalVariablesIn
+	TransactionalRequest(source *externalapi.SendTransactionalEmailInput) outboundmessages.TransactionalRequest
 	// goverter:map Revision | ifMatchRevision
 	// goverter:context ifMatch
 	BroadcastSchedule(source *externalapi.ScheduleBroadcastInput, ifMatch string) (broadcasts.ScheduleInput, error)
@@ -503,10 +530,24 @@ func listPtrIn(list []string) *[]string {
 	return &list
 }
 
-// timestampIn is a moment the request may leave out: the zero time when absent.
 // timeIn is a required time as the module takes it.
 func timeIn(v externalapi.Timestamp) time.Time { return time.Time(v) }
 
+// optTimestampIn is a moment a query may leave out: the zero time, which is unbounded, when absent.
+func optTimestampIn(o externalapi.OptTimestamp) time.Time {
+	return time.Time(o.Or(externalapi.Timestamp{}))
+}
+
+func auditActorKindIn(o externalapi.OptAuditActorKind) string { return string(o.Or("")) }
+
+func auditActionIn(o externalapi.OptAuditAction) string { return string(o.Or("")) }
+
+// transactionalVariablesIn is the per-call variables of a Transactional send, as the module decodes them.
+func transactionalVariablesIn(o externalapi.OptJsonObject) map[string]json.RawMessage {
+	return lo.MapValues(o.Or(nil), func(v jx.Raw, _ string) json.RawMessage { return json.RawMessage(v) })
+}
+
+// timestampIn is a moment the request may leave out: the zero time when absent.
 func timestampIn(o externalapi.OptNilTimestamp) time.Time {
 	v, _ := o.Get()
 	return time.Time(v)

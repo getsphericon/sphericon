@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -439,6 +440,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
 
+	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
+	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). Every wrapper of an
 	// answer ignores RateLimit and RateLimitPolicy, which the rate-limit middleware writes before the
@@ -1038,6 +1041,10 @@ type Converter interface {
 	AuditEntryToResource(source auditlog.View) externalapi.AuditEntryResource
 	// goverter:useEmptyOnNil:slice
 	AuditEntriesToResources(source []auditlog.View) []externalapi.AuditEntryResource
+	// A page of the Audit log: its cursor is absent on the last page.
+	// goverter:map Entries Items
+	// goverter:map Next NextCursor | omitEmpty
+	AuditEntryList(source auditlog.Page) externalapi.AuditEntryList
 	// An entry's actor and target are columns of the entry, nested in the contract.
 	// goverter:map ActorKind Kind
 	// goverter:map ActorID ID
