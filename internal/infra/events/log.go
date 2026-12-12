@@ -100,7 +100,8 @@ func ActionsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) 
 // after the given one, then the first after that, one index probe per distinct action, so the read
 // grows with the number of actions and not of Events, and stops after limit. The scan stands in
 // for the events table in the ent query, as a source named events with the workspace_id column the
-// scope's predicate binds to.
+// scope's predicate binds to. An Event's action is never empty (`NotEmpty` in the ent schema, and
+// ingest refuses an empty one), so the scan's first probe, `action > ''`, misses no action.
 func actionsAfter(ctx context.Context, s *ent.Scoped, after string, limit int) ([]string, error) {
 	var actions []string
 	err := s.Event().Query().
