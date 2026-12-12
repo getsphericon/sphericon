@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -14,7 +15,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+// The refusals of the address check of a password Sign-up (ADR 0117, ADR 0237), each reported
+// against the email.
+var (
+	// ErrEmailDisposable is an address at a disposable mailbox provider.
+	ErrEmailDisposable = validation.RefuseField(fieldname.Email, "signup: the email is at a disposable mailbox provider", i18n.ErrorsEmailDisposable)
+	// ErrEmailDomainNoMail is an address whose domain DNS says cannot receive mail.
+	ErrEmailDomainNoMail = validation.RefuseField(fieldname.Email, "signup: the email's domain does not accept mail", i18n.ErrorsEmailDomainNoMail)
 )
 
 // SignUpInput is the Sign-up form as typed.
@@ -49,6 +62,9 @@ type SignUpConfig struct {
 	RequireVerification bool
 	// SurveyDue reports whether a new User owes the Sign-up survey (ADR 0055).
 	SurveyDue func() bool
+	// Mail is the DNS the address check reads an address's domain from (ADR 0117); nil leaves
+	// every domain's verdict unknown, so only a disposable address is refused.
+	Mail addresscheck.Resolver
 	// SystemSender is whether the Instance has a System sender to mail the verification link
 	// with. Without one a request of a link still goes out as an event, and the operator is
 	// alerted (ADR 0229).
@@ -63,7 +79,10 @@ type SignUpConfig struct {
 //
 // The order is the operation's contract:
 //
-//  1. the form is checked before any work, so a refused one costs no hash;
+//  1. the form is checked before any work, so a refused one costs no hash, and then, in both
+//     Modes and before the mail budget, the address (checkAddress, ADR 0117): a disposable
+//     address and a domain without mail are refused as field errors on the email, whatever
+//     account the address has;
 //  2. with verification required, every address costs the same: a slot of its mail budget, a
 //     password hash, a lookup, a write (the create, or the replace that a Verified User's row
 //     ignores) and exactly one published event. A refusal stops before changing the User. Only
@@ -85,6 +104,9 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return SignUpResult{}, err
 	}
 	name, email := form.Name, form.Email
+	if err := m.checkAddress(ctx, email); err != nil {
+		return SignUpResult{}, err
+	}
 	if !cfg.RequireVerification {
 		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
 	}
@@ -124,6 +146,21 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		slog.WarnContext(ctx, "signup: request not published", "event", request.EventName(), "error", err)
 	}
 	return SignUpResult{Browser: browser, Verification: schedule}, nil
+}
+
+// checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a
+// domain whose verdict is no mail are refused on the email. An unknown verdict (a DNS timeout) is
+// accepted, and so is a role address. It is a step of its own, before the mail budget is taken;
+// a Sign-in provider sign-up, whose address the provider proved, never calls it.
+func (m *Module) checkAddress(ctx context.Context, email string) error {
+	if slices.Contains(addresscheck.Flags(email), addresscheck.Disposable) {
+		return ErrEmailDisposable
+	}
+	domain := addresscheck.Domain(email)
+	if addresscheck.Domains(ctx, m.signUp.Mail, []string{domain})[domain] == addresscheck.NoMail {
+		return ErrEmailDomainNoMail
+	}
+	return nil
 }
 
 // surveyDue reports whether a new User owes the Sign-up survey (SignUpConfig.SurveyDue); a
