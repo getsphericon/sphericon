@@ -1,15 +1,19 @@
 name: Save the Go build cache
 description: >
   The last step of a job that restored the Go cache (.github/actions/go-cache): drop the build
-  cache entries the job did not use, then save the rest on the default branch only. It runs on a
-  pull request too, which saves nothing, so its log shows the size main would save.
+  cache entries the job did not use, then, on the default branch only, keep the rest. A job of the
+  shared scope uploads the entries it built and the list of those it used for the go-cache job of
+  ci.yml, which saves the one entry every Go job reads; a job of its own scope saves its entry
+  itself. It runs on a pull request too, which keeps nothing, so its log shows the size the job
+  uses.
 
 runs:
   using: composite
   steps:
-    # An entry is <hash>-a or <hash>-d (cmd/go/internal/cache); the other files are Go's own.
-    # A job whose cache missed and that built nothing (the arch job when every index came from its
-    # own cache) has no build cache directory: nothing to drop or save.
+    # An entry is <hash>-a or <hash>-d, a file or an executable's directory (cmd/go/internal/cache);
+    # the other files are Go's own. A job whose cache missed and that built nothing (the arch job
+    # when every index came from its own cache) has no build cache directory: nothing to drop or
+    # save.
     - name: Drop the build cache entries the job did not use
       id: drop
       shell: bash
@@ -20,14 +24,49 @@ runs:
         fi
         echo "present=true" >> "$GITHUB_OUTPUT"
         before=$(du -sm "$GO_BUILD_CACHE_DIR" | cut -f1)
-        find "$GO_BUILD_CACHE_DIR" -type f \( -name '*-a' -o -name '*-d' \) \
-          ! -newer "$RUNNER_TEMP/go-cache-restored" -delete
+        find "$GO_BUILD_CACHE_DIR" -mindepth 2 -maxdepth 2 -name '*-[ad]' \
+          ! -newer "$RUNNER_TEMP/go-cache-restored" -exec rm -rf {} +
         after=$(du -sm "$GO_BUILD_CACHE_DIR" | cut -f1)
         echo "Go build cache: ${before} MB at the end of the job, ${after} MB of it used by the job"
 
     - name: Save Go build outputs
-      if: github.ref == 'refs/heads/main' && steps.drop.outputs.present == 'true'
+      if: >-
+        github.ref == 'refs/heads/main' && steps.drop.outputs.present == 'true' &&
+        env.GO_BUILD_CACHE_SHARED != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ env.GO_BUILD_CACHE_DIR }}
         key: ${{ env.GO_BUILD_CACHE_KEY }}
+
+    # The part the go-cache job merges: the entries the job used, the ones among them it built
+    # (the restored entry has the rest), and the keys and the path the go-cache job restores and
+    # saves with. The artifact's name only has to be unique in the run: a matrix job runs under
+    # one job id.
+    - name: Pack the entries the job built
+      id: part
+      if: >-
+        github.ref == 'refs/heads/main' && steps.drop.outputs.present == 'true' &&
+        env.GO_BUILD_CACHE_SHARED == 'true'
+      shell: bash
+      run: |
+        part="$RUNNER_TEMP/go-build-part"
+        mkdir -p "$part"
+        (cd "$GO_BUILD_CACHE_DIR" && find . -mindepth 2 -maxdepth 2 -name '*-[ad]' -printf '%P\n' | sort) \
+          > "$part/used.list"
+        comm -13 "$RUNNER_TEMP/go-cache-restored.list" "$part/used.list" > "$RUNNER_TEMP/go-build-new.list"
+        tar -C "$GO_BUILD_CACHE_DIR" -I 'zstd -T0 -3' -cf "$part/new.tar.zst" -T "$RUNNER_TEMP/go-build-new.list"
+        printf '%s\n' "$GO_BUILD_CACHE_DIR" > "$part/path"
+        printf '%s\n' "$GO_BUILD_CACHE_KEY" > "$part/key"
+        printf '%s\n' "$GO_BUILD_CACHE_RESTORED" > "$part/restored"
+        echo "Go build cache: $(wc -l < "$RUNNER_TEMP/go-build-new.list") entries built, $(du -m "$part/new.tar.zst" | cut -f1) MB packed"
+        echo "name=go-build-part-$GITHUB_JOB-$(cat /proc/sys/kernel/random/uuid)" >> "$GITHUB_OUTPUT"
+
+    - name: Upload the entries the job built
+      if: steps.part.outcome == 'success'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ steps.part.outputs.name }}
+        path: ${{ runner.temp }}/go-build-part/
+        retention-days: 1
+        compression-level: 0
+        if-no-files-found: error
