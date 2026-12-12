@@ -402,8 +402,8 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		return out
 	case channels.SMS:
 		// A text asks for a Confirmation always (ADR 0077): the Workspace's confirmed-opt-in
-		// setting is about email only, and turning it off never relaxes sms.
-		return append(out, layer{reason: skipreason.Unconfirmed, state: StateNeedsConfirmation, blocks: unconfirmed})
+		// setting is about email only, and turning it off never relaxes sms. It takes the layer
+		// below.
 	case channels.Email:
 		return append(out, layer{
 			reason: skipreason.Unconfirmed,
@@ -414,7 +414,8 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 			blocks: sql.And(requireConfirmed(r), unconfirmed),
 		})
 	}
-	// A Channel no case names yet asks for a Confirmation always: closed until its rule is written.
+	// A Channel that asks for a Confirmation always: sms, and one no case names yet, closed until its
+	// rule is written.
 	return append(out, layer{reason: skipreason.Unconfirmed, state: StateNeedsConfirmation, blocks: unconfirmed})
 }
 
