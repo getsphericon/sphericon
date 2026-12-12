@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,20 +27,32 @@ func sourcesOf(t *testing.T, env *testhelper.TestEnv, action string) []string {
 	return lo.FilterMap(rows, func(row *ent.Event, _ int) (string, bool) { return lo.FromPtr(row.SourceID), row.SourceID != nil })
 }
 
-// ruleSources and triggerSources are the Events, by source id, whose Rule and Trigger jobs wait for
-// Alice, the Contact of the order Events of these tests.
+// aliceSources are the Events, by source id, whose jobs of one kind wait for Alice, the Contact of
+// the order Events of these tests; ids reads the Contact and the source id of a job's args.
+func aliceSources[A river.JobArgs](t *testing.T, env *testhelper.TestEnv, ids func(A) (contactID int64, sourceID string)) []string {
+	t.Helper()
+	var zero A
+	queued := queuedArgs[A](t, env, zero.Kind())
+	forAlice := lo.Filter(queued, func(a A, _ int) bool { contact, _ := ids(a); return contact == fixtures.ContactAliceID })
+	return lo.Map(forAlice, func(a A, _ int) string { _, source := ids(a); return source })
+}
+
 func ruleSources(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	queued := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
-	forAlice := lo.Filter(queued, func(a jobs.EvaluateRulesArgs, _ int) bool { return a.ContactID == fixtures.ContactAliceID })
-	return lo.Map(forAlice, func(a jobs.EvaluateRulesArgs, _ int) string { return a.SourceID })
+	return aliceSources(t, env, func(a jobs.EvaluateRulesArgs) (int64, string) { return a.ContactID, a.SourceID })
 }
 
 func triggerSources(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	queued := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobs.EvaluateTriggerArgs{}.Kind())
-	forAlice := lo.Filter(queued, func(a jobs.EvaluateTriggerArgs, _ int) bool { return a.ContactID == fixtures.ContactAliceID })
-	return lo.Map(forAlice, func(a jobs.EvaluateTriggerArgs, _ int) string { return a.SourceID })
+	return aliceSources(t, env, func(a jobs.EvaluateTriggerArgs) (int64, string) { return a.ContactID, a.SourceID })
+}
+
+// requireReactionsQueued is that the Rule and Trigger jobs of exactly the stored Events wait.
+func requireReactionsQueued(t *testing.T, env *testhelper.TestEnv, stored []string, msgAndArgs ...any) {
+	t.Helper()
+	rules, triggers := ruleSources(t, env), triggerSources(t, env)
+	assert.ElementsMatch(t, stored, rules, msgAndArgs...)
+	assert.ElementsMatch(t, stored, triggers)
 }
 
 // An order Event's Rule and Trigger jobs wait for the orders job (ADR 0235): the publish queues the
@@ -64,10 +77,7 @@ func TestAnOrderEventsRuleAndTriggerJobsAreQueuedByTheOrdersJob(t *testing.T) {
 	assert.Empty(t, export)
 	assert.Empty(t, rulesAtPublish)
 	assert.Empty(t, triggersAtPublish)
-	rules := ruleSources(t, env)
-	assert.Equal(t, stored, rules)
-	triggers := triggerSources(t, env)
-	assert.Equal(t, stored, triggers)
+	requireReactionsQueued(t, env, stored)
 }
 
 // Whatever the outcome of the orders job, the Event's Rules and Triggers are queued: an Event held
@@ -79,50 +89,36 @@ func TestTheOrdersJobQueuesReactionsForAHeldEvent(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	rules := ruleSources(t, env)
-	assert.Equal(t, stored, rules, "held until its Order Completed")
-	triggers := triggerSources(t, env)
-	assert.Equal(t, stored, triggers)
+	requireReactionsQueued(t, env, stored, "held until its Order Completed")
 }
 
-// An Order Completed that repeats an Order queues its reactions too.
-func TestTheOrdersJobQueuesReactionsForAnIdenticalRepeat(t *testing.T) {
-	env := testhelper.Setup(t)
-	props := map[string]any{"order_id": "R-3", "total": 20.0, "currency": "USD"}
-	first := orderEvent(orders.ActionCompleted, props)
-	first.DedupID = "first"
-	again := orderEvent(orders.ActionCompleted, props)
-	again.DedupID = "again"
-	publishEvent(t, env, first)
-	publishEvent(t, env, again)
-	stored := sourcesOf(t, env, orders.ActionCompleted)
+// A repeat of an Order Completed queues its reactions too. An identical repeat is recorded; a
+// conflicting one is refused by the Orders module, which ends the job, but its Event is still
+// stored, so its Rule and Trigger jobs are queued, as the first one's are.
+func TestTheOrdersJobQueuesReactionsForARepeat(t *testing.T) {
+	for name, tc := range map[string]struct {
+		orderID     string
+		repeatTotal float64
+		msg         string
+	}{
+		"an identical repeat":          {orderID: "R-3", repeatTotal: 20.0, msg: "recorded, then an identical repeat"},
+		"a refused conflicting repeat": {orderID: "R-7", repeatTotal: 99.0, msg: "the refused Event reaches its Rules"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			first := orderEvent(orders.ActionCompleted, map[string]any{"order_id": tc.orderID, "total": 20.0, "currency": "USD"})
+			first.DedupID = "first"
+			repeat := orderEvent(orders.ActionCompleted, map[string]any{"order_id": tc.orderID, "total": tc.repeatTotal, "currency": "USD"})
+			repeat.DedupID = "repeat"
+			publishEvent(t, env, first)
+			publishEvent(t, env, repeat)
+			stored := sourcesOf(t, env, orders.ActionCompleted)
 
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+			env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	rules := ruleSources(t, env)
-	assert.ElementsMatch(t, stored, rules, "recorded, then an identical repeat")
-	triggers := triggerSources(t, env)
-	assert.ElementsMatch(t, stored, triggers)
-}
-
-// A conflicting repeat of an Order Completed is refused by the Orders module, which ends the job; its
-// Event is still stored, so its Rule and Trigger jobs are queued, as the first one's are.
-func TestTheOrdersJobQueuesReactionsForARefusedConflictingRepeat(t *testing.T) {
-	env := testhelper.Setup(t)
-	first := orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-7", "total": 20.0, "currency": "USD"})
-	first.DedupID = "first"
-	conflicting := orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-7", "total": 99.0, "currency": "USD"})
-	conflicting.DedupID = "conflicting"
-	publishEvent(t, env, first)
-	publishEvent(t, env, conflicting)
-	stored := sourcesOf(t, env, orders.ActionCompleted)
-
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	rules := ruleSources(t, env)
-	assert.ElementsMatch(t, stored, rules, "the refused Event reaches its Rules")
-	triggers := triggerSources(t, env)
-	assert.ElementsMatch(t, stored, triggers)
+			requireReactionsQueued(t, env, stored, tc.msg)
+		})
+	}
 }
 
 // An orders job that is discarded past its attempts still queues them, through River's end-of-job
@@ -145,10 +141,7 @@ func TestADiscardedOrdersJobStillQueuesReactions(t *testing.T) {
 	require.Error(t, retriedErr)
 	assert.Empty(t, rulesWhileRetried)
 	require.Error(t, discardedErr, "the hook leaves the job's error as it is")
-	rules := ruleSources(t, env)
-	assert.Equal(t, stored, rules)
-	triggers := triggerSources(t, env)
-	assert.Equal(t, stored, triggers)
+	requireReactionsQueued(t, env, stored)
 }
 
 // A Backfill of order Events starts no Rule and no Automation, though its Orders are recorded.
@@ -159,9 +152,8 @@ func TestABackfilledOrderEventQueuesNoReactions(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	rules := ruleSources(t, env)
+	rules, triggers := ruleSources(t, env), triggerSources(t, env)
 	assert.Empty(t, rules)
-	triggers := triggerSources(t, env)
 	assert.Empty(t, triggers)
 }
 
@@ -172,10 +164,7 @@ func TestANonOrderEventQueuesItsReactionsAtPublish(t *testing.T) {
 	publishEvent(t, env, orderEvent("page_view", nil))
 	stored := sourcesOf(t, env, "page_view")
 
-	rules := ruleSources(t, env)
-	assert.Equal(t, stored, rules)
-	triggers := triggerSources(t, env)
-	assert.Equal(t, stored, triggers)
+	requireReactionsQueued(t, env, stored)
 }
 
 // River redelivers a job, so the orders job of one Event can run more than once: its Rule and Trigger
@@ -189,8 +178,5 @@ func TestARetriedOrdersJobQueuesItsReactionsOnce(t *testing.T) {
 	env.RetryJobs(t, jobs.OrderEventArgs{})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	rules := ruleSources(t, env)
-	assert.Equal(t, stored, rules)
-	triggers := triggerSources(t, env)
-	assert.Equal(t, stored, triggers)
+	requireReactionsQueued(t, env, stored)
 }
