@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -132,10 +131,12 @@ func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
 func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	env := testhelper.Setup(t)
 	withSignupItems(t, env)
-	body, err := json.Marshal(siteapi.SiteSignUpInput{
+	input := siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword),
 		SignupItems: []siteapi.SiteSignupItemAnswer{termsTicked},
-	})
+	}
+	// The contract's own encoder leaves an unset optional field out, as a client does.
+	body, err := input.MarshalJSON()
 	require.NoError(t, err)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
