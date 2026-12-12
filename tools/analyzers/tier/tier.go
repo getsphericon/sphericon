@@ -46,6 +46,7 @@ var handlers = []string{
 	"internal/api/oauth",
 	"internal/api/tracking",
 	"internal/api/hooks",
+	"internal/api/sources",
 	"internal/api/tlsask",
 	"internal/api/media",
 	"ee/api",
