@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -20,18 +21,28 @@ func names(ts []*ent.Tag) []string {
 	return lo.Map(ts, func(t *ent.Tag, _ int) string { return t.Name })
 }
 
+// everything is a page as large as any catalogue of these tests.
+var everything = pagination.Params{Page: 1, PageSize: 100}
+
 func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
 	m := tags.New()
 
-	got, err := m.List(t.Context(), acme, "")
+	got, err := m.List(t.Context(), acme, "", everything)
 	require.NoError(t, err)
-	assert.Equal(t, []string{"newsletter", fixtures.TagRenewalDueName, "unused", fixtures.TagVipName}, names(got))
+	assert.Equal(t, []string{"newsletter", fixtures.TagRenewalDueName, "unused", fixtures.TagVipName}, names(got.Items))
+	assert.Equal(t, 4, got.TotalItems)
 
-	other, err := m.List(t.Context(), globex, "")
+	second, err := m.List(t.Context(), acme, "", pagination.Params{Page: 2, PageSize: 3})
 	require.NoError(t, err)
-	assert.Equal(t, []string{fixtures.TagGlobexName}, names(other), "each workspace sees only its own tags")
+	assert.Equal(t, []string{fixtures.TagVipName}, names(second.Items), "a page is read in SQL, in the order of the catalogue")
+	assert.Equal(t, 4, second.TotalItems)
+	assert.Equal(t, 2, second.TotalPages)
+
+	other, err := m.List(t.Context(), globex, "", everything)
+	require.NoError(t, err)
+	assert.Equal(t, []string{fixtures.TagGlobexName}, names(other.Items), "each workspace sees only its own tags")
 }
 
 func TestForContactListsOnlyItsTags(t *testing.T) {
@@ -40,17 +51,17 @@ func TestForContactListsOnlyItsTags(t *testing.T) {
 	m := tags.New()
 	ctx := t.Context()
 
-	got, err := m.ForContact(ctx, acme, fixtures.ContactAliceID)
+	got, err := m.ForContact(ctx, acme, fixtures.ContactAliceID, everything)
 	require.NoError(t, err)
-	assert.Equal(t, []string{"newsletter", fixtures.TagVipName}, names(got))
+	assert.Equal(t, []string{"newsletter", fixtures.TagVipName}, names(got.Items))
 
-	none, err := m.ForContact(ctx, acme, fixtures.ContactBobID)
+	none, err := m.ForContact(ctx, acme, fixtures.ContactBobID, everything)
 	require.NoError(t, err)
-	assert.Empty(t, none)
+	assert.Empty(t, none.Items)
 
-	_, err = m.ForContact(ctx, acme, 999999)
+	_, err = m.ForContact(ctx, acme, 999999, everything)
 	require.ErrorIs(t, err, tags.ErrContactNotFound)
-	_, err = m.ForContact(ctx, globex, fixtures.ContactAliceID)
+	_, err = m.ForContact(ctx, globex, fixtures.ContactAliceID, everything)
 	require.ErrorIs(t, err, tags.ErrContactNotFound, "a contact of another workspace is invisible")
 }
 

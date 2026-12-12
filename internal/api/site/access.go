@@ -53,12 +53,8 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		}
 		return next(req)
 	}
-	r := admission.Request{
-		User:          session.User,
-		StrongSession: currentSession(req.Context).Method.Strong(),
-		WhileWithheld: a.whileWithheld,
-		At:            h.Clock(),
-	}
+	r := h.admissionOf(session)
+	r.WhileWithheld = a.whileWithheld
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
 		workspaceID, _ := id.(siteapi.EntityId)
@@ -85,6 +81,11 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 	return next(req)
 }
 
+// admissionOf is the admission request of the session's User, before it names a Workspace.
+func (h *Handlers) admissionOf(session *auth.SiteAuth) admission.Request {
+	return admission.Request{User: session.User, StrongSession: session.Method.Strong(), At: h.Clock()}
+}
+
 // workspaceKey is the context key of the caller Access resolved.
 type workspaceKey struct{}
 
@@ -106,4 +107,10 @@ func workspaceScope(ctx context.Context) *ent.Scoped {
 func callerMembership(ctx context.Context) *ent.Membership {
 	c, _ := ctx.Value(workspaceKey{}).(caller)
 	return c.membership
+}
+
+// callerWorkspace is the Workspace the operation addresses, loaded with the caller's Membership
+// by Access: a handler that only needs its row reads it here, not again.
+func callerWorkspace(ctx context.Context) (*ent.Workspace, error) {
+	return callerMembership(ctx).Edges.WorkspaceOrErr()
 }

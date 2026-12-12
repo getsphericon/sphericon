@@ -5,15 +5,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) SiteSuppressionsList(ctx context.Context, params siteapi.SiteSuppressionsListParams) (*siteapi.SiteSuppressionsListOK, error) {
 	s := workspaceScope(ctx)
 
-	filter := suppressions.ListFilter{Lifted: params.Lifted.Or(false), Search: params.Search.Or("")}
-	page, err := h.Suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.Suppressions.List(ctx, s, pagination.ParamsOf(params.Page, params.PageSize), inputs.SuppressionsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -28,8 +26,7 @@ func (h *Handlers) SiteSuppressionsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SuppressionToResource(created)
-	return &res, nil
+	return new(mapper.SuppressionToResource(created)), nil
 }
 
 func (h *Handlers) SiteSuppressionsDelete(ctx context.Context, params siteapi.SiteSuppressionsDeleteParams) error {

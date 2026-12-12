@@ -355,8 +355,8 @@ model SiteBroadcastsListFilter {
   /** Only the broadcasts on one of these Channels; every Channel when absent */
   @query(#{ explode: true }) channel?: BroadcastChannel[];
 
-  /** The order of the list: `newest` when absent */
-  @query order?: SiteBroadcastsOrder;
+  /** The order of the list */
+  @query order?: SiteBroadcastsOrder = SiteBroadcastsOrder.newest;
 }
 
 /**

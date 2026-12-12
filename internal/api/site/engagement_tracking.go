@@ -15,6 +15,5 @@ func (h *Handlers) SiteEngagementTrackingCreate(ctx context.Context, req *siteap
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EngagementTrackingRecordedToResource(recorded)
-	return &res, nil
+	return new(mapper.EngagementTrackingRecordedToResource(recorded)), nil
 }

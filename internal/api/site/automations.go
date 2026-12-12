@@ -152,6 +152,5 @@ func (h *Handlers) SiteAutomationsReview(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.AutomationDraftReviewToResource(r)
-	return &res, nil
+	return new(mapper.AutomationDraftReviewToResource(r)), nil
 }

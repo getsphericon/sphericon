@@ -12,7 +12,7 @@ import (
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
 // the security handler, so SiteAuth is always present here.
 func (h *Handlers) SiteUserGetMe(ctx context.Context) (*siteapi.SiteUserResource, error) {
-	return h.userResource(sessionUser(ctx)), nil
+	return h.userResource(auth.GetSiteAuth(ctx).User), nil
 }
 
 // userResource is the User's profile with the Sign-up survey due only while the User carries the
@@ -28,7 +28,7 @@ func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 // which holds the profile rules. The email is the login identity and is not editable here. A
 // password change ended every session; the acting one continues under a fresh cookie.
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
-	u := sessionUser(ctx)
+	u := auth.GetSiteAuth(ctx).User
 	change := users.ProfileChange{
 		Name:                (*string)(req.Name.Ptr()),
 		Timezone:            (*string)(req.Timezone.Ptr()),
@@ -44,7 +44,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 	}
 	res := &siteapi.SiteUserResourceHeaders{Response: *h.userResource(changed.User)}
 	if changed.PasswordChanged {
-		cookie, err := h.Sessions.Issue(changed.User, currentSession(ctx))
+		cookie, err := h.Sessions.Issue(changed.User, auth.GetSiteAuth(ctx).Session)
 		if err != nil {
 			return nil, err
 		}
@@ -58,7 +58,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 // address is Taken, a notice to its owner: the answer is the same) — the change only
 // takes effect once that link is confirmed (SiteAuthConfirmEmailChange). Returns 202.
 func (h *Handlers) SiteUserEmailChange(ctx context.Context, req *siteapi.SiteEmailChangeInput) error {
-	u := sessionUser(ctx)
+	u := auth.GetSiteAuth(ctx).User
 	return h.Requests.EmailChange(ctx, u, inputs.EmailChange(req))
 }
 

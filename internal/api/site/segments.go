@@ -5,7 +5,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -14,8 +13,7 @@ import (
 func (h *Handlers) SiteSegmentsList(ctx context.Context, params siteapi.SiteSegmentsListParams) (*siteapi.SiteSegmentsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	filter := segments.ListFilter{Archived: params.Archived.Or(false), Search: params.Search.Or("")}
-	page, err := h.Segments.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.Segments.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.SegmentsListFilter(params))
 	if err != nil {
 		return nil, err
 	}

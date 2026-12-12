@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,10 +36,10 @@ func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	ctx := t.Context()
 	wsID := client.Scoped(fixtures.AcmeID)
 
-	_, err := m.List(ctx, wsID, "")
+	_, err := m.List(ctx, wsID, "", pagination.Params{Page: 1, PageSize: 10})
 	require.Error(t, err)
 
-	_, err = m.ForContact(ctx, wsID, fixtures.ContactAliceID)
+	_, err = m.ForContact(ctx, wsID, fixtures.ContactAliceID, pagination.Params{Page: 1, PageSize: 10})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, tags.ErrContactNotFound)
 

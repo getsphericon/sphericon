@@ -7,19 +7,21 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
-	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 )
 
-// signinHeld is the redirect of a provider sign-up held for the Sign-up items (ADR 0062): to the
-// screen that asks them, with the signed reference of the pending sign-up and the page the flow
-// began from. No session starts, and the spent flow cookie is cleared.
-func (h *Handlers) signinHeld(flow signinprovider.Flow, token string) *siteapi.SiteAuthSigninCallbackFound {
-	next := url.Values{"token": {token}}
+// signinHeld is the redirect of a provider sign-in that goes on at a screen of the login flow: to
+// page, with the signed value it asks for under param (the reference of a pending sign-up held for
+// the Sign-up items, ADR 0062, or the second-factor challenge) and the page the flow began from. No
+// session starts, and the spent flow cookie is cleared.
+func (h *Handlers) signinHeld(flow signinprovider.Flow, page applink.Link, param, value string) *siteapi.SiteAuthSigninCallbackFound {
+	next := url.Values{param: {value}}
 	if flow.ReturnTo != "" {
 		next.Set("redirect", flow.ReturnTo)
 	}
 	return &siteapi.SiteAuthSigninCallbackFound{
-		Location:  pagelinks.SigninPending().With(next).String(),
+		Location:  page.With(next).String(),
 		SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
 	}
 }
@@ -56,4 +58,13 @@ func (h *Handlers) SiteAuthSigninPendingSubmit(ctx context.Context, req *siteapi
 // names nothing open any more is declined already.
 func (h *Handlers) SiteAuthSigninPendingDecline(ctx context.Context, req *siteapi.SiteSigninPendingDeclineInput) error {
 	return h.Links.DeclinePendingSignup(ctx, req.Token)
+}
+
+// sessionHolder is the User a raw session token of a public operation belongs to, and the epoch it
+// was issued under: the zero holder for a token that does not verify.
+func (h *Handlers) sessionHolder(raw string) users.SessionHolder {
+	if id, epoch, ok := h.Sessions.Holder(raw); ok {
+		return users.SessionHolder{UserID: id, Epoch: epoch}
+	}
+	return users.SessionHolder{}
 }

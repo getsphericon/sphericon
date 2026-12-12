@@ -23,6 +23,5 @@ func (h *Handlers) SiteTelegramIssueStartLink(ctx context.Context, req *siteapi.
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.StartLinkToResource(link)
-	return &resource, nil
+	return new(mapper.StartLinkToResource(link)), nil
 }

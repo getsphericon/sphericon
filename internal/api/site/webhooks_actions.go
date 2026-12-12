@@ -5,7 +5,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // SiteWebhooksRegenerateSecret replaces the endpoint's signing secret and returns the
@@ -16,8 +15,7 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &res, nil
+	return new(webhookResource(e)), nil
 }
 
 // SiteWebhooksTest sends a sample event to the endpoint and returns what the receiver
@@ -28,12 +26,5 @@ func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhoo
 	if err != nil {
 		return nil, err
 	}
-	out := siteapi.WebhookTestResult{Delivered: res.Delivered}
-	if res.Status != 0 {
-		out.Status = siteapi.NewOptInt32(narrow.Int32(res.Status))
-	}
-	if res.Kind != "" {
-		out.Kind = siteapi.NewOptWebhookErrorKind(mapper.WebhookErrorKindToResource(res.Kind))
-	}
-	return &out, nil
+	return new(mapper.WebhookTestResultToResource(res)), nil
 }

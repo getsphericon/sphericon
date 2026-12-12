@@ -2,7 +2,7 @@ package site
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -14,14 +14,15 @@ import (
 // SiteSecondFactorGetStatus answers whether the User has a Second factor, a pending
 // enrollment, and how many Recovery codes are left (never the codes).
 func (h *Handlers) SiteSecondFactorGetStatus(ctx context.Context) (*siteapi.SiteSecondFactorStatus, error) {
-	u := sessionUser(ctx)
+	u := auth.GetSiteAuth(ctx).User
 	st, err := h.SecondFactor.Status(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
+	passwordSet, proofFresh := h.passwordStanding(ctx, u)
 	return &siteapi.SiteSecondFactorStatus{
 		Enabled: st.Enabled, Pending: st.Pending, RecoveryCodesRemaining: narrow.Int32(st.RecoveryCodesRemaining),
-		PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.Clock()),
+		PasswordSet: passwordSet, IdentityProofFresh: proofFresh,
 	}, nil
 }
 
@@ -33,7 +34,7 @@ func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: convert.ID[siteapi.EntityId](e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
+	return &siteapi.SiteSecondFactorEnrollment{EnrollmentId: resources.EntityID(e.ID), Secret: e.Secret, OtpauthUri: e.URI}, nil
 }
 
 // SiteSecondFactorConfirmEnrollment activates the pending secret with the password
@@ -47,7 +48,7 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(issued.User, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(issued.User, auth.GetSiteAuth(ctx).Session)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +63,7 @@ func (h *Handlers) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(issued.User, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(issued.User, auth.GetSiteAuth(ctx).Session)
 	if err != nil {
 		return nil, err
 	}
@@ -79,39 +80,28 @@ func (h *Handlers) SiteSecondFactorDisable(ctx context.Context, req *siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(saved, currentSession(ctx).WithoutSecondFactor())
+	cookie, err := h.Sessions.Issue(saved, auth.GetSiteAuth(ctx).WithoutSecondFactor())
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteSecondFactorDisableNoContent{SetCookie: cookie.String()}, nil
 }
 
-// sessionUser is the User the request's session belongs to, as the security handler loaded it:
-// the actor is read from the context, never loaded again (ADR 0111).
-func sessionUser(ctx context.Context) *ent.User {
-	return auth.GetSiteAuth(ctx).User
-}
-
 // identityProof is the User of the session and the proof of identity they offer for a step that
 // asks for the password (users.Module.ProveIdentity, ADR 0020, ADR 0048): the password typed, and
 // the times of the session's Sign-in provider login and Passkey check. The step's module proves it.
 func (h *Handlers) identityProof(ctx context.Context, password siteapi.OptString) (*ent.User, users.IdentityProof) {
-	return sessionUser(ctx), sessionProof(ctx, password.Value)
+	return auth.GetSiteAuth(ctx).User, sessionProof(ctx, password.Value)
 }
 
 // sessionProof is the proof of identity the request's session holds, with the password typed.
 func sessionProof(ctx context.Context, password string) users.IdentityProof {
-	proof := users.IdentityProof{Password: password}
-	if a := auth.GetSiteAuth(ctx); a != nil {
-		proof.ProviderLoginAt, proof.PasskeyCheckAt = a.ProviderLoginAt, a.PasskeyCheckAt
-	}
-	return proof
+	a := auth.GetSiteAuth(ctx)
+	return users.IdentityProof{Password: password, ProviderLoginAt: a.ProviderLoginAt, PasskeyCheckAt: a.PasskeyCheckAt}
 }
 
-// currentSession is how the request's session began, to hand to the session that replaces it.
-func currentSession(ctx context.Context) auth.Session {
-	if a := auth.GetSiteAuth(ctx); a != nil {
-		return a.Session
-	}
-	return auth.Session{}
+// passwordStanding is whether the User has a password and whether the session's proof of identity
+// is fresh enough to stand in for it: what a security screen reads to ask for one or not.
+func (h *Handlers) passwordStanding(ctx context.Context, u *ent.User) (passwordSet, proofFresh bool) {
+	return u.PasswordHash != "", sessionProof(ctx, "").StandsInFor(u, h.Clock())
 }

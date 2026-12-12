@@ -6,6 +6,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -21,12 +22,15 @@ func broadcastSummary(v broadcasts.View) siteapi.SiteBroadcastSummary {
 	return res
 }
 
+// onChannel names the Broadcast id as the endpoints of one Channel read it: on that Channel.
+func onChannel(ch channels.Channel, id siteapi.EntityId) broadcasts.OnChannel {
+	return broadcasts.OnChannel{Channel: ch, ID: resources.EntityKey(id)}
+}
+
 func (h *Handlers) SiteBroadcastsList(ctx context.Context, params siteapi.SiteBroadcastsListParams) (*siteapi.SiteBroadcastsListOK, error) {
 	ws := workspaceScope(ctx)
 
-	filter := inputs.BroadcastsListFilter(params)
-	filter.Order = inputs.BroadcastsOrder(params.Order.Or(siteapi.SiteBroadcastsOrderNewest))
-	page, err := h.BroadcastViews.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.BroadcastViews.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), inputs.BroadcastsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
@@ -39,8 +43,7 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100): it leaves the list
@@ -53,8 +56,7 @@ func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsUnarchive brings an archived broadcast back to the list.
@@ -66,8 +68,7 @@ func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsSend sends a draft or scheduled broadcast immediately. The state
@@ -81,8 +82,7 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsSchedule schedules a draft broadcast to send at a future time, a local date and time
@@ -102,8 +102,7 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it
@@ -113,8 +112,7 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastSummary(v)
-	return &res, nil
+	return new(broadcastSummary(v)), nil
 }
 
 // SiteBroadcastsOutsideWindow answers how many of a Broadcast's recipients its Sending window would
@@ -132,8 +130,7 @@ func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.OutsideWindowToResource(held)
-	return &res, nil
+	return new(mapper.OutsideWindowToResource(held)), nil
 }
 
 // SiteBroadcastsReview reads what sending or scheduling the Broadcast would approve (ADR 0132): its
@@ -144,15 +141,14 @@ func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastReviewToResource(r)
-	return &res, nil
+	return new(mapper.BroadcastReviewToResource(r)), nil
 }
 
 // workspaceZone is the time zone of the operation's Workspace (ADR 0057), nil while none is set:
 // Access loaded the Workspace with the caller's Membership, so the module reads a console's local
 // date and time on its clock (ADR 0206) without reading the Workspace again.
 func workspaceZone(ctx context.Context) (*string, error) {
-	ws, err := callerMembership(ctx).Edges.WorkspaceOrErr()
+	ws, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}

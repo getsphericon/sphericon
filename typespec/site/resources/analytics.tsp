@@ -437,7 +437,7 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteAnalyticsOverview | Problem;
 
   /** Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
@@ -460,7 +460,7 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteNewPeopleReport | Problem;
 
   /** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
@@ -471,7 +471,7 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteAnalyticsSubscribedPeople | Problem;
 
   /** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
@@ -482,7 +482,7 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to aggregate over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteAnalyticsClicksByLink | Problem;
 
   /** Events in the range, grouped by action */
@@ -493,7 +493,7 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteAnalyticsEvents | Problem;
 }
 

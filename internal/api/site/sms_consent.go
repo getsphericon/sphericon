@@ -13,6 +13,5 @@ func (h *Handlers) SiteSmsConsentsConfirm(ctx context.Context, req *siteapi.Cons
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SmsConsentToResource(read)
-	return &res, nil
+	return new(mapper.SmsConsentToResource(read)), nil
 }

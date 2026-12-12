@@ -25,8 +25,7 @@ func (h *Handlers) SiteTrackingDomainsSet(ctx context.Context, req *siteapi.SetT
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.TrackingDomainToResource(d)
-	return &res, nil
+	return new(mapper.TrackingDomainToResource(d)), nil
 }
 
 // SiteTrackingDomainsVerify checks a Tracking domain now. Permission tracking_domains:manage.
@@ -35,8 +34,7 @@ func (h *Handlers) SiteTrackingDomainsVerify(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.TrackingDomainToResource(d)
-	return &res, nil
+	return new(mapper.TrackingDomainToResource(d)), nil
 }
 
 // SiteTrackingDomainsRemove removes a Tracking domain by its role. Permission tracking_domains:manage.

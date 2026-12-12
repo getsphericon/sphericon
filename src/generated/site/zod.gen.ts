@@ -10096,9 +10096,9 @@ export const zSiteBroadcastsListFilterArchived = z.boolean();
 export const zSiteBroadcastsListFilterChannel = z.array(zBroadcastChannel);
 
 /**
- * The order of the list: `newest` when absent
+ * The order of the list
  */
-export const zSiteBroadcastsListFilterOrder = zSiteBroadcastsOrder;
+export const zSiteBroadcastsListFilterOrder = zSiteBroadcastsOrder.default('newest');
 
 /**
  * Keeps the broadcasts whose name contains this text, ignoring case
@@ -10842,7 +10842,7 @@ export const zSiteAnalyticsClicksByLinkPath = z.object({
 });
 
 export const zSiteAnalyticsClicksByLinkQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10855,7 +10855,7 @@ export const zSiteAnalyticsEmailReportPath = z.object({
 });
 
 export const zSiteAnalyticsEmailReportQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10868,7 +10868,7 @@ export const zSiteAnalyticsDeliverabilityPath = z.object({
 });
 
 export const zSiteAnalyticsDeliverabilityQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10881,7 +10881,7 @@ export const zSiteAnalyticsOpensByHourPath = z.object({
 });
 
 export const zSiteAnalyticsOpensByHourQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10894,7 +10894,7 @@ export const zSiteAnalyticsEventsPath = z.object({
 });
 
 export const zSiteAnalyticsEventsQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10907,7 +10907,7 @@ export const zSiteAnalyticsNewPeoplePath = z.object({
 });
 
 export const zSiteAnalyticsNewPeopleQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10920,7 +10920,7 @@ export const zSiteAnalyticsOverviewPath = z.object({
 });
 
 export const zSiteAnalyticsOverviewQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10959,7 +10959,7 @@ export const zSiteAnalyticsSmsReportPath = z.object({
 });
 
 export const zSiteAnalyticsSmsReportQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10972,7 +10972,7 @@ export const zSiteAnalyticsSubscribedPeoplePath = z.object({
 });
 
 export const zSiteAnalyticsSubscribedPeopleQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -10985,7 +10985,7 @@ export const zSiteAnalyticsTelegramReportPath = z.object({
 });
 
 export const zSiteAnalyticsTelegramReportQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('7d')
 });
 
 /**
@@ -11207,7 +11207,7 @@ export const zSiteBroadcastsListQuery = z.object({
   search: z.string().exactOptional(),
   status: z.array(zBroadcastStatus).exactOptional(),
   channel: z.array(zBroadcastChannel).exactOptional(),
-  order: zSiteBroadcastsOrder.exactOptional()
+  order: zSiteBroadcastsOrder.optional().default('newest')
 });
 
 /**

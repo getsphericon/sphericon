@@ -2,7 +2,6 @@ package site
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -23,11 +22,6 @@ func telegramBroadcastResource(v broadcasts.View) *siteapi.SiteTelegramBroadcast
 	return &res
 }
 
-// telegramBroadcast names the Broadcast id as Telegram's endpoints read it: on Telegram.
-func telegramBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.Telegram, ID: resources.EntityKey(id)}
-}
-
 // SiteTelegramBroadcastsCreate makes a draft Telegram Broadcast.
 func (h *Handlers) SiteTelegramBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateTelegramBroadcastInput, _ siteapi.SiteTelegramBroadcastsCreateParams) (*siteapi.SiteTelegramBroadcastResource, error) {
 	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.TelegramBroadcastCreate(req))
@@ -39,7 +33,7 @@ func (h *Handlers) SiteTelegramBroadcastsCreate(ctx context.Context, req *siteap
 
 // SiteTelegramBroadcastsGet reads a Telegram Broadcast.
 func (h *Handlers) SiteTelegramBroadcastsGet(ctx context.Context, params siteapi.SiteTelegramBroadcastsGetParams) (*siteapi.SiteTelegramBroadcastResource, error) {
-	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), telegramBroadcast(params.ID))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +42,7 @@ func (h *Handlers) SiteTelegramBroadcastsGet(ctx context.Context, params siteapi
 
 // SiteTelegramBroadcastsUpdate saves a draft Telegram Broadcast whole (ADR 0203).
 func (h *Handlers) SiteTelegramBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateTelegramBroadcastInput, params siteapi.SiteTelegramBroadcastsUpdateParams) (*siteapi.SiteTelegramBroadcastResource, error) {
-	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), telegramBroadcast(params.ID), inputs.TelegramBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Telegram, params.ID), inputs.TelegramBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}

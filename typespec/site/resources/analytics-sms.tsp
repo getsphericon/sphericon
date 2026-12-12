@@ -83,6 +83,6 @@ namespace SiteAnalytics {
     @path workspaceId: EntityId,
 
     /** Window to report over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
+    @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
   ): SiteAnalyticsSmsReport | Problem;
 }

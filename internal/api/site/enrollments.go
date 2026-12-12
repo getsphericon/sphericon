@@ -23,8 +23,7 @@ func (h *Handlers) SiteEnrollmentsGet(ctx context.Context, params siteapi.SiteEn
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EnrollmentToResource(r)
-	return &res, nil
+	return new(mapper.EnrollmentToResource(r)), nil
 }
 
 func (h *Handlers) SiteSkippedEntriesList(ctx context.Context, params siteapi.SiteSkippedEntriesListParams) (*siteapi.SiteSkippedEntriesListOK, error) {

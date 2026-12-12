@@ -19,8 +19,7 @@ func (h *Handlers) SiteInvitationsList(ctx context.Context, _ siteapi.SiteInvita
 		return nil, err
 	}
 
-	items := mapper.InvitationsToResources(invites)
-	return items, nil
+	return mapper.InvitationsToResources(invites), nil
 }
 
 // SiteInvitationsCreate invites an email address to the workspace. Owner/admin

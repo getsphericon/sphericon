@@ -31,8 +31,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &res, nil
+	return new(integrationResource(v)), nil
 }
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
@@ -41,8 +40,7 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &res, nil
+	return new(integrationResource(v)), nil
 }
 
 // SiteIntegrationsUpdate edits an integration's settings, its credentials aside
@@ -56,8 +54,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &res, nil
+	return new(integrationResource(v)), nil
 }
 
 // SiteIntegrationsSaveCredentials saves an integration's credentials: a config of its own kind,
@@ -72,8 +69,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &res, nil
+	return new(integrationResource(v)), nil
 }
 
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
@@ -83,21 +79,12 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &res, nil
+	return new(integrationResource(v)), nil
 }
 
 // SitePresetsList returns the Presets the Instance offers with their params schemas.
 func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource, error) {
-	choosable := h.Integrations.Choosable()
-	out := make([]siteapi.PresetResource, 0, len(choosable))
-	for _, p := range choosable {
-		out = append(out, siteapi.PresetResource{
-			Name: p.Name(), Description: p.Description(),
-			ParamsSchema: siteapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
-		})
-	}
-	return out, nil
+	return mapper.PresetsToResources(h.Integrations.Choosable()), nil
 }
 
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives

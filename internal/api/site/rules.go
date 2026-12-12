@@ -73,11 +73,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 func (h *Handlers) SiteRulesDelete(ctx context.Context, params siteapi.SiteRulesDeleteParams) error {
 	ws := workspaceScope(ctx)
 
-	err := h.Rules.Delete(ctx, ws, resources.EntityKey(params.ID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Rules.Delete(ctx, ws, resources.EntityKey(params.ID))
 }
 
 // SiteRulesPublish makes the Rule active: it reacts to the Events recorded from now on.
@@ -133,8 +129,7 @@ func (h *Handlers) SiteRulesDryRun(ctx context.Context, req *siteapi.DryRunRuleI
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.RuleDryRunToResource(dry)
-	return &res, nil
+	return new(mapper.RuleDryRunToResource(dry)), nil
 }
 
 // SiteRuleFiringsList lists a Rule's Firings, newest first.
@@ -155,6 +150,5 @@ func (h *Handlers) SiteRulesReview(ctx context.Context, params siteapi.SiteRules
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.RuleDraftReviewToResource(r)
-	return &res, nil
+	return new(mapper.RuleDraftReviewToResource(r)), nil
 }

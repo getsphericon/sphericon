@@ -16,8 +16,7 @@ func (h *Handlers) SiteImagesUpload(ctx context.Context, req siteapi.SiteImagesU
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ImageToResource(img)
-	return &res, nil
+	return new(mapper.ImageToResource(img)), nil
 }
 
 // SiteImagesList answers a page of the Workspace's image library, newest first.

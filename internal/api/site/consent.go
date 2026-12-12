@@ -55,8 +55,7 @@ func (h *Handlers) SitePublicConfirmationsRead(ctx context.Context, params sitea
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ConfirmationPageToResource(page)
-	return &res, nil
+	return new(mapper.ConfirmationPageToResource(page)), nil
 }
 
 // SitePublicConfirmationsRenew is the "send a new link" of a confirmation page (ADR 0013): a
@@ -70,7 +69,7 @@ func (h *Handlers) SitePublicConfirmationsRenew(ctx context.Context, params site
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.ConfirmationRequestResult{Status: siteConfirmationStatus(status)}, nil
+	return &siteapi.ConfirmationRequestResult{Status: mapper.ConfirmationRequestStatusToResource(status)}, nil
 }
 
 // SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
@@ -80,20 +79,9 @@ func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params si
 	if err != nil {
 		return nil, err
 	}
-	switch status {
-	case confirmationrequests.Confirmed:
-		return &siteapi.SiteConfirmationRequestsCreateOK{Status: siteapi.ConfirmationRequestStatusConfirmed}, nil
-	case confirmationrequests.Accepted:
+	result := &siteapi.ConfirmationRequestResult{Status: mapper.ConfirmationRequestStatusToResource(status)}
+	if status == confirmationrequests.Confirmed {
+		return (*siteapi.SiteConfirmationRequestsCreateOK)(result), nil
 	}
-	return &siteapi.SiteConfirmationRequestsCreateAccepted{Status: siteapi.ConfirmationRequestStatusAccepted}, nil
-}
-
-// siteConfirmationStatus is a request's status as the contract words it.
-func siteConfirmationStatus(status confirmationrequests.Status) siteapi.ConfirmationRequestStatus {
-	switch status {
-	case confirmationrequests.Confirmed:
-		return siteapi.ConfirmationRequestStatusConfirmed
-	case confirmationrequests.Accepted:
-	}
-	return siteapi.ConfirmationRequestStatusAccepted
+	return (*siteapi.SiteConfirmationRequestsCreateAccepted)(result), nil
 }

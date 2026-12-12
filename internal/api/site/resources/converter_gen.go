@@ -43,6 +43,8 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	abusewarning "github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
@@ -60,6 +62,7 @@ import (
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	preset "github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -1322,6 +1325,18 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Pro
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiConfirmationProvenance
+}
+func (c *ConverterImpl) ConfirmationRequestStatusToResource(source confirmationrequests.Status) site.ConfirmationRequestStatus {
+	var siteapiConfirmationRequestStatus site.ConfirmationRequestStatus
+	switch source {
+	case confirmationrequests.Accepted:
+		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusAccepted
+	case confirmationrequests.Confirmed:
+		siteapiConfirmationRequestStatus = site.ConfirmationRequestStatusConfirmed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConfirmationRequestStatus
 }
 func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.ContactExportConfirmation {
 	var siteapiContactExportConfirmation site.ContactExportConfirmation
@@ -3228,6 +3243,35 @@ func (c *ConverterImpl) NumberOperatorToResource(source conditiontree.NumberOper
 	}
 	return siteapiNumberOperator
 }
+func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) site.SiteOAuthAuthorizationRequest {
+	var siteapiSiteOAuthAuthorizationRequest site.SiteOAuthAuthorizationRequest
+	if source != nil {
+		siteapiSiteOAuthAuthorizationRequest.ClientName = (*source).ClientName
+		siteapiSiteOAuthAuthorizationRequest.ClientHost = optNonEmpty((*source).ClientHost)
+		siteapiSiteOAuthAuthorizationRequest.RedirectUri = (*source).RedirectURI
+		siteapiSiteOAuthAuthorizationRequest.LocalRedirect = (*source).LocalRedirect
+		if (*source).Scopes != nil {
+			siteapiSiteOAuthAuthorizationRequest.Scopes = make([]site.GrantableScope, len((*source).Scopes))
+			for i := 0; i < len((*source).Scopes); i++ {
+				siteapiSiteOAuthAuthorizationRequest.Scopes[i] = site.GrantableScope((*source).Scopes[i])
+			}
+		}
+		if (*source).SendScopes != nil {
+			siteapiSiteOAuthAuthorizationRequest.SendScopes = make([]site.SendScope, len((*source).SendScopes))
+			for j := 0; j < len((*source).SendScopes); j++ {
+				siteapiSiteOAuthAuthorizationRequest.SendScopes[j] = site.SendScope((*source).SendScopes[j])
+			}
+		}
+		if (*source).SetupScopes != nil {
+			siteapiSiteOAuthAuthorizationRequest.SetupScopes = make([]site.SetupScope, len((*source).SetupScopes))
+			for k := 0; k < len((*source).SetupScopes); k++ {
+				siteapiSiteOAuthAuthorizationRequest.SetupScopes[k] = site.SetupScope((*source).SetupScopes[k])
+			}
+		}
+		siteapiSiteOAuthAuthorizationRequest.RequiredPermissions = c.RequiredPermissionsToResource((*source).RequiredPermissions)
+	}
+	return siteapiSiteOAuthAuthorizationRequest
+}
 func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) site.OptOutMessage {
 	var siteapiOptOutMessage site.OptOutMessage
 	siteapiOptOutMessage.BroadcastId = nilEntityID(source.BroadcastID)
@@ -3664,6 +3708,23 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiPresenceOperator
+}
+func (c *ConverterImpl) PresetToResource(source *preset.Preset) site.PresetResource {
+	var siteapiPresetResource site.PresetResource
+	if source != nil {
+		siteapiPresetResource.Name = (*source).Name()
+		siteapiPresetResource.Description = (*source).Description()
+		siteapiPresetResource.ParamsSchema = presetParamsSchema((*source).ParamsSchema())
+	}
+	return siteapiPresetResource
+}
+func (c *ConverterImpl) PresetsToResources(source []*preset.Preset) []site.PresetResource {
+	var siteapiPresetResourceList []site.PresetResource
+	siteapiPresetResourceList = make([]site.PresetResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiPresetResourceList[i] = c.PresetToResource(source[i])
+	}
+	return siteapiPresetResourceList
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -4269,6 +4330,14 @@ func (c *ConverterImpl) SetupStepStatusToResource(source setupchecklist.Status) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteSetupStepStatus
+}
+func (c *ConverterImpl) SigninProvidersToResources(source []signinprovider.Info) []site.SiteSigninProvider {
+	var siteapiSiteSigninProviderList []site.SiteSigninProvider
+	siteapiSiteSigninProviderList = make([]site.SiteSigninProvider, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteSigninProviderList[i] = c.signinproviderInfoToSiteapiSiteSigninProvider(source[i])
+	}
+	return siteapiSiteSigninProviderList
 }
 func (c *ConverterImpl) SignupItemKindToResource(source signupitem.Kind) site.SignupItemKind {
 	var siteapiSignupItemKind site.SignupItemKind
@@ -5269,6 +5338,13 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhook.ErrorKind) sit
 	}
 	return siteapiWebhookErrorKind
 }
+func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.TestResult) site.WebhookTestResult {
+	var siteapiWebhookTestResult site.WebhookTestResult
+	siteapiWebhookTestResult.Delivered = source.Delivered
+	siteapiWebhookTestResult.Status = optStatus(source.Status)
+	siteapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
+	return siteapiWebhookTestResult
+}
 func (c *ConverterImpl) WebhooksListPage(source pagination.Page[site.SiteWebhookEndpointResource]) *site.SiteWebhooksListOK {
 	var siteapiSiteWebhooksListOK site.SiteWebhooksListOK
 	siteapiSiteWebhooksListOK.Items = source.Items
@@ -5703,6 +5779,12 @@ func (c *ConverterImpl) setupchecklistStepsToSiteapiSiteSetupSteps(source setupc
 	siteapiSiteSetupSteps.Integration = c.SetupStepStatusToResource(source.Integration)
 	siteapiSiteSetupSteps.Contact = c.SetupStepStatusToResource(source.Contact)
 	return siteapiSiteSetupSteps
+}
+func (c *ConverterImpl) signinproviderInfoToSiteapiSiteSigninProvider(source signinprovider.Info) site.SiteSigninProvider {
+	var siteapiSiteSigninProvider site.SiteSigninProvider
+	siteapiSiteSigninProvider.Name = source.Name
+	siteapiSiteSigninProvider.DisplayName = source.DisplayName
+	return siteapiSiteSigninProvider
 }
 func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source workspaces.ConfirmationEmailDefaults) site.SiteConfirmationEmailDefaults {
 	var siteapiSiteConfirmationEmailDefaults site.SiteConfirmationEmailDefaults

@@ -15,8 +15,7 @@ func (h *Handlers) SiteJoinDomainsList(ctx context.Context, _ siteapi.SiteJoinDo
 	if err != nil {
 		return nil, err
 	}
-	items := mapper.JoinDomainsToResources(rows)
-	return items, nil
+	return mapper.JoinDomainsToResources(rows), nil
 }
 
 // SiteJoinDomainsAdd adds a pending Join domain. Permission join_domains:manage.
@@ -27,8 +26,7 @@ func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJ
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.JoinDomainToResource(d)
-	return &res, nil
+	return new(mapper.JoinDomainToResource(d)), nil
 }
 
 // SiteJoinDomainsVerify checks the TXT record live and verifies the domain. Permission join_domains:manage.
@@ -39,26 +37,19 @@ func (h *Handlers) SiteJoinDomainsVerify(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.JoinDomainToResource(d)
-	return &res, nil
+	return new(mapper.JoinDomainToResource(d)), nil
 }
 
 // SiteJoinDomainsRemove removes a Join domain claim. Permission join_domains:manage.
 func (h *Handlers) SiteJoinDomainsRemove(ctx context.Context, params siteapi.SiteJoinDomainsRemoveParams) error {
 	s := workspaceScope(ctx)
 
-	err := h.JoinDomains.Remove(ctx, s, resources.EntityKey(params.ID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.JoinDomains.Remove(ctx, s, resources.EntityKey(params.ID))
 }
 
 // SiteDomainJoinGet reads the Workspace's domain join switch. Permission join_domains:manage.
 func (h *Handlers) SiteDomainJoinGet(ctx context.Context, _ siteapi.SiteDomainJoinGetParams) (*siteapi.SiteDomainJoinResource, error) {
-	s := workspaceScope(ctx)
-
-	w, err := h.Workspaces.Get(ctx, s)
+	w, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}

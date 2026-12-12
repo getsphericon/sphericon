@@ -4,13 +4,9 @@ import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
-	"github.com/samber/lo"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // SiteOAuthDescribe validates an OAuth authorization request for the consent
@@ -22,17 +18,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 	if err != nil {
 		return nil, err
 	}
-	out := &siteapi.SiteOAuthAuthorizationRequest{
-		ClientName:          req.ClientName,
-		RedirectUri:         req.RedirectURI,
-		LocalRedirect:       req.LocalRedirect,
-		Scopes:              lo.Map(req.Scopes, func(s string, _ int) siteapi.GrantableScope { return siteapi.GrantableScope(s) }),
-		SendScopes:          lo.Map(req.SendScopes, func(s string, _ int) siteapi.SendScope { return siteapi.SendScope(s) }),
-		SetupScopes:         lo.Map(req.SetupScopes, func(s string, _ int) siteapi.SetupScope { return siteapi.SetupScope(s) }),
-		RequiredPermissions: mapper.RequiredPermissionsToResource(req.RequiredPermissions),
-		ClientHost:          convert.OptNonZero[siteapi.OptString](req.ClientHost),
-	}
-	return out, nil
+	return new(mapper.OAuthRequestToResource(req)), nil
 }
 
 // SiteOAuthDecide records the signed-in user's consent decision. Approving creates an Agent connection
@@ -42,22 +28,18 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 // does not resolve it: Decide admits the User to it as Access admits the Membership of any
 // operation of a Workspace.
 func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
-	session := auth.GetSiteAuth(ctx)
+	admit := h.admissionOf(auth.GetSiteAuth(ctx))
+	admit.WorkspaceID = resources.EntityKey(req.WorkspaceId)
 	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
 		ClientID:      req.ClientId,
 		RedirectURI:   req.RedirectUri,
 		State:         req.State.Or(""),
 		CodeChallenge: req.CodeChallenge,
 		Scope:         req.Scope.Or(""),
-		Admission: admission.Request{
-			User:          session.User,
-			WorkspaceID:   resources.EntityKey(req.WorkspaceId),
-			StrongSession: currentSession(ctx).Method.Strong(),
-			At:            h.Clock(),
-		},
-		Approve:    req.Approve,
-		AllowSend:  req.AllowSend.Or(false),
-		AllowSetup: req.AllowSetup.Or(false),
+		Admission:     admit,
+		Approve:       req.Approve,
+		AllowSend:     req.AllowSend.Or(false),
+		AllowSetup:    req.AllowSetup.Or(false),
 	})
 	if err != nil {
 		return nil, err

@@ -24,11 +24,6 @@ func emailBroadcastResource(v broadcasts.View) *siteapi.SiteEmailBroadcastResour
 	return &res
 }
 
-// emailBroadcast names the Broadcast id as email's endpoints read it: on email.
-func emailBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.Email, ID: resources.EntityKey(id)}
-}
-
 // SiteEmailBroadcastsCreate makes a draft email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateEmailBroadcastInput, _ siteapi.SiteEmailBroadcastsCreateParams) (*siteapi.SiteEmailBroadcastResource, error) {
 	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.EmailBroadcastCreate(req))
@@ -40,7 +35,7 @@ func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.S
 
 // SiteEmailBroadcastsGet reads an email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.SiteEmailBroadcastsGetParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +44,7 @@ func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.Si
 
 // SiteEmailBroadcastsUpdate saves a draft email Broadcast whole (ADR 0203).
 func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateEmailBroadcastInput, params siteapi.SiteEmailBroadcastsUpdateParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), emailBroadcast(params.ID), inputs.EmailBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.ID), inputs.EmailBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -63,6 +58,5 @@ func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi
 	if err != nil {
 		return nil, err
 	}
-	out := mapper.EmailTestSendResultToResource(res)
-	return &out, nil
+	return new(mapper.EmailTestSendResultToResource(res)), nil
 }

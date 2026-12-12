@@ -14,8 +14,7 @@ func (h *Handlers) SiteAgentConnectionsList(ctx context.Context, _ siteapi.SiteA
 	if err != nil {
 		return nil, err
 	}
-	items := mapper.AgentConnectionsToResources(agentConnections)
-	return items, nil
+	return mapper.AgentConnectionsToResources(agentConnections), nil
 }
 
 // SiteAgentConnectionsDelete revokes an Agent connection: the caller's own, or anyone's with members:manage.

@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -18,8 +19,7 @@ func (h *Handlers) SiteMembershipsList(ctx context.Context, _ siteapi.SiteMember
 		return nil, err
 	}
 
-	items := mapper.MembershipsToResources(members)
-	return items, nil
+	return mapper.MembershipsToResources(members), nil
 }
 
 // SiteMembershipsUpdate changes a member's role (members:manage); granting the owner role or
@@ -36,8 +36,7 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.MembershipToResource(updated)
-	return &resource, nil
+	return new(mapper.MembershipToResource(updated)), nil
 }
 
 // SiteMembershipsDelete removes a member (members:manage); removing an owner needs
@@ -48,11 +47,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 	id := resources.EntityKey(params.ID)
 
 	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
-	err := h.Memberships.Remove(ctx, s, caller, id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Memberships.Remove(ctx, s, caller, id)
 }
 
 // SiteMembershipsResetSecondFactor resets a member's Second factor (ADR 0020, ADR 0177):
@@ -61,7 +56,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 // their Workspaces and mails them; the acting session is someone else's, so nothing is reissued.
 // A member resets nobody, and nobody resets their own here (disabling takes a password and a code).
 func (h *Handlers) SiteMembershipsResetSecondFactor(ctx context.Context, params siteapi.SiteMembershipsResetSecondFactorParams) error {
-	callerID := sessionUser(ctx).ID
+	callerID := auth.GetSiteAuth(ctx).User.ID
 	return h.SecondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), secondfactors.Caller{
 		UserID: callerID, Role: callerMembership(ctx).Role, Actor: h.actor(ctx),
 	})

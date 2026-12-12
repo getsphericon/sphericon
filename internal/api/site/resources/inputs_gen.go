@@ -21,6 +21,7 @@ import (
 	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	suppressions "github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -33,6 +34,7 @@ import (
 	signupsurveyresponses "github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	users "github.com/getsphericon/sphericon/internal/domain/identity/users"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -41,6 +43,7 @@ import (
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	events "github.com/getsphericon/sphericon/internal/infra/events"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -82,6 +85,39 @@ func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationste
 	var automationstepApplyTag automationstep.ApplyTag
 	automationstepApplyTag.Tag = source.Tag
 	return automationstepApplyTag
+}
+func (c *InputsImpl) AuditExportFilter(source site.SiteAuditExportParams) events.AuditFilter {
+	var eventsAuditFilter events.AuditFilter
+	eventsAuditFilter.From = optTimestampIn(source.From)
+	eventsAuditFilter.To = optTimestampIn(source.To)
+	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	eventsAuditFilter.ActorID = stringIn(source.ActorId)
+	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.TargetType = stringIn(source.TargetType)
+	eventsAuditFilter.TargetID = stringIn(source.TargetId)
+	eventsAuditFilter.IP = stringIn(source.IP)
+	eventsAuditFilter.RequestID = stringIn(source.RequestId)
+	return eventsAuditFilter
+}
+func (c *InputsImpl) AuditFilter(source site.SiteAuditListParams) events.AuditFilter {
+	var eventsAuditFilter events.AuditFilter
+	eventsAuditFilter.From = optTimestampIn(source.From)
+	eventsAuditFilter.To = optTimestampIn(source.To)
+	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
+	eventsAuditFilter.ActorID = stringIn(source.ActorId)
+	eventsAuditFilter.Action = auditActionIn(source.Action)
+	eventsAuditFilter.TargetType = stringIn(source.TargetType)
+	eventsAuditFilter.TargetID = stringIn(source.TargetId)
+	eventsAuditFilter.IP = stringIn(source.IP)
+	eventsAuditFilter.RequestID = stringIn(source.RequestId)
+	return eventsAuditFilter
+}
+func (c *InputsImpl) AuditQuery(source site.SiteAuditListParams) auditlog.Query {
+	var auditlogQuery auditlog.Query
+	auditlogQuery.Filter = c.AuditFilter(source)
+	auditlogQuery.Cursor = stringIn(source.Cursor)
+	auditlogQuery.Limit = limitIn(source.Limit)
+	return auditlogQuery
 }
 func (c *InputsImpl) AutomationCreate(source *site.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
@@ -317,7 +353,7 @@ func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) 
 			broadcastsListFilter.Channels[i] = c.BroadcastChannel(source.Channel[i])
 		}
 	}
-	// broadcastsListFilter.Order: ignore
+	broadcastsListFilter.Order = c.BroadcastsOrder(source.Order.Value)
 	return broadcastsListFilter
 }
 func (c *InputsImpl) BroadcastsOrder(source site.SiteBroadcastsOrder) broadcasts.Order {
@@ -839,6 +875,16 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.Entr
 	}
 	return automationversionEntryPolicy
 }
+func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) events.LogFilter {
+	var eventsLogFilter events.LogFilter
+	eventsLogFilter.Action = stringIn(source.Action)
+	eventsLogFilter.ContactID = entityIDPtrIn(source.ContactId)
+	eventsLogFilter.Email = stringIn(source.Email)
+	eventsLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastId)
+	eventsLogFilter.AutomationID = entityIDPtrIn(source.AutomationId)
+	eventsLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
+	return eventsLogFilter
+}
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter
 	rulesFiringsFilter.RuleID = EntityKey(source.RuleId)
@@ -976,6 +1022,14 @@ func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) work
 		}
 	}
 	return workspaceviewSetLinkIdentityInput
+}
+func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) events.AttemptFilter {
+	var eventsAttemptFilter events.AttemptFilter
+	eventsAttemptFilter.Source = trackingSourceIn(source.Source)
+	eventsAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
+	eventsAttemptFilter.Action = stringIn(source.Action)
+	eventsAttemptFilter.Identifier = stringIn(source.Identifier)
+	return eventsAttemptFilter
 }
 func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {
 	var membershipRole membership.Role
@@ -1387,6 +1441,12 @@ func (c *InputsImpl) SegmentUpdate(source *site.SiteUpdateSegmentInput) (segment
 	}
 	return segmentsUpdateInput, nil
 }
+func (c *InputsImpl) SegmentsListFilter(source site.SiteSegmentsListParams) segments.ListFilter {
+	var segmentsListFilter segments.ListFilter
+	segmentsListFilter.Archived = boolIn(source.Archived)
+	segmentsListFilter.Search = stringIn(source.Search)
+	return segmentsListFilter
+}
 func (c *InputsImpl) SendingDomainCreate(source *site.CreateSendingDomainInput) sendingdomains.CreateInput {
 	var sendingdomainsCreateInput sendingdomains.CreateInput
 	if source != nil {
@@ -1705,6 +1765,12 @@ func (c *InputsImpl) SuppressionChannel(source site.SuppressionChannel) channels
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return channelsChannel
+}
+func (c *InputsImpl) SuppressionsListFilter(source site.SiteSuppressionsListParams) suppressions.ListFilter {
+	var suppressionsListFilter suppressions.ListFilter
+	suppressionsListFilter.Lifted = boolIn(source.Lifted)
+	suppressionsListFilter.Search = stringIn(source.Search)
+	return suppressionsListFilter
 }
 func (c *InputsImpl) TelegramBroadcastContentIn(source site.TelegramBroadcastContentInput) broadcasts.TelegramContentInput {
 	var broadcastsTelegramContentInput broadcasts.TelegramContentInput

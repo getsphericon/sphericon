@@ -1,6 +1,7 @@
 package tagdeletion_test
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"testing"
 
 	"github.com/samber/lo"
@@ -48,7 +49,7 @@ func TestDeletingATagWaitsForASegmentSavedNamingIt(t *testing.T) {
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Segment, ID: saved, Name: "Unused tag holders"}}, used.Users)
-	kept, err := catalogue.List(ctx, s, "")
+	kept, err := catalogue.List(ctx, s, "", pagination.Params{Page: 1, PageSize: 100})
 	require.NoError(t, err)
-	assert.Contains(t, names(kept), fixtures.TagUnusedName, "the Tag the Segment names is kept")
+	assert.Contains(t, names(kept.Items), fixtures.TagUnusedName, "the Tag the Segment names is kept")
 }

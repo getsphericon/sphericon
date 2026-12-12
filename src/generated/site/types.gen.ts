@@ -19366,7 +19366,7 @@ export type SiteBroadcastsListFilterArchived = boolean;
 export type SiteBroadcastsListFilterChannel = Array<BroadcastChannel>;
 
 /**
- * The order of the list: `newest` when absent
+ * The order of the list
  */
 export type SiteBroadcastsListFilterOrder = SiteBroadcastsOrder;
 
@@ -23300,7 +23300,7 @@ export type SiteBroadcastsListData = {
      */
     channel?: Array<BroadcastChannel>;
     /**
-     * The order of the list: `newest` when absent
+     * The order of the list
      */
     order?: SiteBroadcastsOrder;
   };

@@ -18,8 +18,7 @@ func (h *Handlers) SiteContactImportsUpload(ctx context.Context, req siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportToResource(v)
-	return &res, nil
+	return new(mapper.ContactImportToResource(v)), nil
 }
 
 // SiteContactImportsGet reads an import.
@@ -28,8 +27,7 @@ func (h *Handlers) SiteContactImportsGet(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportToResource(v)
-	return &res, nil
+	return new(mapper.ContactImportToResource(v)), nil
 }
 
 // SiteContactImportsSaveMapping saves how an import reads its file, as the caller's role may.
@@ -40,8 +38,7 @@ func (h *Handlers) SiteContactImportsSaveMapping(ctx context.Context, req *sitea
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportToResource(v)
-	return &res, nil
+	return new(mapper.ContactImportToResource(v)), nil
 }
 
 // SiteContactImportsPreview previews an import, writing nothing.
@@ -50,8 +47,7 @@ func (h *Handlers) SiteContactImportsPreview(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportPreviewToResource(p)
-	return &res, nil
+	return new(mapper.ContactImportPreviewToResource(p)), nil
 }
 
 // SiteContactImportsRun runs an import as the caller, whose Role creating its new Custom fields
@@ -61,8 +57,7 @@ func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportToResource(v)
-	return &res, nil
+	return new(mapper.ContactImportToResource(v)), nil
 }
 
 // SiteContactImportsReportLink issues the link to an import's refused rows' report, bound to the
@@ -73,8 +68,7 @@ func (h *Handlers) SiteContactImportsReportLink(ctx context.Context, params site
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportReportLink(link)
-	return &res, nil
+	return new(mapper.ContactImportReportLink(link)), nil
 }
 
 // SiteContactImportsReport streams an import's refused rows' report, once, to the session its
@@ -98,6 +92,5 @@ func (h *Handlers) SiteContactImportsCancel(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactImportToResource(v)
-	return &res, nil
+	return new(mapper.ContactImportToResource(v)), nil
 }

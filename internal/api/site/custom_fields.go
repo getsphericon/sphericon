@@ -29,8 +29,7 @@ func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteC
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CustomFieldToResource(field)
-	return &res, nil
+	return new(mapper.CustomFieldToResource(field)), nil
 }
 
 // SiteCustomFieldsUpdate renames a Custom field or changes its type through the Custom field
@@ -40,6 +39,5 @@ func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CustomFieldToResource(field)
-	return &res, nil
+	return new(mapper.CustomFieldToResource(field)), nil
 }

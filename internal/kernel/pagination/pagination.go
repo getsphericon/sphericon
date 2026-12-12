@@ -44,20 +44,6 @@ func TotalPages(totalItems, pageSize int) int {
 	return total
 }
 
-// Paginate returns the requested page of an in-memory slice (for small catalogues
-// that are cheaper to load whole than to page in SQL). Items is never nil.
-func Paginate[T any](items []T, p Params) Page[T] {
-	start := min(p.Offset(), len(items))
-	end := min(start+p.PageSize, len(items))
-	return Page[T]{
-		Items:      append([]T{}, items[start:end]...),
-		Page:       p.Page,
-		PageSize:   p.PageSize,
-		TotalItems: len(items),
-		TotalPages: TotalPages(len(items), p.PageSize),
-	}
-}
-
 // Params are normalized page params: Page >= 1, PageSize >= 1.
 type Params struct {
 	Page     int

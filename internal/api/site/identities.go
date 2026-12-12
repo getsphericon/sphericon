@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -11,13 +12,14 @@ import (
 // SiteIdentitiesList lists the session User's Linked identities (ADR 0048), with what proves
 // the User for a link.
 func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedIdentities, error) {
-	u := sessionUser(ctx)
+	u := auth.GetSiteAuth(ctx).User
 	rows, err := h.Users.Identities(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
+	passwordSet, proofFresh := h.passwordStanding(ctx, u)
 	return &siteapi.SiteLinkedIdentities{
-		Items: mapper.IdentitiesToResources(rows), PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.Clock()),
+		Items: mapper.IdentitiesToResources(rows), PasswordSet: passwordSet, IdentityProofFresh: proofFresh,
 	}, nil
 }
 
@@ -46,12 +48,12 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 // SiteIdentitiesUnlink removes a Linked identity of the session User, unless it is the last
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
-	userID := sessionUser(ctx).ID
+	userID := auth.GetSiteAuth(ctx).User.ID
 	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(u, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(u, auth.GetSiteAuth(ctx).Session)
 	if err != nil {
 		return nil, err
 	}

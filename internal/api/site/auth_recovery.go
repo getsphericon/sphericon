@@ -5,7 +5,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // SiteAuthForgotPassword asks for a reset link to be mailed (users.Requests.PasswordReset). It
@@ -36,15 +35,14 @@ func (h *Handlers) SiteAuthVerifyEmail(ctx context.Context, req *siteapi.SiteVer
 	if err != nil {
 		return nil, err
 	}
-	verified, landing := done.User, done.Landing
 	// The session starts after the epoch bump VerifyEmailLink made, so it is the only one.
-	cookie, err := h.Sessions.Issue(verified, auth.Session{Method: auth.MethodEmail})
+	cookie, err := h.Sessions.Issue(done.User, auth.Session{Method: auth.MethodEmail})
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteVerifyEmailResultHeaders{
 		SetCookie: cookie.String(),
-		Response:  mapper.VerifyEmailResultToResource(landing),
+		Response:  mapper.VerifyEmailResultToResource(done.Landing),
 	}, nil
 }
 
@@ -56,12 +54,8 @@ func (h *Handlers) SiteAuthVerifyEmail(ctx context.Context, req *siteapi.SiteVer
 // never signs anyone in.
 func (h *Handlers) SiteAuthConfirmEmailChange(ctx context.Context, req *siteapi.SiteConfirmEmailChangeInput, params siteapi.SiteAuthConfirmEmailChangeParams) (*siteapi.SiteAuthConfirmEmailChangeOK, error) {
 	raw := params.JWT.Or("")
-	var holder users.SessionHolder
 	sess, _ := h.Sessions.SessionOf(raw)
-	if id, epoch, ok := h.Sessions.Holder(raw); ok {
-		holder = users.SessionHolder{UserID: id, Epoch: epoch}
-	}
-	confirmed, err := h.Links.ConfirmEmailChange(ctx, req.Token, holder)
+	confirmed, err := h.Links.ConfirmEmailChange(ctx, req.Token, h.sessionHolder(raw))
 	if err != nil {
 		return nil, err
 	}

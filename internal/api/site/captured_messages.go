@@ -28,18 +28,13 @@ func (h *Handlers) SiteCapturedMessagesGet(ctx context.Context, params siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CapturedMessageToResource(row)
-	return &res, nil
+	return new(mapper.CapturedMessageToResource(row)), nil
 }
 
 // SiteCapturedMessagesDelete deletes one Captured message. Every member may delete.
 func (h *Handlers) SiteCapturedMessagesDelete(ctx context.Context, params siteapi.SiteCapturedMessagesDeleteParams) error {
 	s := workspaceScope(ctx)
-	err := h.CapturedMessages.Delete(ctx, s, resources.EntityKey(params.ID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.CapturedMessages.Delete(ctx, s, resources.EntityKey(params.ID))
 }
 
 // SiteCapturedMessagesDeleteAll deletes every Captured message of the workspace. Every member

@@ -34,8 +34,7 @@ func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &res, nil
+	return new(webhookResource(e)), nil
 }
 
 func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebhooksGetParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -60,17 +59,12 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &res, nil
+	return new(webhookResource(e)), nil
 }
 
 func (h *Handlers) SiteWebhooksDelete(ctx context.Context, params siteapi.SiteWebhooksDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	err := h.Webhooks.Delete(ctx, scoped, id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Webhooks.Delete(ctx, scoped, id)
 }

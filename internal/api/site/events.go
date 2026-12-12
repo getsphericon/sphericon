@@ -3,7 +3,6 @@ package site
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"slices"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -14,10 +13,7 @@ import (
 
 // SiteEventsList returns the workspace's events, most recent first, each with what its row names.
 func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEventsListParams) (*siteapi.SiteEventsListOK, error) {
-	f := events.LogFilter{Action: params.Action.Or(""), Email: params.Email.Or(""), IncludeMachine: params.IncludeMachine.Or(false)}
-	f.ContactID = convert.KeyPtr[siteapi.EntityId](params.ContactId)
-	f.BroadcastID, f.AutomationID = convert.KeyPtr[siteapi.EntityId](params.BroadcastId), convert.KeyPtr[siteapi.EntityId](params.AutomationId)
-	page, err := h.EventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.EventLog.List(ctx, workspaceScope(ctx), inputs.EventsLogFilter(params), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}

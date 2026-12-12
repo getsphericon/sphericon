@@ -10,7 +10,7 @@ import (
 // The Event source operations are thin adapters over internal/domain/contacts/eventsources
 // (ADR 0236). Permission event_sources:manage on each.
 
-func (h *Handlers) eventSourceKey(issued eventsources.Issued) *siteapi.SiteEventSourceKeyResponse {
+func eventSourceKey(issued eventsources.Issued) *siteapi.SiteEventSourceKeyResponse {
 	return &siteapi.SiteEventSourceKeyResponse{Key: issued.Key, Resource: mapper.EventSourceToResource(issued.Source)}
 }
 
@@ -30,7 +30,7 @@ func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	return h.eventSourceKey(issued), nil
+	return eventSourceKey(issued), nil
 }
 
 // SiteEventSourcesRevokeKey revokes the platform's Key; its Event source stays.
@@ -44,6 +44,5 @@ func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EventSourceToResource(row)
-	return &res, nil
+	return new(mapper.EventSourceToResource(row)), nil
 }

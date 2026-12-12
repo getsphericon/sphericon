@@ -24,12 +24,7 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 	if err != nil {
 		return nil, err
 	}
-	enabled := h.Signin.Enabled()
-	items := make([]siteapi.SiteSigninProvider, len(enabled))
-	for i, p := range enabled {
-		items[i] = siteapi.SiteSigninProvider{Name: p.Name, DisplayName: p.DisplayName}
-	}
-	res := &siteapi.SiteSigninProviders{Items: items, SignUpOpen: signUpOpen}
+	res := &siteapi.SiteSigninProviders{Items: mapper.SigninProvidersToResources(h.Signin.Enabled()), SignUpOpen: signUpOpen}
 	// The widget's site key, only while the bot check is on (ADR 0237).
 	if key := h.BotCheck.SiteKey(); key != "" {
 		res.TurnstileSiteKey = siteapi.NewOptString(key)
@@ -80,9 +75,7 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 	session := params.JWT.Or("")
 	in := inputs.SigninCallback(params)
 	in.Flow = flow
-	if id, epoch, ok := h.Sessions.Holder(session); ok {
-		in.Session = users.SessionHolder{UserID: id, Epoch: epoch}
-	}
+	in.Session = h.sessionHolder(session)
 	res, err := h.SignUp.SignInWithProvider(ctx, in)
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok {
 		return h.signinRefused(flow, refused.Reason), nil
@@ -96,22 +89,14 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 		if err != nil {
 			return nil, err
 		}
-		return h.signinHeld(flow, token), nil
+		return h.signinHeld(flow, pagelinks.SigninPending(), "token", token), nil
 	case signup.SecondFactorDue:
 		// The login page finishes it through the same second step as after a password.
 		challenge, err := h.UserLogin.Challenge(res.User, res.ChallengeBinding, flow.Provider, res.At)
 		if err != nil {
 			return nil, err
 		}
-		next := url.Values{"challenge": {challenge}}
-		if flow.ReturnTo != "" {
-			// The login page sends the person on to the page the flow began from.
-			next.Set("redirect", flow.ReturnTo)
-		}
-		return &siteapi.SiteAuthSigninCallbackFound{
-			Location:  pagelinks.LoginSecondFactor().With(next).String(),
-			SetCookie: siteapi.NewOptString(h.Sessions.ClearedSigninFlow().String()),
-		}, nil
+		return h.signinHeld(flow, pagelinks.LoginSecondFactor(), "challenge", challenge), nil
 	case signup.IdentityLinked:
 		// Signing in again with a provider account the User already had is a fresh provider
 		// login. A provider account added now proves nothing about the person (a stolen session

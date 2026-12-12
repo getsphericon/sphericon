@@ -22,11 +22,6 @@ func smsBroadcastResource(v broadcasts.View) *siteapi.SiteSmsBroadcastResource {
 	return &res
 }
 
-// smsBroadcast names the Broadcast id as SMS's endpoints read it: on SMS.
-func smsBroadcast(id siteapi.EntityId) broadcasts.OnChannel {
-	return broadcasts.OnChannel{Channel: channels.SMS, ID: resources.EntityKey(id)}
-}
-
 // SiteSmsBroadcastsCreate makes a draft SMS Broadcast.
 func (h *Handlers) SiteSmsBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateSmsBroadcastInput, _ siteapi.SiteSmsBroadcastsCreateParams) (*siteapi.SiteSmsBroadcastResource, error) {
 	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.SmsBroadcastCreate(req))
@@ -38,7 +33,7 @@ func (h *Handlers) SiteSmsBroadcastsCreate(ctx context.Context, req *siteapi.Sit
 
 // SiteSmsBroadcastsGet reads an SMS Broadcast.
 func (h *Handlers) SiteSmsBroadcastsGet(ctx context.Context, params siteapi.SiteSmsBroadcastsGetParams) (*siteapi.SiteSmsBroadcastResource, error) {
-	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.SMS, params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -47,7 +42,7 @@ func (h *Handlers) SiteSmsBroadcastsGet(ctx context.Context, params siteapi.Site
 
 // SiteSmsBroadcastsUpdate saves a draft SMS Broadcast whole (ADR 0203).
 func (h *Handlers) SiteSmsBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateSmsBroadcastInput, params siteapi.SiteSmsBroadcastsUpdateParams) (*siteapi.SiteSmsBroadcastResource, error) {
-	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), smsBroadcast(params.ID), inputs.SmsBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.SMS, params.ID), inputs.SmsBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}

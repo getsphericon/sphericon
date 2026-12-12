@@ -339,6 +339,11 @@ func decodeSiteAnalyticsClicksByLinkParams(args [1]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -486,6 +491,11 @@ func decodeSiteAnalyticsDeliverabilityParams(args [1]string, argsEscaped bool, r
 			In:   "path",
 			Err:  err,
 		}
+	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
 	}
 	// Decode query: range.
 	if err := func() error {
@@ -635,6 +645,11 @@ func decodeSiteAnalyticsEmailReportParams(args [1]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -782,6 +797,11 @@ func decodeSiteAnalyticsEventsParams(args [1]string, argsEscaped bool, r *http.R
 			In:   "path",
 			Err:  err,
 		}
+	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
 	}
 	// Decode query: range.
 	if err := func() error {
@@ -931,6 +951,11 @@ func decodeSiteAnalyticsNewPeopleParams(args [1]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -1079,6 +1104,11 @@ func decodeSiteAnalyticsOpensByHourParams(args [1]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -1226,6 +1256,11 @@ func decodeSiteAnalyticsOverviewParams(args [1]string, argsEscaped bool, r *http
 			In:   "path",
 			Err:  err,
 		}
+	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
 	}
 	// Decode query: range.
 	if err := func() error {
@@ -1660,6 +1695,11 @@ func decodeSiteAnalyticsSmsReportParams(args [1]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -1808,6 +1848,11 @@ func decodeSiteAnalyticsSubscribedPeopleParams(args [1]string, argsEscaped bool,
 			Err:  err,
 		}
 	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
+	}
 	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
@@ -1955,6 +2000,11 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 			In:   "path",
 			Err:  err,
 		}
+	}
+	// Set default value for query: range.
+	{
+		val := SiteAnalyticsRange("7d")
+		params.Range.SetTo(val)
 	}
 	// Decode query: range.
 	if err := func() error {
@@ -7549,7 +7599,7 @@ type SiteBroadcastsListParams struct {
 	Status []BroadcastStatus `json:",omitempty"`
 	// Only the broadcasts on one of these Channels; every Channel when absent.
 	Channel []BroadcastChannel `json:",omitempty"`
-	// The order of the list: `newest` when absent.
+	// The order of the list.
 	Order OptSiteBroadcastsOrder `json:",omitempty,omitzero"`
 }
 
@@ -8044,6 +8094,11 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 			In:   "query",
 			Err:  err,
 		}
+	}
+	// Set default value for query: order.
+	{
+		val := SiteBroadcastsOrder("newest")
+		params.Order.SetTo(val)
 	}
 	// Decode query: order.
 	if err := func() error {

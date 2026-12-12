@@ -41,13 +41,13 @@ type Module struct{}
 // New builds the tags module.
 func New() *Module { return &Module{} }
 
-// List returns the Workspace's Tag catalogue ordered by name.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, search string) ([]*ent.Tag, error) {
+// List returns one page of the Workspace's Tag catalogue ordered by name.
+func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	q := s.Tag().Query()
 	if search != "" {
 		q.Where(tag.NameContainsFold(search))
 	}
-	return q.Order(ent.Asc(tag.FieldName)).All(ctx)
+	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldName)))
 }
 
 // Page returns one page of the Workspace's Tags read by cursor (ADR 0222), newest first with the id
@@ -70,15 +70,14 @@ func pageOf(ctx context.Context, q *ent.TagQuery, p pagination.NewestParams) (pa
 	return pagination.ReadNewest(ctx, q, p, func(r *ent.Tag) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
-// ForContact returns the Tags a Contact has, ordered by name.
-func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Tag, error) {
+// ForContact returns one page of the Tags a Contact has, ordered by name.
+func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	if err := requireContact(ctx, s, contactID); err != nil {
-		return nil, err
+		return pagination.Page[*ent.Tag]{}, err
 	}
-	return s.Tag().Query().
+	return pagination.List(ctx, p, s.Tag().Query().
 		Where(tag.HasContactsWith(contact.ID(contactID))).
-		Order(ent.Asc(tag.FieldName)).
-		All(ctx)
+		Order(ent.Asc(tag.FieldName)))
 }
 
 // The unique constraint of the Tag's table (ADR 0106): a name is the Workspace's once.

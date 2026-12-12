@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -69,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -333,6 +335,9 @@ type Converter interface {
 	// added on either side alone fails generation, here or in ChannelStateIn.
 	// goverter:enum:transform value
 	ChannelStateToResource(source eligibility.State) siteapi.ChannelState
+	// A Confirmation request's status as the contract words it.
+	// goverter:enum:transform value
+	ConfirmationRequestStatusToResource(source confirmationrequests.Status) siteapi.ConfirmationRequestStatus
 	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic
@@ -1305,6 +1310,22 @@ type Converter interface {
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhook.ErrorKind) siteapi.WebhookErrorKind
+	// What a test send answered: the status and the failure kind are left out when there are none.
+	// goverter:map Status | optStatus
+	// goverter:map Kind | optWebhookErrorKindOf
+	WebhookTestResultToResource(source webhookendpoints.TestResult) siteapi.WebhookTestResult
+	// The Sign-in providers the Instance enabled, for the buttons of the login and sign up pages.
+	// goverter:useEmptyOnNil:slice
+	SigninProvidersToResources(source []signinprovider.Info) []siteapi.SiteSigninProvider
+	// An OAuth authorization request as the consent screen reads it.
+	// goverter:map ClientHost | optNonEmpty
+	OAuthRequestToResource(source *oauthclients.Request) siteapi.SiteOAuthAuthorizationRequest
+	// A Preset with its params schema (a method of the Preset each: its name, its description and its
+	// schema).
+	// goverter:map ParamsSchema | presetParamsSchema
+	PresetToResource(source *preset.Preset) siteapi.PresetResource
+	// goverter:useEmptyOnNil:slice
+	PresetsToResources(source []*preset.Preset) []siteapi.PresetResource
 }
 
 // ExportMapper adapts the Converter to dataexport.Mapper.
@@ -2087,6 +2108,24 @@ func webhookFailure(c Converter, e ent.WebhookEndpoint) siteapi.OptWebhookFailur
 		Kind:                c.WebhookErrorKindToResource(*h.LastErrorKind),
 		Status:              optInt32(h.LastErrorStatus),
 	})
+}
+
+// optStatus is the HTTP status of a test send, absent when the receiver was never reached.
+func optStatus(status int) siteapi.OptInt32 {
+	return convert.OptNonZero[siteapi.OptInt32](narrow.Int32(status))
+}
+
+// optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
+func optWebhookErrorKindOf(c Converter, kind webhook.ErrorKind) siteapi.OptWebhookErrorKind {
+	if kind == "" {
+		return siteapi.OptWebhookErrorKind{}
+	}
+	return siteapi.NewOptWebhookErrorKind(c.WebhookErrorKindToResource(kind))
+}
+
+// presetParamsSchema is a Preset's params schema as the opaque object of a response.
+func presetParamsSchema(schema map[string]any) siteapi.JsonObject {
+	return siteapi.JsonObject(integrations.RawOf(schema))
 }
 
 func optWebhookErrorKind(c Converter, v *webhook.ErrorKind) siteapi.OptWebhookErrorKind {

@@ -13,8 +13,7 @@ func (h *Handlers) SiteBrandKitGet(ctx context.Context, _ siteapi.SiteBrandKitGe
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BrandKitToResource(kit)
-	return &res, nil
+	return new(mapper.BrandKitToResource(kit)), nil
 }
 
 // SiteBrandKitSave saves the Brand kit: the first save also makes the starter Templates.
@@ -26,8 +25,7 @@ func (h *Handlers) SiteBrandKitSave(ctx context.Context, req *siteapi.SiteSaveBr
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BrandKitToResource(kit)
-	return &res, nil
+	return new(mapper.BrandKitToResource(kit)), nil
 }
 
 // SiteBrandKitRecreateStarterTemplates makes the starter Templates again from the saved Brand

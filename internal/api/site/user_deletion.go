@@ -2,6 +2,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
@@ -12,7 +13,7 @@ import (
 // transaction. The handler answers a running Login throttle delay with the 429 and clears the
 // session cookie.
 func (h *Handlers) SiteUserDeleteUser(ctx context.Context, req *siteapi.SiteDeleteUserInput) (*siteapi.SiteUserDeleteUserNoContent, error) {
-	userID := sessionUser(ctx).ID
+	userID := auth.GetSiteAuth(ctx).User.ID
 	err := h.UserDeletion.Delete(ctx, userdeletion.Request{
 		UserID:   userID,
 		Email:    string(req.Email),
@@ -29,6 +30,6 @@ func (h *Handlers) SiteUserDeleteUser(ctx context.Context, req *siteapi.SiteDele
 // SiteUserDeleteUserLink mails the one-time deletion link to a User with no password (ADR
 // 0050): the typed email must be the User's, and the link goes to that Verified address.
 func (h *Handlers) SiteUserDeleteUserLink(ctx context.Context, req *siteapi.SiteDeleteUserLinkInput) error {
-	userID := sessionUser(ctx).ID
+	userID := auth.GetSiteAuth(ctx).User.ID
 	return h.Requests.DeletionLink(ctx, userID, string(req.Email))
 }

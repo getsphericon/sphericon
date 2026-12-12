@@ -14,6 +14,5 @@ func (h *Handlers) SiteContactConsentsGet(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactConsentToResource(read)
-	return &res, nil
+	return new(mapper.ContactConsentToResource(read)), nil
 }

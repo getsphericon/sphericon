@@ -25,8 +25,7 @@ func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.Cr
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(d)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(d)), nil
 }
 
 func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.SiteSendingDomainsGetParams) (*siteapi.SendingDomainResource, error) {
@@ -37,8 +36,7 @@ func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(d)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(d)), nil
 }
 
 // SiteSendingDomainsDelete deletes a sending domain for good (ADR 0049): it leaves the list. Live
@@ -55,6 +53,5 @@ func (h *Handlers) SiteSendingDomainsVerify(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(d)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(d)), nil
 }

@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -37,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -45,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
@@ -312,12 +315,34 @@ type Inputs interface {
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
-	// The list's filter; the statuses go member by member (BroadcastStatuses). The order, which has a
-	// default of its own, is BroadcastsOrder's.
+	// The list's filter; the statuses go member by member (BroadcastStatuses), the order by BroadcastsOrder
+	// (the contract declares its default).
 	// goverter:map Status Statuses
 	// goverter:map Channel Channels
-	// goverter:ignore Order
+	// goverter:map Order.Value Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
+	// The lists of Segments and Suppressions: the kept ones or the archived (lifted) ones, and a search.
+	SegmentsListFilter(source siteapi.SiteSegmentsListParams) segments.ListFilter
+	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
+	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
+	// goverter:map . Filter
+	// goverter:map Limit | limitIn
+	AuditQuery(source siteapi.SiteAuditListParams) auditlog.Query
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | auditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	AuditFilter(source siteapi.SiteAuditListParams) events.AuditFilter
+	// The export takes the filter of the list, so it matches what the page shows.
+	// goverter:map ActorKind | auditActorKindIn
+	// goverter:map Action | auditActionIn
+	// goverter:map From | optTimestampIn
+	// goverter:map To | optTimestampIn
+	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
+	EventsLogFilter(source siteapi.SiteEventsListParams) events.LogFilter
+	// goverter:map Source | trackingSourceIn
+	// goverter:map Outcome | trackingOutcomeIn
+	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) events.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
 	// goverter:ignore WorkspaceZone
@@ -1392,6 +1417,16 @@ func revisionIn(v siteapi.Revision) int64 {
 func noRevision(jx.Raw) *int64 {
 	return nil
 }
+
+func optTimestampIn(o siteapi.OptTimestamp) time.Time { return time.Time(o.Or(siteapi.Timestamp{})) }
+
+func auditActorKindIn(o siteapi.OptAuditActorKind) string { return string(o.Or("")) }
+
+func auditActionIn(o siteapi.OptAuditAction) string { return string(o.Or("")) }
+
+func trackingSourceIn(o siteapi.OptSiteTrackingSource) string { return string(o.Or("")) }
+
+func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
 
 // limitIn is a page's size, 0 when the request names none.
 func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }

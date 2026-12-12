@@ -17,8 +17,7 @@ func (h *Handlers) SiteTokensList(ctx context.Context, _ siteapi.SiteTokensListP
 		return nil, err
 	}
 
-	items := mapper.TokensToResources(tokens)
-	return items, nil
+	return mapper.TokensToResources(tokens), nil
 }
 
 // SiteTokensCreate mints a workspace API token. The full secret is returned once;
@@ -46,8 +45,7 @@ func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdate
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.TokenToResource(row)
-	return &res, nil
+	return new(mapper.TokenToResource(row)), nil
 }
 
 // SiteTokensDelete revokes (soft-deletes) a workspace API token.
@@ -57,9 +55,5 @@ func (h *Handlers) SiteTokensDelete(ctx context.Context, params siteapi.SiteToke
 	id := resources.EntityKey(params.ID)
 
 	// An unknown, foreign or already-revoked id is a 404.
-	err := h.APITokens.Revoke(ctx, scoped, id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.APITokens.Revoke(ctx, scoped, id)
 }

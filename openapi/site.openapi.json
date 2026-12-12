@@ -4564,7 +4564,8 @@
             "required": false,
             "description": "Window to aggregate over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -4638,7 +4639,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -4712,7 +4714,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -4786,7 +4789,8 @@
             "required": false,
             "description": "Window to aggregate over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -4860,7 +4864,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -4934,7 +4939,8 @@
             "required": false,
             "description": "Window to aggregate over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -5008,7 +5014,8 @@
             "required": false,
             "description": "Window to aggregate over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -5230,7 +5237,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -5304,7 +5312,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -5378,7 +5387,8 @@
             "required": false,
             "description": "Window to report over (defaults to 7d)",
             "schema": {
-              "$ref": "#/components/schemas/SiteAnalyticsRange"
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "7d"
             },
             "explode": false
           }
@@ -19657,9 +19667,10 @@
         "name": "order",
         "in": "query",
         "required": false,
-        "description": "The order of the list: `newest` when absent",
+        "description": "The order of the list",
         "schema": {
-          "$ref": "#/components/schemas/SiteBroadcastsOrder"
+          "$ref": "#/components/schemas/SiteBroadcastsOrder",
+          "default": "newest"
         },
         "explode": false
       },

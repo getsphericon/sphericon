@@ -15,8 +15,7 @@ func (h *Handlers) SitePersonalTokensList(ctx context.Context, _ siteapi.SitePer
 	if err != nil {
 		return nil, err
 	}
-	items := mapper.PersonalTokensToResources(tokens)
-	return items, nil
+	return mapper.PersonalTokensToResources(tokens), nil
 }
 
 // SitePersonalTokensCreate mints a Personal token of the caller's own. The full secret is returned
