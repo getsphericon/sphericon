@@ -109,18 +109,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # Writeback and checkout tuned for a runner thrown away after the job: dirty pages stay in
-      # memory up to 80% of it, so unpacking the Go cache (30 to 55 s a job) is not throttled by the
-      # disk, and git writes the checkout with a worker per CPU. Taken from
-      # https://github.com/lockyer-labs/github-actions-hacks/tree/d8c6ba0b4215f5e1ea7df10ac4958cfa3df7c289
-      # (sysctl/setup.sh and git/setup.sh with their defaults): compare with it when it moves. Before
-      # the checkout, which reads the git setting. Every Go job repeats the step.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -205,13 +193,6 @@ jobs:
     # ran out of space on the ubuntu-24.04 image and removed the preinstalled SDKs first; the
     # ubuntu-26.04 image starts with 87 GB free, so it no longer does.
     steps:
-      # The lint job says why.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -271,13 +252,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # The lint job says why.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -354,13 +328,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # The lint job says why.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -431,13 +398,6 @@ jobs:
         shard: [1, 2]
 
     steps:
-      # The lint job says why.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -478,13 +438,6 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      # The lint job says why.
-      - name: Tune the runner
-        run: |
-          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 \
-            vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000
-          sudo git config --system checkout.workers 0
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
