@@ -50,7 +50,7 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	assert.Contains(t, read.Content.Body, hiddenText)
 	hidden := findings(read.Warnings)[siteapi.LintCodeHiddenCharacters]
 	assert.Equal(t, hiddenWarning, hidden)
-	keys := jsonKeys(t, read)
+	keys := testhelper.JSONKeys(t, read)
 	assert.NotContains(t, keys, "channel")
 }
 
@@ -63,7 +63,7 @@ func TestSiteEmailBroadcastReadHoldsOnlyEmailFigures(t *testing.T) {
 
 	read, err := emailRead(t, c, fixtures.BroadcastSentID)
 	require.NoError(t, err)
-	stats := jsonKeys(t, &read.Stats)
+	stats := testhelper.JSONKeys(t, &read.Stats)
 
 	assert.Empty(t, lo.Intersect(stats, []string{"singleZoneCount", "undeliveredCount"}))
 	assert.Subset(t, stats, []string{

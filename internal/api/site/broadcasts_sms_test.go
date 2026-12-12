@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"maps"
 	"net/http"
 	"slices"
@@ -54,17 +53,6 @@ func smsRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteSmsBroadca
 	return c.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
 }
 
-// jsonKeys are the keys of the JSON object v writes, in order.
-func jsonKeys(t *testing.T, v json.Marshaler) []string {
-	t.Helper()
-	raw := testhelper.JSONOf(t, v)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(raw), &fields))
-	keys := lo.Keys(fields)
-	slices.Sort(keys)
-	return keys
-}
-
 // An SMS Broadcast's read holds SMS's fields only: no email editor's version or lint warnings, and
 // figures with no opens, bounces, complaints or captured mail, none of them null for want of the
 // Channel.
@@ -74,7 +62,7 @@ func TestSiteSMSBroadcastReadHoldsOnlySMSFields(t *testing.T) {
 
 	read, err := smsRead(t, c, fixtures.BroadcastSmsDraftID)
 	require.NoError(t, err)
-	resource, stats, content := jsonKeys(t, read), jsonKeys(t, &read.Stats), jsonKeys(t, &read.Content)
+	resource, stats, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Stats), testhelper.JSONKeys(t, &read.Content)
 
 	// What only an email Broadcast's read holds; the whole list is not pinned, as its name and
 	// createdAt would repeat the enum of the Automations sort (rule 6).

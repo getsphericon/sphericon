@@ -1,10 +1,7 @@
 package external_test
 
 import (
-	"fmt"
-	"strings"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -15,41 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// historyLines is a Channel's Consent history as lines a reader compares: each Destination, past ones
-// marked, then each of its facts with the time it occurred and what it says.
-func historyLines(entry externalapi.ChannelConsent) []string {
-	var out []string
-	for _, h := range entry.History {
-		out = append(out, fmt.Sprintf("%s current=%t", lo.FromPtr(h.Destination.Ptr()), h.Current))
-		for i := range h.Entries {
-			e := &h.Entries[i]
-			parts := []string{time.Time(e.OccurredAt).UTC().Format(time.DateTime), string(e.Kind)}
-			if e.ChangedNothing {
-				parts = append(parts, "changed nothing")
-			}
-			if v, ok := e.Provenance.Get(); ok {
-				parts = append(parts, "provenance="+string(v))
-			}
-			for _, ev := range []externalapi.NilString{e.Wording, e.Source, e.Brand} {
-				if v, ok := ev.Get(); ok {
-					parts = append(parts, fmt.Sprintf("%q", v))
-				}
-			}
-			if v, ok := e.SendingSource.Get(); ok {
-				parts = append(parts, "source="+string(v.Kind))
-			}
-			if v, ok := e.Via.Get(); ok {
-				parts = append(parts, "via="+string(v))
-			}
-			if v, ok := e.SuppressionReason.Get(); ok {
-				parts = append(parts, "reason="+string(v))
-			}
-			out = append(out, "  "+strings.Join(parts, " "))
-		}
-	}
-	return out
-}
 
 // reachableHistory is the Consent history of the reachable Vantage Contact's current address and of
 // the one an Update replaced (fixtures/events.yml, fixtures/suppressions.yml).
@@ -77,10 +39,11 @@ func TestTheConsentReadGivesTheHistoryOfTheCurrentAddressAndAReplacedOne(t *test
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)
 
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
+	emailLines := testhelper.ConsentHistoryLines(t, &email)
 	assert.Equal(t, lo.Flatten([][]string{
 		{"reachable@vantage.test current=true"}, reachableHistory,
 		{"reachable.before@vantage.test current=false"}, replacedHistory,
-	}), historyLines(email))
+	}), emailLines)
 }
 
 // A Contact whose address an Update cleared still has an email entry: no Destination and no state,
@@ -88,7 +51,7 @@ func TestTheConsentReadGivesTheHistoryOfTheCurrentAddressAndAReplacedOne(t *test
 func TestTheConsentReadOfAContactWithoutAnAddressGivesThePastHistoryAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite))
-	id := testhelper.EID[externalapi.EntityId](fixtures.VantageReachableID)
+	id := entityIDString(fixtures.VantageReachableID)
 	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ID: id})
 	require.NoError(t, err)
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
@@ -101,8 +64,9 @@ func TestTheConsentReadOfAContactWithoutAnAddressGivesThePastHistoryAlone(t *tes
 	assert.Equal(t, externalapi.ChannelStateNone, email.State)
 	assert.Equal(t, externalapi.NilString{Null: true}, email.Destination)
 	assert.Equal(t, externalapi.NilDestinationConfirmation{Null: true}, email.Confirmation)
+	emailLines := testhelper.ConsentHistoryLines(t, &email)
 	assert.Equal(t, lo.Flatten([][]string{
 		{"reachable@vantage.test current=false"}, reachableHistory,
 		{"reachable.before@vantage.test current=false"}, replacedHistory,
-	}), historyLines(email))
+	}), emailLines)
 }

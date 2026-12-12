@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -31,25 +29,13 @@ func TestSiteContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 // names the namespace of each in its own words (ADR 0236), never the Event source's id.
 func TestSiteContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
-	const sameID = "same-anonymous-id"
-	shop := testhelper.Module[*visitors.Module](env)
-	for _, ref := range []visitors.Ref{{VisitorID: sameID}, {EventSourceID: &rudder, VisitorID: sameID}} {
-		_, err := shop.BindIn(t.Context(), scoped, visitors.BindInput{Visitor: ref, ContactID: fixtures.ContactExportSubjectID})
-		require.NoError(t, err)
-	}
-	require.NoError(t, shop.Collect(t.Context(), scoped, []visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(t.Context(), scoped, eventrecording.AnonymousInput{
-		EventSourceID: rudder, VisitorID: sameID, Action: "Platform Viewed"}))
+	sameID := testhelper.SeedSharedVisitorID(t, env)
 
-	doc := func() siteapi.ContactExportDocument {
-		res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-			ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
-		require.NoError(t, err)
-		return readSiteExport(t, res)
-	}()
+	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
+	require.NoError(t, err)
+	doc := readSiteExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })
 	namespaces := lo.Map(ofSameID, func(v siteapi.ContactExportVisitor, _ int) string { return string(v.Namespace) })
 	assert.ElementsMatch(t, []string{"tracker", "rudderstack"}, namespaces)

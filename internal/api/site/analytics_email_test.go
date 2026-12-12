@@ -76,7 +76,7 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	assert.Equal(t, "2026-03-01", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
-	keys := jsonKeys(t, report)
+	keys := testhelper.JSONKeys(t, report)
 	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
@@ -170,6 +170,6 @@ func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *test
 	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	assert.Equal(t, zero, report.Current.MachineOpened)
 	assert.Equal(t, zero, report.Previous.MachineOpened)
-	keys := jsonKeys(t, &report.Current)
+	keys := testhelper.JSONKeys(t, &report.Current)
 	assert.Contains(t, keys, "machineOpened")
 }

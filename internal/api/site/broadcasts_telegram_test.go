@@ -61,7 +61,7 @@ func TestSiteTelegramBroadcastIsCreatedWithItsTextAndReadsOnlyTelegramFields(t *
 	require.NoError(t, err)
 	read, err := telegramRead(t, c, made.ID)
 	require.NoError(t, err)
-	resource, stats := jsonKeys(t, read), jsonKeys(t, &read.Stats)
+	resource, stats := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Stats)
 
 	assert.Equal(t, "Hello <b>{{ first_name }}</b>", read.Content.Text)
 	assert.Equal(t, siteapi.NewNilEntityId(botID), read.IntegrationId)

@@ -1,8 +1,6 @@
 package external_test
 
 import (
-	"encoding/json"
-	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -19,17 +17,6 @@ import (
 // endpoints (ADR 0210). What every Channel shares (the list, Segment, Schedule, the report) stays on
 // /broadcasts.
 
-// jsonKeys are the keys of the JSON object v writes, sorted.
-func jsonKeys(t *testing.T, v json.Marshaler) []string {
-	t.Helper()
-	raw := testhelper.JSONOf(t, v)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(raw), &fields))
-	keys := lo.Keys(fields)
-	slices.Sort(keys)
-	return keys
-}
-
 // An email Broadcast's read holds email's content only, and names its Channel beside it.
 func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -37,7 +24,7 @@ func TestExternalEmailBroadcastReadHoldsOnlyEmailFields(t *testing.T) {
 
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: draftBroadcast})
 	require.NoError(t, err)
-	resource, content := jsonKeys(t, read), jsonKeys(t, &read.Content)
+	resource, content := testhelper.JSONKeys(t, read), testhelper.JSONKeys(t, &read.Content)
 
 	assert.Equal(t, fixtures.BroadcastDraftName, read.Name)
 	assert.Contains(t, resource, "channel")

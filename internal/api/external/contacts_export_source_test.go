@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -31,25 +29,12 @@ func TestExternalContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 // names the namespace of each in its own words (ADR 0236), never the Event source's id.
 func TestExternalContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
-	const sameID = "same-anonymous-id"
-	shop := testhelper.Module[*visitors.Module](env)
-	for _, ref := range []visitors.Ref{{VisitorID: sameID}, {EventSourceID: &rudder, VisitorID: sameID}} {
-		_, err := shop.BindIn(t.Context(), scoped, visitors.BindInput{Visitor: ref, ContactID: fixtures.ContactExportSubjectID})
-		require.NoError(t, err)
-	}
-	require.NoError(t, shop.Collect(t.Context(), scoped, []visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(t.Context(), scoped, eventrecording.AnonymousInput{
-		EventSourceID: rudder, VisitorID: sameID, Action: "Platform Viewed"}))
+	sameID := testhelper.SeedSharedVisitorID(t, env)
 
-	doc := func() externalapi.ContactExportDocument {
-		res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-			ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID))}, externalapi.ContactExportsCreateParams{})
-		require.NoError(t, err)
-		doc, _, _ := readExport(t, res)
-		return doc
-	}()
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
+		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID))}, externalapi.ContactExportsCreateParams{})
+	require.NoError(t, err)
+	doc, _, _ := readExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })
 	namespaces := lo.Map(ofSameID, func(v externalapi.ContactExportVisitor, _ int) string { return string(v.Namespace) })
 	assert.ElementsMatch(t, []string{"tracker", "rudderstack"}, namespaces)
