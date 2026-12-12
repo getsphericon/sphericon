@@ -6,7 +6,6 @@ import (
 	"maps"
 	"slices"
 	"strconv"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -260,18 +259,6 @@ func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 		"a lifted Suppression no longer holds")
 }
 
-// countQueries counts the queries the client runs from now on.
-func countQueries(env *testhelper.TestEnv) *atomic.Int64 {
-	var n atomic.Int64
-	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			n.Add(1)
-			return next.Query(ctx, q)
-		})
-	}))
-	return &n
-}
-
 // The read is set-based: a page of many Contacts costs the queries one Contact costs.
 func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -285,7 +272,7 @@ func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 		fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaOtherBotID,
 		fixtures.ContactLacunaStoppedID, fixtures.ContactLacunaTwoBotsID, fixtures.ContactLacunaBotlessStopID,
 	}, contactIDs, "a page of many Contacts")
-	n := countQueries(env)
+	n := testhelper.CountQueries(env)
 
 	_, err = eligibility.New().ChannelStates(t.Context(), s, contacts[:1])
 	require.NoError(t, err)
@@ -326,7 +313,7 @@ func TestSelectedDestinationsAreThoseOfTheContactAsked(t *testing.T) {
 func TestNoContactsAreReadWithoutAQuery(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.TyrellID)
-	n := countQueries(env)
+	n := testhelper.CountQueries(env)
 
 	full, err := eligibility.New().ChannelStates(t.Context(), s, nil)
 	require.NoError(t, err)
