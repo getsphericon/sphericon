@@ -1,6 +1,6 @@
 module github.com/getsphericon/sphericon
 
-go 1.27.4
+go 1.27.5
 
 require (
 	ariga.io/atlas v1.4.0
