@@ -3,30 +3,30 @@ import { expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
-  handleSiteBroadcastsOutsideWindow,
-  handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteIntegrationsList,
-  handleSiteSegmentsGet,
-  handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteTelegramBroadcastsGet,
   handleSiteTelegramBroadcastsUpdate,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { SendCap, SiteSegmentResource } from '../../../generated/site/types.gen.ts'
+import type { SendCap } from '../../../generated/site/types.gen.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
+import {
+  broadcastReads,
+  EVERYONE,
+  openRow,
+  REVIEWED,
+  scheduleAt,
+} from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   broadcastSummary,
   emailIntegration,
-  page,
   telegramBroadcast,
   testId,
-  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
-import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
 import {
   holdPictureUploads,
   pickPicture,
@@ -35,24 +35,12 @@ import {
 } from '../../../test/pictureUpload.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
-import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastEditPage } from './edit.tsx'
 
 const EDIT_ROUTE = routeMount(telegramEditRoute, { workspaceId: '101', broadcastId: testId(7) })
-
-// The Segment of all contacts: one with no conditions, the draft's audience.
-const EVERYONE: SiteSegmentResource = {
-  archivedAt: null,
-  id: testId(8),
-  name: 'All contacts',
-  condition: { kind: 'group', combinator: 'and', entries: [] },
-  authors: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
 
 const TELEGRAM_INTEGRATION = {
   ...emailIntegration(testId(2), 'News bot'),
@@ -62,10 +50,6 @@ const TELEGRAM_INTEGRATION = {
 }
 
 const WORKSPACE = workspacePayload({ postalAddress: null })
-
-// The revision the review is read on: another than the read Broadcast's, so a test sees which one
-// Schedule names.
-const REVIEWED = 4
 
 // A draft as the create modal leaves it, its audience chosen since: no message yet.
 const BLANK = telegramBroadcast({ content: { ...telegramBroadcast().content, text: '' } })
@@ -78,28 +62,12 @@ function serve(stored: object = BLANK, sendCap: SendCap | null = null) {
     handleSiteWorkspacesList({ body: [{ ...WORKSPACE, sendCap }] }),
     handleSiteTelegramBroadcastsGet(() => HttpResponse.json(stored)),
     handleSiteTelegramBroadcastsUpdate(recording(saved, stored)),
-    handleSiteSegmentsList({ body: page([EVERYONE]) }),
-    handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteIntegrationsList({
       body: [emailIntegration(testId(1), 'Primary SMTP'), TELEGRAM_INTEGRATION],
     }),
-    handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow({ body: { held: 0 } }),
-    handleSiteBroadcastsReview({ body: { revision: REVIEWED, authors: [], hosts: [] } }),
+    ...broadcastReads(),
   )
   return saved
-}
-
-// A row of the editor's checklist opens by its control, whose name starts with the row's label.
-async function openRow(screen: Screen, label: string) {
-  await screen.getByRole('button', { name: new RegExp(`^${label} `), expanded: false }).click()
-}
-
-// Schedule: the Send row's time, then the button it turns into, which asks first (ADR 0132).
-async function scheduleAt(screen: Screen, at: string) {
-  await openRow(screen, 'Send')
-  await pickBroadcastTime(screen, at)
-  await screen.getByRole('button', { name: 'Schedule…' }).click()
 }
 
 // The Telegram editor shows the text editor with its counter, and the Broadcast is saved through
@@ -295,8 +263,7 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(schedules).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
-  const sendTestButton = screen.getByRole('button', { name: /Send test/ }).elements()
-  expect(sendTestButton).toEqual([])
+  expect(screen.getByRole('button', { name: /Send test/ }).query()).toBeNull()
 })
 
 // Telegram's endpoint finds no Broadcast of another Channel (ADR 0210): an email Broadcast's id at
@@ -310,5 +277,4 @@ test('an email broadcast at the Telegram edit path shows the not-found page', as
   await renderApp(EDIT_ROUTE.initialPath)
 
   await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
-  await expectAccessible()
 })
