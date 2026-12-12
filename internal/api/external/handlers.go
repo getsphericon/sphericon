@@ -4,7 +4,6 @@ package external
 
 import (
 	"context"
-	"strconv"
 	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -162,5 +161,10 @@ func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDe
 	return problem.External(ctx, err)
 }
 
-// idOf is an id of the contract as the path segment of a link.
-func idOf(id externalapi.EntityId) string { return strconv.FormatInt(resources.EntityKey(id), 10) }
+// answered is a handler's answer from a mapper that can fail.
+func answered[T any](v T, err error) (*T, error) {
+	if err != nil {
+		return nil, err
+	}
+	return &v, nil
+}

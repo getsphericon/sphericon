@@ -6,7 +6,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
@@ -17,8 +16,8 @@ func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params external
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &externalapi.WebhooksGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.WebhookETagged(webhookResource(e))
+	return &read, nil
 }
 
 // WebhooksTest sends a sample event to the endpoint and returns what the receiver

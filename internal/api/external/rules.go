@@ -7,8 +7,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -38,11 +36,7 @@ func (h *Handlers) RulesCreate(ctx context.Context, req *externalapi.CreateRuleI
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RuleResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.RulesGet(idOf(res.ID)).String(), Response: res}, nil
+	return answered(mapper.RuleCreated(r))
 }
 
 func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetParams) (*externalapi.RulesGetOKHeaders, error) {
@@ -50,11 +44,7 @@ func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetPara
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RulesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.RuleETagged(r))
 }
 
 func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleInput, params externalapi.RulesUpdateParams) (*externalapi.RulesGetOKHeaders, error) {
@@ -71,11 +61,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RulesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.RuleETagged(r))
 }
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
@@ -98,11 +84,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPub
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RulesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.RuleETagged(r))
 }
 
 // RulesRevert drops the Rule's draft, which changes nothing the Rule does: automations:write.
@@ -115,11 +97,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RulesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.RuleETagged(r))
 }
 
 // RulesDeactivate only stops the Rule firing, so it is authoring: automations:write.
@@ -128,11 +106,7 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.RulesGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.RuleETagged(r))
 }
 
 // RulesDryRun reports what a stored Event would do to the Rule. It writes and runs nothing, so

@@ -8,8 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -35,11 +33,7 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.AutomationsGet(idOf(res.ID)).String(), Response: res}, nil
+	return answered(mapper.AutomationCreated(a))
 }
 
 func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.AutomationsGetParams) (*externalapi.AutomationsGetOKHeaders, error) {
@@ -48,11 +42,7 @@ func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.Automa
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (*externalapi.AutomationsGetOKHeaders, error) {
@@ -70,11 +60,7 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsArchive archives an automation (ADR 0100); Live use (active enrollments, an active
@@ -86,11 +72,7 @@ func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.Au
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsUnarchive brings an archived automation back, inactive.
@@ -101,11 +83,7 @@ func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsPublish needs automations:publish, which authoring scopes never imply (ADR 0016,
@@ -120,11 +98,7 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsDeactivate only stops new Enrollments, so it is authoring: automations:write.
@@ -134,11 +108,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
@@ -163,11 +133,7 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.AutomationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	return answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors of

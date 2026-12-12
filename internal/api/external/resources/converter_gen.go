@@ -32,6 +32,7 @@ import (
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -335,6 +336,23 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
+func (c *ConverterImpl) AutomationCreated(source *ent.Automation) (external.AutomationResourceHeaders, error) {
+	var externalapiAutomationResourceHeaders external.AutomationResourceHeaders
+	if source != nil {
+		externalapiAutomationResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiAutomationResourceHeaders.IdempotentReplayed: ignore
+		externalapiAutomationResourceHeaders.Location = automationLocation((*source).ID)
+		// externalapiAutomationResourceHeaders.RateLimit: ignore
+		// externalapiAutomationResourceHeaders.RateLimitPolicy: ignore
+		// externalapiAutomationResourceHeaders.SphericonVersion: ignore
+		externalapiAutomationResource, err := automationResource(c, source)
+		if err != nil {
+			return externalapiAutomationResourceHeaders, err
+		}
+		externalapiAutomationResourceHeaders.Response = externalapiAutomationResource
+	}
+	return externalapiAutomationResourceHeaders, nil
+}
 func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
@@ -344,6 +362,22 @@ func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefiniti
 		externalapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
 	return externalapiAutomationDraftReview
+}
+func (c *ConverterImpl) AutomationETagged(source *ent.Automation) (external.AutomationsGetOKHeaders, error) {
+	var externalapiAutomationsGetOKHeaders external.AutomationsGetOKHeaders
+	if source != nil {
+		externalapiAutomationsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiAutomationsGetOKHeaders.IdempotentReplayed: ignore
+		// externalapiAutomationsGetOKHeaders.RateLimit: ignore
+		// externalapiAutomationsGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiAutomationsGetOKHeaders.SphericonVersion: ignore
+		externalapiAutomationResource, err := automationResource(c, source)
+		if err != nil {
+			return externalapiAutomationsGetOKHeaders, err
+		}
+		externalapiAutomationsGetOKHeaders.Response = externalapiAutomationResource
+	}
+	return externalapiAutomationsGetOKHeaders, nil
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
@@ -622,6 +656,16 @@ func (c *ConverterImpl) BranchStepToResource(source automations.BranchView) (ext
 	}
 	externalapiBranchStep.Unknown = externalapiOptAutomationPath
 	return externalapiBranchStep, nil
+}
+func (c *ConverterImpl) BrandKitETagged(source brandkits.Kit) external.BrandKitResourceHeaders {
+	var externalapiBrandKitResourceHeaders external.BrandKitResourceHeaders
+	externalapiBrandKitResourceHeaders.ETag = etag.Of(source.Revision)
+	// externalapiBrandKitResourceHeaders.IdempotentReplayed: ignore
+	// externalapiBrandKitResourceHeaders.RateLimit: ignore
+	// externalapiBrandKitResourceHeaders.RateLimitPolicy: ignore
+	// externalapiBrandKitResourceHeaders.SphericonVersion: ignore
+	externalapiBrandKitResourceHeaders.Response = c.BrandKitToResource(source)
+	return externalapiBrandKitResourceHeaders
 }
 func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) external.BrandKitResource {
 	var externalapiBrandKitResource external.BrandKitResource
@@ -994,6 +1038,18 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) externa
 	}
 	return externalapiCustomFieldConditionTests
 }
+func (c *ConverterImpl) ConfirmationCreated(source *ent.Confirmation) external.ConfirmationResourceHeaders {
+	var externalapiConfirmationResourceHeaders external.ConfirmationResourceHeaders
+	if source != nil {
+		// externalapiConfirmationResourceHeaders.IdempotentReplayed: ignore
+		externalapiConfirmationResourceHeaders.Location = confirmationLocation((*source).ID)
+		// externalapiConfirmationResourceHeaders.RateLimit: ignore
+		// externalapiConfirmationResourceHeaders.RateLimitPolicy: ignore
+		// externalapiConfirmationResourceHeaders.SphericonVersion: ignore
+		externalapiConfirmationResourceHeaders.Response = c.entConfirmationToExternalapiConfirmationResource((*source))
+	}
+	return externalapiConfirmationResourceHeaders
+}
 func (c *ConverterImpl) ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *external.ConfirmationList {
 	var externalapiConfirmationList external.ConfirmationList
 	externalapiConfirmationList.Items = make([]external.ConfirmationResource, len(source.Items))
@@ -1036,14 +1092,7 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.
 func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) external.ConfirmationResource {
 	var externalapiConfirmationResource external.ConfirmationResource
 	if source != nil {
-		externalapiConfirmationResource.ID = EntityID((*source).ID)
-		externalapiConfirmationResource.Channel = c.ConsentChannelToResource((*source).Channel)
-		externalapiConfirmationResource.Destination = (*source).Destination
-		externalapiConfirmationResource.Provenance = c.ConfirmationProvenanceToResource((*source).Provenance)
-		externalapiConfirmationResource.Wording = external.NewNilStringFromPtr((*source).Wording)
-		externalapiConfirmationResource.Source = external.NewNilStringFromPtr((*source).Source)
-		externalapiConfirmationResource.Brand = external.NewNilStringFromPtr((*source).Brand)
-		externalapiConfirmationResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiConfirmationResource = c.entConfirmationToExternalapiConfirmationResource((*source))
 	}
 	return externalapiConfirmationResource
 }
@@ -1277,6 +1326,18 @@ func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGro
 		}
 	}
 	return externalapiControlGroupPeriodReportList
+}
+func (c *ConverterImpl) CustomFieldETagged(source *ent.CustomField) external.CustomFieldResourceHeaders {
+	var externalapiCustomFieldResourceHeaders external.CustomFieldResourceHeaders
+	if source != nil {
+		externalapiCustomFieldResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiCustomFieldResourceHeaders.IdempotentReplayed: ignore
+		// externalapiCustomFieldResourceHeaders.RateLimit: ignore
+		// externalapiCustomFieldResourceHeaders.RateLimitPolicy: ignore
+		// externalapiCustomFieldResourceHeaders.SphericonVersion: ignore
+		externalapiCustomFieldResourceHeaders.Response = customFieldResource(c, source)
+	}
+	return externalapiCustomFieldResourceHeaders
 }
 func (c *ConverterImpl) CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *external.CustomFieldList {
 	var externalapiCustomFieldList external.CustomFieldList
@@ -1578,18 +1639,18 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	externalapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
 	return externalapiEngagementTrackingConsent
 }
+func (c *ConverterImpl) EngagementTrackingCreated(source engagementtracking.Recorded) external.RecordedEngagementTrackingConsentHeaders {
+	var externalapiRecordedEngagementTrackingConsentHeaders external.RecordedEngagementTrackingConsentHeaders
+	// externalapiRecordedEngagementTrackingConsentHeaders.IdempotentReplayed: ignore
+	externalapiRecordedEngagementTrackingConsentHeaders.Location = engagementTrackingLocation(source.Consent.ID)
+	// externalapiRecordedEngagementTrackingConsentHeaders.RateLimit: ignore
+	// externalapiRecordedEngagementTrackingConsentHeaders.RateLimitPolicy: ignore
+	// externalapiRecordedEngagementTrackingConsentHeaders.SphericonVersion: ignore
+	externalapiRecordedEngagementTrackingConsentHeaders.Response = c.EngagementTrackingRecordedToResource(source)
+	return externalapiRecordedEngagementTrackingConsentHeaders
+}
 func (c *ConverterImpl) EngagementTrackingDecisionToResource(source workspace.EngagementTrackingDefault) external.EngagementTrackingDecision {
-	var externalapiEngagementTrackingDecision external.EngagementTrackingDecision
-	switch source {
-	case workspace.DefaultEngagementTrackingDefault:
-		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionTrack
-	case workspace.EngagementTrackingDefaultDontTrack:
-		externalapiEngagementTrackingDecision = external.EngagementTrackingDecisionDontTrack
-	// Skipped EngagementTrackingDefaultTrack(track) -> EngagementTrackingDecisionTrack(track) because it duplicates DefaultEngagementTrackingDefault(track) -> EngagementTrackingDecisionTrack(track)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiEngagementTrackingDecision
+	return external.EngagementTrackingDecision(source)
 }
 func (c *ConverterImpl) EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) external.EngagementTrackingOutcome {
 	var externalapiEngagementTrackingOutcome external.EngagementTrackingOutcome
@@ -1854,6 +1915,27 @@ func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) ex
 	}
 	return externalapiIntegrationChannel
 }
+func (c *ConverterImpl) IntegrationCreated(source external.IntegrationResource) external.IntegrationResourceHeaders {
+	var externalapiIntegrationResourceHeaders external.IntegrationResourceHeaders
+	externalapiIntegrationResourceHeaders.ETag = revisionETag(source.Revision)
+	// externalapiIntegrationResourceHeaders.IdempotentReplayed: ignore
+	externalapiIntegrationResourceHeaders.Location = integrationLocation(source.ID)
+	// externalapiIntegrationResourceHeaders.RateLimit: ignore
+	// externalapiIntegrationResourceHeaders.RateLimitPolicy: ignore
+	// externalapiIntegrationResourceHeaders.SphericonVersion: ignore
+	externalapiIntegrationResourceHeaders.Response = source
+	return externalapiIntegrationResourceHeaders
+}
+func (c *ConverterImpl) IntegrationETagged(source external.IntegrationResource) external.IntegrationsGetOKHeaders {
+	var externalapiIntegrationsGetOKHeaders external.IntegrationsGetOKHeaders
+	externalapiIntegrationsGetOKHeaders.ETag = revisionETag(source.Revision)
+	// externalapiIntegrationsGetOKHeaders.IdempotentReplayed: ignore
+	// externalapiIntegrationsGetOKHeaders.RateLimit: ignore
+	// externalapiIntegrationsGetOKHeaders.RateLimitPolicy: ignore
+	// externalapiIntegrationsGetOKHeaders.SphericonVersion: ignore
+	externalapiIntegrationsGetOKHeaders.Response = source
+	return externalapiIntegrationsGetOKHeaders
+}
 func (c *ConverterImpl) IntegrationList(source pagination.NewestPage[external.IntegrationResource]) *external.IntegrationList {
 	var externalapiIntegrationList external.IntegrationList
 	externalapiIntegrationList.Items = source.Items
@@ -2092,6 +2174,12 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.BouncedAt = nilTimestamp((*source).BouncedAt)
 	}
 	return externalapiMessageResource
+}
+func (c *ConverterImpl) MintedToResponse(source apitokens.Minted) external.CreateApiTokenResponse {
+	var externalapiCreateApiTokenResponse external.CreateApiTokenResponse
+	externalapiCreateApiTokenResponse.Token = source.Value
+	externalapiCreateApiTokenResponse.TokenInfo = c.ApiTokenToInfo(source.Token)
+	return externalapiCreateApiTokenResponse
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) external.MomentOperator {
 	var externalapiMomentOperator external.MomentOperator
@@ -2394,6 +2482,23 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
+func (c *ConverterImpl) RuleCreated(source *ent.Rule) (external.RuleResourceHeaders, error) {
+	var externalapiRuleResourceHeaders external.RuleResourceHeaders
+	if source != nil {
+		externalapiRuleResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiRuleResourceHeaders.IdempotentReplayed: ignore
+		externalapiRuleResourceHeaders.Location = ruleLocation((*source).ID)
+		// externalapiRuleResourceHeaders.RateLimit: ignore
+		// externalapiRuleResourceHeaders.RateLimitPolicy: ignore
+		// externalapiRuleResourceHeaders.SphericonVersion: ignore
+		externalapiRuleResource, err := ruleResource(c, source)
+		if err != nil {
+			return externalapiRuleResourceHeaders, err
+		}
+		externalapiRuleResourceHeaders.Response = externalapiRuleResource
+	}
+	return externalapiRuleResourceHeaders, nil
+}
 func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) external.RuleDraftReview {
 	var externalapiRuleDraftReview external.RuleDraftReview
 	externalapiRuleDraftReview.Revision = revision(source.Revision)
@@ -2434,6 +2539,22 @@ func (c *ConverterImpl) RuleDryRunToResource(source rules.DryRun) external.RuleD
 		}
 	}
 	return externalapiRuleDryRunResource
+}
+func (c *ConverterImpl) RuleETagged(source *ent.Rule) (external.RulesGetOKHeaders, error) {
+	var externalapiRulesGetOKHeaders external.RulesGetOKHeaders
+	if source != nil {
+		externalapiRulesGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiRulesGetOKHeaders.IdempotentReplayed: ignore
+		// externalapiRulesGetOKHeaders.RateLimit: ignore
+		// externalapiRulesGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiRulesGetOKHeaders.SphericonVersion: ignore
+		externalapiRuleResource, err := ruleResource(c, source)
+		if err != nil {
+			return externalapiRulesGetOKHeaders, err
+		}
+		externalapiRulesGetOKHeaders.Response = externalapiRuleResource
+	}
+	return externalapiRulesGetOKHeaders, nil
 }
 func (c *ConverterImpl) RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *external.RuleFiringList {
 	var externalapiRuleFiringList external.RuleFiringList
@@ -2541,6 +2662,39 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]external.RuleRes
 	}
 	return externalapiRuleResourceList, nil
 }
+func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
+	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
+	if source != nil {
+		externalapiSegmentResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiSegmentResourceHeaders.IdempotentReplayed: ignore
+		externalapiSegmentResourceHeaders.Location = segmentLocation((*source).ID)
+		// externalapiSegmentResourceHeaders.RateLimit: ignore
+		// externalapiSegmentResourceHeaders.RateLimitPolicy: ignore
+		// externalapiSegmentResourceHeaders.SphericonVersion: ignore
+		externalapiSegmentResource, err := segmentResource(c, source)
+		if err != nil {
+			return externalapiSegmentResourceHeaders, err
+		}
+		externalapiSegmentResourceHeaders.Response = externalapiSegmentResource
+	}
+	return externalapiSegmentResourceHeaders, nil
+}
+func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGetOKHeaders, error) {
+	var externalapiSegmentsGetOKHeaders external.SegmentsGetOKHeaders
+	if source != nil {
+		externalapiSegmentsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiSegmentsGetOKHeaders.IdempotentReplayed: ignore
+		// externalapiSegmentsGetOKHeaders.RateLimit: ignore
+		// externalapiSegmentsGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiSegmentsGetOKHeaders.SphericonVersion: ignore
+		externalapiSegmentResource, err := segmentResource(c, source)
+		if err != nil {
+			return externalapiSegmentsGetOKHeaders, err
+		}
+		externalapiSegmentsGetOKHeaders.Response = externalapiSegmentResource
+	}
+	return externalapiSegmentsGetOKHeaders, nil
+}
 func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) (*external.SegmentList, error) {
 	var externalapiSegmentList external.SegmentList
 	externalapiSegmentResourceList, err := c.SegmentsToResources(source.Items)
@@ -2589,6 +2743,16 @@ func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) ex
 	externalapiSendCap.PerDay = maxPerDay(source.PerDay)
 	externalapiSendCap.SentLast24h = count(source.Sent24h)
 	return externalapiSendCap
+}
+func (c *ConverterImpl) SendingDomainCreated(source external.SendingDomainResource) external.SendingDomainResourceHeaders {
+	var externalapiSendingDomainResourceHeaders external.SendingDomainResourceHeaders
+	// externalapiSendingDomainResourceHeaders.IdempotentReplayed: ignore
+	externalapiSendingDomainResourceHeaders.Location = sendingDomainLocation(source.ID)
+	// externalapiSendingDomainResourceHeaders.RateLimit: ignore
+	// externalapiSendingDomainResourceHeaders.RateLimitPolicy: ignore
+	// externalapiSendingDomainResourceHeaders.SphericonVersion: ignore
+	externalapiSendingDomainResourceHeaders.Response = source
+	return externalapiSendingDomainResourceHeaders
 }
 func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomains.EnvelopeState) external.SendingDomainEnvelopeState {
 	var externalapiSendingDomainEnvelopeState external.SendingDomainEnvelopeState
@@ -3016,6 +3180,18 @@ func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) ex
 	}
 	return externalapiSuppressionChannel
 }
+func (c *ConverterImpl) SuppressionCreated(source *ent.Suppression) external.SuppressionResourceHeaders {
+	var externalapiSuppressionResourceHeaders external.SuppressionResourceHeaders
+	if source != nil {
+		// externalapiSuppressionResourceHeaders.IdempotentReplayed: ignore
+		externalapiSuppressionResourceHeaders.Location = suppressionLocation((*source).ID)
+		// externalapiSuppressionResourceHeaders.RateLimit: ignore
+		// externalapiSuppressionResourceHeaders.RateLimitPolicy: ignore
+		// externalapiSuppressionResourceHeaders.SphericonVersion: ignore
+		externalapiSuppressionResourceHeaders.Response = c.entSuppressionToExternalapiSuppressionResource((*source))
+	}
+	return externalapiSuppressionResourceHeaders
+}
 func (c *ConverterImpl) SuppressionList(source pagination.NewestPage[*ent.Suppression]) *external.SuppressionList {
 	var externalapiSuppressionList external.SuppressionList
 	externalapiSuppressionList.Items = make([]external.SuppressionResource, len(source.Items))
@@ -3057,11 +3233,7 @@ func (c *ConverterImpl) SuppressionToExport(source *ent.Suppression) external.Co
 func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.SuppressionResource {
 	var externalapiSuppressionResource external.SuppressionResource
 	if source != nil {
-		externalapiSuppressionResource.ID = EntityID((*source).ID)
-		externalapiSuppressionResource.Channel = c.SuppressionChannelToResource((*source).Channel)
-		externalapiSuppressionResource.Destination = (*source).Destination
-		externalapiSuppressionResource.Reason = c.SuppressionReasonToResource((*source).Reason)
-		externalapiSuppressionResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiSuppressionResource = c.entSuppressionToExternalapiSuppressionResource((*source))
 	}
 	return externalapiSuppressionResource
 }
@@ -3169,6 +3341,31 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	externalapiTelegramStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiTelegramStep
 }
+func (c *ConverterImpl) TemplateCreated(source *ent.EmailTemplate) external.TemplateResourceHeaders {
+	var externalapiTemplateResourceHeaders external.TemplateResourceHeaders
+	if source != nil {
+		externalapiTemplateResourceHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiTemplateResourceHeaders.IdempotentReplayed: ignore
+		externalapiTemplateResourceHeaders.Location = templateLocation((*source).ID)
+		// externalapiTemplateResourceHeaders.RateLimit: ignore
+		// externalapiTemplateResourceHeaders.RateLimitPolicy: ignore
+		// externalapiTemplateResourceHeaders.SphericonVersion: ignore
+		externalapiTemplateResourceHeaders.Response = templateResource(c, source)
+	}
+	return externalapiTemplateResourceHeaders
+}
+func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.TemplatesGetOKHeaders {
+	var externalapiTemplatesGetOKHeaders external.TemplatesGetOKHeaders
+	if source != nil {
+		externalapiTemplatesGetOKHeaders.ETag = etag.Of((*source).Revision)
+		// externalapiTemplatesGetOKHeaders.IdempotentReplayed: ignore
+		// externalapiTemplatesGetOKHeaders.RateLimit: ignore
+		// externalapiTemplatesGetOKHeaders.RateLimitPolicy: ignore
+		// externalapiTemplatesGetOKHeaders.SphericonVersion: ignore
+		externalapiTemplatesGetOKHeaders.Response = templateResource(c, source)
+	}
+	return externalapiTemplatesGetOKHeaders
+}
 func (c *ConverterImpl) TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *external.TemplateList {
 	var externalapiTemplateList external.TemplateList
 	externalapiTemplateList.Items = c.EmailTemplatesToResources(source.Items)
@@ -3190,6 +3387,26 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiTextOperator
+}
+func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiTokenResponseHeaders {
+	var externalapiCreateApiTokenResponseHeaders external.CreateApiTokenResponseHeaders
+	// externalapiCreateApiTokenResponseHeaders.IdempotentReplayed: ignore
+	externalapiCreateApiTokenResponseHeaders.Location = tokenLocation(source.Token)
+	// externalapiCreateApiTokenResponseHeaders.RateLimit: ignore
+	// externalapiCreateApiTokenResponseHeaders.RateLimitPolicy: ignore
+	// externalapiCreateApiTokenResponseHeaders.SphericonVersion: ignore
+	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
+	return externalapiCreateApiTokenResponseHeaders
+}
+func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainResource) external.TrackingDomainResourceHeaders {
+	var externalapiTrackingDomainResourceHeaders external.TrackingDomainResourceHeaders
+	// externalapiTrackingDomainResourceHeaders.IdempotentReplayed: ignore
+	externalapiTrackingDomainResourceHeaders.Location = trackingDomainLocation(source.ID)
+	// externalapiTrackingDomainResourceHeaders.RateLimit: ignore
+	// externalapiTrackingDomainResourceHeaders.RateLimitPolicy: ignore
+	// externalapiTrackingDomainResourceHeaders.SphericonVersion: ignore
+	externalapiTrackingDomainResourceHeaders.Response = source
+	return externalapiTrackingDomainResourceHeaders
 }
 func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role) external.TrackingDomainRole {
 	var externalapiTrackingDomainRole external.TrackingDomainRole
@@ -3266,6 +3483,18 @@ func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.Reda
 	externalapiTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
 	externalapiTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
 	return externalapiTwilioAuthTokenConfig
+}
+func (c *ConverterImpl) UnsubscribeCreated(source *ent.Unsubscribe) external.UnsubscribeResourceHeaders {
+	var externalapiUnsubscribeResourceHeaders external.UnsubscribeResourceHeaders
+	if source != nil {
+		// externalapiUnsubscribeResourceHeaders.IdempotentReplayed: ignore
+		externalapiUnsubscribeResourceHeaders.Location = unsubscribeLocation((*source).ID)
+		// externalapiUnsubscribeResourceHeaders.RateLimit: ignore
+		// externalapiUnsubscribeResourceHeaders.RateLimitPolicy: ignore
+		// externalapiUnsubscribeResourceHeaders.SphericonVersion: ignore
+		externalapiUnsubscribeResourceHeaders.Response = unsubscribeResource(c, source)
+	}
+	return externalapiUnsubscribeResourceHeaders
 }
 func (c *ConverterImpl) UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *external.UnsubscribeList {
 	var externalapiUnsubscribeList external.UnsubscribeList
@@ -3387,6 +3616,17 @@ func (c *ConverterImpl) WaitUntilTimeOfDayToResource(source automationstep.TimeO
 	}
 	return externalapiWaitUntilTimeOfDay
 }
+func (c *ConverterImpl) WebhookCreated(source external.WebhookResource) external.WebhookResourceHeaders {
+	var externalapiWebhookResourceHeaders external.WebhookResourceHeaders
+	externalapiWebhookResourceHeaders.ETag = revisionETag(source.Revision)
+	// externalapiWebhookResourceHeaders.IdempotentReplayed: ignore
+	externalapiWebhookResourceHeaders.Location = webhookLocation(source.ID)
+	// externalapiWebhookResourceHeaders.RateLimit: ignore
+	// externalapiWebhookResourceHeaders.RateLimitPolicy: ignore
+	// externalapiWebhookResourceHeaders.SphericonVersion: ignore
+	externalapiWebhookResourceHeaders.Response = source
+	return externalapiWebhookResourceHeaders
+}
 func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) external.WebhookDisabledReason {
 	var externalapiWebhookDisabledReason external.WebhookDisabledReason
 	switch source {
@@ -3400,6 +3640,16 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiWebhookDisabledReason
+}
+func (c *ConverterImpl) WebhookETagged(source external.WebhookResource) external.WebhooksGetOKHeaders {
+	var externalapiWebhooksGetOKHeaders external.WebhooksGetOKHeaders
+	externalapiWebhooksGetOKHeaders.ETag = revisionETag(source.Revision)
+	// externalapiWebhooksGetOKHeaders.IdempotentReplayed: ignore
+	// externalapiWebhooksGetOKHeaders.RateLimit: ignore
+	// externalapiWebhooksGetOKHeaders.RateLimitPolicy: ignore
+	// externalapiWebhooksGetOKHeaders.SphericonVersion: ignore
+	externalapiWebhooksGetOKHeaders.Response = source
+	return externalapiWebhooksGetOKHeaders
 }
 func (c *ConverterImpl) WebhookErrorKindToResource(source webhook.ErrorKind) external.WebhookErrorKind {
 	var externalapiWebhookErrorKind external.WebhookErrorKind
@@ -3464,6 +3714,16 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiWeekday
+}
+func (c *ConverterImpl) WorkspaceETagged(source external.WorkspaceResource) external.WorkspaceResourceHeaders {
+	var externalapiWorkspaceResourceHeaders external.WorkspaceResourceHeaders
+	externalapiWorkspaceResourceHeaders.ETag = revisionETag(source.Revision)
+	// externalapiWorkspaceResourceHeaders.IdempotentReplayed: ignore
+	// externalapiWorkspaceResourceHeaders.RateLimit: ignore
+	// externalapiWorkspaceResourceHeaders.RateLimitPolicy: ignore
+	// externalapiWorkspaceResourceHeaders.SphericonVersion: ignore
+	externalapiWorkspaceResourceHeaders.Response = source
+	return externalapiWorkspaceResourceHeaders
 }
 func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) external.WorkspaceResource {
 	var externalapiWorkspaceResource external.WorkspaceResource
@@ -3594,6 +3854,18 @@ func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source
 	externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr(source.UnsubscribeButton)
 	return externalapiTelegramBroadcastContent
 }
+func (c *ConverterImpl) entConfirmationToExternalapiConfirmationResource(source ent.Confirmation) external.ConfirmationResource {
+	var externalapiConfirmationResource external.ConfirmationResource
+	externalapiConfirmationResource.ID = EntityID(source.ID)
+	externalapiConfirmationResource.Channel = c.ConsentChannelToResource(source.Channel)
+	externalapiConfirmationResource.Destination = source.Destination
+	externalapiConfirmationResource.Provenance = c.ConfirmationProvenanceToResource(source.Provenance)
+	externalapiConfirmationResource.Wording = external.NewNilStringFromPtr(source.Wording)
+	externalapiConfirmationResource.Source = external.NewNilStringFromPtr(source.Source)
+	externalapiConfirmationResource.Brand = external.NewNilStringFromPtr(source.Brand)
+	externalapiConfirmationResource.CreatedAt = timestamp(source.CreatedAt)
+	return externalapiConfirmationResource
+}
 func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contact) external.ContactResource {
 	var externalapiContactResource external.ContactResource
 	externalapiContactResource.ID = EntityID(source.ID)
@@ -3613,6 +3885,15 @@ func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contac
 	externalapiContactResource.CreatedAt = timestamp(source.CreatedAt)
 	externalapiContactResource.UpdatedAt = timestamp(source.UpdatedAt)
 	return externalapiContactResource
+}
+func (c *ConverterImpl) entSuppressionToExternalapiSuppressionResource(source ent.Suppression) external.SuppressionResource {
+	var externalapiSuppressionResource external.SuppressionResource
+	externalapiSuppressionResource.ID = EntityID(source.ID)
+	externalapiSuppressionResource.Channel = c.SuppressionChannelToResource(source.Channel)
+	externalapiSuppressionResource.Destination = source.Destination
+	externalapiSuppressionResource.Reason = c.SuppressionReasonToResource(source.Reason)
+	externalapiSuppressionResource.CreatedAt = timestamp(source.CreatedAt)
+	return externalapiSuppressionResource
 }
 func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.Clicks) external.LinkClicks {
 	var externalapiLinkClicks external.LinkClicks

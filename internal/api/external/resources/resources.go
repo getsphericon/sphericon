@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/go-faster/jx"
@@ -39,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -515,6 +515,132 @@ type Converter interface {
 	// goverter:map . Response | broadcastResource
 	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
 	BroadcastCreated(source *ent.Broadcast) externalapi.BroadcastResourceHeaders
+	// An Automation a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | automationResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	AutomationETagged(source *ent.Automation) (externalapi.AutomationsGetOKHeaders, error)
+	// An Automation a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | automationLocation
+	// goverter:map . Response | automationResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	AutomationCreated(source *ent.Automation) (externalapi.AutomationResourceHeaders, error)
+	// A Rule a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | ruleResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	RuleETagged(source *ent.Rule) (externalapi.RulesGetOKHeaders, error)
+	// A Rule a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | ruleLocation
+	// goverter:map . Response | ruleResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	RuleCreated(source *ent.Rule) (externalapi.RuleResourceHeaders, error)
+	// A Segment a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | segmentResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SegmentETagged(source *ent.Segment) (externalapi.SegmentsGetOKHeaders, error)
+	// A Segment a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | segmentLocation
+	// goverter:map . Response | segmentResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
+	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | templateResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TemplateETagged(source *ent.EmailTemplate) externalapi.TemplatesGetOKHeaders
+	// A Template a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | templateLocation
+	// goverter:map . Response | templateResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TemplateCreated(source *ent.EmailTemplate) externalapi.TemplateResourceHeaders
+	// A Custom field a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | customFieldResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	CustomFieldETagged(source *ent.CustomField) externalapi.CustomFieldResourceHeaders
+	// The Brand kit a read answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	BrandKitETagged(source brandkits.Kit) externalapi.BrandKitResourceHeaders
+	// A Suppression a create answers: where it is read.
+	// goverter:map ID Location | suppressionLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SuppressionCreated(source *ent.Suppression) externalapi.SuppressionResourceHeaders
+	// An Unsubscribe a create answers: where it is read.
+	// goverter:map ID Location | unsubscribeLocation
+	// goverter:map . Response | unsubscribeResource
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	UnsubscribeCreated(source *ent.Unsubscribe) externalapi.UnsubscribeResourceHeaders
+	// A Confirmation a create answers: where it is read.
+	// goverter:map ID Location | confirmationLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	ConfirmationCreated(source *ent.Confirmation) externalapi.ConfirmationResourceHeaders
+	// An Engagement tracking consent a create answers: where it is read.
+	// goverter:map Consent.ID Location | engagementTrackingLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	EngagementTrackingCreated(source engagementtracking.Recorded) externalapi.RecordedEngagementTrackingConsentHeaders
+	// A minted token a create answers, with its secret, once, and where it is read.
+	// goverter:map Token Location | tokenLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TokenMinted(source apitokens.Minted) externalapi.CreateApiTokenResponseHeaders
+	// goverter:map Value Token
+	// goverter:map Token TokenInfo
+	MintedToResponse(source apitokens.Minted) externalapi.CreateApiTokenResponse
+	// A Webhook a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WebhookETagged(source externalapi.WebhookResource) externalapi.WebhooksGetOKHeaders
+	// A Webhook a create answers: where it is read and its Revision as the ETag.
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map ID Location | webhookLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WebhookCreated(source externalapi.WebhookResource) externalapi.WebhookResourceHeaders
+	// An Integration a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	IntegrationETagged(source externalapi.IntegrationResource) externalapi.IntegrationsGetOKHeaders
+	// An Integration a create answers: where it is read and its Revision as the ETag.
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map ID Location | integrationLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	IntegrationCreated(source externalapi.IntegrationResource) externalapi.IntegrationResourceHeaders
+	// The Workspace a read answers: its Revision is the ETag (ADR 0222).
+	// goverter:skipCopySameType
+	// goverter:map Revision ETag | revisionETag
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	WorkspaceETagged(source externalapi.WorkspaceResource) externalapi.WorkspaceResourceHeaders
+	// A Sending domain a create answers: where it is read.
+	// goverter:skipCopySameType
+	// goverter:map ID Location | sendingDomainLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	SendingDomainCreated(source externalapi.SendingDomainResource) externalapi.SendingDomainResourceHeaders
+	// A Tracking domain a create answers: where it is read.
+	// goverter:skipCopySameType
+	// goverter:map ID Location | trackingDomainLocation
+	// goverter:map . Response
+	// goverter:ignore RateLimit RateLimitPolicy SphericonVersion IdempotentReplayed
+	TrackingDomainCreated(source externalapi.TrackingDomainResource) externalapi.TrackingDomainResourceHeaders
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
 	// report is null.
@@ -1313,6 +1439,36 @@ func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastReso
 	return externalapi.TelegramBroadcastResourceChannelTelegram
 }
 
+// automationResource is an Automation as its resource, which the wrappers of an answer carry.
+func automationResource(c Converter, a *ent.Automation) (externalapi.AutomationResource, error) {
+	return c.AutomationToResource(a)
+}
+
+// ruleResource is a Rule as its resource, which the wrappers of an answer carry.
+func ruleResource(c Converter, r *ent.Rule) (externalapi.RuleResource, error) {
+	return c.RuleToResource(r)
+}
+
+// segmentResource is a Segment as its resource, which the wrappers of an answer carry.
+func segmentResource(c Converter, s *ent.Segment) (externalapi.SegmentResource, error) {
+	return c.SegmentToResource(s)
+}
+
+// templateResource is a Template as its resource, which the wrappers of an answer carry.
+func templateResource(c Converter, t *ent.EmailTemplate) externalapi.TemplateResource {
+	return c.EmailTemplateToResource(t)
+}
+
+// customFieldResource is a Custom field as its resource, which the wrappers of an answer carry.
+func customFieldResource(c Converter, f *ent.CustomField) externalapi.CustomFieldResource {
+	return c.CustomFieldToResource(f)
+}
+
+// unsubscribeResource is an Unsubscribe as its resource, which the wrappers of an answer carry.
+func unsubscribeResource(c Converter, u *ent.Unsubscribe) externalapi.UnsubscribeResource {
+	return c.UnsubscribeToResource(u)
+}
+
 // broadcastResource is a Broadcast as its Channel's resource, the shape `channel` chooses.
 func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResource {
 	switch b.Channel {
@@ -1329,7 +1485,7 @@ func broadcastResource(c Converter, b *ent.Broadcast) externalapi.BroadcastResou
 
 // broadcastLocation is where the Broadcast is read.
 func broadcastLocation(b *ent.Broadcast) string {
-	return apilinks.BroadcastsGet(strconv.FormatInt(b.ID, 10)).String()
+	return apilinks.BroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 // emailContentChannel is the Channel email's content names.
@@ -1762,7 +1918,66 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 
 // contactLocation is where the Contact is read.
 func contactLocation(c *ent.Contact) string {
-	return apilinks.ContactsGet(strconv.FormatInt(c.ID, 10)).String()
+	return apilinks.ContactsGet(convert.ID[string](c.ID)).String()
+}
+
+// automationLocation is where the Automation is read.
+func automationLocation(id int64) string {
+	return apilinks.AutomationsGet(convert.ID[string](id)).String()
+}
+
+// ruleLocation is where the Rule is read.
+func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string](id)).String() }
+
+// segmentLocation is where the Segment is read.
+func segmentLocation(id int64) string { return apilinks.SegmentsGet(convert.ID[string](id)).String() }
+
+// templateLocation is where the Template is read.
+func templateLocation(id int64) string { return apilinks.TemplatesGet(convert.ID[string](id)).String() }
+
+// suppressionLocation is where the Suppression is read.
+func suppressionLocation(id int64) string {
+	return apilinks.SuppressionsGet(convert.ID[string](id)).String()
+}
+
+// unsubscribeLocation is where the Unsubscribe is read.
+func unsubscribeLocation(id int64) string {
+	return apilinks.UnsubscribesGet(convert.ID[string](id)).String()
+}
+
+// confirmationLocation is where the Confirmation is read.
+func confirmationLocation(id int64) string {
+	return apilinks.ConfirmationsGet(convert.ID[string](id)).String()
+}
+
+// engagementTrackingLocation is where the Engagement tracking consent is read.
+func engagementTrackingLocation(id int64) string {
+	return apilinks.EngagementTrackingGet(convert.ID[string](id)).String()
+}
+
+// tokenLocation is where the API token is read.
+func tokenLocation(t *ent.ApiToken) string {
+	return apilinks.AuthTokensGet(convert.ID[string](t.ID)).String()
+}
+
+// webhookLocation is where the Webhook is read.
+func webhookLocation(id externalapi.EntityId) string {
+	return apilinks.WebhooksGet(string(id)).String()
+}
+
+// integrationLocation is where the Integration is read.
+func integrationLocation(id externalapi.EntityId) string {
+	return apilinks.IntegrationsGet(string(id)).String()
+}
+
+// sendingDomainLocation is where the Sending domain is read.
+func sendingDomainLocation(id externalapi.EntityId) string {
+	return apilinks.SendingDomainsGet(string(id)).String()
+}
+
+// trackingDomainLocation is where the Tracking domain is read.
+func trackingDomainLocation(id externalapi.EntityId) string {
+	return apilinks.TrackingDomainsGet(string(id)).String()
 }
 
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.

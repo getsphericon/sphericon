@@ -8,8 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -34,8 +32,8 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &externalapi.WebhookResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.WebhooksGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.WebhookCreated(webhookResource(e))
+	return &created, nil
 }
 
 func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
@@ -45,8 +43,8 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &externalapi.WebhooksGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.WebhookETagged(webhookResource(e))
+	return &read, nil
 }
 
 func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhooksGetOKHeaders, error) {
@@ -62,8 +60,8 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	res := webhookResource(e)
-	return &externalapi.WebhooksGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.WebhookETagged(webhookResource(e))
+	return &read, nil
 }
 
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) (*externalapi.WebhooksDeleteNoContent, error) {

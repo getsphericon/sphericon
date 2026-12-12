@@ -12,8 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
-	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -42,8 +40,8 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationResourceHeaders{ETag: etag.Of(int64(res.Revision)), Location: apilinks.IntegrationsGet(idOf(res.ID)).String(), Response: res}, nil
+	created := mapper.IntegrationCreated(integrationResource(v))
+	return &created, nil
 }
 
 // IntegrationsGet returns one Integration with secrets redacted.
@@ -52,8 +50,8 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored credentials;
@@ -72,8 +70,8 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
@@ -83,8 +81,8 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	res := integrationResource(v)
-	return &externalapi.IntegrationsGetOKHeaders{ETag: etag.Of(int64(res.Revision)), Response: res}, nil
+	read := mapper.IntegrationETagged(integrationResource(v))
+	return &read, nil
 }
 
 // PresetsList returns the Presets the Instance offers with the params schema of each:
