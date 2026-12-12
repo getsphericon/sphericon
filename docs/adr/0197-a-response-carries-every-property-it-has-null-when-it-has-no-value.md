@@ -5,6 +5,10 @@ build: done
 
 # A response carries every property it has, null when it has no value
 
+> **Amended by [[0239-a-resource-is-built-by-its-converter-alone]]:** no field of a response
+> converter is left to its handler; a value the module's data does not hold is the converter's
+> context.
+
 A property a resource may have no value for was declared `name?: T | null` in the contract, the
 shape a request needs (ADR 0119: absent keeps, `null` clears). In a response the two said the same
 thing: the mappers left such a property out (`convert.Opt`, "absent, never null"), the contract also
