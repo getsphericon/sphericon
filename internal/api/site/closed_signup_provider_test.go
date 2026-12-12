@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -101,4 +102,31 @@ func TestAPendingSignUpOfAJoinDomainAddressCompletesOnAClosedInstance(t *testing
 
 	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
 	requireDomainJoined(t, env, colleague.Email)
+}
+
+func TestAClosedInstanceRefusesAProviderAddressOnAJoinDomainThatIsNotVerified(t *testing.T) {
+	env, fake := closedGitHubEnv(t)
+	enableAcmeJoin(t, env)
+	euColleague := testhelper.SigninIdentity{Subject: "771205", Login: "eu", Email: "eu@" + fixtures.JoinDomainPendingDomain, EmailVerified: true, Name: "Eu Colleague"}
+
+	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), euColleague)
+
+	reason := refusalCode(t, resp, "/login")
+	assert.Equal(t, signinprovider.ReasonSignupClosed, reason)
+	exists := userExists(t, env, euColleague.Email)
+	assert.False(t, exists)
+}
+
+func TestAClosedInstanceCreatesTheUserOfAProviderSigninThatAcceptsAnInvitation(t *testing.T) {
+	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	token := inviteAdminToAcme(t, env, newcomer.Email)
+	b := env.NewRedirectBrowser(t)
+
+	resp := signInToAccept(t, fake, b, newcomer, token)
+
+	assert.Equal(t, "/", resp.Header.Get("Location"))
+	status := meStatus(t, b)
+	assert.Equal(t, http.StatusOK, status)
+	role := acmeRoleOf(t, env, newcomer.Email)
+	assert.Equal(t, "admin", role)
 }
