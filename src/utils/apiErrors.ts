@@ -35,6 +35,12 @@ export function isInvalidReferenceError(error: unknown) {
   return isProblem(error, 400, ProblemCode.INVALID_REFERENCE)
 }
 
+// A 410 problem with code gone: a mailed link that only aged out, which its page offers to replace
+// (ADRs 0013, 0229), unlike one that is forged or spent (invalid_reference).
+export function isGoneError(error: unknown) {
+  return isProblem(error, 410, ProblemCode.GONE)
+}
+
 // A 403 problem with code second_factor_required: the Workspace requires a Second
 // factor and the User's grace is over (ADR 0020). Any request to that Workspace
 // answers it until the User enrolls one.

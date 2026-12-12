@@ -4,13 +4,9 @@ import (
 	"context"
 	"fmt"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"net/http"
-
-	"github.com/getsphericon/sphericon/internal/api/problem"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 )
 
@@ -18,10 +14,6 @@ import (
 // (ADR 0013): the one place a confirmation is performed.
 func (h *Handlers) SitePublicConfirmationsPerform(ctx context.Context, params siteapi.SitePublicConfirmationsPerformParams) error {
 	target, err := h.Tracker.DecodeConfirm(params.Token)
-	if messagetoken.IsExpired(err) {
-		// Kept by hand: no refusal kind is a 410, the answer that offers a new link.
-		return &problem.Error{Status: http.StatusGone, Detail: "confirmation link expired"}
-	}
 	if err != nil {
 		return err
 	}

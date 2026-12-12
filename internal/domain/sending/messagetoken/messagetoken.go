@@ -208,6 +208,10 @@ func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
 // and IsExpired tells it apart.
 var ErrLinkInvalid = validation.InvalidReference("tracking: invalid link token", i18n.ErrorsTrackingLinkInvalid)
 
+// ErrLinkExpired is a confirmation link past its TTL (KindGone): its person can ask for a new one
+// (ADR 0013). A broken or forged link stays ErrLinkInvalid.
+var ErrLinkExpired = validation.Gone("tracking: confirmation link expired", i18n.ErrorsTrackingLinkExpired)
+
 // DecodeUnsub validates a scoped-unsubscribe token and returns its target; a token that does
 // not stand is ErrLinkInvalid.
 func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
@@ -254,11 +258,14 @@ func IsExpired(err error) bool {
 
 // DecodeConfirm validates a confirmation token and returns its target. It
 // rejects a token whose exp has passed (and requires exp to be present), so an
-// expired link cannot confirm — the endpoint surfaces that as "request a new one". A token
-// that does not stand, expired or not, is ErrLinkInvalid.
+// expired link cannot confirm: it is ErrLinkExpired, the endpoint's "request a new one". A token
+// that does not stand is ErrLinkInvalid.
 func (t *Tracker) DecodeConfirm(token string) (linktarget.Confirmation, error) {
 	var c confirmClaims
 	if err := t.parse(token, &c, jwt.WithExpirationRequired()); err != nil {
+		if IsExpired(err) {
+			return linktarget.Confirmation{}, fmt.Errorf("%w: %w", ErrLinkExpired, err)
+		}
 		return linktarget.Confirmation{}, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
 	}
 	return c.target()
