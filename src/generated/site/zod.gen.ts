@@ -4602,7 +4602,8 @@ export const zSiteSigninError = z.enum([
   'email_not_trusted',
   'identity_in_use',
   'invitation_email_mismatch',
-  'invitation_invalid'
+  'invitation_invalid',
+  'signup_closed'
 ]);
 
 /**

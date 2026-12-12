@@ -45,6 +45,9 @@ const (
 	// email to be the invited address. ReasonInvitationInvalid: the Invitation is not pending.
 	ReasonInvitationEmailMismatch Reason = "invitation_email_mismatch"
 	ReasonInvitationInvalid       Reason = "invitation_invalid"
+	// ReasonSignupClosed: the Instance's sign-up is closed and the address is on no Join domain
+	// that admits it (ADR 0237).
+	ReasonSignupClosed Reason = "signup_closed"
 )
 
 // Reasons lists every Reason, for the test that keeps them equal to the contract's enum.
@@ -52,7 +55,7 @@ func Reasons() []Reason {
 	return []Reason{
 		ReasonDenied, ReasonProviderError, ReasonInvalidState, ReasonProviderUnavailable,
 		ReasonEmailUnverified, ReasonEmailNotTrusted, ReasonIdentityInUse,
-		ReasonInvitationEmailMismatch, ReasonInvitationInvalid,
+		ReasonInvitationEmailMismatch, ReasonInvitationInvalid, ReasonSignupClosed,
 	}
 }
 

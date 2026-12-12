@@ -244,6 +244,12 @@ func (m *Module) signInWithIdentity(ctx context.Context, in users.ProviderLogin)
 // signIn is signInWithIdentity without an Invitation.
 func (m *Module) signIn(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
 	for attempt := 0; ; attempt++ {
+		// Read afresh on every pass, so a retry after a lost race sees a switch closed meanwhile.
+		open, err := m.signUpOpen(ctx)
+		if err != nil {
+			return nil, err
+		}
+		in.SignupOpen = open || in.Invitation != nil
 		decided, err := m.users.DecideSigninFor(ctx, in)
 		if err != nil {
 			return nil, err
@@ -394,10 +400,20 @@ func (m *Module) CompletePendingSignup(ctx context.Context, reference string, an
 	in := users.CompletePendingSignupInput{ID: id, Consents: consents, SurveyDue: m.surveyDue()}
 	var taken *ent.PendingSignup
 	completed, _, err := m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
+		// The switch is read again, in the transaction that creates the User: a sign-up closed
+		// while the person answered the items is respected (ADR 0237).
+		open, err := m.signUpOpenIn(ctx, tx)
+		if err != nil {
+			return nil, nil, err
+		}
+		in.SignupOpen = open
 		done, err := m.users.CompletePendingSignupIn(ctx, tx, in)
 		taken = done.Pending
 		return m.provedIn(ctx, tx, done.User, err)
 	})
+	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinprovider.ReasonSignupClosed {
+		return nil, ErrSignupClosed
+	}
 	if err != nil {
 		return nil, err
 	}

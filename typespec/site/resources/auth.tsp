@@ -177,6 +177,9 @@ enum SiteSigninError {
 
   /** Accepting an Invitation: the link is not a pending Invitation (unknown, expired or used) */
   invitationInvalid: "invitation_invalid",
+
+  /** The Instance's sign-up is closed and the address is on no Join domain that admits it (ADR 0237) */
+  signupClosed: "signup_closed",
 }
 
 /** The accepted verification mail request (ADR 0223). */

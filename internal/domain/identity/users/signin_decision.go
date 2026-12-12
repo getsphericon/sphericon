@@ -15,6 +15,12 @@ type SigninFacts struct {
 	EmailHolder *EmailHolder
 	// SignupItemsInEffect: the Instance asks Sign-up items at sign-up (ADR 0062).
 	SignupItemsInEffect bool
+	// SignupOpen: the Instance's sign-up is open (ADR 0237), or the sign-in accepts an Invitation,
+	// which never reads the switch.
+	SignupOpen bool
+	// JoinDomainAdmits: the address is on a verified Join domain whose Workspace has Domain join
+	// on, so the sign-in joins that Workspace as the provider proves the address (ADR 0051).
+	JoinDomainAdmits bool
 }
 
 // EmailHolder is what the decision needs to know of the User who holds the address.
@@ -56,8 +62,11 @@ type SigninDecision struct {
 // signs its User in whatever the provider says of the email now (a person who changed
 // the address at the provider keeps the account); a provider whose email proof is not
 // accepted creates and links nothing; a trusted email held by a User links to it (Verified
-// holder) or takes it over (Unverified holder); an address nobody holds creates a User, since
-// sign-up is always open (ADR 0063). While the Instance has Sign-up items, what would create a User
+// holder) or takes it over (Unverified holder); an address nobody holds creates a User while the
+// Instance's sign-up is open or a Join domain admits the address, and is refused with
+// signinprovider.ReasonSignupClosed otherwise (ADR 0237, amending ADR 0048 and 0063). The switch
+// and the Join domain weigh only on an address nobody holds: existing Users, links and take-overs
+// are the same on a closed Instance. While the Instance has Sign-up items, what would create a User
 // or take one over is held pending instead, for the person to answer them first (ADR 0062); the
 // completion decides again on the facts it then reads, with the items answered.
 func DecideSignin(f SigninFacts) SigninDecision {
@@ -68,6 +77,8 @@ func DecideSignin(f SigninFacts) SigninDecision {
 		return SigninDecision{Outcome: SigninRefuse, Reason: f.TrustFailure}
 	case f.EmailHolder != nil && f.EmailHolder.Verified:
 		return SigninDecision{Outcome: SigninLink}
+	case f.EmailHolder == nil && !f.SignupOpen && !f.JoinDomainAdmits:
+		return SigninDecision{Outcome: SigninRefuse, Reason: signinprovider.ReasonSignupClosed}
 	case f.SignupItemsInEffect:
 		return SigninDecision{Outcome: SigninPending}
 	case f.EmailHolder != nil:

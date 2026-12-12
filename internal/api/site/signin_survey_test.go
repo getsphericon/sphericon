@@ -26,6 +26,7 @@ func TestSigninANewPersonOwesTheSurveyWhenTheInstanceAsksIt(t *testing.T) {
 
 func TestSigninANewPersonIsNotAskedWhenTheSurveyIsOff(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	setSignUpSwitch(t, env, true)
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
 
