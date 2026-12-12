@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -275,14 +276,18 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Order(ent.Asc(trackingattempt.FieldID)).All(t.Context())
 	require.NoError(t, err)
 
-	sources := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string { return r.Source })
+	sources := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) siteapi.SiteTrackingSource {
+		return siteapi.SiteTrackingSource(r.Source)
+	})
 	for _, r := range rows {
 		stored, err := json.Marshal(r)
 		require.NoError(t, err)
 		assert.NotContains(t, string(stored), "stark-segment-secret")
 		assert.NotContains(t, string(stored), "stark-rudderstack-secret")
 	}
-	require.Equal(t, []string{"segment", "rudderstack", "rudderstack"}, sources)
+	require.Equal(t, []siteapi.SiteTrackingSource{
+		siteapi.SiteTrackingSourceSegment, siteapi.SiteTrackingSourceRudderstack, siteapi.SiteTrackingSourceRudderstack,
+	}, sources)
 	assert.Equal(t, "Subscription Renewed", rows[0].Action)
 	assert.Equal(t, "node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa", rows[0].ClientEventID)
 	assert.Equal(t, "user-1", rows[0].SubjectID)
