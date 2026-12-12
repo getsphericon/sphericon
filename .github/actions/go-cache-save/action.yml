@@ -2,7 +2,7 @@ name: Save the Go build cache
 description: >
   The last step of a job that restored the Go cache (.github/actions/go-cache): drop the build
   cache entries the job did not use, then save the rest on the default branch only. It runs on a
-  pull request too, which saves nothing, so its log shows the size main would save.
+  pull request too, which saves nothing, so its log shows the size that main would save.
 
 runs:
   using: composite
