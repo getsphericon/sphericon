@@ -12,7 +12,7 @@ import (
 func (h *Handlers) SiteTokensList(ctx context.Context, _ siteapi.SiteTokensListParams) ([]siteapi.SiteApiTokenResource, error) {
 	scoped := workspaceScope(ctx)
 
-	tokens, err := h.apiTokens.List(ctx, scoped)
+	tokens, err := h.APITokens.List(ctx, scoped)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) SiteTokensCreate(ctx context.Context, req *siteapi.SiteCreate
 	scoped := workspaceScope(ctx)
 
 	// Owners and admins may grant any scope of the vocabulary.
-	minted, err := h.apiTokens.Mint(ctx, scoped, inputs.TokenCreate(req))
+	minted, err := h.APITokens.Mint(ctx, scoped, inputs.TokenCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +42,7 @@ func (h *Handlers) SiteTokensCreate(ctx context.Context, req *siteapi.SiteCreate
 func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdateTokenInput, params siteapi.SiteTokensUpdateParams) (*siteapi.SiteApiTokenResource, error) {
 	scoped := workspaceScope(ctx)
 
-	row, err := h.apiTokens.Rename(ctx, scoped, resources.EntityKey(params.ID), string(req.Name))
+	row, err := h.APITokens.Rename(ctx, scoped, resources.EntityKey(params.ID), string(req.Name))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) SiteTokensDelete(ctx context.Context, params siteapi.SiteToke
 	id := resources.EntityKey(params.ID)
 
 	// An unknown, foreign or already-revoked id is a 404.
-	err := h.apiTokens.Revoke(ctx, scoped, id)
+	err := h.APITokens.Revoke(ctx, scoped, id)
 	if err != nil {
 		return err
 	}

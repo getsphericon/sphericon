@@ -16,8 +16,10 @@ class LookupDestinationInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    from .consent_channel import ConsentChannel
+
     # The Channel of the Destination; `email` when omitted
-    channel: Optional[ConsentChannel] = None
+    channel: Optional[ConsentChannel] = ConsentChannel("email")
     # The Destination: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (matched in E.164)
     destination: Optional[str] = None
     

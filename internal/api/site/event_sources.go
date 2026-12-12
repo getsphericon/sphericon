@@ -16,7 +16,7 @@ func (h *Handlers) eventSourceKey(issued eventsources.Issued) *siteapi.SiteEvent
 
 // SiteEventSourcesList lists the Workspace's Event sources.
 func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEventSourcesListParams) ([]siteapi.SiteEventSourceResource, error) {
-	rows, err := h.eventSources.List(ctx, workspaceScope(ctx))
+	rows, err := h.EventSources.List(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -26,7 +26,7 @@ func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEvent
 // SiteEventSourcesIssueKey issues the platform's Key, making its Event source on the first connect, and
 // answers the Key once.
 func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.eventSources.IssueKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
+	issued, err := h.EventSources.IssueKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
 	if err != nil {
 		return nil, err
 	}
@@ -35,12 +35,12 @@ func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.
 
 // SiteEventSourcesRevokeKey revokes the platform's Key; its Event source stays.
 func (h *Handlers) SiteEventSourcesRevokeKey(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeyParams) error {
-	return h.eventSources.RevokeKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
+	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform))
 }
 
 // SiteEventSourcesUpdate declares whether an Event source receives only from server-side sources.
 func (h *Handlers) SiteEventSourcesUpdate(ctx context.Context, req *siteapi.SiteUpdateEventSourceInput, params siteapi.SiteEventSourcesUpdateParams) (*siteapi.SiteEventSourceResource, error) {
-	row, err := h.eventSources.SetServerOnly(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform), req.ServerOnly)
+	row, err := h.EventSources.SetServerOnly(ctx, workspaceScope(ctx), eventsources.Platform(params.Platform), req.ServerOnly)
 	if err != nil {
 		return nil, err
 	}

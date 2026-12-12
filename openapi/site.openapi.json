@@ -35594,7 +35594,8 @@
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/SuppressionChannel",
-            "description": "Channel (defaults to email when omitted)"
+            "description": "Channel (defaults to email when omitted)",
+            "default": "email"
           },
           "destination": {
             "type": "string",

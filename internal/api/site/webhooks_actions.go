@@ -12,7 +12,7 @@ import (
 // endpoint with the new one.
 func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params siteapi.SiteWebhooksRegenerateSecretParams) (*siteapi.SiteWebhookEndpointResource, error) {
 	scoped := workspaceScope(ctx)
-	e, err := h.webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.ID))
+	e, err := h.Webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params site
 // answered, at once.
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
-	res, err := h.webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), req.EventType)
+	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.ID), req.EventType)
 	if err != nil {
 		return nil, err
 	}

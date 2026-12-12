@@ -15,7 +15,7 @@ func (h *Handlers) SiteSegmentsList(ctx context.Context, params siteapi.SiteSegm
 	ws := workspaceScope(ctx)
 
 	filter := segments.ListFilter{Archived: params.Archived.Or(false), Search: params.Search.Or("")}
-	page, err := h.segments.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), filter)
+	page, err := h.Segments.List(ctx, ws, pagination.ParamsOf(params.Page, params.PageSize), filter)
 	if err != nil {
 		return nil, err
 	}
@@ -30,7 +30,7 @@ func (h *Handlers) SiteSegmentsCreate(ctx context.Context, req *siteapi.CreateSe
 	if err != nil {
 		return nil, err
 	}
-	s, err := h.segmentSaving.Create(ctx, ws, in)
+	s, err := h.SegmentSaving.Create(ctx, ws, in)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegme
 	ws := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Get(ctx, ws, id)
+	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	if err != nil {
 		return nil, err
 	}
-	s, err := h.segmentSaving.Update(ctx, ws, id, in)
+	s, err := h.SegmentSaving.Update(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +81,7 @@ func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteS
 	ws := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Archive(ctx, ws, id)
+	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +97,7 @@ func (h *Handlers) SiteSegmentsUnarchive(ctx context.Context, params siteapi.Sit
 	ws := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	s, err := h.segments.Unarchive(ctx, ws, id)
+	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
 	}
@@ -117,7 +117,7 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 	if err != nil {
 		return nil, err
 	}
-	preview, err := h.segmentPreview.Run(ctx, workspaceScope(ctx), in)
+	preview, err := h.SegmentPreview.Run(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +130,7 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 // like the Segment's count; Send-eligibility is subtracted only at send (ADR 0001). It is read by a
 // cursor on the Contact id (ADR 0138).
 func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.SiteSegmentContactsListParams) (*siteapi.SiteSegmentContactList, error) {
-	page, err := h.segments.ContactsPage(ctx, workspaceScope(ctx), inputs.SegmentContactsPage(params))
+	page, err := h.Segments.ContactsPage(ctx, workspaceScope(ctx), inputs.SegmentContactsPage(params))
 	if err != nil {
 		return nil, err
 	}

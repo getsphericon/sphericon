@@ -16,11 +16,11 @@ import (
 // correct code answers 429. A bad challenge has no trusted address, so it is answered
 // 401 without counting; the per-IP login cap still applies to the route.
 func (h *Handlers) SiteAuthSecondFactor(ctx context.Context, req *siteapi.SiteLoginSecondFactorInput) (*siteapi.SiteLoginResultHeaders, error) {
-	res, err := h.login.SecondFactor(ctx, req.Challenge, req.Code)
+	res, err := h.UserLogin.SecondFactor(ctx, req.Challenge, req.Code)
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(res.Principal, auth.Session{Method: auth.MethodSecondFactor, ProviderLoginAt: res.ProviderLoginAt})
+	cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodSecondFactor, ProviderLoginAt: res.ProviderLoginAt})
 	if err != nil {
 		return nil, err
 	}

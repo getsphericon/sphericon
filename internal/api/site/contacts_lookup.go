@@ -12,7 +12,7 @@ import (
 // with zeros and no rows.
 func (h *Handlers) SiteContactsLookup(ctx context.Context, params siteapi.SiteContactsLookupParams) (*siteapi.SiteContactHoldings, error) {
 	// Lookup refuses an address that is neither (contacterasure.ErrInvalidAddress).
-	held, err := h.erasure.Lookup(ctx, workspaceScope(ctx), params.Address)
+	held, err := h.Erasure.Lookup(ctx, workspaceScope(ctx), params.Address)
 	if err != nil {
 		return nil, err
 	}

@@ -12,7 +12,7 @@ import (
 // and its own method of exportstream.Streams.
 func (h *Handlers) ExportEvents(ctx context.Context, params externalapi.ExportEventsParams) (*externalapi.ExportEventsOKHeaders, error) {
 	limit := int(params.Limit.Value)
-	page, err := h.export.Events(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
+	page, err := h.Export.Events(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
 	if err != nil {
 		return nil, err
 	}

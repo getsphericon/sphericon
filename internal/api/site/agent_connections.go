@@ -10,7 +10,7 @@ import (
 // SiteAgentConnectionsList returns the Workspace's active Agent connections the caller may see: their own,
 // or every member's with members:manage (the Policy of apitokens.Module.AgentConnections).
 func (h *Handlers) SiteAgentConnectionsList(ctx context.Context, _ siteapi.SiteAgentConnectionsListParams) ([]siteapi.SiteAgentConnectionResource, error) {
-	agentConnections, err := h.apiTokens.AgentConnections(ctx, workspaceScope(ctx), callerMembership(ctx))
+	agentConnections, err := h.APITokens.AgentConnections(ctx, workspaceScope(ctx), callerMembership(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -20,5 +20,5 @@ func (h *Handlers) SiteAgentConnectionsList(ctx context.Context, _ siteapi.SiteA
 
 // SiteAgentConnectionsDelete revokes an Agent connection: the caller's own, or anyone's with members:manage.
 func (h *Handlers) SiteAgentConnectionsDelete(ctx context.Context, params siteapi.SiteAgentConnectionsDeleteParams) error {
-	return h.apiTokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
+	return h.APITokens.RevokeAgentConnection(ctx, workspaceScope(ctx), callerMembership(ctx), resources.EntityKey(params.ID))
 }

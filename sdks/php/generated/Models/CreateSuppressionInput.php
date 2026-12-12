@@ -24,6 +24,7 @@ class CreateSuppressionInput implements BackedModel, Parsable
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setChannel(new SuppressionChannel('email'));
     }
 
     /**

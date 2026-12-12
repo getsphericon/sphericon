@@ -53,6 +53,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -4098,25 +4099,73 @@ func (c *ConverterImpl) SendingDomainMailFromToResource(source messaging.MailFro
 	siteapiSendingDomainMailFrom.OnMxFailure = c.MxFailureBehaviorToResource(source.OnMXFailure)
 	return siteapiSendingDomainMailFrom
 }
-func (c *ConverterImpl) SendingDomainToResource(source *ent.SendingDomain) site.SendingDomainResource {
+func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) site.SendingDomainResource {
 	var siteapiSendingDomainResource site.SendingDomainResource
-	if source != nil {
-		siteapiSendingDomainResource.ID = EntityID((*source).ID)
-		siteapiSendingDomainResource.Domain = (*source).Domain
-		siteapiSendingDomainResource.DkimSelector = (*source).DkimSelector
-		siteapiSendingDomainResource.Verified = sendingDomainVerified((*source))
-		// siteapiSendingDomainResource.DkimRecord: ignore
-		// siteapiSendingDomainResource.Envelopes: ignore
-		// siteapiSendingDomainResource.DmarcRecord: ignore
-		siteapiSendingDomainResource.DmarcCheckedAt = nilTimestamp((*source).DmarcCheckedAt)
-		siteapiSendingDomainResource.DmarcFoundAt = nilTimestamp((*source).DmarcFoundAt)
-		siteapiSendingDomainResource.LastCheckedAt = nilTimestamp((*source).LastCheckedAt)
-		siteapiSendingDomainResource.VerifiedAt = nilTimestamp((*source).VerifiedAt)
-		siteapiSendingDomainResource.VerificationLostAt = nilTimestamp((*source).VerificationLostAt)
-		siteapiSendingDomainResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		siteapiSendingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSendingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Domain != nil {
+		pInt64 = &source.Domain.ID
 	}
+	if pInt64 != nil {
+		siteapiSendingDomainResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Domain != nil {
+		pString = &source.Domain.Domain
+	}
+	if pString != nil {
+		siteapiSendingDomainResource.Domain = *pString
+	}
+	var pString2 *string
+	if source.Domain != nil {
+		pString2 = &source.Domain.DkimSelector
+	}
+	if pString2 != nil {
+		siteapiSendingDomainResource.DkimSelector = *pString2
+	}
+	siteapiSendingDomainResource.Verified = sendingDomainVerified(source.Domain)
+	siteapiSendingDomainResource.DkimRecord = c.DnsRecordToResource(source.Records.DKIM)
+	siteapiSendingDomainResource.Envelopes = c.SendingDomainEnvelopesToResource(source.Envelopes)
+	siteapiSendingDomainResource.DmarcRecord = c.DnsRecordToResource(source.Records.DMARC)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.DmarcCheckedAt
+	}
+	siteapiSendingDomainResource.DmarcCheckedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.DmarcFoundAt
+	}
+	siteapiSendingDomainResource.DmarcFoundAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Domain != nil {
+		pTimeTime3 = source.Domain.LastCheckedAt
+	}
+	siteapiSendingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Domain != nil {
+		pTimeTime4 = source.Domain.VerifiedAt
+	}
+	siteapiSendingDomainResource.VerifiedAt = nilTimestamp(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.Domain != nil {
+		pTimeTime5 = source.Domain.VerificationLostAt
+	}
+	siteapiSendingDomainResource.VerificationLostAt = nilTimestamp(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Domain != nil {
+		pTimeTime6 = source.Domain.DiscardedAt
+	}
+	siteapiSendingDomainResource.DiscardedAt = nilTimestamp(pTimeTime6)
+	var pTimeTime7 *time.Time
+	if source.Domain != nil {
+		pTimeTime7 = &source.Domain.CreatedAt
+	}
+	siteapiSendingDomainResource.CreatedAt = timestampOf(pTimeTime7)
+	var pTimeTime8 *time.Time
+	if source.Domain != nil {
+		pTimeTime8 = &source.Domain.UpdatedAt
+	}
+	siteapiSendingDomainResource.UpdatedAt = timestampOf(pTimeTime8)
 	return siteapiSendingDomainResource
 }
 func (c *ConverterImpl) SendingDomainsListPage(source pagination.Page[site.SendingDomainResource]) *site.SiteSendingDomainsListOK {
@@ -4876,23 +4925,77 @@ func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Role)
 	}
 	return siteapiTrackingDomainRole
 }
-func (c *ConverterImpl) TrackingDomainToResource(source *ent.TrackingDomain) site.TrackingDomainResource {
+func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) site.TrackingDomainResource {
 	var siteapiTrackingDomainResource site.TrackingDomainResource
-	if source != nil {
-		siteapiTrackingDomainResource.ID = EntityID((*source).ID)
-		siteapiTrackingDomainResource.Host = (*source).Host
-		siteapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource((*source).Role)
-		siteapiTrackingDomainResource.State = c.TrackingStateToResource((*source).State)
-		siteapiTrackingDomainResource.Reason = optTrackingReason(c, (*source).Reason)
-		// siteapiTrackingDomainResource.Record: ignore
-		// siteapiTrackingDomainResource.OwnershipRecord: ignore
-		siteapiTrackingDomainResource.ServedAt = nilTimestamp((*source).ServedAt)
-		siteapiTrackingDomainResource.LastCheckedAt = nilTimestamp((*source).CheckedAt)
-		siteapiTrackingDomainResource.StateChangedAt = nilTimestamp((*source).StateChangedAt)
-		siteapiTrackingDomainResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiTrackingDomainResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Domain != nil {
+		pInt64 = &source.Domain.ID
 	}
+	if pInt64 != nil {
+		siteapiTrackingDomainResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Domain != nil {
+		pString = &source.Domain.Host
+	}
+	if pString != nil {
+		siteapiTrackingDomainResource.Host = *pString
+	}
+	var pTrackingdomainRole *trackingdomain.Role
+	if source.Domain != nil {
+		pTrackingdomainRole = &source.Domain.Role
+	}
+	if pTrackingdomainRole != nil {
+		siteapiTrackingDomainResource.Role = c.TrackingDomainRoleToResource(*pTrackingdomainRole)
+	}
+	var pTrackingdomainState *trackingdomain.State
+	if source.Domain != nil {
+		pTrackingdomainState = &source.Domain.State
+	}
+	if pTrackingdomainState != nil {
+		siteapiTrackingDomainResource.State = c.TrackingStateToResource(*pTrackingdomainState)
+	}
+	var pTrackingdomainReason *trackingdomain.Reason
+	if source.Domain != nil {
+		pTrackingdomainReason = source.Domain.Reason
+	}
+	siteapiTrackingDomainResource.Reason = optTrackingReason(c, pTrackingdomainReason)
+	siteapiTrackingDomainResource.Record = c.CnameRecordToResource(source.Record)
+	siteapiTrackingDomainResource.OwnershipRecord = c.OwnershipRecordToResource(source.OwnershipRecord)
+	var pTimeTime *time.Time
+	if source.Domain != nil {
+		pTimeTime = source.Domain.ServedAt
+	}
+	siteapiTrackingDomainResource.ServedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Domain != nil {
+		pTimeTime2 = source.Domain.CheckedAt
+	}
+	siteapiTrackingDomainResource.LastCheckedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Domain != nil {
+		pTimeTime3 = source.Domain.StateChangedAt
+	}
+	siteapiTrackingDomainResource.StateChangedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Domain != nil {
+		pTimeTime4 = &source.Domain.CreatedAt
+	}
+	siteapiTrackingDomainResource.CreatedAt = timestampOf(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.Domain != nil {
+		pTimeTime5 = &source.Domain.UpdatedAt
+	}
+	siteapiTrackingDomainResource.UpdatedAt = timestampOf(pTimeTime5)
 	return siteapiTrackingDomainResource
+}
+func (c *ConverterImpl) TrackingDomainsToResources(source []trackingdomains.View) []site.TrackingDomainResource {
+	var siteapiTrackingDomainResourceList []site.TrackingDomainResource
+	siteapiTrackingDomainResourceList = make([]site.TrackingDomainResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiTrackingDomainResourceList[i] = c.TrackingDomainToResource(source[i])
+	}
+	return siteapiTrackingDomainResourceList
 }
 func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) site.TrackingReason {
 	var siteapiTrackingReason site.TrackingReason
@@ -5139,7 +5242,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source *ent.WebhookEndpoint) s
 		for i := 0; i < len((*source).EventTypes); i++ {
 			siteapiSiteWebhookEndpointResource.EventTypes[i] = (*source).EventTypes[i]
 		}
-		siteapiSiteWebhookEndpointResource.Enabled = webhookEnabled((*source))
+		siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source)
 		siteapiSiteWebhookEndpointResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, (*source))

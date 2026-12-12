@@ -12,12 +12,12 @@ import (
 // the User for a link.
 func (h *Handlers) SiteIdentitiesList(ctx context.Context) (*siteapi.SiteLinkedIdentities, error) {
 	u := sessionUser(ctx)
-	rows, err := h.users.Identities(ctx, u.ID)
+	rows, err := h.Users.Identities(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteLinkedIdentities{
-		Items: mapper.IdentitiesToResources(rows), PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.now()),
+		Items: mapper.IdentitiesToResources(rows), PasswordSet: u.PasswordHash != "", IdentityProofFresh: sessionProof(ctx, "").StandsInFor(u, h.Clock()),
 	}, nil
 }
 
@@ -29,16 +29,16 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.IdentityLinkStart(req)
 	in.Proof = proof
-	started, err := h.signUp.StartLink(ctx, u, in)
+	started, err := h.SignUp.StartLink(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
-	sealed, err := h.signin.SealFlow(started.Flow)
+	sealed, err := h.Signin.SealFlow(started.Flow)
 	if err != nil {
 		return nil, err
 	}
 	return &siteapi.SiteIdentityLinkStartedHeaders{
-		SetCookie: h.sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
+		SetCookie: h.Sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
 		Response:  siteapi.SiteIdentityLinkStarted{RedirectUrl: started.AuthURL},
 	}, nil
 }
@@ -47,11 +47,11 @@ func (h *Handlers) SiteIdentitiesLink(ctx context.Context, req *siteapi.SiteIden
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
 	userID := sessionUser(ctx).ID
-	u, err := h.users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.ID))
+	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(u, currentSession(ctx))
+	cookie, err := h.Sessions.Issue(u, currentSession(ctx))
 	if err != nil {
 		return nil, err
 	}

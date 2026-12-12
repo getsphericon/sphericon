@@ -14,7 +14,7 @@ import (
 func (h *Handlers) SiteContactImportsUpload(ctx context.Context, req siteapi.SiteContactImportsUploadReq, _ siteapi.SiteContactImportsUploadParams) (*siteapi.SiteContactImport, error) {
 	in := inputs.ContactImportUpload(req)
 	in.MembershipID = callerMembership(ctx).ID
-	v, err := h.contactImports.Upload(ctx, workspaceScope(ctx), in)
+	v, err := h.ContactImports.Upload(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +24,7 @@ func (h *Handlers) SiteContactImportsUpload(ctx context.Context, req siteapi.Sit
 
 // SiteContactImportsGet reads an import.
 func (h *Handlers) SiteContactImportsGet(ctx context.Context, params siteapi.SiteContactImportsGetParams) (*siteapi.SiteContactImport, error) {
-	v, err := h.contactImports.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
+	v, err := h.ContactImports.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Handlers) SiteContactImportsGet(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteContactImportsSaveMapping(ctx context.Context, req *siteapi.ContactImportMappingInput, params siteapi.SiteContactImportsSaveMappingParams) (*siteapi.SiteContactImport, error) {
 	in := inputs.ContactImportMapping(req)
 	in.Role = callerMembership(ctx).Role
-	v, err := h.contactImports.SaveMapping(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), in)
+	v, err := h.ContactImports.SaveMapping(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), in)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (h *Handlers) SiteContactImportsSaveMapping(ctx context.Context, req *sitea
 
 // SiteContactImportsPreview previews an import, writing nothing.
 func (h *Handlers) SiteContactImportsPreview(ctx context.Context, params siteapi.SiteContactImportsPreviewParams) (*siteapi.SiteContactImportPreview, error) {
-	p, err := h.contactImports.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
+	p, err := h.ContactImports.Preview(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) SiteContactImportsPreview(ctx context.Context, params siteapi
 // SiteContactImportsRun runs an import as the caller, whose Role creating its new Custom fields
 // and recording its Suppressions asks: its job writes the rows.
 func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.SiteContactImportsRunParams) (*siteapi.SiteContactImport, error) {
-	v, err := h.contactImports.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), callerMembership(ctx).Role)
+	v, err := h.ContactImports.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), callerMembership(ctx).Role)
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.Sit
 // caller's session (downloadlinks): the path of SiteContactImportsReport with the link's token
 // (resources.contactImportReportURL).
 func (h *Handlers) SiteContactImportsReportLink(ctx context.Context, params siteapi.SiteContactImportsReportLinkParams) (*siteapi.DownloadLink, error) {
-	link, err := h.contactImports.ReportLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), auth.GetSiteAuth(ctx).Token)
+	link, err := h.ContactImports.ReportLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId), auth.GetSiteAuth(ctx).Token)
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +82,7 @@ func (h *Handlers) SiteContactImportsReportLink(ctx context.Context, params site
 func (h *Handlers) SiteContactImportsReport(ctx context.Context, params siteapi.SiteContactImportsReportParams) (*siteapi.SiteContactImportsReportOKHeaders, error) {
 	in := inputs.ContactImportReport(params)
 	in.Session = auth.GetSiteAuth(ctx).Token
-	d, err := h.contactImports.Report(ctx, workspaceScope(ctx), in)
+	d, err := h.ContactImports.Report(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +94,7 @@ func (h *Handlers) SiteContactImportsReport(ctx context.Context, params siteapi.
 
 // SiteContactImportsCancel asks a running import to stop after its batch.
 func (h *Handlers) SiteContactImportsCancel(ctx context.Context, params siteapi.SiteContactImportsCancelParams) (*siteapi.SiteContactImport, error) {
-	v, err := h.contactImports.Cancel(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
+	v, err := h.ContactImports.Cancel(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportId))
 	if err != nil {
 		return nil, err
 	}

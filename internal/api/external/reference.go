@@ -3,7 +3,6 @@ package external
 import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"time"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -13,7 +12,7 @@ import (
 
 // CustomFieldsList returns one page of the Workspace's Custom fields, newest first (ADR 0222).
 func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldListHeaders, error) {
-	page, err := h.contacts.CustomFieldsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := h.Contacts.CustomFieldsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -22,7 +21,7 @@ func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.Cust
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
 func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (*externalapi.CustomFieldResourceHeaders, error) {
-	field, err := h.contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	field, err := h.Contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +36,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	field, err := h.customFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
+	field, err := h.CustomFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +49,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalapi.SendingDomainRatesListParams) (*externalapi.SendingDomainRatesListHeaders, error) {
 	days := params.WindowDays.Value
 
-	rates, err := h.reputation.Rates(ctx, auth.TokenScoped(ctx), reputation.Trailing(time.Duration(days)*24*time.Hour, h.now()))
+	rates, err := h.Reputation.TrailingRates(ctx, auth.TokenScoped(ctx), int(days))
 	if err != nil {
 		return nil, err
 	}

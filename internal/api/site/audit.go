@@ -17,7 +17,7 @@ import (
 // SiteAuditList shows the Workspace's Audit log, newest first. Owner and admin only;
 // an instance without an Enterprise license answers 402 (ADR 0014, ADR 0022).
 func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditListParams) (*siteapi.AuditEntryList, error) {
-	page, err := h.audit.Page(ctx, workspaceScope(ctx), auditlog.Query{
+	page, err := h.Audit.Page(ctx, workspaceScope(ctx), auditlog.Query{
 		Filter: events.AuditFilter{
 			From:       time.Time(params.From.Or(siteapi.Timestamp{})),
 			To:         time.Time(params.To.Or(siteapi.Timestamp{})),
@@ -44,7 +44,7 @@ func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditLi
 // Audit log, the choices of its filter. Same access as the list: owner and admin only, 402
 // without an Enterprise license.
 func (h *Handlers) SiteAuditFacets(ctx context.Context, _ siteapi.SiteAuditFacetsParams) (*siteapi.SiteAuditFacets, error) {
-	facets, err := h.audit.Facets(ctx, workspaceScope(ctx))
+	facets, err := h.Audit.Facets(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (h *Handlers) SiteAuditExport(ctx context.Context, params siteapi.SiteAudit
 	}
 
 	// A data export is itself audited (story 19): Export records it before any row leaves.
-	rows, err := h.audit.Export(ctx, workspaceScope(ctx), filter)
+	rows, err := h.Audit.Export(ctx, workspaceScope(ctx), filter)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) SiteAuditExport(ctx context.Context, params siteapi.SiteAudit
 // SiteAuditGetRetention reads the Audit log retention window. Owner and admin only;
 // 402 without the Enterprise retention license.
 func (h *Handlers) SiteAuditGetRetention(ctx context.Context, _ siteapi.SiteAuditGetRetentionParams) (*siteapi.SiteAuditRetention, error) {
-	window, err := h.audit.Retention(ctx, workspaceScope(ctx))
+	window, err := h.Audit.Retention(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +100,7 @@ func (h *Handlers) SiteAuditSetRetention(ctx context.Context, req *siteapi.SiteA
 		d := int(req.RetentionDays.Value)
 		days = &d
 	}
-	window, err := h.audit.SetRetention(ctx, workspaceScope(ctx), nil, days)
+	window, err := h.Audit.SetRetention(ctx, workspaceScope(ctx), nil, days)
 	if err != nil {
 		return nil, err
 	}

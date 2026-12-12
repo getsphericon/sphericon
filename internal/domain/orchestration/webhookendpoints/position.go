@@ -40,6 +40,9 @@ func atHealth(e *ent.WebhookEndpoint) []predicate.WebhookEndpoint {
 	return at
 }
 
+// IsEnabled is whether e is enabled: an endpoint is enabled until it has a disabled moment.
+func IsEnabled(e *ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
+
 // HealthOf is the current failure run of e (ADR 0168), read through its health edge, which every
 // read that shows or judges it loads. Every endpoint has the row, made with it: an edge not loaded,
 // or loaded empty, is a reader's bug, and reading it as healthy would never disable a failing

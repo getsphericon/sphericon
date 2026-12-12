@@ -35,6 +35,7 @@ module Sphericon
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
+          @backing_store.set("channel", Sphericon::Generated::Models::SuppressionChannel[:Email])
         end
 
         # Creates a new instance of the appropriate class based on discriminator value

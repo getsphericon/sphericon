@@ -14,7 +14,7 @@ import (
 // audited as contact.export (ADR 0022). The CSV export of many Contacts is /site's only (ADR 0138).
 func (h *Handlers) ContactExportsCreate(ctx context.Context, req *externalapi.ContactExportInput, _ externalapi.ContactExportsCreateParams) (externalapi.ContactExportsCreateRes, error) {
 	s := auth.TokenScoped(ctx)
-	d, err := h.exports.Open(ctx, s, inputs.ContactExport(req))
+	d, err := h.Exports.Open(ctx, s, inputs.ContactExport(req))
 	if err != nil {
 		return nil, err
 	}

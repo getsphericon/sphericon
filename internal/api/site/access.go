@@ -57,7 +57,7 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		User:          session.User,
 		StrongSession: currentSession(req.Context).Method.Strong(),
 		WhileWithheld: a.whileWithheld,
-		At:            h.now(),
+		At:            h.Clock(),
 	}
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
@@ -68,7 +68,7 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		}
 		r.WorkspaceID = resources.EntityKey(workspaceID)
 	}
-	admitted, err := h.admission.Admit(req.Context, r)
+	admitted, err := h.Admission.Admit(req.Context, r)
 	if err != nil {
 		return middleware.Response{}, err
 	}

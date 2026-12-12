@@ -24,6 +24,7 @@ public class CreateUnsubscribeInput implements BackedModel, Parsable {
      */
     public CreateUnsubscribeInput() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        this.setChannel(ConsentChannel.forValue("email"));
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value

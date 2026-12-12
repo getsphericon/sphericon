@@ -15,7 +15,7 @@ func (h *Handlers) SiteContactCsvExportsCreate(ctx context.Context, req *siteapi
 	in := inputs.ContactCsvExport(req)
 	in.Filter = inputs.ContactsExportFilter(params)
 	in.Session = auth.GetSiteAuth(ctx).Token
-	link, err := h.contactsExport.Link(ctx, workspaceScope(ctx), in)
+	link, err := h.ContactsExport.Link(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) SiteContactCsvExportsCreate(ctx context.Context, req *siteapi
 func (h *Handlers) SiteContactCsvExportsDownload(ctx context.Context, params siteapi.SiteContactCsvExportsDownloadParams) (*siteapi.SiteContactCsvExportsDownloadOKHeaders, error) {
 	in := inputs.ContactCsvExportFollow(params)
 	in.Session = auth.GetSiteAuth(ctx).Token
-	d, err := h.contactsExport.Open(ctx, workspaceScope(ctx), in)
+	d, err := h.ContactsExport.Open(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}

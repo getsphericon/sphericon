@@ -13,7 +13,7 @@ import (
 // SiteIntegrationsList returns the workspace's sending-provider integrations
 // with secrets redacted.
 func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteIntegrationsListParams) ([]siteapi.SiteIntegrationResource, error) {
-	views, err := h.integrations.All(ctx, workspaceScope(ctx))
+	views, err := h.Integrations.All(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Create(ctx, workspaceScope(ctx), in)
+	v, err := h.Integrations.Create(ctx, workspaceScope(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +37,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
 func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteIntegrationsGetParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.integrations.View(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.View(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
+	v, err := h.Integrations.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +79,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
 // stops working at once. Owners and admins only.
 func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params siteapi.SiteIntegrationsRegenerateKeyParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.integrations.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	v, err := h.Integrations.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +89,7 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 
 // SitePresetsList returns the Presets the Instance offers with their params schemas.
 func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource, error) {
-	choosable := h.integrations.Choosable()
+	choosable := h.Integrations.Choosable()
 	out := make([]siteapi.PresetResource, 0, len(choosable))
 	for _, p := range choosable {
 		out = append(out, siteapi.PresetResource{
@@ -103,7 +103,7 @@ func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource,
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
-	return h.integrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
+	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }
 
 // integrationResource maps the Integration's View: the row with goverter, then what the module

@@ -10,7 +10,7 @@ import (
 // ExportContacts serves the Contacts stream (ADR 0045), the same shape as ExportEvents.
 func (h *Handlers) ExportContacts(ctx context.Context, params externalapi.ExportContactsParams) (*externalapi.ExportContactsOKHeaders, error) {
 	limit := int(params.Limit.Value)
-	page, err := h.export.Contacts(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
+	page, err := h.Export.Contacts(ctx, auth.TokenScoped(ctx), params.Cursor.Or(""), limit)
 	if err != nil {
 		return nil, err
 	}

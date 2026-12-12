@@ -23192,7 +23192,8 @@
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/SuppressionChannel",
-            "description": "The Channel to stop sending on; `email` when omitted"
+            "description": "The Channel to stop sending on; `email` when omitted",
+            "default": "email"
           },
           "destination": {
             "type": "string",
@@ -23373,7 +23374,8 @@
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/ConsentChannel",
-            "description": "The Channel the destination opted out on; `email` when omitted"
+            "description": "The Channel the destination opted out on; `email` when omitted",
+            "default": "email"
           },
           "destination": {
             "type": "string",
@@ -28879,7 +28881,8 @@
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/ConsentChannel",
-            "description": "The Channel of the Destination; `email` when omitted"
+            "description": "The Channel of the Destination; `email` when omitted",
+            "default": "email"
           },
           "destination": {
             "type": "string",

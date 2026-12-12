@@ -11,5 +11,5 @@ import (
 // credential, so it works without a session; it works once, because once the identity is
 // gone there is nothing left to undo.
 func (h *Handlers) SiteAuthSigninNotMe(ctx context.Context, req *siteapi.SiteSigninNotMeInput) error {
-	return h.links.UndoNotMe(ctx, req.Token)
+	return h.Links.UndoNotMe(ctx, req.Token)
 }

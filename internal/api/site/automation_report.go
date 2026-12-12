@@ -11,7 +11,7 @@ import (
 // default fills it in when the request names none.
 func (h *Handlers) SiteAutomationReportsGet(ctx context.Context, params siteapi.SiteAutomationReportsGetParams) (*siteapi.AutomationReport, error) {
 	period := inputs.AutomationReportPeriod(params.Period.Value)
-	report, err := h.automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), period)
+	report, err := h.Automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), period)
 	if err != nil {
 		return nil, err
 	}

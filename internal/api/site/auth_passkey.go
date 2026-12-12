@@ -11,7 +11,7 @@ import (
 // SitePasskeyLoginBegin answers the request options for a usernameless Passkey login and sets
 // the ceremony cookie. It is anonymous and writes nothing (ADR 0052).
 func (h *Handlers) SitePasskeyLoginBegin(context.Context) (*siteapi.SitePasskeyLoginBegunHeaders, error) {
-	begun, err := h.passkeys.BeginLogin()
+	begun, err := h.Passkeys.BeginLogin()
 	if err != nil {
 		return nil, err
 	}
@@ -36,11 +36,11 @@ func (h *Handlers) SitePasskeyLoginFinish(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res, err := h.login.Passkey(ctx, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response})
+	res, err := h.UserLogin.Passkey(ctx, login.PasskeyAssertion{Ceremony: params.PASSKEY.Or(""), Response: response})
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPasskey, PasskeyCheckAt: h.now()})
+	cookie, err := h.Sessions.Issue(res.Principal, auth.Session{Method: auth.MethodPasskey, PasskeyCheckAt: h.Clock()})
 	if err != nil {
 		return nil, err
 	}

@@ -11,7 +11,7 @@ import (
 // style and preview text, the Brand kit's style when it names none (ADR 0218), then the one lint of
 // the save paths and the send planner. What cannot render is an error; everything else is a warning. It needs only the right to read Templates, as it stores nothing.
 func (h *Handlers) EmailLintLint(ctx context.Context, req *externalapi.LintEmailInput) (*externalapi.LintEmailResultHeaders, error) {
-	report, err := h.templates.Lint(ctx, auth.TokenScoped(ctx), inputs.EmailLint(req))
+	report, err := h.Templates.Lint(ctx, auth.TokenScoped(ctx), inputs.EmailLint(req))
 	if err != nil {
 		return nil, err
 	}

@@ -14,7 +14,7 @@ import (
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
 func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessageListHeaders, error) {
-	page, err := h.captured.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+	page, err := h.CapturedMessages.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
 	}
@@ -23,7 +23,7 @@ func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.
 
 // CapturedMessagesGet returns one Captured message in full.
 func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.CapturedMessagesGetParams) (*externalapi.CapturedMessageResourceHeaders, error) {
-	row, err := h.captured.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	row, err := h.CapturedMessages.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.C
 
 // CapturedMessagesDelete deletes one Captured message.
 func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) (*externalapi.CapturedMessagesDeleteNoContent, error) {
-	err := h.captured.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	err := h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalap
 // CapturedMessagesDeleteAll deletes every Captured message of the Workspace: a DELETE of the
 // collection.
 func (h *Handlers) CapturedMessagesDeleteAll(ctx context.Context) (*externalapi.CapturedMessagesDeleteAllNoContent, error) {
-	if err := h.captured.DeleteAll(ctx, auth.TokenScoped(ctx)); err != nil {
+	if err := h.CapturedMessages.DeleteAll(ctx, auth.TokenScoped(ctx)); err != nil {
 		return nil, err
 	}
 	return &externalapi.CapturedMessagesDeleteAllNoContent{}, nil

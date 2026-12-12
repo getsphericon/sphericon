@@ -12,7 +12,7 @@ import (
 // ConfirmationRequestsCreate asks for a double opt-in confirmation email to a Contact (ADR 0013):
 // 202 while it is on its way, 200 when the address is confirmed already.
 func (h *Handlers) ConfirmationRequestsCreate(ctx context.Context, params externalapi.ConfirmationRequestsCreateParams) (externalapi.ConfirmationRequestsCreateRes, error) {
-	status, err := h.confirmationRequests.AskByWorkspace(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId))
+	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId))
 	if err != nil {
 		return nil, err
 	}

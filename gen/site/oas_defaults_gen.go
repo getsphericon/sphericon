@@ -92,6 +92,14 @@ func (s *SiteCreateRuleInput) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SiteCreateSuppressionInput) setDefaults() {
+	{
+		val := SuppressionChannel("email")
+		s.Channel.SetTo(val)
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SiteRuleActionInput) setDefaults() {
 	{
 		val := string("")

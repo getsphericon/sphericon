@@ -10,7 +10,7 @@ import (
 // who holds release:read in a live Workspace (ADR 0032); the module refuses everyone else. The
 // Instance's settings are the Staff console's (ADR 0063).
 func (h *Handlers) SiteInstanceGetRelease(ctx context.Context) (*siteapi.SiteInstanceRelease, error) {
-	release, err := h.instance.ReleaseFor(ctx, sessionUser(ctx).ID)
+	release, err := h.Instance.ReleaseFor(ctx, sessionUser(ctx).ID)
 	if err != nil {
 		return nil, err
 	}
