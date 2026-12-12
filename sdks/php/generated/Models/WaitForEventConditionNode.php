@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, TagLeaf, WaitForEventCondition, WaitForEventPropertyLeaf
+ * Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, TagLeaf, WaitForEventCondition, WaitForEventPropertyLeaf
 */
 class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -49,6 +49,8 @@ class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Par
                 $result->setEngagementTrackingLeaf(new EngagementTrackingLeaf());
             } else if ('event' === $mappingValue) {
                 $result->setEventLeaf(new EventLeaf());
+            } else if ('order' === $mappingValue) {
+                $result->setOrderLeaf(new OrderLeaf());
             } else if ('tag' === $mappingValue) {
                 $result->setTagLeaf(new TagLeaf());
             } else if ('group' === $mappingValue) {
@@ -157,6 +159,8 @@ class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Par
             return $this->getEngagementTrackingLeaf()->getFieldDeserializers();
         } else if ($this->getEventLeaf() !== null) {
             return $this->getEventLeaf()->getFieldDeserializers();
+        } else if ($this->getOrderLeaf() !== null) {
+            return $this->getOrderLeaf()->getFieldDeserializers();
         } else if ($this->getTagLeaf() !== null) {
             return $this->getTagLeaf()->getFieldDeserializers();
         } else if ($this->getWaitForEventCondition() !== null) {
@@ -165,6 +169,18 @@ class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Par
             return $this->getWaitForEventPropertyLeaf()->getFieldDeserializers();
         }
         return [];
+    }
+
+    /**
+     * Gets the OrderLeaf property value. Composed type representation for type OrderLeaf
+     * @return OrderLeaf|null
+    */
+    public function getOrderLeaf(): ?OrderLeaf {
+        $val = $this->getBackingStore()->get('orderLeaf');
+        if (is_null($val) || $val instanceof OrderLeaf) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'orderLeaf'");
     }
 
     /**
@@ -220,6 +236,8 @@ class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Par
             $writer->writeObjectValue(null, $this->getEngagementTrackingLeaf());
         } else if ($this->getEventLeaf() !== null) {
             $writer->writeObjectValue(null, $this->getEventLeaf());
+        } else if ($this->getOrderLeaf() !== null) {
+            $writer->writeObjectValue(null, $this->getOrderLeaf());
         } else if ($this->getTagLeaf() !== null) {
             $writer->writeObjectValue(null, $this->getTagLeaf());
         } else if ($this->getWaitForEventCondition() !== null) {
@@ -283,6 +301,14 @@ class WaitForEventConditionNode implements BackedModel, ComposedTypeWrapper, Par
     */
     public function setEventLeaf(?EventLeaf $value): void {
         $this->getBackingStore()->set('eventLeaf', $value);
+    }
+
+    /**
+     * Sets the OrderLeaf property value. Composed type representation for type OrderLeaf
+     * @param OrderLeaf|null $value Value to set for the OrderLeaf property.
+    */
+    public function setOrderLeaf(?OrderLeaf $value): void {
+        $this->getBackingStore()->set('orderLeaf', $value);
     }
 
     /**

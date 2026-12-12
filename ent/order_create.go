@@ -90,6 +90,12 @@ func (_c *OrderCreate) SetCurrency(v string) *OrderCreate {
 	return _c
 }
 
+// SetLines sets the "lines" field.
+func (_c *OrderCreate) SetLines(v []map[string]interface{}) *OrderCreate {
+	_c.mutation.SetLines(v)
+	return _c
+}
+
 // SetBroadcastID sets the "broadcast_id" field.
 func (_c *OrderCreate) SetBroadcastID(v int64) *OrderCreate {
 	_c.mutation.SetBroadcastID(v)
@@ -377,6 +383,10 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 		_spec.SetField(order.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
+	if value, ok := _c.mutation.Lines(); ok {
+		_spec.SetField(order.FieldLines, field.TypeJSON, value)
+		_node.Lines = value
+	}
 	if value, ok := _c.mutation.CreditedClickAt(); ok {
 		_spec.SetField(order.FieldCreditedClickAt, field.TypeTime, value)
 		_node.CreditedClickAt = &value
@@ -589,6 +599,24 @@ func (u *OrderUpsert) UpdateContactID() *OrderUpsert {
 // ClearContactID clears the value of the "contact_id" field.
 func (u *OrderUpsert) ClearContactID() *OrderUpsert {
 	u.SetNull(order.FieldContactID)
+	return u
+}
+
+// SetLines sets the "lines" field.
+func (u *OrderUpsert) SetLines(v []map[string]interface{}) *OrderUpsert {
+	u.Set(order.FieldLines, v)
+	return u
+}
+
+// UpdateLines sets the "lines" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateLines() *OrderUpsert {
+	u.SetExcluded(order.FieldLines)
+	return u
+}
+
+// ClearLines clears the value of the "lines" field.
+func (u *OrderUpsert) ClearLines() *OrderUpsert {
+	u.SetNull(order.FieldLines)
 	return u
 }
 
@@ -845,6 +873,27 @@ func (u *OrderUpsertOne) UpdateContactID() *OrderUpsertOne {
 func (u *OrderUpsertOne) ClearContactID() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetLines sets the "lines" field.
+func (u *OrderUpsertOne) SetLines(v []map[string]interface{}) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetLines(v)
+	})
+}
+
+// UpdateLines sets the "lines" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateLines() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateLines()
+	})
+}
+
+// ClearLines clears the value of the "lines" field.
+func (u *OrderUpsertOne) ClearLines() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearLines()
 	})
 }
 
@@ -1292,6 +1341,27 @@ func (u *OrderUpsertBulk) UpdateContactID() *OrderUpsertBulk {
 func (u *OrderUpsertBulk) ClearContactID() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetLines sets the "lines" field.
+func (u *OrderUpsertBulk) SetLines(v []map[string]interface{}) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetLines(v)
+	})
+}
+
+// UpdateLines sets the "lines" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateLines() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateLines()
+	})
+}
+
+// ClearLines clears the value of the "lines" field.
+func (u *OrderUpsertBulk) ClearLines() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearLines()
 	})
 }
 

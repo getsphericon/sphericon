@@ -74,6 +74,9 @@ func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfa
 	if p.RefundID != "" {
 		create.SetRefundKey(p.RefundID)
 	}
+	if p.Lines != nil {
+		create.SetLines(p.Lines)
+	}
 	// Any of the Event, completion and refund identities makes this a redelivery.
 	inserted, err := db.Inserted(create.OnConflictColumns().DoNothing().Exec(ctx))
 	if err != nil {
@@ -82,12 +85,16 @@ func recordFact(ctx context.Context, s *ent.Scoped, ord *ent.Order, kind orderfa
 	if !inserted {
 		return nil
 	}
-	return restate(ctx, s, ord, orderKey, micro)
+	return restate(ctx, s, ord, orderKey, micro, p.Lines != nil)
 }
 
 // restate runs inside the worker's Order transaction. Only movements at or after the new
 // fact can change. Earlier facts still supply the balance at the start of that interval.
-func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, orderKey string, since time.Time) error {
+//
+// The Order's lines are those of the last fact in that order that sent products (ADR 0162), so an
+// older Update that arrives later leaves the newer lines. Only a fact that sent them can change
+// the result (newLines); a refund, a cancellation and a fact without products leave them.
+func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, orderKey string, since time.Time, newLines bool) error {
 	facts, err := s.OrderFact().Query().Where(orderfact.OrderKey(orderKey)).
 		Order(ent.Asc(orderfact.FieldOccurredAt, orderfact.FieldSubmicroNanos, orderfact.FieldEventKey)).All(ctx)
 	if err != nil {
@@ -120,11 +127,30 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, orderKey string
 		movements = append(movements, newMovement(s, ord).SetKind(ordermovement.Kind(fact.Kind)).
 			SetAmount(delta).SetOccurredAt(fact.OccurredAt))
 	}
+	if newLines {
+		if err := restateLines(ctx, s, ord, facts); err != nil {
+			return err
+		}
+	}
 	// Bound each insert's parameters when an old fact restates a long Order history.
 	for batch := range slices.Chunk(movements, 1000) {
 		if err := s.OrderMovement().CreateBulk(batch...).Exec(ctx); err != nil {
 			return fmt.Errorf("restate movements of order %q: %w", ord.OrderID, err)
 		}
+	}
+	return nil
+}
+
+// restateLines gives the Order the lines of the last of facts, in source order, that sent products.
+func restateLines(ctx context.Context, s *ent.Scoped, ord *ent.Order, facts []*ent.OrderFact) error {
+	for _, fact := range slices.Backward(facts) {
+		if fact.Lines == nil {
+			continue
+		}
+		if err := s.Order().UpdateOneID(ord.ID).SetLines(fact.Lines).Exec(ctx); err != nil {
+			return fmt.Errorf("keep the lines of order %q: %w", ord.OrderID, err)
+		}
+		return nil
 	}
 	return nil
 }

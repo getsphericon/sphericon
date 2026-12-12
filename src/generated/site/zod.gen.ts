@@ -1512,6 +1512,20 @@ export const zLegalDocumentLabel = z.string().min(1).max(64);
 export const zLegalDocumentMarkdown = z.string().max(100000);
 
 /**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export const zLineKey = z.enum([
+  'product_id',
+  'sku',
+  'name',
+  'category',
+  'brand',
+  'variant',
+  'quantity',
+  'price'
+]);
+
+/**
  * How often one link of a broadcast's or an automation's emails was clicked
  */
 export const zLinkClicks = z.object({
@@ -1679,7 +1693,7 @@ export const zMessageEngagement = z.enum(['opened', 'clicked']);
 export const zMessageRevenue = z.object({
   reportingCurrency: zCurrencyCode.nullable(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  amount: z.string().regex(/^[0-9]+$/)
+  amount: z.int()
 });
 
 /**
@@ -2839,7 +2853,7 @@ export const zSiteAnalyticsChannel = z.enum([
  */
 export const zSiteAnalyticsChannelCredit = z.object({
   channel: zSiteAnalyticsChannel,
-  credited: z.string().regex(/^[0-9]+$/),
+  credited: z.int(),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -3750,8 +3764,8 @@ export const zSiteOrdersInCurrency = z.object({
 export const zSiteAnalyticsRevenuePeriod = z.object({
   from: z.string(),
   to: z.string(),
-  total: z.string().regex(/^[0-9]+$/),
-  credited: z.string().regex(/^[0-9]+$/),
+  total: z.int(),
+  credited: z.int(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedByChannel: z.array(zSiteAnalyticsChannelCredit),
@@ -4125,7 +4139,7 @@ export const zSiteResetPasswordInput = z.strictObject({
  */
 export const zSiteRevenuePoint = z.object({
   date: z.string(),
-  amount: z.string().regex(/^[0-9]+$/),
+  amount: z.int(),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -4758,7 +4772,7 @@ export const zSiteCreateIntegrationInput = z.strictObject({
 export const zSiteTelegramConfig = z.object({
   kind: z.enum(['telegram']),
   token: z.string(),
-  botId: z.string().regex(/^[0-9]+$/),
+  botId: z.int(),
   username: z.string()
 });
 
@@ -5885,7 +5899,7 @@ export const zSiteCreateTelegramBroadcastInput = z.strictObject({
  */
 export const zTelegramConfig = z.object({
   kind: z.enum(['telegram']),
-  botId: z.string().regex(/^[0-9]+$/),
+  botId: z.int(),
   username: z.string()
 });
 
@@ -6013,6 +6027,16 @@ export const zFilterPropertyLeaf = z.object({
 });
 
 /**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export const zLineFilterPropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  key: zLineKey,
+  test: zPropertyTest
+});
+
+/**
  * A test of a text value. On a Contact attribute or an Event's property, contains is a
  * case-insensitive substring. On a Custom field, contains holds when the field's value is a list
  * that holds `value`, and a number or boolean field's eq and neq compare the text of its value.
@@ -6059,6 +6083,16 @@ export const zPropertyTestInput = z.discriminatedUnion('kind', [
 export const zFilterPropertyLeafInput = z.strictObject({
   kind: z.enum(['property']),
   key: z.string(),
+  test: zPropertyTestInput
+});
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export const zLineFilterPropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  key: zLineKey,
   test: zPropertyTestInput
 });
 
@@ -6571,7 +6605,7 @@ export const zMomentTestInput = z.strictObject({
  */
 export const zRevenuePerRecipient = z.object({
   reportingCurrency: zCurrencyCode.nullable(),
-  amount: z.string().regex(/^[0-9]+$/),
+  amount: z.int(),
   trackedMessages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   value: z.number().nullable(),
   creditClosesAt: zTimestamp.nullable()
@@ -6592,7 +6626,7 @@ export const zAutomationPeriodResults = z.object({
   to: z.string(),
   contacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   skipped: zAutomationSkippedCounts,
-  averageDurationSeconds: z.string().regex(/^[0-9]+$/).nullable(),
+  averageDurationSeconds: z.int().nullable(),
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient
 });
@@ -7267,7 +7301,7 @@ export const zSiteImage = z.object({
   id: zEntityId,
   url: z.string(),
   type: zImageType,
-  size: z.string().regex(/^[0-9]+$/),
+  size: z.int(),
   createdAt: zTimestamp
 });
 
@@ -8464,6 +8498,15 @@ export const zCustomFieldLeaf = z.object({
 });
 
 /**
+ * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind`
+ */
+export const zOrderLastWhen = z.discriminatedUnion('kind', [
+  zMomentTest.extend({ kind: z.literal('moment') }),
+  zWithinLastTest.extend({ kind: z.literal('withinLast') })
+]);
+
+/**
  * A test of a moment: within the last `days` days up to now, so a moment still to come is not
  * within. A moment is read as for the moment test.
  */
@@ -8509,6 +8552,14 @@ export const zCustomFieldLeafInput = z.strictObject({
   key: z.string(),
   test: zCustomFieldTestInput
 });
+
+/**
+ * When the last Order was placed, as a moment test or a window, by `kind`
+ */
+export const zOrderLastWhenInput = z.discriminatedUnion('kind', [
+  zMomentTestInput.extend({ kind: z.literal('moment') }),
+  zWithinLastTestInput.extend({ kind: z.literal('withinLast') })
+]);
 
 /**
  * The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year
@@ -8757,6 +8808,9 @@ export const zBranchConditionNode = z.union([
     kind: z.literal('event')
   }).and(z.lazy((): any => zEventLeaf)),
   z.object({
+    kind: z.literal('order')
+  }).and(z.lazy((): any => zOrderLeaf)),
+  z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeaf),
   z.object({
@@ -8793,6 +8847,9 @@ export const zBranchConditionNodeInput = z.union([
   z.object({
     kind: z.literal('event')
   }).and(z.lazy((): any => zEventLeafInput)),
+  z.object({
+    kind: z.literal('order')
+  }).and(z.lazy((): any => zOrderLeafInput)),
   z.object({
     kind: z.literal('property')
   }).and(zBranchPropertyLeafInput),
@@ -9005,6 +9062,164 @@ export const zEventTriggerInput = z.strictObject({
 });
 
 /**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export const zLineFilter = z.object({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zLineFilterNode))
+});
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export const zLineFilterInput = z.strictObject({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zLineFilterNodeInput))
+});
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export const zLineFilterNode = z.discriminatedUnion('kind', [
+  zLineFilter.extend({ kind: z.literal('group') }),
+  zLineFilterPropertyLeaf.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export const zLineFilterNodeInput = z.discriminatedUnion('kind', [
+  zLineFilterInput.extend({ kind: z.literal('group') }),
+  zLineFilterPropertyLeafInput.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTest = z.object({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export const zOrderCountTestInput = z.strictObject({
+  measure: z.enum(['count']),
+  operator: zEventCountOperator,
+  times: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTest = z.object({
+  measure: z.enum(['last']),
+  when: zOrderLastWhen,
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export const zOrderLastTestInput = z.strictObject({
+  measure: z.enum(['last']),
+  when: zOrderLastWhenInput,
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeaf = z.object({
+  kind: z.enum(['order']),
+  test: z.lazy((): any => zOrderTest)
+});
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export const zOrderLeafInput = z.strictObject({
+  kind: z.enum(['order']),
+  test: z.lazy((): any => zOrderTestInput)
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTest = z.object({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int().gte(0),
+  currency: zCurrencyCode,
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilter.exactOptional()
+});
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export const zOrderRevenueTestInput = z.strictObject({
+  measure: z.enum(['revenue']),
+  operator: zEventCountOperator,
+  amount: z.int().gte(0),
+  currency: zCurrencyCode,
+  withinDays: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  line: zLineFilterInput.exactOptional()
+});
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTest = z.discriminatedUnion('measure', [
+  zOrderCountTest.extend({ measure: z.literal('count') }),
+  zOrderRevenueTest.extend({ measure: z.literal('revenue') }),
+  zOrderLastTest.extend({ measure: z.literal('last') })
+]);
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export const zOrderTestInput = z.discriminatedUnion('measure', [
+  zOrderCountTestInput.extend({ measure: z.literal('count') }),
+  zOrderRevenueTestInput.extend({ measure: z.literal('revenue') }),
+  zOrderLastTestInput.extend({ measure: z.literal('last') })
+]);
+
+/**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
 export const zPathStep = z.union([
@@ -9121,6 +9336,7 @@ export const zRuleConditionNode = z.discriminatedUnion('kind', [
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') }),
   zRulePropertyLeaf.extend({ kind: z.literal('property') })
 ]);
 
@@ -9137,6 +9353,7 @@ export const zRuleConditionNodeInput = z.discriminatedUnion('kind', [
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') }),
   zRulePropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
 
@@ -9182,7 +9399,8 @@ export const zSegmentConditionNode = z.discriminatedUnion('kind', [
   zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
-  zEventLeaf.extend({ kind: z.literal('event') })
+  zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') })
 ]);
 
 /**
@@ -9197,7 +9415,8 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
   zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
-  zEventLeafInput.extend({ kind: z.literal('event') })
+  zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') })
 ]);
 
 /**
@@ -9573,6 +9792,7 @@ export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
+  zOrderLeaf.extend({ kind: z.literal('order') }),
   zWaitForEventPropertyLeaf.extend({ kind: z.literal('property') })
 ]);
 
@@ -9590,6 +9810,7 @@ export const zWaitForEventConditionNodeInput = z.discriminatedUnion('kind', [
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
+  zOrderLeafInput.extend({ kind: z.literal('order') }),
   zWaitForEventPropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
 

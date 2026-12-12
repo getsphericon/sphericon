@@ -13,6 +13,9 @@ import type {
   EventFilter,
   EventFilterNode,
   EventLeaf,
+  LineFilter,
+  LineFilterNode,
+  OrderLeaf,
   SegmentCondition,
   SegmentConditionNode,
 } from '../../generated/site/types.gen.ts'
@@ -25,10 +28,11 @@ export interface ConditionWords {
   labelOf: (action: string) => string
   formatDay: (day: string) => string
   formatNumber: (value: number) => string
+  formatMoney: (minorUnits: number, currency: string) => string
   timeZone: string | undefined
 }
 
-type Group = SegmentCondition | EventFilter
+type Group = SegmentCondition | EventFilter | LineFilter
 
 // conditionText is a Segment's Condition in one line of words, for a page that shows it without the
 // builder: each test as its subject, the builder's word for its operator and its value; a nested
@@ -87,6 +91,77 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         test: text,
         filter: joined(leaf.filter, filterNode),
       })
+    }
+    return text
+  }
+
+  const inWindow = (text: string, days: number | undefined): string =>
+    days === undefined
+      ? text
+      : t(($) => $.segments.conditionText.inLastDays, { test: text, count: days })
+
+  // An order test: how many Orders or their revenue in a currency, in how many days back; or when the
+  // last one was placed; of the Orders with a line that matches its line filter, if it has one. The
+  // revenue of those is "revenue of Orders with…": their whole revenue, not the lines'.
+  const order = (leaf: OrderLeaf): string => {
+    const { test } = leaf
+    const line = test.line !== undefined && test.line.entries.length > 0 ? test.line : undefined
+    const filter = line === undefined ? '' : joined(line, lineNode)
+    let text: string
+    switch (test.measure) {
+      case 'last': {
+        const last = typed(
+          t(($) => $.segments.conditionText.orderLast),
+          test.when,
+        )
+        text =
+          line === undefined
+            ? last
+            : t(($) => $.segments.conditionText.orderWith, { test: last, filter })
+        break
+      }
+      case 'revenue': {
+        const amount = words.formatMoney(test.amount, test.currency)
+        const atLeast = test.operator === EventCountOperator.AT_LEAST
+        if (line === undefined) {
+          text = atLeast
+            ? t(($) => $.segments.conditionText.orderRevenueAtLeast, { amount })
+            : t(($) => $.segments.conditionText.orderRevenueAtMost, { amount })
+        } else {
+          text = atLeast
+            ? t(($) => $.segments.conditionText.orderRevenueWithAtLeast, { amount, filter })
+            : t(($) => $.segments.conditionText.orderRevenueWithAtMost, { amount, filter })
+        }
+        text = inWindow(text, test.withinDays)
+        break
+      }
+      case 'count':
+        if (test.operator === EventCountOperator.AT_LEAST) {
+          text = t(($) => $.segments.conditionText.orderAtLeast, { count: test.times })
+        } else {
+          text =
+            test.times === 0
+              ? t(($) => $.segments.conditionText.noOrders)
+              : t(($) => $.segments.conditionText.orderAtMost, { count: test.times })
+        }
+        text = inWindow(text, test.withinDays)
+        if (line !== undefined) {
+          text = t(($) => $.segments.conditionText.orderWith, { test: text, filter })
+        }
+        break
+    }
+    return text
+  }
+
+  function lineNode(entry: LineFilterNode): string {
+    let text: string
+    switch (entry.kind) {
+      case 'group':
+        text = bracketed(entry, lineNode)
+        break
+      case 'property':
+        text = typed(entry.key, entry.test)
+        break
     }
     return text
   }
@@ -150,6 +225,9 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         break
       case 'event':
         text = event(entry)
+        break
+      case 'order':
+        text = order(entry)
         break
     }
     return text

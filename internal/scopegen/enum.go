@@ -228,7 +228,7 @@ var AwaitsKinds = Table{
 var ConditionCombinators = Table{
 	Spec:    siteSpec,
 	Out:     "internal/kernel/conditiontree/combinator_gen.go",
-	Package: "conditiontree",
+	Package: conditionTreePackage,
 	Decls: Enum{
 		Schema:  "ConditionCombinator",
 		Doc:     []string{"Combinator is how a Group joins its entries: And, every entry matches; Or, any entry does."},
@@ -238,12 +238,15 @@ var ConditionCombinators = Table{
 	}.Decls,
 }
 
+// conditionTreePackage is the kernel package the Condition's generated vocabulary is in.
+const conditionTreePackage = "conditiontree"
+
 // ConditionAttributes is the text attributes of a Contact an attribute leaf of a Condition tests,
 // from the contract's ContactAttribute enum.
 var ConditionAttributes = Table{
 	Spec:    siteSpec,
 	Out:     "internal/kernel/conditiontree/attribute_gen.go",
-	Package: "conditiontree",
+	Package: conditionTreePackage,
 	Decls: Enum{
 		Schema:  "ContactAttribute",
 		Doc:     []string{"Attribute is a text attribute of a Contact that an attribute leaf tests."},
@@ -254,13 +257,29 @@ var ConditionAttributes = Table{
 	}.Decls,
 }
 
+// ConditionLineKeys is the keys of a line of an Order a line filter tests, from the contract's
+// LineKey enum, so the Orders module keeps the keys the filter admits (ADR 0162).
+var ConditionLineKeys = Table{
+	Spec:    siteSpec,
+	Out:     "internal/kernel/conditiontree/line_key_gen.go",
+	Package: conditionTreePackage,
+	Decls: Enum{
+		Schema:  "LineKey",
+		Doc:     []string{"LineKey is a key of a line of an Order, which a line filter tests."},
+		Type:    "LineKey",
+		Prefix:  "LineKey",
+		List:    "LineKeys",
+		ListDoc: []string{"LineKeys is every LineKey a line keeps, in the contract's order."},
+	}.Decls,
+}
+
 // ConditionOperators is how each test and leaf of a Condition compares, from the contract's
 // operator enums, and the Channel a consent leaf reads, so the module that decodes a Condition
 // reads them from the contract.
 var ConditionOperators = Table{
 	Spec:    siteSpec,
 	Out:     "internal/kernel/conditiontree/operators_gen.go",
-	Package: "conditiontree",
+	Package: conditionTreePackage,
 	Decls: Enums(
 		operatorEnum("TextOperator", "Text", "how a text test compares the value with its own"),
 		operatorEnum("NumberOperator", "Number", "how a number test compares the value with its own"),
@@ -331,7 +350,7 @@ func operatorEnum(schema, prefix, what string) Enum {
 var ConditionKinds = Table{
 	Spec:    siteSpec,
 	Out:     "internal/kernel/conditiontree/kinds_gen.go",
-	Package: "conditiontree",
+	Package: conditionTreePackage,
 	Decls: Discriminated(
 		Discriminators{
 			Doc:    []string{"Kind is the kind of an entry of a Condition's group: a nested group or a leaf."},
@@ -345,6 +364,7 @@ var ConditionKinds = Table{
 					"WaitForEventKinds is every Kind a Wait for event's Condition admits.",
 				}},
 				{Schema: "EventFilterNode", List: "EventFilterKinds", Doc: []string{"EventFilterKinds is every Kind an Event filter admits."}},
+				{Schema: "LineFilterNode", List: "LineFilterKinds", Doc: []string{"LineFilterKinds is every Kind a line filter admits."}},
 			},
 		},
 		Discriminators{
@@ -361,6 +381,14 @@ var ConditionKinds = Table{
 				{Schema: "EngagementTrackingTest", List: "EngagementTrackingTests", Doc: []string{
 					"EngagementTrackingTests is every TestKind an engagementTracking leaf takes.",
 				}},
+			},
+		},
+		Discriminators{
+			Doc:    []string{"OrderMeasure is what an order leaf's test measures."},
+			Type:   "OrderMeasure",
+			Prefix: "Measure",
+			Unions: []Union{
+				{Schema: "OrderTest", List: "OrderMeasures", Doc: []string{"OrderMeasures is every OrderMeasure an order leaf takes."}},
 			},
 		},
 		Discriminators{

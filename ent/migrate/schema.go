@@ -2978,6 +2978,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "order_id", Type: field.TypeString},
 		{Name: "currency", Type: field.TypeString},
+		{Name: "lines", Type: field.TypeJSON, Nullable: true},
 		{Name: "credited_click_at", Type: field.TypeTime, Nullable: true},
 		{Name: "credited_message_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "credited_step_id", Type: field.TypeUUID, Nullable: true},
@@ -2997,31 +2998,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "orders_contacts_orders",
-				Columns:    []*schema.Column{OrdersColumns[10]},
+				Columns:    []*schema.Column{OrdersColumns[11]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "orders_broadcasts_broadcast",
-				Columns:    []*schema.Column{OrdersColumns[11]},
+				Columns:    []*schema.Column{OrdersColumns[12]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automations_automation",
-				Columns:    []*schema.Column{OrdersColumns[12]},
+				Columns:    []*schema.Column{OrdersColumns[13]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automation_versions_credited_version",
-				Columns:    []*schema.Column{OrdersColumns[13]},
+				Columns:    []*schema.Column{OrdersColumns[14]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_workspaces_orders",
-				Columns:    []*schema.Column{OrdersColumns[14]},
+				Columns:    []*schema.Column{OrdersColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3030,32 +3031,32 @@ var (
 			{
 				Name:    "order_workspace_id_order_id",
 				Unique:  true,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[3]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[3]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[10]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[11]},
 			},
 			{
 				Name:    "order_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[11]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[12]},
 			},
 			{
 				Name:    "order_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[12]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[13]},
 			},
 			{
 				Name:    "order_workspace_id_credited_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[6]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[7]},
 			},
 			{
 				Name:    "order_workspace_id_credited_version_id_credited_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[13], OrdersColumns[7]},
+				Columns: []*schema.Column{OrdersColumns[15], OrdersColumns[14], OrdersColumns[8]},
 			},
 		},
 	}
@@ -3072,6 +3073,7 @@ var (
 		{Name: "occurred_at", Type: field.TypeTime},
 		{Name: "submicro_nanos", Type: field.TypeInt16, Default: 0},
 		{Name: "event_key", Type: field.TypeString},
+		{Name: "lines", Type: field.TypeJSON, Nullable: true},
 		{Name: "refund_key", Type: field.TypeString, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -3083,7 +3085,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_facts_workspaces_order_facts",
-				Columns:    []*schema.Column{OrderFactsColumns[12]},
+				Columns:    []*schema.Column{OrderFactsColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3092,12 +3094,12 @@ var (
 			{
 				Name:    "orderfact_workspace_id_event_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[10]},
+				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[10]},
 			},
 			{
 				Name:    "orderfact_workspace_id_order_key_refund_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4], OrderFactsColumns[11]},
+				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4], OrderFactsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "refund_key IS NOT NULL",
 				},
@@ -3105,7 +3107,7 @@ var (
 			{
 				Name:    "orderfact_workspace_id_order_key",
 				Unique:  true,
-				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4]},
+				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "kind = 'completed'",
 				},
@@ -3113,7 +3115,7 @@ var (
 			{
 				Name:    "orderfact_workspace_id_order_key_occurred_at_event_key",
 				Unique:  false,
-				Columns: []*schema.Column{OrderFactsColumns[12], OrderFactsColumns[4], OrderFactsColumns[8], OrderFactsColumns[10]},
+				Columns: []*schema.Column{OrderFactsColumns[13], OrderFactsColumns[4], OrderFactsColumns[8], OrderFactsColumns[10]},
 			},
 		},
 	}

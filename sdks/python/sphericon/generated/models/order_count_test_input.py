@@ -1,0 +1,79 @@
+from __future__ import annotations
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
+from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .event_count_operator import EventCountOperator
+    from .line_filter_input import LineFilterInput
+    from .order_count_test_input_measure import OrderCountTestInput_measure
+
+@dataclass
+class OrderCountTestInput(BackedModel, Parsable):
+    """
+    A test of how many Orders a Contact has: at least or at most `times`, over all time or within thelast `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, whicha Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, inany currency (ADR 0162).
+    """
+    # Stores model information.
+    backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
+
+    # Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). AnOrder without lines matches none; the measure is taken over the Orders that pass, whole.
+    line: Optional[LineFilterInput] = None
+    # The measure property
+    measure: Optional[OrderCountTestInput_measure] = None
+    # How the count is bounded
+    operator: Optional[EventCountOperator] = None
+    # The bound: zero or more
+    times: Optional[int] = None
+    # Count only the Orders placed in the last this many days; absent counts all time
+    within_days: Optional[int] = None
+    
+    @staticmethod
+    def create_from_discriminator_value(parse_node: ParseNode) -> OrderCountTestInput:
+        """
+        Creates a new instance of the appropriate class based on discriminator value
+        param parse_node: The parse node to use to read the discriminator value and create the object
+        Returns: OrderCountTestInput
+        """
+        if parse_node is None:
+            raise TypeError("parse_node cannot be null.")
+        return OrderCountTestInput()
+    
+    def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
+        """
+        The deserialization information for the current model
+        Returns: dict[str, Callable[[ParseNode], None]]
+        """
+        from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
+        from .order_count_test_input_measure import OrderCountTestInput_measure
+
+        from .event_count_operator import EventCountOperator
+        from .line_filter_input import LineFilterInput
+        from .order_count_test_input_measure import OrderCountTestInput_measure
+
+        fields: dict[str, Callable[[Any], None]] = {
+            "line": lambda n : setattr(self, 'line', n.get_object_value(LineFilterInput)),
+            "measure": lambda n : setattr(self, 'measure', n.get_enum_value(OrderCountTestInput_measure)),
+            "operator": lambda n : setattr(self, 'operator', n.get_enum_value(EventCountOperator)),
+            "times": lambda n : setattr(self, 'times', n.get_int_value()),
+            "withinDays": lambda n : setattr(self, 'within_days', n.get_int_value()),
+        }
+        return fields
+    
+    def serialize(self,writer: SerializationWriter) -> None:
+        """
+        Serializes information the current object
+        param writer: Serialization writer to use to serialize this model
+        Returns: None
+        """
+        if writer is None:
+            raise TypeError("writer cannot be null.")
+        writer.write_object_value("line", self.line)
+        writer.write_enum_value("measure", self.measure)
+        writer.write_enum_value("operator", self.operator)
+        writer.write_int_value("times", self.times)
+        writer.write_int_value("withinDays", self.within_days)
+    
+

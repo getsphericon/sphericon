@@ -1560,7 +1560,7 @@ func init() {
 	// orderfact.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
 	orderfact.EventKeyValidator = orderfactDescEventKey.Validators[0].(func(string) error)
 	// orderfactDescRefundKey is the schema descriptor for refund_key field.
-	orderfactDescRefundKey := orderfactFields[9].Descriptor()
+	orderfactDescRefundKey := orderfactFields[10].Descriptor()
 	// orderfact.RefundKeyValidator is a validator for the "refund_key" field. It is called by the builders before save.
 	orderfact.RefundKeyValidator = orderfactDescRefundKey.Validators[0].(func(string) error)
 	orderfactidentityMixin := schema.OrderFactIdentity{}.Mixin()

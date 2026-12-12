@@ -84,15 +84,23 @@ const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
         // An EntityId is a decimal string on the wire (the contract's `format: int64` on a
         // string, so the Go server parses it) and a `string` in the generated types. The
         // stock output for int64 is a coerced bigint, which JSON cannot carry: keep the string.
-        number: (ctx) =>
-          ctx.schema.format === 'int64'
-            ? ctx
-                .$(ctx.plugin.imports.z)
-                .attr('string')
-                .call()
-                .attr('regex')
-                .call(ctx.$.regexp('^[0-9]+$'))
-            : undefined,
+        number: (ctx) => {
+          if (ctx.schema.format !== 'int64') {
+            return undefined
+          }
+          const z = ctx.$(ctx.plugin.imports.z)
+          // An amount, `type: integer`: a JSON number, safe in JavaScript far past any sum of money.
+          // The stock min/max nodes would coerce the bounds to BigInt and add int64's own limits,
+          // which do not fit z.int(): keep the contract's `minimum` and `maximum` as plain numbers.
+          if (ctx.schema.type === 'integer') {
+            const { minimum, maximum } = ctx.schema
+            const { $ } = ctx
+            const int = z.attr('int').call()
+            const atLeast = minimum === undefined ? int : int.attr('gte').call($.fromValue(minimum))
+            return maximum === undefined ? atLeast : atLeast.attr('lte').call($.fromValue(maximum))
+          }
+          return z.attr('string').call().attr('regex').call(ctx.$.regexp('^[0-9]+$'))
+        },
         // A binary body (an uploaded file, `format: binary`) is a Blob in the browser: the stock
         // output reads it as a string.
         string: (ctx) =>

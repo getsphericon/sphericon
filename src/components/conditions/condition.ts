@@ -39,9 +39,16 @@ import type {
   EventLeaf,
   EventLeafInput,
   FilterPropertyLeafInput,
+  LineFilter,
+  LineFilterInput,
+  LineFilterNode,
   MomentTest,
   MomentTestInput,
   NumberTestInput,
+  OrderCountTestInput,
+  OrderLeaf,
+  OrderLeafInput,
+  OrderRevenueTestInput,
   PresenceTestInput,
   RuleCondition,
   RuleConditionInput,
@@ -62,7 +69,10 @@ import {
   zCustomFieldTestInput,
   zEngagementTrackingTestInput,
   zEventFilterInput,
+  zLineFilterInput,
   zEventLeaf,
+  zOrderLastWhenInput,
+  zOrderRevenueTestInput,
   zPropertyTestInput,
   zRuleConditionInput,
   zSegmentConditionInput,
@@ -72,16 +82,23 @@ import { dayOf, nextDay, startOfDay } from '../../utils/datetime.ts'
 
 // The places a Condition is edited in (ADR 0181): a Segment's tests the Contact, a Rule's also the
 // Event that fired it, a Branch path's and a Wait for event's also the Event its Enrollment began
-// with (ADR 0124, ADR 0180), and an Event matcher's filter only the properties of the one Event it
-// is about (ADR 0133). Each place's generated schema decides what its Condition admits.
+// with (ADR 0124, ADR 0180), an Event matcher's filter only the properties of the one Event it
+// is about (ADR 0133), and an order test's line filter only the keys of one line of an Order (ADR 0162).
+// Each place's generated schema decides what its Condition admits.
 interface PlaceConditions {
   segment: SegmentConditionInput
   rule: RuleConditionInput
   branch: BranchConditionInput
   waitForEvent: WaitForEventConditionInput
   eventFilter: EventFilterInput
+  lineFilter: LineFilterInput
 }
 export type ConditionPlace = keyof PlaceConditions
+
+// A filter's property tests name no subject: they test the one Event or line it is about.
+export function isFilterPlace(place: ConditionPlace): boolean {
+  return place === 'eventFilter' || place === 'lineFilter'
+}
 
 // A Condition the builder loads: a Segment's, a Rule's, a Branch path's, a Wait for event's or an
 // Event filter, as read or as sent.
@@ -91,11 +108,13 @@ export type AnyCondition =
   | BranchCondition
   | WaitForEventCondition
   | EventFilter
+  | LineFilter
   | SegmentConditionInput
   | RuleConditionInput
   | BranchConditionInput
   | WaitForEventConditionInput
   | EventFilterInput
+  | LineFilterInput
 
 // The empty group matches every contact, in either place.
 export const emptyGroup = {
@@ -122,6 +141,31 @@ const sentByFieldPrefix = 'sentBy:'
 const stepMessageFieldPrefix = 'stepMessage:'
 const awaitedFieldPrefix = 'awaited:'
 const httpFieldPrefix = 'http:'
+
+// An order test (ADR 0162) is edited as a rule on one of three fields, by what it measures: the number
+// of the Contact's Orders, whose value holds the count and the window like an event count's, their
+// net revenue in a currency (the amount in its minor unit, the currency and the window), and the
+// placement of the last one, which a moment test or a window places like a birthday.
+export const orderFields = {
+  count: 'order:count',
+  revenue: 'order:revenue',
+  last: 'order:last',
+} as const satisfies Record<OrderLeaf['test']['measure'], string>
+
+// The measure an order field edits, none for a field that is no order's. A new measure fails the
+// build here until its field is named.
+export function orderMeasureOf(field: string): OrderLeaf['test']['measure'] | undefined {
+  switch (field) {
+    case orderFields.count:
+      return 'count'
+    case orderFields.revenue:
+      return 'revenue'
+    case orderFields.last:
+      return 'last'
+  }
+  return undefined
+}
+const orderFieldPrefix = 'order:'
 
 // A sent-by test is edited as a rule on the field "sentBy:<sender>", whose one operator names the
 // Broadcast or Automation picked as its value.
@@ -263,6 +307,54 @@ export function eventCountOf(
   }
 }
 
+// The builder rule's value of the revenue field: the amount in the minor unit of the currency, the
+// currency and the window, each blank until it is typed or chosen. A value that does not fit is read
+// as none of them.
+const zOrderRevenueValue = zOrderRevenueTestInput
+  .pick({ amount: true, currency: true, withinDays: true })
+  .partial()
+  .extend({ filter: zConditionDraft.optional() })
+export type OrderRevenueValue = z.infer<typeof zOrderRevenueValue>
+
+export function orderRevenue(value: unknown): OrderRevenueValue {
+  const parsed = zOrderRevenueValue.safeParse(value)
+  return parsed.success ? parsed.data : {}
+}
+
+// orderRevenueOf is the value of a revenue rule, leaving out what is blank.
+export function orderRevenueOf({
+  amount,
+  currency,
+  withinDays,
+  filter,
+}: OrderRevenueValue): OrderRevenueValue {
+  return {
+    ...(amount === undefined ? {} : { amount }),
+    ...(currency === undefined || currency === '' ? {} : { currency }),
+    ...(withinDays === undefined ? {} : { withinDays }),
+    ...(filter === undefined || testsNothing(filter) ? {} : { filter }),
+  }
+}
+
+// The builder rule's value of the last Order's field is the moment or the days its operator tests,
+// as any test's; with a line filter it is that and the filter, `{ when, filter }`.
+export function orderLast(value: unknown): { when: unknown; filter?: ConditionDraft } {
+  const parsed = z
+    .object({ when: z.unknown(), filter: zConditionDraft.optional() })
+    .safeParse(value)
+  if (!parsed.success || typeof value !== 'object' || value === null || !('when' in value)) {
+    return { when: value }
+  }
+  const { when, filter } = parsed.data
+  return filter === undefined ? { when } : { when, filter }
+}
+
+// orderLastOf is the value of a last-Order rule, which is its moment or days alone while it has no
+// line filter that tests anything.
+export function orderLastOf(when: unknown, filter?: ConditionDraft): unknown {
+  return filter === undefined || testsNothing(filter) ? when : { when, filter }
+}
+
 // testsNothing tells a filter that holds no test, which is no filter: an empty group that is not
 // negated holds for every Event.
 export function testsNothing(filter: AnyCondition | ConditionDraft): boolean {
@@ -367,6 +459,7 @@ export const leafTests = {
   customField: kindsOf(zCustomFieldTestInput),
   property: kindsOf(zPropertyTestInput),
   engagementTracking: kindsOf(zEngagementTrackingTestInput),
+  orderLast: kindsOf(zOrderLastWhenInput),
 }
 
 type AnyTest =
@@ -432,8 +525,49 @@ function testRule(
   return rule
 }
 
+// An order leaf as read or as a draft holds it: its bound or its moment is blank while it is typed.
+type OrderNode = OrderLeaf | OrderLeafInput | Extract<NodeDraft, { kind: 'order' }>
+
+// The builder rule of an order leaf: a count as an event count's value (its operator is the
+// bound's), the last Order's placement as the moment or the window it is tested by.
+function toOrderRule(node: OrderNode, timeZone?: string): Omit<RuleType, 'id'> {
+  const { test } = node
+  let rule: Omit<RuleType, 'id'>
+  switch (test.measure) {
+    case 'count':
+      rule = {
+        field: orderFields.count,
+        operator: test.operator,
+        value: eventCountOf(test.times, test.withinDays, test.line),
+      }
+      break
+    case 'revenue':
+      rule = {
+        field: orderFields.revenue,
+        operator: test.operator,
+        value: orderRevenueOf({
+          amount: test.amount,
+          currency: test.currency,
+          withinDays: test.withinDays,
+          filter: test.line,
+        }),
+      }
+      break
+    case 'last': {
+      const when = testRule(test.when, timeZone)
+      rule = {
+        field: orderFields.last,
+        operator: when.operator,
+        value: orderLastOf(when.value, test.line),
+      }
+      break
+    }
+  }
+  return rule
+}
+
 // A node of a Condition the builder loads: read, sent, or a draft it handed out.
-type AnyNode = BranchConditionNode | EventFilterNode | NodeDraft
+type AnyNode = BranchConditionNode | EventFilterNode | LineFilterNode | NodeDraft
 
 function toRule(
   node: Exclude<AnyNode, { kind: 'group' }>,
@@ -466,6 +600,9 @@ function toRule(
       break
     case 'event':
       rule = toEventRule(node)
+      break
+    case 'order':
+      rule = toOrderRule(node, timeZone)
       break
     case 'property': {
       const { operator, value } = testRule(node.test, timeZone)
@@ -521,6 +658,17 @@ type TestDraft =
   | Blank<MomentTestInput, 'at'>
   | Blank<WithinLastTestInput, 'days'>
 type Tested<T extends { test: unknown }> = Omit<T, 'test'> & { test: TestDraft }
+type OrderLastDraft = Blank<MomentTestInput, 'at'> | Blank<WithinLastTestInput, 'days'>
+// An order test's line filter is a draft too: the builder of the lines hands it out as one.
+interface LineDraft {
+  line?: ConditionDraft
+}
+type OrderDraft = Omit<OrderLeafInput, 'test'> & {
+  test:
+    | (Omit<Blank<OrderCountTestInput, 'times'>, 'line'> & LineDraft)
+    | (Omit<Blank<OrderRevenueTestInput, 'amount' | 'currency'>, 'line'> & LineDraft)
+    | { measure: 'last'; when: OrderLastDraft; line?: ConditionDraft }
+}
 type NodeDraft =
   | Tested<AttributeLeafInput>
   | Tested<BirthdayLeafInput>
@@ -529,6 +677,7 @@ type NodeDraft =
   | Tested<EngagementTrackingLeafInput>
   | Tested<CustomFieldLeafInput>
   | (Omit<Blank<EventLeafInput, 'times'>, 'filter'> & { filter?: ConditionDraft })
+  | OrderDraft
   | Blank<Tested<BranchPropertyLeafInput>, 'key'>
   | Blank<Tested<FilterPropertyLeafInput>, 'key'>
   | SentByLeafInput
@@ -623,6 +772,54 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
   return [{ kind: 'event', action, ...bound, ...span, ...filtered }]
 }
 
+// toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
+function toOrderLeaf(rule: RuleType, timeZone?: string): NodeDraft[] {
+  const operator = eventOperatorByName.get(rule.operator)
+  let leaf: NodeDraft[] = []
+  switch (orderMeasureOf(rule.field)) {
+    case 'count': {
+      const count = eventCount(rule.value)
+      if (operator === undefined) {
+        break
+      }
+      const times = count.times === undefined ? {} : { times: count.times }
+      const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
+      const line = count.filter === undefined ? {} : { line: count.filter }
+      leaf = [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span, ...line } }]
+      break
+    }
+    case 'revenue': {
+      const revenue = orderRevenue(rule.value)
+      if (operator === undefined) {
+        break
+      }
+      const amount = revenue.amount === undefined ? {} : { amount: revenue.amount }
+      const currency = revenue.currency === undefined ? {} : { currency: revenue.currency }
+      const span = revenue.withinDays === undefined ? {} : { withinDays: revenue.withinDays }
+      const line = revenue.filter === undefined ? {} : { line: revenue.filter }
+      leaf = [
+        {
+          kind: 'order',
+          test: { measure: 'revenue', operator, ...amount, ...currency, ...span, ...line },
+        },
+      ]
+      break
+    }
+    case 'last': {
+      const last = orderLast(rule.value)
+      const when = takes(leafTests.orderLast, toTest(rule.operator, last.when, timeZone))
+      const line = last.filter === undefined ? {} : { line: last.filter }
+      if (when?.kind === 'moment' || when?.kind === 'withinLast') {
+        leaf = [{ kind: 'order', test: { measure: 'last', when, ...line } }]
+      }
+      break
+    }
+    case undefined:
+      break
+  }
+  return leaf
+}
+
 const senderByName = byName(MessageSender)
 
 // toSentByLeaf reads a builder rule as the test that the sender its field names, picked as the
@@ -696,6 +893,7 @@ type LeafKind = Exclude<NodeDraft['kind'], 'group'>
 // the leaf takes. tsc checks that every kind of leaf is here.
 const leaves: Record<LeafKind, (rule: RuleType, timeZone?: string) => NodeDraft[]> = {
   event: (rule) => toEventLeaf(eventActionOf(rule.field), rule),
+  order: toOrderLeaf,
   tag: (rule) =>
     toHaveLeaf(rule, (operator) => ({ kind: 'tag', name: textOf(rule.value), operator })),
   channelState: toChannelStateLeaf,
@@ -735,6 +933,9 @@ const subjectKinds = new Map<string, LeafKind>(
 export function leafKindOf(field: string): LeafKind | undefined {
   if (field.startsWith(eventFieldPrefix)) {
     return 'event'
+  }
+  if (field.startsWith(orderFieldPrefix)) {
+    return 'order'
   }
   if (field.startsWith(customFieldIdPrefix)) {
     return 'customField'
@@ -810,17 +1011,18 @@ const conditionSchemas: { [P in ConditionPlace]: z.ZodType<PlaceConditions[P]> }
   branch: zBranchConditionInput,
   waitForEvent: zWaitForEventConditionInput,
   eventFilter: zEventFilterInput,
+  lineFilter: zLineFilterInput,
 }
 
 // toCondition is the draft as the place's Condition, or undefined while a count, a number, a day,
 // a window or a property's key is blank, or while it holds what the place does not admit: the
-// generated schema decides. An Event filter's property tests name no subject (subjectless).
+// generated schema decides. An Event filter's and a line filter's property tests name no subject (subjectless).
 export function toCondition<P extends ConditionPlace>(
   draft: ConditionDraft,
   place: P,
 ): PlaceConditions[P] | undefined {
   const parsed = conditionSchemas[place].safeParse(
-    place === 'eventFilter' ? subjectless(draft) : draft,
+    isFilterPlace(place) ? subjectless(draft) : draft,
   )
   return parsed.success ? parsed.data : undefined
 }

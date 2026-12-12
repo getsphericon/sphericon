@@ -20,6 +20,9 @@ type FinancialInput struct {
 	Currency    string    `json:"currency,omitempty"`
 	OccurredAt  time.Time `json:"occurredAt"`
 	SourceRowID int64     `json:"sourceRowId,omitempty"`
+	// Lines are the lines of the products of a Completed or Updated: null when it sent none, which
+	// differs from an empty list that says the Order has no line. They hold no personal identifier.
+	Lines []Line `json:"lines,omitzero"`
 }
 
 // FinancialInputOf selects the validated financial properties while the original Event and its
@@ -33,7 +36,7 @@ func FinancialInputOf(p events.Published) (FinancialInput, error) {
 	ws := p.Envelope.WorkspaceID
 	in := FinancialInput{
 		Action: action, OrderID: parsed.OrderID, Currency: parsed.Currency, Total: parsed.Decimal,
-		RefundKey: parsed.refundKey(ws), OccurredAt: p.Envelope.OccurredAt,
+		RefundKey: parsed.refundKey(ws), OccurredAt: p.Envelope.OccurredAt, Lines: parsed.Lines,
 	}
 	switch {
 	case action == ActionCompleted:
@@ -68,6 +71,9 @@ func (in FinancialInput) OrderEvent() events.OrderEvent {
 	}
 	if in.RefundKey != "" {
 		props[propRefundID] = in.RefundKey
+	}
+	if in.Lines != nil {
+		props[propProducts] = productsOf(in.Lines)
 	}
 	return events.OrderEvent{Action: in.Action, Properties: props, OccurredAt: in.OccurredAt, EventID: in.EventKey}
 }

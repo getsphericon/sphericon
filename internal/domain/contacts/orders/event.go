@@ -40,6 +40,7 @@ const (
 	propTotal    = "total"
 	propCurrency = "currency"
 	propRefundID = "refund_id"
+	propProducts = "products"
 )
 
 // Parsed is what an order Event says, with its amount in the minor unit of its currency.
@@ -57,6 +58,9 @@ type Parsed struct {
 	Total   int64
 	// RefundID is the optional `refund_id` of an Order Refunded, "" when it sent none.
 	RefundID string
+	// Lines are the lines of an Order Completed or Order Updated that sent its products: nil when
+	// it sent none, never nil (maybe empty) when it did. Parse reads them with the rest.
+	Lines []Line
 }
 
 // ErrInvalidEvent is an order Event whose properties are refused; With says why, worded
@@ -112,16 +116,23 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 		}
 		p.RefundID = refundID
 	}
+	if action == ActionCompleted || action == ActionUpdated {
+		p.Lines = LinesOf(props)
+	}
 	return p, nil
 }
 
-// Read is the properties Sphericon reads, for a held Event to keep.
+// Read is the properties Sphericon reads, for a held Event to keep: the products of an Order Updated
+// as their lines, so nothing else of a product is kept.
 func Read(props map[string]any) map[string]any {
-	kept := make(map[string]any, 4)
+	kept := make(map[string]any, 5)
 	for _, name := range []string{propOrderID, propTotal, propCurrency, propRefundID} {
 		if v, ok := props[name]; ok {
 			kept[name] = v
 		}
+	}
+	if lines := LinesOf(props); lines != nil {
+		kept[propProducts] = productsOf(lines)
 	}
 	return kept
 }

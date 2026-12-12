@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .custom_field_leaf import CustomFieldLeaf
     from .engagement_tracking_leaf import EngagementTrackingLeaf
     from .event_leaf import EventLeaf
+    from .order_leaf import OrderLeaf
     from .tag_leaf import TagLeaf
     from .wait_for_event_condition import WaitForEventCondition
     from .wait_for_event_property_leaf import WaitForEventPropertyLeaf
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 @dataclass
 class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, TagLeaf, WaitForEventCondition, WaitForEventPropertyLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, TagLeaf, WaitForEventCondition, WaitForEventPropertyLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -36,6 +37,8 @@ class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     engagement_tracking_leaf: Optional[EngagementTrackingLeaf] = None
     # Composed type representation for type EventLeaf
     event_leaf: Optional[EventLeaf] = None
+    # Composed type representation for type OrderLeaf
+    order_leaf: Optional[OrderLeaf] = None
     # Composed type representation for type TagLeaf
     tag_leaf: Optional[TagLeaf] = None
     # Composed type representation for type WaitForEventCondition
@@ -82,6 +85,10 @@ class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .event_leaf import EventLeaf
 
             result.event_leaf = EventLeaf()
+        elif mapping_value and mapping_value.casefold() == "order".casefold():
+            from .order_leaf import OrderLeaf
+
+            result.order_leaf = OrderLeaf()
         elif mapping_value and mapping_value.casefold() == "tag".casefold():
             from .tag_leaf import TagLeaf
 
@@ -107,6 +114,7 @@ class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .custom_field_leaf import CustomFieldLeaf
         from .engagement_tracking_leaf import EngagementTrackingLeaf
         from .event_leaf import EventLeaf
+        from .order_leaf import OrderLeaf
         from .tag_leaf import TagLeaf
         from .wait_for_event_condition import WaitForEventCondition
         from .wait_for_event_property_leaf import WaitForEventPropertyLeaf
@@ -123,6 +131,8 @@ class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.engagement_tracking_leaf.get_field_deserializers()
         if self.event_leaf:
             return self.event_leaf.get_field_deserializers()
+        if self.order_leaf:
+            return self.order_leaf.get_field_deserializers()
         if self.tag_leaf:
             return self.tag_leaf.get_field_deserializers()
         if self.wait_for_event_condition:
@@ -151,6 +161,8 @@ class WaitForEventConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.engagement_tracking_leaf)
         elif self.event_leaf is not None:
             writer.write_object_value(None, self.event_leaf)
+        elif self.order_leaf is not None:
+            writer.write_object_value(None, self.order_leaf)
         elif self.tag_leaf is not None:
             writer.write_object_value(None, self.tag_leaf)
         elif self.wait_for_event_condition is not None:

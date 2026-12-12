@@ -2,7 +2,7 @@
 // tests on a Contact, the type of the document the Condition columns hold. Each place a Condition
 // is used has a type of its own over the same document, since each admits its own leaves (ADR
 // 0181): a Segment's (Segment), a Rule's (Rule), a Branch path's (Branch), a Wait for event's
-// (WaitForEvent) and an Event matcher's filter (EventFilter).
+// (WaitForEvent) an Event matcher's filter (EventFilter) and an `order` test's line filter (LineFilter).
 // internal/domain/contacts/condition decodes the tree of each place and compiles a Segment's and a
 // Rule's to a Contact predicate, a filter to an SQL/JSON path (ADR 0180). Its vocabulary (the kinds of entry, test
 // and source each place and leaf admits, the operators, the attributes) is generated from the
@@ -40,9 +40,13 @@ type WaitForEvent struct{ Group }
 // it is about, which name no subject, under groups.
 type EventFilter struct{ Group }
 
+// LineFilter is the filter of an `order` test (ADR 0162, ADR 0180): the Event filter's property tests
+// over the keys of one line of an Order, under groups, with no sent-by test.
+type LineFilter struct{ Group }
+
 // Place is the type of a Condition of one place.
 type Place interface {
-	Segment | Rule | Branch | WaitForEvent | EventFilter
+	Segment | Rule | Branch | WaitForEvent | EventFilter | LineFilter
 }
 
 // Empty is the Condition with no tests, which matches every Contact.
@@ -51,7 +55,7 @@ func Empty() Group {
 }
 
 // Size counts the nodes of the group: itself and every nested group and leaf, at any depth, and the
-// nodes of an event leaf's filter, so a filter does not hide tests from the bound on a Condition's
+// nodes of an event leaf's filter and an order leaf's line filter, so a filter does not hide tests from the bound on a Condition's
 // size. A malformed entry counts as one node.
 func (g Group) Size() int {
 	n := 1
@@ -64,9 +68,17 @@ func (g Group) Size() int {
 		n++
 		var leaf struct {
 			Filter *Group `json:"filter"`
+			Test   struct {
+				Line *Group `json:"line"`
+			} `json:"test"`
 		}
-		if json.Unmarshal(raw, &leaf) == nil && leaf.Filter != nil {
-			n += leaf.Filter.Size()
+		if json.Unmarshal(raw, &leaf) == nil {
+			if leaf.Filter != nil {
+				n += leaf.Filter.Size()
+			}
+			if leaf.Test.Line != nil {
+				n += leaf.Test.Line.Size()
+			}
 		}
 	}
 	return n

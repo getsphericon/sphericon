@@ -14,13 +14,14 @@ if TYPE_CHECKING:
     from .custom_field_leaf import CustomFieldLeaf
     from .engagement_tracking_leaf import EngagementTrackingLeaf
     from .event_leaf import EventLeaf
+    from .order_leaf import OrderLeaf
     from .step_message_leaf import StepMessageLeaf
     from .tag_leaf import TagLeaf
 
 @dataclass
 class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, BranchCondition, BranchPropertyLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, StepMessageLeaf, TagLeaf
+    Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, BranchCondition, BranchPropertyLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, StepMessageLeaf, TagLeaf
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -41,6 +42,8 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
     engagement_tracking_leaf: Optional[EngagementTrackingLeaf] = None
     # Composed type representation for type EventLeaf
     event_leaf: Optional[EventLeaf] = None
+    # Composed type representation for type OrderLeaf
+    order_leaf: Optional[OrderLeaf] = None
     # Composed type representation for type StepMessageLeaf
     step_message_leaf: Optional[StepMessageLeaf] = None
     # Composed type representation for type TagLeaf
@@ -93,6 +96,10 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             from .event_leaf import EventLeaf
 
             result.event_leaf = EventLeaf()
+        elif mapping_value and mapping_value.casefold() == "order".casefold():
+            from .order_leaf import OrderLeaf
+
+            result.order_leaf = OrderLeaf()
         elif mapping_value and mapping_value.casefold() == "stepMessage".casefold():
             from .step_message_leaf import StepMessageLeaf
 
@@ -116,6 +123,7 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
         from .custom_field_leaf import CustomFieldLeaf
         from .engagement_tracking_leaf import EngagementTrackingLeaf
         from .event_leaf import EventLeaf
+        from .order_leaf import OrderLeaf
         from .step_message_leaf import StepMessageLeaf
         from .tag_leaf import TagLeaf
 
@@ -135,6 +143,8 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             return self.engagement_tracking_leaf.get_field_deserializers()
         if self.event_leaf:
             return self.event_leaf.get_field_deserializers()
+        if self.order_leaf:
+            return self.order_leaf.get_field_deserializers()
         if self.step_message_leaf:
             return self.step_message_leaf.get_field_deserializers()
         if self.tag_leaf:
@@ -165,6 +175,8 @@ class BranchConditionNode(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.engagement_tracking_leaf)
         elif self.event_leaf is not None:
             writer.write_object_value(None, self.event_leaf)
+        elif self.order_leaf is not None:
+            writer.write_object_value(None, self.order_leaf)
         elif self.step_message_leaf is not None:
             writer.write_object_value(None, self.step_message_leaf)
         elif self.tag_leaf is not None:

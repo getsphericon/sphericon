@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
 
@@ -34,11 +33,11 @@ type performFunc func(ctx context.Context, tb testing.TB, tx *sql.Tx, job *river
 type performers map[string]performFunc
 
 // add registers worker under the kind of its args, worked with the worker client's configuration
-// (jobs.WorkerConfig over the Workspaces ws).
-func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, ws *workspaces.Module, worker river.Worker[T]) {
+// cfg (jobs.WorkerConfig).
+func add[T river.JobArgs](tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, worker river.Worker[T]) {
 	tb.Helper()
 	var args T
-	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), jobs.WorkerConfig(ws), worker).WorkJob
+	p[args.Kind()] = rivertest.NewWorker(tb, riverdatabasesql.New(sqlDB), cfg, worker).WorkJob
 }
 
 // PerformEnqueuedJobs works the jobs waiting in the test's queue, oldest first, each by its real

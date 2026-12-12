@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -74,6 +75,24 @@ func (_u *OrderUpdate) SetNillableContactID(v *int64) *OrderUpdate {
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *OrderUpdate) ClearContactID() *OrderUpdate {
 	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetLines sets the "lines" field.
+func (_u *OrderUpdate) SetLines(v []map[string]interface{}) *OrderUpdate {
+	_u.mutation.SetLines(v)
+	return _u
+}
+
+// AppendLines appends value to the "lines" field.
+func (_u *OrderUpdate) AppendLines(v []map[string]interface{}) *OrderUpdate {
+	_u.mutation.AppendLines(v)
+	return _u
+}
+
+// ClearLines clears the value of the "lines" field.
+func (_u *OrderUpdate) ClearLines() *OrderUpdate {
+	_u.mutation.ClearLines()
 	return _u
 }
 
@@ -410,6 +429,17 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(order.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Lines(); ok {
+		_spec.SetField(order.FieldLines, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedLines(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, order.FieldLines, value)
+		})
+	}
+	if _u.mutation.LinesCleared() {
+		_spec.ClearField(order.FieldLines, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.CreditedClickAt(); ok {
 		_spec.SetField(order.FieldCreditedClickAt, field.TypeTime, value)
 	}
@@ -692,6 +722,24 @@ func (_u *OrderUpdateOne) SetNillableContactID(v *int64) *OrderUpdateOne {
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *OrderUpdateOne) ClearContactID() *OrderUpdateOne {
 	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetLines sets the "lines" field.
+func (_u *OrderUpdateOne) SetLines(v []map[string]interface{}) *OrderUpdateOne {
+	_u.mutation.SetLines(v)
+	return _u
+}
+
+// AppendLines appends value to the "lines" field.
+func (_u *OrderUpdateOne) AppendLines(v []map[string]interface{}) *OrderUpdateOne {
+	_u.mutation.AppendLines(v)
+	return _u
+}
+
+// ClearLines clears the value of the "lines" field.
+func (_u *OrderUpdateOne) ClearLines() *OrderUpdateOne {
+	_u.mutation.ClearLines()
 	return _u
 }
 
@@ -1057,6 +1105,17 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(order.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Lines(); ok {
+		_spec.SetField(order.FieldLines, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedLines(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, order.FieldLines, value)
+		})
+	}
+	if _u.mutation.LinesCleared() {
+		_spec.ClearField(order.FieldLines, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.CreditedClickAt(); ok {
 		_spec.SetField(order.FieldCreditedClickAt, field.TypeTime, value)

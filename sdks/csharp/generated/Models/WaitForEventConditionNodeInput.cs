@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttributeLeafInput"/>, <see cref="global::Sphericon.Generated.Models.BirthdayLeafInput"/>, <see cref="global::Sphericon.Generated.Models.ChannelStateLeafInput"/>, <see cref="global::Sphericon.Generated.Models.CustomFieldLeafInput"/>, <see cref="global::Sphericon.Generated.Models.EngagementTrackingLeafInput"/>, <see cref="global::Sphericon.Generated.Models.EventLeafInput"/>, <see cref="global::Sphericon.Generated.Models.TagLeafInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventConditionInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventPropertyLeafInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttributeLeafInput"/>, <see cref="global::Sphericon.Generated.Models.BirthdayLeafInput"/>, <see cref="global::Sphericon.Generated.Models.ChannelStateLeafInput"/>, <see cref="global::Sphericon.Generated.Models.CustomFieldLeafInput"/>, <see cref="global::Sphericon.Generated.Models.EngagementTrackingLeafInput"/>, <see cref="global::Sphericon.Generated.Models.EventLeafInput"/>, <see cref="global::Sphericon.Generated.Models.OrderLeafInput"/>, <see cref="global::Sphericon.Generated.Models.TagLeafInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventConditionInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventPropertyLeafInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WaitForEventConditionNodeInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -112,6 +112,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("EventLeafInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.OrderLeafInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.OrderLeafInput? OrderLeafInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderLeafInput?>("OrderLeafInput"); }
+            set { BackingStore?.Set("OrderLeafInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.OrderLeafInput OrderLeafInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OrderLeafInput>("OrderLeafInput"); }
+            set { BackingStore?.Set("OrderLeafInput", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.TagLeafInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -201,6 +217,10 @@ namespace Sphericon.Generated.Models
             {
                 result.EventLeafInput = new global::Sphericon.Generated.Models.EventLeafInput();
             }
+            else if("order".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.OrderLeafInput = new global::Sphericon.Generated.Models.OrderLeafInput();
+            }
             else if("tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.TagLeafInput = new global::Sphericon.Generated.Models.TagLeafInput();
@@ -244,6 +264,10 @@ namespace Sphericon.Generated.Models
             else if(EventLeafInput != null)
             {
                 return EventLeafInput.GetFieldDeserializers();
+            }
+            else if(OrderLeafInput != null)
+            {
+                return OrderLeafInput.GetFieldDeserializers();
             }
             else if(TagLeafInput != null)
             {
@@ -289,6 +313,10 @@ namespace Sphericon.Generated.Models
             else if(EventLeafInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.EventLeafInput>(null, EventLeafInput);
+            }
+            else if(OrderLeafInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.OrderLeafInput>(null, OrderLeafInput);
             }
             else if(TagLeafInput != null)
             {

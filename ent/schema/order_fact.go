@@ -33,6 +33,9 @@ func (OrderFact) Fields() []ent.Field {
 		field.Time("occurred_at").Annotations(Attribute(reasonHistory)).Immutable(),
 		orderSubmicroNanos(),
 		field.String("event_key").NotEmpty().Immutable(),
+		// The lines of the products a Completed or Updated sent (ADR 0162), null when it sent none:
+		// the restatement in source order gives the Order those of the last fact that has them.
+		field.JSON("lines", []map[string]any{}).Optional().Immutable(),
 		field.String("refund_key").Optional().Nillable().NotEmpty().Immutable(),
 	}
 }

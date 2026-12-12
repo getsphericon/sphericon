@@ -131,9 +131,12 @@ function SegmentDetail() {
 function SegmentCondition({ condition }: { condition: SiteSegmentResource['condition'] }) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
-  const { formatDay, formatNumber } = useFormat()
+  const { formatDay, formatNumber, formatMoney } = useFormat()
   const timeZone = useTimeZone()
-  const text = conditionText({ t, labelOf, formatDay, formatNumber, timeZone }, condition)
+  const text = conditionText(
+    { t, labelOf, formatDay, formatNumber, formatMoney, timeZone },
+    condition,
+  )
   return (
     <Tooltip label={text} multiline maw={480}>
       <Text size="sm" lineClamp={2}>

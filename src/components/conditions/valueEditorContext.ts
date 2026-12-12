@@ -16,13 +16,27 @@ export interface EventFilterEditorProps {
   onChange: (filter: ConditionDraft) => void
 }
 
+// The editor of the filter of an order test's lines (ADR 0162): the builder of a line filter, whose
+// keys are the keys of a line.
+export interface LineFilterEditorProps {
+  workspaceId: string
+  // The builder's name to assistive technology (ConditionBuilder's label).
+  label: string
+  value: AnyCondition | ConditionDraft
+  onChange: (filter: ConditionDraft) => void
+}
+
 // What the builder hands its value editor through the query builder's context.
 export interface ValueEditorContext {
   propertyValues?: PropertyValues
   // The keys seen on recent Events of the action a filter is about: a suggestion, not a limit.
   propertyKeys?: readonly string[]
+  // Whether propertyKeys are the only keys there are, so the key is chosen from them, not typed.
+  onlyPropertyKeys?: boolean
   // The Workspace and the Event filter editor, which an event test's value editor reads; absent in
   // a builder that tests no Contact.
   workspaceId?: string
   eventFilterEditor?: ComponentType<EventFilterEditorProps>
+  // The line filter editor, which an order test's value editor reads; absent where no order test is.
+  lineFilterEditor?: ComponentType<LineFilterEditorProps>
 }

@@ -18015,6 +18015,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/BranchPropertyLeaf"
           },
           {
@@ -18031,6 +18034,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/BranchPropertyLeaf",
             "stepMessage": "#/components/schemas/StepMessageLeaf",
             "group": "#/components/schemas/BranchCondition"
@@ -18066,6 +18070,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/BranchPropertyLeafInput"
           },
           {
@@ -18082,6 +18089,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/BranchPropertyLeafInput",
             "stepMessage": "#/components/schemas/StepMessageLeafInput",
             "group": "#/components/schemas/BranchConditionInput"
@@ -28474,6 +28482,141 @@
         "type": "string",
         "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
       },
+      "LineFilter": {
+        "type": "object",
+        "required": ["kind", "combinator", "entries"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["group"]
+          },
+          "combinator": {
+            "$ref": "#/components/schemas/ConditionCombinator",
+            "description": "How the entries combine"
+          },
+          "not": {
+            "type": "boolean",
+            "description": "Negate the whole group"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineFilterNode"
+            },
+            "description": "The group's tests and nested groups"
+          }
+        },
+        "description": "The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one\nline of an Order. An Order passes when one of its lines matches."
+      },
+      "LineFilterInput": {
+        "type": "object",
+        "required": ["kind", "combinator", "entries"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["group"]
+          },
+          "combinator": {
+            "$ref": "#/components/schemas/ConditionCombinator",
+            "description": "How the entries combine"
+          },
+          "not": {
+            "type": "boolean",
+            "description": "Negate the whole group"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineFilterNodeInput"
+            },
+            "description": "The group's tests and nested groups"
+          }
+        },
+        "description": "The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one\nline of an Order. An Order passes when one of its lines matches.",
+        "additionalProperties": false
+      },
+      "LineFilterNode": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LineFilter"
+          },
+          {
+            "$ref": "#/components/schemas/LineFilterPropertyLeaf"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "property": "#/components/schemas/LineFilterPropertyLeaf",
+            "group": "#/components/schemas/LineFilter"
+          }
+        },
+        "description": "An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.\nA line holds no sender and no Contact, so nothing else is admitted (ADR 0180)."
+      },
+      "LineFilterNodeInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LineFilterInput"
+          },
+          {
+            "$ref": "#/components/schemas/LineFilterPropertyLeafInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "property": "#/components/schemas/LineFilterPropertyLeafInput",
+            "group": "#/components/schemas/LineFilterInput"
+          }
+        },
+        "description": "An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.\nA line holds no sender and no Contact, so nothing else is admitted (ADR 0180)."
+      },
+      "LineFilterPropertyLeaf": {
+        "type": "object",
+        "required": ["kind", "key", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "$ref": "#/components/schemas/LineKey",
+            "description": "The line's key"
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTest",
+            "description": "What it asks of the key's value"
+          }
+        },
+        "description": "A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`\nis a key of a line."
+      },
+      "LineFilterPropertyLeafInput": {
+        "type": "object",
+        "required": ["kind", "key", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "$ref": "#/components/schemas/LineKey",
+            "description": "The line's key"
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTestInput",
+            "description": "What it asks of the key's value"
+          }
+        },
+        "description": "A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`\nis a key of a line.",
+        "additionalProperties": false
+      },
+      "LineKey": {
+        "type": "string",
+        "enum": ["product_id", "sku", "name", "category", "brand", "variant", "quantity", "price"],
+        "description": "A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests"
+      },
       "LinkClickWebhookData": {
         "type": "object",
         "required": [
@@ -29500,6 +29643,294 @@
           "imported"
         ],
         "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)"
+      },
+      "OrderCountTest": {
+        "type": "object",
+        "required": ["measure", "operator", "times"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["count"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the count is bounded"
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "The bound: zero or more"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Count only the Orders placed in the last this many days; absent counts all time"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilter",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
+          }
+        },
+        "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162)."
+      },
+      "OrderCountTestInput": {
+        "type": "object",
+        "required": ["measure", "operator", "times"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["count"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the count is bounded"
+          },
+          "times": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "description": "The bound: zero or more"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Count only the Orders placed in the last this many days; absent counts all time"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilterInput",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the measure is taken over the Orders that pass, whole."
+          }
+        },
+        "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162).",
+        "additionalProperties": false
+      },
+      "OrderLastTest": {
+        "type": "object",
+        "required": ["measure", "when"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["last"]
+          },
+          "when": {
+            "$ref": "#/components/schemas/OrderLastWhen",
+            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilter",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
+          }
+        },
+        "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)"
+      },
+      "OrderLastTestInput": {
+        "type": "object",
+        "required": ["measure", "when"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["last"]
+          },
+          "when": {
+            "$ref": "#/components/schemas/OrderLastWhenInput",
+            "description": "Before or after a moment, or within the last days, of the placement of the last Order"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilterInput",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the last Order is the last of those that pass."
+          }
+        },
+        "description": "A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled\nones, matches none of them (ADR 0162)",
+        "additionalProperties": false
+      },
+      "OrderLastWhen": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentTest"
+          },
+          {
+            "$ref": "#/components/schemas/WithinLastTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentTest",
+            "withinLast": "#/components/schemas/WithinLastTest"
+          }
+        },
+        "description": "When the last Order was placed, as a moment test or a window: before or after a moment, or\nwithin the last days, by `kind`"
+      },
+      "OrderLastWhenInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MomentTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/WithinLastTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "moment": "#/components/schemas/MomentTestInput",
+            "withinLast": "#/components/schemas/WithinLastTestInput"
+          }
+        },
+        "description": "When the last Order was placed, as a moment test or a window, by `kind`"
+      },
+      "OrderLeaf": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["order"]
+          },
+          "test": {
+            "$ref": "#/components/schemas/OrderTest",
+            "description": "What it measures and the bound"
+          }
+        },
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`."
+      },
+      "OrderLeafInput": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["order"]
+          },
+          "test": {
+            "$ref": "#/components/schemas/OrderTestInput",
+            "description": "What it measures and the bound"
+          }
+        },
+        "description": "A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.\nThe window and the last one read an Order's placement time, the source time of its\n`Order Completed`.",
+        "additionalProperties": false
+      },
+      "OrderRevenueTest": {
+        "type": "object",
+        "required": ["measure", "operator", "amount", "currency"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["revenue"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the revenue is bounded"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode",
+            "description": "The currency of the Orders summed and of the bound"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Sum only the Orders placed in the last this many days; absent sums all time"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilter",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
+          }
+        },
+        "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162)."
+      },
+      "OrderRevenueTestInput": {
+        "type": "object",
+        "required": ["measure", "operator", "amount", "currency"],
+        "properties": {
+          "measure": {
+            "type": "string",
+            "enum": ["revenue"]
+          },
+          "operator": {
+            "$ref": "#/components/schemas/EventCountOperator",
+            "description": "How the revenue is bounded"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode",
+            "description": "The currency of the Orders summed and of the bound"
+          },
+          "withinDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "description": "Sum only the Orders placed in the last this many days; absent sums all time"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineFilterInput",
+            "description": "Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An\nOrder without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts."
+          }
+        },
+        "description": "A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,\nover all time or within the last `withinDays` days of their placement. It sums the net revenue of\nthe Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund\nmade after the window included; nothing is converted, and the Workspace's reporting currency is\nnot read (ADR 0162).",
+        "additionalProperties": false
+      },
+      "OrderTest": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OrderCountTest"
+          },
+          {
+            "$ref": "#/components/schemas/OrderRevenueTest"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLastTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "measure",
+          "mapping": {
+            "count": "#/components/schemas/OrderCountTest",
+            "revenue": "#/components/schemas/OrderRevenueTest",
+            "last": "#/components/schemas/OrderLastTest"
+          }
+        },
+        "description": "What an `order` test measures, by `measure`"
+      },
+      "OrderTestInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OrderCountTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrderRevenueTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLastTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "measure",
+          "mapping": {
+            "count": "#/components/schemas/OrderCountTestInput",
+            "revenue": "#/components/schemas/OrderRevenueTestInput",
+            "last": "#/components/schemas/OrderLastTestInput"
+          }
+        },
+        "description": "What an `order` test measures, by `measure`"
       },
       "PathStep": {
         "type": "object",
@@ -30730,6 +31161,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/RulePropertyLeaf"
           }
         ],
@@ -30743,6 +31177,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/RulePropertyLeaf",
             "group": "#/components/schemas/RuleCondition"
           }
@@ -30777,6 +31212,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/RulePropertyLeafInput"
           }
         ],
@@ -30790,6 +31228,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/RulePropertyLeafInput",
             "group": "#/components/schemas/RuleConditionInput"
           }
@@ -31377,6 +31816,9 @@
           },
           {
             "$ref": "#/components/schemas/EventLeaf"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLeaf"
           }
         ],
         "discriminator": {
@@ -31389,6 +31831,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "group": "#/components/schemas/SegmentCondition"
           }
         },
@@ -31420,6 +31863,9 @@
           },
           {
             "$ref": "#/components/schemas/EventLeafInput"
+          },
+          {
+            "$ref": "#/components/schemas/OrderLeafInput"
           }
         ],
         "discriminator": {
@@ -31432,6 +31878,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "group": "#/components/schemas/SegmentConditionInput"
           }
         },
@@ -36924,6 +37371,9 @@
             "$ref": "#/components/schemas/EventLeaf"
           },
           {
+            "$ref": "#/components/schemas/OrderLeaf"
+          },
+          {
             "$ref": "#/components/schemas/WaitForEventPropertyLeaf"
           }
         ],
@@ -36937,6 +37387,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
+            "order": "#/components/schemas/OrderLeaf",
             "property": "#/components/schemas/WaitForEventPropertyLeaf",
             "group": "#/components/schemas/WaitForEventCondition"
           }
@@ -36971,6 +37422,9 @@
             "$ref": "#/components/schemas/EventLeafInput"
           },
           {
+            "$ref": "#/components/schemas/OrderLeafInput"
+          },
+          {
             "$ref": "#/components/schemas/WaitForEventPropertyLeafInput"
           }
         ],
@@ -36984,6 +37438,7 @@
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
+            "order": "#/components/schemas/OrderLeafInput",
             "property": "#/components/schemas/WaitForEventPropertyLeafInput",
             "group": "#/components/schemas/WaitForEventConditionInput"
           }

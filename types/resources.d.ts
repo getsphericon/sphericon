@@ -1108,6 +1108,9 @@ export default interface Resources {
       },
       "fields": {
         "birthday": "Birthday",
+        "orderCount": "Number of Orders",
+        "orderLast": "Last Order placed",
+        "orderRevenue": "Net revenue of Orders",
         "property": "Event property",
         "tag": "Tag"
       },
@@ -1133,6 +1136,10 @@ export default interface Resources {
       "presenceOperators": {
         "notSet": "is not set",
         "set": "is set"
+      },
+      "revenueOperators": {
+        "atLeast": "at least",
+        "atMost": "at most"
       },
       "sentBy": {
         "automation": "Sent by automation",
@@ -2797,8 +2804,17 @@ export default interface Resources {
         "hasTag": "Has tag \"{{name}}\"",
         "inLastDays": "{{test}} in the last day" | "{{test}} in the last {{count, number}} days",
         "never": "{{event}} never",
+        "noOrders": "No Orders",
         "not": "not ({{condition}})",
         "or": "or",
+        "orderAtLeast": "At least {{count, number}} Order" | "At least {{count, number}} Orders",
+        "orderAtMost": "At most {{count, number}} Order" | "At most {{count, number}} Orders",
+        "orderLast": "Last Order placed",
+        "orderRevenueAtLeast": "Order revenue at least {{amount}}",
+        "orderRevenueAtMost": "Order revenue at most {{amount}}",
+        "orderRevenueWithAtLeast": "Revenue of Orders with {{filter}} at least {{amount}}",
+        "orderRevenueWithAtMost": "Revenue of Orders with {{filter}} at most {{amount}}",
+        "orderWith": "{{test}}, with a line where {{filter}}",
         "where": "{{test}}, where {{filter}}",
         "withinLast": "{{subject}} within the last day" | "{{subject}} within the last {{count, number}} days"
       },
@@ -2815,16 +2831,29 @@ export default interface Resources {
       "eventWindowEver": "∞",
       "eventWindowLabel": "In the last (days)",
       "eventWindowLead": "in the last",
+      "lineFilterButton": "Filter by lines",
+      "lineFilterDone": "Done",
+      "lineFilterTests": "Lines (1 test)" | "Lines ({{count, number}} tests)",
+      "lineFilterTitle": "Orders with a line that matches",
       "loadMoreContacts": "Load more contacts",
       "matchesEveryContact": "Every contact",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
       "noMatchingContacts": "No contacts match this segment",
       "noRecords": "No segments yet",
+      "orderCountLabel": "Orders",
+      "orderCountUnit": "Order" | "Orders",
+      "orderRevenueAmountLabel": "Amount",
+      "orderRevenueCurrencyLabel": "Currency",
+      "orderRevenueCurrencyPlaceholder": "Choose a currency",
+      "orderRevenueWithLines": "revenue of Orders with…",
       "previewButton": "Preview segment",
       "previewCount": "{{count, number}} matching contact" | "{{count, number}} matching contacts",
       "previewUnknownEngagement": "{{count, number}} contact left out: its opens and clicks are not tracked" | "{{count, number}} contacts left out: their opens and clicks are not tracked",
       "propertyKeyLabel": "Event property name",
+      "subjectLastOrder": "Last Order placed",
+      "subjectOrderRevenue": "Order revenue",
+      "subjectOrders": "Orders",
       "subjectTag": "Tag {{name}}"
     },
     "settings": {

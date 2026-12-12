@@ -500,6 +500,7 @@ var infraPackage = do.Package(
 			Passkeys:             do.MustInvoke[*passkeys.Module](i),
 			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
 			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
+			Bus:                  do.MustInvoke[*events.Bus](i),
 			InstanceActivity:     do.MustInvoke[*instanceactivity.UseCase](i),
 			ContactImports:       do.MustInvoke[*contactimports.Module](i),
 			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),

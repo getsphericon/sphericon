@@ -33,6 +33,7 @@ const orderOver100 = `{"action":"order.created","filter":{"kind":"group","combin
 // vipOrProCondition is a Wait for event's Condition: the Contact has the Tag vip, or began the
 // Enrollment on a pro plan.
 const vipOrProCondition = `{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"vip","operator":"has"},` +
+	`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2,"withinDays":30}},` +
 	`{"kind":"property","of":{"kind":"trigger"},"key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`
 
 // purchaseWait is a Wait for event named name, with the id given, that waits three days for an

@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .custom_field_leaf_input import CustomFieldLeafInput
     from .engagement_tracking_leaf_input import EngagementTrackingLeafInput
     from .event_leaf_input import EventLeafInput
+    from .order_leaf_input import OrderLeafInput
     from .tag_leaf_input import TagLeafInput
     from .wait_for_event_condition_input import WaitForEventConditionInput
     from .wait_for_event_property_leaf_input import WaitForEventPropertyLeafInput
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 @dataclass
 class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, TagLeafInput, WaitForEventConditionInput, WaitForEventPropertyLeafInput
+    Composed type wrapper for classes AttributeLeafInput, BirthdayLeafInput, ChannelStateLeafInput, CustomFieldLeafInput, EngagementTrackingLeafInput, EventLeafInput, OrderLeafInput, TagLeafInput, WaitForEventConditionInput, WaitForEventPropertyLeafInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -36,6 +37,8 @@ class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable)
     engagement_tracking_leaf_input: Optional[EngagementTrackingLeafInput] = None
     # Composed type representation for type EventLeafInput
     event_leaf_input: Optional[EventLeafInput] = None
+    # Composed type representation for type OrderLeafInput
+    order_leaf_input: Optional[OrderLeafInput] = None
     # Composed type representation for type TagLeafInput
     tag_leaf_input: Optional[TagLeafInput] = None
     # Composed type representation for type WaitForEventConditionInput
@@ -82,6 +85,10 @@ class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable)
             from .event_leaf_input import EventLeafInput
 
             result.event_leaf_input = EventLeafInput()
+        elif mapping_value and mapping_value.casefold() == "order".casefold():
+            from .order_leaf_input import OrderLeafInput
+
+            result.order_leaf_input = OrderLeafInput()
         elif mapping_value and mapping_value.casefold() == "tag".casefold():
             from .tag_leaf_input import TagLeafInput
 
@@ -107,6 +114,7 @@ class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable)
         from .custom_field_leaf_input import CustomFieldLeafInput
         from .engagement_tracking_leaf_input import EngagementTrackingLeafInput
         from .event_leaf_input import EventLeafInput
+        from .order_leaf_input import OrderLeafInput
         from .tag_leaf_input import TagLeafInput
         from .wait_for_event_condition_input import WaitForEventConditionInput
         from .wait_for_event_property_leaf_input import WaitForEventPropertyLeafInput
@@ -123,6 +131,8 @@ class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable)
             return self.engagement_tracking_leaf_input.get_field_deserializers()
         if self.event_leaf_input:
             return self.event_leaf_input.get_field_deserializers()
+        if self.order_leaf_input:
+            return self.order_leaf_input.get_field_deserializers()
         if self.tag_leaf_input:
             return self.tag_leaf_input.get_field_deserializers()
         if self.wait_for_event_condition_input:
@@ -151,6 +161,8 @@ class WaitForEventConditionNodeInput(BackedModel, ComposedTypeWrapper, Parsable)
             writer.write_object_value(None, self.engagement_tracking_leaf_input)
         elif self.event_leaf_input is not None:
             writer.write_object_value(None, self.event_leaf_input)
+        elif self.order_leaf_input is not None:
+            writer.write_object_value(None, self.order_leaf_input)
         elif self.tag_leaf_input is not None:
             writer.write_object_value(None, self.tag_leaf_input)
         elif self.wait_for_event_condition_input is not None:

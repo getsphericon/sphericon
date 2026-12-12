@@ -129,6 +129,12 @@ func (_c *OrderFactCreate) SetEventKey(v string) *OrderFactCreate {
 	return _c
 }
 
+// SetLines sets the "lines" field.
+func (_c *OrderFactCreate) SetLines(v []map[string]interface{}) *OrderFactCreate {
+	_c.mutation.SetLines(v)
+	return _c
+}
+
 // SetRefundKey sets the "refund_key" field.
 func (_c *OrderFactCreate) SetRefundKey(v string) *OrderFactCreate {
 	_c.mutation.SetRefundKey(v)
@@ -340,6 +346,10 @@ func (_c *OrderFactCreate) createSpec() (*OrderFact, *sqlgraph.CreateSpec) {
 		_spec.SetField(orderfact.FieldEventKey, field.TypeString, value)
 		_node.EventKey = value
 	}
+	if value, ok := _c.mutation.Lines(); ok {
+		_spec.SetField(orderfact.FieldLines, field.TypeJSON, value)
+		_node.Lines = value
+	}
 	if value, ok := _c.mutation.RefundKey(); ok {
 		_spec.SetField(orderfact.FieldRefundKey, field.TypeString, value)
 		_node.RefundKey = &value
@@ -480,6 +490,9 @@ func (u *OrderFactUpsertOne) UpdateNewValues() *OrderFactUpsertOne {
 		}
 		if _, exists := u.create.mutation.EventKey(); exists {
 			s.SetIgnore(orderfact.FieldEventKey)
+		}
+		if _, exists := u.create.mutation.Lines(); exists {
+			s.SetIgnore(orderfact.FieldLines)
 		}
 		if _, exists := u.create.mutation.RefundKey(); exists {
 			s.SetIgnore(orderfact.FieldRefundKey)
@@ -751,6 +764,9 @@ func (u *OrderFactUpsertBulk) UpdateNewValues() *OrderFactUpsertBulk {
 			}
 			if _, exists := b.mutation.EventKey(); exists {
 				s.SetIgnore(orderfact.FieldEventKey)
+			}
+			if _, exists := b.mutation.Lines(); exists {
+				s.SetIgnore(orderfact.FieldLines)
 			}
 			if _, exists := b.mutation.RefundKey(); exists {
 				s.SetIgnore(orderfact.FieldRefundKey)

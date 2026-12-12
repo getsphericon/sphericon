@@ -99,6 +99,10 @@ func TestGenerateConditionKindsListsWhatEachUnionAdmitsInItsOrder(t *testing.T) 
 	  "discriminator":{"propertyName":"kind","mapping":{"property":"#/components/schemas/WaitForEventPropertyLeaf","group":"#/components/schemas/WaitForEventCondition"}}},
 	 "EventFilterNode":{"oneOf":[{"$ref":"#/components/schemas/EventFilter"},{"$ref":"#/components/schemas/EventPropertyLeaf"}],
 	  "discriminator":{"propertyName":"kind","mapping":{"property":"#/components/schemas/EventPropertyLeaf","group":"#/components/schemas/EventFilter"}}},
+	 "LineFilterNode":{"oneOf":[{"$ref":"#/components/schemas/LineFilter"},{"$ref":"#/components/schemas/LineFilterPropertyLeaf"}],
+	  "discriminator":{"propertyName":"kind","mapping":{"property":"#/components/schemas/LineFilterPropertyLeaf","group":"#/components/schemas/LineFilter"}}},
+	 "OrderTest":{"oneOf":[{"$ref":"#/components/schemas/OrderCountTest"},{"$ref":"#/components/schemas/OrderLastTest"}],
+	  "discriminator":{"propertyName":"measure","mapping":{"count":"#/components/schemas/OrderCountTest","last":"#/components/schemas/OrderLastTest"}}},
 	 "AttributeTest":{"oneOf":[{"$ref":"#/components/schemas/TextTest"}],"discriminator":{"propertyName":"kind","mapping":{"text":"#/components/schemas/TextTest"}}},
 	 "BirthdayTest":{"oneOf":[{"$ref":"#/components/schemas/WithinLastTest"}],"discriminator":{"propertyName":"kind","mapping":{"withinLast":"#/components/schemas/WithinLastTest"}}},
 	 "CustomFieldTest":{"oneOf":[{"$ref":"#/components/schemas/TextTest"},{"$ref":"#/components/schemas/WithinLastTest"}],
@@ -118,6 +122,8 @@ func TestGenerateConditionKindsListsWhatEachUnionAdmitsInItsOrder(t *testing.T) 
 	require.Regexp(t, `var SegmentKinds = \[\]Kind\{\s+KindGroup,\s+KindTag,\s+\}`, out)
 	require.Regexp(t, `var RuleKinds = \[\]Kind\{\s+KindGroup,\s+KindTag,\s+KindProperty,\s+\}`, out)
 	require.Regexp(t, `var EventFilterKinds = \[\]Kind\{\s+KindGroup,\s+KindProperty,\s+\}`, out)
+	require.Regexp(t, `var LineFilterKinds = \[\]Kind\{\s+KindGroup,\s+KindProperty,\s+\}`, out)
+	require.Regexp(t, `var OrderMeasures = \[\]OrderMeasure\{\s+MeasureCount,\s+MeasureLast,\s+\}`, out)
 	require.Regexp(t, `var CustomFieldTests = \[\]TestKind\{\s+TestText,\s+TestWithinLast,\s+\}`, out)
 	require.Regexp(t, `var EngagementTrackingTests = \[\]TestKind\{\s+TestPresence,\s+\}`, out)
 	require.Regexp(t, `var RuleSources = \[\]Source\{\s+SourceTrigger,\s+\}`, out)

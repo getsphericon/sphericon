@@ -24,6 +24,7 @@ const (
 	destination          = "destination"
 	automationVersion    = "AutomationVersion"
 	workspaceOwner       = "Workspace"
+	conditionOwner       = "internal/domain/contacts/condition"
 	contactImportOwner   = "ContactImport"
 	emailAddress         = "EmailAddress"
 	email                = "email"
@@ -419,18 +420,26 @@ var Bounds = []Bound{
 	{
 		Name: "ConditionWithinDays", Doc: "is how many days back a condition looks: an Event count's window or a moment's within the last days.",
 		Spec: site, Schema: "EventLeafInput", Property: "withinDays",
-		Owners: []string{"internal/domain/contacts/condition"},
+		Owners: []string{conditionOwner},
 	},
 	{Name: "ConditionWithinDays", Spec: site, Schema: "WithinLastTestInput", Property: "days"},
+	{Name: "ConditionWithinDays", Spec: site, Schema: "OrderCountTestInput", Property: "withinDays"},
 	{
 		Name: "ConditionChannelStates", Doc: "are the Channel states a channelState leaf compares the Contact's with.",
 		Spec: site, Schema: "ChannelStateLeafInput", Property: "states",
-		Owners: []string{"internal/domain/contacts/condition"},
+		Owners: []string{conditionOwner},
 	},
 	{
 		Name: "ConditionEventTimes", Doc: "is how many Events of an action a condition leaf counts.",
 		Spec: site, Schema: "EventLeafInput", Property: "times",
-		Owners: []string{"internal/domain/contacts/condition"},
+		Owners: []string{conditionOwner},
+	},
+	{Name: "ConditionEventTimes", Spec: site, Schema: "OrderCountTestInput", Property: "times"},
+	{Name: "ConditionWithinDays", Spec: site, Schema: "OrderRevenueTestInput", Property: "withinDays"},
+	{
+		Name: "ConditionRevenueAmount", Doc: "is the revenue an order test bounds, in the minor unit of its currency.",
+		Spec: site, Schema: "OrderRevenueTestInput", Property: "amount",
+		Owners: []string{conditionOwner},
 	},
 	{
 		Name: "SigningSecret", Doc: "is the Standard Webhooks secret an HTTP step or an http Action signs its calls with.",
@@ -438,7 +447,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "CurrencyCode", Doc: "is an ISO 4217 currency code, a Workspace's reporting currency.",
-		Spec: site, Schema: "CurrencyCode", Owners: []string{workspaceOwner},
+		Spec: site, Schema: "CurrencyCode", Owners: []string{workspaceOwner, conditionOwner},
 	},
 	{
 		Name: "RegionalFormat", Doc: "is the BCP 47 tag of how the app shows a User dates, times and numbers.",

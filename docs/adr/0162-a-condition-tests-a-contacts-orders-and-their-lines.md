@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2469, 2470, 2471, 2472]
+build: [2469, 2470, 2471]
 ---
 
 # A Condition tests a Contact's Orders and their lines
@@ -55,10 +55,11 @@ by purchase activity (total spent, number of orders, product purchased) as condi
 - **A line filter narrows the Orders, not the amount.** The revenue of the Orders with a line for Y is
   their whole net revenue: a refund is not split by line, and a line's `price` times its `quantity` is
   a gross amount that is not revenue. The editor says "revenue of Orders with…", not "spent on…".
-- **An Order whose lines cannot be read has none.** Lines are filled for the Orders already stored from
-  their stored order Events. An Order whose Events are gone (deleted by an Erasure, or by the age limit
-  that ADR 0215 removed) keeps no lines, and a line filter does not match it; its number, revenue and
-  time still count. There is no unknown: a test of an Order's lines is true or false.
+- **An Order recorded before it kept lines has none.** Lines are copied when an order Event is recorded,
+  and nothing fills the Orders already stored: until 1.0 no job carries an earlier release's rows
+  forward ([[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]). An Order without lines
+  matches no line filter; its number, revenue and time still count. There is no unknown: a test of an
+  Order's lines is true or false.
 - **RFM is composed, not built in.** Recency, frequency and value are three `order` tests in one Segment;
   a scoring of them is not part of this decision.
 - **Erasure is unchanged.** An erased Contact's Orders stay anonymous for the revenue reports, and their
@@ -66,7 +67,7 @@ by purchase activity (total spent, number of orders, product purchased) as condi
 
 ## Consequences
 
-- The Order read model gains its lines, filled from the order Events already stored; the Condition
+- The Order read model gains its lines, copied from the order Events recorded from then on; the Condition
   grammar gains the `order` leaf in the contract, its revenue bound an amount with its currency.
 - An Order of a Visitor not yet identified has no Contact, so no Contact's `order` test reads it until
   the Visitor's Orders follow the Contact it is identified as.

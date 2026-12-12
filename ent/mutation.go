@@ -64633,6 +64633,8 @@ type OrderMutation struct {
 	updated_at                     *time.Time
 	order_id                       *string
 	currency                       *string
+	lines                          *[]map[string]interface{}
+	appendlines                    []map[string]interface{}
 	credited_click_at              *time.Time
 	credited_message_id            *int64
 	addcredited_message_id         *int64
@@ -64989,6 +64991,71 @@ func (m *OrderMutation) OldCurrency(ctx context.Context) (v string, err error) {
 // ResetCurrency resets all changes to the "currency" field.
 func (m *OrderMutation) ResetCurrency() {
 	m.currency = nil
+}
+
+// SetLines sets the "lines" field.
+func (m *OrderMutation) SetLines(value []map[string]interface{}) {
+	m.lines = &value
+	m.appendlines = nil
+}
+
+// Lines returns the value of the "lines" field in the mutation.
+func (m *OrderMutation) Lines() (r []map[string]interface{}, exists bool) {
+	v := m.lines
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLines returns the old "lines" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldLines(ctx context.Context) (v []map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLines is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLines requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLines: %w", err)
+	}
+	return oldValue.Lines, nil
+}
+
+// AppendLines adds value to the "lines" field.
+func (m *OrderMutation) AppendLines(value []map[string]interface{}) {
+	m.appendlines = append(m.appendlines, value...)
+}
+
+// AppendedLines returns the list of values that were appended to the "lines" field in this mutation.
+func (m *OrderMutation) AppendedLines() ([]map[string]interface{}, bool) {
+	if len(m.appendlines) == 0 {
+		return nil, false
+	}
+	return m.appendlines, true
+}
+
+// ClearLines clears the value of the "lines" field.
+func (m *OrderMutation) ClearLines() {
+	m.lines = nil
+	m.appendlines = nil
+	m.clearedFields[order.FieldLines] = struct{}{}
+}
+
+// LinesCleared returns if the "lines" field was cleared in this mutation.
+func (m *OrderMutation) LinesCleared() bool {
+	_, ok := m.clearedFields[order.FieldLines]
+	return ok
+}
+
+// ResetLines resets all changes to the "lines" field.
+func (m *OrderMutation) ResetLines() {
+	m.lines = nil
+	m.appendlines = nil
+	delete(m.clearedFields, order.FieldLines)
 }
 
 // SetBroadcastID sets the "broadcast_id" field.
@@ -65627,7 +65694,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -65645,6 +65712,9 @@ func (m *OrderMutation) Fields() []string {
 	}
 	if m.currency != nil {
 		fields = append(fields, order.FieldCurrency)
+	}
+	if m.lines != nil {
+		fields = append(fields, order.FieldLines)
 	}
 	if m.broadcast != nil {
 		fields = append(fields, order.FieldBroadcastID)
@@ -65690,6 +65760,8 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.ContactID()
 	case order.FieldCurrency:
 		return m.Currency()
+	case order.FieldLines:
+		return m.Lines()
 	case order.FieldBroadcastID:
 		return m.BroadcastID()
 	case order.FieldAutomationID:
@@ -65727,6 +65799,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldContactID(ctx)
 	case order.FieldCurrency:
 		return m.OldCurrency(ctx)
+	case order.FieldLines:
+		return m.OldLines(ctx)
 	case order.FieldBroadcastID:
 		return m.OldBroadcastID(ctx)
 	case order.FieldAutomationID:
@@ -65793,6 +65867,13 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCurrency(v)
+		return nil
+	case order.FieldLines:
+		v, ok := value.([]map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLines(v)
 		return nil
 	case order.FieldBroadcastID:
 		v, ok := value.(int64)
@@ -65898,6 +65979,9 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldContactID) {
 		fields = append(fields, order.FieldContactID)
 	}
+	if m.FieldCleared(order.FieldLines) {
+		fields = append(fields, order.FieldLines)
+	}
 	if m.FieldCleared(order.FieldBroadcastID) {
 		fields = append(fields, order.FieldBroadcastID)
 	}
@@ -65938,6 +66022,9 @@ func (m *OrderMutation) ClearField(name string) error {
 	switch name {
 	case order.FieldContactID:
 		m.ClearContactID()
+		return nil
+	case order.FieldLines:
+		m.ClearLines()
 		return nil
 	case order.FieldBroadcastID:
 		m.ClearBroadcastID()
@@ -65988,6 +66075,9 @@ func (m *OrderMutation) ResetField(name string) error {
 		return nil
 	case order.FieldCurrency:
 		m.ResetCurrency()
+		return nil
+	case order.FieldLines:
+		m.ResetLines()
 		return nil
 	case order.FieldBroadcastID:
 		m.ResetBroadcastID()
@@ -66210,6 +66300,8 @@ type OrderFactMutation struct {
 	submicro_nanos    *int16
 	addsubmicro_nanos *int16
 	event_key         *string
+	lines             *[]map[string]interface{}
+	appendlines       []map[string]interface{}
 	refund_key        *string
 	clearedFields     map[string]struct{}
 	workspace         *int64
@@ -66793,6 +66885,71 @@ func (m *OrderFactMutation) ResetEventKey() {
 	m.event_key = nil
 }
 
+// SetLines sets the "lines" field.
+func (m *OrderFactMutation) SetLines(value []map[string]interface{}) {
+	m.lines = &value
+	m.appendlines = nil
+}
+
+// Lines returns the value of the "lines" field in the mutation.
+func (m *OrderFactMutation) Lines() (r []map[string]interface{}, exists bool) {
+	v := m.lines
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLines returns the old "lines" field's value of the OrderFact entity.
+// If the OrderFact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderFactMutation) OldLines(ctx context.Context) (v []map[string]interface{}, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLines is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLines requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLines: %w", err)
+	}
+	return oldValue.Lines, nil
+}
+
+// AppendLines adds value to the "lines" field.
+func (m *OrderFactMutation) AppendLines(value []map[string]interface{}) {
+	m.appendlines = append(m.appendlines, value...)
+}
+
+// AppendedLines returns the list of values that were appended to the "lines" field in this mutation.
+func (m *OrderFactMutation) AppendedLines() ([]map[string]interface{}, bool) {
+	if len(m.appendlines) == 0 {
+		return nil, false
+	}
+	return m.appendlines, true
+}
+
+// ClearLines clears the value of the "lines" field.
+func (m *OrderFactMutation) ClearLines() {
+	m.lines = nil
+	m.appendlines = nil
+	m.clearedFields[orderfact.FieldLines] = struct{}{}
+}
+
+// LinesCleared returns if the "lines" field was cleared in this mutation.
+func (m *OrderFactMutation) LinesCleared() bool {
+	_, ok := m.clearedFields[orderfact.FieldLines]
+	return ok
+}
+
+// ResetLines resets all changes to the "lines" field.
+func (m *OrderFactMutation) ResetLines() {
+	m.lines = nil
+	m.appendlines = nil
+	delete(m.clearedFields, orderfact.FieldLines)
+}
+
 // SetRefundKey sets the "refund_key" field.
 func (m *OrderFactMutation) SetRefundKey(s string) {
 	m.refund_key = &s
@@ -66903,7 +67060,7 @@ func (m *OrderFactMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderFactMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, orderfact.FieldCreatedAt)
 	}
@@ -66936,6 +67093,9 @@ func (m *OrderFactMutation) Fields() []string {
 	}
 	if m.event_key != nil {
 		fields = append(fields, orderfact.FieldEventKey)
+	}
+	if m.lines != nil {
+		fields = append(fields, orderfact.FieldLines)
 	}
 	if m.refund_key != nil {
 		fields = append(fields, orderfact.FieldRefundKey)
@@ -66970,6 +67130,8 @@ func (m *OrderFactMutation) Field(name string) (ent.Value, bool) {
 		return m.SubmicroNanos()
 	case orderfact.FieldEventKey:
 		return m.EventKey()
+	case orderfact.FieldLines:
+		return m.Lines()
 	case orderfact.FieldRefundKey:
 		return m.RefundKey()
 	}
@@ -67003,6 +67165,8 @@ func (m *OrderFactMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSubmicroNanos(ctx)
 	case orderfact.FieldEventKey:
 		return m.OldEventKey(ctx)
+	case orderfact.FieldLines:
+		return m.OldLines(ctx)
 	case orderfact.FieldRefundKey:
 		return m.OldRefundKey(ctx)
 	}
@@ -67091,6 +67255,13 @@ func (m *OrderFactMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEventKey(v)
 		return nil
+	case orderfact.FieldLines:
+		v, ok := value.([]map[string]interface{})
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLines(v)
+		return nil
 	case orderfact.FieldRefundKey:
 		v, ok := value.(string)
 		if !ok {
@@ -67170,6 +67341,9 @@ func (m *OrderFactMutation) ClearedFields() []string {
 	if m.FieldCleared(orderfact.FieldAmount) {
 		fields = append(fields, orderfact.FieldAmount)
 	}
+	if m.FieldCleared(orderfact.FieldLines) {
+		fields = append(fields, orderfact.FieldLines)
+	}
 	if m.FieldCleared(orderfact.FieldRefundKey) {
 		fields = append(fields, orderfact.FieldRefundKey)
 	}
@@ -67189,6 +67363,9 @@ func (m *OrderFactMutation) ClearField(name string) error {
 	switch name {
 	case orderfact.FieldAmount:
 		m.ClearAmount()
+		return nil
+	case orderfact.FieldLines:
+		m.ClearLines()
 		return nil
 	case orderfact.FieldRefundKey:
 		m.ClearRefundKey()
@@ -67233,6 +67410,9 @@ func (m *OrderFactMutation) ResetField(name string) error {
 		return nil
 	case orderfact.FieldEventKey:
 		m.ResetEventKey()
+		return nil
+	case orderfact.FieldLines:
+		m.ResetLines()
 		return nil
 	case orderfact.FieldRefundKey:
 		m.ResetRefundKey()

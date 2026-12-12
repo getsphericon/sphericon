@@ -59727,6 +59727,14 @@ func (x *OrderScopedCreate) SetCurrency(v string) *OrderScopedCreate {
 
 const RoleOf_OrderScopedCreate_SetCurrency = RoleStep
 
+// SetLines sets the "lines" field.
+func (x *OrderScopedCreate) SetLines(v []map[string]interface{}) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetLines = RoleStep
+
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *OrderScopedCreate) SetBroadcastID(v int64) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetBroadcastID(v) })
@@ -60063,6 +60071,30 @@ func (u *OrderScopedUpsert) ClearContactID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearContactID = RoleStep
+
+// SetLines sets the "lines" field.
+func (u *OrderScopedUpsert) SetLines(v []map[string]interface{}) *OrderScopedUpsert {
+	u.u.Set(order.FieldLines, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetLines = RoleStep
+
+// UpdateLines sets the "lines" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateLines() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldLines)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateLines = RoleStep
+
+// ClearLines clears the value of the "lines" field.
+func (u *OrderScopedUpsert) ClearLines() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldLines)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearLines = RoleStep
 
 // UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
 func (u *OrderScopedUpsert) UpdateBroadcastID() *OrderScopedUpsert {
@@ -60461,6 +60493,30 @@ func (x *OrderScopedUpdateOne) ClearContactID() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearContactID = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderScopedUpdateOne) SetLines(v []map[string]interface{}) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetLines = RoleStep
+
+// AppendLines appends value to the "lines" field.
+func (x *OrderScopedUpdateOne) AppendLines(v []map[string]interface{}) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.AppendLines(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_AppendLines = RoleStep
+
+// ClearLines clears the value of the "lines" field.
+func (x *OrderScopedUpdateOne) ClearLines() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearLines() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearLines = RoleStep
 
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *OrderScopedUpdateOne) SetBroadcastID(v int64) *OrderScopedUpdateOne {
@@ -60904,6 +60960,30 @@ func (x *OrderScopedUpdate) ClearContactID() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearContactID = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderScopedUpdate) SetLines(v []map[string]interface{}) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetLines = RoleStep
+
+// AppendLines appends value to the "lines" field.
+func (x *OrderScopedUpdate) AppendLines(v []map[string]interface{}) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.AppendLines(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_AppendLines = RoleStep
+
+// ClearLines clears the value of the "lines" field.
+func (x *OrderScopedUpdate) ClearLines() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearLines() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearLines = RoleStep
 
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *OrderScopedUpdate) SetBroadcastID(v int64) *OrderScopedUpdate {
@@ -61555,6 +61635,14 @@ func (x *OrderFactScopedCreate) SetEventKey(v string) *OrderFactScopedCreate {
 }
 
 const RoleOf_OrderFactScopedCreate_SetEventKey = RoleStep
+
+// SetLines sets the "lines" field.
+func (x *OrderFactScopedCreate) SetLines(v []map[string]interface{}) *OrderFactScopedCreate {
+	x.set = append(x.set, func(b *OrderFactCreate) { b.SetLines(v) })
+	return x
+}
+
+const RoleOf_OrderFactScopedCreate_SetLines = RoleStep
 
 // SetRefundKey sets the "refund_key" field.
 func (x *OrderFactScopedCreate) SetRefundKey(v string) *OrderFactScopedCreate {

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { SegmentCondition } from '../../generated/site/types.gen.ts'
+import type { OrderLeaf, SegmentCondition } from '../../generated/site/types.gen.ts'
 
 // conditionSubjects is what a Segment's Condition tests, each once and in the order the tree names
 // them: the Contact's attributes, birthday, Tags, Channel states, tracking consents, Custom fields and
@@ -39,6 +39,9 @@ export function conditionSubjects(
         case 'event':
           subjects.add(eventSubject(t, labelOf, node.action))
           break
+        case 'order':
+          subjects.add(orderSubject(t, node.test.measure))
+          break
       }
     }
   }
@@ -55,4 +58,21 @@ export function eventSubject(
 ): string {
   const label = labelOf(action)
   return label === action ? t(($) => $.segments.didEvent, { action }) : label
+}
+
+// The subject of an order test, by what it measures.
+function orderSubject(t: TFunction, measure: OrderLeaf['test']['measure']): string {
+  let subject: string
+  switch (measure) {
+    case 'count':
+      subject = t(($) => $.segments.subjectOrders)
+      break
+    case 'revenue':
+      subject = t(($) => $.segments.subjectOrderRevenue)
+      break
+    case 'last':
+      subject = t(($) => $.segments.subjectLastOrder)
+      break
+  }
+  return subject
 }

@@ -1,6 +1,7 @@
 package events
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -57,6 +58,12 @@ type Consumer struct {
 	// Replay opts this consumer's anonymous input into the permanent journal. Its normal
 	// Job must return the declared kind; full-envelope and external-action jobs have none.
 	Replay *ReplayPolicy
+	// QueuedBy is the job kind of the consumer whose worker queues this consumer's job instead of
+	// the producer, once it has done its own work (ADR 0235: an order Event's Rule and Trigger
+	// jobs wait for the orders job). The producer queues the job itself only when no consumer
+	// that wants the event has that kind; so an event the parent does not want keeps ADR 0101's
+	// fan-out.
+	QueuedBy string
 }
 
 // EventJob is what the args of every event consumer's job embed: the whole envelope, so the
@@ -101,14 +108,19 @@ func (p *txPublisher) journalAndQueueConsumers(ctx context.Context, published Pu
 	env := published.Envelope
 	var params []river.InsertManyParams
 	inputs := map[string]retainedInput{}
-	for _, c := range p.bus.consumers {
-		if !c.Wants(published) {
+	// A consumer queued by another (Consumer.QueuedBy) waits for the others' jobs to be known.
+	queuedKinds := map[string]bool{}
+	for _, c := range slices.SortedStableFunc(slices.Values(p.bus.consumers), func(a, b Consumer) int {
+		return cmp.Compare(a.QueuedBy, b.QueuedBy)
+	}) {
+		if !c.Wants(published) || (c.QueuedBy != "" && queuedKinds[c.QueuedBy]) {
 			continue
 		}
 		args, err := c.Job(published)
 		if err != nil {
 			return fmt.Errorf("prepare the consumer job for %s: %w", env.Name, err)
 		}
+		queuedKinds[args.Kind()] = true
 		params = append(params, river.InsertManyParams{Args: args})
 		policy := c.Replay
 		if policy == nil {

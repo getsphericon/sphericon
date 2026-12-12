@@ -1940,6 +1940,8 @@ export type BranchConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & BranchPropertyLeaf) | ({
   kind: 'stepMessage';
@@ -1966,6 +1968,8 @@ export type BranchConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & BranchPropertyLeafInput) | ({
   kind: 'stepMessage';
@@ -8006,6 +8010,117 @@ export type KeptResponse = {
 export type KeptSecret = string;
 
 /**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export type LineFilter = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<LineFilterNode>;
+};
+
+/**
+ * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches.
+ */
+export type LineFilterInput = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<LineFilterNodeInput>;
+};
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNode = ({
+  kind: 'group';
+} & LineFilter) | ({
+  kind: 'property';
+} & LineFilterPropertyLeaf);
+
+/**
+ * An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180).
+ */
+export type LineFilterNodeInput = ({
+  kind: 'group';
+} & LineFilterInput) | ({
+  kind: 'property';
+} & LineFilterPropertyLeafInput);
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export type LineFilterPropertyLeaf = {
+  kind: 'property';
+  /**
+   * The line's key
+   */
+  key: LineKey;
+  /**
+   * What it asks of the key's value
+   */
+  test: PropertyTest;
+};
+
+/**
+ * A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line.
+ */
+export type LineFilterPropertyLeafInput = {
+  kind: 'property';
+  /**
+   * The line's key
+   */
+  key: LineKey;
+  /**
+   * What it asks of the key's value
+   */
+  test: PropertyTestInput;
+};
+
+/**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export const LineKey = {
+  PRODUCT_ID: 'product_id',
+  SKU: 'sku',
+  NAME: 'name',
+  CATEGORY: 'category',
+  BRAND: 'brand',
+  VARIANT: 'variant',
+  QUANTITY: 'quantity',
+  PRICE: 'price'
+} as const;
+
+/**
+ * A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests
+ */
+export type LineKey = typeof LineKey[keyof typeof LineKey];
+
+/**
  * The data of `sms.clicked` and `telegram.clicked`
  */
 export type LinkClickWebhookData = {
@@ -8708,6 +8823,225 @@ export const OptOutVia = {
  * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export type OrderCountTest = {
+  measure: 'count';
+  /**
+   * How the count is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound: zero or more
+   */
+  times: number;
+  /**
+   * Count only the Orders placed in the last this many days; absent counts all time
+   */
+  withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+   */
+  line?: LineFilter;
+};
+
+/**
+ * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162).
+ */
+export type OrderCountTestInput = {
+  measure: 'count';
+  /**
+   * How the count is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound: zero or more
+   */
+  times: number;
+  /**
+   * Count only the Orders placed in the last this many days; absent counts all time
+   */
+  withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the measure is taken over the Orders that pass, whole.
+   */
+  line?: LineFilterInput;
+};
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export type OrderLastTest = {
+  measure: 'last';
+  /**
+   * Before or after a moment, or within the last days, of the placement of the last Order
+   */
+  when: OrderLastWhen;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the last Order is the last of those that pass.
+   */
+  line?: LineFilter;
+};
+
+/**
+ * A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162)
+ */
+export type OrderLastTestInput = {
+  measure: 'last';
+  /**
+   * Before or after a moment, or within the last days, of the placement of the last Order
+   */
+  when: OrderLastWhenInput;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the last Order is the last of those that pass.
+   */
+  line?: LineFilterInput;
+};
+
+/**
+ * When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind`
+ */
+export type OrderLastWhen = ({
+  kind: 'moment';
+} & MomentTest) | ({
+  kind: 'withinLast';
+} & WithinLastTest);
+
+/**
+ * When the last Order was placed, as a moment test or a window, by `kind`
+ */
+export type OrderLastWhenInput = ({
+  kind: 'moment';
+} & MomentTestInput) | ({
+  kind: 'withinLast';
+} & WithinLastTestInput);
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export type OrderLeaf = {
+  kind: 'order';
+  /**
+   * What it measures and the bound
+   */
+  test: OrderTest;
+};
+
+/**
+ * A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`.
+ */
+export type OrderLeafInput = {
+  kind: 'order';
+  /**
+   * What it measures and the bound
+   */
+  test: OrderTestInput;
+};
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export type OrderRevenueTest = {
+  measure: 'revenue';
+  /**
+   * How the revenue is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+   */
+  amount: number;
+  /**
+   * The currency of the Orders summed and of the bound
+   */
+  currency: CurrencyCode;
+  /**
+   * Sum only the Orders placed in the last this many days; absent sums all time
+   */
+  withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+   */
+  line?: LineFilter;
+};
+
+/**
+ * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162).
+ */
+export type OrderRevenueTestInput = {
+  measure: 'revenue';
+  /**
+   * How the revenue is bounded
+   */
+  operator: EventCountOperator;
+  /**
+   * The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more
+   */
+  amount: number;
+  /**
+   * The currency of the Orders summed and of the bound
+   */
+  currency: CurrencyCode;
+  /**
+   * Sum only the Orders placed in the last this many days; absent sums all time
+   */
+  withinDays?: number;
+  /**
+   * Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts.
+   */
+  line?: LineFilterInput;
+};
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTest = ({
+  measure: 'count';
+} & OrderCountTest) | ({
+  measure: 'revenue';
+} & OrderRevenueTest) | ({
+  measure: 'last';
+} & OrderLastTest);
+
+/**
+ * What an `order` test measures, by `measure`
+ */
+export type OrderTestInput = ({
+  measure: 'count';
+} & OrderCountTestInput) | ({
+  measure: 'revenue';
+} & OrderRevenueTestInput) | ({
+  measure: 'last';
+} & OrderLastTestInput);
 
 /**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
@@ -9593,6 +9927,8 @@ export type RuleConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & RulePropertyLeaf);
 
@@ -9617,6 +9953,8 @@ export type RuleConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & RulePropertyLeafInput);
 
@@ -9942,7 +10280,9 @@ export type SegmentConditionNode = ({
   kind: 'customField';
 } & CustomFieldLeaf) | ({
   kind: 'event';
-} & EventLeaf);
+} & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf);
 
 /**
  * An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
@@ -9964,7 +10304,9 @@ export type SegmentConditionNodeInput = ({
   kind: 'customField';
 } & CustomFieldLeafInput) | ({
   kind: 'event';
-} & EventLeafInput);
+} & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput);
 
 /**
  * A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -13320,6 +13662,8 @@ export type WaitForEventConditionNode = ({
 } & CustomFieldLeaf) | ({
   kind: 'event';
 } & EventLeaf) | ({
+  kind: 'order';
+} & OrderLeaf) | ({
   kind: 'property';
 } & WaitForEventPropertyLeaf);
 
@@ -13345,6 +13689,8 @@ export type WaitForEventConditionNodeInput = ({
 } & CustomFieldLeafInput) | ({
   kind: 'event';
 } & EventLeafInput) | ({
+  kind: 'order';
+} & OrderLeafInput) | ({
   kind: 'property';
 } & WaitForEventPropertyLeafInput);
 

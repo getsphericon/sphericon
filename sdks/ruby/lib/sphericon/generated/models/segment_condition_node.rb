@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, SegmentCondition, TagLeaf
+      # Composed type wrapper for classes AttributeLeaf, BirthdayLeaf, ChannelStateLeaf, CustomFieldLeaf, EngagementTrackingLeaf, EventLeaf, OrderLeaf, SegmentCondition, TagLeaf
       class SegmentConditionNode
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -67,6 +67,15 @@ module Sphericon
           @backing_store.set("EventLeaf", value)
         end
 
+        # Composed type representation for type OrderLeaf
+        def order_leaf
+          @backing_store.get("OrderLeaf")
+        end
+
+        def order_leaf=(value)
+          @backing_store.set("OrderLeaf", value)
+        end
+
         # Composed type representation for type SegmentCondition
         def segment_condition
           @backing_store.get("SegmentCondition")
@@ -111,6 +120,8 @@ module Sphericon
             result.engagement_tracking_leaf = Sphericon::Generated::Models::EngagementTrackingLeaf.new
           elsif mapping_value&.downcase == "event".downcase
             result.event_leaf = Sphericon::Generated::Models::EventLeaf.new
+          elsif mapping_value&.downcase == "order".downcase
+            result.order_leaf = Sphericon::Generated::Models::OrderLeaf.new
           elsif mapping_value&.downcase == "group".downcase
             result.segment_condition = Sphericon::Generated::Models::SegmentCondition.new
           elsif mapping_value&.downcase == "tag".downcase
@@ -122,6 +133,7 @@ module Sphericon
             result.custom_field_leaf = Sphericon::Generated::Models::CustomFieldLeaf.new
             result.engagement_tracking_leaf = Sphericon::Generated::Models::EngagementTrackingLeaf.new
             result.event_leaf = Sphericon::Generated::Models::EventLeaf.new
+            result.order_leaf = Sphericon::Generated::Models::OrderLeaf.new
             result.segment_condition = Sphericon::Generated::Models::SegmentCondition.new
             result.tag_leaf = Sphericon::Generated::Models::TagLeaf.new
           end
@@ -131,7 +143,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AttributeLeaf"), @backing_store.get("BirthdayLeaf"), @backing_store.get("ChannelStateLeaf"), @backing_store.get("CustomFieldLeaf"), @backing_store.get("EngagementTrackingLeaf"), @backing_store.get("EventLeaf"), @backing_store.get("SegmentCondition"), @backing_store.get("TagLeaf")) if @backing_store.get("AttributeLeaf") || @backing_store.get("BirthdayLeaf") || @backing_store.get("ChannelStateLeaf") || @backing_store.get("CustomFieldLeaf") || @backing_store.get("EngagementTrackingLeaf") || @backing_store.get("EventLeaf") || @backing_store.get("SegmentCondition") || @backing_store.get("TagLeaf")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("AttributeLeaf"), @backing_store.get("BirthdayLeaf"), @backing_store.get("ChannelStateLeaf"), @backing_store.get("CustomFieldLeaf"), @backing_store.get("EngagementTrackingLeaf"), @backing_store.get("EventLeaf"), @backing_store.get("OrderLeaf"), @backing_store.get("SegmentCondition"), @backing_store.get("TagLeaf")) if @backing_store.get("AttributeLeaf") || @backing_store.get("BirthdayLeaf") || @backing_store.get("ChannelStateLeaf") || @backing_store.get("CustomFieldLeaf") || @backing_store.get("EngagementTrackingLeaf") || @backing_store.get("EventLeaf") || @backing_store.get("OrderLeaf") || @backing_store.get("SegmentCondition") || @backing_store.get("TagLeaf")
 
           {}
         end
@@ -142,7 +154,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("AttributeLeaf"), @backing_store.get("BirthdayLeaf"), @backing_store.get("ChannelStateLeaf"), @backing_store.get("CustomFieldLeaf"), @backing_store.get("EngagementTrackingLeaf"), @backing_store.get("EventLeaf"), @backing_store.get("SegmentCondition"), @backing_store.get("TagLeaf")].compact
+          composed_values = [@backing_store.get("AttributeLeaf"), @backing_store.get("BirthdayLeaf"), @backing_store.get("ChannelStateLeaf"), @backing_store.get("CustomFieldLeaf"), @backing_store.get("EngagementTrackingLeaf"), @backing_store.get("EventLeaf"), @backing_store.get("OrderLeaf"), @backing_store.get("SegmentCondition"), @backing_store.get("TagLeaf")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

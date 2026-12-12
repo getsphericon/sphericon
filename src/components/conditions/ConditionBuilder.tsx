@@ -30,6 +30,7 @@ import {
   EngagementTrackingChannel,
   EngagementTrackingState,
   EventCountOperator,
+  LineKey,
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
@@ -46,6 +47,8 @@ import {
   customFieldId,
   eventFieldId,
   eventPresets,
+  isFilterPlace,
+  orderFields,
   ruleTestsOpen,
   sentByFieldId,
   sentByOperator,
@@ -65,12 +68,15 @@ import {
   inputTypeOf,
   inputTypeOfField,
   operatorsOf,
+  orderBoundOperators,
+  orderLastOperators,
   propertyOperators,
   tagOperators,
   trackingOperators,
 } from './fieldOperators.ts'
 import type {
   EventFilterEditorProps,
+  LineFilterEditorProps,
   PropertyValues,
   ValueEditorContext,
 } from './valueEditorContext.ts'
@@ -100,6 +106,30 @@ function contactFields(t: TFunction): Field[] {
       name: subjectFields.birthday,
       label: t(($) => $.conditions.fields.birthday),
       operators: birthdayOperators(t),
+    },
+    // The Contact's Orders (ADR 0162): how many, and when the last one was placed.
+    {
+      name: orderFields.count,
+      label: t(($) => $.conditions.fields.orderCount),
+      operators: orderBoundOperators({
+        atLeast: t(($) => $.conditions.eventOperators.atLeast),
+        atMost: t(($) => $.conditions.eventOperators.atMost),
+      }),
+      defaultOperator: EventCountOperator.AT_LEAST,
+    },
+    {
+      name: orderFields.revenue,
+      label: t(($) => $.conditions.fields.orderRevenue),
+      operators: orderBoundOperators({
+        atLeast: t(($) => $.conditions.revenueOperators.atLeast),
+        atMost: t(($) => $.conditions.revenueOperators.atMost),
+      }),
+      defaultOperator: EventCountOperator.AT_LEAST,
+    },
+    {
+      name: orderFields.last,
+      label: t(($) => $.conditions.fields.orderLast),
+      operators: orderLastOperators(t),
     },
     // Whether the Contact has the Tag typed as the value.
     {
@@ -176,12 +206,13 @@ const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Fi
   branch: (t, contact) => [...contact, propertyField(t)],
   waitForEvent: (t, contact) => [...contact, propertyField(t)],
   eventFilter: (t) => [propertyField(t)],
+  lineFilter: (t) => [propertyField(t)],
 }
 
 // What a place reads of the Workspace's catalogue to offer the Contact's fields: an Event filter
-// offers none.
+// and a line filter offer none.
 function testsContact(place: ConditionPlace): boolean {
-  return place !== 'eventFilter'
+  return !isFilterPlace(place)
 }
 
 interface ConditionBuilderProps {
@@ -207,6 +238,8 @@ interface ConditionBuilderProps {
   // The keys offered for a property test: those seen on recent Events of the action an Event filter
   // is about. A suggestion, not a limit.
   propertyKeys?: readonly string[]
+  // Whether propertyKeys are the only keys: a line filter's are, and the key is chosen from them.
+  onlyPropertyKeys?: boolean
   // The fields the caller adds after the place's own, built by it and kept stable across renders:
   // an Event filter's what sent a message's System event, a Branch path's what the Enrollment met
   // before the Branch (branchFields.ts). No other place adds any.
@@ -320,6 +353,7 @@ export function ConditionBuilder({
   place,
   propertyValues,
   propertyKeys,
+  onlyPropertyKeys,
   extraFields,
   onBlur,
 }: ConditionBuilderProps) {
@@ -382,9 +416,16 @@ export function ConditionBuilder({
     () => ({
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
-      ...(testsContact(place) ? { workspaceId, eventFilterEditor: EventFilterBuilder } : {}),
+      ...(onlyPropertyKeys === true ? { onlyPropertyKeys } : {}),
+      ...(testsContact(place)
+        ? {
+            workspaceId,
+            eventFilterEditor: EventFilterBuilder,
+            lineFilterEditor: LineFilterBuilder,
+          }
+        : {}),
     }),
-    [propertyValues, propertyKeys, place, workspaceId],
+    [propertyValues, propertyKeys, onlyPropertyKeys, place, workspaceId],
   )
   const operators = useMemo(() => attributeOperators(t), [t])
 
@@ -405,7 +446,7 @@ export function ConditionBuilder({
             context={context}
             onQueryChange={(next) => {
               const read = toDraft(next, timeZone)
-              const draft = place === 'eventFilter' ? subjectless(read) : read
+              const draft = isFilterPlace(place) ? subjectless(read) : read
               setEdited({ draft, query: next })
               onChange(draft)
             }}
@@ -568,5 +609,25 @@ export function EventFilterBuilder({
         onChange={onChange}
       />
     </Stack>
+  )
+}
+
+// The keys of a line of an Order, which a line filter tests (ADR 0162): the contract's LineKeys, and
+// no other, since a key a line never keeps would match nothing.
+const LINE_KEYS: readonly string[] = Object.values(LineKey)
+
+// LineFilterBuilder is the builder of the filter of the lines of an order test's Orders (ADR 0162):
+// property tests of the keys of one line, under groups, as an Event filter's are of an Event's.
+function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEditorProps) {
+  return (
+    <ConditionBuilder
+      workspaceId={workspaceId}
+      label={label}
+      place="lineFilter"
+      value={value}
+      propertyKeys={LINE_KEYS}
+      onlyPropertyKeys
+      onChange={onChange}
+    />
   )
 }

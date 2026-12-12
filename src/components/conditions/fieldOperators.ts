@@ -4,6 +4,7 @@ import type { Field, InputType, Operator } from 'react-querybuilder'
 import {
   ChannelStateOperator,
   CustomFieldType,
+  EventCountOperator,
   HasOperator,
   StateOperator,
 } from '../../generated/site/types.gen.ts'
@@ -62,6 +63,18 @@ export function attributeOperators(t: TFunction): Operator[] {
 // The birthday is a date: a moment before or after a day, or a window in days back from now.
 export function birthdayOperators(t: TFunction): Operator[] {
   return operatorsOfTests(t, leafTests.birthday)
+}
+
+// The placement of the last Order is a moment, as the birthday is: before or after a day, or within
+// the last days.
+export function orderLastOperators(t: TFunction): Operator[] {
+  return operatorsOfTests(t, leafTests.orderLast)
+}
+
+// The bound of an Order measure: at least or at most, worded by the measure's own labels, which its
+// editor completes.
+export function orderBoundOperators(labels: Record<EventCountOperator, string>): Operator[] {
+  return Object.values(EventCountOperator).map((name) => ({ name, label: labels[name] }))
 }
 
 // A Rule's Event property has no declared type: it is tested as text, compared as a number or

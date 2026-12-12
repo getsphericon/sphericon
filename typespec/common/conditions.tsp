@@ -506,6 +506,30 @@ model FilterPropertyLeafOf<Test> {
   test: Test;
 }
 
+/** A key of a line of an Order, the product keys an Order keeps (ADR 0162): what a line filter tests */
+enum LineKey {
+  product_id,
+  sku,
+  name,
+  category,
+  brand,
+  variant,
+  quantity,
+  price,
+}
+
+/** A test of one key of the line a line filter is about. It names no subject, and only a `LineKey`
+ * is a key of a line. */
+model LineFilterPropertyLeafOf<Test> {
+  kind: "property";
+
+  /** The line's key */
+  key: LineKey;
+
+  /** What it asks of the key's value */
+  test: Test;
+}
+
 model AttributeLeaf is AttributeLeafOf<AttributeTest>;
 model AttributeLeafInput is AttributeLeafOf<AttributeTestInput>;
 model BirthdayLeaf is BirthdayLeafOf<BirthdayTest>;
@@ -520,6 +544,125 @@ model CustomFieldLeaf is CustomFieldLeafOf<CustomFieldTest>;
 model CustomFieldLeafInput is CustomFieldLeafOf<CustomFieldTestInput>;
 model EventLeaf is EventLeafOf<EventFilter>;
 model EventLeafInput is EventLeafOf<EventFilterInput>;
+
+/** A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
+ * last `withinDays` days of their placement. "No Order in 90 days" is atMost 0 within 90 days, which
+ * a Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in
+ * any currency (ADR 0162). */
+model OrderCountTestOf<Filter> {
+  measure: "count";
+
+  /** How the count is bounded */
+  operator: EventCountOperator;
+
+  /** The bound: zero or more */
+  @minValue(0)
+  times: int32;
+
+  /** Count only the Orders placed in the last this many days; absent counts all time */
+  @minValue(1)
+  withinDays?: int32;
+
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the measure is taken over the Orders that pass, whole. */
+  line?: Filter;
+}
+
+model OrderCountTest is OrderCountTestOf<LineFilter>;
+model OrderCountTestInput is OrderCountTestOf<LineFilterInput>;
+
+/** A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
+ * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
+ * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
+ * made after the window included; nothing is converted, and the Workspace's reporting currency is
+ * not read (ADR 0162). */
+model OrderRevenueTestOf<Filter> {
+  measure: "revenue";
+
+  /** How the revenue is bounded */
+  operator: EventCountOperator;
+
+  /** The bound in the minor unit of `currency` (cents for USD, whole yen for JPY): zero or more */
+  @minValue(0)
+  amount: int64;
+
+  /** The currency of the Orders summed and of the bound */
+  currency: CurrencyCode;
+
+  /** Sum only the Orders placed in the last this many days; absent sums all time */
+  @minValue(1)
+  withinDays?: int32;
+
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the revenue is the whole net revenue of the Orders that pass, never the lines' amounts. */
+  line?: Filter;
+}
+
+model OrderRevenueTest is OrderRevenueTestOf<LineFilter>;
+model OrderRevenueTestInput is OrderRevenueTestOf<LineFilterInput>;
+
+/** When the last Order was placed, as a moment test or a window: before or after a moment, or
+ * within the last days, by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union OrderLastWhen {
+  moment: MomentTest,
+  withinLast: WithinLastTest,
+}
+
+/** When the last Order was placed, as a moment test or a window, by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union OrderLastWhenInput {
+  moment: MomentTestInput,
+  withinLast: WithinLastTestInput,
+}
+
+/** A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled
+ * ones, matches none of them (ADR 0162) */
+model OrderLastTestOf<When, Filter> {
+  measure: "last";
+
+  /** Before or after a moment, or within the last days, of the placement of the last Order */
+  when: When;
+
+  /** Narrow the Orders to those with a line matching this filter on the line's keys, the `LineKey`s (ADR 0162, ADR 0180). An
+   * Order without lines matches none; the last Order is the last of those that pass. */
+  line?: Filter;
+}
+
+model OrderLastTest is OrderLastTestOf<OrderLastWhen, LineFilter>;
+model OrderLastTestInput is OrderLastTestOf<
+  OrderLastWhenInput,
+  LineFilterInput
+>;
+
+/** What an `order` test measures, by `measure` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
+union OrderTest {
+  count: OrderCountTest,
+  revenue: OrderRevenueTest,
+  last: OrderLastTest,
+}
+
+/** What an `order` test measures, by `measure` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "measure" })
+union OrderTestInput {
+  count: OrderCountTestInput,
+  revenue: OrderRevenueTestInput,
+  last: OrderLastTestInput,
+}
+
+/** A test of a Contact's Orders (ADR 0162): how many they placed, the net revenue of those in a currency, or when the last one was placed.
+ * The window and the last one read an Order's placement time, the source time of its
+ * `Order Completed`. */
+model OrderLeafOf<Test> {
+  kind: "order";
+
+  /** What it measures and the bound */
+  test: Test;
+}
+
+model OrderLeaf is OrderLeafOf<OrderTest>;
+model OrderLeafInput is OrderLeafOf<OrderTestInput>;
 model SentByLeafInput is SentByLeaf;
 model StepMessageLeafInput is StepMessageLeaf;
 model RulePropertyLeaf is PropertyLeafOf<RulePropertySource, PropertyTest>;
@@ -542,6 +685,9 @@ model WaitForEventPropertyLeafInput is PropertyLeafOf<
 >;
 model FilterPropertyLeaf is FilterPropertyLeafOf<PropertyTest>;
 model FilterPropertyLeafInput is FilterPropertyLeafOf<PropertyTestInput>;
+model LineFilterPropertyLeaf is LineFilterPropertyLeafOf<PropertyTest>;
+model LineFilterPropertyLeafInput
+  is LineFilterPropertyLeafOf<PropertyTestInput>;
 
 /** A group of a Condition: its entries combined with and/or, optionally negated. An empty group
  * matches every Contact (an empty negated group matches none). */
@@ -573,6 +719,7 @@ union SegmentConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
 }
 
 /** An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested
@@ -587,6 +734,7 @@ union SegmentConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
 }
 
 /** A Segment's Condition: the tree of tests a Contact matches */
@@ -607,6 +755,7 @@ union RuleConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: RulePropertyLeaf,
 }
 
@@ -622,6 +771,7 @@ union RuleConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: RulePropertyLeafInput,
 }
 
@@ -643,6 +793,7 @@ union BranchConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: BranchPropertyLeaf,
   stepMessage: StepMessageLeaf,
 }
@@ -659,6 +810,7 @@ union BranchConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: BranchPropertyLeafInput,
   stepMessage: StepMessageLeafInput,
 }
@@ -686,6 +838,7 @@ union WaitForEventConditionNode {
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
+  order: OrderLeaf,
   property: WaitForEventPropertyLeaf,
 }
 
@@ -702,6 +855,7 @@ union WaitForEventConditionNodeInput {
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
+  order: OrderLeafInput,
   property: WaitForEventPropertyLeafInput,
 }
 
@@ -744,6 +898,30 @@ model EventFilter is ConditionOf<EventFilterNode>;
 /** An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A
  * property the Event lacks, or holds with another type, fails its test, so a `not` over it holds. */
 model EventFilterInput is ConditionOf<EventFilterNodeInput>;
+
+/** An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180). */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union LineFilterNode {
+  group: LineFilter,
+  property: LineFilterPropertyLeaf,
+}
+
+/** An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
+ * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180). */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union LineFilterNodeInput {
+  group: LineFilterInput,
+  property: LineFilterPropertyLeafInput,
+}
+
+/** The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches. */
+model LineFilter is ConditionOf<LineFilterNode>;
+
+/** The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
+ * line of an Order. An Order passes when one of its lines matches. */
+model LineFilterInput is ConditionOf<LineFilterNodeInput>;
 
 /** The tests a Condition's Custom field test takes on a field of one type, each with the
  * operators it takes there; an empty list is a test the type does not take */

@@ -15,6 +15,7 @@ const (
 	KindEngagementTracking Kind = "engagementTracking"
 	KindCustomField        Kind = "customField"
 	KindEvent              Kind = "event"
+	KindOrder              Kind = "order"
 	KindProperty           Kind = "property"
 	KindStepMessage        Kind = "stepMessage"
 	KindSentBy             Kind = "sentBy"
@@ -30,6 +31,7 @@ var SegmentKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 }
 
 // RuleKinds is every Kind a Rule's Condition admits.
@@ -42,6 +44,7 @@ var RuleKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 }
 
@@ -55,6 +58,7 @@ var BranchKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 	KindStepMessage,
 }
@@ -69,6 +73,7 @@ var WaitForEventKinds = []Kind{
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
+	KindOrder,
 	KindProperty,
 }
 
@@ -77,6 +82,12 @@ var EventFilterKinds = []Kind{
 	KindGroup,
 	KindProperty,
 	KindSentBy,
+}
+
+// LineFilterKinds is every Kind a line filter admits.
+var LineFilterKinds = []Kind{
+	KindGroup,
+	KindProperty,
 }
 
 // TestKind is the kind of a leaf's test: what it asks of the value the leaf reads.
@@ -123,6 +134,23 @@ var PropertyTests = []TestKind{
 var EngagementTrackingTests = []TestKind{
 	TestText,
 	TestPresence,
+}
+
+// OrderMeasure is what an order leaf's test measures.
+type OrderMeasure string
+
+// The discriminator values of the contract's unions, in the order they first name them.
+const (
+	MeasureCount   OrderMeasure = "count"
+	MeasureRevenue OrderMeasure = "revenue"
+	MeasureLast    OrderMeasure = "last"
+)
+
+// OrderMeasures is every OrderMeasure an order leaf takes.
+var OrderMeasures = []OrderMeasure{
+	MeasureCount,
+	MeasureRevenue,
+	MeasureLast,
 }
 
 // Source is whose properties a property leaf reads.
