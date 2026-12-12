@@ -912,9 +912,6 @@ type Converter interface {
 	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
 	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
 	// goverter:ignore SendCap
-	// The sending rules live beside the Workspace (workspaces.Module.SendingRules): the handler
-	// attaches them through SendingRulesToResource.
-	// goverter:ignore SendingRules
 	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) externalapi.WorkspaceResource
 	// goverter:map Line2 Line2 | optNonEmpty

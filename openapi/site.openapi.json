@@ -31117,7 +31117,32 @@
             "description": "The Sending windows"
           }
         },
-        "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice."
+        "description": "The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has\nthree marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The\nWorkspace answers for its compliance: the app keeps no table of laws, and the defaults are not\nlegal advice.",
+        "examples": [
+          {
+            "frequencyCaps": [
+              {
+                "channel": "sms",
+                "country": null,
+                "maxMessages": 3,
+                "periodMinutes": 1440
+              }
+            ],
+            "sendingWindows": [
+              {
+                "channel": "sms",
+                "country": null,
+                "hours": [
+                  {
+                    "day": "monday",
+                    "startMinute": 480,
+                    "endMinute": 1200
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "SendingSource": {
         "type": "object",

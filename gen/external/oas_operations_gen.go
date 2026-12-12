@@ -141,4 +141,5 @@ const (
 	WebhooksUpdateOperation              OperationName = "WebhooksUpdate"
 	WorkspaceControlGroupReportOperation OperationName = "WorkspaceControlGroupReport"
 	WorkspaceGetOperation                OperationName = "WorkspaceGet"
+	WorkspaceSendingRulesOperation       OperationName = "WorkspaceSendingRules"
 )

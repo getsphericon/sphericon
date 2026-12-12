@@ -8,7 +8,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .engagement_tracking_decision import EngagementTrackingDecision
     from .postal_address import PostalAddress
-    from .sending_rules import SendingRules
     from .send_cap import SendCap
 
 @dataclass
@@ -39,8 +38,6 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
     revision: Optional[int] = None
     # The Send cap the platform set on the Workspace, with its sends over the last 24 hours; nullwhen no Send cap applies
     send_cap: Optional[SendCap] = None
-    # The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console's Workspace settings.
-    sending_rules: Optional[SendingRules] = None
     # The IANA time zone every analytics report counts its days in (ADR 0057)
     timezone: Optional[str] = None
     
@@ -62,12 +59,10 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .engagement_tracking_decision import EngagementTrackingDecision
         from .postal_address import PostalAddress
-        from .sending_rules import SendingRules
         from .send_cap import SendCap
 
         from .engagement_tracking_decision import EngagementTrackingDecision
         from .postal_address import PostalAddress
-        from .sending_rules import SendingRules
         from .send_cap import SendCap
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -80,7 +75,6 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
             "requireConfirmedOptIn": lambda n : setattr(self, 'require_confirmed_opt_in', n.get_bool_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "sendCap": lambda n : setattr(self, 'send_cap', n.get_object_value(SendCap)),
-            "sendingRules": lambda n : setattr(self, 'sending_rules', n.get_object_value(SendingRules)),
             "timezone": lambda n : setattr(self, 'timezone', n.get_str_value()),
         }
         return fields
@@ -102,7 +96,6 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_bool_value("requireConfirmedOptIn", self.require_confirmed_opt_in)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("sendCap", self.send_cap)
-        writer.write_object_value("sendingRules", self.sending_rules)
         writer.write_str_value("timezone", self.timezone)
         writer.write_additional_data_value(self.additional_data)
     

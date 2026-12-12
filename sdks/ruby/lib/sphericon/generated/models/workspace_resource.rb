@@ -104,15 +104,6 @@ module Sphericon
           @backing_store.set("sendCap", value)
         end
 
-        # The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console's Workspace settings.
-        def sending_rules
-          @backing_store.get("sendingRules")
-        end
-
-        def sending_rules=(value)
-          @backing_store.set("sendingRules", value)
-        end
-
         # The IANA time zone every analytics report counts its days in (ADR 0057)
         def timezone
           @backing_store.get("timezone")
@@ -151,7 +142,6 @@ module Sphericon
             "requireConfirmedOptIn" => ->(n) { @backing_store.set("requireConfirmedOptIn", n.get_boolean_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "sendCap" => ->(n) { @backing_store.set("sendCap", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendCap.create_from_discriminator_value(pn) })) },
-            "sendingRules" => ->(n) { @backing_store.set("sendingRules", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingRules.create_from_discriminator_value(pn) })) },
             "timezone" => ->(n) { @backing_store.set("timezone", n.get_string_value) }
           }
         end
@@ -171,7 +161,6 @@ module Sphericon
           writer.write_boolean_value("requireConfirmedOptIn", @backing_store.get("requireConfirmedOptIn"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("sendCap", @backing_store.get("sendCap"))
-          writer.write_object_value("sendingRules", @backing_store.get("sendingRules"))
           writer.write_string_value("timezone", @backing_store.get("timezone"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

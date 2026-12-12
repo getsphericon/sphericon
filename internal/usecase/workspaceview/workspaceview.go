@@ -55,8 +55,6 @@ type Summary struct {
 	// SendCap is the Send cap the send path enforces with the sends of the last 24 hours (ADR
 	// 0067); nil when none applies.
 	SendCap *providerlimit.SendCapStatus
-	// SendingRules are the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137).
-	SendingRules workspaces.SendingRules
 	// ShortLinkLength is how long a short tracked link of the Workspace is, 0 when the Instance
 	// tracks no links; SMSMaxLength is the longest text an SMS goes out as. The SMS counter
 	// counts against both.
@@ -363,8 +361,7 @@ func (u *UseCase) withGrace(ctx context.Context, views []View, strongSession boo
 }
 
 // summarize reads the summary of the Workspace ws through s, its scope. ws is its row as it reads
-// now, after any change the caller made: its standing and its sending rules' revision are read
-// from it.
+// now, after any change the caller made: its standing is read from it.
 func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Summary, error) {
 	standing, err := u.holds.StandingWith(ctx, s, ws)
 	if err != nil {
@@ -378,13 +375,8 @@ func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	if err != nil {
 		return Summary{}, err
 	}
-	rules, err := u.workspaces.SendingRulesWith(ctx, s, ws)
-	if err != nil {
-		return Summary{}, err
-	}
 	return Summary{
 		Workspace:       ws,
-		SendingRules:    rules,
 		Holds:           standing.Holds(),
 		SendCap:         sendCap,
 		ShortLinkLength: linkLength,

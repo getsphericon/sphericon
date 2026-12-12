@@ -14411,11 +14411,6 @@ export type WorkspaceResource = {
    */
   sendCap: SendCap | null;
   /**
-   * The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.
-   * Read-only: only a person changes them, in the console's Workspace settings.
-   */
-  sendingRules: SendingRules;
-  /**
    * The revision of the Workspace this answer shows (ADR 0119)
    */
   revision: Revision;
@@ -19260,3 +19255,29 @@ export type WorkspaceControlGroupReportResponses = {
 };
 
 export type WorkspaceControlGroupReportResponse = WorkspaceControlGroupReportResponses[keyof WorkspaceControlGroupReportResponses];
+
+export type WorkspaceSendingRulesData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/workspace/sending-rules';
+};
+
+export type WorkspaceSendingRulesErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type WorkspaceSendingRulesError = WorkspaceSendingRulesErrors[keyof WorkspaceSendingRulesErrors];
+
+export type WorkspaceSendingRulesResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: SendingRules;
+};
+
+export type WorkspaceSendingRulesResponse = WorkspaceSendingRulesResponses[keyof WorkspaceSendingRulesResponses];

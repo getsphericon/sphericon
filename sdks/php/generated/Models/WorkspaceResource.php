@@ -94,7 +94,6 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
             'requireConfirmedOptIn' => fn(ParseNode $n) => $o->setRequireConfirmedOptIn($n->getBooleanValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'sendCap' => fn(ParseNode $n) => $o->setSendCap($n->getObjectValue([SendCap::class, 'createFromDiscriminatorValue'])),
-            'sendingRules' => fn(ParseNode $n) => $o->setSendingRules($n->getObjectValue([SendingRules::class, 'createFromDiscriminatorValue'])),
             'timezone' => fn(ParseNode $n) => $o->setTimezone($n->getStringValue()),
         ];
     }
@@ -198,18 +197,6 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the sendingRules property value. The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console's Workspace settings.
-     * @return SendingRules|null
-    */
-    public function getSendingRules(): ?SendingRules {
-        $val = $this->getBackingStore()->get('sendingRules');
-        if (is_null($val) || $val instanceof SendingRules) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'sendingRules'");
-    }
-
-    /**
      * Gets the timezone property value. The IANA time zone every analytics report counts its days in (ADR 0057)
      * @return string|null
     */
@@ -235,7 +222,6 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeBooleanValue('requireConfirmedOptIn', $this->getRequireConfirmedOptIn());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('sendCap', $this->getSendCap());
-        $writer->writeObjectValue('sendingRules', $this->getSendingRules());
         $writer->writeStringValue('timezone', $this->getTimezone());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -326,14 +312,6 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSendCap(?SendCap $value): void {
         $this->getBackingStore()->set('sendCap', $value);
-    }
-
-    /**
-     * Sets the sendingRules property value. The Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console's Workspace settings.
-     * @param SendingRules|null $value Value to set for the sendingRules property.
-    */
-    public function setSendingRules(?SendingRules $value): void {
-        $this->getBackingStore()->set('sendingRules', $value);
     }
 
     /**
