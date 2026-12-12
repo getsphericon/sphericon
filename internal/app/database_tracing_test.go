@@ -11,10 +11,8 @@ import (
 	"github.com/riverqueue/river/rivertest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
 	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -26,7 +24,7 @@ import (
 )
 
 func TestRequestTracesItsTokenLookupWithoutArguments(t *testing.T) {
-	spans := recordDatabaseSpans(t)
+	spans := testhelper.RecordSpans(t)
 	a := newApp(t)
 	client := externalClient(t, a)
 
@@ -47,7 +45,7 @@ type queryJobArgs struct{}
 func (queryJobArgs) Kind() string { return "query_job" }
 
 func TestWorkedRiverJobTracesItsQueueQueryWithoutArguments(t *testing.T) {
-	spans := recordDatabaseSpans(t)
+	spans := testhelper.RecordSpans(t)
 	ctx := t.Context()
 	url := testhelper.RealDBURL(t)
 	cfg, err := config.Load(config.EnvTest)
@@ -74,14 +72,6 @@ func TestWorkedRiverJobTracesItsQueueQueryWithoutArguments(t *testing.T) {
 	attrs := attribute.NewSet(query.Attributes()...)
 	_, hasArguments := attrs.Value("pgx.query.parameters")
 	assert.False(t, hasArguments)
-}
-
-func recordDatabaseSpans(t *testing.T) *tracetest.SpanRecorder {
-	t.Helper()
-	testhelper.IsolateOtel(t)
-	spans := tracetest.NewSpanRecorder()
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
-	return spans
 }
 
 func requireQuerySpan(t *testing.T, spans []sdktrace.ReadOnlySpan, parentName, from string) sdktrace.ReadOnlySpan {

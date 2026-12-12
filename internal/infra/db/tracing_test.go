@@ -7,11 +7,9 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -19,10 +17,7 @@ import (
 )
 
 func TestQuerySpanOmitsBoundValueFromPostgresError(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	otel.SetTracerProvider(tp)
+	recorder := testhelper.RecordSpans(t)
 	cfg := testConfig(t)
 	url := testhelper.EmptyDBURL(t)
 	pool, err := db.OpenSQLDB(url, cfg.DBPool)
@@ -36,7 +31,7 @@ func TestQuerySpanOmitsBoundValueFromPostgresError(t *testing.T) {
 		boundValue = "private-contact-value"
 		statement  = "SELECT CAST($1::text AS integer)"
 	)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "request")
+	ctx, parent := testhelper.TracedParent(t, "request")
 	// raw sql: a parameter cast lets PostgreSQL return an error containing the bound value.
 	_, err = tx.ExecContext(ctx, statement, boundValue)
 	parent.End()
