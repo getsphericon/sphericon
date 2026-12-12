@@ -25,6 +25,7 @@ import {
   UNSAVED_BRAND_KIT,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { recording } from '../../test/recording.ts'
 import { worker } from '../../test/worker.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -131,14 +132,15 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
   const sent: unknown[] = []
   const { screen } = await editing([TAG])
   worker.use(
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      sent.push(await request.json())
-      return problem(400, {
-        title: 'Unprocessable Entity',
-        detail: 'The request is not valid.',
-        errors: { 'steps.steps[0]': [refusal] },
-      })
-    }),
+    handleSiteAutomationsUpdate(
+      recording(sent, () =>
+        problem(400, {
+          title: 'Unprocessable Entity',
+          detail: 'The request is not valid.',
+          errors: { 'steps.steps[0]': [refusal] },
+        }),
+      ),
+    ),
   )
 
   await nodeButton(screen, 'Apply tag').click()

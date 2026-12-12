@@ -22,7 +22,7 @@ import type {
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { answerOf } from '../../test/answers.ts'
+import { answerOf, revisionChanged } from '../../test/answers.ts'
 import {
   AUTOMATION_EDIT,
   draftAutomation,
@@ -52,6 +52,8 @@ import {
   UPLOADED_PICTURE,
 } from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
+import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -222,14 +224,7 @@ function statusIs(value: string): EventFilter {
 
 test('the stored filters of the Trigger and of an exit event show in their builders, and a Save sends them as they were', async () => {
   const automation = draftAutomation([{ id: stepId(11), type: 'wait', seconds: 60 }], {
-    trigger: {
-      kind: 'event',
-      action: 'order.completed',
-      filter: statusIs('paid'),
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: { ...eventTrigger('order.completed'), filter: statusIs('paid') },
   })
   const withExit: SiteAutomationResource = {
     ...automation,
@@ -820,16 +815,10 @@ test('Publish names the revision its review was read on, and a refusal is said',
   const { screen } = await renderEditor(
     WARNED,
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 7 } }),
-    handleSiteAutomationsPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
+    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Publish this automation?' })
-    .getByRole('button', { name: 'Publish' })
-    .click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.poll(() => bodies).toEqual([{ revision: 7 }])
   await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
@@ -849,10 +838,7 @@ test('a Publish refused for an unverified From links to Domains', async () => {
     ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Publish this automation?' })
-    .getByRole('button', { name: 'Publish' })
-    .click()
+  await confirmPublish(screen, 'Publish this automation?')
 
   await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Open domains' })).toBeVisible()

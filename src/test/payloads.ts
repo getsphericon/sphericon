@@ -1,5 +1,6 @@
 import type {
   Author,
+  AutomationTrigger,
   ChannelConsent,
   ConsentHistoryEntry,
   ContactConsent,
@@ -26,6 +27,7 @@ import type {
   SiteIntegrationResource,
   SiteAttentionItem,
   SiteAttentionSubject,
+  SiteAutomationResource,
   SiteBroadcastSummary,
   SiteRuleAction,
   SiteRuleResource,
@@ -667,4 +669,32 @@ export function staffMe(
   over: Partial<StaffMeResource> = {},
 ): StaffMeResource {
   return { id: testId(1), email: 'staff@example.test', permissions, ...over }
+}
+// An Event trigger that enrolls a Contact once, then not again for an hour.
+export function eventTrigger(action: string): Extract<AutomationTrigger, { kind: 'event' }> {
+  return { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' }
+}
+
+// A live Automation as /site reads it: "Welcome series", Active, its one version live over no steps
+// and triggered by the creation of a Contact; `fields` overrides the Automation's own.
+export function liveAutomation(
+  fields: Partial<SiteAutomationResource> = {},
+): SiteAutomationResource {
+  return {
+    archivedAt: null,
+    id: testId(6),
+    name: 'Welcome series',
+    status: 'active',
+    live: {
+      number: 1,
+      trigger: eventTrigger('contact.created'),
+      exitEvents: [],
+      goalEvent: null,
+      steps: { id: stepId(1), steps: [] },
+    },
+    draft: null,
+    revision: 1,
+    ...TIMESTAMPS,
+    ...fields,
+  }
 }

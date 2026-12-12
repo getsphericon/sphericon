@@ -21,6 +21,7 @@ import type {
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
@@ -40,6 +41,7 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -700,10 +702,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
-    handleSiteAutomationsPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
+    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
