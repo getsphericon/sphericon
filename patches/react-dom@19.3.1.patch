@@ -1,0 +1,48 @@
+diff --git a/cjs/react-dom-client.development.js b/cjs/react-dom-client.development.js
+index 90a9293eb9d445819cfd7cdecc909a68e68973d2..2c484784d67c1a0a276b6f7ce4e690e07862d38d 100644
+--- a/cjs/react-dom-client.development.js
++++ b/cjs/react-dom-client.development.js
+@@ -20343,6 +20343,7 @@
+           retryCache = boundaryFiber.stateNode;
+           break;
+         case 22:
++          if (null === boundaryFiber.stateNode) return; // deleted before the wakeable resolved (facebook/react#37965)
+           retryCache = boundaryFiber.stateNode._retryCache;
+           break;
+         default:
+diff --git a/cjs/react-dom-client.production.js b/cjs/react-dom-client.production.js
+index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..04c3e216e7ede0009c20e7732394edb971d04575 100644
+--- a/cjs/react-dom-client.production.js
++++ b/cjs/react-dom-client.production.js
+@@ -13378,6 +13378,7 @@ function resolveRetryWakeable(boundaryFiber, wakeable) {
+       retryCache = boundaryFiber.stateNode;
+       break;
+     case 22:
++      if (null === boundaryFiber.stateNode) return; // deleted before the wakeable resolved (facebook/react#37965)
+       retryCache = boundaryFiber.stateNode._retryCache;
+       break;
+     default:
+diff --git a/cjs/react-dom-profiling.development.js b/cjs/react-dom-profiling.development.js
+index 148ba0ffd9262a0c0c99b06f5e4ce75b86a243f5..7ba58189ea1eb3bcda2e829a216f30e1df72dc69 100644
+--- a/cjs/react-dom-profiling.development.js
++++ b/cjs/react-dom-profiling.development.js
+@@ -20351,6 +20351,7 @@
+           retryCache = boundaryFiber.stateNode;
+           break;
+         case 22:
++          if (null === boundaryFiber.stateNode) return; // deleted before the wakeable resolved (facebook/react#37965)
+           retryCache = boundaryFiber.stateNode._retryCache;
+           break;
+         default:
+diff --git a/cjs/react-dom-profiling.profiling.js b/cjs/react-dom-profiling.profiling.js
+index 0cfceafc08812f93611d6c5fde82333d88aead84..591a83b1afa70695ebe2c82934945caf9050a337 100644
+--- a/cjs/react-dom-profiling.profiling.js
++++ b/cjs/react-dom-profiling.profiling.js
+@@ -15250,6 +15250,7 @@ function resolveRetryWakeable(boundaryFiber, wakeable) {
+       retryCache = boundaryFiber.stateNode;
+       break;
+     case 22:
++      if (null === boundaryFiber.stateNode) return; // deleted before the wakeable resolved (facebook/react#37965)
+       retryCache = boundaryFiber.stateNode._retryCache;
+       break;
+     default:

@@ -137,6 +137,11 @@ skills:
 # package ships its entry with the extensions: https://github.com/mantinedev/mantine/issues/9590
 patchedDependencies:
   '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch
+  # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
+  # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is
+  # React's own fix, merged after 19.3.1 (src/test/hiddenActivity.test.tsx). Drop it with the release
+  # that carries https://github.com/facebook/react/pull/37965.
+  react-dom@19.3.1: patches/react-dom@19.3.1.patch
 
 packageExtensions:
   typedoc@0.28.20:
