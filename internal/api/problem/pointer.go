@@ -1,6 +1,7 @@
 package problem
 
 import (
+	"encoding/json/jsontext"
 	"strconv"
 	"strings"
 
@@ -28,16 +29,15 @@ func fieldProblems(failures []fieldFailure) []siteapi.FieldProblem {
 // pointerOf is the JSON Pointer of the body field at path: each key and each index a segment,
 // "~" and "/" in a key escaped as "~0" and "~1".
 func pointerOf(path []step) string {
-	var b strings.Builder
+	var p jsontext.Pointer
 	for _, s := range path {
-		b.WriteByte('/')
 		if s.item {
-			b.WriteString(strconv.Itoa(s.index))
+			p = p.AppendToken(strconv.Itoa(s.index))
 			continue
 		}
-		b.WriteString(strings.NewReplacer("~", "~0", "/", "~1").Replace(s.key))
+		p = p.AppendToken(s.key)
 	}
-	return b.String()
+	return string(p)
 }
 
 // namePointer is the pointer of the field a module's refusal names the way a form does (ADR 0206):
