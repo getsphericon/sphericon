@@ -451,11 +451,20 @@ extends = "test-db"
 env = { CGO_ENABLED = "1" }
 run = "heavy -- go test -race -shuffle=on -p 2 ./..."
 
+["test:mutation:packages"]
+description = "The packages test:mutation mutates by default, one per line: the nightly fans out one job each"
+run = 'printf "%s\n" ./internal/domain/contacts/eligibility/... ./internal/domain/sending/providerlimit/...'
+
 ["test:mutation"]
-description = "Mutation testing of the packages whose logic decides what is sent (go-mutesting, three workers); pass other packages after `--`. A surviving mutant is a change the tests do not notice: nightly, not per pull request"
+description = "Mutation testing of the packages whose logic decides what is sent (go-mutesting, three workers); pass other packages after `--`, the default is test:mutation:packages. A surviving mutant is a change the tests do not notice: nightly, not per pull request"
 extends = "test-db"
-usage = 'arg "[packages]" var=#true help="packages to mutate (default: eligibility and providerlimit)"'
-run = 'eval "set -- $usage_packages"; [ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility/... ./internal/domain/sending/providerlimit/...; go tool go-mutesting --workers 3 --quiet --no-diffs --min-msi 75 "$@"'
+usage = 'arg "[packages]" var=#true help="packages to mutate (default: test:mutation:packages)"'
+# --coverage and --per-test run, for each mutant, only the tests that cover its line: the whole package
+# suite per mutant took hours. --timeout-coefficient derives a mutant's timeout from the unmutated run
+# instead of the fixed 10 s --exec-timeout, which a busy machine exceeds (an errored mutant exits 3 even
+# when the score passes). --output-statuses=ex prints the escaped and the errored mutants and, unlike
+# --quiet, keeps the summary readable; the 75% score is the gate (exit 4 under it).
+run = 'eval "set -- $usage_packages"; [ $# -gt 0 ] || { eval "set -- $(mise run --quiet test:mutation:packages | tr "\n" " ")"; }; go tool go-mutesting --workers 3 --coverage --per-test --timeout-coefficient 5 --output-statuses=ex --no-diffs --logger-github --min-msi 75 "$@"'
 
 ["test:fuzz"]
 description = "Go native fuzzing of the parsers that take outside input: every Fuzz target of cmd/, tools/, internal/ and ee/ (test:fuzz:targets), or the ones passed after `--` as <dir>:<Fuzz func> (SPHERICON_FUZZTIME per target, default 30s); a crash lands in the package's testdata/fuzz as a regression"

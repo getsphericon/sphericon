@@ -84,13 +84,13 @@ jobs:
       - name: Run tests with the race detector
         run: mise run test:race
 
-  # Mutation testing of the logic that decides what is sent: a surviving mutant is a change the
-  # tests do not notice.
-  mutation:
+  # The packages to mutate (test:mutation:packages): the mutation job runs one job per package, so a
+  # new package adds a job rather than minutes to one job's timeout.
+  mutation-packages:
     runs-on: ubuntu-latest
-    # 254 mutants took 73 minutes on 2026-11-25 (273 took 44 on 2026-11-05): the time grows with the
-    # logic it mutates and with the tests each mutant runs, so the limit keeps room above it.
-    timeout-minutes: 120
+    timeout-minutes: 10
+    outputs:
+      packages: ${{ steps.packages.outputs.packages }}
 
     steps:
       - name: Checkout repository
@@ -101,8 +101,35 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
-      - name: Mutate the logic packages
-        run: mise run test:mutation
+      - name: List the packages
+        id: packages
+        run: echo "packages=$(mise run --quiet test:mutation:packages | jq --raw-input . | jq --slurp --compact-output .)" >> "$GITHUB_OUTPUT"
+
+  # Mutation testing of the logic that decides what is sent: a surviving mutant is a change the
+  # tests do not notice. Each package is gated at 75% on its own; the summary and the escaped and
+  # errored mutants are in the job log.
+  mutation:
+    needs: mutation-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.mutation-packages.outputs.packages) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+
+      - name: Mutate the package
+        run: mise run test:mutation -- "$PACKAGE"
+        env:
+          PACKAGE: ${{ matrix.package }}
 
   # Schemathesis fuzzes the external API against its OpenAPI contract on a server of its own.
   contract:
