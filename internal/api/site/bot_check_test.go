@@ -53,13 +53,9 @@ func TestASignUpWithAPassedBotCheckIsAccepted(t *testing.T) {
 
 	rec := signUpWithToken(t, env, "grace@example.com", fake.Pass("sign_up"))
 
+	// The fake refuses a request with the wrong secret or without the caller's address or an
+	// idempotency key, so an accepted Sign-up is one that sent them.
 	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-	asked := fake.Asked()
-	require.NotEmpty(t, asked)
-	first := asked[0]
-	assert.Equal(t, fake.SecretKey, first.Secret)
-	assert.NotEmpty(t, first.RemoteIP, "the caller's address goes to the vendor")
-	assert.NotEmpty(t, first.IdempotencyKey)
 }
 
 func TestASignUpWhoseBotCheckFailsAnswersBotCheckFailedAndWritesNothing(t *testing.T) {
@@ -113,6 +109,36 @@ func TestASignUpWhenTheVendorDoesNotAnswerIsRefusedWithRetryAfter(t *testing.T) 
 	}
 }
 
+// A 4xx from the vendor refuses the token, as a 200 with the same reason does: the visitor is told
+// the check failed, not that the vendor is down.
+func TestASignUpWhoseTokenTheVendorRefusesWithA4xxAnswersBotCheckFailed(t *testing.T) {
+	env, fake := guardedEnv(t)
+	token := fake.Pass("sign_up")
+	fake.Rejecting(http.StatusBadRequest)
+
+	rec := signUpWithToken(t, env, "grace@example.com", token)
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	code := problemCode(t, rec.Body.Bytes())
+	assert.Equal(t, "bot_check_failed", code)
+	nobodyHolds(t, env, "grace@example.com")
+}
+
+// The operator's secret key wrong is no fault of the visitor and nothing they can mend: the answer
+// is the retryable "unavailable", and the operator reads why in the log.
+func TestASignUpWhenTheOperatorsSecretIsWrongIsRefusedAsUnavailable(t *testing.T) {
+	env, fake := guardedEnv(t)
+	token := fake.Pass("sign_up")
+	fake.SecretKey = "another-secret"
+
+	rec := signUpWithToken(t, env, "grace@example.com", token)
+
+	require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
+	code := problemCode(t, rec.Body.Bytes())
+	assert.Equal(t, "bot_check_unavailable", code)
+	nobodyHolds(t, env, "grace@example.com")
+}
+
 func TestAProviderSignUpAndALoginTakeNoBotCheck(t *testing.T) {
 	signin := testhelper.NewFakeSignin(t)
 	turnstile := testhelper.NewFakeTurnstile(t)
@@ -120,12 +146,14 @@ func TestAProviderSignUpAndALoginTakeNoBotCheck(t *testing.T) {
 	b := env.NewRedirectBrowser(t)
 	who := testhelper.SigninIdentity{Subject: "google-subject-of-dan", Email: "dan@example.com", EmailVerified: true, HostedDomain: "example.com", Name: "Dan"}
 
+	// With the vendor down, a request that asked it would be refused as unavailable.
+	turnstile.Down()
+
 	resp := signInWith(t, signin, b, who, "")
 	require.Equal(t, "/", resp.Header.Get("Location"))
 	rec := postLogin(t, env, who.Email, "wrong-password-1")
 
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
-	assert.Empty(t, turnstile.Asked(), "no call left the Instance")
 }
 
 func TestWithoutKeysASignUpIsNotChecked(t *testing.T) {

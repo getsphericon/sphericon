@@ -2,7 +2,6 @@ package testhelper
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
@@ -33,30 +32,4 @@ func ConsentRecords(client *ent.Client, bus *events.Bus) *consentrecords.Module 
 // in the Instance audit log as the wiring does.
 func SignupItems(client *ent.Client, bus *events.Bus) *signupitems.Module {
 	return signupitems.New(client, bus, time.Now, instanceauditentries.New(client).RecordSignupItem)
-}
-
-// RemoveEveryUser leaves the Instance with no User, the state of a first run, which the fixtures
-// never are. The Users go with the foreign keys switched off for the one statement, so what refers
-// to them stays behind: a test that calls it asks only whether anyone has signed up yet, and the
-// test's transaction rolls it back.
-func (env *TestEnv) RemoveEveryUser(ctx context.Context) {
-	tx, err := env.SQLDB.BeginTx(ctx, nil)
-	if err != nil {
-		panic(err)
-	}
-	// raw sql: ent has no statement for the session role; it keeps the foreign keys from refusing the delete.
-	if _, err := tx.ExecContext(ctx, `SET LOCAL session_replication_role = replica`); err != nil {
-		panic(errors.Join(err, tx.Rollback()))
-	}
-	// raw sql: the Users go without the hooks and guards the ent client carries, and with the foreign keys off.
-	if _, err := tx.ExecContext(ctx, `DELETE FROM users`); err != nil {
-		panic(errors.Join(err, tx.Rollback()))
-	}
-	// raw sql: puts the foreign keys back for the rest of the test.
-	if _, err := tx.ExecContext(ctx, `SET LOCAL session_replication_role = DEFAULT`); err != nil {
-		panic(errors.Join(err, tx.Rollback()))
-	}
-	if err := tx.Commit(); err != nil {
-		panic(err)
-	}
 }
