@@ -145,7 +145,7 @@ func TestAnAddedItemWithoutAPublishedVersionIsListedInTheConsoleButNotToVisitors
 	assert.EqualValues(t, "Terms of service", added.Title)
 	visible := h.visibleItems(t)
 	assert.Empty(t, visible, "an item without a published version is not asked")
-	testhelper.SiteRefusal(t, errOf(h.publicDocument(t, "terms")), http.StatusNotFound, "a draft has no public page")
+	testhelper.SiteRefusal(t, testhelper.ErrOf(h.publicDocument(t, "terms")), http.StatusNotFound, "a draft has no public page")
 }
 
 // The acceptance path of #736: a Staff member without a License key adds an item, writes a draft,

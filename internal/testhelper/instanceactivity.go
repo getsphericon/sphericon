@@ -1,0 +1,34 @@
+package testhelper
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/jobs"
+)
+
+// SetActivityDestination selects the Workspace that receives the Instance activity, through the
+// Staff console client c.
+func SetActivityDestination(t *testing.T, c *staffapi.Client, workspaceID int64) {
+	t.Helper()
+	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{
+		WorkspaceId: EID[staffapi.EntityId](workspaceID),
+	})
+	require.NoError(t, err)
+}
+
+// ActivityEvents reads the Events of the Instance activity of action in the Workspace after the
+// consumer ran the facts its owners published: the Instance activity is recorded by a job (ADR 0231).
+func (env *TestEnv) ActivityEvents(t *testing.T, reader *siteapi.Client, workspaceID int64, action string) []siteapi.SiteEventResource {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
+	list, err := reader.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceId: EID[siteapi.EntityId](workspaceID),
+		Action:      siteapi.NewOptString(action),
+	})
+	require.NoError(t, err)
+	return list.Items
+}

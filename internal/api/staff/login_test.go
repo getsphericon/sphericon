@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -42,9 +41,7 @@ func newLicensedHarness(t *testing.T, opts ...testhelper.Option) *harness {
 // code is the authenticator code of secret at the env clock.
 func (h *harness) code(t *testing.T, secret string) string {
 	t.Helper()
-	c, err := totp.GenerateCode(secret, h.clock.Now())
-	require.NoError(t, err)
-	return c
+	return testhelper.TOTPCode(t, secret, h.clock.Now())
 }
 
 // passwordStep runs the first login step and returns its answer.
@@ -70,7 +67,7 @@ func (h *harness) secondStep(t *testing.T, challenge, code string) (*staffapi.St
 // session cookie.
 func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {
 	t.Helper()
-	return h.env.StaffSignIn(t, email, password, func() string { return h.code(t, secret) })
+	return h.env.StaffSession(t, email, password, secret, h.clock.Now)
 }
 
 func parseCookie(t *testing.T, setCookie string) *http.Cookie {
@@ -85,11 +82,6 @@ func (h *harness) me(t *testing.T, token string) (*staffapi.StaffMeResource, err
 	return h.env.StaffWithToken(t, token).StaffMeGet(t.Context())
 }
 
-// errOf is the error of a call's two results, for a call that is expected to be refused.
-func errOf[T any](_ T, err error) error {
-	return err
-}
-
 // requireProblem fails unless err is a refusal with status and a problem body carrying it, and
 // returns the problem.
 func requireProblem(t *testing.T, err error, status int) staffapi.ProblemDetails {
@@ -97,6 +89,14 @@ func requireProblem(t *testing.T, err error, status int) staffapi.ProblemDetails
 	problem := testhelper.StaffRefusal(t, err, status)
 	assert.EqualValues(t, status, problem.Status.Value)
 	return problem
+}
+
+// requireActivityReconfirmation fails unless err is the refusal that asks for a fresh authenticator
+// code.
+func requireActivityReconfirmation(t *testing.T, err error) {
+	t.Helper()
+	p := requireProblem(t, err, http.StatusForbidden)
+	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, p.Code)
 }
 
 func get(t *testing.T, h http.Handler, path string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
@@ -158,7 +158,7 @@ func TestWithoutAStaffSecretTheWholeSurfaceIs404(t *testing.T) {
 
 func TestAnAnonymousRequestToTheSurfaceIs401(t *testing.T) {
 	h := newHarness(t)
-	requireProblem(t, errOf(h.me(t, "")), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, "")), http.StatusUnauthorized)
 }
 
 func TestAWrongPasswordAndAnUnknownEmailAnswerTheSame401(t *testing.T) {
@@ -203,14 +203,14 @@ func TestTheSessionIsShorterThanACustomersAndHasNoRememberMe(t *testing.T) {
 	assert.Less(t, ttl, 24*time.Hour, "shorter than SPHERICON_SESSION_TTL's default")
 
 	h.clock.Advance(ttl + time.Second)
-	requireProblem(t, errOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 }
 
 func TestTheSecondStepRejectsAWrongCodeWithoutASession(t *testing.T) {
 	h := newHarness(t)
 	challenge := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Challenge
 
-	requireProblem(t, errOf(h.secondStep(t, challenge, "000000")), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge, "000000")), http.StatusUnauthorized)
 }
 
 func TestAReplayedCodeAndAnExpiredChallengeAreRejected(t *testing.T) {
@@ -222,11 +222,11 @@ func TestAReplayedCodeAndAnExpiredChallengeAreRejected(t *testing.T) {
 
 	replay := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
 	assert.EqualValues(t, 300, replay.ChallengeLifetimeSeconds)
-	requireProblem(t, errOf(h.secondStep(t, replay.Challenge, code)), http.StatusUnauthorized)
-	requireProblem(t, errOf(h.secondStep(t, first, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, replay.Challenge, code)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, first, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 
 	h.clock.Advance(time.Duration(replay.ChallengeLifetimeSeconds)*time.Second + time.Second)
-	requireProblem(t, errOf(h.secondStep(t, replay.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, replay.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 }
 
 func TestAFirstLoginEnrolsATOTPAndOnlyTheConfirmingCodeStartsASession(t *testing.T) {
@@ -239,7 +239,7 @@ func TestAFirstLoginEnrolsATOTPAndOnlyTheConfirmingCodeStartsASession(t *testing
 	assert.NotEmpty(t, enrolment.Secret)
 	assert.True(t, strings.HasPrefix(enrolment.URI, "otpauth://totp/"))
 
-	requireProblem(t, errOf(h.secondStep(t, res.Challenge, "000000")), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, res.Challenge, "000000")), http.StatusUnauthorized)
 	again := h.challenge(t, fixtures.StaffFreshEmail, fixtures.StaffFreshPassword)
 	assert.Equal(t, staffapi.StaffLoginOutcomeEnrolment, again.Outcome, "a wrong code enrols nothing")
 
@@ -267,7 +267,7 @@ func TestLogoutClearsTheCookieAndEndsTheSessionServerSide(t *testing.T) {
 	assert.Equal(t, "STAFF_JWT", cleared.Name)
 	assert.Empty(t, cleared.Value)
 	assert.Negative(t, cleared.MaxAge)
-	requireProblem(t, errOf(h.me(t, copied)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, copied)), http.StatusUnauthorized)
 }
 
 func TestLogoutNeedsASession(t *testing.T) {
@@ -312,7 +312,7 @@ func TestAUserSessionNeverOpensTheStaffSurface(t *testing.T) {
 	h := newHarness(t)
 	userToken := h.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	requireProblem(t, errOf(h.me(t, userToken)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, userToken)), http.StatusUnauthorized)
 	rec := get(t, h.env.Server, "/staff/me", testhelper.RequestCookie("JWT", userToken))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }
@@ -342,5 +342,5 @@ func TestEndingAStaffMembersSessionsRejectsTheOldToken(t *testing.T) {
 
 	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).AddSessionEpoch(1).ExecX(t.Context())
 
-	requireProblem(t, errOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 }

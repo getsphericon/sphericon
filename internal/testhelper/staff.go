@@ -4,7 +4,9 @@ import (
 	"context"
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
@@ -53,6 +55,21 @@ func (env *TestEnv) StaffSignIn(t *testing.T, email, password string, code func(
 	require.NoError(t, err)
 	require.Equal(t, staffmembers.SessionCookie, cookie.Name)
 	return cookie
+}
+
+// TOTPCode is the authenticator code of secret at the given time.
+func TOTPCode(tb testing.TB, secret string, at time.Time) string {
+	tb.Helper()
+	code, err := totp.GenerateCode(secret, at)
+	require.NoError(tb, err)
+	return code
+}
+
+// StaffSession runs the two-step sign-in of a Staff member whose authenticator holds secret, with
+// the code of the time now answers, and returns the session cookie.
+func (env *TestEnv) StaffSession(t *testing.T, email, password, secret string, now func() time.Time) *http.Cookie {
+	t.Helper()
+	return env.StaffSignIn(t, email, password, func() string { return TOTPCode(t, secret, now()) })
 }
 
 type staffCookieSource struct{ token string }

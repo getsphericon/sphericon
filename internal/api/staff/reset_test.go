@@ -36,7 +36,7 @@ func TestAResetTOTPRefusesTheOldAuthenticator(t *testing.T) {
 	stale := h.rawSecondStep(t, old, h.code(t, fixtures.StaffEnrolledTotpSecret))
 	assert.Equal(t, http.StatusUnauthorized, stale.Code, "a challenge minted before the reset is dead")
 	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
-	requireProblem(t, errOf(h.secondStep(t, res.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, res.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
 }
 
 func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
@@ -45,7 +45,7 @@ func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
 
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
 
-	requireProblem(t, errOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 }
 
 func TestResettingAnUnknownStaffIsRefused(t *testing.T) {
