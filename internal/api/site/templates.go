@@ -60,9 +60,7 @@ func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteT
 	return h.Templates.Delete(ctx, scoped, id)
 }
 
-// savedTemplate maps a stored Template and attaches the lint warnings of its content (ADR 0040).
+// savedTemplate maps a stored Template with the lint warnings of its content (ADR 0040).
 func savedTemplate(saved emailtemplates.Saved) siteapi.SiteEmailTemplateResource {
-	res := mapper.EmailTemplateToResource(saved.Template)
-	res.Warnings = mapper.LintFindingsToResource(saved.Warnings)
-	return res
+	return mapper.SavedTemplateToResource(saved)
 }

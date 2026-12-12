@@ -7,20 +7,14 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // An email Broadcast through email's own endpoints (ADR 0210): each handler builds email's domain
 // input and reads the Broadcast on email, so one of another Channel is not found.
 
-// emailBroadcastResource maps an email Broadcast's view and attaches what the converter cannot see:
-// its figures, its progress while it is sending (ADR 0023) and the lint warnings of a draft
-// (ADR 0040).
+// emailBroadcastResource maps an email Broadcast's view.
 func emailBroadcastResource(v broadcasts.View) *siteapi.SiteEmailBroadcastResource {
-	res := mapper.EmailBroadcastToResource(v.Broadcast)
-	res.Stats = mapper.EmailBroadcastFiguresToResource(v.DetailFigures())
-	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
-	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
+	res := mapper.EmailBroadcastToResource(v)
 	return &res
 }
 
