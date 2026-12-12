@@ -12,14 +12,11 @@ import (
 	"github.com/getsphericon/sphericon/ee/api/staff/resources"
 	"net/http"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	"github.com/getsphericon/sphericon/ent"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
@@ -88,24 +85,7 @@ func (h *Handlers) StaffWorkspacesGet(ctx context.Context, params staffeeapi.Sta
 	if err != nil {
 		return nil, err
 	}
-	w := d.Workspace
-	res := staffMapper.WorkspaceDetailToResource(w)
-	res.Holds = staffMapper.HoldsToResources(d.Holds)
-	memberID := auth.StaffMember(ctx).ID
-	for i, hold := range d.Holds {
-		if hold.StaffMemberID != nil && *hold.StaffMemberID == memberID {
-			res.Holds[i].SetByCurrentStaff.SetTo(true)
-		}
-	}
-	res.Abuse = staffMapper.AbuseToResource(w)
-	res.Abuse.Warning = staffeeapi.NilAbuseWarning{Null: true}
-	if d.Breach.Tier != abusedetector.TierNone {
-		res.Abuse.Warning = staffeeapi.NewNilAbuseWarning(staffMapper.BreachToWarning(d.Breach))
-	}
-	res.Deliverability = staffMapper.DeliverabilityToResource(d.Deliverability)
-	if d.SentLast24h != nil {
-		res.SendCap = staffeeapi.NewOptStaffSendCap(sendCap(w, *d.SentLast24h))
-	}
+	res := staffMapper.WorkspaceDetailToResource(d, auth.StaffMember(ctx).ID)
 	return &res, nil
 }
 
@@ -127,13 +107,6 @@ func (h *Handlers) setSendCap(ctx context.Context, wsID staffeeapi.EntityId, in 
 		return nil, err
 	}
 	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
-}
-
-// sendCap is the Workspace's Send cap with its sends over the last 24 hours.
-func sendCap(w *ent.Workspace, sent int) staffeeapi.StaffSendCap {
-	res := staffMapper.SendCapToResource(w)
-	res.SentLast24h = narrow.Int32(sent)
-	return res
 }
 
 // StaffWorkspacesSuspend freezes a Workspace's outbound sending as the signed-in
