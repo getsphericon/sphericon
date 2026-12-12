@@ -32,3 +32,21 @@ func TestAPlatformTakesOneLiveEventSourceAndResolvesItsKeyToTheWorkspace(t *test
 	_, err = sources.Resolve(ctx, "omes_notakey")
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid)
 }
+
+func TestAnArchivedEventSourceTakesNoNewKeyAndNoDeclaration(t *testing.T) {
+	env := testhelper.Setup(t)
+	sources := testhelper.Module[*eventsources.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+	issued, err := sources.Create(ctx, s, eventsources.Platform("segment"))
+	require.NoError(t, err)
+	_, err = sources.Archive(ctx, s, issued.Source.ID)
+	require.NoError(t, err)
+
+	_, err = sources.Regenerate(ctx, s, issued.Source.ID)
+	require.ErrorIs(t, err, eventsources.ErrNotFound)
+	_, err = sources.SetServerOnly(ctx, s, issued.Source.ID, true)
+	require.ErrorIs(t, err, eventsources.ErrNotFound)
+	_, err = sources.Archive(ctx, s, issued.Source.ID)
+	require.ErrorIs(t, err, eventsources.ErrNotFound)
+}

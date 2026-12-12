@@ -3703,6 +3703,7 @@ export const zSiteNewPeoplePoint = z.object({
   manual: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   api: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   tracker: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  eventSource: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   import: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
@@ -7291,6 +7292,7 @@ export const zSiteEventSourceResource = z.object({
   keyPrefix: z.string(),
   serverOnly: z.boolean(),
   createdAt: zTimestamp,
+  archivedAt: zTimestamp.nullable(),
   regeneratedAt: zTimestamp.nullable()
 });
 
@@ -11981,16 +11983,6 @@ export const zSiteEventSourcesCreatePath = z.object({
  */
 export const zSiteEventSourcesCreateResponse = zSiteEventSourceKeyResponse;
 
-export const zSiteEventSourcesRemovePath = z.object({
-  workspaceId: zEntityId,
-  id: zEntityId
-});
-
-/**
- * There is no content to send for this request, but the headers may be useful.
- */
-export const zSiteEventSourcesRemoveResponse = z.void();
-
 export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
 
 export const zSiteEventSourcesUpdatePath = z.object({
@@ -12002,6 +11994,16 @@ export const zSiteEventSourcesUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
+
+export const zSiteEventSourcesArchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEventSourcesArchiveResponse = zSiteEventSourceResource;
 
 export const zSiteEventSourcesRegeneratePath = z.object({
   workspaceId: zEntityId,

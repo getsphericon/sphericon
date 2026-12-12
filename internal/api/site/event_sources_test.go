@@ -98,15 +98,17 @@ func TestRemovingAnEventSourceAndCreatingItAgainKeepsItsIdentity(t *testing.T) {
 	sources := testhelper.Module[*eventsources.Module](env)
 	created := createEventSource(t, c, siteapi.EventSourcePlatformSegment)
 
-	require.NoError(t, c.SiteEventSourcesRemove(t.Context(),
-		siteapi.SiteEventSourcesRemoveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID}))
+	archived, err := c.SiteEventSourcesArchive(t.Context(),
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+	require.NoError(t, err)
+	assert.False(t, archived.ArchivedAt.Null, "the archived Event source says when")
 	remaining := listEventSources(t, c)
 	assert.Empty(t, remaining)
-	_, err := sources.Resolve(t.Context(), created.Key)
+	_, err = sources.Resolve(t.Context(), created.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid, "a removed Event source takes no Key")
 
-	err = c.SiteEventSourcesRemove(t.Context(),
-		siteapi.SiteEventSourcesRemoveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+	_, err = c.SiteEventSourcesArchive(t.Context(),
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	again := createEventSource(t, c, siteapi.EventSourcePlatformSegment)
@@ -132,7 +134,7 @@ func TestAMemberIsRefusedEveryEventSourceOperation(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	_, err = c.SiteEventSourcesRegenerate(ctx, siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: ws, ID: created.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteEventSourcesRemove(ctx, siteapi.SiteEventSourcesRemoveParams{WorkspaceId: ws, ID: created.Resource.ID})
+	_, err = c.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{WorkspaceId: ws, ID: created.Resource.ID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
@@ -143,8 +145,9 @@ func TestEventSourceChangesAreAuditedWithTheirActorAndWithoutTheKey(t *testing.T
 	regenerated, err := c.SiteEventSourcesRegenerate(t.Context(),
 		siteapi.SiteEventSourcesRegenerateParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
 	require.NoError(t, err)
-	require.NoError(t, c.SiteEventSourcesRemove(t.Context(),
-		siteapi.SiteEventSourcesRemoveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID}))
+	_, err = c.SiteEventSourcesArchive(t.Context(),
+		siteapi.SiteEventSourcesArchiveParams{WorkspaceId: fixtures.AcmeID, ID: created.Resource.ID})
+	require.NoError(t, err)
 
 	for _, action := range []string{"event_source.create", "event_source.update", "event_source.archive"} {
 		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeID, action)

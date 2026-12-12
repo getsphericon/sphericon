@@ -202,6 +202,7 @@ export default interface Resources {
       },
       "sources": {
         "api": "API",
+        "eventSource": "Event source",
         "import": "CSV import",
         "manual": "Manual",
         "tracker": "Tracker"
@@ -365,7 +366,7 @@ export default interface Resources {
       "eventSourceCreate": "Created an event source",
       "eventSourceDelete": "Deleted an event source",
       "eventSourceUnarchive": "Connected a removed event source again",
-      "eventSourceUpdate": "Regenerated an event source's key",
+      "eventSourceUpdate": "Changed an event source",
       "holdCreate": "Placed a Staff hold",
       "holdDelete": "Lifted a Staff hold",
       "holdUpdate": "Changed a Staff hold",

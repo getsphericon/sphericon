@@ -48792,6 +48792,9 @@ type SiteEventSourceResource struct {
 	ServerOnly bool `json:"serverOnly"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
+	// When the Event source was archived; null while it is kept. Creating the platform's Event source
+	// again unarchives it.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
 	// When the Key was last regenerated, if it was.
 	RegeneratedAt NilTimestamp `json:"regeneratedAt"`
 }
@@ -48819,6 +48822,11 @@ func (s *SiteEventSourceResource) GetServerOnly() bool {
 // GetCreatedAt returns the value of CreatedAt.
 func (s *SiteEventSourceResource) GetCreatedAt() Timestamp {
 	return s.CreatedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteEventSourceResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
 }
 
 // GetRegeneratedAt returns the value of RegeneratedAt.
@@ -48851,13 +48859,15 @@ func (s *SiteEventSourceResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteEventSourceResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
 // SetRegeneratedAt sets the value of RegeneratedAt.
 func (s *SiteEventSourceResource) SetRegeneratedAt(val NilTimestamp) {
 	s.RegeneratedAt = val
 }
-
-// SiteEventSourcesRemoveNoContent is response for SiteEventSourcesRemove operation.
-type SiteEventSourcesRemoveNoContent struct{}
 
 // Paginated response.
 type SiteEventsListOK struct {
@@ -50926,6 +50936,8 @@ type SiteNewPeoplePoint struct {
 	API int32 `json:"api"`
 	// Contacts created by the tracker that day.
 	Tracker int32 `json:"tracker"`
+	// Contacts a customer data platform created through an Event source that day.
+	EventSource int32 `json:"eventSource"`
 	// Contacts created by a CSV import that day.
 	Import int32 `json:"import"`
 }
@@ -50948,6 +50960,11 @@ func (s *SiteNewPeoplePoint) GetAPI() int32 {
 // GetTracker returns the value of Tracker.
 func (s *SiteNewPeoplePoint) GetTracker() int32 {
 	return s.Tracker
+}
+
+// GetEventSource returns the value of EventSource.
+func (s *SiteNewPeoplePoint) GetEventSource() int32 {
+	return s.EventSource
 }
 
 // GetImport returns the value of Import.
@@ -50973,6 +50990,11 @@ func (s *SiteNewPeoplePoint) SetAPI(val int32) {
 // SetTracker sets the value of Tracker.
 func (s *SiteNewPeoplePoint) SetTracker(val int32) {
 	s.Tracker = val
+}
+
+// SetEventSource sets the value of EventSource.
+func (s *SiteNewPeoplePoint) SetEventSource(val int32) {
+	s.EventSource = val
 }
 
 // SetImport sets the value of Import.

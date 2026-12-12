@@ -20,6 +20,7 @@ const segment: SiteEventSourceResource = {
   keyPrefix: 'abcdefghij12',
   serverOnly: false,
   regeneratedAt: null,
+  archivedAt: null,
   createdAt: TIMESTAMPS.createdAt,
 }
 

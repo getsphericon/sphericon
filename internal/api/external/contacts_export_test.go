@@ -126,7 +126,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.
 	covered(reflect.TypeFor[externalapi.ContactExportTag](), tag.Columns, "workspace_id", "updated_at", tag.FieldNameKey)
-	covered(reflect.TypeFor[externalapi.ContactExportVisitor](), visitor.Columns, "workspace_id", "contact_id", "updated_at")
+	// The Event source a Visitor belongs to is an internal link: the Visitor's id is what the export names.
+	covered(reflect.TypeFor[externalapi.ContactExportVisitor](), visitor.Columns, "workspace_id", "contact_id", "updated_at", visitor.FieldEventSourceID)
 	// Whether an Agent connection without mcp:send wrote the Event (ADR 0132) says what the Event may start,
 	// nothing about the person. email_run_at orders suppression evidence by the linked send time
 	// (exported on the Outbound message), or the Event's own occurred_at (ADR 0186).

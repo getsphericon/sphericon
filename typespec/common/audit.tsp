@@ -117,7 +117,7 @@ enum AuditAction {
   /** Created an event source */
   eventSourceCreate: "event_source.create",
 
-  /** Regenerated an event source's key */
+  /** Changed an event source */
   eventSourceUpdate: "event_source.update",
 
   /** Deleted an event source */

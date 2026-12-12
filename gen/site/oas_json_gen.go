@@ -80394,18 +80394,23 @@ func (s *SiteEventSourceResource) encodeFields(e *jx.Encoder) {
 		s.CreatedAt.Encode(e)
 	}
 	{
+		e.FieldStart("archivedAt")
+		s.ArchivedAt.Encode(e)
+	}
+	{
 		e.FieldStart("regeneratedAt")
 		s.RegeneratedAt.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteEventSourceResource = [6]string{
+var jsonFieldsNameOfSiteEventSourceResource = [7]string{
 	0: "id",
 	1: "platform",
 	2: "keyPrefix",
 	3: "serverOnly",
 	4: "createdAt",
-	5: "regeneratedAt",
+	5: "archivedAt",
+	6: "regeneratedAt",
 }
 
 // Decode decodes SiteEventSourceResource from json.
@@ -80471,8 +80476,18 @@ func (s *SiteEventSourceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
-		case "regeneratedAt":
+		case "archivedAt":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.ArchivedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"archivedAt\"")
+			}
+		case "regeneratedAt":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.RegeneratedAt.Decode(d); err != nil {
 					return err
@@ -80491,7 +80506,7 @@ func (s *SiteEventSourceResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -84838,17 +84853,22 @@ func (s *SiteNewPeoplePoint) encodeFields(e *jx.Encoder) {
 		e.Int32(s.Tracker)
 	}
 	{
+		e.FieldStart("eventSource")
+		e.Int32(s.EventSource)
+	}
+	{
 		e.FieldStart("import")
 		e.Int32(s.Import)
 	}
 }
 
-var jsonFieldsNameOfSiteNewPeoplePoint = [5]string{
+var jsonFieldsNameOfSiteNewPeoplePoint = [6]string{
 	0: "date",
 	1: "manual",
 	2: "api",
 	3: "tracker",
-	4: "import",
+	4: "eventSource",
+	5: "import",
 }
 
 // Decode decodes SiteNewPeoplePoint from json.
@@ -84908,8 +84928,20 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"tracker\"")
 			}
-		case "import":
+		case "eventSource":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.EventSource = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"eventSource\"")
+			}
+		case "import":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.Import = int32(v)
@@ -84930,7 +84962,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

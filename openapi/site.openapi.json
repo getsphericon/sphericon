@@ -12411,7 +12411,7 @@
       },
       "post": {
         "operationId": "SiteEventSources_create",
-        "description": "Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was removed brings back the same one with a new Key. A platform that already has one is 409. Owners and admins only",
+        "description": "Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was archived unarchives the same one with a new Key. A platform that already has one is 409. Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12562,10 +12562,12 @@
           }
         },
         "x-required-permissions": ["event_sources:manage"]
-      },
-      "delete": {
-        "operationId": "SiteEventSources_remove",
-        "description": "Remove an Event source: its Key stops working. Owners and admins only",
+      }
+    },
+    "/workspaces/{workspaceId}/event-sources/{id}/archive": {
+      "post": {
+        "operationId": "SiteEventSources_archive",
+        "description": "Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the platform's Event source again unarchives it with a new Key. Owners and admins only",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12585,8 +12587,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEventSourceResource"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -36759,7 +36768,15 @@
       },
       "SiteEventSourceResource": {
         "type": "object",
-        "required": ["id", "platform", "keyPrefix", "serverOnly", "createdAt", "regeneratedAt"],
+        "required": [
+          "id",
+          "platform",
+          "keyPrefix",
+          "serverOnly",
+          "createdAt",
+          "archivedAt",
+          "regeneratedAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -36780,6 +36797,17 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Event source was archived; null while it is kept. Creating the platform's Event source again unarchives it"
           },
           "regeneratedAt": {
             "anyOf": [
@@ -37459,7 +37487,7 @@
       },
       "SiteNewPeoplePoint": {
         "type": "object",
-        "required": ["date", "manual", "api", "tracker", "import"],
+        "required": ["date", "manual", "api", "tracker", "eventSource", "import"],
         "properties": {
           "date": {
             "type": "string",
@@ -37479,6 +37507,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Contacts created by the tracker that day"
+          },
+          "eventSource": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a customer data platform created through an Event source that day"
           },
           "import": {
             "type": "integer",

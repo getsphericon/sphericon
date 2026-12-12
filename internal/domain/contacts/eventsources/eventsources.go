@@ -2,7 +2,7 @@
 // platform, for the Events and Identify calls the platform forwards. An Event source has a Key,
 // which the platform sends as a bearer and which is kept as a prefix and a hash like an API token's
 // (credentials.EventSourceKey, VerifySecret). Creating an Event source and regenerating its Key
-// answer the Key once. Removing an Event source archives it, and creating the platform's Event
+// answer the Key once. Removing an Event source archives it (ADR 0100), and creating the platform's Event
 // source again brings the same row back with a new Key.
 //
 // It holds the raw *ent.Client for Resolve alone: a presented Key names its Event source, and with
@@ -108,13 +108,13 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, platform Platform) (
 func (m *Module) Regenerate(ctx context.Context, s *ent.Scoped, id int64) (Issued, error) {
 	var out Issued
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if _, err := ts.EventSource().Query().Where(eventsource.ID(id)).Only(ctx); err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
-		}
 		issued := credentials.EventSourceKey.Generate()
 		row, err := m.replaceKey(ctx, ts, id, issued)
+		if err != nil {
+			return db.NotFoundAs(err, ErrNotFound)
+		}
 		out = Issued{Source: row, Key: issued.Value}
-		return err
+		return nil
 	})
 	if err != nil {
 		return Issued{}, err
@@ -122,31 +122,33 @@ func (m *Module) Regenerate(ctx context.Context, s *ent.Scoped, id int64) (Issue
 	return out, nil
 }
 
-// Declare sets whether the live Event source with the id receives only from server-side sources:
-// its Identify calls are then proven (ADR 0236). An unknown, foreign or removed Event source is
-// ErrNotFound.
-func (m *Module) Declare(ctx context.Context, s *ent.Scoped, id int64, serverOnly bool) (*ent.EventSource, error) {
+// SetServerOnly sets whether the live Event source with the id receives only from server-side
+// sources: its Identify calls are then proven (ADR 0236). An unknown, foreign or removed Event
+// source is ErrNotFound.
+func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, id int64, serverOnly bool) (*ent.EventSource, error) {
 	var out *ent.EventSource
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if _, err := ts.EventSource().Query().Where(eventsource.ID(id)).Only(ctx); err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
-		}
-		row, err := ts.EventSource().UpdateOneID(id).SetServerOnly(serverOnly).Save(ctx)
+		row, err := ts.EventSource().UpdateOneID(id).Where(eventsource.ArchivedAtIsNil()).SetServerOnly(serverOnly).Save(ctx)
 		out = row
-		return err
+		return db.NotFoundAs(err, ErrNotFound)
 	})
 	return out, err
 }
 
-// Remove archives the live Event source with the id: its Key stops working, and creating the
-// platform's Event source again brings it back. An unknown, foreign or removed one is ErrNotFound.
-func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if _, err := ts.EventSource().Query().Where(eventsource.ID(id)).Only(ctx); err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
+// Archive archives the live Event source with the id and returns it (ADR 0100): its Key stops
+// working, and creating the platform's Event source again brings it back with a new Key. An unknown,
+// foreign or already archived one is ErrNotFound.
+func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.EventSource, error) {
+	var out *ent.EventSource
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if err := db.NotFoundAs(ts.EventSource().Archive(ctx, id, m.now()), ErrNotFound); err != nil {
+			return err
 		}
-		return ts.EventSource().Archive(ctx, id, m.now())
+		row, err := ts.EventSource().QueryArchived().Where(eventsource.ID(id)).Only(ctx)
+		out = row
+		return err
 	})
+	return out, err
 }
 
 // Resolve is the live Event source a presented Key names, with its Workspace loaded
@@ -187,8 +189,9 @@ func (m *Module) ResolveOn(ctx context.Context, platform Platform, presented str
 	return row, nil
 }
 
+// replaceKey sets the new Key on the live Event source with the id.
 func (m *Module) replaceKey(ctx context.Context, ts *ent.Scoped, id int64, issued credentials.Issued) (*ent.EventSource, error) {
-	return ts.EventSource().UpdateOneID(id).
+	return ts.EventSource().UpdateOneID(id).Where(eventsource.ArchivedAtIsNil()).
 		SetKeyPrefix(issued.Prefix).
 		SetKeyHash(credentials.HashSecret(issued.Secret)).
 		SetRegeneratedAt(m.now()).

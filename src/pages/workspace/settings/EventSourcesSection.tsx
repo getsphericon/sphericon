@@ -7,26 +7,22 @@ import { CopyField } from '../../../components/CopyField.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteEventSourcesArchiveMutation,
   siteEventSourcesCreateMutation,
   siteEventSourcesListOptions,
   siteEventSourcesRegenerateMutation,
-  siteEventSourcesRemoveMutation,
   siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  EventSourcePlatform,
-  SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
+import { EventSourcePlatform } from '../../../generated/site/types.gen.ts'
+import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 
-// The platforms an Event source receives from (ADR 0236), with the path each is served at.
-const PLATFORMS: { platform: EventSourcePlatform; path: string }[] = [
-  { platform: 'segment', path: '/sources/segment' },
-  { platform: 'rudderstack', path: '/sources/rudderstack' },
-]
+// The platforms an Event source receives from (ADR 0236) are the contract's; each is served at
+// /sources/<platform>.
+const PLATFORMS = Object.values(EventSourcePlatform)
 
 // A Key just issued, shown once: the section keeps it only while it stays mounted, so a reload
 // does not bring it back.
@@ -38,14 +34,12 @@ interface IssuedKey {
 function EventSourceRow({
   workspaceId,
   platform,
-  path,
   source,
   issued,
   onIssued,
 }: {
   workspaceId: string
   platform: EventSourcePlatform
-  path: string
   source: SiteEventSourceResource | undefined
   issued: IssuedKey | null
   onIssued: (issued: IssuedKey) => void
@@ -54,7 +48,7 @@ function EventSourceRow({
   const confirm = useConfirmation()
   const name = t(($) => $.settings.eventSources.platforms[platform])
   // The URL is the instance's own address: the console is served from it.
-  const url = `${window.location.origin}${path}`
+  const url = `${window.location.origin}/sources/${platform}`
 
   const create = useResourceMutation({
     mutation: siteEventSourcesCreateMutation(),
@@ -71,8 +65,10 @@ function EventSourceRow({
     errorTitle: t(($) => $.settings.eventSources.serverOnlyError),
   })
   const remove = useDeleteResource({
-    mutation: siteEventSourcesRemoveMutation(),
+    mutation: siteEventSourcesArchiveMutation(),
     workspaceId,
+    // Remove archives the Event source (ADR 0100): nothing is lost but the Key, so the confirmation is not red.
+    destructive: false,
     errorTitle: t(($) => $.settings.eventSources.removeError),
     title: t(($) => $.settings.eventSources.removeConfirmTitle, { platform: name }),
     consequence: t(($) => $.settings.eventSources.removeConfirmDescription),
@@ -103,12 +99,7 @@ function EventSourceRow({
               >
                 {t(($) => $.settings.eventSources.regenerate)}
               </Button>
-              <Button
-                variant="default"
-                color="red"
-                size="compact-sm"
-                onClick={() => remove(source.id, name)}
-              >
+              <Button variant="default" size="compact-sm" onClick={() => remove(source.id, name)}>
                 {t(($) => $.settings.eventSources.remove)}
               </Button>
             </Group>
@@ -156,12 +147,11 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Stack>
-      {PLATFORMS.map(({ platform, path }) => (
+      {PLATFORMS.map((platform) => (
         <EventSourceRow
           key={platform}
           workspaceId={workspaceId}
           platform={platform}
-          path={path}
           source={sources.find((source) => source.platform === platform)}
           issued={issued}
           onIssued={setIssued}

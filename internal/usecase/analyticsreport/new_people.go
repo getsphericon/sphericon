@@ -20,8 +20,8 @@ type NewPeople struct {
 
 // NewPeoplePoint is one Report day of the New people report, zero-filled across the window.
 type NewPeoplePoint struct {
-	Date                         string
-	Manual, API, Tracker, Import int
+	Date                                      string
+	Manual, API, Tracker, EventSource, Import int
 }
 
 // NewPeople reports the Contacts of the Workspace behind s created in the window.
@@ -63,7 +63,8 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 		case contact.SourceImport:
 			p.Import += r.Count
 		case contact.SourceEventSource:
-			// A Contact a customer data platform created is in no series of the report yet.
+			p.EventSource += r.Count
+			report.Total += r.Count
 		case contact.SourceInstance:
 			// An Internal Contact stands for one of the Instance's Users, never a new person.
 		}

@@ -794,10 +794,17 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
+	// SiteEventSourcesArchive implements SiteEventSources_archive operation.
+	//
+	// Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the
+	// platform's Event source again unarchives it with a new Key. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{id}/archive
+	SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (*SiteEventSourceResource, error)
 	// SiteEventSourcesCreate implements SiteEventSources_create operation.
 	//
 	// Create the Event source of a platform; the Key is returned once. Creating the platform's Event
-	// source again after it was removed brings back the same one with a new Key. A platform that already
+	// source again after it was archived unarchives the same one with a new Key. A platform that already
 	// has one is 409. Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/event-sources
@@ -815,12 +822,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
 	SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (*SiteEventSourceKeyResponse, error)
-	// SiteEventSourcesRemove implements SiteEventSources_remove operation.
-	//
-	// Remove an Event source: its Key stops working. Owners and admins only.
-	//
-	// DELETE /workspaces/{workspaceId}/event-sources/{id}
-	SiteEventSourcesRemove(ctx context.Context, params SiteEventSourcesRemoveParams) error
 	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
 	//
 	// Declare whether an Event source receives only from server-side sources (ADR 0236). An Identify

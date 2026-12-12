@@ -2519,6 +2519,7 @@ func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.Site
 		siteapiSiteEventSourceResource.KeyPrefix = (*source).KeyPrefix
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
 		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteEventSourceResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
 		siteapiSiteEventSourceResource.RegeneratedAt = nilTimestamp((*source).RegeneratedAt)
 	}
 	return siteapiSiteEventSourceResource
@@ -5302,6 +5303,7 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.Manual = count(source.Manual)
 	siteapiSiteNewPeoplePoint.API = count(source.API)
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
+	siteapiSiteNewPeoplePoint.EventSource = count(source.EventSource)
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
 }

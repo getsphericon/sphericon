@@ -1102,10 +1102,20 @@ func (UnimplementedHandler) SiteEnrollmentsList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteEventSourcesArchive implements SiteEventSources_archive operation.
+//
+// Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the
+// platform's Event source again unarchives it with a new Key. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/event-sources/{id}/archive
+func (UnimplementedHandler) SiteEventSourcesArchive(ctx context.Context, params SiteEventSourcesArchiveParams) (r *SiteEventSourceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteEventSourcesCreate implements SiteEventSources_create operation.
 //
 // Create the Event source of a platform; the Key is returned once. Creating the platform's Event
-// source again after it was removed brings back the same one with a new Key. A platform that already
+// source again after it was archived unarchives the same one with a new Key. A platform that already
 // has one is 409. Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/event-sources
@@ -1130,15 +1140,6 @@ func (UnimplementedHandler) SiteEventSourcesList(ctx context.Context, params Sit
 // POST /workspaces/{workspaceId}/event-sources/{id}/regenerate
 func (UnimplementedHandler) SiteEventSourcesRegenerate(ctx context.Context, params SiteEventSourcesRegenerateParams) (r *SiteEventSourceKeyResponse, _ error) {
 	return r, ht.ErrNotImplemented
-}
-
-// SiteEventSourcesRemove implements SiteEventSources_remove operation.
-//
-// Remove an Event source: its Key stops working. Owners and admins only.
-//
-// DELETE /workspaces/{workspaceId}/event-sources/{id}
-func (UnimplementedHandler) SiteEventSourcesRemove(ctx context.Context, params SiteEventSourcesRemoveParams) error {
-	return ht.ErrNotImplemented
 }
 
 // SiteEventSourcesUpdate implements SiteEventSources_update operation.

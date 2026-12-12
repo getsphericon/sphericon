@@ -29,6 +29,9 @@ model SiteEventSourceResource {
   /** Creation timestamp */
   createdAt: Timestamp;
 
+  /** When the Event source was archived; null while it is kept. Creating the platform's Event source again unarchives it */
+  archivedAt: Timestamp | null;
+
   /** When the Key was last regenerated, if it was */
   regeneratedAt: Timestamp | null;
 }
@@ -60,7 +63,7 @@ namespace SiteEventSources {
   @requiresPermissions(#[Permission.eventSourcesManage])
   op list(@path workspaceId: EntityId): SiteEventSourceResource[] | Problem;
 
-  /** Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was removed brings back the same one with a new Key. A platform that already has one is 409. Owners and admins only */
+  /** Create the Event source of a platform; the Key is returned once. Creating the platform's Event source again after it was archived unarchives the same one with a new Key. A platform that already has one is 409. Owners and admins only */
   @post
   @requiresPermissions(#[Permission.eventSourcesManage])
   op create(
@@ -91,11 +94,11 @@ namespace SiteEventSources {
     @body body: SiteUpdateEventSourceInput,
   ): SiteEventSourceResource | Problem;
 
-  /** Remove an Event source: its Key stops working. Owners and admins only */
-  @delete
-  @route("/{id}")
+  /** Archive an Event source (ADR 0100): its Key stops working and it leaves the list. Creating the platform's Event source again unarchives it with a new Key. Owners and admins only */
+  @post
+  @route("/{id}/archive")
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op remove(@path workspaceId: EntityId, @path id: EntityId):
-    | NoContentResponse
+  op archive(@path workspaceId: EntityId, @path id: EntityId):
+    | SiteEventSourceResource
     | Problem;
 }
