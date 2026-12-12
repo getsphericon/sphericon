@@ -96,7 +96,7 @@ func TestSwitchingTheRequirementOnStartsTheCallersGrace(t *testing.T) {
 	s, m := member.Scope, member.Membership
 
 	revision := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Revision
-	v, err := testhelper.Module[*workspaceview.UseCase](env).SetSecondFactorRequirement(t.Context(), s, workspaceview.Caller{Membership: m},
+	v, err := testhelper.Module[*workspaceview.UseCase](env).SetSecondFactorRequirement(t.Context(), s, memberships.Caller{Membership: m},
 		workspaceview.SetSecondFactorRequirementInput{Revision: &revision, Required: true})
 
 	require.NoError(t, err)

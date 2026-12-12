@@ -1,0 +1,24 @@
+id: caller-is-built-by-the-admission
+language: Go
+severity: error
+message: 'a memberships.Caller is built outside the Admission; fix: read the Caller admission.Module.Admit returned (the console puts it in the request context)'
+note: >-
+  Who acts is decided in one place (ADR 0052): the Admission builds the Caller of a request from
+  the actor, the Membership it resolved and the session's strength, and hands it to the surface. A
+  handler that assembles its own repeats that decision in a second shape that can drift from the
+  first (a Role from one place, a strength from another). The Admission and the tests of the
+  modules that take a Caller may build one.
+rule:
+  kind: composite_literal
+  has:
+    field: type
+    regex: '^memberships\.Caller$'
+files:
+  - '**/*.go'
+ignores:
+  - ent/**
+  - gen/**
+  - '**/*_test.go'
+  - internal/domain/identity/admission/**
+  - internal/domain/identity/memberships/**
+  - internal/testhelper/**

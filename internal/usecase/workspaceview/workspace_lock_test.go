@@ -76,7 +76,7 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 		scope: s,
 		clear: testhelper.Writer{Name: "clear", Run: func() error {
 			ws := env.DB.Workspace.GetX(ctx, fixtures.GlobexID)
-			_, err := view.Update(ctx, s, workspaceview.Caller{Membership: m}, workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
+			_, err := view.Update(ctx, s, memberships.Caller{Membership: m}, workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
 			return err
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {

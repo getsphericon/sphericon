@@ -28,7 +28,7 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 // does not resolve it: Decide admits the User to it as Access admits the Membership of any
 // operation of a Workspace.
 func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
-	admit := h.admissionOf(auth.GetSiteAuth(ctx))
+	admit := h.admissionOf(ctx, auth.GetSiteAuth(ctx))
 	admit.WorkspaceID = resources.EntityKey(req.WorkspaceId)
 	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
 		ClientID:      req.ClientId,

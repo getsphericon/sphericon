@@ -27,20 +27,20 @@ import (
 )
 
 // janeResets is Jane, the Owner of Globex alone, resetting a member's Second factor as actor.
-func janeResets(actor events.Actor) secondfactors.Caller {
-	return secondfactors.Caller{UserID: fixtures.OwnerJaneID, Role: membership.RoleOwner, Actor: actor}
+func janeResets(actor events.Actor) memberships.Caller {
+	return memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJaneID}}}}
 }
 
 // olga is Olga's actor: she owns Ollivanders and Gringotts, the two Workspaces of Reese.
 var olga = events.Actor{Kind: events.ActorUser, ID: "olga", Name: "Olga"}
 
 // olgaResets is Olga resetting a member's Second factor from Ollivanders.
-func olgaResets() secondfactors.Caller {
-	return secondfactors.Caller{UserID: fixtures.ResetOwnerOlgaID, Role: membership.RoleOwner, Actor: olga}
+func olgaResets() memberships.Caller {
+	return memberships.Caller{Actor: olga, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetOwnerOlgaID}}}}
 }
 
 // resetReese is a reset of Reese's Second factor from Ollivanders by caller.
-func resetReese(t *testing.T, env *testhelper.TestEnv, caller secondfactors.Caller) error {
+func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller) error {
 	t.Helper()
 	return testhelper.Module[*secondfactors.Module](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
 }
@@ -62,7 +62,7 @@ func resetEntries(t *testing.T, env *testhelper.TestEnv) []*ent.AuditEntry {
 func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	env, _ := setup(t)
 	ctx := t.Context()
-	sam := secondfactors.Caller{UserID: fixtures.SecondFactorSamID, Role: membership.RoleOwner, Actor: events.Actor{Kind: events.ActorUser, ID: "9"}}
+	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: membership.RoleOwner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
 
 	err := testhelper.Module[*secondfactors.Module](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
 
@@ -130,7 +130,7 @@ func TestResetMailsTheMember(t *testing.T) {
 // An Admin of both of the member's Workspaces may reset their Second factor.
 func TestAnAdminOfEveryWorkspaceOfTheMemberResetsIt(t *testing.T) {
 	env, _ := setup(t)
-	abe := secondfactors.Caller{UserID: fixtures.ResetAdminAbeID, Role: membership.RoleAdmin, Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
 	err := resetReese(t, env, abe)
 	require.NoError(t, err)
@@ -167,7 +167,7 @@ func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Membership.UpdateOneID(fixtures.GringottsAbeMembershipID).SetRole(membership.RoleMember).Exec(t.Context())
 	})
-	abe := secondfactors.Caller{UserID: fixtures.ResetAdminAbeID, Role: membership.RoleAdmin, Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
 	err := resetReese(t, env, abe)
 
@@ -184,7 +184,7 @@ func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdmi
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Membership.UpdateOneID(fixtures.GringottsReeseMembershipID).SetRole(membership.RoleOwner).Exec(t.Context())
 	})
-	abe := secondfactors.Caller{UserID: fixtures.ResetAdminAbeID, Role: membership.RoleAdmin, Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}}
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: membership.RoleAdmin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
 
 	err := resetReese(t, env, abe)
 

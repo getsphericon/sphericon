@@ -24,7 +24,7 @@ func setPostalAddressBack(t *testing.T, env *testhelper.TestEnv, address *postal
 	member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, env.User(t, fixtures.OwnerJohnID), fixtures.AcmeID)
 	require.NoError(t, err)
 	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
-	_, err = testhelper.Module[*workspaceview.UseCase](env).Update(ctx, member.Scope, workspaceview.Caller{Membership: member.Membership},
+	_, err = testhelper.Module[*workspaceview.UseCase](env).Update(ctx, member.Scope, memberships.Caller{Membership: member.Membership},
 		workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Set(*address)})
 	require.NoError(t, err)
 }

@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,14 +18,6 @@ import (
 // `member` the reset names.
 var ErrNothingToReset = validation.ConflictField(memberships.FieldMember, "secondfactor: the member has no second factor or passkey", i18n.ErrorsSecondFactorResetNothing)
 
-// Caller is the member of the Workspace who resets another's Second factor: their User, their Role
-// there and the actor the reset is recorded by.
-type Caller struct {
-	UserID int64
-	Role   membership.Role
-	Actor  events.Actor
-}
-
 // Reset is the Second factor reset (GLOSSARY, ADR 0020, ADR 0177): it clears the Second factor,
 // Recovery codes and Passkeys of the member whose Membership is membershipID in the Workspace
 // behind s, so they can enroll again after losing both their authenticator and their codes, and
@@ -37,15 +28,15 @@ type Caller struct {
 // own), in the others as memberships.Module.SecondFactorResetElsewhereIn decides
 // (memberships.ErrSecondFactorResetElsewhere). The reset is then told as resetAndTellIn tells it.
 // ErrNothingToReset without an active or pending factor or a Passkey (nothing changes).
-func (m *Module) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller Caller) error {
+func (m *Module) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
 	return m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		target, err := m.members.SecondFactorResetTarget(ctx, tx.Scoped(s.WorkspaceID()), memberships.SecondFactorResetTargetInput{
-			CallerID: caller.UserID, CallerRole: caller.Role, TargetID: membershipID,
+			CallerID: caller.User().ID, CallerRole: caller.Role(), TargetID: membershipID,
 		})
 		if err != nil {
 			return err
 		}
-		err = m.members.SecondFactorResetElsewhereIn(ctx, tx, memberships.SecondFactorResetElsewhereInput{CallerID: caller.UserID, Target: target})
+		err = m.members.SecondFactorResetElsewhereIn(ctx, tx, memberships.SecondFactorResetElsewhereInput{CallerID: caller.User().ID, Target: target})
 		if err != nil {
 			return err
 		}

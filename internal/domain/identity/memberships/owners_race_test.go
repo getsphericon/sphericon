@@ -21,7 +21,7 @@ import (
 // Owners and leaving the Workspace ownerless. The writers queue behind a transaction that holds
 // those locks, and meet in their order once it lets go.
 func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
-	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Role: membership.RoleOwner}
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{Role: membership.RoleOwner}}
 	demote := func(ms *memberships.Module, s *ent.Scoped, id int64) func() error {
 		return func() error {
 			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: membership.RoleMember})

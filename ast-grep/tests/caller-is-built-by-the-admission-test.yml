@@ -1,0 +1,16 @@
+id: caller-is-built-by-the-admission
+valid:
+  - |
+    func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.SiteMembershipsDeleteParams) error {
+    	return h.Memberships.Remove(ctx, workspaceScope(ctx), callerOf(ctx), resources.EntityKey(params.ID))
+    }
+  - |
+    func ownerOf(m *ent.Membership) memberships.Result {
+    	return memberships.Result{Membership: m}
+    }
+invalid:
+  - |
+    func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.SiteMembershipsDeleteParams) error {
+    	caller := memberships.Caller{Actor: h.actor(ctx), Membership: callerMembership(ctx)}
+    	return h.Memberships.Remove(ctx, workspaceScope(ctx), caller, resources.EntityKey(params.ID))
+    }

@@ -29,13 +29,6 @@ var (
 	ErrMemberNotFound = validation.NotFound("memberships: member not found", i18n.ErrorsMemberNotFound)
 )
 
-// Caller is the member who changes or removes a Membership: the actor of the Audit entry, and the
-// Role whose Permissions the Owner rules ask.
-type Caller struct {
-	Actor events.Actor
-	Role  membership.Role
-}
-
 // ChangeRoleInput is a Role change: the Membership changed and the Role it gets.
 type ChangeRoleInput struct {
 	ID   int64
@@ -56,7 +49,7 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
-		if err := checkOwnerChange(caller.Role, target, owners, in.Role); err != nil {
+		if err := checkOwnerChange(caller.Role(), target, owners, in.Role); err != nil {
 			return err
 		}
 		m, err := ts.Membership().UpdateOneID(target.ID).SetRole(in.Role).Save(ctx)
@@ -79,7 +72,7 @@ func (ms *Module) Remove(ctx context.Context, s *ent.Scoped, caller Caller, targ
 		if err != nil {
 			return db.NotFoundAs(err, ErrMemberNotFound)
 		}
-		return ms.removeLocked(ctx, ts, caller.Actor, caller.Role, target, owners)
+		return ms.removeLocked(ctx, ts, caller.Actor, caller.Role(), target, owners)
 	})
 }
 

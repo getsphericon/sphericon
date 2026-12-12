@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -31,7 +32,7 @@ type SetConfirmedOptInInput struct {
 // recording has begun, a change of another setting no longer refuses the switch, so no
 // Confirmation is left recorded without its Audit entry. Of two switches to the same state at
 // once, the one that commits second writes nothing and records no entry.
-func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c Caller, in SetConfirmedOptInInput) (View, error) {
+func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetConfirmedOptInInput) (View, error) {
 	ws, err := u.workspaces.Get(ctx, s)
 	if err != nil {
 		return View{}, err
@@ -41,7 +42,7 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c Caller
 	case err != nil:
 		return View{}, err
 	case !changes:
-		return u.view(ctx, s, c, ws)
+		return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 	}
 	recorded := 0
 	if in.On {
@@ -72,7 +73,7 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c Caller
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // grandfatherInPages grandfathers the Workspace's mailable list a page at a time, each page in a

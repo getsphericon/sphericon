@@ -1,0 +1,12 @@
+id: caller-is-built-by-the-admission
+snapshots:
+  "func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.SiteMembershipsDeleteParams) error {\n\tcaller := memberships.Caller{Actor: h.actor(ctx), Membership: callerMembership(ctx)}\n\treturn h.Memberships.Remove(ctx, workspaceScope(ctx), caller, resources.EntityKey(params.ID))\n}\n":
+    labels:
+      - source: 'memberships.Caller{Actor: h.actor(ctx), Membership: callerMembership(ctx)}'
+        style: primary
+        start: 125
+        end: 199
+      - source: memberships.Caller
+        style: secondary
+        start: 125
+        end: 143
