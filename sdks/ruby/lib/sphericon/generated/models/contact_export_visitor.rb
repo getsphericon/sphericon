@@ -51,7 +51,16 @@ module Sphericon
           @backing_store.set("lastSeenAt", value)
         end
 
-        # The visitor id the tracker assigned
+        # Whose id it is: the tracker's or a customer data platform's
+        def namespace
+          @backing_store.get("namespace")
+        end
+
+        def namespace=(value)
+          @backing_store.set("namespace", value)
+        end
+
+        # The visitor id the tracker or the platform assigned
         def visitor_id
           @backing_store.get("visitorId")
         end
@@ -83,6 +92,7 @@ module Sphericon
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "lastSeenAt" => ->(n) { @backing_store.set("lastSeenAt", n.get_date_time_value) },
+            "namespace" => ->(n) { @backing_store.set("namespace", n.get_enum_value(Sphericon::Generated::Models::ContactExportVisitorNamespace)) },
             "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_string_value) }
           }
         end
@@ -96,6 +106,7 @@ module Sphericon
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_date_time_value("lastSeenAt", @backing_store.get("lastSeenAt"))
+          writer.write_enum_value("namespace", @backing_store.get("namespace"))
           writer.write_string_value("visitorId", @backing_store.get("visitorId"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

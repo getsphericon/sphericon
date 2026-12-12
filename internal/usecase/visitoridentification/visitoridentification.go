@@ -106,7 +106,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 	proven := input.IdentityToken != ""
-	if proven {
+	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		trackingintake.Verified(ctx, err == nil)
 		if err != nil {
@@ -147,7 +147,7 @@ func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) erro
 
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
 		// Contact's, and hands over none of its Bindings (ADR 0171).
-		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: !proven})
+		vis, err := u.visitors.BindIn(ctx, ts, visitors.BindInput{Visitor: visitors.Ref{VisitorID: visitorID}, ContactID: c.ID, Claimed: !proven})
 		if err != nil || !proven {
 			return err
 		}
@@ -183,7 +183,7 @@ func (u *UseCase) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkId
 		if err != nil {
 			return err
 		}
-		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{VisitorID: visitorID, ContactID: c.ID, Claimed: true})
+		_, err = u.visitors.BindIn(ctx, ts, visitors.BindInput{Visitor: visitors.Ref{VisitorID: visitorID}, ContactID: c.ID, Claimed: true})
 		return err
 	})
 }

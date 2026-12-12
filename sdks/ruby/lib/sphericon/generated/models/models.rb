@@ -53,6 +53,7 @@ module Sphericon
       autoload :ContactBatchStatus, ::File.expand_path("contact_batch_status", __dir__)
       autoload :ContactBatchWarning, ::File.expand_path("contact_batch_warning", __dir__)
       autoload :ContactExportSource, ::File.expand_path("contact_export_source", __dir__)
+      autoload :ContactExportVisitorNamespace, ::File.expand_path("contact_export_visitor_namespace", __dir__)
       autoload :CreateEmailBroadcastInputChannel, ::File.expand_path("create_email_broadcast_input_channel", __dir__)
       autoload :CreateSesCompatibleConfigInputKind, ::File.expand_path("create_ses_compatible_config_input_kind", __dir__)
       autoload :CreateSesConfigInputKind, ::File.expand_path("create_ses_config_input_kind", __dir__)

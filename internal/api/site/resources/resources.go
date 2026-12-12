@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -1008,6 +1009,9 @@ type Converter interface {
 	// goverter:map . Type | dnsRecordType
 	DnsRecordToResource(source sendingdomains.Record) siteapi.DnsRecord
 
+	EventSourceToResource(source *ent.EventSource) siteapi.SiteEventSourceResource
+	EventSourcesToResources(source []*ent.EventSource) []siteapi.SiteEventSourceResource
+
 	// The CNAME target is the module's, which the mapper cannot see: the handler attaches it.
 	// goverter:ignore Record OwnershipRecord
 	// goverter:map CheckedAt LastCheckedAt
@@ -1108,8 +1112,10 @@ type Converter interface {
 	// stored rows, so the ent JSON tags are never the public format.
 	ContactToExport(source *ent.Contact) siteapi.ContactExportContact
 	TagToExport(source *ent.Tag) siteapi.ContactExportTag
+	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) siteapi.ContactExportVisitor
 	// goverter:map . Properties | eventProperties
+	// goverter:map . VisitorNamespace | eventVisitorNamespace
 	EventToExport(source *ent.Event) siteapi.ContactExportEvent
 	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) siteapi.ContactExportUnsubscribe
@@ -1203,6 +1209,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
 	// goverter:enum:transform value
+	EventSourcePlatformToResource(source eventsource.Platform) siteapi.EventSourcePlatform
+	// goverter:enum:transform value
 	AutomationStatusToResource(source automation.Status) siteapi.AutomationStatus
 	// goverter:enum:transform value
 	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
@@ -1212,6 +1220,8 @@ type Converter interface {
 	AnalyticsChannelToResource(source channels.Channel) siteapi.SiteAnalyticsChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
+	// goverter:enum:transform value
+	VisitorNamespaceToResource(source eventsource.Platform) siteapi.ContactExportVisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2372,6 +2382,26 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 		return siteapi.NilSendingSource{Null: true}
 	}
 	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+}
+
+// visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
+// (the export loads the Event source edge).
+func visitorNamespace(c Converter, v *ent.Visitor) siteapi.ContactExportVisitorNamespace {
+	if v.Edges.EventSource == nil {
+		return siteapi.ContactExportVisitorNamespaceTracker
+	}
+	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
+}
+
+// eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
+func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilContactExportVisitorNamespace {
+	switch {
+	case e.VisitorID == nil:
+		return siteapi.NilContactExportVisitorNamespace{Null: true}
+	case e.Edges.EventSource == nil:
+		return siteapi.NewNilContactExportVisitorNamespace(siteapi.ContactExportVisitorNamespaceTracker)
+	}
+	return siteapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

@@ -1,0 +1,37 @@
+# The Segment Event source of Globex (ADR 0236). Its Key's secret is 40 characters; the plaintext of
+# the Key is omes_globexsegmnt_<secret>. Acme's is at the end.
+- id: 1 # fixture: EventSourceGlobexSegment
+  platform: segment
+  key_prefix: globexsegmnt
+  key_hash: '{{secretHash "globex-event-source-secret-0000000000000"}}'
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# Stark's two Event sources (ADR 0236), the doors the intake tests post through; Stark's Contacts
+# are the ones the contacts module tests change, kept off Acme and Globex so their audiences and
+# counts stay as they are. The Keys are omes_starksegment_<secret> and omes_starkrudders_<secret>,
+# each secret 40 characters.
+- id: 2 # fixture: EventSourceStarkSegment
+  platform: segment
+  key_prefix: starksegment
+  key_hash: '{{secretHash "stark-segment-secret-0000000000000000000"}}'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3 # fixture: EventSourceStarkRudderStack
+  platform: rudderstack
+  key_prefix: starkrudders
+  key_hash: '{{secretHash "stark-rudderstack-secret-000000000000000"}}'
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# Acme's Event source, a disconnected RudderStack one (no Key): the scoped-client and audit tests need
+# a row in each of Acme and Globex, while Acme's own tests start with nothing connected (issuing a Key
+# for RudderStack gives this row a Key).
+- id: 4 # fixture: EventSourceAcmeRudderStack
+  platform: rudderstack
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

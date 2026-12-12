@@ -1,0 +1,9 @@
+{
+  "channel": "server",
+  "event": "Invoice Paid",
+  "messageId": "node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa",
+  "properties": { "amount": 4200 },
+  "timestamp": "2026-12-11T11:30:00.000Z",
+  "type": "track",
+  "userId": "user-1"
+}

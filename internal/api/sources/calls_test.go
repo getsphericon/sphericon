@@ -1,0 +1,115 @@
+package sources_test
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) {
+	for name, tc := range map[string]struct{ message, action, recorded string }{
+		"page": {"page", "page.view",
+			`2026-12-11T11:10:00.123Z {"path":"/pricing","referrer":"https://www.google.com/","title":"Pricing","url":"https://stark.example.com/pricing?plan=pro"}`},
+		"screen": {"screen", "screen.view", `2026-12-11T11:15:00Z {"name":"Course Library"}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t)
+
+			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", tc.message)})
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			stored := storedEvents(t, env, tc.action)
+			outcomes := attemptOutcomes(t, env, "segment")
+			assert.Equal(t, []string{tc.recorded}, stored)
+			assert.Equal(t, []string{"accepted"}, outcomes)
+		})
+	}
+}
+
+func TestACallTypeThatIsNotRecordedAnswers200RecordsNothingAndShowsAsIgnored(t *testing.T) {
+	for _, message := range []string{"group", "alias", "unknown_type"} {
+		t.Run(message, func(t *testing.T) {
+			env := setup(t)
+
+			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", message)})
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			actions, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Select(event.FieldAction).Strings(t.Context())
+			require.NoError(t, err)
+			outcomes := attemptOutcomes(t, env, "segment")
+			assert.Empty(t, actions)
+			assert.Equal(t, []string{"ignored"}, outcomes)
+		})
+	}
+}
+
+// A live Event older than the live window is history (ADR 0044 as amended by ADR 0236): recorded,
+// seen by Segments, and starting nothing.
+func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testing.T) {
+	env := setup(t)
+	stark := env.DB.Scoped(fixtures.StarkID)
+	mod := testhelper.Module[*automations.Module](env)
+	a, err := mod.Create(t.Context(), stark, automations.CreateInput{Name: "Renewals",
+		Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "Subscription Renewed"}}})
+	require.NoError(t, err)
+	_, err = mod.Publish(t.Context(), stark, a.ID, testhelper.AutomationRevisionIn(t.Context(), t, stark, a.ID))
+	require.NoError(t, err)
+
+	late := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_late")})
+	afterLate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+	live := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+	afterLive := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
+
+	require.Equal(t, http.StatusOK, late.Code, late.Body.String())
+	require.Equal(t, http.StatusOK, live.Code, live.Body.String())
+	stored := storedEvents(t, env, "Subscription Renewed")
+	assert.Equal(t, []string{`2026-12-01T09:00:00Z {"plan":"pro"}`, `2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, stored)
+	assert.Empty(t, afterLate, "a late Event is a Backfill and queues no evaluation")
+	queuedActions := lo.Map(afterLive, func(args map[string]any, _ int) any { return args["action"] })
+	assert.Equal(t, []any{"Subscription Renewed"}, queuedActions, "the same Event live queues its evaluation")
+}
+
+func TestARepeatOfAnOrderCompletedChangesNothing(t *testing.T) {
+	env := setup(t)
+	body := recorded(t, "segment", "track_order_completed")
+
+	first := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+	second := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+
+	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
+	require.Equal(t, http.StatusOK, second.Code, second.Body.String())
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	orders, err := env.DB.Scoped(fixtures.StarkID).Order().Query().Where(order.OrderID("A-7731")).All(t.Context())
+	require.NoError(t, err)
+	stored := storedEvents(t, env, "Order Completed")
+	outcomes := attemptOutcomes(t, env, "segment")
+	orderIDs := lo.Map(orders, func(o *ent.Order, _ int) string { return o.OrderID })
+	require.Equal(t, []string{"A-7731"}, orderIDs)
+	assert.EqualValues(t, fixtures.ContactStarkFullID, *orders[0].ContactID)
+	assert.Equal(t, []string{`2026-12-11T10:00:00Z {"currency":"USD","order_id":"A-7731","products":[{"name":"Go basics course","price":59.9,"product_id":"sku-1","quantity":1}],"total":59.9}`}, stored)
+	assert.Equal(t, []string{"duplicate", "accepted"}, outcomes)
+}
+
+func TestAnOrderEventWithAnUnknownCurrencyAnswers400WithItsReason(t *testing.T) {
+	env := setup(t)
+
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_order_unknown_currency")})
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	detail := problemOf(t, rec)
+	assert.Contains(t, detail, "currency")
+	outcomes := attemptOutcomes(t, env, "segment")
+	assert.Equal(t, []string{"rejected"}, outcomes)
+}

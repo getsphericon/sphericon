@@ -141,6 +141,8 @@ const (
 	EdgeJoinDomains = "join_domains"
 	// EdgeTrackingDomains holds the string denoting the tracking_domains edge name in mutations.
 	EdgeTrackingDomains = "tracking_domains"
+	// EdgeEventSources holds the string denoting the event_sources edge name in mutations.
+	EdgeEventSources = "event_sources"
 	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
 	EdgeKnownHosts = "known_hosts"
 	// EdgeProviderLimiters holds the string denoting the provider_limiters edge name in mutations.
@@ -438,6 +440,13 @@ const (
 	TrackingDomainsInverseTable = "tracking_domains"
 	// TrackingDomainsColumn is the table column denoting the tracking_domains relation/edge.
 	TrackingDomainsColumn = "workspace_id"
+	// EventSourcesTable is the table that holds the event_sources relation/edge.
+	EventSourcesTable = "event_sources"
+	// EventSourcesInverseTable is the table name for the EventSource entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsource" package.
+	EventSourcesInverseTable = "event_sources"
+	// EventSourcesColumn is the table column denoting the event_sources relation/edge.
+	EventSourcesColumn = "workspace_id"
 	// KnownHostsTable is the table that holds the known_hosts relation/edge.
 	KnownHostsTable = "known_hosts"
 	// KnownHostsInverseTable is the table name for the KnownHost entity.
@@ -1534,6 +1543,20 @@ func ByTrackingDomains(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByEventSourcesCount orders the results by event_sources count.
+func ByEventSourcesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEventSourcesStep(), opts...)
+	}
+}
+
+// ByEventSources orders the results by event_sources terms.
+func ByEventSources(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourcesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByKnownHostsCount orders the results by known_hosts count.
 func ByKnownHostsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2457,6 +2480,13 @@ func newTrackingDomainsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, TrackingDomainsTable, TrackingDomainsColumn),
 	)
 }
+func newEventSourcesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourcesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EventSourcesTable, EventSourcesColumn),
+	)
+}
 func newKnownHostsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2940,6 +2970,10 @@ const (
 	ReadsOf_HasTrackingDomainsWith                = "TrackingDomain"
 	ReadsOf_ByTrackingDomainsCount                = "TrackingDomain"
 	ReadsOf_ByTrackingDomains                     = "TrackingDomain"
+	ReadsOf_HasEventSources                       = "EventSource"
+	ReadsOf_HasEventSourcesWith                   = "EventSource"
+	ReadsOf_ByEventSourcesCount                   = "EventSource"
+	ReadsOf_ByEventSources                        = "EventSource"
 	ReadsOf_HasKnownHosts                         = "KnownHost"
 	ReadsOf_HasKnownHostsWith                     = "KnownHost"
 	ReadsOf_ByKnownHostsCount                     = "KnownHost"

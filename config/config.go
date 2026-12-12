@@ -371,6 +371,9 @@ type RateLimits struct {
 	// Requests per minute per Workspace on `/collect`, a budget of its own apart from `/api` and
 	// `/mcp`.
 	Collect int `env:"SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE" envDefault:"6000"`
+	// Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
+	// apart from `/api`, `/mcp` and `/collect`.
+	EventSource int `env:"SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE" envDefault:"600"`
 	// Requests per minute per client IP on `/collect`.
 	CollectIP int `env:"SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE" envDefault:"300"`
 	// Requests per minute per Service credential on the internal listener's service endpoints.

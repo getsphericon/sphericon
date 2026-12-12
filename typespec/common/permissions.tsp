@@ -32,6 +32,9 @@ enum Permission {
   /** Writing Integrations, regenerating an ingest key */
   integrationsManage: "integrations:manage",
 
+  /** Event sources and their Keys, reads included */
+  eventSourcesManage: "event_sources:manage",
+
   /** Webhook endpoints, reads included */
   webhooksManage: "webhooks:manage",
 

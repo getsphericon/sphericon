@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -213,6 +214,8 @@ type Client struct {
 	EventJournalEntry *EventJournalEntryClient
 	// EventReceipt is the client for interacting with the EventReceipt builders.
 	EventReceipt *EventReceiptClient
+	// EventSource is the client for interacting with the EventSource builders.
+	EventSource *EventSourceClient
 	// FrequencyCap is the client for interacting with the FrequencyCap builders.
 	FrequencyCap *FrequencyCapClient
 	// FrequencyCount is the client for interacting with the FrequencyCount builders.
@@ -402,6 +405,7 @@ func (c *Client) init() {
 	c.Event = NewEventClient(c.config)
 	c.EventJournalEntry = NewEventJournalEntryClient(c.config)
 	c.EventReceipt = NewEventReceiptClient(c.config)
+	c.EventSource = NewEventSourceClient(c.config)
 	c.FrequencyCap = NewFrequencyCapClient(c.config)
 	c.FrequencyCount = NewFrequencyCountClient(c.config)
 	c.HeldOrderEvent = NewHeldOrderEventClient(c.config)
@@ -603,6 +607,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Event:                         NewEventClient(cfg),
 		EventJournalEntry:             NewEventJournalEntryClient(cfg),
 		EventReceipt:                  NewEventReceiptClient(cfg),
+		EventSource:                   NewEventSourceClient(cfg),
 		FrequencyCap:                  NewFrequencyCapClient(cfg),
 		FrequencyCount:                NewFrequencyCountClient(cfg),
 		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
@@ -731,6 +736,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Event:                         NewEventClient(cfg),
 		EventJournalEntry:             NewEventJournalEntryClient(cfg),
 		EventReceipt:                  NewEventReceiptClient(cfg),
+		EventSource:                   NewEventSourceClient(cfg),
 		FrequencyCap:                  NewFrequencyCapClient(cfg),
 		FrequencyCount:                NewFrequencyCountClient(cfg),
 		HeldOrderEvent:                NewHeldOrderEventClient(cfg),
@@ -839,9 +845,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
-		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
-		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
+		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
+		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
 		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
@@ -875,9 +881,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
-		c.Event, c.EventJournalEntry, c.EventReceipt, c.FrequencyCap, c.FrequencyCount,
-		c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret, c.Image,
-		c.InstanceAuditEntry, c.InstanceState, c.Integration,
+		c.Event, c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
+		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
+		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
 		c.LegalDocumentDraft, c.LegalDocumentVersion, c.Membership, c.OAuthClient,
 		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
@@ -980,6 +986,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.EventJournalEntry.mutate(ctx, m)
 	case *EventReceiptMutation:
 		return c.EventReceipt.mutate(ctx, m)
+	case *EventSourceMutation:
+		return c.EventSource.mutate(ctx, m)
 	case *FrequencyCapMutation:
 		return c.FrequencyCap.mutate(ctx, m)
 	case *FrequencyCountMutation:
@@ -7694,6 +7702,22 @@ func (c *EventClient) QueryContact(_m *Event) *ContactQuery {
 	return query
 }
 
+// QueryEventSource queries the event_source edge of a Event.
+func (c *EventClient) QueryEventSource(_m *Event) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(event.Table, event.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, event.EventSourceTable, event.EventSourceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBroadcast queries the broadcast edge of a Event.
 func (c *EventClient) QueryBroadcast(_m *Event) *BroadcastQuery {
 	query := (&BroadcastClient{config: c.config}).Query()
@@ -8046,6 +8070,171 @@ func (c *EventReceiptClient) mutate(ctx context.Context, m *EventReceiptMutation
 		return (&EventReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown EventReceipt mutation op: %q", m.Op())
+	}
+}
+
+// EventSourceClient is a client for the EventSource schema.
+type EventSourceClient struct {
+	config
+}
+
+// NewEventSourceClient returns a client for the EventSource from the given config.
+func NewEventSourceClient(c config) *EventSourceClient {
+	return &EventSourceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `eventsource.Hooks(f(g(h())))`.
+func (c *EventSourceClient) Use(hooks ...Hook) {
+	c.hooks.EventSource = append(c.hooks.EventSource, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `eventsource.Intercept(f(g(h())))`.
+func (c *EventSourceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EventSource = append(c.inters.EventSource, interceptors...)
+}
+
+// Create returns a builder for creating a EventSource entity.
+func (c *EventSourceClient) Create() *EventSourceCreate {
+	mutation := newEventSourceMutation(c.config, OpCreate)
+	return &EventSourceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EventSource entities.
+func (c *EventSourceClient) CreateBulk(builders ...*EventSourceCreate) *EventSourceCreateBulk {
+	return &EventSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EventSourceClient) MapCreateBulk(slice any, setFunc func(*EventSourceCreate, int)) *EventSourceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EventSourceCreateBulk{err: fmt.Errorf("calling to EventSourceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EventSourceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EventSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EventSource.
+func (c *EventSourceClient) Update() *EventSourceUpdate {
+	mutation := newEventSourceMutation(c.config, OpUpdate)
+	return &EventSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EventSourceClient) UpdateOne(_m *EventSource) *EventSourceUpdateOne {
+	mutation := newEventSourceMutation(c.config, OpUpdateOne, withEventSource(_m))
+	return &EventSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EventSourceClient) UpdateOneID(id int64) *EventSourceUpdateOne {
+	mutation := newEventSourceMutation(c.config, OpUpdateOne, withEventSourceID(id))
+	return &EventSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EventSource.
+func (c *EventSourceClient) Delete() *EventSourceDelete {
+	mutation := newEventSourceMutation(c.config, OpDelete)
+	return &EventSourceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EventSourceClient) DeleteOne(_m *EventSource) *EventSourceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EventSourceClient) DeleteOneID(id int64) *EventSourceDeleteOne {
+	builder := c.Delete().Where(eventsource.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EventSourceDeleteOne{builder}
+}
+
+// Query returns a query builder for EventSource.
+func (c *EventSourceClient) Query() *EventSourceQuery {
+	return &EventSourceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEventSource},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EventSource entity by its id.
+func (c *EventSourceClient) Get(ctx context.Context, id int64) (*EventSource, error) {
+	return c.Query().Where(eventsource.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EventSourceClient) GetX(ctx context.Context, id int64) *EventSource {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a EventSource.
+func (c *EventSourceClient) QueryWorkspace(_m *EventSource) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(eventsource.Table, eventsource.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, eventsource.WorkspaceTable, eventsource.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVisitors queries the visitors edge of a EventSource.
+func (c *EventSourceClient) QueryVisitors(_m *EventSource) *VisitorQuery {
+	query := (&VisitorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(eventsource.Table, eventsource.FieldID, id),
+			sqlgraph.To(visitor.Table, visitor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, eventsource.VisitorsTable, eventsource.VisitorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *EventSourceClient) Hooks() []Hook {
+	return c.hooks.EventSource
+}
+
+// Interceptors returns the client interceptors.
+func (c *EventSourceClient) Interceptors() []Interceptor {
+	return c.inters.EventSource
+}
+
+func (c *EventSourceClient) mutate(ctx context.Context, m *EventSourceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EventSourceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EventSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EventSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EventSourceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown EventSource mutation op: %q", m.Op())
 	}
 }
 
@@ -17440,6 +17629,22 @@ func (c *TrackingAttemptClient) QueryContact(_m *TrackingAttempt) *ContactQuery 
 	return query
 }
 
+// QueryEventSource queries the event_source edge of a TrackingAttempt.
+func (c *TrackingAttemptClient) QueryEventSource(_m *TrackingAttempt) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.EventSourceTable, trackingattempt.EventSourceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *TrackingAttemptClient) Hooks() []Hook {
 	return c.hooks.TrackingAttempt
@@ -18808,6 +19013,22 @@ func (c *VisitorClient) QueryStartTokens(_m *Visitor) *StartTokenQuery {
 	return query
 }
 
+// QueryEventSource queries the event_source edge of a Visitor.
+func (c *VisitorClient) QueryEventSource(_m *Visitor) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(visitor.Table, visitor.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, visitor.EventSourceTable, visitor.EventSourceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryContact queries the contact edge of a Visitor.
 func (c *VisitorClient) QueryContact(_m *Visitor) *ContactQuery {
 	query := (&ContactClient{config: c.config}).Query()
@@ -19900,6 +20121,22 @@ func (c *WorkspaceClient) QueryTrackingDomains(_m *Workspace) *TrackingDomainQue
 	return query
 }
 
+// QueryEventSources queries the event_sources edge of a Workspace.
+func (c *WorkspaceClient) QueryEventSources(_m *Workspace) *EventSourceQuery {
+	query := (&EventSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventSourcesTable, workspace.EventSourcesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryKnownHosts queries the known_hosts edge of a Workspace.
 func (c *WorkspaceClient) QueryKnownHosts(_m *Workspace) *KnownHostQuery {
 	query := (&KnownHostClient{config: c.config}).Query()
@@ -20933,8 +21170,8 @@ type (
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		Erasure, Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
+		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
 		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
@@ -20958,8 +21195,8 @@ type (
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, FrequencyCap, FrequencyCount,
-		HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		Erasure, Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
+		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
 		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,

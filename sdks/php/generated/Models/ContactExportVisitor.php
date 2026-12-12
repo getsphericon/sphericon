@@ -72,6 +72,18 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Gets the namespace property value. Whose id it is: the tracker's or a customer data platform's
+     * @return ContactExportVisitorNamespace|null
+    */
+    public function getEscapedNamespace(): ?ContactExportVisitorNamespace {
+        $val = $this->getBackingStore()->get('escapedNamespace');
+        if (is_null($val) || $val instanceof ContactExportVisitorNamespace) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'escapedNamespace'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -79,6 +91,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
         $o = $this;
         return  [
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
+            'namespace' => fn(ParseNode $n) => $o->setEscapedNamespace($n->getEnumValue(ContactExportVisitorNamespace::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'lastSeenAt' => fn(ParseNode $n) => $o->setLastSeenAt($n->getDateTimeValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getStringValue()),
@@ -110,7 +123,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the visitorId property value. The visitor id the tracker assigned
+     * Gets the visitorId property value. The visitor id the tracker or the platform assigned
      * @return string|null
     */
     public function getVisitorId(): ?string {
@@ -127,6 +140,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
+        $writer->writeEnumValue('namespace', $this->getEscapedNamespace());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeDateTimeValue('lastSeenAt', $this->getLastSeenAt());
         $writer->writeStringValue('visitorId', $this->getVisitorId());
@@ -158,6 +172,14 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
+     * Sets the namespace property value. Whose id it is: the tracker's or a customer data platform's
+     * @param ContactExportVisitorNamespace|null $value Value to set for the namespace property.
+    */
+    public function setEscapedNamespace(?ContactExportVisitorNamespace $value): void {
+        $this->getBackingStore()->set('escapedNamespace', $value);
+    }
+
+    /**
      * Sets the id property value. Unique identifier
      * @param string|null $value Value to set for the id property.
     */
@@ -174,7 +196,7 @@ class ContactExportVisitor implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Sets the visitorId property value. The visitor id the tracker assigned
+     * Sets the visitorId property value. The visitor id the tracker or the platform assigned
      * @param string|null $value Value to set for the visitorId property.
     */
     public function setVisitorId(?string $value): void {

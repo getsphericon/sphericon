@@ -7,6 +7,8 @@ package schema
 func NullsNotDistinctIndexes() []string {
 	return []string{
 		ActiveEnrollmentIndex, FrequencyCapIndex, SendingWindowIndex, HoldSetterKeyIndex,
+		// One Visitor per id in the tracker's namespace, which has no Event source.
+		VisitorIndex,
 		// One opt-out, and one stamp, per Sending source: only an Automation's names one.
 		UnsubscribeSourceIndex, ConsentStampSourceIndex,
 		// One unapproved row per author of an object: a User's own has no token, a Workspace's API

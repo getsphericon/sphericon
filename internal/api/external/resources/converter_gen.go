@@ -16,6 +16,7 @@ import (
 	contact "github.com/getsphericon/sphericon/ent/contact"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	rule "github.com/getsphericon/sphericon/ent/rule"
 	schema "github.com/getsphericon/sphericon/ent/schema"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
@@ -1187,6 +1188,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contact.Source) ext
 	switch source {
 	case contact.SourceAPI:
 		externalapiContactExportSource = external.ContactExportSourceAPI
+	case contact.SourceEventSource:
+		externalapiContactExportSource = external.ContactExportSourceEventSource
 	case contact.SourceImport:
 		externalapiContactExportSource = external.ContactExportSourceImport
 	case contact.SourceInstance:
@@ -1750,6 +1753,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 		externalapiContactExportEvent.ID = EntityID((*source).ID)
 		externalapiContactExportEvent.SourceId = external.NewNilStringFromPtr((*source).SourceID)
 		externalapiContactExportEvent.VisitorId = external.NewNilStringFromPtr((*source).VisitorID)
+		externalapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		externalapiContactExportEvent.SubjectId = (*source).SubjectID
 		externalapiContactExportEvent.Email = external.NewNilStringFromPtr((*source).Email)
 		externalapiContactExportEvent.Phone = external.NewNilStringFromPtr((*source).Phone)
@@ -3295,11 +3299,24 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 	}
 	return externalapiUnsubscribeResource
 }
+func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) external.ContactExportVisitorNamespace {
+	var externalapiContactExportVisitorNamespace external.ContactExportVisitorNamespace
+	switch source {
+	case eventsource.PlatformRudderstack:
+		externalapiContactExportVisitorNamespace = external.ContactExportVisitorNamespaceRudderstack
+	case eventsource.PlatformSegment:
+		externalapiContactExportVisitorNamespace = external.ContactExportVisitorNamespaceSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiContactExportVisitorNamespace
+}
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExportVisitor {
 	var externalapiContactExportVisitor external.ContactExportVisitor
 	if source != nil {
 		externalapiContactExportVisitor.ID = EntityID((*source).ID)
 		externalapiContactExportVisitor.VisitorId = (*source).VisitorID
+		externalapiContactExportVisitor.Namespace = visitorNamespace(c, source)
 		externalapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		externalapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
 	}

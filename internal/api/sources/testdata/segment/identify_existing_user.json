@@ -1,0 +1,21 @@
+{
+  "channel": "browser",
+  "context": {
+    "library": { "name": "analytics.js", "version": "next-1.62.0" },
+    "page": { "path": "/account", "url": "https://stark.test/account" }
+  },
+  "integrations": {},
+  "messageId": "ajs-identify-1f0e9d8c-6b5a-4c3d-8e7f-a1b2c3d4e5f6",
+  "originalTimestamp": "2026-12-11T11:10:00.000Z",
+  "timestamp": "2026-12-11T11:10:00.120Z",
+  "traits": {
+    "email": "other-address@stark.test",
+    "phone": "+14155559999",
+    "firstName": "Overwritten",
+    "city": "Berlin",
+    "avatar": "https://stark.test/avatars/user-1.png"
+  },
+  "type": "identify",
+  "userId": "user-1",
+  "version": 2
+}

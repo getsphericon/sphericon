@@ -54,6 +54,7 @@ forbid_symbol:
       - internal/domain/contacts/bindings/*.go
       - internal/domain/contacts/contacts/activity.go
       - internal/domain/contacts/contactimports/*.go
+      - internal/domain/contacts/eventsources/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/consentrecords/*.go
       - internal/domain/identity/idempotencykeys/*.go
@@ -185,6 +186,9 @@ components:
   # (`/media/{key}`, ADR 0078).
   api-tracking: { in: internal/api/tracking }
   api-hooks: { in: internal/api/hooks }
+  # The Event sources' intake (`/sources/{platform}`, ADR 0236): the platforms' own message format,
+  # which is not sphericon's contract to document.
+  api-sources: { in: internal/api/sources }
   api-tlsask: { in: internal/api/tlsask }
   api-media: { in: internal/api/media }
   # The security handlers every surface shares. `layers` puts them below every driver, so the ones
@@ -200,6 +204,7 @@ components:
         api-oauth,
         api-tracking,
         api-hooks,
+        api-sources,
         api-tlsask,
         mcp,
         ee-api,
@@ -211,7 +216,7 @@ components:
   api-problem:
     in: internal/api/problem
     allow_importers:
-      [api-site, api-external, api-collect, api-staff, api-hooks, mcp, ee-api, wiring]
+      [api-site, api-external, api-collect, api-staff, api-hooks, api-sources, mcp, ee-api, wiring]
     because: the Problem mapping is the surfaces' own code (it imports every surface's generated package); a core package returns its refusal and never decides the answer
   # What /site and /api are both built from (surface.Shared, which each surface's Deps embeds):
   # shared surface code like the security handlers, so it sits among the drivers.
@@ -364,6 +369,7 @@ components:
         api-oauth,
         api-tracking,
         api-hooks,
+        api-sources,
         api-surface,
         runner,
         cli,
@@ -393,6 +399,7 @@ components:
         api-oauth,
         api-tracking,
         api-hooks,
+        api-sources,
         api-surface,
         runner,
         cli,
@@ -640,6 +647,7 @@ layers:
       api-oauth,
       api-tracking,
       api-hooks,
+      api-sources,
       api-tlsask,
       api-media,
       mcp,
@@ -718,6 +726,8 @@ rules:
     because: the tracked links record an open or a click through the Outbound message's engagement and an opt-out through its use case (ADR 0111); the host gate's Workspace comes from the shared auth package, never from the wiring
   api-hooks:
     because: the Ingest hook hands each callback to the Callback interpretation, which finds the Integration and scopes to its Workspace (ADR 0111)
+  api-sources:
+    because: the Event sources' intake authenticates a Key through the shared auth handlers and hands each message to the Event source intake use case, which composes the Contacts and the Event recording (ADR 0236)
   api-tlsask:
     because: the TLS question asks the Tracking domains whether a host is served (ADR 0038, ADR 0111)
   api-media:

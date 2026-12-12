@@ -1,0 +1,18 @@
+{
+  "channel": "server",
+  "context": {
+    "library": { "name": "analytics-go", "version": "4.0.1" }
+  },
+  "event": "Invoice Paid",
+  "integrations": { "All": true },
+  "messageId": "go-3c8e1a5d-7f24-4b90-a6d3-1e5c9b7f2a48",
+  "originalTimestamp": "2026-12-11T11:40:00Z",
+  "properties": { "amount": 4200, "currency": "EUR" },
+  "receivedAt": "2026-12-11T11:40:01.102Z",
+  "request_ip": "198.51.100.7",
+  "rudderId": "1a4d7e0b-8c3f-4592-b6a1-d0e9f2c5a873",
+  "sentAt": "2026-12-11T11:40:00.980Z",
+  "timestamp": "2026-12-11T11:40:01.102Z",
+  "type": "track",
+  "userId": "user-1"
+}

@@ -794,6 +794,38 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/enrollments
 	SiteEnrollmentsList(ctx context.Context, params SiteEnrollmentsListParams) (*SiteEnrollmentsListOK, error)
+	// SiteEventSourcesIssueKey implements SiteEventSources_issueKey operation.
+	//
+	// Issue the platform's Key; it is returned once. The first call makes the Event source (the platform's
+	// connect); on one that holds a Key it replaces it (a regeneration: the old Key stops working at
+	// once); on a disconnected one it opens the door again with its Visitors. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesIssueKey(ctx context.Context, params SiteEventSourcesIssueKeyParams) (*SiteEventSourceKeyResponse, error)
+	// SiteEventSourcesList implements SiteEventSources_list operation.
+	//
+	// List the Workspace's Event sources, at most one per platform: those that were ever connected,
+	// disconnected ones included (their `keyPrefix` is null). Owners and admins only.
+	//
+	// GET /workspaces/{workspaceId}/event-sources
+	SiteEventSourcesList(ctx context.Context, params SiteEventSourcesListParams) ([]SiteEventSourceResource, error)
+	// SiteEventSourcesRevokeKey implements SiteEventSources_revokeKey operation.
+	//
+	// Revoke the platform's Key (the console's disconnect): the Key stops working at once, and the Event
+	// source with its Visitors, its dedup namespace and its server-only declaration stay. A platform that
+	// never connected is 404. Owners and admins only.
+	//
+	// DELETE /workspaces/{workspaceId}/event-sources/{platform}/key
+	SiteEventSourcesRevokeKey(ctx context.Context, params SiteEventSourcesRevokeKeyParams) error
+	// SiteEventSourcesUpdate implements SiteEventSources_update operation.
+	//
+	// Declare whether the platform's Event source receives only from server-side sources (ADR 0236). An
+	// Identify through a declared one is proven (it overwrites core attributes and fills alias keys);
+	// through any other it is a claim. The change is in the Audit log. A platform that never connected is
+	// 404. Owners and admins only.
+	//
+	// PATCH /workspaces/{workspaceId}/event-sources/{platform}
+	SiteEventSourcesUpdate(ctx context.Context, req *SiteUpdateEventSourceInput, params SiteEventSourcesUpdateParams) (*SiteEventSourceResource, error)
 	// SiteEventsActions implements SiteEvents_actions operation.
 	//
 	// Distinct event actions in the workspace, sorted — powers the segment builder.

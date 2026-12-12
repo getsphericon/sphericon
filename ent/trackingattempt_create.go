@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -132,6 +133,20 @@ func (_c *TrackingAttemptCreate) SetNillableVisitorID(v *string) *TrackingAttemp
 	return _c
 }
 
+// SetEventSourceID sets the "event_source_id" field.
+func (_c *TrackingAttemptCreate) SetEventSourceID(v int64) *TrackingAttemptCreate {
+	_c.mutation.SetEventSourceID(v)
+	return _c
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_c *TrackingAttemptCreate) SetNillableEventSourceID(v *int64) *TrackingAttemptCreate {
+	if v != nil {
+		_c.SetEventSourceID(*v)
+	}
+	return _c
+}
+
 // SetSubjectID sets the "subject_id" field.
 func (_c *TrackingAttemptCreate) SetSubjectID(v string) *TrackingAttemptCreate {
 	_c.mutation.SetSubjectID(v)
@@ -236,6 +251,11 @@ func (_c *TrackingAttemptCreate) SetWorkspace(v *Workspace) *TrackingAttemptCrea
 // SetContact sets the "contact" edge to the Contact entity.
 func (_c *TrackingAttemptCreate) SetContact(v *Contact) *TrackingAttemptCreate {
 	return _c.SetContactID(v.ID)
+}
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_c *TrackingAttemptCreate) SetEventSource(v *EventSource) *TrackingAttemptCreate {
+	return _c.SetEventSourceID(v.ID)
 }
 
 // Mutation returns the TrackingAttemptMutation object of the builder.
@@ -440,6 +460,23 @@ func (_c *TrackingAttemptCreate) createSpec() (*TrackingAttempt, *sqlgraph.Creat
 		_node.ContactID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceTable,
+			Columns: []string{trackingattempt.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EventSourceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -597,6 +634,24 @@ func (u *TrackingAttemptUpsert) UpdateVisitorID() *TrackingAttemptUpsert {
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (u *TrackingAttemptUpsert) ClearVisitorID() *TrackingAttemptUpsert {
 	u.SetNull(trackingattempt.FieldVisitorID)
+	return u
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *TrackingAttemptUpsert) SetEventSourceID(v int64) *TrackingAttemptUpsert {
+	u.Set(trackingattempt.FieldEventSourceID, v)
+	return u
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *TrackingAttemptUpsert) UpdateEventSourceID() *TrackingAttemptUpsert {
+	u.SetExcluded(trackingattempt.FieldEventSourceID)
+	return u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *TrackingAttemptUpsert) ClearEventSourceID() *TrackingAttemptUpsert {
+	u.SetNull(trackingattempt.FieldEventSourceID)
 	return u
 }
 
@@ -900,6 +955,27 @@ func (u *TrackingAttemptUpsertOne) UpdateVisitorID() *TrackingAttemptUpsertOne {
 func (u *TrackingAttemptUpsertOne) ClearVisitorID() *TrackingAttemptUpsertOne {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.ClearVisitorID()
+	})
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *TrackingAttemptUpsertOne) SetEventSourceID(v int64) *TrackingAttemptUpsertOne {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.SetEventSourceID(v)
+	})
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *TrackingAttemptUpsertOne) UpdateEventSourceID() *TrackingAttemptUpsertOne {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.UpdateEventSourceID()
+	})
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *TrackingAttemptUpsertOne) ClearEventSourceID() *TrackingAttemptUpsertOne {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.ClearEventSourceID()
 	})
 }
 
@@ -1389,6 +1465,27 @@ func (u *TrackingAttemptUpsertBulk) UpdateVisitorID() *TrackingAttemptUpsertBulk
 func (u *TrackingAttemptUpsertBulk) ClearVisitorID() *TrackingAttemptUpsertBulk {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.ClearVisitorID()
+	})
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *TrackingAttemptUpsertBulk) SetEventSourceID(v int64) *TrackingAttemptUpsertBulk {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.SetEventSourceID(v)
+	})
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *TrackingAttemptUpsertBulk) UpdateEventSourceID() *TrackingAttemptUpsertBulk {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.UpdateEventSourceID()
+	})
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *TrackingAttemptUpsertBulk) ClearEventSourceID() *TrackingAttemptUpsertBulk {
+	return u.Update(func(s *TrackingAttemptUpsert) {
+		s.ClearEventSourceID()
 	})
 }
 

@@ -202,6 +202,7 @@ export default interface Resources {
       },
       "sources": {
         "api": "API",
+        "eventSource": "Event source",
         "import": "CSV import",
         "manual": "Manual",
         "tracker": "Tracker"
@@ -361,6 +362,11 @@ export default interface Resources {
       "customFieldCreate": "Created a custom field",
       "customFieldDelete": "Deleted a custom field",
       "customFieldUpdate": "Changed a custom field",
+      "eventSourceArchive": "Removed an event source",
+      "eventSourceCreate": "Created an event source",
+      "eventSourceDelete": "Deleted an event source",
+      "eventSourceUnarchive": "Connected a removed event source again",
+      "eventSourceUpdate": "Changed an event source",
       "holdCreate": "Placed a Staff hold",
       "holdDelete": "Lifted a Staff hold",
       "holdUpdate": "Changed a Staff hold",
@@ -3028,6 +3034,30 @@ export default interface Resources {
         "track": "Track: every recipient is tracked unless they refused"
       },
       "errorTitle": "Failed to update workspace",
+      "eventSources": {
+        "connect": "Connect {{platform}}",
+        "description": "Connect a customer data platform. Connect your platform to get its Key, then paste the URL into the platform's webhook destination and send the Key in an Authorization: Bearer header.",
+        "disconnect": "Disconnect",
+        "disconnectConfirmDescription": "Its Key stops working and the platform's messages are refused. Its people and settings are kept, and connecting again gives a new Key.",
+        "disconnectConfirmTitle": "Disconnect {{platform}}?",
+        "disconnectError": "Failed to disconnect the Event source",
+        "issueError": "Failed to issue the Key",
+        "keyNotice": "Copy this Key now. It will not be shown again.",
+        "keyPrefix": "Key starting omes_{{prefix}}",
+        "loadError": "Failed to load the Event sources",
+        "platforms": {
+          "rudderstack": "RudderStack",
+          "segment": "Segment"
+        },
+        "regenerate": "Regenerate Key",
+        "regenerateConfirmDescription": "The current Key stops working at once. Update the platform with the new one.",
+        "regenerateConfirmTitle": "Regenerate the {{platform}} Key?",
+        "serverOnly": "Only server-side sources are connected",
+        "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID. When it is off, an identify only fills what is empty.",
+        "serverOnlyError": "Failed to change the Event source",
+        "title": "Event sources",
+        "url": "URL to paste into the platform"
+      },
       "identitySecret": {
         "description": "Prove who is signed in on your site. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details and gives them the Telegram chats started in that browser; one without it only fills what is empty.",
         "generate": "Generate secret",

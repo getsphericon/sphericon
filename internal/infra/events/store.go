@@ -47,6 +47,7 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetNillableAutomationID(lo.EmptyableToPtr(p.AutomationID)).
 		SetNillableURL(lo.EmptyableToPtr(p.URL)).
 		SetNillableVisitorID(lo.EmptyableToPtr(p.VisitorID)).
+		SetNillableEventSourceID(lo.EmptyableToPtr(p.EventSourceID)).
 		// The address is in its Email case, as every stored address is, so a lookup by address (an
 		// erasure) finds it whatever case it came in.
 		SetNillableEmail(lo.EmptyableToPtr(emailcase.Of(p.Email))).

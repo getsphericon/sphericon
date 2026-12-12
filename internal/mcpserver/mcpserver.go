@@ -138,9 +138,8 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 		w.Header().Set("WWW-Authenticate", "Bearer "+strings.Join(params, ", "))
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The scheme is case-insensitive (RFC 9110), as the /api security handler reads it.
-		scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
-		if !strings.EqualFold(scheme, "Bearer") || token == "" {
+		token := apiauth.Bearer(r.Header.Get("Authorization"))
+		if token == "" {
 			challenge(w)
 			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "missing bearer token")
 			return

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -142,6 +143,26 @@ func (_u *TrackingAttemptUpdate) SetNillableVisitorID(v *string) *TrackingAttemp
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *TrackingAttemptUpdate) ClearVisitorID() *TrackingAttemptUpdate {
 	_u.mutation.ClearVisitorID()
+	return _u
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (_u *TrackingAttemptUpdate) SetEventSourceID(v int64) *TrackingAttemptUpdate {
+	_u.mutation.SetEventSourceID(v)
+	return _u
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_u *TrackingAttemptUpdate) SetNillableEventSourceID(v *int64) *TrackingAttemptUpdate {
+	if v != nil {
+		_u.SetEventSourceID(*v)
+	}
+	return _u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (_u *TrackingAttemptUpdate) ClearEventSourceID() *TrackingAttemptUpdate {
+	_u.mutation.ClearEventSourceID()
 	return _u
 }
 
@@ -281,6 +302,11 @@ func (_u *TrackingAttemptUpdate) SetContact(v *Contact) *TrackingAttemptUpdate {
 	return _u.SetContactID(v.ID)
 }
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_u *TrackingAttemptUpdate) SetEventSource(v *EventSource) *TrackingAttemptUpdate {
+	return _u.SetEventSourceID(v.ID)
+}
+
 // Mutation returns the TrackingAttemptMutation object of the builder.
 func (_u *TrackingAttemptUpdate) Mutation() *TrackingAttemptMutation {
 	return _u.mutation
@@ -295,6 +321,12 @@ func (_u *TrackingAttemptUpdate) ClearWorkspace() *TrackingAttemptUpdate {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *TrackingAttemptUpdate) ClearContact() *TrackingAttemptUpdate {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (_u *TrackingAttemptUpdate) ClearEventSource() *TrackingAttemptUpdate {
+	_u.mutation.ClearEventSource()
 	return _u
 }
 
@@ -481,6 +513,35 @@ func (_u *TrackingAttemptUpdate) sqlSave(ctx context.Context) (_node int, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.EventSourceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceTable,
+			Columns: []string{trackingattempt.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceTable,
+			Columns: []string{trackingattempt.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -614,6 +675,26 @@ func (_u *TrackingAttemptUpdateOne) SetNillableVisitorID(v *string) *TrackingAtt
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (_u *TrackingAttemptUpdateOne) ClearVisitorID() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearVisitorID()
+	return _u
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (_u *TrackingAttemptUpdateOne) SetEventSourceID(v int64) *TrackingAttemptUpdateOne {
+	_u.mutation.SetEventSourceID(v)
+	return _u
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_u *TrackingAttemptUpdateOne) SetNillableEventSourceID(v *int64) *TrackingAttemptUpdateOne {
+	if v != nil {
+		_u.SetEventSourceID(*v)
+	}
+	return _u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (_u *TrackingAttemptUpdateOne) ClearEventSourceID() *TrackingAttemptUpdateOne {
+	_u.mutation.ClearEventSourceID()
 	return _u
 }
 
@@ -753,6 +834,11 @@ func (_u *TrackingAttemptUpdateOne) SetContact(v *Contact) *TrackingAttemptUpdat
 	return _u.SetContactID(v.ID)
 }
 
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_u *TrackingAttemptUpdateOne) SetEventSource(v *EventSource) *TrackingAttemptUpdateOne {
+	return _u.SetEventSourceID(v.ID)
+}
+
 // Mutation returns the TrackingAttemptMutation object of the builder.
 func (_u *TrackingAttemptUpdateOne) Mutation() *TrackingAttemptMutation {
 	return _u.mutation
@@ -767,6 +853,12 @@ func (_u *TrackingAttemptUpdateOne) ClearWorkspace() *TrackingAttemptUpdateOne {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *TrackingAttemptUpdateOne) ClearContact() *TrackingAttemptUpdateOne {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearEventSource clears the "event_source" edge to the EventSource entity.
+func (_u *TrackingAttemptUpdateOne) ClearEventSource() *TrackingAttemptUpdateOne {
+	_u.mutation.ClearEventSource()
 	return _u
 }
 
@@ -976,6 +1068,35 @@ func (_u *TrackingAttemptUpdateOne) sqlSave(ctx context.Context) (_node *Trackin
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceTable,
+			Columns: []string{trackingattempt.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trackingattempt.EventSourceTable,
+			Columns: []string{trackingattempt.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

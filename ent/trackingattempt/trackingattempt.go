@@ -34,6 +34,8 @@ const (
 	FieldReason = "reason"
 	// FieldVisitorID holds the string denoting the visitor_id field in the database.
 	FieldVisitorID = "visitor_id"
+	// FieldEventSourceID holds the string denoting the event_source_id field in the database.
+	FieldEventSourceID = "event_source_id"
 	// FieldSubjectID holds the string denoting the subject_id field in the database.
 	FieldSubjectID = "subject_id"
 	// FieldClientEventID holds the string denoting the client_event_id field in the database.
@@ -52,6 +54,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
 	EdgeContact = "contact"
+	// EdgeEventSource holds the string denoting the event_source edge name in mutations.
+	EdgeEventSource = "event_source"
 	// Table holds the table name of the trackingattempt in the database.
 	Table = "tracking_attempts"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -68,6 +72,13 @@ const (
 	ContactInverseTable = "contacts"
 	// ContactColumn is the table column denoting the contact relation/edge.
 	ContactColumn = "contact_id"
+	// EventSourceTable is the table that holds the event_source relation/edge.
+	EventSourceTable = "tracking_attempts"
+	// EventSourceInverseTable is the table name for the EventSource entity.
+	// It exists in this package in order to avoid circular dependency with the "eventsource" package.
+	EventSourceInverseTable = "event_sources"
+	// EventSourceColumn is the table column denoting the event_source relation/edge.
+	EventSourceColumn = "event_source_id"
 )
 
 // Columns holds all SQL columns for trackingattempt fields.
@@ -83,6 +94,7 @@ var Columns = []string{
 	FieldOutcome,
 	FieldReason,
 	FieldVisitorID,
+	FieldEventSourceID,
 	FieldSubjectID,
 	FieldClientEventID,
 	FieldEmail,
@@ -171,6 +183,11 @@ func ByVisitorID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVisitorID, opts...).ToFunc()
 }
 
+// ByEventSourceID orders the results by the event_source_id field.
+func ByEventSourceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEventSourceID, opts...).ToFunc()
+}
+
 // BySubjectID orders the results by the subject_id field.
 func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubjectID, opts...).ToFunc()
@@ -214,6 +231,13 @@ func ByContactField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newContactStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByEventSourceField orders the results by event_source field.
+func ByEventSourceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEventSourceStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -228,14 +252,24 @@ func newContactStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, ContactTable, ContactColumn),
 	)
 }
+func newEventSourceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EventSourceInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, EventSourceTable, EventSourceColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasContact       = ""
-	ReadsOf_HasContactWith   = "Contact"
-	ReadsOf_ByContactField   = "Contact"
+	ReadsOf_HasWorkspace       = ""
+	ReadsOf_HasWorkspaceWith   = "Workspace"
+	ReadsOf_ByWorkspaceField   = "Workspace"
+	ReadsOf_HasContact         = ""
+	ReadsOf_HasContactWith     = "Contact"
+	ReadsOf_ByContactField     = "Contact"
+	ReadsOf_HasEventSource     = ""
+	ReadsOf_HasEventSourceWith = "EventSource"
+	ReadsOf_ByEventSourceField = "EventSource"
 )

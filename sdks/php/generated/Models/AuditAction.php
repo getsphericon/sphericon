@@ -40,6 +40,9 @@ class AuditAction extends Enum {
     public const API_TOKEN_CREATE = "api_token.create";
     public const API_TOKEN_UPDATE = "api_token.update";
     public const API_TOKEN_DELETE = "api_token.delete";
+    public const EVENT_SOURCE_CREATE = "event_source.create";
+    public const EVENT_SOURCE_UPDATE = "event_source.update";
+    public const EVENT_SOURCE_DELETE = "event_source.delete";
     public const AUTOMATION_CREATE = "automation.create";
     public const AUTOMATION_UPDATE = "automation.update";
     public const AUTOMATION_DELETE = "automation.delete";

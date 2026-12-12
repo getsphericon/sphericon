@@ -1,0 +1,29 @@
+{
+  "anonymousId": "b9c7c1f0-6e40-4b4d-9d57-2f1b8f0f2a11",
+  "channel": "client",
+  "context": {
+    "library": { "name": "analytics.js", "version": "next-1.60.0" },
+    "locale": "en-US",
+    "page": {
+      "path": "/courses/go-basics",
+      "referrer": "",
+      "search": "",
+      "title": "Go basics",
+      "url": "https://learn.example.com/courses/go-basics"
+    },
+    "timezone": "Europe/Berlin",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  },
+  "event": "Course Started",
+  "integrations": {},
+  "messageId": "ajs-next-6f1d2b7a0c4e8f3a9b5d7c1e2a4f6b80",
+  "originalTimestamp": "2026-12-11T11:00:00.120Z",
+  "projectId": "w4kT9mQ2xYp",
+  "properties": { "course": "go-basics", "lessons": 12 },
+  "receivedAt": "2026-12-11T11:00:02.331Z",
+  "sentAt": "2026-12-11T11:00:01.900Z",
+  "timestamp": "2026-12-11T11:00:00.551Z",
+  "type": "track",
+  "userId": "user-1",
+  "version": 2
+}

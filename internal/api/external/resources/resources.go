@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -991,8 +992,10 @@ type Converter interface {
 	// stored rows, so the ent JSON tags are never the public format.
 	ContactToExport(source *ent.Contact) externalapi.ContactExportContact
 	TagToExport(source *ent.Tag) externalapi.ContactExportTag
+	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) externalapi.ContactExportVisitor
 	// goverter:map . Properties | eventProperties
+	// goverter:map . VisitorNamespace | eventVisitorNamespace
 	EventToExport(source *ent.Event) externalapi.ContactExportEvent
 	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) externalapi.ContactExportUnsubscribe
@@ -1112,6 +1115,8 @@ type Converter interface {
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
+	// goverter:enum:transform value
+	VisitorNamespaceToResource(source eventsource.Platform) externalapi.ContactExportVisitorNamespace
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
@@ -1933,6 +1938,26 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64
 		return externalapi.NilSendingSource{Null: true}
 	}
 	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+}
+
+// visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
+// (the export loads the Event source edge).
+func visitorNamespace(c Converter, v *ent.Visitor) externalapi.ContactExportVisitorNamespace {
+	if v.Edges.EventSource == nil {
+		return externalapi.ContactExportVisitorNamespaceTracker
+	}
+	return c.VisitorNamespaceToResource(v.Edges.EventSource.Platform)
+}
+
+// eventVisitorNamespace is whose id an Event's visitor id is, null for an Event of no visitor.
+func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilContactExportVisitorNamespace {
+	switch {
+	case e.VisitorID == nil:
+		return externalapi.NilContactExportVisitorNamespace{Null: true}
+	case e.Edges.EventSource == nil:
+		return externalapi.NewNilContactExportVisitorNamespace(externalapi.ContactExportVisitorNamespaceTracker)
+	}
+	return externalapi.NewNilContactExportVisitorNamespace(c.VisitorNamespaceToResource(e.Edges.EventSource.Platform))
 }
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.

@@ -539,6 +539,9 @@ export const AuditAction = {
   API_TOKEN_CREATE: 'api_token.create',
   API_TOKEN_UPDATE: 'api_token.update',
   API_TOKEN_DELETE: 'api_token.delete',
+  EVENT_SOURCE_CREATE: 'event_source.create',
+  EVENT_SOURCE_UPDATE: 'event_source.update',
+  EVENT_SOURCE_DELETE: 'event_source.delete',
   AUTOMATION_CREATE: 'automation.create',
   AUTOMATION_UPDATE: 'automation.update',
   AUTOMATION_DELETE: 'automation.delete',
@@ -3662,6 +3665,10 @@ export type ContactExportEvent = {
    */
   visitorId: string | null;
   /**
+   * The namespace of that visitor id; null when the event has no visitor
+   */
+  visitorNamespace: ContactExportVisitorNamespace | null;
+  /**
    * Canonical subject identifier
    */
   subjectId: string;
@@ -3844,7 +3851,8 @@ export const ContactExportSource = {
   API: 'api',
   TRACKER: 'tracker',
   IMPORT: 'import',
-  INSTANCE: 'instance'
+  INSTANCE: 'instance',
+  EVENT_SOURCE: 'event_source'
 } as const;
 
 /**
@@ -3946,9 +3954,13 @@ export type ContactExportVisitor = {
    */
   id: EntityId;
   /**
-   * The visitor id the tracker assigned
+   * The visitor id the tracker or the platform assigned
    */
   visitorId: string;
+  /**
+   * Whose id it is: the tracker's or a customer data platform's
+   */
+  namespace: ContactExportVisitorNamespace;
   /**
    * When the visitor was last seen
    */
@@ -3958,6 +3970,20 @@ export type ContactExportVisitor = {
    */
   createdAt: Timestamp;
 };
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const ContactExportVisitorNamespace = {
+  TRACKER: 'tracker',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
+} as const;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export type ContactExportVisitorNamespace = typeof ContactExportVisitorNamespace[keyof typeof ContactExportVisitorNamespace];
 
 /**
  * The data of `contact.field_changed`
@@ -9113,6 +9139,7 @@ export const Permission = {
   AUDIT_CONFIGURE: 'audit:configure',
   TOKENS_MANAGE: 'tokens:manage',
   INTEGRATIONS_MANAGE: 'integrations:manage',
+  EVENT_SOURCES_MANAGE: 'event_sources:manage',
   WEBHOOKS_MANAGE: 'webhooks:manage',
   SENDING_DOMAINS_MANAGE: 'sending_domains:manage',
   CONTACTS_ERASE: 'contacts:erase',

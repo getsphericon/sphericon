@@ -27,7 +27,7 @@ the one suppression).
 `/service`, is served by `NewInternal` on the internal listener, which also always serves the
 edge's on-demand TLS `GET /tls/ask`, core, ADR 0038, from `internal/api/tlsask`) and the
 public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook of
-`internal/api/hooks`, whose handlers the container builds) onto a stdlib `http.ServeMux`, then wraps it with hand-rolled middleware
+`internal/api/hooks`, the Event sources' intake of `internal/api/sources`, ADR 0236, whose handlers the container builds) onto a stdlib `http.ServeMux`, then wraps it with hand-rolled middleware
 (recoverer, requestID, timeout, CORS). Errors render as RFC 7807 `application/problem+json`.
 
 ## API surfaces
@@ -134,5 +134,5 @@ Auth security handlers live in `internal/api/auth/auth.go`. External requests ca
 
 The answer of every refusal and failure on every surface (ADR 0103) is decided once in
 `internal/api/problem`, beside the security handlers: it is the surfaces' shared code, imported by
-the surfaces, the Ingest hook (`internal/api/hooks`), `internal/server` and `ee/api` only. A core package returns its refusal and never
+the surfaces, the Ingest hook (`internal/api/hooks`), the Event sources' intake (`internal/api/sources`), `internal/server` and `ee/api` only. A core package returns its refusal and never
 imports it (easement component `api-problem`).

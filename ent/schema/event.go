@@ -59,6 +59,12 @@ func (Event) Fields() []ent.Field {
 		field.String("visitor_id").
 			Optional().
 			Nillable(),
+		// The Event source whose Visitor the visitor_id is (ADR 0236), null for the tracker's: the
+		// two are separate namespaces, as a Visitor's own key (workspace_id, event_source_id,
+		// visitor_id) is, so stitching never mixes an anonymousId with a tracker's id of the same text.
+		field.Int64("event_source_id").
+			Optional().
+			Nillable(),
 		// Denormalized identity snapshot, for debugging only — the authoritative link
 		// is contact_id. May be empty for anonymous events.
 		field.String("subject_id").
@@ -159,6 +165,13 @@ func (Event) Edges() []ent.Edge {
 			Ref("events").
 			Field("contact_id").
 			Unique(),
+		// The Event source whose Visitor the Event is of. A row of it is never deleted before its
+		// Workspace's erase, which deletes the Events first; NO ACTION (never SET NULL, which would
+		// leave an Event of an Event source's Visitor to the tracker's namespace) refuses a stray delete.
+		edge.To("event_source", EventSource.Type).
+			Field("event_source_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.NoAction)),
 		// The Broadcast and the Automation whose email the Event is about. Only a Workspace's erase
 		// deletes either, after its Events; a late Event written in between loses the reference
 		// (ON DELETE SET NULL) and goes with the next pass.
@@ -201,8 +214,9 @@ func (Event) Indexes() []ent.Index {
 			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
 		index.Fields("workspace_id", "phone").
 			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
-		// Backs stitching anonymous events onto a Contact at Identify time.
-		index.Fields("workspace_id", "visitor_id"),
+		// Backs stitching anonymous events onto a Contact at Identify time, by the Visitor's key
+		// (the Event source or none, the id), and the Event source's foreign key.
+		index.Fields("workspace_id", "event_source_id", "visitor_id"),
 		// Back the reports of a Broadcast's and an Automation's email (its opens, its clicks by
 		// link) and the foreign keys' check when either is deleted. Partial: most Events are about
 		// no email.

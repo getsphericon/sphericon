@@ -44,6 +44,7 @@ var grants = []grant{
 	row(PermAuditConfigure, i18n.ErrorsPermissionAuditConfigure, ownerAndAdmin),
 	row(PermTokensManage, i18n.ErrorsPermissionTokensManage, ownerAndAdmin),
 	row(PermIntegrationsManage, i18n.ErrorsPermissionIntegrationsManage, ownerAndAdmin),
+	row(PermEventSourcesManage, i18n.ErrorsPermissionEventSourcesManage, ownerAndAdmin),
 	row(PermWebhooksManage, i18n.ErrorsPermissionWebhooksManage, ownerAndAdmin),
 	row(PermSendingDomainsManage, i18n.ErrorsPermissionSendingDomainsManage, ownerAndAdmin),
 	row(PermContactsErase, i18n.ErrorsPermissionContactsErase, ownerAndAdmin),

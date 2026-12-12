@@ -58,6 +58,8 @@ const (
 	// client IP.
 	PolicyCollect   = "collect"
 	PolicyCollectIP = "collect-ip"
+	// PolicyEventSource is the budget of the Event sources per Workspace (ADR 0236).
+	PolicyEventSource = "event-source"
 	// PolicyForgotIP is the per-IP cap on forgot-password requests.
 	PolicyForgotIP = "forgot-password-ip"
 	// PolicyService is the budget of the internal listener's service endpoints per
@@ -270,31 +272,33 @@ func WriteProblem(ctx context.Context, w http.ResponseWriter) {
 
 // Limiter holds every policy built from the configured limits.
 type Limiter struct {
-	human      *Policy
-	apiBurst   *Policy
-	api        *Policy
-	failedAuth *Policy
-	tracking   *recordingPolicy
-	loginIP    *Policy
-	collect    *Policy
-	collectIP  *Policy
-	service    *Policy
-	forgotIP   *Policy
+	human       *Policy
+	apiBurst    *Policy
+	api         *Policy
+	failedAuth  *Policy
+	tracking    *recordingPolicy
+	loginIP     *Policy
+	collect     *Policy
+	collectIP   *Policy
+	eventSource *Policy
+	service     *Policy
+	forgotIP    *Policy
 }
 
 // New builds the policies from limits.
 func New(limits config.RateLimits) *Limiter {
 	return &Limiter{
-		human:      NewPolicy(PolicyHuman, limits.Human, window),
-		apiBurst:   NewPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
-		api:        NewPolicy(PolicyAPI, limits.APIPerMinute, window),
-		failedAuth: NewPolicy(PolicyFailedAuth, limits.FailedAuth, window),
-		tracking:   newRecordingPolicy(PolicyTracking, limits.Tracking, window),
-		loginIP:    NewPolicy(PolicyLoginIP, limits.LoginIP, window),
-		collect:    NewPolicy(PolicyCollect, limits.Collect, window),
-		collectIP:  NewPolicy(PolicyCollectIP, limits.CollectIP, window),
-		service:    NewPolicy(PolicyService, limits.ServicePerMinute, window),
-		forgotIP:   NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
+		human:       NewPolicy(PolicyHuman, limits.Human, window),
+		apiBurst:    NewPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
+		api:         NewPolicy(PolicyAPI, limits.APIPerMinute, window),
+		failedAuth:  NewPolicy(PolicyFailedAuth, limits.FailedAuth, window),
+		tracking:    newRecordingPolicy(PolicyTracking, limits.Tracking, window),
+		loginIP:     NewPolicy(PolicyLoginIP, limits.LoginIP, window),
+		collect:     NewPolicy(PolicyCollect, limits.Collect, window),
+		collectIP:   NewPolicy(PolicyCollectIP, limits.CollectIP, window),
+		eventSource: NewPolicy(PolicyEventSource, limits.EventSource, window),
+		service:     NewPolicy(PolicyService, limits.ServicePerMinute, window),
+		forgotIP:    NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
 	}
 }
 
@@ -342,6 +346,16 @@ func (e *Exchange) ChargeCollect(workspaceID int64) error {
 		return nil
 	}
 	return e.limiter.collect.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
+}
+
+// ChargeEventSource counts the request against the Workspace's budget of the Event sources (ADR
+// 0236), a budget of its own apart from /api, /mcp and /collect. Like the other charges it counts at
+// most once per HTTP request.
+func (e *Exchange) ChargeEventSource(workspaceID int64) error {
+	if !e.chargeOnce() {
+		return nil
+	}
+	return e.limiter.eventSource.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
 }
 
 // ChargeService counts the request against the Service credential's budget. Like the

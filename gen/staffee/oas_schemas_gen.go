@@ -166,6 +166,9 @@ const (
 	AuditActionAPITokenCreate              AuditAction = "api_token.create"
 	AuditActionAPITokenUpdate              AuditAction = "api_token.update"
 	AuditActionAPITokenDelete              AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate           AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
+	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
 	AuditActionAutomationCreate            AuditAction = "automation.create"
 	AuditActionAutomationUpdate            AuditAction = "automation.update"
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
@@ -263,6 +266,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAPITokenCreate,
 		AuditActionAPITokenUpdate,
 		AuditActionAPITokenDelete,
+		AuditActionEventSourceCreate,
+		AuditActionEventSourceUpdate,
+		AuditActionEventSourceDelete,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -395,6 +401,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAPITokenUpdate:
 		return []byte(s), nil
 	case AuditActionAPITokenDelete:
+		return []byte(s), nil
+	case AuditActionEventSourceCreate:
+		return []byte(s), nil
+	case AuditActionEventSourceUpdate:
+		return []byte(s), nil
+	case AuditActionEventSourceDelete:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -622,6 +634,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAPITokenDelete:
 		*s = AuditActionAPITokenDelete
+		return nil
+	case AuditActionEventSourceCreate:
+		*s = AuditActionEventSourceCreate
+		return nil
+	case AuditActionEventSourceUpdate:
+		*s = AuditActionEventSourceUpdate
+		return nil
+	case AuditActionEventSourceDelete:
+		*s = AuditActionEventSourceDelete
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate

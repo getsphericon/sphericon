@@ -14,10 +14,10 @@ const mount = withSearch(base, { range: '30d' })
 
 // The total counts sign-ups: the CSV import's Contact is in the series only.
 const report = {
-  total: 7,
+  total: 8,
   timeseries: [
-    { date: '2026-03-07', manual: 3, api: 2, tracker: 2, import: 1 },
-    { date: '2026-03-08', manual: 0, api: 0, tracker: 0, import: 0 },
+    { date: '2026-03-07', manual: 3, api: 2, tracker: 2, eventSource: 1, import: 1 },
+    { date: '2026-03-08', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 0 },
   ],
 }
 
@@ -26,10 +26,11 @@ test('shows how many people joined in the window and the legend of the sources',
 
   const { screen } = await renderWithRouter(<NewPeoplePage />, mount)
 
-  await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Tracker')).toBeInTheDocument()
+  await expect.element(screen.getByText('Event source')).toBeInTheDocument()
   await expect.element(screen.getByText('CSV import')).toBeInTheDocument()
 })
 
@@ -45,7 +46,9 @@ test('a window whose only new people were imported shows the chart, not the empt
     handleSiteAnalyticsNewPeople({
       body: {
         total: 0,
-        timeseries: [{ date: '2026-03-07', manual: 0, api: 0, tracker: 0, import: 4 }],
+        timeseries: [
+          { date: '2026-03-07', manual: 0, api: 0, tracker: 0, eventSource: 0, import: 4 },
+        ],
       },
     }),
   )

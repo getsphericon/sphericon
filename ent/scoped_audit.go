@@ -533,6 +533,46 @@ func auditChangeEmailTemplate(verb string, before, after *EmailTemplate) (change
 	return change, changed
 }
 
+// auditSensitiveEventSource lists the EventSource fields whose values never reach the Audit log.
+var auditSensitiveEventSource = map[string]bool{
+	"key_hash": true,
+}
+
+// auditFields maps every audited field of the EventSource to its value.
+func (e *EventSource) auditFields() map[string]any {
+	return map[string]any{
+		"platform":      e.Platform,
+		"key_prefix":    derefAudit(e.KeyPrefix),
+		"key_hash":      derefAudit(e.KeyHash),
+		"server_only":   e.ServerOnly,
+		"key_issued_at": derefAudit(e.KeyIssuedAt),
+	}
+}
+
+// auditChangeEventSource describes a EventSource create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeEventSource(verb string, before, after *EventSource) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "event_source." + verb,
+		TargetType: "event_source",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveEventSource),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Platform))
+	return change, changed
+}
+
 // auditSensitiveHold lists the Hold fields whose values never reach the Audit log.
 var auditSensitiveHold = map[string]bool{
 	"staff_member_id": true,

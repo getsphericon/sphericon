@@ -58,6 +58,8 @@ type Surfaces struct {
 	Links http.Handler
 	// Hooks serves the Ingest hook (`/hooks/`, internal/api/hooks).
 	Hooks http.Handler
+	// Sources serves the Event sources' intake (`/sources/`, internal/api/sources).
+	Sources http.Handler
 	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
 	Media http.Handler
 	// External is the external API (`/api`, NewExternalAPI).
@@ -164,6 +166,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// Inbound provider callbacks (ADR 0037): POST /hooks/{key}, the key of one
 	// Integration, read with that Integration's Preset.
 	mux.Handle(paths.Hooks, surfaces.Hooks)
+
+	// The Event sources' intake (ADR 0236): POST /sources/{platform}, the Key of one Event source as
+	// a bearer. The tracking host gate serves none of it: it is the API host's door.
+	mux.Handle(paths.Sources, surfaces.Sources)
 
 	// The image route (ADR 0078): GET /media/{key}, the pictures Members uploaded, public as a mail
 	// client loads them.
@@ -409,8 +415,8 @@ func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.
 				limit = upload.limit
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
-			case isCollectPath(r.URL.Path):
-				limit = limits.CollectEvent // one event
+			case isCollectPath(r.URL.Path), strings.HasPrefix(r.URL.Path, paths.Sources):
+				limit = limits.CollectEvent // one event, or one message of an Event source
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)

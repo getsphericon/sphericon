@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 )
@@ -100,6 +101,20 @@ func (_c *EventCreate) SetVisitorID(v string) *EventCreate {
 func (_c *EventCreate) SetNillableVisitorID(v *string) *EventCreate {
 	if v != nil {
 		_c.SetVisitorID(*v)
+	}
+	return _c
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (_c *EventCreate) SetEventSourceID(v int64) *EventCreate {
+	_c.mutation.SetEventSourceID(v)
+	return _c
+}
+
+// SetNillableEventSourceID sets the "event_source_id" field if the given value is not nil.
+func (_c *EventCreate) SetNillableEventSourceID(v *int64) *EventCreate {
+	if v != nil {
+		_c.SetEventSourceID(*v)
 	}
 	return _c
 }
@@ -340,6 +355,11 @@ func (_c *EventCreate) SetWorkspace(v *Workspace) *EventCreate {
 // SetContact sets the "contact" edge to the Contact entity.
 func (_c *EventCreate) SetContact(v *Contact) *EventCreate {
 	return _c.SetContactID(v.ID)
+}
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (_c *EventCreate) SetEventSource(v *EventSource) *EventCreate {
+	return _c.SetEventSourceID(v.ID)
 }
 
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
@@ -605,6 +625,23 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_node.ContactID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.EventSourceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   event.EventSourceTable,
+			Columns: []string{event.EventSourceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EventSourceID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.BroadcastIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -783,6 +820,24 @@ func (u *EventUpsert) UpdateVisitorID() *EventUpsert {
 // ClearVisitorID clears the value of the "visitor_id" field.
 func (u *EventUpsert) ClearVisitorID() *EventUpsert {
 	u.SetNull(event.FieldVisitorID)
+	return u
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *EventUpsert) SetEventSourceID(v int64) *EventUpsert {
+	u.Set(event.FieldEventSourceID, v)
+	return u
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *EventUpsert) UpdateEventSourceID() *EventUpsert {
+	u.SetExcluded(event.FieldEventSourceID)
+	return u
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *EventUpsert) ClearEventSourceID() *EventUpsert {
+	u.SetNull(event.FieldEventSourceID)
 	return u
 }
 
@@ -1111,6 +1166,27 @@ func (u *EventUpsertOne) UpdateVisitorID() *EventUpsertOne {
 func (u *EventUpsertOne) ClearVisitorID() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearVisitorID()
+	})
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *EventUpsertOne) SetEventSourceID(v int64) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetEventSourceID(v)
+	})
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateEventSourceID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateEventSourceID()
+	})
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *EventUpsertOne) ClearEventSourceID() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearEventSourceID()
 	})
 }
 
@@ -1632,6 +1708,27 @@ func (u *EventUpsertBulk) UpdateVisitorID() *EventUpsertBulk {
 func (u *EventUpsertBulk) ClearVisitorID() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.ClearVisitorID()
+	})
+}
+
+// SetEventSourceID sets the "event_source_id" field.
+func (u *EventUpsertBulk) SetEventSourceID(v int64) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetEventSourceID(v)
+	})
+}
+
+// UpdateEventSourceID sets the "event_source_id" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateEventSourceID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateEventSourceID()
+	})
+}
+
+// ClearEventSourceID clears the value of the "event_source_id" field.
+func (u *EventUpsertBulk) ClearEventSourceID() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.ClearEventSourceID()
 	})
 }
 

@@ -168,6 +168,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("visitorId", value); }
         }
 #endif
+        /// <summary>The namespace of that visitor id; null when the event has no visitor</summary>
+        public global::Sphericon.Generated.Models.ContactExportVisitorNamespace? VisitorNamespace
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportVisitorNamespace?>("visitorNamespace"); }
+            set { BackingStore?.Set("visitorNamespace", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportEvent"/> and sets the default values.
         /// </summary>
@@ -205,6 +211,7 @@ namespace Sphericon.Generated.Models
                 { "sourceId", n => { SourceId = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId>(global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId.CreateFromDiscriminatorValue); } },
                 { "subjectId", n => { SubjectId = n.GetStringValue(); } },
                 { "visitorId", n => { VisitorId = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId>(global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId.CreateFromDiscriminatorValue); } },
+                { "visitorNamespace", n => { VisitorNamespace = n.GetEnumValue<global::Sphericon.Generated.Models.ContactExportVisitorNamespace>(); } },
             };
         }
         /// <summary>
@@ -225,6 +232,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId>("sourceId", SourceId);
             writer.WriteStringValue("subjectId", SubjectId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId>("visitorId", VisitorId);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ContactExportVisitorNamespace>("visitorNamespace", VisitorNamespace);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>

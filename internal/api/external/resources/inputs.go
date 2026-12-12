@@ -316,6 +316,8 @@ type Inputs interface {
 	// goverter:context backfill
 	// goverter:map Properties | eventPropertiesIn
 	// goverter:map Backfill | backfillIn
+	// The door is the external API's, nil (eventrecording.Door).
+	// goverter:ignore Door
 	Event(source externalapi.EventInput, backfill bool) (eventrecording.Input, error)
 	// goverter:context backfill
 	Events(source []externalapi.EventInput, backfill bool) ([]eventrecording.Input, error)

@@ -99,7 +99,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("action", (n) -> { this.setAction(n.getStringValue()); });
         deserializerMap.put("backfill", (n) -> { this.setBackfill(n.getBooleanValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -111,6 +111,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("sourceId", (n) -> { this.setSourceId(n.getObjectValue(ContactExportEventSourceId::createFromDiscriminatorValue)); });
         deserializerMap.put("subjectId", (n) -> { this.setSubjectId(n.getStringValue()); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getObjectValue(ContactExportEventVisitorId::createFromDiscriminatorValue)); });
+        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getEnumValue(ContactExportVisitorNamespace::forValue)); });
         return deserializerMap;
     }
     /**
@@ -170,6 +171,14 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("visitorId");
     }
     /**
+     * Gets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
+     * @return a {@link ContactExportVisitorNamespace}
+     */
+    @jakarta.annotation.Nullable
+    public ContactExportVisitorNamespace getVisitorNamespace() {
+        return this.backingStore.get("visitorNamespace");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -186,6 +195,7 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("sourceId", this.getSourceId());
         writer.writeStringValue("subjectId", this.getSubjectId());
         writer.writeObjectValue("visitorId", this.getVisitorId());
+        writer.writeEnumValue("visitorNamespace", this.getVisitorNamespace());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -279,6 +289,13 @@ public class ContactExportEvent implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setVisitorId(@jakarta.annotation.Nullable final ContactExportEventVisitorId value) {
         this.backingStore.set("visitorId", value);
+    }
+    /**
+     * Sets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
+     * @param value Value to set for the visitorNamespace property.
+     */
+    public void setVisitorNamespace(@jakarta.annotation.Nullable final ContactExportVisitorNamespace value) {
+        this.backingStore.set("visitorNamespace", value);
     }
     /**
      * Composed type wrapper for classes {@link ContactExportEventEmailMember1}, {@link String}

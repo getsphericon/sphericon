@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -21,13 +22,14 @@ import (
 // TrackingAttemptQuery is the builder for querying TrackingAttempt entities.
 type TrackingAttemptQuery struct {
 	config
-	ctx           *QueryContext
-	order         []trackingattempt.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.TrackingAttempt
-	withWorkspace *WorkspaceQuery
-	withContact   *ContactQuery
-	modifiers     []func(*sql.Selector)
+	ctx             *QueryContext
+	order           []trackingattempt.OrderOption
+	inters          []Interceptor
+	predicates      []predicate.TrackingAttempt
+	withWorkspace   *WorkspaceQuery
+	withContact     *ContactQuery
+	withEventSource *EventSourceQuery
+	modifiers       []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -101,6 +103,28 @@ func (_q *TrackingAttemptQuery) QueryContact() *ContactQuery {
 			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, selector),
 			sqlgraph.To(contact.Table, contact.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.ContactTable, trackingattempt.ContactColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEventSource chains the current query on the "event_source" edge.
+func (_q *TrackingAttemptQuery) QueryEventSource() *EventSourceQuery {
+	query := (&EventSourceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trackingattempt.Table, trackingattempt.FieldID, selector),
+			sqlgraph.To(eventsource.Table, eventsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trackingattempt.EventSourceTable, trackingattempt.EventSourceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -295,13 +319,14 @@ func (_q *TrackingAttemptQuery) Clone() *TrackingAttemptQuery {
 		return nil
 	}
 	return &TrackingAttemptQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]trackingattempt.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.TrackingAttempt{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
-		withContact:   _q.withContact.Clone(),
+		config:          _q.config,
+		ctx:             _q.ctx.Clone(),
+		order:           append([]trackingattempt.OrderOption{}, _q.order...),
+		inters:          append([]Interceptor{}, _q.inters...),
+		predicates:      append([]predicate.TrackingAttempt{}, _q.predicates...),
+		withWorkspace:   _q.withWorkspace.Clone(),
+		withContact:     _q.withContact.Clone(),
+		withEventSource: _q.withEventSource.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -328,6 +353,17 @@ func (_q *TrackingAttemptQuery) WithContact(opts ...func(*ContactQuery)) *Tracki
 		opt(query)
 	}
 	_q.withContact = query
+	return _q
+}
+
+// WithEventSource tells the query-builder to eager-load the nodes that are connected to
+// the "event_source" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrackingAttemptQuery) WithEventSource(opts ...func(*EventSourceQuery)) *TrackingAttemptQuery {
+	query := (&EventSourceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEventSource = query
 	return _q
 }
 
@@ -409,9 +445,10 @@ func (_q *TrackingAttemptQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*TrackingAttempt{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
+			_q.withEventSource != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -444,6 +481,12 @@ func (_q *TrackingAttemptQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withContact; query != nil {
 		if err := _q.loadContact(ctx, query, nodes, nil,
 			func(n *TrackingAttempt, e *Contact) { n.Edges.Contact = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEventSource; query != nil {
+		if err := _q.loadEventSource(ctx, query, nodes, nil,
+			func(n *TrackingAttempt, e *EventSource) { n.Edges.EventSource = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -511,6 +554,38 @@ func (_q *TrackingAttemptQuery) loadContact(ctx context.Context, query *ContactQ
 	}
 	return nil
 }
+func (_q *TrackingAttemptQuery) loadEventSource(ctx context.Context, query *EventSourceQuery, nodes []*TrackingAttempt, init func(*TrackingAttempt), assign func(*TrackingAttempt, *EventSource)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*TrackingAttempt)
+	for i := range nodes {
+		if nodes[i].EventSourceID == nil {
+			continue
+		}
+		fk := *nodes[i].EventSourceID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(eventsource.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "event_source_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *TrackingAttemptQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -545,6 +620,9 @@ func (_q *TrackingAttemptQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withContact != nil {
 			_spec.Node.AddColumnOnce(trackingattempt.FieldContactID)
+		}
+		if _q.withEventSource != nil {
+			_spec.Node.AddColumnOnce(trackingattempt.FieldEventSourceID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

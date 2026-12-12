@@ -1,0 +1,30 @@
+{
+  "channel": "browser",
+  "context": {
+    "library": { "name": "analytics.js", "version": "next-1.62.0" },
+    "locale": "en-US",
+    "page": {
+      "path": "/pricing",
+      "referrer": "https://www.google.com/",
+      "search": "?plan=pro",
+      "title": "Pricing",
+      "url": "https://stark.example.com/pricing?plan=pro"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+  },
+  "integrations": {},
+  "messageId": "ajs-next-page-6f1c2d90",
+  "originalTimestamp": "2026-12-11T11:10:00.123Z",
+  "properties": {
+    "path": "/pricing",
+    "referrer": "https://www.google.com/",
+    "search": "?plan=pro",
+    "title": "Pricing",
+    "url": "https://stark.example.com/pricing?plan=pro"
+  },
+  "timestamp": "2026-12-11T11:10:00.123Z",
+  "type": "page",
+  "userId": "user-1",
+  "anonymousId": "9f2b7c0e-3b1a-4c55-8f7e-0a6d1c2e4b11",
+  "version": 2
+}

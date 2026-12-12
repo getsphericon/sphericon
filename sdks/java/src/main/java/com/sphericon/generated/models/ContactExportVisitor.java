@@ -73,10 +73,11 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("lastSeenAt", (n) -> { this.setLastSeenAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("namespace", (n) -> { this.setNamespace(n.getEnumValue(ContactExportVisitorNamespace::forValue)); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
         return deserializerMap;
     }
@@ -97,7 +98,15 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("lastSeenAt");
     }
     /**
-     * Gets the visitorId property value. The visitor id the tracker assigned
+     * Gets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
+     * @return a {@link ContactExportVisitorNamespace}
+     */
+    @jakarta.annotation.Nullable
+    public ContactExportVisitorNamespace getNamespace() {
+        return this.backingStore.get("namespace");
+    }
+    /**
+     * Gets the visitorId property value. The visitor id the tracker or the platform assigned
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -113,6 +122,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("id", this.getId());
         writer.writeOffsetDateTimeValue("lastSeenAt", this.getLastSeenAt());
+        writer.writeEnumValue("namespace", this.getNamespace());
         writer.writeStringValue("visitorId", this.getVisitorId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -153,7 +163,14 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         this.backingStore.set("lastSeenAt", value);
     }
     /**
-     * Sets the visitorId property value. The visitor id the tracker assigned
+     * Sets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
+     * @param value Value to set for the namespace property.
+     */
+    public void setNamespace(@jakarta.annotation.Nullable final ContactExportVisitorNamespace value) {
+        this.backingStore.set("namespace", value);
+    }
+    /**
+     * Sets the visitorId property value. The visitor id the tracker or the platform assigned
      * @param value Value to set for the visitorId property.
      */
     public void setVisitorId(@jakarta.annotation.Nullable final String value) {

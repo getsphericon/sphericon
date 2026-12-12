@@ -148,6 +148,8 @@ exponentially growing delay, even for a correct password (no lockout).
    - `SPHERICON_RATE_LIMIT_LOGIN_IP_PER_MINUTE` (default: `20`) - Login requests per minute per client IP.
    - `SPHERICON_RATE_LIMIT_COLLECT_PER_MINUTE` (default: `6000`) - Requests per minute per Workspace on `/collect`, a budget of its own apart from `/api` and
 `/mcp`.
+   - `SPHERICON_RATE_LIMIT_EVENT_SOURCE_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on the Event sources (`/sources/`), a budget of its own
+apart from `/api`, `/mcp` and `/collect`.
    - `SPHERICON_RATE_LIMIT_COLLECT_IP_PER_MINUTE` (default: `300`) - Requests per minute per client IP on `/collect`.
    - `SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE` (default: `600`) - Requests per minute per Service credential on the internal listener's service endpoints.
    - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR` (default: `3`) - Verification, password recovery and email change each have a separate hourly address budget

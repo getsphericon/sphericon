@@ -9,7 +9,8 @@ module Sphericon
         Api: "api",
         Tracker: "tracker",
         Import: "import",
-        Instance: "instance"
+        Instance: "instance",
+        Event_source: "event_source"
       }.freeze
     end
   end

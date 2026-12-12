@@ -43,6 +43,9 @@ public enum AuditAction implements ValuedEnum {
     Api_tokenCreate("api_token.create"),
     Api_tokenUpdate("api_token.update"),
     Api_tokenDelete("api_token.delete"),
+    Event_sourceCreate("event_source.create"),
+    Event_sourceUpdate("event_source.update"),
+    Event_sourceDelete("event_source.delete"),
     AutomationCreate("automation.create"),
     AutomationUpdate("automation.update"),
     AutomationDelete("automation.delete"),
@@ -145,6 +148,9 @@ public enum AuditAction implements ValuedEnum {
             case "api_token.create": return Api_tokenCreate;
             case "api_token.update": return Api_tokenUpdate;
             case "api_token.delete": return Api_tokenDelete;
+            case "event_source.create": return Event_sourceCreate;
+            case "event_source.update": return Event_sourceUpdate;
+            case "event_source.delete": return Event_sourceDelete;
             case "automation.create": return AutomationCreate;
             case "automation.update": return AutomationUpdate;
             case "automation.delete": return AutomationDelete;
