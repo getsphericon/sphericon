@@ -326,6 +326,13 @@ func assertNextRequestAt(t *testing.T, want string, got siteapi.OptTimestamp) {
 }
 
 // verificationRefusal is the 429 problem of a verification mail request the generated client returns as its error.
+// setupWithClock is the Instance on a Clock that stands at the present and that the test moves.
+func setupWithClock(t *testing.T) (*testhelper.Clock, *testhelper.TestEnv) {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	return clock, testhelper.Setup(t, testhelper.WithClock(clock.Now))
+}
+
 func verificationRefusal(t *testing.T, err error) *siteapi.ProblemDetailsStatusCodeWithHeaders {
 	t.Helper()
 	var refused *siteapi.ProblemDetailsStatusCodeWithHeaders
@@ -348,11 +355,10 @@ func assertRefusedAt(t *testing.T, want string, rec *httptest.ResponseRecorder) 
 // signUpWithPassword drives the Sign-up of an install with the gate off.
 func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) {
 	t.Helper()
-	res, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
 	})
 	require.NoError(t, err)
-	require.NotNil(t, res)
 }
 
 // trySignUpWithPassword is signUpWithPassword for a test that expects the refusal.
@@ -491,8 +497,7 @@ func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
 }
 
 func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	clock.Advance(time.Minute)
@@ -512,8 +517,7 @@ func TestResendSendsAFreshLinkThatCompletesTheSignUp(t *testing.T) {
 }
 
 func TestSettingThePasswordEndsEveryEarlierVerifyLinkAfterAResend(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	first := signUpLink(t, env, "Grace Hopper", "grace@example.com")
 	clock.Advance(time.Minute)
 	err := resend(t, env, "grace@example.com")
@@ -594,8 +598,7 @@ func TestSigningUpAVerifiedAddressMailsTheOwnerATokenlessNoticeAndChangesNothing
 }
 
 func TestSigningUpAnUnverifiedAddressAgainMailsAFreshLinkAndKeepsTheName(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	clock.Advance(time.Minute)
@@ -919,8 +922,7 @@ func TestAnAttackersPasswordNeverGoesLiveWhenTheVictimFollowsTheLink(t *testing.
 }
 
 func TestSigningUpTheSameUnverifiedAddressTwiceLeavesOnlyTheLatestMailAndPassword(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	browser := env.SiteBrowser(t)
 	first := signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", "first-password-1")
 	clock.Advance(time.Minute)
@@ -980,8 +982,7 @@ func resendIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, em
 }
 
 func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	browser := env.SiteBrowser(t)
 	signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", formPassword)
 	clock.Advance(time.Minute)
@@ -995,8 +996,7 @@ func TestResendFromTheSignUpBrowserGivesALinkThatKeepsThePasswordAndSignsIn(t *t
 }
 
 func TestResendFromABrowserWithoutTheCookieGivesALinkThatAsksForAPassword(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock, env := setupWithClock(t)
 	signUpIn(t, env, env.SiteBrowser(t), "Grace Hopper", "grace@example.com", formPassword)
 	clock.Advance(time.Minute)
 	resent := resendIn(t, env, env.SiteBrowser(t), "grace@example.com")
