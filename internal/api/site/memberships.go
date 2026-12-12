@@ -2,12 +2,9 @@ package site
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 )
 
 // SiteMembershipsList returns the workspace's members. Any member may view them.
@@ -31,8 +28,7 @@ func (h *Handlers) SiteMembershipsUpdate(ctx context.Context, req *siteapi.SiteU
 	in := inputs.MembershipRoleChange(req)
 	in.ID = resources.EntityKey(params.ID)
 
-	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
-	updated, err := h.Memberships.ChangeRole(ctx, s, caller, in)
+	updated, err := h.Memberships.ChangeRole(ctx, s, callerOf(ctx), in)
 	if err != nil {
 		return nil, err
 	}
@@ -46,8 +42,7 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 
 	id := resources.EntityKey(params.ID)
 
-	caller := memberships.Caller{Actor: h.actor(ctx), Role: callerMembership(ctx).Role}
-	return h.Memberships.Remove(ctx, s, caller, id)
+	return h.Memberships.Remove(ctx, s, callerOf(ctx), id)
 }
 
 // SiteMembershipsResetSecondFactor resets a member's Second factor (ADR 0020, ADR 0177):
@@ -56,8 +51,5 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 // their Workspaces and mails them; the acting session is someone else's, so nothing is reissued.
 // A member resets nobody, and nobody resets their own here (disabling takes a password and a code).
 func (h *Handlers) SiteMembershipsResetSecondFactor(ctx context.Context, params siteapi.SiteMembershipsResetSecondFactorParams) error {
-	callerID := auth.GetSiteAuth(ctx).User.ID
-	return h.SecondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), secondfactors.Caller{
-		UserID: callerID, Role: callerMembership(ctx).Role, Actor: h.actor(ctx),
-	})
+	return h.SecondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), callerOf(ctx))
 }

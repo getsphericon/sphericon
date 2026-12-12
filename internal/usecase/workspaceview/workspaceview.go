@@ -83,17 +83,6 @@ type View struct {
 	SecondFactorWithheld bool
 }
 
-// Caller is the member who reads or changes the Workspace of a scope, as their session presents
-// them.
-type Caller struct {
-	// Membership is the caller's Membership of the Workspace, its User and Workspace loaded.
-	Membership *ent.Membership
-	// StrongSession is a session that passed a Second factor step or began with a Passkey (ADR
-	// 0052): it meets the Two-factor requirement by itself, so it has no grace to count down, as
-	// admission.Module.Admit decides.
-	StrongSession bool
-}
-
 // UpdateInput renames the Workspace and, when PostalAddress is set, sets its postal address (null
 // clears it, refused while marketing email is armed).
 type UpdateInput struct {
@@ -212,12 +201,12 @@ func (u *UseCase) OfMembers(ctx context.Context, userID int64, strongSession boo
 }
 
 // One is the View of the Workspace of s for the caller, as OfMembers answers it for each.
-func (u *UseCase) One(ctx context.Context, s *ent.Scoped, c Caller) (View, error) {
+func (u *UseCase) One(ctx context.Context, s *ent.Scoped, c memberships.Caller) (View, error) {
 	ws, err := u.workspaces.Get(ctx, s)
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // UpdateResult includes advice about the address submitted in this update.
@@ -233,7 +222,7 @@ type UpdateResult struct {
 // empty address over none, as a rename does, is not checked. The check and the edit run in one
 // transaction under the Workspace lock, which Schedule, Send and Publish take too, so none of them
 // arms an email between the check and the write.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in UpdateInput) (UpdateResult, error) {
+func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c memberships.Caller, in UpdateInput) (UpdateResult, error) {
 	var ws *ent.Workspace
 	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		edit, err := u.unchecked.EditIn(ctx, wl, workspacesunchecked.EditInput{
@@ -253,7 +242,7 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in Update
 	if err != nil {
 		return UpdateResult{}, err
 	}
-	view, err := u.view(ctx, s, c, ws)
+	view, err := u.view(ctx, s, c.Membership, c.StrongSession, ws)
 	if err != nil {
 		return UpdateResult{}, err
 	}
@@ -266,12 +255,12 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, c Caller, in Update
 
 // SetTimezone sets the time zone of the Workspace of s (workspaces.Module.SetTimezone, ADR 0057)
 // and answers its View for the caller.
-func (u *UseCase) SetTimezone(ctx context.Context, s *ent.Scoped, c Caller, in SetTimezoneInput) (View, error) {
+func (u *UseCase) SetTimezone(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetTimezoneInput) (View, error) {
 	ws, err := u.workspaces.SetTimezone(ctx, s, in.Revision, in.Zone)
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // SetEngagementTrackingDefault sets the Engagement tracking default of the Workspace of s
@@ -280,7 +269,7 @@ func (u *UseCase) SetTimezone(ctx context.Context, s *ent.Scoped, c Caller, in S
 // the tracking of every message created until then to a Destination without a granted
 // (outboundmessages.WithdrawUngrantedArgs), which deletes nothing. Turning it back to track queues
 // nothing and restores nothing, and a turn to the value it has changes nothing.
-func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, c Caller, in SetEngagementTrackingDefaultInput) (View, error) {
+func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetEngagementTrackingDefaultInput) (View, error) {
 	var ws *ent.Workspace
 	err := u.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		was, err := u.workspaces.Get(ctx, ts)
@@ -298,44 +287,44 @@ func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scope
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // SetLinkIdentity sets the Link identity token settings of the Workspace of s
 // (workspaces.Module.SetLinkIdentity, ADR 0160) and answers its View for the caller.
-func (u *UseCase) SetLinkIdentity(ctx context.Context, s *ent.Scoped, c Caller, in SetLinkIdentityInput) (View, error) {
+func (u *UseCase) SetLinkIdentity(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetLinkIdentityInput) (View, error) {
 	ws, err := u.workspaces.SetLinkIdentity(ctx, s, in.Revision, workspaces.SetLinkIdentityInput{Enabled: in.LinkIdentityEnabled, Hosts: in.LinkIdentityHosts})
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // SetSecondFactorRequirement switches the Two-factor requirement of the Workspace of s on, from
 // now, or off (workspaces.Module.SetSecondFactorRequirement, which tells the Users without a
 // Second factor when it goes on) and answers its View for the caller, whose grace starts with it.
-func (u *UseCase) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, c Caller, in SetSecondFactorRequirementInput) (View, error) {
+func (u *UseCase) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetSecondFactorRequirementInput) (View, error) {
 	ws, err := u.workspaces.SetSecondFactorRequirement(ctx, s, workspaces.SetSecondFactorRequirementInput{
 		Revision: in.Revision, Required: in.Required,
 	})
 	if err != nil {
 		return View{}, err
 	}
-	return u.view(ctx, s, c, ws)
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
 // view is the View of the Workspace ws of s for the caller, ws as it reads now: the caller's
 // Membership takes it in place of the one it was loaded with, so the grace follows a change of
 // the requirement.
-func (u *UseCase) view(ctx context.Context, s *ent.Scoped, c Caller, ws *ent.Workspace) (View, error) {
+func (u *UseCase) view(ctx context.Context, s *ent.Scoped, member *ent.Membership, strongSession bool, ws *ent.Workspace) (View, error) {
 	sum, err := u.summarize(ctx, s, ws)
 	if err != nil {
 		return View{}, err
 	}
-	m := *c.Membership
+	m := *member
 	m.Edges.Workspace = ws
 	views := []View{{Membership: &m, Summary: sum}}
-	if err := u.withGrace(ctx, views, c.StrongSession); err != nil {
+	if err := u.withGrace(ctx, views, strongSession); err != nil {
 		return View{}, err
 	}
 	return views[0], nil
