@@ -65,16 +65,16 @@ func (_c *InstanceStateCreate) SetNillableActivityWorkspaceID(v *int64) *Instanc
 	return _c
 }
 
-// SetSignUpOpen sets the "sign_up_open" field.
-func (_c *InstanceStateCreate) SetSignUpOpen(v bool) *InstanceStateCreate {
-	_c.mutation.SetSignUpOpen(v)
+// SetSignUp sets the "sign_up" field.
+func (_c *InstanceStateCreate) SetSignUp(v instancestate.SignUp) *InstanceStateCreate {
+	_c.mutation.SetSignUp(v)
 	return _c
 }
 
-// SetNillableSignUpOpen sets the "sign_up_open" field if the given value is not nil.
-func (_c *InstanceStateCreate) SetNillableSignUpOpen(v *bool) *InstanceStateCreate {
+// SetNillableSignUp sets the "sign_up" field if the given value is not nil.
+func (_c *InstanceStateCreate) SetNillableSignUp(v *instancestate.SignUp) *InstanceStateCreate {
 	if v != nil {
-		_c.SetSignUpOpen(*v)
+		_c.SetSignUp(*v)
 	}
 	return _c
 }
@@ -217,6 +217,10 @@ func (_c *InstanceStateCreate) defaults() {
 		v := instancestate.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.SignUp(); !ok {
+		v := instancestate.DefaultSignUp
+		_c.mutation.SetSignUp(v)
+	}
 	if _, ok := _c.mutation.InstanceID(); !ok {
 		v := instancestate.DefaultInstanceID()
 		_c.mutation.SetInstanceID(v)
@@ -234,6 +238,14 @@ func (_c *InstanceStateCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "InstanceState.updated_at"`)}
+	}
+	if _, ok := _c.mutation.SignUp(); !ok {
+		return &ValidationError{Name: "sign_up", err: errors.New(`ent: missing required field "InstanceState.sign_up"`)}
+	}
+	if v, ok := _c.mutation.SignUp(); ok {
+		if err := instancestate.SignUpValidator(v); err != nil {
+			return &ValidationError{Name: "sign_up", err: fmt.Errorf(`ent: validator failed for field "InstanceState.sign_up": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.InstanceID(); !ok {
 		return &ValidationError{Name: "instance_id", err: errors.New(`ent: missing required field "InstanceState.instance_id"`)}
@@ -282,9 +294,9 @@ func (_c *InstanceStateCreate) createSpec() (*InstanceState, *sqlgraph.CreateSpe
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.SignUpOpen(); ok {
-		_spec.SetField(instancestate.FieldSignUpOpen, field.TypeBool, value)
-		_node.SignUpOpen = &value
+	if value, ok := _c.mutation.SignUp(); ok {
+		_spec.SetField(instancestate.FieldSignUp, field.TypeEnum, value)
+		_node.SignUp = value
 	}
 	if value, ok := _c.mutation.InstanceID(); ok {
 		_spec.SetField(instancestate.FieldInstanceID, field.TypeString, value)
@@ -409,21 +421,15 @@ func (u *InstanceStateUpsert) ClearActivityWorkspaceID() *InstanceStateUpsert {
 	return u
 }
 
-// SetSignUpOpen sets the "sign_up_open" field.
-func (u *InstanceStateUpsert) SetSignUpOpen(v bool) *InstanceStateUpsert {
-	u.Set(instancestate.FieldSignUpOpen, v)
+// SetSignUp sets the "sign_up" field.
+func (u *InstanceStateUpsert) SetSignUp(v instancestate.SignUp) *InstanceStateUpsert {
+	u.Set(instancestate.FieldSignUp, v)
 	return u
 }
 
-// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
-func (u *InstanceStateUpsert) UpdateSignUpOpen() *InstanceStateUpsert {
-	u.SetExcluded(instancestate.FieldSignUpOpen)
-	return u
-}
-
-// ClearSignUpOpen clears the value of the "sign_up_open" field.
-func (u *InstanceStateUpsert) ClearSignUpOpen() *InstanceStateUpsert {
-	u.SetNull(instancestate.FieldSignUpOpen)
+// UpdateSignUp sets the "sign_up" field to the value that was provided on create.
+func (u *InstanceStateUpsert) UpdateSignUp() *InstanceStateUpsert {
+	u.SetExcluded(instancestate.FieldSignUp)
 	return u
 }
 
@@ -600,24 +606,17 @@ func (u *InstanceStateUpsertOne) ClearActivityWorkspaceID() *InstanceStateUpsert
 	})
 }
 
-// SetSignUpOpen sets the "sign_up_open" field.
-func (u *InstanceStateUpsertOne) SetSignUpOpen(v bool) *InstanceStateUpsertOne {
+// SetSignUp sets the "sign_up" field.
+func (u *InstanceStateUpsertOne) SetSignUp(v instancestate.SignUp) *InstanceStateUpsertOne {
 	return u.Update(func(s *InstanceStateUpsert) {
-		s.SetSignUpOpen(v)
+		s.SetSignUp(v)
 	})
 }
 
-// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
-func (u *InstanceStateUpsertOne) UpdateSignUpOpen() *InstanceStateUpsertOne {
+// UpdateSignUp sets the "sign_up" field to the value that was provided on create.
+func (u *InstanceStateUpsertOne) UpdateSignUp() *InstanceStateUpsertOne {
 	return u.Update(func(s *InstanceStateUpsert) {
-		s.UpdateSignUpOpen()
-	})
-}
-
-// ClearSignUpOpen clears the value of the "sign_up_open" field.
-func (u *InstanceStateUpsertOne) ClearSignUpOpen() *InstanceStateUpsertOne {
-	return u.Update(func(s *InstanceStateUpsert) {
-		s.ClearSignUpOpen()
+		s.UpdateSignUp()
 	})
 }
 
@@ -974,24 +973,17 @@ func (u *InstanceStateUpsertBulk) ClearActivityWorkspaceID() *InstanceStateUpser
 	})
 }
 
-// SetSignUpOpen sets the "sign_up_open" field.
-func (u *InstanceStateUpsertBulk) SetSignUpOpen(v bool) *InstanceStateUpsertBulk {
+// SetSignUp sets the "sign_up" field.
+func (u *InstanceStateUpsertBulk) SetSignUp(v instancestate.SignUp) *InstanceStateUpsertBulk {
 	return u.Update(func(s *InstanceStateUpsert) {
-		s.SetSignUpOpen(v)
+		s.SetSignUp(v)
 	})
 }
 
-// UpdateSignUpOpen sets the "sign_up_open" field to the value that was provided on create.
-func (u *InstanceStateUpsertBulk) UpdateSignUpOpen() *InstanceStateUpsertBulk {
+// UpdateSignUp sets the "sign_up" field to the value that was provided on create.
+func (u *InstanceStateUpsertBulk) UpdateSignUp() *InstanceStateUpsertBulk {
 	return u.Update(func(s *InstanceStateUpsert) {
-		s.UpdateSignUpOpen()
-	})
-}
-
-// ClearSignUpOpen clears the value of the "sign_up_open" field.
-func (u *InstanceStateUpsertBulk) ClearSignUpOpen() *InstanceStateUpsertBulk {
-	return u.Update(func(s *InstanceStateUpsert) {
-		s.ClearSignUpOpen()
+		s.UpdateSignUp()
 	})
 }
 

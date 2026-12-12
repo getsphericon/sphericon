@@ -30,16 +30,24 @@ type SignUpChange struct {
 	SignUp  SignUp
 }
 
-// diffSignUpOpen is the Diff key of a change of the switch in the Instance audit log.
-const diffSignUpOpen = "sign_up_open"
+// diffSignUp is the Diff key of a change of the switch in the Instance audit log.
+const diffSignUp = "sign_up"
 
-func (m *Module) signUpOf(stored *bool) SignUp {
-	s := SignUp{ModeDefault: m.env.SignUpOpenByDefault, Set: stored != nil}
+func (m *Module) signUpOf(stored instancestate.SignUp) SignUp {
+	s := SignUp{ModeDefault: m.env.SignUpOpenByDefault, Set: stored != instancestate.SignUpModeDefault}
 	s.Open = s.ModeDefault
-	if stored != nil {
-		s.Open = *stored
+	if s.Set {
+		s.Open = stored == instancestate.SignUpOpen
 	}
 	return s
+}
+
+// signUpChoice is the stored form of a Staff member's choice.
+func signUpChoice(open bool) instancestate.SignUp {
+	if open {
+		return instancestate.SignUpOpen
+	}
+	return instancestate.SignUpClosed
 }
 
 // SignUpOpenIn is whether a person may sign up with a password now, asked on tx so that the
@@ -59,12 +67,12 @@ func (m *Module) SignUpOpenIn(ctx context.Context, tx *ent.Client) (bool, error)
 	// A row not made yet is a switch not set: reading it must not write.
 	row, err := tx.InstanceState.Query().Where(instancestate.ID(stateID)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return m.signUpOf(nil).Open, nil
+		return m.signUpOf(instancestate.SignUpModeDefault).Open, nil
 	}
 	if err != nil {
 		return false, fmt.Errorf("sign-up open: read the switch: %w", err)
 	}
-	return m.signUpOf(row.SignUpOpen).Open, nil
+	return m.signUpOf(row.SignUp).Open, nil
 }
 
 // SignUpOpen is SignUpOpenIn on the module's own client, for a reader that has no transaction (the
@@ -99,16 +107,17 @@ func (m *Module) setSignUpIn(ctx context.Context, tx *ent.Client, by *ent.StaffM
 	if err != nil {
 		return SignUpChange{}, err
 	}
-	diff, changed := events.ChangeOf(before.SignUpOpen, &open)
+	choice := signUpChoice(open)
+	diff, changed := events.ChangeOf(&before.SignUp, &choice)
 	if !changed {
-		return SignUpChange{SignUp: m.signUpOf(before.SignUpOpen)}, nil
+		return SignUpChange{SignUp: m.signUpOf(before.SignUp)}, nil
 	}
-	if err := tx.InstanceState.UpdateOneID(stateID).SetSignUpOpen(open).Exec(ctx); err != nil {
+	if err := tx.InstanceState.UpdateOneID(stateID).SetSignUp(choice).Exec(ctx); err != nil {
 		return SignUpChange{}, err
 	}
 	err = m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
 		StaffMemberID: by.ID, Action: instanceauditentries.ActionSignUpChange,
-		Diff: map[string]any{diffSignUpOpen: diff},
+		Diff: map[string]any{diffSignUp: diff},
 	})
-	return SignUpChange{Changed: true, SignUp: m.signUpOf(&open)}, err
+	return SignUpChange{Changed: true, SignUp: m.signUpOf(choice)}, err
 }

@@ -60,8 +60,8 @@ func TestEachChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testi
 	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Action: staffapi.NewOptString("instance.sign_up_change")})
 	recorded := diffs(t, log.Items)
 	assert.Equal(t, []string{
-		`instance.sign_up_change {"sign_up_open":{"to":true}}`,
-		`instance.sign_up_change {"sign_up_open":{"from":true,"to":false}}`,
+		`instance.sign_up_change {"sign_up":{"from":"mode_default","to":"open"}}`,
+		`instance.sign_up_change {"sign_up":{"from":"open","to":"closed"}}`,
 	}, recorded)
 	for _, e := range log.Items {
 		assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), e.Actor.Value.ID)
@@ -79,7 +79,7 @@ func TestSettingTheSwitchToItsValueRecordsNothing(t *testing.T) {
 
 	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Action: staffapi.NewOptString("instance.sign_up_change")})
 	recorded := diffs(t, log.Items)
-	assert.Equal(t, []string{`instance.sign_up_change {"sign_up_open":{"to":true}}`}, recorded)
+	assert.Equal(t, []string{`instance.sign_up_change {"sign_up":{"from":"mode_default","to":"open"}}`}, recorded)
 }
 
 func TestAStaffMemberWithoutTheWritePermissionReadsTheSwitchButCannotSetIt(t *testing.T) {
