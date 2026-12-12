@@ -4,6 +4,7 @@
 package resources
 
 import (
+	"encoding/json"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	automation "github.com/getsphericon/sphericon/ent/automation"
@@ -41,6 +42,7 @@ import (
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	oauthclients "github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
@@ -97,6 +99,7 @@ import (
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	jx "github.com/go-faster/jx"
 	"time"
 )
 
@@ -665,7 +668,7 @@ func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefiniti
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
 	siteapiAutomationHttpHeader.Name = source.Name
-	// siteapiAutomationHttpHeader.Value: ignore
+	siteapiAutomationHttpHeader.Value = blank()
 	return siteapiAutomationHttpHeader
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (site.AutomationPath, error) {
@@ -817,7 +820,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		}
 		siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
 		siteapiSiteAutomationResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		// siteapiSiteAutomationResource.Warnings: ignore
+		siteapiSiteAutomationResource.Warnings = noStepWarnings()
 		siteapiSiteAutomationResource.Revision = revision((*source).Revision)
 		siteapiSiteAutomationResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteAutomationResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -1097,26 +1100,86 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.
 	}
 	return siteapiBroadcastStatus
 }
-func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) site.SiteBroadcastSummary {
+func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroadcastSummary {
 	var siteapiSiteBroadcastSummary site.SiteBroadcastSummary
-	if source != nil {
-		siteapiSiteBroadcastSummary.ID = EntityID((*source).ID)
-		siteapiSiteBroadcastSummary.Name = site.Name((*source).Name)
-		siteapiSiteBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
-		siteapiSiteBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteBroadcastSummary.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteBroadcastSummary.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteBroadcastSummary.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		siteapiSiteBroadcastSummary.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteBroadcastSummary.FailedAt = nilTimestamp((*source).FailedAt)
-		siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteBroadcastSummary.Revision = revision((*source).Revision)
-		siteapiSiteBroadcastSummary.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteBroadcastSummary.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteBroadcastSummary.Recipients: ignore
-		// siteapiSiteBroadcastSummary.Unsent: ignore
-		// siteapiSiteBroadcastSummary.Stats: ignore
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteBroadcastSummary.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		siteapiSiteBroadcastSummary.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Broadcast != nil {
+		pChannelsChannel = &source.Broadcast.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteBroadcastSummary.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = source.Broadcast.SegmentID
+	}
+	siteapiSiteBroadcastSummary.SegmentId = nilEntityID(pInt642)
+	var pBroadcastStatus *broadcast.Status
+	if source.Broadcast != nil {
+		pBroadcastStatus = &source.Broadcast.Status
+	}
+	if pBroadcastStatus != nil {
+		siteapiSiteBroadcastSummary.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	}
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	siteapiSiteBroadcastSummary.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.ScheduledAt
+	}
+	siteapiSiteBroadcastSummary.ScheduledAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.SentAt
+	}
+	siteapiSiteBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.FailedAt
+	}
+	siteapiSiteBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = &source.Broadcast.Revision
+	}
+	if pInt643 != nil {
+		siteapiSiteBroadcastSummary.Revision = revision(*pInt643)
+	}
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteBroadcastSummary.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteBroadcastSummary.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteBroadcastSummary.Recipients = optInt32(source.Recipients)
+	siteapiSiteBroadcastSummary.Unsent = optInt32(source.Unsent)
+	siteapiSiteBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return siteapiSiteBroadcastSummary
 }
 func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroadcastSummary]) *site.SiteBroadcastsListOK {
@@ -2085,16 +2148,42 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) site
 	}
 	return siteapiDeferralCause
 }
-func (c *ConverterImpl) DeletedWorkspaceToResource(source *ent.Workspace) site.SiteDeletedWorkspaceResource {
+func (c *ConverterImpl) DeletedWorkspaceToResource(source memberships.DeletedWorkspace) site.SiteDeletedWorkspaceResource {
 	var siteapiSiteDeletedWorkspaceResource site.SiteDeletedWorkspaceResource
-	if source != nil {
-		siteapiSiteDeletedWorkspaceResource.ID = EntityID((*source).ID)
-		siteapiSiteDeletedWorkspaceResource.Name = (*source).Name
-		siteapiSiteDeletedWorkspaceResource.DiscardedAt = timestampOf((*source).DiscardedAt)
-		siteapiSiteDeletedWorkspaceResource.EraseAt = eraseAt((*source).DiscardedAt)
-		// siteapiSiteDeletedWorkspaceResource.OnlyOwner: ignore
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteDeletedWorkspaceResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		siteapiSiteDeletedWorkspaceResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = source.Workspace.DiscardedAt
+	}
+	siteapiSiteDeletedWorkspaceResource.DiscardedAt = timestampOf(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.DiscardedAt
+	}
+	siteapiSiteDeletedWorkspaceResource.EraseAt = eraseAt(pTimeTime2)
+	siteapiSiteDeletedWorkspaceResource.OnlyOwner = source.OnlyOwner
 	return siteapiSiteDeletedWorkspaceResource
+}
+func (c *ConverterImpl) DeletedWorkspacesToResources(source []memberships.DeletedWorkspace) []site.SiteDeletedWorkspaceResource {
+	var siteapiSiteDeletedWorkspaceResourceList []site.SiteDeletedWorkspaceResource
+	siteapiSiteDeletedWorkspaceResourceList = make([]site.SiteDeletedWorkspaceResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteDeletedWorkspaceResourceList[i] = c.DeletedWorkspaceToResource(source[i])
+	}
+	return siteapiSiteDeletedWorkspaceResourceList
 }
 func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.ConfirmationFact) site.DestinationConfirmation {
 	var siteapiDestinationConfirmation site.DestinationConfirmation
@@ -2137,6 +2226,72 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 		pSiteapiSiteDomainJoinResource = &siteapiSiteDomainJoinResource
 	}
 	return pSiteapiSiteDomainJoinResource
+}
+func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView) (site.SiteAutomationResource, error) {
+	var siteapiSiteAutomationResource site.SiteAutomationResource
+	var pInt64 *int64
+	if source.Automation != nil {
+		pInt64 = &source.Automation.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteAutomationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Automation != nil {
+		pString = &source.Automation.Name
+	}
+	if pString != nil {
+		siteapiSiteAutomationResource.Name = *pString
+	}
+	var pAutomationStatus *automation.Status
+	if source.Automation != nil {
+		pAutomationStatus = &source.Automation.Status
+	}
+	if pAutomationStatus != nil {
+		siteapiSiteAutomationResource.Status = c.AutomationStatusToResource(*pAutomationStatus)
+	}
+	var pEntAutomationVersion *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion = source.Automation.Edges.LiveVersion
+	}
+	siteapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
+	var pEntAutomationVersion2 *ent.AutomationVersion
+	if source.Automation != nil {
+		pEntAutomationVersion2 = source.Automation.Edges.DraftVersion
+	}
+	siteapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
+	if err != nil {
+		return siteapiSiteAutomationResource, err
+	}
+	siteapiSiteAutomationResource.Draft = siteapiNilAutomationVersion2
+	var pTimeTime *time.Time
+	if source.Automation != nil {
+		pTimeTime = source.Automation.ArchivedAt
+	}
+	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
+	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = &source.Automation.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Automation != nil {
+		pTimeTime2 = &source.Automation.CreatedAt
+	}
+	siteapiSiteAutomationResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Automation != nil {
+		pTimeTime3 = &source.Automation.UpdatedAt
+	}
+	siteapiSiteAutomationResource.UpdatedAt = timestampOf(pTimeTime3)
+	return siteapiSiteAutomationResource, nil
 }
 func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.SiteEmailBroadcastContent {
 	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
@@ -2217,27 +2372,85 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	}
 	return siteapiSiteEmailBroadcastFigures
 }
-func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.SiteEmailBroadcastResource {
+func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.SiteEmailBroadcastResource {
 	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
-	if source != nil {
-		siteapiSiteEmailBroadcastResource.ID = EntityID((*source).ID)
-		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteEmailBroadcastResource.Revision = revision((*source).Revision)
-		siteapiSiteEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteEmailBroadcastResource.Progress: ignore
-		// siteapiSiteEmailBroadcastResource.Stats: ignore
-		siteapiSiteEmailBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
-		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
-		// siteapiSiteEmailBroadcastResource.Warnings: ignore
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteEmailBroadcastResource.ID = EntityID(*pInt64)
+	}
+	var pBroadcastStatus *broadcast.Status
+	if source.Broadcast != nil {
+		pBroadcastStatus = &source.Broadcast.Status
+	}
+	if pBroadcastStatus != nil {
+		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	}
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.ScheduledAt
+	}
+	siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.SentAt
+	}
+	siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.FailedAt
+	}
+	siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = &source.Broadcast.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteEmailBroadcastResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteEmailBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteEmailBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteEmailBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
+	siteapiSiteEmailBroadcastResource.Stats = emailBroadcastStats(c, source)
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		siteapiSiteEmailBroadcastResource.Name = site.Name(*pString)
+	}
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.SegmentID
+	}
+	siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID(pInt643)
+	var pInt644 *int64
+	if source.Broadcast != nil {
+		pInt644 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteEmailBroadcastResource.Content = c.EmailBroadcastContentToResource(source.Broadcast)
+	siteapiSiteEmailBroadcastResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	return siteapiSiteEmailBroadcastResource
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.EmailStep {
@@ -2263,7 +2476,7 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.
 		siteapiSiteEmailTemplateResource.Body = (*source).Body
 		siteapiSiteEmailTemplateResource.Doc = emailBlocks((*source).Doc)
 		siteapiSiteEmailTemplateResource.Authors = templateAuthors(c, (*source).Edges.Authors)
-		// siteapiSiteEmailTemplateResource.Warnings: ignore
+		siteapiSiteEmailTemplateResource.Warnings = noLintFindings()
 		siteapiSiteEmailTemplateResource.Revision = revision((*source).Revision)
 		siteapiSiteEmailTemplateResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteEmailTemplateResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -2739,14 +2952,14 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) site.Htt
 	siteapiHttpStep.Type = httpStepType(source.Type)
 	siteapiHttpStep.Name = stepName(source.Name)
 	siteapiHttpStep.Body = source.Body
-	// siteapiHttpStep.URL: ignore
+	siteapiHttpStep.URL = blank()
 	if source.Headers != nil {
 		siteapiHttpStep.Headers = make([]site.AutomationHttpHeader, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
 			siteapiHttpStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 		}
 	}
-	// siteapiHttpStep.Secret: ignore
+	siteapiHttpStep.Secret = blank()
 	siteapiHttpStep.HasSecret = source.HasSecret
 	return siteapiHttpStep
 }
@@ -2842,29 +3055,103 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 	}
 	return siteapiIntegrationProvider
 }
-func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) site.SiteIntegrationResource {
+func (c *ConverterImpl) IntegrationToResource(source integrations.View) site.SiteIntegrationResource {
 	var siteapiSiteIntegrationResource site.SiteIntegrationResource
-	if source != nil {
-		siteapiSiteIntegrationResource.ID = EntityID((*source).ID)
-		siteapiSiteIntegrationResource.Name = (*source).Name
-		siteapiSiteIntegrationResource.Channel = c.IntegrationChannelToResource((*source).Channel)
-		siteapiSiteIntegrationResource.Provider = c.IntegrationProviderToResource((*source).Provider)
-		siteapiSiteIntegrationResource.Enabled = (*source).Enabled
-		siteapiSiteIntegrationResource.IsDefault = (*source).IsDefault
-		siteapiSiteIntegrationResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
-		siteapiSiteIntegrationResource.MaxPerDay = nilInt32((*source).MaxPerDay)
-		// siteapiSiteIntegrationResource.ProviderLimit: ignore
-		// siteapiSiteIntegrationResource.Config: ignore
-		siteapiSiteIntegrationResource.Preset = site.NewNilStringFromPtr((*source).Preset)
-		// siteapiSiteIntegrationResource.Params: ignore
-		// siteapiSiteIntegrationResource.SecretsSet: ignore
-		// siteapiSiteIntegrationResource.SecretsRetiring: ignore
-		// siteapiSiteIntegrationResource.HookUrl: ignore
-		siteapiSiteIntegrationResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		siteapiSiteIntegrationResource.Revision = revision((*source).Revision)
-		siteapiSiteIntegrationResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteIntegrationResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Row != nil {
+		pInt64 = &source.Row.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteIntegrationResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Row != nil {
+		pString = &source.Row.Name
+	}
+	if pString != nil {
+		siteapiSiteIntegrationResource.Name = *pString
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Row != nil {
+		pChannelsChannel = &source.Row.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteIntegrationResource.Channel = c.IntegrationChannelToResource(*pChannelsChannel)
+	}
+	var pProvidersProvider *providers.Provider
+	if source.Row != nil {
+		pProvidersProvider = &source.Row.Provider
+	}
+	if pProvidersProvider != nil {
+		siteapiSiteIntegrationResource.Provider = c.IntegrationProviderToResource(*pProvidersProvider)
+	}
+	var pBool *bool
+	if source.Row != nil {
+		pBool = &source.Row.Enabled
+	}
+	if pBool != nil {
+		siteapiSiteIntegrationResource.Enabled = *pBool
+	}
+	var pBool2 *bool
+	if source.Row != nil {
+		pBool2 = &source.Row.IsDefault
+	}
+	if pBool2 != nil {
+		siteapiSiteIntegrationResource.IsDefault = *pBool2
+	}
+	var pInt *int
+	if source.Row != nil {
+		pInt = source.Row.MaxPerSecond
+	}
+	siteapiSiteIntegrationResource.MaxPerSecond = nilInt32(pInt)
+	var pInt2 *int
+	if source.Row != nil {
+		pInt2 = source.Row.MaxPerDay
+	}
+	siteapiSiteIntegrationResource.MaxPerDay = nilInt32(pInt2)
+	siteapiSiteIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
+	siteapiSiteIntegrationResource.Config = integrationConfig(c, source.Config)
+	var pString2 *string
+	if source.Row != nil {
+		pString2 = source.Row.Preset
+	}
+	siteapiSiteIntegrationResource.Preset = site.NewNilStringFromPtr(pString2)
+	siteapiSiteIntegrationResource.Params = c.mapStringJxRawToSiteapiJsonObject(source.Params)
+	if source.SecretsSet != nil {
+		siteapiSiteIntegrationResource.SecretsSet = make([]string, len(source.SecretsSet))
+		for i := 0; i < len(source.SecretsSet); i++ {
+			siteapiSiteIntegrationResource.SecretsSet[i] = source.SecretsSet[i]
+		}
+	}
+	if source.SecretsRetiring != nil {
+		siteapiSiteIntegrationResource.SecretsRetiring = make([]string, len(source.SecretsRetiring))
+		for j := 0; j < len(source.SecretsRetiring); j++ {
+			siteapiSiteIntegrationResource.SecretsRetiring[j] = source.SecretsRetiring[j]
+		}
+	}
+	siteapiSiteIntegrationResource.HookUrl = source.HookURL
+	var pTimeTime *time.Time
+	if source.Row != nil {
+		pTimeTime = source.Row.DiscardedAt
+	}
+	siteapiSiteIntegrationResource.DiscardedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Row != nil {
+		pInt642 = &source.Row.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteIntegrationResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Row != nil {
+		pTimeTime2 = &source.Row.CreatedAt
+	}
+	siteapiSiteIntegrationResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Row != nil {
+		pTimeTime3 = &source.Row.UpdatedAt
+	}
+	siteapiSiteIntegrationResource.UpdatedAt = timestampOf(pTimeTime3)
 	return siteapiSiteIntegrationResource
 }
 func (c *ConverterImpl) InvitableRoleToResource(source invitation.Role) site.SiteInvitableRole {
@@ -4065,6 +4352,74 @@ func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]site.SiteRuleRes
 	}
 	return siteapiSiteRuleResourceList, nil
 }
+func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) site.SiteEmailTemplateResource {
+	var siteapiSiteEmailTemplateResource site.SiteEmailTemplateResource
+	var pInt64 *int64
+	if source.Template != nil {
+		pInt64 = &source.Template.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteEmailTemplateResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Template != nil {
+		pString = &source.Template.Name
+	}
+	if pString != nil {
+		siteapiSiteEmailTemplateResource.Name = *pString
+	}
+	var pString2 *string
+	if source.Template != nil {
+		pString2 = &source.Template.Subject
+	}
+	if pString2 != nil {
+		siteapiSiteEmailTemplateResource.Subject = *pString2
+	}
+	var pString3 *string
+	if source.Template != nil {
+		pString3 = &source.Template.PreviewText
+	}
+	if pString3 != nil {
+		siteapiSiteEmailTemplateResource.PreviewText = *pString3
+	}
+	var pEmailblocksStyle *emailblocks.Style
+	if source.Template != nil {
+		pEmailblocksStyle = &source.Template.Style
+	}
+	siteapiSiteEmailTemplateResource.Style = broadcastStyle(c, pEmailblocksStyle)
+	var pString4 *string
+	if source.Template != nil {
+		pString4 = &source.Template.Body
+	}
+	if pString4 != nil {
+		siteapiSiteEmailTemplateResource.Body = *pString4
+	}
+	var pJsonRawMessage *json.RawMessage
+	if source.Template != nil {
+		pJsonRawMessage = &source.Template.Doc
+	}
+	siteapiSiteEmailTemplateResource.Doc = c.pJsonRawMessageToSiteapiEmailBlockList(pJsonRawMessage)
+	siteapiSiteEmailTemplateResource.Authors = savedTemplateAuthors(c, source.Template)
+	siteapiSiteEmailTemplateResource.Warnings = c.LintFindingsToResource(source.Warnings)
+	var pInt642 *int64
+	if source.Template != nil {
+		pInt642 = &source.Template.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteEmailTemplateResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime *time.Time
+	if source.Template != nil {
+		pTimeTime = &source.Template.CreatedAt
+	}
+	siteapiSiteEmailTemplateResource.CreatedAt = timestampOf(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Template != nil {
+		pTimeTime2 = &source.Template.UpdatedAt
+	}
+	siteapiSiteEmailTemplateResource.UpdatedAt = timestampOf(pTimeTime2)
+	return siteapiSiteEmailTemplateResource
+}
 func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (site.SiteSegmentResource, error) {
 	var siteapiSiteSegmentResource site.SiteSegmentResource
 	if source != nil {
@@ -4291,8 +4646,8 @@ func (c *ConverterImpl) SesCompatibleConfigToResource(source integrations.Redact
 	siteapiSiteSesCompatibleConfig.Kind = sesCompatibleConfigKind(source)
 	siteapiSiteSesCompatibleConfig.Endpoint = source.Endpoint
 	siteapiSiteSesCompatibleConfig.Region = source.Region
-	// siteapiSiteSesCompatibleConfig.AccessKeyId: ignore
-	// siteapiSiteSesCompatibleConfig.SecretAccessKey: ignore
+	siteapiSiteSesCompatibleConfig.AccessKeyId = blank()
+	siteapiSiteSesCompatibleConfig.SecretAccessKey = blank()
 	siteapiSiteSesCompatibleConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
 	siteapiSiteSesCompatibleConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesCompatibleConfig.FromName = source.FromName
@@ -4304,8 +4659,8 @@ func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) sit
 	var siteapiSiteSesConfig site.SiteSesConfig
 	siteapiSiteSesConfig.Kind = sesConfigKind(source)
 	siteapiSiteSesConfig.Region = source.Region
-	// siteapiSiteSesConfig.AccessKeyId: ignore
-	// siteapiSiteSesConfig.SecretAccessKey: ignore
+	siteapiSiteSesConfig.AccessKeyId = blank()
+	siteapiSiteSesConfig.SecretAccessKey = blank()
 	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
 	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSesConfig.FromName = source.FromName
@@ -4506,26 +4861,84 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	}
 	return siteapiSiteSmsBroadcastFigures
 }
-func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) site.SiteSmsBroadcastResource {
+func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.SiteSmsBroadcastResource {
 	var siteapiSiteSmsBroadcastResource site.SiteSmsBroadcastResource
-	if source != nil {
-		siteapiSiteSmsBroadcastResource.ID = EntityID((*source).ID)
-		siteapiSiteSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteSmsBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		siteapiSiteSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		siteapiSiteSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteSmsBroadcastResource.Revision = revision((*source).Revision)
-		siteapiSiteSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteSmsBroadcastResource.Progress: ignore
-		// siteapiSiteSmsBroadcastResource.Stats: ignore
-		siteapiSiteSmsBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
-		siteapiSiteSmsBroadcastResource.Content = c.entBroadcastToSiteapiSiteSmsBroadcastContent((*source))
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteSmsBroadcastResource.ID = EntityID(*pInt64)
+	}
+	var pBroadcastStatus *broadcast.Status
+	if source.Broadcast != nil {
+		pBroadcastStatus = &source.Broadcast.Status
+	}
+	if pBroadcastStatus != nil {
+		siteapiSiteSmsBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	}
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	siteapiSiteSmsBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.ScheduledAt
+	}
+	siteapiSiteSmsBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.SentAt
+	}
+	siteapiSiteSmsBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.FailedAt
+	}
+	siteapiSiteSmsBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteSmsBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = &source.Broadcast.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteSmsBroadcastResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteSmsBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteSmsBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteSmsBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
+	siteapiSiteSmsBroadcastResource.Stats = smsBroadcastStats(c, source)
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		siteapiSiteSmsBroadcastResource.Name = site.Name(*pString)
+	}
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.SegmentID
+	}
+	siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID(pInt643)
+	var pInt644 *int64
+	if source.Broadcast != nil {
+		pInt644 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteSmsBroadcastResource.Content = c.SmsBroadcastContentToResource(source.Broadcast)
 	return siteapiSiteSmsBroadcastResource
 }
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site.SmsConfirmation {
@@ -4589,7 +5002,7 @@ func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) s
 	siteapiSiteSmtpConfig.Host = source.Host
 	siteapiSiteSmtpConfig.Port = count(source.Port)
 	siteapiSiteSmtpConfig.Username = source.Username
-	// siteapiSiteSmtpConfig.Password: ignore
+	siteapiSiteSmtpConfig.Password = blank()
 	siteapiSiteSmtpConfig.From = site.EmailAddress(source.From)
 	siteapiSiteSmtpConfig.FromName = source.FromName
 	return siteapiSiteSmtpConfig
@@ -4855,26 +5268,84 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	siteapiSiteTelegramBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
 	return siteapiSiteTelegramBroadcastFigures
 }
-func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) site.SiteTelegramBroadcastResource {
+func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site.SiteTelegramBroadcastResource {
 	var siteapiSiteTelegramBroadcastResource site.SiteTelegramBroadcastResource
-	if source != nil {
-		siteapiSiteTelegramBroadcastResource.ID = EntityID((*source).ID)
-		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteTelegramBroadcastResource.Revision = revision((*source).Revision)
-		siteapiSiteTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteTelegramBroadcastResource.Progress: ignore
-		// siteapiSiteTelegramBroadcastResource.Stats: ignore
-		siteapiSiteTelegramBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
-		siteapiSiteTelegramBroadcastResource.Content = c.entBroadcastToSiteapiSiteTelegramBroadcastContent((*source))
+	var pInt64 *int64
+	if source.Broadcast != nil {
+		pInt64 = &source.Broadcast.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteTelegramBroadcastResource.ID = EntityID(*pInt64)
+	}
+	var pBroadcastStatus *broadcast.Status
+	if source.Broadcast != nil {
+		pBroadcastStatus = &source.Broadcast.Status
+	}
+	if pBroadcastStatus != nil {
+		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource(*pBroadcastStatus)
+	}
+	var pHoldreasonReason *holdreason.Reason
+	if source.Broadcast != nil {
+		pHoldreasonReason = source.Broadcast.HoldReason
+	}
+	siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, pHoldreasonReason)
+	var pTimeTime *time.Time
+	if source.Broadcast != nil {
+		pTimeTime = source.Broadcast.ScheduledAt
+	}
+	siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime2 = source.Broadcast.SentAt
+	}
+	siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime3 = source.Broadcast.FailedAt
+	}
+	siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
+	var pInt642 *int64
+	if source.Broadcast != nil {
+		pInt642 = &source.Broadcast.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteTelegramBroadcastResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime5 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime5 = &source.Broadcast.CreatedAt
+	}
+	siteapiSiteTelegramBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteTelegramBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteTelegramBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
+	siteapiSiteTelegramBroadcastResource.Stats = telegramBroadcastStats(c, source)
+	var pString *string
+	if source.Broadcast != nil {
+		pString = &source.Broadcast.Name
+	}
+	if pString != nil {
+		siteapiSiteTelegramBroadcastResource.Name = site.Name(*pString)
+	}
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.SegmentID
+	}
+	siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID(pInt643)
+	var pInt644 *int64
+	if source.Broadcast != nil {
+		pInt644 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteTelegramBroadcastResource.Content = c.TelegramBroadcastContentToResource(source.Broadcast)
 	return siteapiSiteTelegramBroadcastResource
 }
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) site.TelegramButton {
@@ -4886,7 +5357,7 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) s
 func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) site.SiteTelegramConfig {
 	var siteapiSiteTelegramConfig site.SiteTelegramConfig
 	siteapiSiteTelegramConfig.Kind = telegramConfigKind(source)
-	// siteapiSiteTelegramConfig.Token: ignore
+	siteapiSiteTelegramConfig.Token = blank()
 	siteapiSiteTelegramConfig.BotId = source.BotID
 	siteapiSiteTelegramConfig.Username = source.Username
 	return siteapiSiteTelegramConfig
@@ -5128,7 +5599,7 @@ func (c *ConverterImpl) TwilioApiKeyConfigToResource(source integrations.Redacte
 	siteapiSiteTwilioApiKeyConfig.Kind = twilioApiKeyConfigKind(source)
 	siteapiSiteTwilioApiKeyConfig.AccountSid = source.AccountSID
 	siteapiSiteTwilioApiKeyConfig.ApiKeySid = source.APIKeySID
-	// siteapiSiteTwilioApiKeyConfig.Secret: ignore
+	siteapiSiteTwilioApiKeyConfig.Secret = blank()
 	siteapiSiteTwilioApiKeyConfig.From = source.From
 	siteapiSiteTwilioApiKeyConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
 	siteapiSiteTwilioApiKeyConfig.CallbacksSet = source.CallbacksSet
@@ -5138,7 +5609,7 @@ func (c *ConverterImpl) TwilioAuthTokenConfigToResource(source integrations.Reda
 	var siteapiSiteTwilioAuthTokenConfig site.SiteTwilioAuthTokenConfig
 	siteapiSiteTwilioAuthTokenConfig.Kind = twilioAuthTokenConfigKind(source)
 	siteapiSiteTwilioAuthTokenConfig.AccountSid = source.AccountSID
-	// siteapiSiteTwilioAuthTokenConfig.Secret: ignore
+	siteapiSiteTwilioAuthTokenConfig.Secret = blank()
 	siteapiSiteTwilioAuthTokenConfig.From = source.From
 	siteapiSiteTwilioAuthTokenConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
 	siteapiSiteTwilioAuthTokenConfig.CallbacksSet = source.CallbacksSet
@@ -5301,25 +5772,63 @@ func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookendpoint.D
 	}
 	return siteapiWebhookDisabledReason
 }
-func (c *ConverterImpl) WebhookEndpointToResource(source *ent.WebhookEndpoint) site.SiteWebhookEndpointResource {
+func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoint) site.SiteWebhookEndpointResource {
 	var siteapiSiteWebhookEndpointResource site.SiteWebhookEndpointResource
-	if source != nil {
-		siteapiSiteWebhookEndpointResource.ID = EntityID((*source).ID)
-		siteapiSiteWebhookEndpointResource.URL = (*source).URL
-		// siteapiSiteWebhookEndpointResource.Secret: ignore
-		siteapiSiteWebhookEndpointResource.EventTypes = make([]string, len((*source).EventTypes))
-		for i := 0; i < len((*source).EventTypes); i++ {
-			siteapiSiteWebhookEndpointResource.EventTypes[i] = (*source).EventTypes[i]
-		}
-		siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source)
-		siteapiSiteWebhookEndpointResource.DisabledAt = optTimestamp((*source).DisabledAt)
-		siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
-		siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, (*source))
-		siteapiSiteWebhookEndpointResource.Revision = revision((*source).Revision)
-		// siteapiSiteWebhookEndpointResource.RecentAttempts: ignore
-		siteapiSiteWebhookEndpointResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteWebhookEndpointResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.WebhookEndpoint != nil {
+		pInt64 = &source.WebhookEndpoint.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteWebhookEndpointResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.WebhookEndpoint != nil {
+		pString = &source.WebhookEndpoint.URL
+	}
+	if pString != nil {
+		siteapiSiteWebhookEndpointResource.URL = *pString
+	}
+	siteapiSiteWebhookEndpointResource.Secret = source.Secret
+	var pStringList *[]string
+	if source.WebhookEndpoint != nil {
+		pStringList = &source.WebhookEndpoint.EventTypes
+	}
+	if pStringList != nil {
+		siteapiSiteWebhookEndpointResource.EventTypes = make([]string, len((*pStringList)))
+		for i := 0; i < len((*pStringList)); i++ {
+			siteapiSiteWebhookEndpointResource.EventTypes[i] = (*pStringList)[i]
+		}
+	}
+	siteapiSiteWebhookEndpointResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
+	var pTimeTime *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime = source.WebhookEndpoint.DisabledAt
+	}
+	siteapiSiteWebhookEndpointResource.DisabledAt = optTimestamp(pTimeTime)
+	var pWebhookendpointDisabledReason *webhookendpoint.DisabledReason
+	if source.WebhookEndpoint != nil {
+		pWebhookendpointDisabledReason = source.WebhookEndpoint.DisabledReason
+	}
+	siteapiSiteWebhookEndpointResource.DisabledReason = optWebhookDisabledReason(c, pWebhookendpointDisabledReason)
+	siteapiSiteWebhookEndpointResource.Failure = webhookFailure(c, source.WebhookEndpoint)
+	var pInt642 *int64
+	if source.WebhookEndpoint != nil {
+		pInt642 = &source.WebhookEndpoint.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteWebhookEndpointResource.Revision = revision(*pInt642)
+	}
+	siteapiSiteWebhookEndpointResource.RecentAttempts = recentAttempts(c, source.WebhookEndpoint)
+	var pTimeTime2 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime2 = &source.WebhookEndpoint.CreatedAt
+	}
+	siteapiSiteWebhookEndpointResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
+	}
+	siteapiSiteWebhookEndpointResource.UpdatedAt = timestampOf(pTimeTime3)
 	return siteapiSiteWebhookEndpointResource
 }
 func (c *ConverterImpl) WebhookErrorKindToResource(source webhook.ErrorKind) site.WebhookErrorKind {
@@ -5633,63 +6142,31 @@ func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID
 	}
 	return siteapiStepId
 }
-func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source ent.Broadcast) site.SiteEmailBroadcastContent {
-	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
-	siteapiSiteEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
-	if source.Subject != nil {
-		siteapiSiteEmailBroadcastContent.Subject = *source.Subject
-	}
-	if source.PreviewText != nil {
-		siteapiSiteEmailBroadcastContent.PreviewText = *source.PreviewText
-	}
-	siteapiSiteEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
-	if source.FromName != nil {
-		siteapiSiteEmailBroadcastContent.FromName = *source.FromName
-	}
-	if source.FromEmail != nil {
-		siteapiSiteEmailBroadcastContent.FromEmail = *source.FromEmail
-	}
-	if source.Body != nil {
-		siteapiSiteEmailBroadcastContent.Body = *source.Body
-	}
-	siteapiSiteEmailBroadcastContent.Doc = emailBlocks(source.Doc)
-	return siteapiSiteEmailBroadcastContent
-}
-func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {
-	var siteapiSiteSmsBroadcastContent site.SiteSmsBroadcastContent
-	siteapiSiteSmsBroadcastContent.Channel = smsContentChannel(source.Channel)
-	if source.Text != nil {
-		siteapiSiteSmsBroadcastContent.Text = *source.Text
-	}
-	siteapiSiteSmsBroadcastContent.LinkTracking = source.LinkTracking
-	return siteapiSiteSmsBroadcastContent
-}
-func (c *ConverterImpl) entBroadcastToSiteapiSiteTelegramBroadcastContent(source ent.Broadcast) site.SiteTelegramBroadcastContent {
-	var siteapiSiteTelegramBroadcastContent site.SiteTelegramBroadcastContent
-	siteapiSiteTelegramBroadcastContent.Channel = telegramContentChannel(source.Channel)
-	if source.Text != nil {
-		siteapiSiteTelegramBroadcastContent.Text = *source.Text
-	}
-	if source.ImageURL != nil {
-		siteapiSiteTelegramBroadcastContent.ImageUrl = *source.ImageURL
-	}
-	if source.Buttons != nil {
-		siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+func (c *ConverterImpl) jxRawToJxRaw(source jx.Raw) jx.Raw {
+	var jxRaw jx.Raw
+	if source != nil {
+		jxRaw = make(jx.Raw, len(source))
+		for i := 0; i < len(source); i++ {
+			jxRaw[i] = source[i]
 		}
 	}
-	siteapiSiteTelegramBroadcastContent.LinkPreview = source.LinkPreview
-	if source.UnsubscribeButton != nil {
-		siteapiSiteTelegramBroadcastContent.UnsubscribeButton = *source.UnsubscribeButton
-	}
-	return siteapiSiteTelegramBroadcastContent
+	return jxRaw
 }
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
 	siteapiLinkClicks.Clicks = count(source.Clicks)
 	return siteapiLinkClicks
+}
+func (c *ConverterImpl) mapStringJxRawToSiteapiJsonObject(source map[string]jx.Raw) site.JsonObject {
+	var siteapiJsonObject site.JsonObject
+	if source != nil {
+		siteapiJsonObject = make(site.JsonObject, len(source))
+		for key, value := range source {
+			siteapiJsonObject[key] = c.jxRawToJxRaw(value)
+		}
+	}
+	return siteapiJsonObject
 }
 func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
 	var siteapiSiteAttentionItem site.SiteAttentionItem
@@ -5736,6 +6213,13 @@ func (c *ConverterImpl) pIntToSiteapiOpenCount(source *int) site.OpenCount {
 		siteapiOpenCount = openCount(*source)
 	}
 	return siteapiOpenCount
+}
+func (c *ConverterImpl) pJsonRawMessageToSiteapiEmailBlockList(source *json.RawMessage) []site.EmailBlock {
+	var siteapiEmailBlockList []site.EmailBlock
+	if source != nil {
+		siteapiEmailBlockList = emailBlocks((*source))
+	}
+	return siteapiEmailBlockList
 }
 func (c *ConverterImpl) pMapStringUnknownToSiteapiNilJsonObject(source *map[string]interface{}) site.NilJsonObject {
 	var siteapiNilJsonObject site.NilJsonObject

@@ -93,32 +93,7 @@ func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.Si
 	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
 }
 
-// integrationResource maps the Integration's View: the row with goverter, then what the module
-// built beside it (the redacted config and params, the hook URL and the Provider limit).
+// integrationResource maps the Integration's View.
 func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
-	res := mapper.IntegrationToResource(v.Row)
-	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.HookUrl = v.HookURL
-	res.Params = siteapi.JsonObject(v.Params)
-	res.SecretsSet = v.SecretsSet
-	res.SecretsRetiring = v.SecretsRetiring
-	// The config is a oneOf per provider, which goverter cannot express.
-	cfg := v.Config
-	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case integrations.KindSESCompatible:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
-	case integrations.KindSES:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case integrations.KindInbox:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
-	case integrations.KindTelegram:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case integrations.KindTwilioAPIKey:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
-	case integrations.KindTwilioAuthToken:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
-	}
-	return res
+	return mapper.IntegrationToResource(v)
 }
