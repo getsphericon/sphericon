@@ -86,17 +86,23 @@ runs:
           gobuild-${{ inputs.scope }}-${{ runner.os }}-
           gobuild-${{ inputs.fallback || inputs.scope }}-${{ runner.os }}-
 
-    # What go-cache-save needs. Go sets an entry's mtime when it uses it, at most once an hour
-    # (cmd/go/internal/cache: mtimeInterval; its own trim reads the mtime the same way), so every
-    # entry this job uses ends up newer than the restore time minus an hour. An entry from the hour
-    # before the restore may outlive a job that did not use it: once, by one run.
+    # What go-cache-save needs. Go sets an entry's mtime when it uses it, but only when the mtime is
+    # an hour old or more (cmd/go/internal/cache: markUsed, mtimeInterval). So every restored entry
+    # is dated two hours back: each one the job uses gets a time after the mark, and the rest keep
+    # the old one and are dropped. Without the backdating an entry a run of the last hour wrote
+    # outlived every job that did not use it, and with main taking a push every quarter of an hour
+    # the test shards saved 12 to 15 GB each. Two hours, not more: Go's own trim deletes entries
+    # unused for five days.
     - name: Mark the restore time
       shell: bash
       env:
         BUILD: ${{ steps.paths.outputs.build }}
         KEY: ${{ steps.build.outputs.cache-primary-key }}
       run: |
-        touch -d '1 hour ago' "$RUNNER_TEMP/go-cache-restored"
+        if [ -d "$BUILD" ]; then
+          find "$BUILD" -type f \( -name '*-a' -o -name '*-d' \) -exec touch -d '2 hours ago' {} +
+        fi
+        touch "$RUNNER_TEMP/go-cache-restored"
         {
           echo "GO_BUILD_CACHE_DIR=$BUILD"
           echo "GO_BUILD_CACHE_KEY=$KEY"
