@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -404,4 +405,93 @@ func TestZeroModeFailsClosed(t *testing.T) {
 		Where(eligibility.Audience(eligibility.EmailDestination(), eligibility.Mode{})).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, kept)
+}
+
+// broadcastReach is the Contacts of a Workspace the Broadcast audience of a Channel keeps, in order.
+func broadcastReach(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, integrationID int64) []int64 {
+	t.Helper()
+	reached, err := eligibility.BroadcastAudience(ch, integrationID)
+	require.NoError(t, err)
+	ids, err := env.DB.Scoped(ws).Contact().Query().Where(reached).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
+// A Broadcast reaches, on each Channel, the Contacts with an eligible Destination there from the
+// "broadcasts" source: Tyrell's addresses and its confirmed number, Lacuna's chats of the bot named.
+func TestTheBroadcastAudienceOfEachChannelReachesItsEligibleContacts(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	email := broadcastReach(t, env, fixtures.TyrellID, channels.Email, 0)
+	sms := broadcastReach(t, env, fixtures.TyrellID, channels.SMS, 0)
+	telegram := broadcastReach(t, env, fixtures.LacunaID, channels.Telegram, fixtures.IntegrationLacunaTelegramID)
+	otherBot := broadcastReach(t, env, fixtures.LacunaID, channels.Telegram, fixtures.IntegrationLacunaOtherTelegramID)
+
+	assert.ElementsMatch(t, []int64{fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixConfirmedID}, email)
+	assert.Equal(t, []int64{fixtures.TyrellMatrixConfirmedID}, sms)
+	assert.ElementsMatch(t, []int64{
+		fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaEveID,
+	}, telegram)
+	assert.Equal(t, []int64{fixtures.ContactLacunaOtherBotID}, otherBot)
+}
+
+// A Channel with no Destination of its own has no Broadcast audience.
+func TestTheBroadcastAudienceOfAChannelWithoutADestinationIsRefused(t *testing.T) {
+	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0)
+
+	require.Error(t, err)
+	assert.Nil(t, audience)
+}
+
+// The audience over several Integrations of a Channel keeps a Contact bound on any of them once, the
+// Contacts bound on none of them not at all.
+func TestAnyBindingDestinationReachesTheContactsBoundOnAnyOfTheIntegrations(t *testing.T) {
+	env := testhelper.Setup(t)
+	mode := eligibility.Marketing(sendingsource.Broadcasts())
+	reach := func(ids ...int64) []int64 {
+		got, err := env.DB.Scoped(fixtures.LacunaID).Contact().Query().
+			Where(eligibility.Audience(eligibility.AnyBindingDestination(channels.Telegram, ids), mode)).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+		require.NoError(t, err)
+		return got
+	}
+
+	both := reach(fixtures.IntegrationLacunaTelegramID, fixtures.IntegrationLacunaOtherTelegramID)
+	none := reach()
+
+	assert.ElementsMatch(t, []int64{
+		fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaEveID,
+		fixtures.ContactLacunaOtherBotID,
+	}, both)
+	assert.Empty(t, none)
+}
+
+// A Channel no rule names asks for a Confirmation, and a number's or address's own on another Channel
+// does not give it: the check is closed until the rule is written.
+func TestACheckOnAChannelNoRuleNamesAsksForAConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID), eligibility.CheckInput{
+		Channel: channels.Channel("fax"), Destination: fixtures.TyrellMatrixConfirmedEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
+	})
+
+	require.NoError(t, err)
+	assert.False(t, d.Eligible)
+	assert.Equal(t, skipreason.Unconfirmed, d.Reason)
+}
+
+// Turning confirmed opt-in on grandfathers the addresses that are mailable and hold no Confirmation:
+// not the confirmed ones, nor the suppressed ones, nor those that opted out of everything, but those
+// that opted out of one source only.
+func TestUnconfirmedMailableIsTheMailableAddressesWithoutAConfirmation(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	kept, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().Where(eligibility.UnconfirmedMailable()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []int64{fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixUnsubBroadcastsID}, kept)
+}
+
+// The module is built.
+func TestNewBuildsTheModule(t *testing.T) {
+	assert.NotNil(t, eligibility.New())
 }

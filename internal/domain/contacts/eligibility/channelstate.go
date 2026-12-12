@@ -109,33 +109,22 @@ func bindingStates(dialect string, where func(t *sql.SelectTable) *sql.Predicate
 	))
 }
 
-// byRank writes the rank of the State in column, the order a Contact's Bindings fare in: a CASE over
-// the State's label, so the layers are not evaluated again. The labels and ranks are the package's
-// own constants, written as literals ([a-z_] and digits alone).
+// bindingStatesBestFirst is the States a Telegram Binding can have, from the best for a Contact to the
+// worst: the Binding a Contact's Telegram state reads is the first of the best place. A Channel of
+// Bindings asks for no Confirmation and its layers name no Contact, so a Binding is never in
+// StateNeedsConfirmation or StateNone.
+var bindingStatesBestFirst = []State{StateMayReceive, StateOptedOut, StateSuppressed}
+
+// byRank writes the place of the State in column among bindingStatesBestFirst, the order a Contact's
+// Bindings fare in: a CASE over the State's label, so the layers are not evaluated again. The labels
+// are the package's own constants, written as literals ([a-z_] alone).
 func byRank(column string) func(*sql.Builder) {
 	return func(b *sql.Builder) {
 		// raw sql: a CASE over the label; ent has no conditional expression.
 		b.WriteString("CASE ").WriteString(column)
-		for _, st := range []State{StateMayReceive, StateNeedsConfirmation, StateOptedOut, StateSuppressed} {
-			b.WriteString(" WHEN '" + string(st) + "' THEN " + strconv.Itoa(rank(st)))
+		for i, st := range bindingStatesBestFirst {
+			b.WriteString(" WHEN '" + string(st) + "' THEN " + strconv.Itoa(i))
 		}
-		b.WriteString(" ELSE " + strconv.Itoa(rank(StateNone)) + " END")
+		b.WriteString(" END")
 	}
-}
-
-// rank orders States from the best for a Contact to the worst: the Binding a Contact's Telegram
-// state reads is the first of the best rank.
-func rank(st State) int {
-	switch st {
-	case StateMayReceive:
-		return 0
-	case StateNeedsConfirmation:
-		return 1
-	case StateOptedOut:
-		return 2
-	case StateSuppressed:
-		return 3
-	case StateNone:
-	}
-	return 4
 }
