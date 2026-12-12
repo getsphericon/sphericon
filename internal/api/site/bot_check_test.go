@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -161,5 +162,124 @@ func TestTheBotCheckCountersCarryEachOutcome(t *testing.T) {
 	for outcome, want := range map[string]float64{"passed": 1, "refused": 2, "unavailable": 1} {
 		got := scrape.Value(t, "bot_check_total", map[string]string{"request": "sign_up", "outcome": outcome})
 		assert.InDelta(t, want, got, 0, outcome)
+	}
+}
+
+// guardedRequest is one of the two other guarded requests: its path, the address whose mail it
+// would send, the action its token is made for, and whether it answers a silent 202.
+type guardedRequest struct {
+	path, email string
+	action      string
+}
+
+var otherGuardedRequests = map[string]guardedRequest{
+	"verification resend": {path: "/site/auth/resend-verification", email: fixtures.FreshUnverifiedUserEmail, action: "verification_resend"},
+	"password recovery":   {path: "/site/auth/forgot-password", email: fixtures.OwnerJohnEmail, action: "password_recovery"},
+}
+
+func (g guardedRequest) send(t *testing.T, env *testhelper.TestEnv, token string) *httptest.ResponseRecorder {
+	t.Helper()
+	body := map[string]any{"email": g.email}
+	if token != "" {
+		body["turnstileToken"] = token
+	}
+	raw, err := json.Marshal(body)
+	require.NoError(t, err)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, g.path, strings.NewReader(string(raw)))
+	req.Header.Set("Content-Type", "application/json")
+	return env.Serve(req)
+}
+
+func TestTheResendAndTheRecoveryWithAPassedBotCheckAreAcceptedAndMail(t *testing.T) {
+	for name, g := range otherGuardedRequests {
+		t.Run(name, func(t *testing.T) {
+			env, fake := guardedEnv(t)
+
+			rec := g.send(t, env, fake.Pass(g.action))
+
+			require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
+			assert.Equal(t, []string{g.email}, testhelper.MailRecipients(env.SystemMail.Messages()))
+		})
+	}
+}
+
+func TestTheResendAndTheRecoveryWhoseBotCheckFailsAnswerBotCheckFailedAndMailNothing(t *testing.T) {
+	for name, g := range otherGuardedRequests {
+		t.Run(name, func(t *testing.T) {
+			env, fake := guardedEnv(t)
+			for reason, token := range map[string]string{
+				"no token":     "",
+				"refused":      "forged-token",
+				"wrong action": fake.Pass("sign_up"),
+				"wrong host":   fake.PassOnHost(g.action, "other.example"),
+			} {
+				rec := g.send(t, env, token)
+
+				require.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", reason, rec.Body.String())
+				code := problemCode(t, rec.Body.Bytes())
+				assert.Equal(t, "bot_check_failed", code, reason)
+				assert.Empty(t, env.SystemMail.Messages(), reason)
+			}
+		})
+	}
+}
+
+func TestAnotherRequestsTokenIsRefusedOnTheResendAndTheRecovery(t *testing.T) {
+	env, fake := guardedEnv(t)
+	resend, recovery := otherGuardedRequests["verification resend"], otherGuardedRequests["password recovery"]
+
+	resendRec := resend.send(t, env, fake.Pass("password_recovery"))
+	recoveryRec := recovery.send(t, env, fake.Pass("verification_resend"))
+
+	assert.Equal(t, http.StatusBadRequest, resendRec.Code)
+	assert.Equal(t, http.StatusBadRequest, recoveryRec.Code)
+}
+
+func TestTheResendAndTheRecoveryWhenTheVendorDoesNotAnswerAreRefusedWithRetryAfter(t *testing.T) {
+	for name, g := range otherGuardedRequests {
+		t.Run(name, func(t *testing.T) {
+			env, fake := guardedEnv(t)
+			token := fake.Pass(g.action)
+			fake.Down()
+
+			rec := g.send(t, env, token)
+
+			require.Equal(t, http.StatusServiceUnavailable, rec.Code, rec.Body.String())
+			code := problemCode(t, rec.Body.Bytes())
+			assert.Equal(t, "bot_check_unavailable", code)
+			assert.NotEmpty(t, rec.Header().Get("Retry-After"))
+			assert.Empty(t, env.SystemMail.Messages())
+		})
+	}
+}
+
+func TestWithoutKeysTheResendAndTheRecoveryAreNotChecked(t *testing.T) {
+	for name, g := range otherGuardedRequests {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+
+			rec := g.send(t, env, "")
+
+			require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
+			assert.Equal(t, []string{g.email}, testhelper.MailRecipients(env.SystemMail.Messages()))
+		})
+	}
+}
+
+func TestTheBotCheckCountersCarryTheResendAndTheRecovery(t *testing.T) {
+	metricstest.StartMetrics(t)
+	env, fake := guardedEnv(t)
+
+	for _, g := range otherGuardedRequests {
+		g.send(t, env, fake.Pass(g.action))
+		g.send(t, env, "")
+	}
+
+	scrape := metricstest.ScrapeMetrics(t)
+	for _, g := range otherGuardedRequests {
+		for outcome, want := range map[string]float64{"passed": 1, "refused": 1} {
+			got := scrape.Value(t, "bot_check_total", map[string]string{"request": g.action, "outcome": outcome})
+			assert.InDelta(t, want, got, 0, g.action+" "+outcome)
+		}
 	}
 }

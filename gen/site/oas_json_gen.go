@@ -80298,10 +80298,17 @@ func (s *SiteForgotPasswordInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("email")
 		s.Email.Encode(e)
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteForgotPasswordInput = [1]string{
+var jsonFieldsNameOfSiteForgotPasswordInput = [2]string{
 	0: "email",
+	1: "turnstileToken",
 }
 
 // Decode decodes SiteForgotPasswordInput from json.
@@ -80322,6 +80329,16 @@ func (s *SiteForgotPasswordInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -91290,10 +91307,17 @@ func (s *SiteResendVerificationInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("email")
 		s.Email.Encode(e)
 	}
+	{
+		if s.TurnstileToken.Set {
+			e.FieldStart("turnstileToken")
+			s.TurnstileToken.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteResendVerificationInput = [1]string{
+var jsonFieldsNameOfSiteResendVerificationInput = [2]string{
 	0: "email",
+	1: "turnstileToken",
 }
 
 // Decode decodes SiteResendVerificationInput from json.
@@ -91314,6 +91338,16 @@ func (s *SiteResendVerificationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"email\"")
+			}
+		case "turnstileToken":
+			if err := func() error {
+				s.TurnstileToken.Reset()
+				if err := s.TurnstileToken.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"turnstileToken\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

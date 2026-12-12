@@ -13,7 +13,7 @@ import (
 // budget is spent, so the endpoint cannot be used to enumerate the addresses that hold a User (the
 // per-IP cap answers 429 in the rate limit middleware, before this runs).
 func (h *Handlers) SiteAuthForgotPassword(ctx context.Context, req *siteapi.SiteForgotPasswordInput) error {
-	return h.requests.PasswordReset(ctx, string(req.Email))
+	return h.requests.PasswordReset(ctx, string(req.Email), req.TurnstileToken.Or(""))
 }
 
 // SiteAuthResetPassword sets a new password from a reset link (users.Links, through the Sign-up

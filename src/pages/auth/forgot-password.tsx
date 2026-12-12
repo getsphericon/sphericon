@@ -10,6 +10,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { Route as checkEmailRoute } from '../../routes/forgot-password_/check-email.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
 
@@ -21,13 +22,24 @@ export function ForgotPasswordPage() {
   // Succeeds (202) whether or not the address exists, or has had its mails for the
   // hour, so a single confirmation state covers all of them — no account
   // enumeration. The one failure a visitor sees is the per-IP 429.
+  const botCheck = useBotCheck('password_recovery')
   const mutation = useMutation({
     ...siteAuthForgotPasswordMutation(),
     onSuccess: async () => navigate({ to: checkEmailRoute.to, replace: true }),
+    // The token is spent by any answer that refuses the request: the widget makes a new one.
+    onError: () => {
+      botCheck.reset()
+    },
   })
   const form = useAppForm({
     defaultValues: { email: '' },
-    onSubmit: ({ value }) => mutation.mutate({ body: value }),
+    onSubmit: ({ value }) =>
+      mutation.mutate({
+        body: {
+          ...value,
+          ...(botCheck.token !== undefined && { turnstileToken: botCheck.token }),
+        },
+      }),
   })
 
   return (
@@ -56,11 +68,12 @@ export function ForgotPasswordPage() {
               />
             )}
           </form.AppField>
+          {botCheck.widget}
           <Group justify="space-between" align="center">
             <AnchorLink to={loginRoute.to} size="sm">
               {t(($) => $.forgotPassword.backToLogin)}
             </AnchorLink>
-            <Button type="submit" loading={mutation.isPending}>
+            <Button type="submit" disabled={!botCheck.ready} loading={mutation.isPending}>
               {t(($) => $.forgotPassword.submitButton)}
             </Button>
           </Group>

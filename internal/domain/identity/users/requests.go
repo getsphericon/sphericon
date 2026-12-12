@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
@@ -28,18 +29,25 @@ type Requests struct {
 	attempts            *throttle.Attempts
 	requireVerification bool
 	systemSender        bool
+	botCheck            *botcheck.Guard
 }
 
 // NewRequests builds the requests over the Users and the mail budgets of the addresses.
-// systemSender is whether the Instance has a System sender to mail the links with.
-func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification, systemSender bool) *Requests {
-	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender}
+// systemSender is whether the Instance has a System sender to mail the links with. botCheck checks
+// the token of the password reset and the verification resend (ADR 0237); nil, or off, checks nothing.
+func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification, systemSender bool, botCheck *botcheck.Guard) *Requests {
+	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender, botCheck: botCheck}
 }
 
 // PasswordReset asks for a reset link to the address typed. Every address takes a slot of its
 // budget and is looked up; only one that holds a User and was granted the slot is mailed, and its
-// link, bound to the password as it is then, works once. A blank address asks for nothing.
-func (r *Requests) PasswordReset(ctx context.Context, typed string) error {
+// link, bound to the password as it is then, works once. A blank address asks for nothing. With the
+// bot check on, botToken is verified before anything else (ADR 0237); once it has passed, the
+// request answers silently as before (ADR 0031).
+func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) error {
+	if err := r.botCheck.Check(ctx, botcheck.ActionPasswordRecovery, botToken); err != nil {
+		return err
+	}
 	email := strings.TrimSpace(typed)
 	if email == "" {
 		return nil
@@ -61,13 +69,25 @@ func (r *Requests) PasswordReset(ctx context.Context, typed string) error {
 	return nil
 }
 
+// ResendInput is a request for the verification link again: the address as typed, the Sign-up
+// browser the link trusts ("" for none) and the token of the bot-check widget (ADR 0237).
+type ResendInput struct {
+	Email    string
+	Browser  string
+	BotToken string
+}
+
 // Verification asks for the verification link of the address typed again, the same link as at
 // Sign-up: it works until the password is replaced or the address verified, and it trusts the
-// Sign-up browser whose cookie value is browser ("" for none; then the link asks for a password).
+// Sign-up browser whose cookie value is in.Browser ("" for none; then the link asks for a password).
 // Every address takes a slot of the Sign-up's budget (ADR 0223). With the verification gate off,
 // the budget stays silent. Of accepted requests, only those for an Unverified User deliver mail.
-func (r *Requests) Verification(ctx context.Context, typed, browser string) (throttle.VerificationSchedule, error) {
-	email := strings.TrimSpace(typed)
+// With the bot check on, in.BotToken is verified before anything else (ADR 0237).
+func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.VerificationSchedule, error) {
+	if err := r.botCheck.Check(ctx, botcheck.ActionVerificationResend, in.BotToken); err != nil {
+		return throttle.VerificationSchedule{}, err
+	}
+	email := strings.TrimSpace(in.Email)
 	if email == "" {
 		return throttle.VerificationSchedule{}, nil
 	}
@@ -86,7 +106,7 @@ func (r *Requests) Verification(ctx context.Context, typed, browser string) (thr
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
-	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(browser)}
+	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
 	if found {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email, granted && u.EmailVerifiedAt == nil
 		if request.Deliver {

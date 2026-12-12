@@ -3561,7 +3561,8 @@ export const zSiteEventReference = z.object({
  * Request a password-reset link (always accepted; no account enumeration)
  */
 export const zSiteForgotPasswordInput = z.strictObject({
-  email: zEmailAddress
+  email: zEmailAddress,
+  turnstileToken: z.string().exactOptional()
 });
 
 /**
@@ -4124,7 +4125,8 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
  * Ask for the verification link again (same address wait whatever the account state)
  */
 export const zSiteResendVerificationInput = z.strictObject({
-  email: zEmailAddress
+  email: zEmailAddress,
+  turnstileToken: z.string().exactOptional()
 });
 
 /**

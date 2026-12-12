@@ -1201,6 +1201,15 @@ func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automations
 	automationstepRemoveTag.Tag = source.Tag
 	return automationstepRemoveTag
 }
+func (c *InputsImpl) ResendVerification(source *site.SiteResendVerificationInput) users.ResendInput {
+	var usersResendInput users.ResendInput
+	if source != nil {
+		usersResendInput.Email = string((*source).Email)
+		// usersResendInput.Browser: ignore
+		usersResendInput.BotToken = stringIn((*source).TurnstileToken)
+	}
+	return usersResendInput
+}
 func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput {
 	var workspacesSetRevenueSettingsInput workspaces.SetRevenueSettingsInput
 	if source != nil {
