@@ -137,7 +137,7 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	_, err = env.ExternalWithToken(t, bearer).ContactsList(ctx, externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized, "a revoked token no longer authenticates")
 
-	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})

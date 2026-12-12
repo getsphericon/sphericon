@@ -17,6 +17,7 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import { PostalAddressField } from '../../../generated/site/types.gen.ts'
 import type {
+  PostalAddressFormat,
   SiteUpdateWorkspaceInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
@@ -53,9 +54,10 @@ const countries = handleSitePostalAddressFormatsListCountries({
   },
 })
 
-const formatOf = (country: string) => {
-  if (country === 'DE') {
-    return HttpResponse.json({
+const FORMATS = new Map<string, PostalAddressFormat>([
+  [
+    'DE',
+    {
       fields: [
         PostalAddressField.LINE1,
         PostalAddressField.LINE2,
@@ -69,10 +71,11 @@ const formatOf = (country: string) => {
         PostalAddressField.LOCALITY,
       ],
       regions: [],
-    })
-  }
-  if (country === 'US') {
-    return HttpResponse.json({
+    },
+  ],
+  [
+    'US',
+    {
       fields: [
         PostalAddressField.LINE1,
         PostalAddressField.LINE2,
@@ -88,10 +91,11 @@ const formatOf = (country: string) => {
         PostalAddressField.POSTAL_CODE,
       ],
       regions: [{ code: 'CA', name: 'California' }],
-    })
-  }
-  if (country === 'HK') {
-    return HttpResponse.json({
+    },
+  ],
+  [
+    'HK',
+    {
       fields: [
         PostalAddressField.LINE1,
         PostalAddressField.LINE2,
@@ -101,16 +105,13 @@ const formatOf = (country: string) => {
       ],
       required: [PostalAddressField.LINE1, PostalAddressField.REGION],
       regions: [{ code: 'Kowloon', name: 'Kowloon' }],
-    })
-  }
-  return problem(404)
-}
+    },
+  ],
+])
 
-const formats = handleSitePostalAddressFormatsGet(({ params }) => formatOf(params.country))
-
-beforeEach(() => {
-  worker.use(countries, formats)
-})
+const formats = handleSitePostalAddressFormatsGet(({ params }) =>
+  HttpResponse.json(answerOf(FORMATS, params.country)),
+)
 
 const revenueSettings = handleSiteWorkspacesGetRevenueSettings({
   body: { reportingCurrency: null, attributionWindowDays: 5, revision: 1 },
@@ -132,13 +133,20 @@ const workspace: SiteWorkspaceResource = workspacePayload({
   permissions: ['workspace:update', 'workspace:timezone', 'workspace:delete'],
 })
 
+beforeEach(() => {
+  worker.use(countries, formats, revenueSettings, sendingRules, ...controlGroup)
+})
+
+// The handlers that serve the Workspace as the list and the read give it.
+const workspaceHandlers = (ws: SiteWorkspaceResource) => [
+  handleSiteWorkspacesList({ body: [ws] }),
+  handleSiteWorkspacesGet({ body: ws }),
+]
+
 test('renames the workspace in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const puts: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
@@ -172,13 +180,7 @@ test('renames the workspace in its modal', async () => {
 })
 
 test('without workspace:update the name and address show as text', async () => {
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [{ ...workspace, role: 'member', permissions: [] }] }),
-    handleSiteWorkspacesGet({ body: { ...workspace, role: 'member', permissions: [] } }),
-  )
+  worker.use(...workspaceHandlers({ ...workspace, role: 'member', permissions: [] }))
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
@@ -199,9 +201,6 @@ test('workspace:timezone sets the time zone in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const bodies: unknown[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
@@ -234,34 +233,20 @@ test('workspace:timezone sets the time zone in its modal', async () => {
 })
 
 test('Cancel drops the edit of a setting', async () => {
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteWorkspacesGet({ body: workspace }),
-  )
+  worker.use(...workspaceHandlers(workspace))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
-  await screen.getByRole('button', { name: 'Edit workspace name' }).click()
-  await screen
-    .getByRole('dialog')
-    .getByLabelText(/^Workspace name/)
-    .fill('Changed')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  const dialog = await openSetting(screen, 'Edit workspace name')
+  await dialog.getByLabelText(/^Workspace name/).fill('Changed')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'Edit workspace name' }).click()
-  await expect
-    .element(screen.getByRole('dialog').getByLabelText(/^Workspace name/))
-    .toHaveValue('Acme')
+  const reopened = await openSetting(screen, 'Edit workspace name')
+  await expect.element(reopened.getByLabelText(/^Workspace name/)).toHaveValue('Acme')
 })
 
 test('without workspace:timezone the time zone shows as text', async () => {
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList({
       body: [{ ...workspace, role: 'member', permissions: ['workspace:update'] }],
     }),
@@ -282,12 +267,7 @@ test('without workspace:timezone the time zone shows as text', async () => {
 })
 
 test('shows an error alert when the workspaces fail to load', async () => {
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })),
-  )
+  worker.use(handleSiteWorkspacesList(() => problem(500, { detail: 'boom' })))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
@@ -296,11 +276,7 @@ test('shows an error alert when the workspaces fail to load', async () => {
 test('workspace:delete deletes the workspace only after typing its name', async () => {
   const posts: string[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteWorkspacesGet({ body: workspace }),
+    ...workspaceHandlers(workspace),
     handleSiteWorkspacesDelete(async ({ request }) => {
       posts.push(await request.text())
       return HttpResponse.json({
@@ -331,9 +307,6 @@ test('workspace:delete deletes the workspace only after typing its name', async 
 
 test('without workspace:delete the workspace can be left but not deleted', async () => {
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList({
       body: [{ ...workspace, role: 'admin', permissions: ['workspace:update'] }],
     }),
@@ -353,11 +326,7 @@ test('without workspace:delete the workspace can be left but not deleted', async
 test('leaves the workspace after confirmation', async () => {
   let left = false
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [{ ...workspace, role: 'member', permissions: [] }] }),
-    handleSiteWorkspacesGet({ body: { ...workspace, role: 'member', permissions: [] } }),
+    ...workspaceHandlers({ ...workspace, role: 'member', permissions: [] }),
     handleSiteWorkspacesLeave(() => {
       left = true
       return new HttpResponse(null, { status: 204 })
@@ -377,11 +346,7 @@ test('leaves the workspace after confirmation', async () => {
 
 test('keeps the workspace and says why when the only owner tries to leave', async () => {
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteWorkspacesGet({ body: workspace }),
+    ...workspaceHandlers(workspace),
     handleSiteWorkspacesLeave(() =>
       problem(400, {
         title: 'cannot leave as the only owner',
@@ -404,9 +369,6 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
 test('two settings of one Workspace save in turn, and the last write wins', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
@@ -446,13 +408,7 @@ test('two settings of one Workspace save in turn, and the last write wins', asyn
 })
 
 test('choosing a country determines the required postal address fields and available regions', async () => {
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteWorkspacesGet({ body: workspace }),
-  )
+  worker.use(...workspaceHandlers(workspace))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const dialog = await openSetting(screen, 'Edit postal address')
   await expectAccessible()
@@ -499,11 +455,7 @@ const california = {
 // under each field it names.
 test('an address the server refuses shows each message under its field', async () => {
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
+    ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(() =>
       problem(400, {
         title: 'Validation failed',
@@ -535,11 +487,7 @@ test('renames a workspace with its address as read', async () => {
   const stored = { ...california, postalAddress: { ...california.postalAddress, postalCode: '' } }
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [stored] }),
-    handleSiteWorkspacesGet({ body: stored }),
+    ...workspaceHandlers(stored),
     handleSiteWorkspacesUpdate(
       recording(writes, { workspace: { ...stored, name: 'Renamed' }, warnings: {} }),
     ),
@@ -557,11 +505,7 @@ test('the country list and the address format are read together, and a save does
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
+    ...workspaceHandlers(california),
     handleSitePostalAddressFormatsListCountries(async () => {
       reads.push('countries')
       await held.promise
@@ -569,7 +513,7 @@ test('the country list and the address format are read together, and a save does
     }),
     handleSitePostalAddressFormatsGet(({ params }) => {
       reads.push(`format ${params.country}`)
-      return formatOf(params.country)
+      return HttpResponse.json(answerOf(FORMATS, params.country))
     }),
     handleSiteWorkspacesUpdate(() =>
       HttpResponse.json({ workspace: { ...california, name: 'Renamed' }, warnings: {} }),
@@ -591,11 +535,7 @@ test('the country list and the address format are read together, and a save does
 test('choosing another country starts a blank address in it', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
+    ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(async ({ request }) => {
       const body = await request.json()
       writes.push(body)
@@ -634,11 +574,7 @@ test('choosing another country starts a blank address in it', async () => {
 test('clearing the country saves a null postal address', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
+    ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(recording(writes, { workspace, warnings: {} })),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -651,11 +587,7 @@ test('clearing the country saves a null postal address', async () => {
 
 test('shows a nested postal address refusal on its field', async () => {
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
+    ...workspaceHandlers(california),
     handleSiteWorkspacesUpdate(() =>
       problem(400, {
         title: 'Validation failed',
@@ -682,9 +614,6 @@ test('shows a successful save warning on the postal code until it changes', asyn
   ])
   let stored = california
   worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
     handleSiteWorkspacesList(() => HttpResponse.json([stored])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
@@ -737,13 +666,7 @@ test('shows a successful save warning on the postal code until it changes', asyn
 
 test('shows the Send cap the platform set beside the Sending rules', async () => {
   const capped = { ...workspace, sendCap: { perDay: 5000, sentLast24h: 1200 } }
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [capped] }),
-    handleSiteWorkspacesGet({ body: capped }),
-  )
+  worker.use(...workspaceHandlers(capped))
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
@@ -755,13 +678,7 @@ test('shows the Send cap the platform set beside the Sending rules', async () =>
 
 test('shows no Send cap when none applies', async () => {
   const uncapped = { ...workspace, sendCap: null }
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [uncapped] }),
-    handleSiteWorkspacesGet({ body: uncapped }),
-  )
+  worker.use(...workspaceHandlers(uncapped))
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 

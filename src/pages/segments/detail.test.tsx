@@ -8,15 +8,12 @@ import {
   handleSiteSegmentsUnarchive,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type {
-  LineKey,
-  SiteContactResource,
-  SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
+import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  and,
   EMPTY_CONDITION,
   testId,
   TIMESTAMPS,
@@ -49,6 +46,9 @@ const SEGMENT_BODY: SiteSegmentResource = {
   revision: 1,
   ...TIMESTAMPS,
 }
+
+// A Segment that matches no contact.
+const NO_CONTACTS = { nextCursor: null, items: [] }
 
 const SEGMENT = handleSiteSegmentsGet({ body: SEGMENT_BODY })
 
@@ -87,128 +87,24 @@ test('names a matching contact as the contacts list does: the name, with the ema
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
 })
 
-test('says in a line what the order tests of the segment condition ask', async () => {
-  const condition: SiteSegmentResource['condition'] = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
-      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
-      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 1 } },
-      {
-        kind: 'order',
-        test: {
-          measure: 'last',
-          when: { kind: 'moment', operator: 'before', at: '2026-03-01T00:00:00Z' },
-        },
-      },
-      { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
-    ],
-  }
+test('says the segment condition in a line under its name', async () => {
+  const condition: SiteSegmentResource['condition'] = and({
+    kind: 'tag',
+    name: 'newsletter',
+    operator: 'has',
+  })
   worker.use(
     handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
   )
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
-  // The day is written in the User's Regional format, so the test reads the rest of the line.
-  await expect
-    .element(
-      screen.getByText(
-        /At least 2 Orders and No Orders in the last 90 days and At most 1 Order and Last Order placed is before .*2026 and Last Order placed within the last 30 days/,
-      ),
-    )
-    .toBeVisible()
-})
-
-test('says in a line what the revenue tests of the segment condition ask, in their currency', async () => {
-  const condition: SiteSegmentResource['condition'] = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      {
-        kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: 50000, currency: 'EUR' },
-      },
-      {
-        kind: 'order',
-        test: {
-          measure: 'revenue',
-          operator: 'atMost',
-          amount: 1000,
-          currency: 'USD',
-          withinDays: 30,
-        },
-      },
-    ],
-  }
-  worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect
-    .element(
-      screen.getByText(
-        /Order revenue at least \S*500\S* and Order revenue at most \S*10\S* in the last 30 days/,
-      ),
-    )
-    .toBeVisible()
-})
-
-test('says in a line what the segment condition tests', async () => {
-  const condition: SiteSegmentResource['condition'] = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      { kind: 'tag', name: 'newsletter', operator: 'has' },
-      {
-        kind: 'group',
-        combinator: 'or',
-        entries: [
-          {
-            kind: 'customField',
-            key: 'plan',
-            test: { kind: 'text', operator: 'eq', value: 'pro' },
-          },
-          {
-            kind: 'attribute',
-            attribute: 'city',
-            test: { kind: 'presence', operator: 'set' },
-          },
-        ],
-      },
-      {
-        kind: 'channelState',
-        channel: 'email',
-        operator: 'is',
-        states: ['may_receive'],
-      },
-      { kind: 'event', action: 'viewed_pricing', operator: 'atLeast', times: 3, withinDays: 30 },
-    ],
-  }
-  worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect
-    .element(
-      screen.getByText(
-        'Condition: Has tag "newsletter" and (plan is "pro" or City is set) and Email state is one of Can ' +
-          'receive and Did "viewed_pricing" at least 3 times in the last 30 days',
-      ),
-    )
-    .toBeVisible()
+  await expect.element(screen.getByText('Condition: Has tag "newsletter"')).toBeVisible()
 })
 
 test('says an empty condition matches every contact', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }))
+  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
@@ -292,7 +188,7 @@ test('typing a search reads the first page again with it', async () => {
 })
 
 test('says so when no contact matches', async () => {
-  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }))
+  worker.use(SEGMENT, handleSiteSegmentContactsList({ body: NO_CONTACTS }))
 
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
@@ -320,28 +216,19 @@ test('the table refreshes the matching contacts and opens the segment export', a
 // "Page header"): Archive, which acts at once; an archived Segment is read-only, and Restore,
 // alone in a menu that shows its label, is the one action of its page.
 test('the segment actions menu archives the segment, and its archived page restores it', async () => {
-  const live: SiteSegmentResource = {
-    archivedAt: null,
-    id: testId(1),
-    name: 'VIP customers',
-    condition: EMPTY_CONDITION,
-    authors: [],
-    revision: 1,
-    ...TIMESTAMPS,
-  }
-  let current = live
+  let current = SEGMENT_BODY
   const calls: string[] = []
   worker.use(
     handleSiteSegmentsGet(() => HttpResponse.json(current)),
-    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
     handleSiteSegmentsArchive(({ params }) => {
       calls.push(`archive ${params.id}`)
-      current = { ...live, archivedAt: TIMESTAMPS.updatedAt }
+      current = { ...SEGMENT_BODY, archivedAt: TIMESTAMPS.updatedAt }
       return HttpResponse.json(current)
     }),
     handleSiteSegmentsUnarchive(({ params }) => {
       calls.push(`restore ${params.id}`)
-      current = live
+      current = SEGMENT_BODY
       return HttpResponse.json(current)
     }),
   )
@@ -356,53 +243,4 @@ test('the segment actions menu archives the segment, and its archived page resto
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
-})
-
-const line = (key: LineKey, value: string) => ({
-  kind: 'group' as const,
-  combinator: 'and' as const,
-  entries: [
-    {
-      kind: 'property' as const,
-      key,
-      test: { kind: 'text' as const, operator: 'eq' as const, value },
-    },
-  ],
-})
-
-test('says in a line what the line filter of an order test asks, and calls the revenue that of Orders with', async () => {
-  const condition: SiteSegmentResource['condition'] = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      {
-        kind: 'order',
-        test: { measure: 'count', operator: 'atLeast', times: 1, line: line('sku', 'Y') },
-      },
-      {
-        kind: 'order',
-        test: {
-          measure: 'revenue',
-          operator: 'atLeast',
-          amount: 20000,
-          currency: 'EUR',
-          line: line('category', 'C'),
-        },
-      },
-    ],
-  }
-  worker.use(
-    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
-    handleSiteSegmentContactsList({ body: { nextCursor: null, items: [] } }),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect
-    .element(
-      screen.getByText(
-        /At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least \S*200\S*/,
-      ),
-    )
-    .toBeVisible()
 })

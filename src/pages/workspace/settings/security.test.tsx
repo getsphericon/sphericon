@@ -21,7 +21,6 @@ function withPermissions(permissions: Permission[]) {
     handleSiteWorkspacesList({
       body: [
         workspacePayload({
-          id: '101',
           postalAddress: null,
           permissions,
           mcpUrl: 'https://mcp.sphericon.test/',

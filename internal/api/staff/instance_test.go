@@ -239,7 +239,7 @@ func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffe
 	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	c := h.env.StaffWithToken(t, session.Value)
 
-	requireProblem(t, errOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
 	lic := license(t, c)
 	assert.Equal(t, []staffapi.StaffLicenseFeature{staffapi.StaffLicenseFeatureStaff}, lic.Features)
 }
@@ -255,7 +255,7 @@ func TestALapsedLicenseKeyListsNoLicenseFeatures(t *testing.T) {
 func TestTheLicenseNeedsASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
 
-	requireProblem(t, errOf(h.env.StaffAnonymous(t).StaffInstanceGetLicense(t.Context())), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.env.StaffAnonymous(t).StaffInstanceGetLicense(t.Context())), http.StatusUnauthorized)
 }
 
 func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {

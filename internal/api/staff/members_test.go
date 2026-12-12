@@ -19,11 +19,11 @@ import (
 
 func TestStaffMemberListRequiresItsOwnPermission(t *testing.T) {
 	h := newHarness(t)
-	manager := h.staffManager(t)
+	manager := h.console(t)
 	reader := h.staffReader(t)
 
-	requireProblem(t, errOf(h.env.StaffAnonymous(t).StaffMembersList(t.Context())), http.StatusUnauthorized)
-	requireProblem(t, errOf(reader.StaffMembersList(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(h.env.StaffAnonymous(t).StaffMembersList(t.Context())), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(reader.StaffMembersList(t.Context())), http.StatusForbidden)
 	list, err := manager.StaffMembersList(t.Context())
 	require.NoError(t, err)
 	member := listedStaffMember(t, list, fixtures.StaffAlsoCustomerID)
@@ -34,7 +34,7 @@ func TestStaffMemberListRequiresItsOwnPermission(t *testing.T) {
 
 func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	h := newHarness(t)
-	manager := h.staffManager(t)
+	manager := h.console(t)
 	reader := h.staffReader(t)
 	grants := staffapi.StaffMembersGrantParams{
 		ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionInstanceAuditLogRead,
@@ -75,16 +75,13 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 
 func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 	h := newHarness(t)
-	token := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
-	manager := h.env.StaffWithToken(t, token.Value)
+	manager := h.console(t)
 	grant := staffapi.StaffMembersGrantParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionJobsRead}
 	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 
 	h.clock.Advance(5 * time.Minute)
-	refusedGrant := requireProblem(t, manager.StaffMembersGrant(t.Context(), grant), http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedGrant.Code)
-	refusedDisable := requireProblem(t, manager.StaffMembersDisable(t.Context(), disable), http.StatusForbidden)
-	assert.Equal(t, staffapi.ProblemCodeStaffTotpReconfirmationRequired, refusedDisable.Code)
+	requireActivityReconfirmation(t, manager.StaffMembersGrant(t.Context(), grant))
+	requireActivityReconfirmation(t, manager.StaffMembersDisable(t.Context(), disable))
 
 	confirmed, err := manager.StaffAuthReconfirmTOTP(t.Context(), &staffapi.StaffReconfirmTOTPInput{
 		Code: h.code(t, fixtures.StaffEnrolledTotpSecret),
@@ -97,7 +94,7 @@ func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 
 func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
-	manager := h.staffManager(t)
+	manager := h.console(t)
 	first := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
 	reader := h.env.StaffWithToken(t, first.Value)
 	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
@@ -121,10 +118,10 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	challenge := h.challenge(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword)
 	h.clock.Advance(time.Minute)
 	require.NoError(t, manager.StaffMembersDisable(t.Context(), disable))
-	requireProblem(t, errOf(h.me(t, first.Value)), http.StatusUnauthorized)
-	requireProblem(t, errOf(h.me(t, second.Value)), http.StatusUnauthorized)
-	requireProblem(t, errOf(h.passwordStep(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword)), http.StatusUnauthorized)
-	requireProblem(t, errOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffAlsoCustomerTotpSecret))), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, first.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.me(t, second.Value)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffAlsoCustomerTotpSecret))), http.StatusUnauthorized)
 	requireStaffAccessAudit(t, manager, staffapi.InstanceAuditActionInstanceStaffMemberDisable, fixtures.StaffEnrolledID,
 		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"disabled_at":{"to":%q},"permissions":{"from":%s,"to":[]}}`,
 			fixtures.StaffAlsoCustomerID, fixtures.StaffAlsoCustomerEmail, h.clock.Now().Format(time.RFC3339Nano), permissions))
@@ -147,7 +144,7 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 
 func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
-	manager := h.staffManager(t)
+	manager := h.console(t)
 	permissions := []staffapi.StaffPermission{
 		staffapi.StaffPermissionStaffInvitationsCreate,
 		staffapi.StaffPermissionStaffMembersRead,
@@ -178,7 +175,7 @@ func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t
 
 func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
 	h := newHarness(t, testhelper.Committed())
-	manager := h.staffManager(t)
+	manager := h.console(t)
 	other := h.staffReader(t)
 	for _, permission := range []staffapi.StaffPermission{
 		staffapi.StaffPermissionStaffInvitationsCreate,
@@ -208,12 +205,6 @@ func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
 	require.NoError(t, err)
 	requireStaffAccessAudit(t, manager, staffapi.InstanceAuditActionInstanceStaffGrantRevoke, fixtures.StaffEnrolledID,
 		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"permission":{"from":"staff_members.read"}}`, fixtures.StaffEnrolledID, fixtures.StaffEnrolledEmail))
-}
-
-func (h *harness) staffManager(t *testing.T) *staffapi.Client {
-	t.Helper()
-	token := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
-	return h.env.StaffWithToken(t, token.Value)
 }
 
 func (h *harness) staffReader(t *testing.T) *staffapi.Client {

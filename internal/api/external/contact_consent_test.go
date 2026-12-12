@@ -3,7 +3,6 @@ package external_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -21,7 +20,7 @@ import (
 // consentOf reads, through the API, the consent of a Contact.
 func consentOf(t *testing.T, c *externalapi.Client, contactID int64) *externalapi.ContactConsent {
 	t.Helper()
-	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: testhelper.EID[externalapi.EntityId](contactID)})
+	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
 	return &read.Response
 }
@@ -87,13 +86,13 @@ func TestTheConsentReadListsAnOptOutOfOneAutomationWithItsMessage(t *testing.T) 
 	assert.Equal(t, []externalapi.StandingOptOut{{
 		SendingSource: externalapi.SendingSource{
 			Kind:         externalapi.SendingSourceKindAutomation,
-			AutomationId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.AutomationVantageWelcomeID)),
+			AutomationId: externalapi.NewOptEntityId(entityIDString(fixtures.AutomationVantageWelcomeID)),
 		},
 		OptedOutAt: externalapi.Timestamp(at),
 		Via:        externalapi.NewNilOptOutVia(externalapi.OptOutViaLink),
 		Message: externalapi.NewNilOptOutMessage(externalapi.OptOutMessage{
 			BroadcastId:  externalapi.NilEntityId{Null: true},
-			AutomationId: externalapi.NewNilEntityId(testhelper.EID[externalapi.EntityId](fixtures.AutomationVantageWelcomeID)),
+			AutomationId: externalapi.NewNilEntityId(entityIDString(fixtures.AutomationVantageWelcomeID)),
 		}),
 	}}, email.OptOuts)
 	assert.Equal(t, externalapi.NewNilDestinationConfirmation(externalapi.DestinationConfirmation{
@@ -150,7 +149,7 @@ func TestTheConsentReadNamesNoMessageForAnAutomationOptOutRecordedByHand(t *test
 	optOuts := lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) [3]any {
 		return [3]any{o.SendingSource.AutomationId.Value, o.Via.Value, o.Message.Null}
 	})
-	assert.Equal(t, [][3]any{{testhelper.EID[externalapi.EntityId](fixtures.AutomationVantageWelcomeID), externalapi.OptOutViaManual, true}}, optOuts)
+	assert.Equal(t, [][3]any{{entityIDString(fixtures.AutomationVantageWelcomeID), externalapi.OptOutViaManual, true}}, optOuts)
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
 }
 
@@ -160,8 +159,8 @@ func TestTheConsentReadNeedsContactsReadAndAContactOfTheWorkspace(t *testing.T) 
 	writer := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsWrite))
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead))
 
-	_, withoutScope := writer.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.VantageReachableID)})
-	_, elsewhere := reader.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)})
+	_, withoutScope := writer.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(fixtures.VantageReachableID)})
+	_, elsewhere := reader.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(fixtures.ContactAliceID)})
 
 	testhelper.ExternalRefusal(t, withoutScope, 403)
 	testhelper.ExternalRefusal(t, elsewhere, 404)
@@ -204,9 +203,7 @@ func TestTheReadsTheConsentReadReplacesAreGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.ScopedBearer(t, apitokens.ScopeContactsRead)
 	status := func(read string) int {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("/api/contacts/%d/%s", fixtures.ContactAliceID, read), nil)
-		req.Header.Set("Authorization", "Bearer "+token)
-		return env.Serve(req).Code
+		return send(t, env, token, http.MethodGet, fmt.Sprintf("/api/contacts/%d/%s", fixtures.ContactAliceID, read), "", nil).Code
 	}
 
 	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusNotFound, "consent": http.StatusOK},

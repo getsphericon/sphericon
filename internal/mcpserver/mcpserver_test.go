@@ -408,8 +408,7 @@ func TestMCPContactsListPagesByCursor(t *testing.T) {
 
 	res := call(t, s, "contacts_list", map[string]any{"limit": 8})
 	require.False(t, res.IsError, res.Text)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &fields))
+	fields := testhelper.JSONFieldsOf(t, res.Text)
 	assert.ElementsMatch(t, []string{"items", "nextCursor"}, lo.Keys(fields), "a page counts no total")
 	var first contactPage
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &first))
@@ -936,8 +935,7 @@ func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
 
 			res := call(t, s, name, nil)
 			require.False(t, res.IsError, res.Text)
-			var body map[string]json.RawMessage
-			require.NoError(t, json.Unmarshal([]byte(res.Text), &body))
+			body := testhelper.JSONFieldsOf(t, res.Text)
 			assert.ElementsMatch(t, []string{"items"}, lo.Keys(body))
 		})
 	}

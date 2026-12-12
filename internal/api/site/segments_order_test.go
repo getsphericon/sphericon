@@ -22,7 +22,7 @@ import (
 
 // orderCount is an order test of a count.
 func orderCount(operator string, times int, withinDays string) string {
-	return `{"kind":"order","test":{"measure":"count","operator":"` + operator + `","times":` + itoa(times) + withinDays + `}}`
+	return `{"kind":"order","test":{"measure":"count","operator":"` + operator + `","times":` + strconv.Itoa(times) + withinDays + `}}`
 }
 
 // orderLast is an order test of the last Order.
@@ -30,19 +30,7 @@ func orderLast(when string) string {
 	return `{"kind":"order","test":{"measure":"last","when":` + when + `}}`
 }
 
-func itoa(n int) string { return strconv.Itoa(n) }
-
-func within(days int) string { return `,"withinDays":` + itoa(days) }
-
-// acmeCount previews, in Acme, a Segment of one leaf and says how many Contacts it matches.
-func acmeCount(t *testing.T, c *siteapi.Client, leaf string) int32 {
-	t.Helper()
-	out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, leaf)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return out.Count
-}
+func within(days int) string { return `,"withinDays":` + strconv.Itoa(days) }
 
 func placed(s shop, id, total string, daysAgo int, extra ...string) {
 	s.t.Helper()
@@ -59,8 +47,8 @@ func TestAnOrderCountSkipsACancelledOrderAndCountsEveryPaidOne(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
 	// Alice's fixture Order and the two paid ones.
-	three := acmeCount(t, c, orderCount("atLeast", 3, ""))
-	four := acmeCount(t, c, orderCount("atLeast", 4, ""))
+	three := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 3, ""))
+	four := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 4, ""))
 
 	assert.Equal(t, int32(1), three)
 	assert.Equal(t, int32(0), four, "the cancelled Order counts in nothing")
@@ -69,15 +57,15 @@ func TestAnOrderCountSkipsACancelledOrderAndCountsEveryPaidOne(t *testing.T) {
 func TestNoOrderInNinetyDaysMatchesWhoseLastOrderIsOlderAndWhoNeverOrdered(t *testing.T) {
 	env, s := setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	everyone := acmeCount(t, c, orderCount("atLeast", 0, ""))
-	lapsed := acmeCount(t, c, orderCount("atMost", 0, within(90)))
+	everyone := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 0, ""))
+	lapsed := previewCountIn(t, c, fixtures.AcmeID, orderCount("atMost", 0, within(90)))
 	placed(s, "L-1", "10", 120)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	stillLapsed := acmeCount(t, c, orderCount("atMost", 0, within(90)))
+	stillLapsed := previewCountIn(t, c, fixtures.AcmeID, orderCount("atMost", 0, within(90)))
 	placed(s, "L-2", "10", 5)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	bought := acmeCount(t, c, orderCount("atMost", 0, within(90)))
+	bought := previewCountIn(t, c, fixtures.AcmeID, orderCount("atMost", 0, within(90)))
 
 	assert.Equal(t, everyone, lapsed, "Alice's Order is 200 days old and the others never ordered")
 	assert.Equal(t, everyone, stillLapsed, "an Order 120 days old is outside the window")
@@ -92,8 +80,8 @@ func TestAFullyRefundedOrderAndAnOrderInAnotherCurrencyStillCount(t *testing.T) 
 	s.at(noonDaysAgo(1), "Order Completed", map[string]string{"order_id": `"R-2"`, "total": "20", "currency": `"EUR"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	atLeastThree := acmeCount(t, c, orderCount("atLeast", 3, ""))
-	lastWithin := acmeCount(t, c, orderLast(`{"kind":"withinLast","days":2}`))
+	atLeastThree := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 3, ""))
+	lastWithin := previewCountIn(t, c, fixtures.AcmeID, orderLast(`{"kind":"withinLast","days":2}`))
 
 	assert.Equal(t, int32(1), atLeastThree, "the fixture Order, the refunded one and the euro one")
 	assert.Equal(t, int32(1), lastWithin, "the euro Order was placed a day ago")
@@ -106,9 +94,9 @@ func TestTheLastOrderIsReadAtItsPlacementNotWhenItWasRecorded(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	sixtyDaysAgo := noonDaysAgo(60).Format(time.RFC3339)
 
-	before := acmeCount(t, c, orderLast(`{"kind":"moment","operator":"before","at":"`+sixtyDaysAgo+`"}`))
-	after := acmeCount(t, c, orderLast(`{"kind":"moment","operator":"after","at":"`+sixtyDaysAgo+`"}`))
-	within := acmeCount(t, c, orderLast(`{"kind":"withinLast","days":90}`))
+	before := previewCountIn(t, c, fixtures.AcmeID, orderLast(`{"kind":"moment","operator":"before","at":"`+sixtyDaysAgo+`"}`))
+	after := previewCountIn(t, c, fixtures.AcmeID, orderLast(`{"kind":"moment","operator":"after","at":"`+sixtyDaysAgo+`"}`))
+	within := previewCountIn(t, c, fixtures.AcmeID, orderLast(`{"kind":"withinLast","days":90}`))
 
 	assert.Equal(t, int32(1), before)
 	assert.Equal(t, int32(0), after, "recorded today, placed 120 days ago")
@@ -137,7 +125,7 @@ func TestAnOrderTestIsStoredAndListsItsMembers(t *testing.T) {
 
 // orderRevenue is an order test of the revenue in currency, bounded by amount minor units.
 func orderRevenue(operator string, amount int, currency, withinDays string) string {
-	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + itoa(amount) +
+	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":` + strconv.Itoa(amount) +
 		`,"currency":"` + currency + `"` + withinDays + `}}`
 }
 
@@ -150,8 +138,8 @@ func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
 	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"V-3"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	enough := acmeCount(t, c, orderRevenue("atLeast", 15000, "USD", within(30)))
-	tooMuch := acmeCount(t, c, orderRevenue("atLeast", 20000, "USD", within(30)))
+	enough := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 15000, "USD", within(30)))
+	tooMuch := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 20000, "USD", within(30)))
 
 	assert.Equal(t, int32(1), enough)
 	assert.Equal(t, int32(0), tooMuch, "the cancelled Order adds nothing")
@@ -164,10 +152,10 @@ func TestARevenueTestSumsOnlyTheOrdersInItsCurrency(t *testing.T) {
 	s.at(noonDaysAgo(2), "Order Completed", map[string]string{"order_id": `"C-2"`, "total": "70", "currency": `"EUR"`})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	usdTooMuch := acmeCount(t, c, orderRevenue("atLeast", 17000, "USD", within(30)))
-	usd := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
-	eur := acmeCount(t, c, orderRevenue("atLeast", 7000, "EUR", within(30)))
-	eurTooMuch := acmeCount(t, c, orderRevenue("atLeast", 7001, "EUR", within(30)))
+	usdTooMuch := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 17000, "USD", within(30)))
+	usd := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(30)))
+	eur := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 7000, "EUR", within(30)))
+	eurTooMuch := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 7001, "EUR", within(30)))
 
 	assert.Equal(t, int32(0), usdTooMuch, "the euro Order is in no USD sum")
 	assert.Equal(t, int32(1), usd)
@@ -180,12 +168,12 @@ func TestARefundAfterTheWindowLowersTheRevenueOfAnOrderPlacedInIt(t *testing.T) 
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	placed(s, "W-1", "100", 20)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	before := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(10)))
+	before := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(10)))
 	s.at(noonDaysAgo(1), "Order Refunded", map[string]string{"order_id": `"W-1"`, "refund_id": `"rf-w"`, "total": "40"})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	full := acmeCount(t, c, orderRevenue("atLeast", 6001, "USD", within(30)))
-	net := acmeCount(t, c, orderRevenue("atLeast", 6000, "USD", within(30)))
+	full := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 6001, "USD", within(30)))
+	net := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 6000, "USD", within(30)))
 
 	assert.Equal(t, int32(0), before, "the Order was placed outside 10 days")
 	assert.Equal(t, int32(0), full, "the refund took 40 off, which leaves 60")
@@ -197,10 +185,10 @@ func TestARevenueTestKeepsItsMembersWhenTheReportingCurrencyChanges(t *testing.T
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	placed(s, "K-1", "100", 3)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	before := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
+	before := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(30)))
 
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "EUR")
-	after := acmeCount(t, c, orderRevenue("atLeast", 10000, "USD", within(30)))
+	after := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(30)))
 
 	assert.Equal(t, int32(1), before)
 	assert.Equal(t, before, after)

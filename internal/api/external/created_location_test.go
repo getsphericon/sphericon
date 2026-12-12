@@ -3,7 +3,6 @@ package external_test
 import (
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"strconv"
 	"testing"
 
@@ -23,22 +22,11 @@ type created struct {
 	id       externalapi.EntityId
 }
 
-// resourceOf is the resource a create answered, without its Location.
-func resourceOf[R any, H interface{ GetResponse() R }](res H, err error) (*R, error) {
-	if err != nil {
-		return nil, err
-	}
-	r := res.GetResponse()
-	return &r, nil
-}
-
 // readAt follows location as an integrator does, a GET with the same token, and returns the
 // status and the id of the resource it read.
 func readAt(t *testing.T, env *testhelper.TestEnv, bearer, location string) (status int, id string) {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, location, nil)
-	req.Header.Set("Authorization", "Bearer "+bearer)
-	rec := env.Serve(req)
+	rec := send(t, env, bearer, http.MethodGet, location, "", nil)
 	var body struct {
 		ID string `json:"id"`
 	}

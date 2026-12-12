@@ -94,23 +94,36 @@ test('a refusal that names a path no field renders still shows the messages of t
   await expect.element(screen.getByText('Unknown')).not.toBeInTheDocument()
 })
 
-test('a problem that names no field comes back whole for the toast', async () => {
-  const unplaced: unknown[] = []
-  function Place() {
-    const form = useAppForm({ defaultValues: READ })
-    return (
+// A form of the first name that places the problem given on click, and records what no field took.
+function Place({
+  problem,
+  unplaced,
+}: {
+  problem: Parameters<typeof placeRefusals>[1]
+  unplaced: unknown[]
+}) {
+  const form = useAppForm({ defaultValues: READ })
+  return (
+    <>
+      <form.AppField name="firstName">
+        {(field) => <field.TextField label="First name" />}
+      </form.AppField>
       <Button
         onClick={() => {
-          unplaced.push(
-            placeRefusals(form, { code: 'invalid_request', status: 400, errors: [] }).unplaced,
-          )
+          unplaced.push(placeRefusals(form, problem).unplaced)
         }}
       >
         {PLACE}
       </Button>
-    )
-  }
-  const screen = await renderWithProviders(<Place />)
+    </>
+  )
+}
+
+test('a problem that names no field comes back whole for the toast', async () => {
+  const unplaced: unknown[] = []
+  const screen = await renderWithProviders(
+    <Place problem={{ code: 'invalid_request', status: 400, errors: [] }} unplaced={unplaced} />,
+  )
 
   await screen.getByRole('button', { name: PLACE }).click()
 
@@ -120,70 +133,68 @@ test('a problem that names no field comes back whole for the toast', async () =>
 test('the messages of paths no field renders come back as the server wrote them', async () => {
   const unplaced: unknown[] = []
   const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }
-  function Place() {
-    const form = useAppForm({ defaultValues: READ })
-    return (
-      <>
-        <form.AppField name="firstName">
-          {(field) => <field.TextField label="First name" />}
-        </form.AppField>
-        <Button
-          onClick={() => {
-            unplaced.push(
-              placeRefusals(form, {
-                code: 'invalid_request',
-                status: 400,
-                errors: fieldProblems(refusal),
-              }).unplaced,
-            )
-          }}
-        >
-          {PLACE}
-        </Button>
-      </>
-    )
-  }
-  const screen = await renderWithProviders(<Place />)
+  const screen = await renderWithProviders(
+    <Place
+      problem={{ code: 'invalid_request', status: 400, errors: fieldProblems(refusal) }}
+      unplaced={unplaced}
+    />,
+  )
   await screen.getByRole('button', { name: PLACE }).click()
 
   expect(unplaced).toEqual([{ 'entries[1].name': ['Unknown'] }])
 })
 
+// A form of a list of rows, saved through its submit: each save is answered by `write` with the
+// write of the server, or an accepted one.
+interface Entries {
+  entries: { name: string; email?: string }[]
+}
+
+function EntriesForm({
+  defaultValues,
+  write,
+}: {
+  defaultValues: Entries
+  write: (value: Entries) => Promise<unknown>
+}) {
+  const form = useAppForm({
+    defaultValues,
+    validators: { onSubmitAsync: async ({ value, formApi }) => refusedBy(formApi, write(value)) },
+  })
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submitForm(form)
+      }}
+    >
+      <form.AppField name="entries" mode="array">
+        {(list) => (
+          <>
+            <form.AppField name="entries[0].name">
+              {(field) => <field.TextField label="Name" />}
+            </form.AppField>
+            <list.ErrorText />
+          </>
+        )}
+      </form.AppField>
+      <Button type="submit">{SAVE}</Button>
+    </form>
+  )
+}
+
 test('a refused list is saved again once one of its rows changed', async () => {
   const sent: unknown[] = []
   const writes: Write[] = [async () => refuse({ entries: ['Too few'] })]
-  function Entries() {
-    const form = useAppForm({
-      defaultValues: { entries: [{ name: 'Ada' }] },
-      validators: {
-        onSubmitAsync: async ({ value, formApi }) => {
-          sent.push(value)
-          return refusedBy(formApi, writes.shift()?.())
-        },
-      },
-    })
-    return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submitForm(form)
-        }}
-      >
-        <form.AppField name="entries" mode="array">
-          {(list) => (
-            <>
-              <form.AppField name="entries[0].name">
-                {(field) => <field.TextField label="Name" />}
-              </form.AppField>
-              <list.ErrorText />
-            </>
-          )}
-        </form.AppField>
-        <Button type="submit">{SAVE}</Button>
-      </form>
-    )
-  }
-  const screen = await renderWithProviders(<Entries />)
+  const screen = await renderWithProviders(
+    <EntriesForm
+      defaultValues={{ entries: [{ name: 'Ada' }] }}
+      write={async (value) => {
+        sent.push(value)
+        await writes.shift()?.()
+      }}
+    />,
+  )
   await screen.getByRole('button', { name: SAVE }).click()
   await expect.element(screen.getByText('Too few')).toBeVisible()
 
@@ -198,36 +209,12 @@ test('a refused list is saved again once one of its rows changed', async () => {
 })
 
 test('a refusal of a part of a list no field renders shows under the list', async () => {
-  function Entries() {
-    const form = useAppForm({
-      defaultValues: { entries: [{ name: 'Ada', email: '' }] },
-      validators: {
-        onSubmitAsync: async ({ formApi }) =>
-          refusedBy(formApi, refuse({ 'entries[0].email': ['Enter a valid email address.'] })),
-      },
-    })
-    return (
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submitForm(form)
-        }}
-      >
-        <form.AppField name="entries" mode="array">
-          {(list) => (
-            <>
-              <form.AppField name="entries[0].name">
-                {(field) => <field.TextField label="Name" />}
-              </form.AppField>
-              <list.ErrorText />
-            </>
-          )}
-        </form.AppField>
-        <Button type="submit">{SAVE}</Button>
-      </form>
-    )
-  }
-  const screen = await renderWithProviders(<Entries />)
+  const screen = await renderWithProviders(
+    <EntriesForm
+      defaultValues={{ entries: [{ name: 'Ada', email: '' }] }}
+      write={async () => refuse({ 'entries[0].email': ['Enter a valid email address.'] })}
+    />,
+  )
   await screen.getByRole('button', { name: SAVE }).click()
 
   await expect.element(screen.getByText('Enter a valid email address.')).toBeVisible()
@@ -424,7 +411,7 @@ function PhoneProbe({
   values,
 }: {
   stored: string
-  defaultCountry?: string
+  defaultCountry: string
   values: unknown[]
 }) {
   const form = useAppForm({
@@ -437,9 +424,7 @@ function PhoneProbe({
   })
   return (
     <form.AppField name="phone">
-      {(field) => (
-        <field.PhoneField label="Phone" {...(defaultCountry ? { defaultCountry } : {})} />
-      )}
+      {(field) => <field.PhoneField label="Phone" defaultCountry={defaultCountry} />}
     </form.AppField>
   )
 }

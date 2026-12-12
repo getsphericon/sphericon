@@ -53,16 +53,14 @@ func segmentVisitor() events.VisitorRef {
 func TestAnonymousCallsAreRecordedOnTheEventSourcesVisitorAndAnIdentifyWithBothIdsStitchesThem(t *testing.T) {
 	env := setup(t)
 	for _, name := range []string{"track_anonymous", "track_anonymous_later", "page_anonymous"} {
-		rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", name)})
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		deliverSegmentOK(t, env, name)
 	}
 	before := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
 	seen, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	outcomes := attemptOutcomes(t, env, "segment")
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_anonymous")
 
 	after := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
 	assert.Equal(t, []string{"Pricing Viewed none", "Plan Compared none", "page.view none"}, before)
@@ -74,11 +72,9 @@ func TestAnonymousCallsAreRecordedOnTheEventSourcesVisitorAndAnIdentifyWithBothI
 
 func TestACallOfABoundAnonymousIdIsRecordedOnItsContact(t *testing.T) {
 	env := setup(t)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
+	deliverSegment(t, env, "identify_anonymous")
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_anonymous")
 	got1 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
 	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got1)
 }
@@ -87,11 +83,9 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(t.Context(), scoped, []visitors.CollectEventInput{{VisitorID: anonymousID, Action: "Tracker Viewed"}}))
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	deliverSegment(t, env, "track_anonymous")
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_anonymous")
 	tracker, err := scoped.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
 	require.NoError(t, err)
 	fromSource, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
@@ -106,10 +100,10 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 
 func TestTwoEventSourcesKeepTheSameAnonymousIdApart(t *testing.T) {
 	env := setup(t)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	deliverSegment(t, env, "track_anonymous")
 	deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "track_anonymous")})
 
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
+	deliverSegment(t, env, "identify_anonymous")
 
 	rudder := int64(fixtures.EventSourceStarkRudderStackID)
 	got4 := whoseEvents(t, env, events.VisitorRef{EventSourceID: &rudder, VisitorID: anonymousID}, "Pricing Viewed")
@@ -120,12 +114,10 @@ func TestTwoEventSourcesKeepTheSameAnonymousIdApart(t *testing.T) {
 
 func TestAClaimIdentifyNeverTakesAVisitorBoundToAnotherContact(t *testing.T) {
 	env := setup(t)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	deliverSegment(t, env, "identify_anonymous")
+	deliverSegment(t, env, "track_anonymous")
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous_other_user")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_anonymous_other_user")
 	row, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.ContactStarkFullID), *row.ContactID)
@@ -138,7 +130,7 @@ func TestAClaimIdentifyNeverTakesAVisitorBoundToAnotherContact(t *testing.T) {
 func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.T) {
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	deliverSegment(t, env, "track_anonymous")
 
 	_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), scoped, visitors.BindInput{
 		Visitor: visitors.Ref{VisitorID: anonymousID}, ContactID: fixtures.ContactStarkFullID})
@@ -156,15 +148,13 @@ func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.
 func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t *testing.T) {
 	env := setup(t)
 	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	deliverSegment(t, env, "track_anonymous")
 	// The tracker's own attempt of the same raw id.
 	attempts, err := (&events.TrackingRequest{ID: "tracker-1", Source: "browser", Received: time.Now()}).
 		BeginAttempts(t.Context(), scoped, []map[string]any{{"visitorId": anonymousID, "action": "Tracker Viewed"}}, events.AttemptResult{Outcome: "accepted"})
 	require.NoError(t, err)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_anonymous")
 	tracker, err := scoped.TrackingAttempt().Get(t.Context(), attempts[0].ID)
 	require.NoError(t, err)
 	assert.Nil(t, tracker.ContactID, "the tracker's attempt is not the Event source's Visitor's")
@@ -181,17 +171,15 @@ func TestRevokingTheKeyClosesTheIntakeAndIssuingOneAgainKeepsTheVisitorsBindings
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
 	scoped := env.DB.Scoped(fixtures.StarkID)
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_anonymous")})
+	deliverSegment(t, env, "identify_anonymous")
 
 	require.NoError(t, sources.RevokeKey(t.Context(), scoped, eventsource.PlatformSegment))
-	closed := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_anonymous")})
+	closed := deliverSegment(t, env, "track_anonymous")
 	require.Equal(t, http.StatusUnauthorized, closed.Code, closed.Body.String())
 
 	issued, err := sources.IssueKey(t.Context(), scoped, eventsource.PlatformSegment)
 	require.NoError(t, err)
-	rec := deliver(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: recorded(t, "segment", "track_anonymous")})
 	got7 := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
 	assert.Equal(t, []string{"Pricing Viewed contact-full"}, got7)
 	only, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())

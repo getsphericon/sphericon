@@ -191,7 +191,7 @@ func TestADeletedItemLeavesTheFormItsPageAndTheListButKeepsItsVersionsAndAnswers
 
 	asked := h.askedKeys(t)
 	assert.Equal(t, []siteapi.SignupItemKey{fixtures.DataNoticeKey}, asked)
-	testhelper.SiteRefusal(t, errOf(h.publicDocument(t, fixtures.ServiceTermsKey)), http.StatusNotFound, "a deleted item has no public page")
+	testhelper.SiteRefusal(t, testhelper.ErrOf(h.publicDocument(t, fixtures.ServiceTermsKey)), http.StatusNotFound, "a deleted item has no public page")
 	consoleKeys := listedKeys(t, c)
 	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey}, consoleKeys, "the console no longer lists it")
 	item := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))

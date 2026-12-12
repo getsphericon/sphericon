@@ -20,7 +20,7 @@ func TestExternalTagsRemoveForAnUnknownOrForeignContactIsNotFound(t *testing.T) 
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
 	for name, id := range map[string]externalapi.EntityId{
-		"unknown": testhelper.EID[externalapi.EntityId](999999),
+		"unknown": entityIDString(999999),
 		"foreign": entityIDString(fixtures.ContactGlobexID),
 	} {
 		t.Run(name, func(t *testing.T) {

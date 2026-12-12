@@ -108,7 +108,7 @@ func TestSiteEventsActionsNameNoRetention(t *testing.T) {
 	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	keys := jsonKeys(t, res)
+	keys := testhelper.JSONKeys(t, res)
 	assert.Equal(t, []string{"actions", "messageActions"}, keys)
 }
 

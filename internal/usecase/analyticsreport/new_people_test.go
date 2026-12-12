@@ -37,7 +37,7 @@ func TestNewPeopleAreCountedPerReportDayAndSplitBySource(t *testing.T) {
 	report := newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	dates := lo.Map(report.Series, func(p analyticsreport.NewPeoplePoint, _ int) string { return p.Date })
-	wantDays := reportDays(t, "2026-03-10", 7)
+	wantDays := testhelper.TrailingDays(time.Date(2026, 3, 10, 0, 0, 0, 0, time.UTC), 7)
 	require.Equal(t, wantDays, dates, "one point per day, the 23-hour day included once")
 	days := byDay(report)
 	assert.Equal(t, analyticsreport.NewPeoplePoint{Date: "2026-03-07", Manual: 1}, days["2026-03-07"])
@@ -73,7 +73,7 @@ func TestAWorkspaceWithoutNewPeopleHasAZeroFilledSeries(t *testing.T) {
 	report := newPeopleAt(t, env, fixtures.GlobexID, analyticsreport.Window30Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	assert.Zero(t, report.Total)
-	zeros := lo.Map(reportDays(t, "2026-03-10", 30), func(day string, _ int) analyticsreport.NewPeoplePoint {
+	zeros := lo.Map(testhelper.TrailingDays(time.Date(2026, 3, 10, 0, 0, 0, 0, time.UTC), 30), func(day string, _ int) analyticsreport.NewPeoplePoint {
 		return analyticsreport.NewPeoplePoint{Date: day}
 	})
 	assert.Equal(t, zeros, report.Series)

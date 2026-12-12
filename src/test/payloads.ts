@@ -1,5 +1,6 @@
 import type {
   Author,
+  AutomationTrigger,
   ChannelConsent,
   ConsentHistoryEntry,
   ContactConsent,
@@ -20,16 +21,23 @@ import type {
   RuleCondition,
   SegmentCondition,
   SiteContactImport,
+  SiteContactHoldings,
   SiteContactListItem,
+  SendingSource,
+  StandingOptOut,
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
+  SiteAttentionItem,
+  SiteAttentionSubject,
+  SiteAutomationResource,
   SiteBroadcastSummary,
   SiteRuleAction,
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
-import type { StaffLicense } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff/types.gen.ts'
+import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
@@ -604,4 +612,134 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
 // The License of a console with the open-source core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }
+}
+
+type AttentionSubjectType = SiteAttentionSubject['type']
+
+// The type of the object an attention item of each kind is about, null for one about the Workspace
+// as a whole.
+const ATTENTION_SUBJECT_TYPE = {
+  sendingDomainVerificationLost: 'sendingDomain',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
+  integrationProviderStopped: 'integration',
+  integrationProviderRefused: 'integration',
+  broadcastHeld: 'broadcast',
+  automationCannotSend: 'automation',
+  deliverabilityWarning: null,
+  sendCapSpent: null,
+  providerLimitSpent: 'integration',
+  scheduledBroadcastOverSendCap: 'broadcast',
+  integrationProviderProbation: 'integration',
+  integrationProviderSandbox: 'integration',
+  integrationNoPreset: 'integration',
+  enrollmentsFailed: 'automation',
+  broadcastFailed: 'broadcast',
+  webhookDisabled: 'webhookEndpoint',
+  sendingDomainNotBulkReady: 'sendingDomain',
+  postalAddressMissing: null,
+} as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>
+
+// An item of the Needs attention read with no figures, about the object given (a Broadcast and an
+// Integration are email ones); a kind about the Workspace as a whole has no subject. A test spreads
+// only what differs: `{ ...attentionItem(...), count: 2 }`.
+export function attentionItem(
+  { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
+  id = '',
+  name = '',
+): SiteAttentionItem {
+  const type = ATTENTION_SUBJECT_TYPE[kind]
+  let subject: SiteAttentionSubject | null = null
+  if (type === 'broadcast' || type === 'integration') {
+    subject = { type, id, name, channel: 'email' }
+  } else if (type !== null) {
+    subject = { type, id, name }
+  }
+  return {
+    kind,
+    severity,
+    since: null,
+    holdReason: null,
+    abuse: null,
+    estimatedCompletionAt: null,
+    subject,
+    count: 1,
+  }
+}
+
+// The signed-in Staff member `/staff/me` answers: every permission unless some are given.
+export function staffMe(
+  permissions: StaffPermission[] = Object.values(StaffPermission),
+  over: Partial<StaffMeResource> = {},
+): StaffMeResource {
+  return { id: testId(1), email: 'staff@example.test', permissions, ...over }
+}
+// An Event trigger that enrolls a Contact once, then not again for an hour.
+export function eventTrigger(action: string): Extract<AutomationTrigger, { kind: 'event' }> {
+  return { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' }
+}
+
+// A live Automation as /site reads it: "Welcome series", Active, its one version live over no steps
+// and triggered by the creation of a Contact; `fields` overrides the Automation's own.
+export function liveAutomation(
+  fields: Partial<SiteAutomationResource> = {},
+): SiteAutomationResource {
+  return {
+    archivedAt: null,
+    id: testId(6),
+    name: 'Welcome series',
+    status: 'active',
+    live: {
+      number: 1,
+      trigger: eventTrigger('contact.created'),
+      exitEvents: [],
+      goalEvent: null,
+      steps: { id: stepId(1), steps: [] },
+    },
+    draft: null,
+    revision: 1,
+    ...TIMESTAMPS,
+    ...fields,
+  }
+}
+
+// A Condition group of the entries given, matching when all of them do: a Segment's or a Rule's
+// Condition, or the filter of an Event or Order test, by the entries it is given.
+export const and = <Entry>(...entries: Entry[]) => ({
+  kind: 'group' as const,
+  combinator: 'and' as const,
+  entries,
+})
+
+// A Condition entry testing that a text property equals a value.
+export const propertyIs = <Key extends string>(key: Key, value: string) => ({
+  kind: 'property' as const,
+  key,
+  test: { kind: 'text' as const, operator: 'eq' as const, value },
+})
+
+// A standing opt-out of a Sending source, made by hand at the start of 2026 unless the fields given
+// say otherwise.
+export function optOut(
+  sendingSource: SendingSource,
+  over: Partial<StandingOptOut> = {},
+): StandingOptOut {
+  return { sendingSource, optedOutAt: TIMESTAMPS.createdAt, via: 'manual', message: null, ...over }
+}
+
+// What a lookup holds for an address, from an all-zero baseline: a Contact not held, nothing counted,
+// no refusal standing.
+export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHoldings {
+  return {
+    addressKind: 'email_address',
+    contactHeld: false,
+    events: 0,
+    deliveryRecords: 0,
+    unsubscribes: 0,
+    suppressions: 0,
+    capturedMessages: 0,
+    standingOptOuts: [],
+    activeSuppressions: [],
+    trackingRefusals: [],
+    ...over,
+  }
 }

@@ -8,13 +8,11 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
@@ -28,14 +26,8 @@ func get(t *testing.T, client *http.Client, url string) (*http.Response, error) 
 	return client.Do(req)
 }
 
-func attrKeys(attrs []attribute.KeyValue) []attribute.Key {
-	return lo.Map(attrs, func(a attribute.KeyValue, _ int) attribute.Key { return a.Key })
-}
-
 func TestNewClientTracesWithoutTheFullURL(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder)))
+	recorder := testhelper.RecordSpans(t)
 	srv := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(srv.Close)
 
@@ -45,8 +37,8 @@ func TestNewClientTracesWithoutTheFullURL(t *testing.T) {
 
 	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool { return span.SpanKind() == trace.SpanKindClient })
 	require.True(t, ok, "the call has a client span")
-	assert.NotContains(t, attrKeys(span.Attributes()), attribute.Key("url.full"))
-	assert.Contains(t, attrKeys(span.Attributes()), attribute.Key("server.address"))
+	assert.NotContains(t, testhelper.AttrKeys(span), attribute.Key("url.full"))
+	assert.Contains(t, testhelper.AttrKeys(span), attribute.Key("server.address"))
 }
 
 func TestWithoutDestinationOmitsTheHostFromMetrics(t *testing.T) {
@@ -68,12 +60,7 @@ func TestWithoutDestinationOmitsTheHostFromMetrics(t *testing.T) {
 			require.NoError(t, err)
 			require.NoError(t, res.Body.Close())
 
-			var metrics metricdata.ResourceMetrics
-			require.NoError(t, reader.Collect(t.Context(), &metrics))
-			scope, ok := lo.Find(metrics.ScopeMetrics, func(s metricdata.ScopeMetrics) bool { return s.Scope.Name == otelhttp.ScopeName })
-			require.True(t, ok)
-			duration, ok := lo.Find(scope.Metrics, func(m metricdata.Metrics) bool { return m.Name == "http.client.request.duration" })
-			require.True(t, ok)
+			duration := testhelper.OtelhttpMetric(t, reader, "http.client.request.duration")
 			points := duration.Data.(metricdata.Histogram[float64]).DataPoints
 			hasHost := lo.ContainsBy(points, func(p metricdata.HistogramDataPoint[float64]) bool {
 				_, ok := p.Attributes.Value("server.address")

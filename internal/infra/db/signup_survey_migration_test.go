@@ -24,11 +24,9 @@ func TestSignupSurveyGoalMigrationKeepsTheEarlierAnswer(t *testing.T) {
 	converted, err := client.SignupSurveyResponse.Get(ctx, 1)
 	require.NoError(t, err)
 	assert.Equal(t, signupsurveyresponse.MainGoalOther, converted.MainGoal)
-	require.NotNil(t, converted.MainGoalOtherText)
-	assert.Equal(t, "Moving from another tool", *converted.MainGoalOtherText)
+	assert.Equal(t, new("Moving from another tool"), converted.MainGoalOtherText)
 	unchanged, err := client.SignupSurveyResponse.Get(ctx, 2)
 	require.NoError(t, err)
 	assert.Equal(t, signupsurveyresponse.MainGoalOther, unchanged.MainGoal)
-	require.NotNil(t, unchanged.MainGoalOtherText)
-	assert.Equal(t, "Reporting", *unchanged.MainGoalOtherText)
+	assert.Equal(t, new("Reporting"), unchanged.MainGoalOtherText)
 }

@@ -3,8 +3,10 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -25,7 +27,7 @@ func TestSiteTemplatesSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T) 
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := acme()
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
@@ -92,7 +94,7 @@ func TestSiteTemplatesRenderAgainOnAChangeOfStyleOrPreviewText(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateWelcomeID)}
 
 	restyled, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)),
@@ -119,7 +121,7 @@ func TestSiteTemplatesSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateAuthoredID)}
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateAuthoredID)}
 	read, err := c.SiteTemplatesGet(ctx, get)
 	require.NoError(t, err)
 
@@ -138,7 +140,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.TemplateWelcomeID)}
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme(), ID: idStr(fixtures.TemplateWelcomeID)}
 
 	for _, tc := range []struct {
 		name, doc, path string
@@ -154,14 +156,9 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 			_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Doc: testhelper.SiteBlocks(t, tc.doc)}, params)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Condition(t, func() bool {
-				for path := range testhelper.FieldDetails(refused.Errors) {
-					if len(path) >= len(tc.path) && path[:len(tc.path)] == tc.path {
-						return true
-					}
-				}
-				return false
-			}, "refused under %s: %v", tc.path, testhelper.FieldDetails(refused.Errors))
+			details := testhelper.FieldDetails(refused.Errors)
+			under := lo.SomeBy(lo.Keys(details), func(path string) bool { return strings.HasPrefix(path, tc.path) })
+			assert.True(t, under, "refused under %s: %v", tc.path, details)
 		})
 	}
 
@@ -202,13 +199,13 @@ func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
 	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Blank", Subject: siteapi.NewOptString(""),
 		Doc: siteapi.OptNilEmailBlockArray{Set: true, Null: true},
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Blank", created.Name)
 	assert.Empty(t, created.Subject)
 	assert.Empty(t, created.Body)
 	assert.Nil(t, created.Doc, "a blank form makes no document")
-	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	kit := getBrandKit(t, c, acme())
 	assert.Equal(t, siteapi.HexColor(kit.AccentColor), created.Style.AccentColor)
 }

@@ -27,9 +27,7 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
 
-			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", tc.message)})
-
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			deliverSegmentOK(t, env, tc.message)
 			stored := storedEvents(t, env, tc.action)
 			outcomes := attemptOutcomes(t, env, "segment")
 			assert.Equal(t, []string{tc.recorded}, stored)
@@ -43,9 +41,7 @@ func TestACallTypeThatIsNotRecordedAnswers200RecordsNothingAndShowsAsIgnored(t *
 		t.Run(message, func(t *testing.T) {
 			env := setup(t)
 
-			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", message)})
-
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			deliverSegmentOK(t, env, message)
 			actions, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Select(event.FieldAction).Strings(t.Context())
 			require.NoError(t, err)
 			outcomes := attemptOutcomes(t, env, "segment")
@@ -67,9 +63,9 @@ func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testi
 	_, err = mod.Publish(t.Context(), stark, a.ID, testhelper.AutomationRevisionIn(t.Context(), t, stark, a.ID))
 	require.NoError(t, err)
 
-	late := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_late")})
+	late := deliverSegment(t, env, "track_late")
 	afterLate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
-	live := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_server")})
+	live := deliverSegment(t, env, "track_server")
 	afterLive := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
 
 	require.Equal(t, http.StatusOK, late.Code, late.Body.String())
@@ -105,7 +101,7 @@ func TestARepeatOfAnOrderCompletedChangesNothing(t *testing.T) {
 func TestAnOrderEventWithAnUnknownCurrencyAnswers400WithItsReason(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_order_unknown_currency")})
+	rec := deliverSegment(t, env, "track_order_unknown_currency")
 
 	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	detail := problemOf(t, rec)

@@ -1,0 +1,109 @@
+import { expect, test } from 'vitest'
+
+import type { SegmentCondition } from '../../generated/site/types.gen.ts'
+import { i18n } from '../../i18n.ts'
+import { and, EMPTY_CONDITION, propertyIs } from '../../test/payloads.ts'
+import { conditionText } from './conditionText.ts'
+import type { ConditionWords } from './conditionText.ts'
+
+// The words a Condition is written with, the formats as plain as can be: a day as it is, a number as
+// it is, an amount of minor units as the major ones after the currency.
+const WORDS: ConditionWords = {
+  t: i18n.t,
+  labelOf: (action) => action,
+  formatDay: (day) => day,
+  formatNumber: String,
+  formatMoney: (minorUnits, currency) => `${currency} ${minorUnits / 100}`,
+  timeZone: 'UTC',
+}
+
+const CASES: [string, SegmentCondition, string][] = [
+  ['an empty condition', EMPTY_CONDITION, 'Every contact'],
+  [
+    'the order tests',
+    and(
+      { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2 } },
+      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0, withinDays: 90 } },
+      { kind: 'order', test: { measure: 'count', operator: 'atMost', times: 1 } },
+      {
+        kind: 'order',
+        test: {
+          measure: 'last',
+          when: { kind: 'moment', operator: 'before', at: '2026-03-01T00:00:00Z' },
+        },
+      },
+      { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 } } },
+    ),
+    'At least 2 Orders and No Orders in the last 90 days and At most 1 Order and Last Order placed is before 2026-03-01 and Last Order placed within the last 30 days',
+  ],
+  [
+    'the revenue tests, in their currency',
+    and(
+      {
+        kind: 'order',
+        test: { measure: 'revenue', operator: 'atLeast', amount: 50000, currency: 'EUR' },
+      },
+      {
+        kind: 'order',
+        test: {
+          measure: 'revenue',
+          operator: 'atMost',
+          amount: 1000,
+          currency: 'USD',
+          withinDays: 30,
+        },
+      },
+    ),
+    'Order revenue at least EUR 500 and Order revenue at most USD 10 in the last 30 days',
+  ],
+  [
+    'the tests of every other kind, a nested group in brackets',
+    and(
+      { kind: 'tag', name: 'newsletter', operator: 'has' },
+      {
+        kind: 'group',
+        combinator: 'or',
+        entries: [
+          {
+            kind: 'customField',
+            key: 'plan',
+            test: { kind: 'text', operator: 'eq', value: 'pro' },
+          },
+          { kind: 'attribute', attribute: 'city', test: { kind: 'presence', operator: 'set' } },
+        ],
+      },
+      { kind: 'channelState', channel: 'email', operator: 'is', states: ['may_receive'] },
+      { kind: 'event', action: 'viewed_pricing', operator: 'atLeast', times: 3, withinDays: 30 },
+    ),
+    'Has tag "newsletter" and (plan is "pro" or City is set) and Email state is one of Can receive and Did "viewed_pricing" at least 3 times in the last 30 days',
+  ],
+  [
+    'the line filter of an order test, and the revenue that of Orders with',
+    and(
+      {
+        kind: 'order',
+        test: {
+          measure: 'count',
+          operator: 'atLeast',
+          times: 1,
+          line: and(propertyIs('sku', 'Y')),
+        },
+      },
+      {
+        kind: 'order',
+        test: {
+          measure: 'revenue',
+          operator: 'atLeast',
+          amount: 20000,
+          currency: 'EUR',
+          line: and(propertyIs('category', 'C')),
+        },
+      },
+    ),
+    'At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least EUR 200',
+  ],
+]
+
+test.each(CASES)('writes %s in a line', (_name, condition, line) => {
+  expect(conditionText(WORDS, condition)).toBe(line)
+})

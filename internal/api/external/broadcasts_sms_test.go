@@ -29,7 +29,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	made, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSmsBroadcastInput{
 		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(twilio)),
-		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	tested := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
@@ -74,7 +74,7 @@ func TestExternalSMSBroadcastIsReadAndUpdatedThroughItsOwnEndpoints(t *testing.T
 	updated, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{Content: externalapi.NewOptSmsBroadcastContentInput(untracked)},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(before.Revision)), ID: id})
 	require.NoError(t, err)
-	content := jsonKeys(t, &updated.Content)
+	content := testhelper.JSONKeys(t, &updated.Content)
 
 	assert.True(t, before.Content.LinkTracking)
 	assert.False(t, updated.Content.LinkTracking, "the link tracking written is set")

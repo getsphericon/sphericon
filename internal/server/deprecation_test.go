@@ -12,6 +12,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/server"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // bearerStub admits one token, so a refused request is told from an admitted one.
@@ -33,9 +34,7 @@ func TestADeprecatedOperationAnswersDeprecationAndSunset(t *testing.T) {
 	get := func(path, bearer string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 		req.Header.Set("Authorization", "Bearer "+bearer)
-		rec := httptest.NewRecorder()
-		handler.ServeHTTP(rec, req)
-		return rec
+		return testhelper.ServeHandler(handler, req)
 	}
 
 	for name, rec := range map[string]*httptest.ResponseRecorder{

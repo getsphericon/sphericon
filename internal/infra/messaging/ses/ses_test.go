@@ -16,11 +16,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/propagation"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -622,20 +619,14 @@ func TestMailFrom(t *testing.T) {
 }
 
 func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	otel.SetTracerProvider(tp)
+	recorder := testhelper.RecordSpans(t)
 	reader := sdkmetric.NewManualReader()
-	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
-	otel.SetMeterProvider(mp)
-	otel.SetTextMapPropagator(propagation.TraceContext{})
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "send system email")
-	t.Cleanup(func() { parent.End() })
+	otel.SetMeterProvider(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)))
+	ctx, parent := testhelper.TracedParent(t, "send system email")
 
-	received := make(chan string, 1)
+	received := make(chan trace.SpanContext, 1)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		received <- r.Header.Get("Traceparent")
+		received <- testhelper.RemoteSpan(r)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = fmt.Fprint(w, okBody)
 	}))
@@ -648,15 +639,9 @@ func TestSendTracesAndPropagatesTheSDKCall(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	header := testhelper.Receive(t, received, "SES received the send")
-	remote := trace.SpanContextFromContext(propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{"traceparent": header}))
-	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
-	})
-	require.True(t, ok, "the received traceparent identifies a completed client span")
+	remote := testhelper.Receive(t, received, "SES received the send")
+	span := testhelper.RequireClientSpan(t, recorder, remote, parent.SpanContext())
 	assert.Contains(t, span.Name(), "SendEmail")
-	assert.Equal(t, trace.SpanKindClient, span.SpanKind())
-	assert.Equal(t, parent.SpanContext(), span.Parent())
 
 	var metrics metricdata.ResourceMetrics
 	err = reader.Collect(ctx, &metrics)

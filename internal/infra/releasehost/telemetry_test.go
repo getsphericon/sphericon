@@ -6,14 +6,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/propagation"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
@@ -22,13 +17,8 @@ import (
 )
 
 func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "fetch release")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, parent := testhelper.TracedParent(t, "fetch release")
 
 	type receipt struct {
 		remote trace.SpanContext
@@ -36,8 +26,7 @@ func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.
 	}
 	received := make(chan receipt, 10)
 	observe := func(r *http.Request) {
-		remote := trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
-		received <- receipt{remote: remote, query: r.URL.RawQuery}
+		received <- receipt{remote: testhelper.RemoteSpan(r), query: r.URL.RawQuery}
 	}
 	cdn := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		observe(r)
@@ -71,17 +60,10 @@ func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.
 	require.NoError(t, err)
 	t.Cleanup(release.Cleanup)
 
-	spans := recorder.Ended()
 	for _, query := range []string{"", "", signed, "", signed} {
 		hit := testhelper.Receive(t, received, "the request sent by the traced release client")
 		assert.Equal(t, query, hit.query)
-		span, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
-			return span.SpanContext().WithRemote(true).Equal(hit.remote)
-		})
-		require.True(t, ok, "the received traceparent identifies a completed client span")
-		assert.Equal(t, trace.SpanKindClient, span.SpanKind())
-		assert.Equal(t, parent.SpanContext(), span.Parent())
-		_, hasURL := lo.Find(span.Attributes(), func(a attribute.KeyValue) bool { return a.Key == "url.full" })
-		assert.False(t, hasURL)
+		span := testhelper.RequireClientSpan(t, recorder, hit.remote, parent.SpanContext())
+		assert.NotContains(t, testhelper.AttrKeys(span), attribute.Key("url.full"))
 	}
 }

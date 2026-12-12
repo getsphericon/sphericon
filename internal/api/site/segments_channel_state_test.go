@@ -12,22 +12,32 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// previewVantage previews, in Vantage, a Condition of one leaf, for a test that may expect the
+// tryPreviewIn previews, in a Workspace, a Condition of one leaf, for a test that may expect the
 // refusal.
-func previewVantage(t *testing.T, c *siteapi.Client, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
+func tryPreviewIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
 	t.Helper()
-	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID)})
+		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, leaf)),
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace)})
+}
+
+// previewCountIn is how many Contacts of a Workspace a Condition of one leaf matches.
+func previewCountIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) int32 {
+	t.Helper()
+	out, err := tryPreviewIn(t, c, workspace, leaf)
+	require.NoError(t, err)
+	return out.Count
 }
 
 // countVantage is the count of the Vantage Contacts a channelState leaf selects.
 func countVantage(t *testing.T, c *siteapi.Client, leaf string) int32 {
 	t.Helper()
-	res, err := previewVantage(t, c, leaf)
-	require.NoError(t, err)
-	return res.Count
+	return previewCountIn(t, c, fixtures.VantageID, leaf)
+}
+
+// channelStateLeaf is a channelState leaf of one Channel and one state.
+func channelStateLeaf(channel, state string) string {
+	return `{"kind":"channelState","channel":"` + channel + `","operator":"is","states":["` + state + `"]}`
 }
 
 // Vantage holds one Contact per Channel state (fixtures/contacts.yml): reachable everywhere,
@@ -39,21 +49,21 @@ func TestASegmentCountsTheContactsInEachChannelState(t *testing.T) {
 	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
 	counts := map[string]int32{
-		"email may_receive":           countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["may_receive"]}`),
-		"email needs_confirmation":    countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["needs_confirmation"]}`),
-		"email opted_out":             countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["opted_out"]}`),
-		"email suppressed":            countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["suppressed"]}`),
-		"email none":                  countVantage(t, c, `{"kind":"channelState","channel":"email","operator":"is","states":["none"]}`),
-		"sms may_receive":             countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}`),
-		"sms needs_confirmation":      countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"is","states":["needs_confirmation"]}`),
-		"sms opted_out":               countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"is","states":["opted_out"]}`),
-		"sms suppressed":              countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"is","states":["suppressed"]}`),
-		"sms none":                    countVantage(t, c, `{"kind":"channelState","channel":"sms","operator":"is","states":["none"]}`),
-		"telegram may_receive":        countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"is","states":["may_receive"]}`),
-		"telegram needs_confirmation": countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"is","states":["needs_confirmation"]}`),
-		"telegram opted_out":          countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"is","states":["opted_out"]}`),
-		"telegram suppressed":         countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"is","states":["suppressed"]}`),
-		"telegram none":               countVantage(t, c, `{"kind":"channelState","channel":"telegram","operator":"is","states":["none"]}`),
+		"email may_receive":           countVantage(t, c, channelStateLeaf("email", "may_receive")),
+		"email needs_confirmation":    countVantage(t, c, channelStateLeaf("email", "needs_confirmation")),
+		"email opted_out":             countVantage(t, c, channelStateLeaf("email", "opted_out")),
+		"email suppressed":            countVantage(t, c, channelStateLeaf("email", "suppressed")),
+		"email none":                  countVantage(t, c, channelStateLeaf("email", "none")),
+		"sms may_receive":             countVantage(t, c, channelStateLeaf("sms", "may_receive")),
+		"sms needs_confirmation":      countVantage(t, c, channelStateLeaf("sms", "needs_confirmation")),
+		"sms opted_out":               countVantage(t, c, channelStateLeaf("sms", "opted_out")),
+		"sms suppressed":              countVantage(t, c, channelStateLeaf("sms", "suppressed")),
+		"sms none":                    countVantage(t, c, channelStateLeaf("sms", "none")),
+		"telegram may_receive":        countVantage(t, c, channelStateLeaf("telegram", "may_receive")),
+		"telegram needs_confirmation": countVantage(t, c, channelStateLeaf("telegram", "needs_confirmation")),
+		"telegram opted_out":          countVantage(t, c, channelStateLeaf("telegram", "opted_out")),
+		"telegram suppressed":         countVantage(t, c, channelStateLeaf("telegram", "suppressed")),
+		"telegram none":               countVantage(t, c, channelStateLeaf("telegram", "none")),
 	}
 
 	assert.Equal(t, map[string]int32{
@@ -98,7 +108,7 @@ func refusedVantage(t *testing.T, env *testhelper.TestEnv, leaf string) error {
 	edited := env.SiteActorVia(t, fixtures.VantageOwnerVeraEmail, testhelper.EditBody(func(body map[string]any) {
 		body["condition"] = testhelper.NestedCondition(t, leaf)
 	}))
-	_, err := previewVantage(t, edited, `{"kind":"tag","name":"vip","operator":"has"}`)
+	_, err := tryPreviewIn(t, edited, fixtures.VantageID, `{"kind":"tag","name":"vip","operator":"has"}`)
 	return err
 }
 

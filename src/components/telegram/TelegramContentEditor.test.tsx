@@ -10,7 +10,7 @@ import {
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
+import { pictureFile, servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -47,7 +47,7 @@ function Harness({
 }
 
 // The editor reads the Workspace (whether pictures may be uploaded), so it is mounted in its route.
-async function renderWithProviders(ui: ReactElement) {
+async function renderEditor(ui: ReactElement) {
   const { screen } = await renderWithRouter(ui, routeMount(workspaceRoute, { workspaceId: '1' }))
   return screen
 }
@@ -55,12 +55,12 @@ async function renderWithProviders(ui: ReactElement) {
 test('a text over the limit is refused as a message, and under a smaller caption limit with an image', async () => {
   const long = 'x'.repeat(1100)
 
-  const asText = await renderWithProviders(<Harness initial={{ ...BASE, text: long }} />)
+  const asText = await renderEditor(<Harness initial={{ ...BASE, text: long }} />)
   await expect.element(asText.getByText('1,100 / 4,096')).toBeVisible()
   await expect.element(asText.getByText(/in a message/)).not.toBeInTheDocument()
   await asText.unmount()
 
-  const asCaption = await renderWithProviders(
+  const asCaption = await renderEditor(
     <Harness initial={{ ...BASE, text: long, imageUrl: 'https://cdn.example.com/a.png' }} />,
   )
   await expect.element(asCaption.getByText('1,100 / 1,024')).toBeVisible()
@@ -68,7 +68,7 @@ test('a text over the limit is refused as a message, and under a smaller caption
 })
 
 test('link buttons are added, edited and removed', async () => {
-  const screen = await renderWithProviders(<Harness initial={BASE} />)
+  const screen = await renderEditor(<Harness initial={BASE} />)
 
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByLabelText('Button 1 label').fill('Open')
@@ -81,7 +81,7 @@ test('link buttons are added, edited and removed', async () => {
 })
 
 test('a merge tag is inserted into the text', async () => {
-  const screen = await renderWithProviders(<Harness initial={BASE} />)
+  const screen = await renderEditor(<Harness initial={BASE} />)
 
   await screen.getByText('Insert a merge tag').click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
@@ -97,7 +97,7 @@ test('a merge tag is inserted into the text', async () => {
 // another field changed keeps that field.
 test('typing keeps what was set elsewhere in the message', async () => {
   const onChange = vi.fn<(next: TelegramContentValue) => void>()
-  const screen = await renderWithProviders(<Harness initial={BASE} onChange={onChange} />)
+  const screen = await renderEditor(<Harness initial={BASE} onChange={onChange} />)
 
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByLabelText('Button 1 label').fill('Open')
@@ -113,7 +113,7 @@ test('typing keeps what was set elsewhere in the message', async () => {
 
 test('the toolbar formats the text, which is stored as Telegram HTML', async () => {
   const onChange = vi.fn<(next: TelegramContentValue) => void>()
-  const screen = await renderWithProviders(<Harness initial={BASE} onChange={onChange} />)
+  const screen = await renderEditor(<Harness initial={BASE} onChange={onChange} />)
 
   await screen.getByRole('textbox', { name: 'Message' }).fill('Hello ')
   await screen.getByRole('button', { name: 'Bold' }).click()
@@ -134,7 +134,7 @@ test('the Preview shows the text as the server renders the unsaved one, with its
     handleSiteTelegramPreviewRender(recording(previews, { text: '<b>Hi ALEX</b> in Berlin' })),
   )
   const text = '<b>Hi {{ first_name | upcase }}</b>{% if country %} in Berlin{% endif %}'
-  const screen = await renderWithProviders(
+  const screen = await renderEditor(
     <Harness
       initial={{ ...BASE, text, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }}
     />,
@@ -156,7 +156,7 @@ test('a text the server cannot render is refused with its reason in the Preview'
       }),
     ),
   )
-  const screen = await renderWithProviders(<Harness initial={{ ...BASE, text: 'Hi {% if %}' }} />)
+  const screen = await renderEditor(<Harness initial={{ ...BASE, text: 'Hi {% if %}' }} />)
 
   await screen.getByRole('button', { name: 'Preview' }).click()
 
@@ -167,7 +167,7 @@ test('a text the server cannot render is refused with its reason in the Preview'
 
 test('the unsubscribe button is part of the content and shows last in the preview', async () => {
   worker.use(handleSiteTelegramPreviewRender({ body: { text: '' } }))
-  const screen = await renderWithProviders(
+  const screen = await renderEditor(
     <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
   )
 
@@ -187,7 +187,7 @@ test('a picture dropped on the text becomes the image', async () => {
   worker.use(handleSiteWorkspacesList({ body: [workspacePayload({ id: '1' })] }))
   servePictureUploads()
   const onChange = vi.fn<(next: TelegramContentValue) => void>()
-  const screen = await renderWithProviders(<Harness initial={BASE} onChange={onChange} />)
+  const screen = await renderEditor(<Harness initial={BASE} onChange={onChange} />)
   const text = screen.getByRole('textbox', { name: 'Message' })
   await expect.element(text).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Add an image' })).toBeVisible()
@@ -196,9 +196,7 @@ test('a picture dropped on the text becomes the image', async () => {
   // ProseMirror takes a drop at a position of the text: the first line's.
   const { x, y } = target.getBoundingClientRect()
   const dataTransfer = new DataTransfer()
-  dataTransfer.items.add(
-    new File([new Uint8Array([137, 80, 78, 71])], 'a.png', { type: 'image/png' }),
-  )
+  dataTransfer.items.add(pictureFile('a.png'))
   target.dispatchEvent(
     new DragEvent('drop', {
       dataTransfer,

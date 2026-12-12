@@ -26,7 +26,7 @@ const (
 // saveSplit creates an Automation whose root path holds the Split written as doc, then a wait.
 func saveSplit(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Splits", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
 			testhelper.ExternalSplit(t, doc),

@@ -3,7 +3,6 @@ package site_test
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 
 	"github.com/samber/lo"
@@ -36,7 +35,7 @@ func optOutParams(workspaceID, contactID int64) siteapi.SiteContactOptOutsCreate
 // acmeChannelOf is one Channel's entry in an Acme Contact's consent read.
 func acmeChannelOf(t *testing.T, c *siteapi.Client, contactID int64, ch siteapi.ChannelStateChannel) siteapi.ChannelConsent {
 	t.Helper()
-	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}, ch)
+	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](contactID)}, ch)
 }
 
 // nextSend is the Send eligibility of the next marketing send of src to the Destination on the
@@ -97,7 +96,7 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 	enrollment := siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID),
+		WorkspaceId: acme(), AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationWelcomeSeriesID),
 		EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunWelcomeWaitingLaterID),
 	}
 	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
@@ -184,8 +183,8 @@ func TestTheSMSOptOutOperationIsGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	path := fmt.Sprintf("/site/workspaces/%d/contacts/%d/sms-opt-outs", fixtures.AcmeID, fixtures.ContactTexterID)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, nil)
-	req.AddCookie(testhelper.RequestCookie("JWT", token))
 
-	assert.Equal(t, http.StatusNotFound, env.Serve(req).Code)
+	rec := sendWithSession(t, env, http.MethodPost, path, token, "")
+
+	assert.Equal(t, http.StatusNotFound, rec.Code)
 }

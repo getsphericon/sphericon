@@ -5,13 +5,8 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/propagation"
-	sdktrace "go.opentelemetry.io/otel/sdk/trace"
-	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
@@ -19,13 +14,8 @@ import (
 )
 
 func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "sign in")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, parent := testhelper.TracedParent(t, "sign in")
 
 	type request struct {
 		path   string
@@ -33,8 +23,7 @@ func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
 	}
 	received := make(chan request, 10)
 	fake := testhelper.NewFakeSignin(t, func(r *http.Request) {
-		remote := trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
-		received <- request{path: r.URL.Path, remote: remote}
+		received <- request{path: r.URL.Path, remote: testhelper.RemoteSpan(r)}
 	})
 	env := testhelper.Setup(t, testhelper.WithSigninGitHub(fake))
 	providers := testhelper.Module[*signinprovider.Providers](env)
@@ -50,36 +39,24 @@ func TestTheSignInClientTracesTheProviderExchange(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, email, profile.Email)
 
-	spans := recorder.Ended()
 	wantPaths := []string{"/token", "/user", "/user/emails"}
 	paths := make([]string, 0, len(wantPaths))
 	for range wantPaths {
 		hit := testhelper.Receive(t, received, "the sign-in provider received a request")
 		paths = append(paths, hit.path)
-		span, ok := lo.Find(spans, func(span sdktrace.ReadOnlySpan) bool {
-			return span.SpanContext().WithRemote(true).Equal(hit.remote)
-		})
-		require.True(t, ok, "the received traceparent identifies a completed client span")
-		assert.Equal(t, trace.SpanKindClient, span.SpanKind())
-		assert.Equal(t, parent.SpanContext(), span.Parent())
+		testhelper.RequireClientSpan(t, recorder, hit.remote, parent.SpanContext())
 	}
 	assert.ElementsMatch(t, wantPaths, paths)
 }
 
 func TestSharedGoogleSigningKeysAreFetchedOutsideTheCallbackTrace(t *testing.T) {
-	testhelper.IsolateOtel(t)
-	recorder := tracetest.NewSpanRecorder()
-	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	propagator := propagation.TraceContext{}
-	otel.SetTracerProvider(tp)
-	otel.SetTextMapPropagator(propagator)
-	ctx, parent := tp.Tracer("test").Start(t.Context(), "Google callback")
-	t.Cleanup(func() { parent.End() })
+	recorder := testhelper.RecordSpans(t)
+	ctx, _ := testhelper.TracedParent(t, "Google callback")
 
 	keys := make(chan trace.SpanContext, 1)
 	fake := testhelper.NewFakeSignin(t, func(r *http.Request) {
 		if r.URL.Path == "/keys" {
-			keys <- trace.SpanContextFromContext(propagator.Extract(r.Context(), propagation.HeaderCarrier(r.Header)))
+			keys <- testhelper.RemoteSpan(r)
 		}
 	})
 	env := testhelper.Setup(t, testhelper.WithSignin(fake))
@@ -97,10 +74,7 @@ func TestSharedGoogleSigningKeysAreFetchedOutsideTheCallbackTrace(t *testing.T) 
 	assert.Equal(t, email, profile.Email)
 
 	remote := testhelper.Receive(t, keys, "Google received the shared keys request")
-	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
-		return span.SpanContext().WithRemote(true).Equal(remote)
-	})
-	require.True(t, ok, "the received traceparent identifies a completed client span")
+	span := testhelper.SpanByRemote(t, recorder, remote)
 	hasParent := span.Parent().IsValid()
 	assert.False(t, hasParent, "the shared fetch cannot belong to an individual callback")
 }

@@ -35,33 +35,35 @@ func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...preset.Kind) {
 	}
 }
 
+// rateCounts are the Complaint rate's counts: the complaints and the mail they are counted against.
+type rateCounts struct{ Complaints, Counted int }
+
 // complaintRate is the Complaint rate's counts of news.acme.com around now.
-func (r *bounceRun) complaintRate(t *testing.T) (complaints, counted int) {
+func (r *bounceRun) complaintRate(t *testing.T) rateCounts {
 	t.Helper()
 	return r.complaintRateAt(t, r.clock.Now())
 }
 
 // complaintRateAt is the Complaint rate's counts of news.acme.com in the hour around at.
-func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) (complaints, counted int) {
+func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) rateCounts {
 	t.Helper()
 	rates, err := testhelper.Module[*reputation.Module](r.env).Rates(t.Context(), r.scope, reputation.Window{Since: at.Add(-time.Hour), Until: at.Add(time.Hour)})
 	require.NoError(t, err)
 	for _, d := range rates {
 		if d.Domain.Domain == "news.acme.com" {
-			return d.Complaint.Numerator, d.Complaint.Denominator
+			return rateCounts{Complaints: d.Complaint.Numerator, Counted: d.Complaint.Denominator}
 		}
 	}
 	require.FailNow(t, "news.acme.com is not listed")
-	return 0, 0
+	return rateCounts{}
 }
 
 func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
 
 	r.reportMail(t, "ses") // preset ses reports complaints and deliveries
-	complaints, counted := r.complaintRate(t)
-	require.Equal(t, 1, complaints)
-	require.Equal(t, 1, counted)
+	got := r.complaintRate(t)
+	require.Equal(t, rateCounts{Complaints: 1, Counted: 1}, got)
 }
 
 func TestComplaintRateKeepsTheFigureOfANoticeWhenItsSourceStopsReporting(t *testing.T) {
@@ -77,19 +79,16 @@ func TestComplaintRateKeepsTheFigureOfANoticeWhenItsSourceStopsReporting(t *test
 	r.clock.Set(later)
 	r.reportMail(t, "after")
 
-	complaints, counted := r.complaintRateAt(t, arrived)
-	require.Equal(t, 1, complaints)
-	require.Equal(t, 1, counted)
-	complaints, counted = r.complaintRateAt(t, later)
-	require.Zero(t, complaints)
-	require.Zero(t, counted)
+	atArrival := r.complaintRateAt(t, arrived)
+	afterwards := r.complaintRateAt(t, later)
+	require.Equal(t, rateCounts{Complaints: 1, Counted: 1}, atArrival)
+	require.Zero(t, afterwards)
 }
 
 func TestComplaintRateLeavesOutMailOfAnIntegrationWithNoPreset(t *testing.T) {
 	r := newRateRun(t, "someone@yahoo-hosted.test")
 	r.preset = ""
 	r.reportMail(t, "none")
-	complaints, counted := r.complaintRate(t)
-	require.Zero(t, complaints)
-	require.Zero(t, counted)
+	got := r.complaintRate(t)
+	require.Zero(t, got)
 }

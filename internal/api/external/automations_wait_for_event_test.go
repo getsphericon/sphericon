@@ -52,7 +52,7 @@ func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.E
 		steps = append(steps, testhelper.ExternalWaitForEvent(t, doc))
 	}
 	steps = append(steps, externalapi.WaitStepInput{Seconds: 60})
-	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for a purchase", Trigger: testhelper.ExternalTrigger("signup"), ExitEvents: exits,
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
 	}, externalapi.AutomationsCreateParams{}))
@@ -65,7 +65,7 @@ func editSteps(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	for i, doc := range docs {
 		steps[i] = testhelper.ExternalWaitForEvent(t, doc)
 	}
-	return resourceOf[externalapi.AutomationResource](c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
+	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
 	}, externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
@@ -222,7 +222,7 @@ func openWait(unknown string) string {
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
-	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(welcome, testhelper.ExternalWaitForEvent(t, doc))),
 	}, externalapi.AutomationsCreateParams{}))

@@ -29,6 +29,7 @@ import { AutomationEditPage } from '../pages/automations/edit.tsx'
 import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import {
   eventActions,
+  eventTrigger,
   NO_AUTOMATION_REPORT,
   NO_DRAFT_REVIEW,
   page as pageOf,
@@ -50,15 +51,13 @@ export const AUTOMATION_EDIT = routeMount(automationsEditRoute, {
   automationId: testId(5),
 })
 
-// An Event trigger that enrolls a Contact once, then not again for an hour.
-export function eventTrigger(action: string): AutomationTrigger {
-  return { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' }
-}
-
 // The Automation as the API returns it before it was ever published: a draft over `steps`.
 export function draftAutomation(
   steps: AutomationStep[],
-  { trigger = eventTrigger('order.paid'), name = 'Welcome flow' } = {},
+  {
+    trigger = eventTrigger('order.paid'),
+    name = 'Welcome flow',
+  }: { trigger?: AutomationTrigger; name?: string } = {},
 ): SiteAutomationResource {
   return {
     archivedAt: null,
@@ -175,3 +174,5 @@ export function panelOf(screen: Screen, kind: string) {
 export async function save(screen: Screen) {
   await screen.getByRole('button', { name: 'Save' }).click()
 }
+
+export { eventTrigger }

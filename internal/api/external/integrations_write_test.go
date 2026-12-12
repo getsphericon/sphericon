@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -31,6 +32,18 @@ func smtpConfig(host string) externalapi.SmtpConfigInput {
 	}
 }
 
+// updateParams addresses Integration id with the revision it has now.
+func updateParams(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id externalapi.EntityId) externalapi.IntegrationsUpdateParams {
+	t.Helper()
+	return externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))}
+}
+
+func sesConfig() externalapi.CreateSesConfigInput {
+	return externalapi.CreateSesConfigInput{
+		Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
+	}
+}
+
 func smtpInput(host string) externalapi.CreateIntegrationConfigInput {
 	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewSmtpConfigInputCreateIntegrationConfigInputSum(smtpConfig(host))}
 }
@@ -53,7 +66,7 @@ func TestExternalIntegrationsWritesNeedTheWriteScope(t *testing.T) {
 	_, err := reader.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "x", Config: smtpInput("smtp.example.com")}, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	_, err = reader.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+	_, err = reader.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, updateParams(ctx, t, env, id))
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	_, err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: id})
@@ -138,7 +151,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 
 	res, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed"), Enabled: externalapi.NewOptBool(false),
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(externalapi.MaxPerSecond(5)),
-	}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+	}, updateParams(ctx, t, env, id))
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", res.Response.Name)
 	assert.False(t, res.Response.Enabled)
@@ -157,7 +170,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	cfg := blankPassword("smtp.example.com")
 	edited, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(cfg),
 		MaxPerSecond: externalapi.OptNilMaxPerSecond{Null: true, Set: true},
-	}, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+	}, updateParams(ctx, t, env, id))
 	require.NoError(t, err)
 	res = edited
 	got, ok := res.Response.Config.OneOf.GetSmtpConfig()
@@ -170,7 +183,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	// Pointing the Integration at another host without the password is refused: the stored
 	// secret is never sent to a destination it was not saved for.
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(blankPassword("attacker.example"))},
-		externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+		updateParams(ctx, t, env, id))
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	// A config of the other provider kind is refused.
@@ -178,7 +191,7 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 		Kind: externalapi.SesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
 	})}
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(sesCfg)},
-		externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+		updateParams(ctx, t, env, id))
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -192,7 +205,7 @@ func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	_, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{ID: globex})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, externalapi.IntegrationsUpdateParams{ID: globex, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(globex)))})
+	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, updateParams(ctx, t, env, globex))
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: globex})
@@ -212,10 +225,8 @@ func TestExternalIntegrationsSESNamesItsSNSTopicInTheParams(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	ses := func(topic string) *externalapi.CreateIntegrationInput {
 		return &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("SES " + topic),
-			Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
-				Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
-			})},
+			Name:   externalapi.Name("SES " + topic),
+			Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(sesConfig())},
 			Preset: externalapi.NewOptNilString("ses"),
 			Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"topic_arn": jx.Raw(strconv.Quote(topic))}),
 		}
@@ -251,12 +262,11 @@ func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	env.SES.SetConfigurationSetMissing(true)
 
+	marketing := sesConfig()
+	marketing.ConfigurationSet = externalapi.NewOptNilSesConfigurationSetName("marketing")
 	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name: externalapi.Name("SES marketing"),
-		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(externalapi.CreateSesConfigInput{
-			Kind: externalapi.CreateSesConfigInputKindSes, Region: "eu-west-1", AccessKeyId: "AKIAXXXX", SecretAccessKey: "s", From: "a@acme.test",
-			ConfigurationSet: externalapi.NewOptNilSesConfigurationSetName("marketing"),
-		})},
+		Name:   externalapi.Name("SES marketing"),
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewCreateSesConfigInputCreateIntegrationConfigInputSum(marketing)},
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", string(created.Response.Config.OneOf.SesConfig.ConfigurationSet.Or("")))
@@ -382,7 +392,7 @@ func TestExternalIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
 
 	save := func(id externalapi.EntityId, cfg externalapi.IntegrationConfigInput) error {
 		_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(cfg)},
-			externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+			updateParams(ctx, t, env, id))
 		return err
 	}
 	amazon := externalapi.IntegrationConfigInput{OneOf: externalapi.NewSesConfigInputIntegrationConfigInputSum(externalapi.SesConfigInput{

@@ -48,9 +48,7 @@ func starkContact(t *testing.T, env *testhelper.TestEnv, subjectID string) *ent.
 func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_new_user")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_new_user")
 	c := starkContact(t, env, "user-ada")
 	assert.Equal(t, contact.SourceEventSource, c.Source)
 	assert.Equal(t, "ada.lovelace@example.com", *c.Email)
@@ -67,9 +65,7 @@ func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *tes
 func TestAnIdentifyOfAKnownContactFillsOnlyWhatIsEmptyAndMovesNoAliasKey(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_existing_user")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_existing_user")
 	c := starkContact(t, env, "user-1")
 	assert.Equal(t, "Berlin", *c.City, "an empty attribute is filled")
 	assert.Equal(t, "Clear", *c.FirstName, "a set attribute is left")
@@ -81,9 +77,7 @@ func TestAnIdentifyOfAKnownContactFillsOnlyWhatIsEmptyAndMovesNoAliasKey(t *test
 func TestAnIdentifyWithAnAddressWithoutMailCreatesTheContactWithoutIt(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_no_mail_domain")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_no_mail_domain")
 	c := starkContact(t, env, "user-grace")
 	assert.Nil(t, c.Email)
 	assert.Equal(t, "Grace", *c.FirstName)
@@ -92,9 +86,7 @@ func TestAnIdentifyWithAnAddressWithoutMailCreatesTheContactWithoutIt(t *testing
 func TestAnIdentifyWithAnAddressAlreadyHeldPassesTheMailCheck(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"identify","userId":"user-held","traits":{"email":"` + fixtures.ContactStarkFullEmail + `"}}`})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"identify","userId":"user-held","traits":{"email":"` + fixtures.ContactStarkFullEmail + `"}}`})
 	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkFullID)
 	require.NoError(t, err)
 	assert.Equal(t, "user-1", *c.SubjectID, "the Contact that holds the address is the one named, and it keeps its Subject ID")
@@ -104,7 +96,7 @@ func TestAnIdentifyThatNamesNoAliasKeyAnswers400WithItsReasonAndCreatesNothing(t
 	env := setup(t)
 	before := starkContactIDs(t, env)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_no_alias_key")})
+	rec := deliverSegment(t, env, "identify_no_alias_key")
 
 	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	detail := problemOf(t, rec)
@@ -149,9 +141,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 			env := setup(t)
 			declareServerOnly(t, env, tc.serverOnly)
 
-			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_existing_user")})
-
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			deliverSegmentOK(t, env, "identify_existing_user")
 			c := starkContact(t, env, "user-1")
 			assert.Equal(t, tc.firstName, *c.FirstName)
 			assert.Equal(t, tc.city, c.City)
@@ -173,9 +163,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExisting
 			env := setup(t)
 			declareServerOnly(t, env, tc.serverOnly)
 
-			rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
-
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
 			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")

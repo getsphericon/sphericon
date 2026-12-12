@@ -116,12 +116,12 @@ func TestExternalBroadcastSegmentIsChangedToAnotherSegment(t *testing.T) {
 	assert.Equal(t, proSegment, id)
 	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Response.Status, "setting a Segment never sends or schedules")
 
-	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)},
+	changed, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)), changed.Response.SegmentId)
+	assert.Equal(t, externalapi.NewNilEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)), changed.Response.SegmentId)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](999999)},
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(999999)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
@@ -195,7 +195,7 @@ func TestExternalBroadcastReport(t *testing.T) {
 	assert.EqualValues(t, 11, sr.Response.SentCount)
 	assert.EqualValues(t, 5, sr.Response.OpenedCount.Value.Value)
 	assert.EqualValues(t, 2, sr.Response.ClickedCount)
-	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastCancelledID)})
+	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastCancelledID)})
 	require.NoError(t, err)
 	require.False(t, cancelled.Response.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")
 	assert.Zero(t, cancelled.Response.MachineOpenedCount.Value.Value)
@@ -214,11 +214,11 @@ func TestExternalBroadcastsRequireScopes(t *testing.T) {
 	require.NoError(t, err)
 
 	// ...but cannot write, set the Segment or test-send.
-	_, err = testhelper.CreateEmailBroadcast(ctx, readOnly, &externalapi.CreateEmailBroadcastInput{Name: "x", SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID))})
+	_, err = testhelper.CreateEmailBroadcast(ctx, readOnly, &externalapi.CreateEmailBroadcastInput{Name: "x", SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = testhelper.UpdateEmailBroadcast(ctx, readOnly, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)},
+	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = testhelper.TestSendEmailBroadcast(ctx, readOnly, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
@@ -275,12 +275,12 @@ func TestExternalBroadcastScheduleRefusesWhatCannotBeScheduled(t *testing.T) {
 
 	_, err := c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(sentBroadcast))))), ID: sentBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "a sent broadcast is history")
-	_, err = c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(1), ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(1), ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "nothing to unschedule on a draft")
-	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -289,7 +289,7 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	// The Globex tenant's committed broadcast and segment.
-	foreignID := testhelper.EID[externalapi.EntityId](fixtures.BroadcastGlobexID)
+	foreignID := entityIDString(fixtures.BroadcastGlobexID)
 	foreignSegID := int64(fixtures.SegmentGlobexID)
 
 	c := env.ExternalScoped(t, authorScopes...) // bound to workspace 1
@@ -311,11 +311,11 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 	_, err = testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages())
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(foreignID))))), ID: foreignID})
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(foreignID))))), ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	// Another workspace's segment cannot be the Segment of our broadcast.
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: testhelper.EID[externalapi.EntityId](foreignSegID)},
+	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(foreignSegID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
@@ -401,7 +401,7 @@ func TestExternalBroadcastCancelRefusesWhatIsNotSending(t *testing.T) {
 		_, err := c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: id})
 		testhelper.ExternalRefusal(t, err, http.StatusConflict, "broadcast %d", id)
 	}
-	_, err = c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 }

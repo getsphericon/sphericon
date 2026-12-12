@@ -120,7 +120,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 			PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
 			Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, doc),
 		}),
-		SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+		SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Response.Content.Body, "Hello {{ first_name }}")

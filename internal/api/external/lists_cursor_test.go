@@ -192,11 +192,8 @@ func TestExternalBoundedListsAnswerEveryItemInOneResponse(t *testing.T) {
 	assertOnlyItems(t, &rates.Response)
 }
 
-func assertOnlyItems(t *testing.T, body any) {
+func assertOnlyItems(t *testing.T, body json.Marshaler) {
 	t.Helper()
-	raw, err := json.Marshal(body)
-	require.NoError(t, err)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(raw, &fields))
-	assert.ElementsMatch(t, []string{"items"}, lo.Keys(fields))
+	keys := testhelper.JSONKeys(t, body)
+	assert.Equal(t, []string{"items"}, keys)
 }

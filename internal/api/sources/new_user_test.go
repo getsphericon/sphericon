@@ -41,9 +41,7 @@ func eventSourceSubjects(t *testing.T, env *testhelper.TestEnv) []string {
 func TestATrackOfAnUnknownUserCreatesItsContactAsAClaimAndRecordsTheEventOnIt(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_new_user_email")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_new_user_email")
 	c := starkContact(t, env, "user-grace")
 	assert.Equal(t, contact.SourceEventSource, c.Source)
 	assert.Equal(t, "grace.hopper@example.com", *c.Email)
@@ -56,9 +54,7 @@ func TestATrackOfAnUnknownUserCreatesItsContactAsAClaimAndRecordsTheEventOnIt(t 
 func TestATrackOfAnUnknownUserLeavesOffAnEmailAtADomainWithoutMail(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_new_user_no_mail_domain")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_new_user_no_mail_domain")
 	c := starkContact(t, env, "user-edsger")
 	assert.Nil(t, c.Email)
 	got := eventsOf(t, env, "user-edsger")
@@ -68,9 +64,7 @@ func TestATrackOfAnUnknownUserLeavesOffAnEmailAtADomainWithoutMail(t *testing.T)
 func TestATrackOfAnUnknownUserWithoutAnEmailCreatesItsContactAlone(t *testing.T) {
 	env := setup(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_unknown_user")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "track_unknown_user")
 	c := starkContact(t, env, "nobody-has-this-id")
 	assert.Equal(t, contact.SourceEventSource, c.Source)
 	assert.Nil(t, c.Email)
@@ -79,9 +73,7 @@ func TestATrackOfAnUnknownUserWithoutAnEmailCreatesItsContactAlone(t *testing.T)
 func TestAPageAndAScreenOfAnUnknownUserCreateItsContact(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "screen_new_user")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "screen_new_user")
 	screened := starkContact(t, env, "user-screen")
 	assert.Equal(t, contact.SourceEventSource, screened.Source)
 	got := eventsOf(t, env, "user-screen")
@@ -92,8 +84,7 @@ func TestTwoTracksOfTheSameNewUserMakeOneContact(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
 
 	for _, message := range []string{"track_new_user_email", "track_new_user_again"} {
-		rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", message)})
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		deliverSegmentOK(t, env, message)
 	}
 
 	subjects := eventSourceSubjects(t, env)
@@ -125,11 +116,9 @@ func TestTracksOfTheSameNewUserAtOnceMakeOneContact(t *testing.T) {
 
 func TestAnIdentifyAfterATrackOfANewUserFillsTheContactsEmptyAttributes(t *testing.T) {
 	env := setup(t, mailAt(t, "example.com"))
-	deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "track_unknown_user")})
+	deliverSegment(t, env, "track_unknown_user")
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: recorded(t, "segment", "identify_after_track")})
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	deliverSegmentOK(t, env, "identify_after_track")
 	c := starkContact(t, env, "nobody-has-this-id")
 	assert.Equal(t, "Ada", *c.FirstName)
 	assert.Nil(t, c.Email, "a claim moves no alias key onto a Contact that exists (ADR 0171)")

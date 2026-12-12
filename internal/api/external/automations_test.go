@@ -61,7 +61,7 @@ func TestExternalAutomationsRead(t *testing.T) {
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.RemoveTagStepAutomationStepSum}, taggedTypes)
 	assert.Equal(t, "engaged", steps[0].OneOf.ApplyTagStep.Tag)
 
-	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	denied := env.ExternalScoped(t, apitokens.ScopeContactsRead)
@@ -141,7 +141,7 @@ func TestExternalAutomationsPublishNeedsThePublishScope(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.AutomationStatusActive, read.Response.Status)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](999999), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(999999)))})
+	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(999999), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(999999)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

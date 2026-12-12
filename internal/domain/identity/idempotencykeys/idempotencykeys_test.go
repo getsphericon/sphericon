@@ -32,6 +32,29 @@ var (
 	otherAnswer = idempotencykeys.Answer{Status: 201, Headers: map[string][]string{"Location": {"/api/contacts/8"}}, Body: []byte(`{"id":"8"}`)}
 )
 
+// firstRequest is the request most tests make: the production token's key "k1".
+var firstRequest = idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+
+// withHash is the request of the same key that asks for something else.
+func withHash(req idempotencykeys.Request, hash string) idempotencykeys.Request {
+	req.Hash = hash
+	return req
+}
+
+// withKey is the same request under another key.
+func withKey(req idempotencykeys.Request, key string) idempotencykeys.Request {
+	req.Key = key
+	return req
+}
+
+// refusalOf is the refusal err is.
+func refusalOf(t *testing.T, err error) *validation.RefusalError {
+	t.Helper()
+	refusal, ok := errors.AsType[*validation.RefusalError](err)
+	require.True(t, ok)
+	return refusal
+}
+
 // answers is a request that answers a and asks for it to be kept.
 func answers(a idempotencykeys.Answer) func(context.Context) (idempotencykeys.Answer, bool) {
 	return func(context.Context) (idempotencykeys.Answer, bool) { return a, true }
@@ -39,7 +62,7 @@ func answers(a idempotencykeys.Answer) func(context.Context) (idempotencykeys.An
 
 func TestTheFirstRequestOfAKeyRunsAndItsRepeatGetsTheStoredAnswer(t *testing.T) {
 	_, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 
 	first, err := keys.Run(t.Context(), s, req, answers(answer))
 	require.NoError(t, err)
@@ -52,15 +75,14 @@ func TestTheFirstRequestOfAKeyRunsAndItsRepeatGetsTheStoredAnswer(t *testing.T) 
 
 func TestARepeatWithAnotherRequestIsRefusedWithItsCodeOnceTheFirstHasFinished(t *testing.T) {
 	_, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 	_, err := keys.Run(t.Context(), s, req, answers(answer))
 	require.NoError(t, err)
 
-	other, err := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: req.TokenID, Key: "k1", Hash: "another"}, answers(otherAnswer))
+	other, err := keys.Run(t.Context(), s, withHash(req, "another"), answers(otherAnswer))
 
 	require.ErrorIs(t, err, idempotencykeys.ErrReused)
-	refusal, ok := errors.AsType[*validation.RefusalError](err)
-	require.True(t, ok)
+	refusal := refusalOf(t, err)
 	assert.Equal(t, validation.CodeIdempotencyKeyReused, refusal.Code())
 	assert.Equal(t, validation.KindUnprocessable, refusal.Kind())
 	assert.Equal(t, idempotencykeys.Outcome{}, other, "the other request did not run")
@@ -70,19 +92,18 @@ func TestARepeatWithAnotherRequestIsRefusedWithItsCodeOnceTheFirstHasFinished(t 
 // refused as it is once the first has finished.
 func TestARepeatWhileTheFirstRequestRunsIsRefused(t *testing.T) {
 	_, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 	var same, other error
 
 	_, err := keys.Run(t.Context(), s, req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
 		_, same = keys.Run(ctx, s, req, answers(otherAnswer))
-		_, other = keys.Run(ctx, s, idempotencykeys.Request{TokenID: req.TokenID, Key: "k1", Hash: "another"}, answers(otherAnswer))
+		_, other = keys.Run(ctx, s, withHash(req, "another"), answers(otherAnswer))
 		return answer, true
 	})
 
 	require.NoError(t, err)
 	require.ErrorIs(t, same, idempotencykeys.ErrInUse)
-	refusal, ok := errors.AsType[*validation.RefusalError](same)
-	require.True(t, ok)
+	refusal := refusalOf(t, same)
 	assert.Equal(t, validation.CodeIdempotencyKeyInUse, refusal.Code())
 	assert.Equal(t, validation.KindConflict, refusal.Kind())
 	require.ErrorIs(t, other, idempotencykeys.ErrReused)
@@ -90,8 +111,9 @@ func TestARepeatWhileTheFirstRequestRunsIsRefused(t *testing.T) {
 
 func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
 	_, keys, s := setup(t)
-	a := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "shared", Hash: "h1"}
-	b := idempotencykeys.Request{TokenID: fixtures.ContractTokenID, Key: "shared", Hash: "h2"}
+	a := withKey(firstRequest, "shared")
+	b := withHash(withKey(firstRequest, "shared"), "h2")
+	b.TokenID = fixtures.ContractTokenID
 
 	_, err := keys.Run(t.Context(), s, a, answers(answer))
 	require.NoError(t, err)
@@ -103,7 +125,7 @@ func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
 
 func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
 	clock, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 	_, err := keys.Run(t.Context(), s, req, answers(answer))
 	require.NoError(t, err)
 
@@ -111,7 +133,7 @@ func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
 	kept, err := keys.Run(t.Context(), s, req, answers(otherAnswer))
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
-	another := idempotencykeys.Request{TokenID: req.TokenID, Key: "k1", Hash: "another request"}
+	another := withHash(req, "another request")
 	forgotten, err := keys.Run(t.Context(), s, another, answers(otherAnswer))
 
 	require.NoError(t, err, "forgotten: the key is free for another request")
@@ -121,7 +143,7 @@ func TestAKeyOlderThan24HoursIsForgotten(t *testing.T) {
 
 func TestAClaimWhoseRequestIsGoneFreesItself(t *testing.T) {
 	clock, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 	var retried idempotencykeys.Outcome
 	var retryErr error
 
@@ -138,7 +160,7 @@ func TestAClaimWhoseRequestIsGoneFreesItself(t *testing.T) {
 
 func TestAnAnswerNotWorthKeepingFreesTheKey(t *testing.T) {
 	_, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 	serverFault := func(context.Context) (idempotencykeys.Answer, bool) {
 		return idempotencykeys.Answer{Status: 500}, false
 	}
@@ -153,7 +175,7 @@ func TestAnAnswerNotWorthKeepingFreesTheKey(t *testing.T) {
 
 func TestARequestThatPanicsFreesItsKey(t *testing.T) {
 	_, keys, s := setup(t)
-	req := idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "k1", Hash: "h1"}
+	req := firstRequest
 
 	assert.Panics(t, func() {
 		_, err := keys.Run(t.Context(), s, req, func(context.Context) (idempotencykeys.Answer, bool) { panic("boom") })
@@ -168,9 +190,9 @@ func TestARequestThatPanicsFreesItsKey(t *testing.T) {
 func TestAnEmptyOrTooLongKeyIsRefusedAndTheLongestKeyIsTaken(t *testing.T) {
 	_, keys, s := setup(t)
 
-	_, empty := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "", Hash: "h"}, answers(answer))
-	_, long := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: strings.Repeat("k", 256), Hash: "h"}, answers(answer))
-	longest, err := keys.Run(t.Context(), s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: strings.Repeat("k", 255), Hash: "h"}, answers(answer))
+	_, empty := keys.Run(t.Context(), s, withKey(firstRequest, ""), answers(answer))
+	_, long := keys.Run(t.Context(), s, withKey(firstRequest, strings.Repeat("k", 256)), answers(answer))
+	longest, err := keys.Run(t.Context(), s, withKey(firstRequest, strings.Repeat("k", 255)), answers(answer))
 
 	require.ErrorIs(t, empty, validation.ErrTooShort)
 	require.ErrorIs(t, long, validation.ErrTooLong)
@@ -182,11 +204,11 @@ func TestPruneDeletesTheKeysPastTheirLifetime(t *testing.T) {
 	clock, keys, s := setup(t)
 	ctx := t.Context()
 	for _, k := range []string{"old1", "old2"} {
-		_, err := keys.Run(ctx, s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: k, Hash: "h"}, answers(answer))
+		_, err := keys.Run(ctx, s, withKey(firstRequest, k), answers(answer))
 		require.NoError(t, err)
 	}
 	clock.Advance(idempotencykeys.Lifetime + time.Hour)
-	_, err := keys.Run(ctx, s, idempotencykeys.Request{TokenID: fixtures.ProductionTokenID, Key: "fresh", Hash: "h"}, answers(answer))
+	_, err := keys.Run(ctx, s, withKey(firstRequest, "fresh"), answers(answer))
 	require.NoError(t, err)
 
 	_, err = keys.Prune(ctx)

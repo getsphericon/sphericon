@@ -1,11 +1,9 @@
 package external_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -21,29 +19,10 @@ import (
 // read and update take and answer a body that is a oneOf by `channel`, the update is a merge patch
 // conditional on If-Match, and so are Schedule and the Segment.
 
-// broadcastAt is a request of the external API at /api/broadcasts{suffix}, as an integrator sends
-// it: a bearer token, a body and the headers given.
-func broadcastAt(t *testing.T, env *testhelper.TestEnv, bearer, method, suffix, body string, headers map[string]string) *httptest.ResponseRecorder {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), method, "/api/broadcasts"+suffix, strings.NewReader(body))
-	req.Header.Set("Authorization", "Bearer "+bearer)
-	for k, v := range headers {
-		req.Header.Set(k, v)
-	}
-	return env.Serve(req)
-}
-
-func jsonBodyOf(t *testing.T, rec *httptest.ResponseRecorder) map[string]any {
-	t.Helper()
-	var body map[string]any
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body), rec.Body.String())
-	return body
-}
-
 // pointers are the JSON Pointers of a problem's field errors.
 func pointers(t *testing.T, rec *httptest.ResponseRecorder) []string {
 	t.Helper()
-	body := jsonBodyOf(t, rec)
+	body := bodyOf(t, rec)
 	errs, _ := body["errors"].([]any)
 	out := make([]string, 0, len(errs))
 	for _, e := range errs {
@@ -76,32 +55,32 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAndScheduledAtOneAdd
 	}
 	for _, tc := range cases {
 		t.Run(tc.channel, func(t *testing.T) {
-			created := broadcastAt(t, env, bearer, http.MethodPost, "", tc.create, map[string]string{"Content-Type": jsonType})
+			created := send(t, env, bearer, http.MethodPost, "/api/broadcasts", tc.create, map[string]string{"Content-Type": jsonType})
 			require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
-			made := jsonBodyOf(t, created)
+			made := bodyOf(t, created)
 			id := made["id"].(string)
 			assert.Equal(t, tc.channel, made["channel"])
 			assert.Equal(t, "/api/broadcasts/"+id, created.Header().Get("Location"))
 			assert.NotEmpty(t, created.Header().Get("ETag"))
 
-			read := broadcastAt(t, env, bearer, http.MethodGet, "/"+id, "", nil)
+			read := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil)
 			require.Equal(t, http.StatusOK, read.Code, read.Body.String())
 			assert.Equal(t, created.Header().Get("ETag"), read.Header().Get("ETag"))
-			readBody := jsonBodyOf(t, read)
+			readBody := bodyOf(t, read)
 			assert.Equal(t, tc.channel, readBody["channel"])
 
-			patched := broadcastAt(t, env, bearer, http.MethodPatch, "/"+id, tc.patch,
+			patched := send(t, env, bearer, http.MethodPatch, "/api/broadcasts/"+id, tc.patch,
 				map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())
-			after := jsonBodyOf(t, patched)
+			after := bodyOf(t, patched)
 			assert.Equal(t, tc.want, after["content"].(map[string]any)[tc.field])
 			assert.NotEqual(t, read.Header().Get("ETag"), patched.Header().Get("ETag"), "a write moves the Revision")
 
-			scheduled := broadcastAt(t, env, bearer, http.MethodPost, "/"+id+"/schedule",
+			scheduled := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+id+"/schedule",
 				`{"scheduledAt":"`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`"}`,
 				map[string]string{"Content-Type": jsonType, "If-Match": patched.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
-			scheduledBody := jsonBodyOf(t, scheduled)
+			scheduledBody := bodyOf(t, scheduled)
 			assert.Equal(t, "scheduled", scheduledBody["status"])
 		})
 	}
@@ -114,11 +93,11 @@ func TestExternalBroadcastBodyThatDoesNotMatchItsChannelIsRefusedWithAPointer(t 
 	headers := map[string]string{"Content-Type": jsonType}
 
 	// An SMS Broadcast carrying email's content.
-	wrongContent := broadcastAt(t, env, bearer, http.MethodPost, "", `{"channel":"sms","name":"x","content":{"channel":"email","subject":"s"}}`, headers)
+	wrongContent := send(t, env, bearer, http.MethodPost, "/api/broadcasts", `{"channel":"sms","name":"x","content":{"channel":"email","subject":"s"}}`, headers)
 	// A field that is no field of the Channel's body.
-	unknownField := broadcastAt(t, env, bearer, http.MethodPost, "", `{"channel":"email","name":"x","content":{"channel":"email","text":"nope"}}`, headers)
+	unknownField := send(t, env, bearer, http.MethodPost, "/api/broadcasts", `{"channel":"email","name":"x","content":{"channel":"email","text":"nope"}}`, headers)
 	// A Channel the API does not have: no body of the operation.
-	noChannel := broadcastAt(t, env, bearer, http.MethodPost, "", `{"channel":"fax","name":"x"}`, headers)
+	noChannel := send(t, env, bearer, http.MethodPost, "/api/broadcasts", `{"channel":"fax","name":"x"}`, headers)
 
 	for name, rec := range map[string]*httptest.ResponseRecorder{"wrong content": wrongContent, "unknown field": unknownField} {
 		assert.Equal(t, http.StatusBadRequest, rec.Code, "%s: %s", name, rec.Body.String())
@@ -136,9 +115,9 @@ func TestExternalBroadcastUpdateOfAnotherChannelIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	read := broadcastAt(t, env, bearer, http.MethodGet, "/"+id, "", nil)
+	read := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil)
 
-	rec := broadcastAt(t, env, bearer, http.MethodPatch, "/"+id, `{"channel":"sms","name":"Renamed"}`,
+	rec := send(t, env, bearer, http.MethodPatch, "/api/broadcasts/"+id, `{"channel":"sms","name":"Renamed"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
@@ -153,9 +132,9 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	stale := broadcastAt(t, env, bearer, http.MethodGet, "/"+id, "", nil).Header().Get("ETag")
+	stale := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil).Header().Get("ETag")
 	// Another writer moves the Broadcast after the read.
-	moved := broadcastAt(t, env, bearer, http.MethodPatch, "/"+id, `{"channel":"email","name":"Moved"}`,
+	moved := send(t, env, bearer, http.MethodPatch, "/api/broadcasts/"+id, `{"channel":"email","name":"Moved"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": stale})
 	require.Equal(t, http.StatusOK, moved.Code, moved.Body.String())
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
@@ -169,15 +148,7 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 	}
 
 	for _, w := range writes {
-		missing := broadcastAt(t, env, bearer, w.method, w.path, w.body, map[string]string{"Content-Type": w.contentType})
-		old := broadcastAt(t, env, bearer, w.method, w.path, w.body, map[string]string{"Content-Type": w.contentType, "If-Match": stale})
-
-		assert.Equal(t, http.StatusPreconditionRequired, missing.Code, "%s without If-Match: %s", w.name, missing.Body.String())
-		missingBody := jsonBodyOf(t, missing)
-		assert.Equal(t, "precondition_required", missingBody["code"], w.name)
-		assert.Equal(t, http.StatusPreconditionFailed, old.Code, "%s with a stale If-Match: %s", w.name, old.Body.String())
-		oldBody := jsonBodyOf(t, old)
-		assert.Equal(t, "revision_changed", oldBody["code"], w.name)
+		assertPreconditions(t, env, bearer, w.method, "/api/broadcasts"+w.path, w.body, map[string]string{"Content-Type": w.contentType}, stale)
 	}
 	assert.Equal(t, "Moved", env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name, "a refused write changes nothing")
 }
@@ -187,15 +158,15 @@ func TestExternalBroadcastMergePatchKeepsAbsentAndClearsNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastProSegmentID, 10)
-	read := broadcastAt(t, env, bearer, http.MethodGet, "/"+id, "", nil)
-	before := jsonBodyOf(t, read)
+	read := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil)
+	before := bodyOf(t, read)
 	require.NotNil(t, before["segmentId"])
 
-	patched := broadcastAt(t, env, bearer, http.MethodPatch, "/"+id, `{"channel":"email","name":"Renamed"}`,
+	patched := send(t, env, bearer, http.MethodPatch, "/api/broadcasts/"+id, `{"channel":"email","name":"Renamed"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": read.Header().Get("ETag")})
 
 	require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())
-	after := jsonBodyOf(t, patched)
+	after := bodyOf(t, patched)
 	assert.Equal(t, "Renamed", after["name"])
 	assert.Equal(t, before["segmentId"], after["segmentId"], "an absent field is kept")
 }
@@ -215,7 +186,7 @@ func TestExternalBroadcastHasNoPerChannelPathAndNoPut(t *testing.T) {
 	}
 
 	for _, p := range paths {
-		rec := broadcastAt(t, env, bearer, p.method, p.path, `{}`, headers)
+		rec := send(t, env, bearer, p.method, "/api/broadcasts"+p.path, `{}`, headers)
 
 		assert.GreaterOrEqual(t, rec.Code, http.StatusBadRequest, "%s %s", p.method, p.path)
 		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, "%s %s: %s", p.method, p.path, rec.Body.String())

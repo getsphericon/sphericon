@@ -33,7 +33,7 @@ func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 
 	ws := workspaceOf(t, env)
 
-	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.AcmeID), ws.ID)
+	assert.Equal(t, entityIDString(fixtures.AcmeID), ws.ID)
 	assert.Equal(t, fixtures.AcmeName, ws.Name)
 	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,

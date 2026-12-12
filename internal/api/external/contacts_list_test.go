@@ -6,7 +6,6 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -14,23 +13,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// contactPages reads the Contact list of c a page of limit at a time, following each page's
-// nextCursor until a page answers none, and returns the ids of each page and the last page.
-func contactPages(t *testing.T, c *externalapi.Client, limit int32) ([][]externalapi.EntityId, *externalapi.ContactList) {
+// contactPages reads the Contact list of c a page of limit at a time, and returns the ids of each page.
+func contactPages(t *testing.T, c *externalapi.Client, limit int32) [][]externalapi.EntityId {
 	t.Helper()
-	params := externalapi.ContactsListParams{Limit: externalapi.NewOptInt32(limit)}
-	var pages [][]externalapi.EntityId
-	for range 100 {
-		page, err := c.ContactsList(t.Context(), params)
-		require.NoError(t, err)
-		pages = append(pages, lo.Map(page.Response.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID }))
-		if page.Response.NextCursor.Null {
-			return pages, &page.Response
-		}
-		params.Cursor = externalapi.NewOptString(page.Response.NextCursor.Value)
-	}
-	require.FailNow(t, "the list never ends")
-	return nil, nil
+	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.ContactList, error) {
+		return testhelper.ResponseOf(c.ContactsList(t.Context(), externalapi.ContactsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
+	})
+	return lo.Map(pages, func(page []externalapi.ContactResource, _ int) []externalapi.EntityId {
+		return lo.Map(page, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID })
+	})
 }
 
 func TestExternalContactsListRequiresTheReadScope(t *testing.T) {
@@ -47,14 +38,13 @@ func TestExternalContactsListPagesByCursorUntilTheLastPage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DunderID, apitokens.ScopeContactsRead))
 
-	pages, last := contactPages(t, c, 4)
+	pages := contactPages(t, c, 4)
 
 	assert.Equal(t, [][]externalapi.EntityId{
-		{testhelper.EID[externalapi.EntityId](fixtures.DunderStatuslessBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPendingBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPaidBuyerID), testhelper.EID[externalapi.EntityId](fixtures.DunderArchivedClickerID)},
-		{testhelper.EID[externalapi.EntityId](fixtures.DunderPromoClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderBlogClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderPricingClickerID), testhelper.EID[externalapi.EntityId](fixtures.DunderEventPreviewID)},
-		{testhelper.EID[externalapi.EntityId](fixtures.DunderPreviewTargetID)},
+		{entityIDString(fixtures.DunderStatuslessBuyerID), entityIDString(fixtures.DunderPendingBuyerID), entityIDString(fixtures.DunderPaidBuyerID), entityIDString(fixtures.DunderArchivedClickerID)},
+		{entityIDString(fixtures.DunderPromoClickerID), entityIDString(fixtures.DunderBlogClickerID), entityIDString(fixtures.DunderPricingClickerID), entityIDString(fixtures.DunderEventPreviewID)},
+		{entityIDString(fixtures.DunderPreviewTargetID)},
 	}, pages)
-	assert.True(t, last.NextCursor.Null, "the last page answers nextCursor null")
 }
 
 // Acme's Contacts were created over months: the newest lead the list, and those created at one
@@ -63,16 +53,16 @@ func TestExternalContactsListPutsTheNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 
-	pages, _ := contactPages(t, c, 5)
+	pages := contactPages(t, c, 5)
 	ids := lo.Flatten(pages)
 
 	assert.Empty(t, lo.FindDuplicates(ids), "no Contact is read twice")
 	assert.Equal(t, []externalapi.EntityId{
-		testhelper.EID[externalapi.EntityId](fixtures.ContactLiamID), testhelper.EID[externalapi.EntityId](fixtures.ContactEmmaID), testhelper.EID[externalapi.EntityId](fixtures.ContactNoahID), testhelper.EID[externalapi.EntityId](fixtures.ContactJobsNoEmailID),
+		entityIDString(fixtures.ContactLiamID), entityIDString(fixtures.ContactEmmaID), entityIDString(fixtures.ContactNoahID), entityIDString(fixtures.ContactJobsNoEmailID),
 	}, ids[:4], "the newest first")
 	assert.Equal(t, []externalapi.EntityId{
-		testhelper.EID[externalapi.EntityId](fixtures.ContactTexterOptedOutID), testhelper.EID[externalapi.EntityId](fixtures.ContactTexterConfirmedID), testhelper.EID[externalapi.EntityId](fixtures.ContactTexterID), testhelper.EID[externalapi.EntityId](fixtures.ContactExportSubjectID),
-		testhelper.EID[externalapi.EntityId](fixtures.ContactCarolID), testhelper.EID[externalapi.EntityId](fixtures.ContactBobID), testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID),
+		entityIDString(fixtures.ContactTexterOptedOutID), entityIDString(fixtures.ContactTexterConfirmedID), entityIDString(fixtures.ContactTexterID), entityIDString(fixtures.ContactExportSubjectID),
+		entityIDString(fixtures.ContactCarolID), entityIDString(fixtures.ContactBobID), entityIDString(fixtures.ContactAliceID),
 	}, ids[len(ids)-7:], "the oldest last, by id within one instant")
 }
 

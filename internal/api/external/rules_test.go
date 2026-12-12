@@ -28,7 +28,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	require.True(t, published)
 	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
 	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeEnrollAutomation}, actionTypes)
-	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(testhelper.EID[externalapi.EntityId](0)))
+	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(entityIDString(0)))
 }
 
 func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {

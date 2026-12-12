@@ -47,7 +47,7 @@ func call(id, name string) externalapi.HttpStepInput {
 // saveCalls creates an Automation whose root path holds the Steps given.
 func saveCalls(t *testing.T, c *externalapi.Client, steps ...any) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return resourceOf[externalapi.AutomationResource](c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Your coupon", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(steps...),
 	}, externalapi.AutomationsCreateParams{}))
 }
@@ -55,7 +55,7 @@ func saveCalls(t *testing.T, c *externalapi.Client, steps ...any) (*externalapi.
 // editCalls writes the Steps of the Automation's draft.
 func editCalls(t *testing.T, c *externalapi.Client, a *externalapi.AutomationResource, steps ...any) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	return resourceOf[externalapi.AutomationResource](c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
+	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
 		externalapi.AutomationsUpdateParams{ID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 

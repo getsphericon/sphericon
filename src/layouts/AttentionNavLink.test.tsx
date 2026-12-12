@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAttentionGet } from '../generated/site/msw.gen.ts'
 import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { testId } from '../test/payloads.ts'
+import { attentionItem, testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
 import { idle, readAgain } from '../test/queryClients.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -12,25 +12,11 @@ import { worker } from '../test/worker.ts'
 import { AttentionNavLink } from './AttentionNavLink.tsx'
 
 // dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
-const dmarc = (id: string, name: string) => ({
-  kind: 'sendingDomainNotBulkReady' as const,
-  severity: 'degraded' as const,
-  since: null,
-  holdReason: null,
-  abuse: null,
-  estimatedCompletionAt: null,
-  subject: { type: 'sendingDomain' as const, id, name },
-  count: 1,
-})
+const dmarc = (id: string, name: string) =>
+  attentionItem({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, id, name)
 
 const failedRuns = {
-  kind: 'enrollmentsFailed' as const,
-  severity: 'notice' as const,
-  since: null,
-  holdReason: null,
-  abuse: null,
-  estimatedCompletionAt: null,
-  subject: { type: 'automation' as const, id: testId(9), name: 'Welcome series' },
+  ...attentionItem({ kind: 'enrollmentsFailed', severity: 'notice' }, testId(9), 'Welcome series'),
   count: 2,
 }
 
@@ -75,18 +61,11 @@ test('items of one grouped kind count one', async () => {
   await expect.element(entry.getByText('1', { exact: true })).toBeVisible()
 })
 
-test('Needs attention stays without a badge while nothing is open', async () => {
-  worker.use(handleSiteAttentionGet({ body: { items: [] } }))
-  const { screen } = await renderWithRouter(<AttentionNavLink workspaceId="1" />)
-  await idle()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
-    .toBeVisible()
-})
-
-test('Needs attention stays without a badge when the read fails', async () => {
-  worker.use(handleSiteAttentionGet(() => problem(500)))
+test.each([
+  { when: 'nothing is open', handler: handleSiteAttentionGet({ body: { items: [] } }) },
+  { when: 'the read fails', handler: handleSiteAttentionGet(() => problem(500)) },
+])('Needs attention stays without a badge when $when', async ({ handler }) => {
+  worker.use(handler)
   const { screen } = await renderWithRouter(<AttentionNavLink workspaceId="1" />)
   await idle()
 
