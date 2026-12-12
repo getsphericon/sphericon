@@ -505,7 +505,7 @@ export const siteAuthVerifyEmailMutationKey = (options?: Partial<Options<SiteAut
  * one the answer is 428 and nothing changes, the link stays valid (a mail scanner
  * consumes nothing); a password outside the length rule answers 400, and the link stays
  * valid too. A link is single use and scoped to the address it was sent to.
- * Rate limited like Sign-up.
+ * Rate limited by the human-endpoint limit.
  */
 export const siteAuthVerifyEmailMutation = (options?: Partial<Options<SiteAuthVerifyEmailData>>): UseMutationOptions<SiteAuthVerifyEmailResponse, SiteAuthVerifyEmailError, Options<SiteAuthVerifyEmailData>> => {
   const mutationOptions: UseMutationOptions<SiteAuthVerifyEmailResponse, SiteAuthVerifyEmailError, Options<SiteAuthVerifyEmailData>> = {

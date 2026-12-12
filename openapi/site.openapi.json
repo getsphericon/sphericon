@@ -706,7 +706,8 @@
             }
           }
         },
-        "security": [{}]
+        "security": [{}],
+        "x-rate-limit": "human"
       }
     },
     "/auth/second-factor": {
@@ -856,7 +857,7 @@
           }
         },
         "security": [{}],
-        "x-rate-limit": "human"
+        "x-rate-limit": "signup"
       }
     },
     "/auth/signin-not-me": {
@@ -1437,7 +1438,7 @@
     "/auth/verify-email": {
       "post": {
         "operationId": "SiteAuth_verifyEmail",
-        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie the link was minted for, the password from Sign-up\nstays; otherwise the request must carry a password, which replaces it, and without\none the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. A link is single use and scoped to the address it was sent to.\nRate limited like Sign-up.",
+        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie the link was minted for, the password from Sign-up\nstays; otherwise the request must carry a password, which replaces it, and without\none the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. A link is single use and scoped to the address it was sent to.\nRate limited by the human-endpoint limit.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -1821,7 +1822,8 @@
           }
         },
         "tags": ["Site Invitations"],
-        "security": [{}]
+        "security": [{}],
+        "x-rate-limit": "human"
       }
     },
     "/invitations/{token}/accept": {

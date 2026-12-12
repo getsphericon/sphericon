@@ -704,6 +704,7 @@ var identityPackage = do.Package(
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
+				Mail:                do.MustInvoke[addresscheck.Resolver](i),
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
 				SignUpOpen:          do.MustInvoke[*instancestates.Module](i).SignUpOpenIn,
 			},

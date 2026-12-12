@@ -135,7 +135,7 @@ larger one is answered `413` with the limit. Raise it for a large migration.
 default); a larger one is refused before it is stored, answered `413` with the limit.
  - The per-policy rate limits (ADR 0025); `0` disables a limit.
    - `SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE` (default: `60`) - Requests per minute per client IP and endpoint on the public human-facing endpoints
-(signup, invitation accept, consent confirm); over it `429` with `Retry-After`.
+(password reset, Invitation lookup and accept, consent confirm); over it `429` with `Retry-After`.
    - `SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND` (default: `20`) - Requests per second per Workspace on `/api` and `/mcp` (one shared budget); over it `429`
 with `Retry-After`.
    - `SPHERICON_RATE_LIMIT_API_PER_MINUTE` (default: `600`) - Requests per minute per Workspace on `/api` and `/mcp`, stacked on the burst limit.
@@ -154,6 +154,7 @@ exponentially growing delay, even for a correct password (no lockout).
 of this size. An exhausted Sign-up and verification resend budget answers 429 with the next
 available time (ADR 0223). Password recovery and email change keep the silent 202 (ADR 0031).
    - `SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR` (default: `10`) - Forgot-password requests per client IP per hour; over it `429`.
+   - `SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR` (default: `5`) - Sign-up requests per client IP per hour; over it `429` with `Retry-After` (ADR 0237).
  - `SPHERICON_UNVERIFIED_USER_RETENTION` (default: `168h`) - The age past which an Unverified User with no Membership is deleted by a daily job, freeing
 the address, a Go duration; `0` disables it (ADR 0030).
  - `SPHERICON_EVENT_LIVE_WINDOW` (default: `72h`) - The age past which the external API refuses a live Event as history that belongs in a

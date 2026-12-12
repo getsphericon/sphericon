@@ -28,12 +28,12 @@ extern dec allowedWhileWithheld(target: Reflection.Operation);
 
 /**
  * The server limits the operation per client address under the policy, as `x-rate-limit`: `login`,
- * one budget every step of a login shares; `forgot_password`, the reset requests'; `human`, a budget
+ * one budget every step of a login shares; `forgot_password`, the reset requests'; `signup`, Sign-up's own hourly budget; `human`, a budget
  * of its own for each public form a person submits
  */
 extern dec rateLimited(
   target: Reflection.Operation,
-  policy: valueof "login" | "forgot_password" | "human"
+  policy: valueof "login" | "forgot_password" | "signup" | "human"
 );
 
 /**

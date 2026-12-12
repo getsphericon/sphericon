@@ -131,6 +131,7 @@ namespace SitePublicInvitations {
   @useAuth(NoAuth)
   @get
   @route("/{token}")
+  @rateLimited("human")
   op lookup(@path token: string):
     | {
         @statusCode statusCode: 200;

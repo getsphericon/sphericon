@@ -207,7 +207,7 @@ namespace SiteAuth {
   @useAuth(NoAuth)
   @post
   @route("/sign-up")
-  @rateLimited("human")
+  @rateLimited("signup")
   op signUp(@body body: SiteSignUpInput):
     | {
         @statusCode statusCode: 202;
@@ -415,6 +415,7 @@ namespace SiteAuth {
   @useAuth(NoAuth)
   @post
   @route("/reset-password")
+  @rateLimited("human")
   op resetPassword(@body body: SiteResetPasswordInput): OkResponse | Problem;
 
   /** Complete a Sign-up from the verification link (the token is the
@@ -426,7 +427,7 @@ namespace SiteAuth {
    * one the answer is 428 and nothing changes, the link stays valid (a mail scanner
    * consumes nothing); a password outside the length rule answers 400, and the link stays
    * valid too. A link is single use and scoped to the address it was sent to.
-   * Rate limited like Sign-up. */
+   * Rate limited by the human-endpoint limit. */
   @useAuth(NoAuth)
   @post
   @route("/verify-email")
