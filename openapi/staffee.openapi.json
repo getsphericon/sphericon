@@ -1360,6 +1360,7 @@
           "email_verification_required",
           "staff_totp_reconfirmation_required",
           "permission_required",
+          "signup_closed",
           "migrations_pending",
           "revision_changed",
           "precondition_required",
@@ -1448,6 +1449,10 @@
             "code": "unavailable",
             "status": 503,
             "generic": true
+          },
+          {
+            "code": "signup_closed",
+            "status": 403
           },
           {
             "code": "revision_changed",

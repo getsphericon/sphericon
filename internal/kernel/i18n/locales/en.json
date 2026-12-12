@@ -90,6 +90,7 @@
   "errors.name_invalid": "the name must be at most {{.NameMax}} characters on one line, with at least one visible character and no control or invisible ones",
   "errors.email_verification_required": "verify your email first: follow the link we sent to your address",
   "errors.signin_provider_unknown": "no such sign-in provider is enabled on this instance",
+  "errors.signup_closed": "sign-up is by invitation on this instance: ask for an invitation, or sign in with a sign-in provider if your workspace allows it",
   "errors.linked_identity_not_found": "no such linked sign-in provider on your account",
   "errors.linked_identity_last_sign_in": "this is your only way to sign in: set a password or link another provider first",
   "errors.email_exists": "email already exists",

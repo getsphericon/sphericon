@@ -440,8 +440,8 @@ func TestSigninProvidersAreListedOnlyWhenConfigured(t *testing.T) {
 	none := without.NewRedirectBrowser(t).Get(t, "/site/auth/signin-providers")
 
 	assert.Equal(t, http.StatusOK, listed.StatusCode)
-	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"}]}`, listed.Body)
-	assert.JSONEq(t, `{"items":[]}`, none.Body)
+	assert.JSONEq(t, `{"items":[{"name":"google","displayName":"Google"}],"signUpOpen":true}`, listed.Body)
+	assert.JSONEq(t, `{"items":[],"signUpOpen":true}`, none.Body)
 }
 
 func TestSigninStartIsNotFoundWhenNoProviderIsConfigured(t *testing.T) {

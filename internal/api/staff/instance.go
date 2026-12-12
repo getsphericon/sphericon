@@ -31,6 +31,16 @@ func (h *Handlers) StaffInstanceClearDefaultSendCap(ctx context.Context) (*staff
 	return new(mapper.DefaultSendCapChangeToResource(change)), nil
 }
 
+// StaffInstanceSetSignUp opens or closes sign-up for the whole Instance as the signed-in Staff
+// member (ADR 0237) and answers the switch as it now stands.
+func (h *Handlers) StaffInstanceSetSignUp(ctx context.Context, req *staffapi.StaffInstanceSignUpInput) (*staffapi.StaffInstanceSignUp, error) {
+	change, err := h.instance.SetSignUp(ctx, auth.StaffMember(ctx), req.Open)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.InstanceSignUpToResource(change.SignUp)), nil
+}
+
 // StaffInstanceListAuditEntries is a page of the Instance audit log (ADR 0070), newest first.
 func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params staffapi.StaffInstanceListAuditEntriesParams) (*staffapi.StaffInstanceAuditEntryList, error) {
 	page, err := h.instance.AuditEntries(ctx, inputs.AuditEntries(params))

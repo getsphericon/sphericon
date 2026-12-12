@@ -48,6 +48,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	StaffInstancePreviewTelemetryReportOperation:   []string{},
 	StaffInstanceSetActivityDestinationOperation:   []string{},
 	StaffInstanceSetDefaultSendCapOperation:        []string{},
+	StaffInstanceSetSignUpOperation:                []string{},
 	StaffInstanceSetTelemetryOperation:             []string{},
 	StaffInvitationsCancelOperation:                []string{},
 	StaffInvitationsCreateOperation:                []string{},

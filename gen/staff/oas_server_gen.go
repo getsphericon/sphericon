@@ -137,6 +137,14 @@ type Handler interface {
 	//
 	// PUT /instance/default-send-cap
 	StaffInstanceSetDefaultSendCap(ctx context.Context, req *StaffDefaultSendCapInput) (*StaffDefaultSendCapChange, error)
+	// StaffInstanceSetSignUp implements StaffInstance_setSignUp operation.
+	//
+	// Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member. Recorded in
+	// the Instance audit log. Idempotent: setting the value it already has records nothing. Answers the
+	// switch as it now stands.
+	//
+	// PUT /instance/sign-up
+	StaffInstanceSetSignUp(ctx context.Context, req *StaffInstanceSignUpInput) (*StaffInstanceSignUp, error)
 	// StaffInstanceSetTelemetry implements StaffInstance_setTelemetry operation.
 	//
 	// Switch the Telemetry report on or off. Answers 409 while the environment decides.

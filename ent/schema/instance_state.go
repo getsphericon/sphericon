@@ -14,7 +14,7 @@ import (
 // InstanceState is the one row an Instance keeps about itself (ADR 0032): its random
 // Instance id, the Owner's telemetry setting, whether the Telemetry report notice was
 // acknowledged, when a report was last sent, the newest release the Release check
-// found and the key that seals public ids. It belongs to the Instance, not a Workspace (no
+// found, the sign-up switch and the key that seals public ids. It belongs to the Instance, not a Workspace (no
 // Workspace edge, no scoped wrapper); the default Send cap is suspension's (DefaultSendCap). Row
 // id 1 is created at first start by internal/instancestates.
 type InstanceState struct {
@@ -36,6 +36,12 @@ func (InstanceState) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// ActivityWorkspaceID is Staff's choice of destination for Instance activity (ADR 0225).
 		field.Int64("activity_workspace_id").Optional().Nillable(),
+		// SignUpOpen is a Staff member's choice to open or close sign-up (ADR 0237); empty follows the
+		// Mode's default.
+		field.Bool("sign_up_open").
+			Annotations(Attribute(reasonSetting)).
+			Optional().
+			Nillable(),
 		// InstanceID is derived from nothing: random bytes, generated once.
 		field.String("instance_id").
 			Immutable().

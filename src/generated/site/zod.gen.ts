@@ -2218,6 +2218,7 @@ export const zProblemCode = z.enum([
   'email_verification_required',
   'staff_totp_reconfirmation_required',
   'permission_required',
+  'signup_closed',
   'migrations_pending',
   'revision_changed',
   'precondition_required',
@@ -4627,11 +4628,12 @@ export const zSiteSigninProvider = z.object({
 });
 
 /**
- * The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are.
+ * What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open.
  */
 export const zSiteSigninProviders = z.object({
-  items: z.array(zSiteSigninProvider)
+  items: z.array(zSiteSigninProvider),
+  signUpOpen: z.boolean()
 });
 
 /**

@@ -206,7 +206,9 @@ type Handler interface {
 	// is required (400 otherwise). On an Instance that does not require email verification (the selfhosted
 	// Mode) there is no mail to carry that notice and no link: the request creates a Verified User with
 	// its first Workspace at once (202, no session and no cookie: the User signs in next), and a taken
-	// address answers 409. Sign-up is open on every Instance (ADR 0063).
+	// address answers 409. While the Instance has no User sign-up is open; after that a Staff member's
+	// switch decides, by default open in the saas Mode and closed in the selfhosted Mode (ADR 0237). A
+	// closed sign-up answers 403 `signup_closed` for every address alike, before the address is read.
 	//
 	// POST /auth/sign-up
 	SiteAuthSignUp(ctx context.Context, req *SiteSignUpInput) (*SiteVerificationRequestAcceptedHeaders, error)

@@ -705,6 +705,7 @@ var identityPackage = do.Package(
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
+				SignUpOpen:          do.MustInvoke[*instancestates.Module](i).SignUpOpenIn,
 			},
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),

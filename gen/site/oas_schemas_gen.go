@@ -34007,6 +34007,7 @@ const (
 	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
 	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
 	ProblemCodePermissionRequired              ProblemCode = "permission_required"
+	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
 	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
 	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
 	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
@@ -34046,6 +34047,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeEmailVerificationRequired,
 		ProblemCodeStaffTotpReconfirmationRequired,
 		ProblemCodePermissionRequired,
+		ProblemCodeSignupClosed,
 		ProblemCodeMigrationsPending,
 		ProblemCodeRevisionChanged,
 		ProblemCodePreconditionRequired,
@@ -34109,6 +34111,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeStaffTotpReconfirmationRequired:
 		return []byte(s), nil
 	case ProblemCodePermissionRequired:
+		return []byte(s), nil
+	case ProblemCodeSignupClosed:
 		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
@@ -34209,6 +34213,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+		return nil
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
 		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
@@ -57499,11 +57506,14 @@ func (s *SiteSigninProvider) SetDisplayName(val string) {
 	s.DisplayName = val
 }
 
-// The Sign-in providers this Instance has configured. Empty on an Instance that configured none, which
-// leaves the login and sign-up pages as they are.
+// What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance has
+// configured (none leaves the pages as they are) and whether sign-up is open.
 // Ref: #/components/schemas/SiteSigninProviders
 type SiteSigninProviders struct {
 	Items []SiteSigninProvider `json:"items"`
+	// Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+	// closing shows at once; while it is false the sign-up page says sign-up is by invitation.
+	SignUpOpen bool `json:"signUpOpen"`
 }
 
 // GetItems returns the value of Items.
@@ -57511,9 +57521,19 @@ func (s *SiteSigninProviders) GetItems() []SiteSigninProvider {
 	return s.Items
 }
 
+// GetSignUpOpen returns the value of SignUpOpen.
+func (s *SiteSigninProviders) GetSignUpOpen() bool {
+	return s.SignUpOpen
+}
+
 // SetItems sets the value of Items.
 func (s *SiteSigninProviders) SetItems(val []SiteSigninProvider) {
 	s.Items = val
+}
+
+// SetSignUpOpen sets the value of SignUpOpen.
+func (s *SiteSigninProviders) SetSignUpOpen(val bool) {
+	s.SignUpOpen = val
 }
 
 // A Sign-up item in effect, with the label of its current Legal document version: what the sign-up

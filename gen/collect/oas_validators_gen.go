@@ -682,6 +682,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "permission_required":
 		return nil
+	case "signup_closed":
+		return nil
 	case "migrations_pending":
 		return nil
 	case "revision_changed":

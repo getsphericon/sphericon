@@ -18,6 +18,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  siteAuthSigninProvidersOptions,
   siteAuthSignUpMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -71,7 +72,7 @@ export function SignUpPage() {
       <PageHeader title={t(($) => $.signUp.title)} />
 
       <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signUp.errorTitle)}>
-        <SignUpForm
+        <SignUpOrInvitationOnly
           email={editedAddress}
           verificationRequired={!usableAtOnce}
           onSignedUp={async (email) => {
@@ -90,16 +91,35 @@ export function SignUpPage() {
   )
 }
 
+// The form while the Instance's sign-up is open, and what a closed one says in its place (ADR
+// 0237). The answer is the one the Sign-in provider buttons read, which a Staff member's closing
+// changes at once.
+function SignUpOrInvitationOnly(props: SignUpFormProps) {
+  const { t } = useTranslation()
+  const { signUpOpen } = useSuspenseQuery(siteAuthSigninProvidersOptions()).data
+  if (signUpOpen) {
+    return <SignUpForm {...props} />
+  }
+  return (
+    <Card withBorder padding="xl">
+      <Stack gap="xs">
+        <Text fw={500}>{t(($) => $.signUp.invitationOnlyTitle)}</Text>
+        <Text c="dimmed" size="sm">
+          {t(($) => $.signUp.invitationOnlyBody)}
+        </Text>
+      </Stack>
+    </Card>
+  )
+}
+
 // The form, with a box for each Sign-up item in effect (ADR 0062): its answers start unticked.
-function SignUpForm({
-  email,
-  verificationRequired,
-  onSignedUp,
-}: {
+interface SignUpFormProps {
   email: string
   verificationRequired: boolean
   onSignedUp: (email: string) => Promise<void>
-}) {
+}
+
+function SignUpForm({ email, verificationRequired, onSignedUp }: SignUpFormProps) {
   const { t } = useTranslation()
   const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the

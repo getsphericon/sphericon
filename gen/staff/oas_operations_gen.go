@@ -25,6 +25,7 @@ const (
 	StaffInstancePreviewTelemetryReportOperation   OperationName = "StaffInstancePreviewTelemetryReport"
 	StaffInstanceSetActivityDestinationOperation   OperationName = "StaffInstanceSetActivityDestination"
 	StaffInstanceSetDefaultSendCapOperation        OperationName = "StaffInstanceSetDefaultSendCap"
+	StaffInstanceSetSignUpOperation                OperationName = "StaffInstanceSetSignUp"
 	StaffInstanceSetTelemetryOperation             OperationName = "StaffInstanceSetTelemetry"
 	StaffInvitationsCancelOperation                OperationName = "StaffInvitationsCancel"
 	StaffInvitationsCreateOperation                OperationName = "StaffInvitationsCreate"

@@ -138,10 +138,14 @@ model SiteSigninProvider {
   displayName: string;
 }
 
-/** The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are. */
+/** What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open. */
 model SiteSigninProviders {
   items: SiteSigninProvider[];
+
+  /** Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+   * closing shows at once; while it is false the sign-up page says sign-up is by invitation. */
+  signUpOpen: boolean;
 }
 
 /** Why a provider sign-in did not start a session. The callback redirects to `/login` with
@@ -196,7 +200,10 @@ namespace SiteAuth {
    * (400 otherwise). On an Instance that does not require email verification (the selfhosted Mode) there is no
    * mail to carry that notice and no link: the request creates a Verified User with its
    * first Workspace at once (202, no session and no cookie: the User signs in next), and
-   * a taken address answers 409. Sign-up is open on every Instance (ADR 0063). */
+   * a taken address answers 409. While the Instance has no User sign-up is open; after that a
+   * Staff member's switch decides, by default open in the saas Mode and closed in the selfhosted
+   * Mode (ADR 0237). A closed sign-up answers 403 `signup_closed` for every address alike,
+   * before the address is read. */
   @useAuth(NoAuth)
   @post
   @route("/sign-up")

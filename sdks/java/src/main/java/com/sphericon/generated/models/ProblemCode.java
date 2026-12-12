@@ -32,6 +32,7 @@ public enum ProblemCode implements ValuedEnum {
     Email_verification_required("email_verification_required"),
     Staff_totp_reconfirmation_required("staff_totp_reconfirmation_required"),
     Permission_required("permission_required"),
+    Signup_closed("signup_closed"),
     Migrations_pending("migrations_pending"),
     Revision_changed("revision_changed"),
     Precondition_required("precondition_required"),
@@ -76,6 +77,7 @@ public enum ProblemCode implements ValuedEnum {
             case "email_verification_required": return Email_verification_required;
             case "staff_totp_reconfirmation_required": return Staff_totp_reconfirmation_required;
             case "permission_required": return Permission_required;
+            case "signup_closed": return Signup_closed;
             case "migrations_pending": return Migrations_pending;
             case "revision_changed": return Revision_changed;
             case "precondition_required": return Precondition_required;

@@ -25,6 +25,7 @@ class ProblemCode(str, Enum):
     Email_verification_required = "email_verification_required",
     Staff_totp_reconfirmation_required = "staff_totp_reconfirmation_required",
     Permission_required = "permission_required",
+    Signup_closed = "signup_closed",
     Migrations_pending = "migrations_pending",
     Revision_changed = "revision_changed",
     Precondition_required = "precondition_required",

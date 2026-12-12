@@ -131,6 +131,12 @@ enum ProblemCode {
    * (ADR 0061); another Role in the Workspace may perform it */
   permissionRequired: "permission_required",
 
+  /** The Instance's sign-up is closed (ADR 0237): a password Sign-up is refused for every address
+   * alike, whether or not it has an account, and the message points to an Invitation or a
+   * Sign-in provider. A Staff member opens it in the console */
+  @status(403)
+  signupClosed: "signup_closed",
+
   /** A development server's database has not run the migrations this build needs
    * (ADR 0033); `POST /site/schema/migrations` runs them. A production Instance never
    * sends it: its start guard refuses to start instead */

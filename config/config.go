@@ -224,8 +224,9 @@ type Environment struct {
 	// When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO_NOT_TRACK`.
 	DoNotTrack bool `env:"SPHERICON_DO_NOT_TRACK"`
 	// The kind of deployment, `selfhosted` or `saas` (ADR 0060). It sets the defaults for the
-	// Release check and the Telemetry report, and decides the email verification gate and the
-	// Sign-up survey. Any other value stops the start.
+	// Release check and the Telemetry report, and decides the email verification gate, the
+	// Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
+	// the console overrides (ADR 0237). Any other value stops the start.
 	Mode Mode `env:"SPHERICON_MODE" envDefault:"selfhosted"`
 	// The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
 	// served. Empty leaves the browser reporting off.

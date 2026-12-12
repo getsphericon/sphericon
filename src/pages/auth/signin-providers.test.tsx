@@ -17,7 +17,7 @@ import { SignUpPage } from './sign-up.tsx'
 
 const LOGIN = routeMount(loginRoute)
 
-const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }] }
+const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true }
 
 test('every enabled provider gets its own button, in the order the server lists them', async () => {
   worker.use(
@@ -27,6 +27,7 @@ test('every enabled provider gets its own button, in the order the server lists 
           { name: 'google', displayName: 'Google' },
           { name: 'github', displayName: 'GitHub' },
         ],
+        signUpOpen: true,
       },
     }),
   )

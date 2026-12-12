@@ -24,6 +24,8 @@ type InstanceState struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// ActivityWorkspaceID holds the value of the "activity_workspace_id" field.
 	ActivityWorkspaceID *int64 `json:"activity_workspace_id,omitempty"`
+	// SignUpOpen holds the value of the "sign_up_open" field.
+	SignUpOpen *bool `json:"sign_up_open,omitempty"`
 	// InstanceID holds the value of the "instance_id" field.
 	InstanceID string `json:"instance_id,omitempty"`
 	// TelemetryEnabled holds the value of the "telemetry_enabled" field.
@@ -67,7 +69,7 @@ func (*InstanceState) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case instancestate.FieldTelemetryEnabled:
+		case instancestate.FieldSignUpOpen, instancestate.FieldTelemetryEnabled:
 			values[i] = new(sql.NullBool)
 		case instancestate.FieldID, instancestate.FieldActivityWorkspaceID:
 			values[i] = new(sql.NullInt64)
@@ -114,6 +116,13 @@ func (_m *InstanceState) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActivityWorkspaceID = new(int64)
 				*_m.ActivityWorkspaceID = value.Int64
+			}
+		case instancestate.FieldSignUpOpen:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field sign_up_open", values[i])
+			} else if value.Valid {
+				_m.SignUpOpen = new(bool)
+				*_m.SignUpOpen = value.Bool
 			}
 		case instancestate.FieldInstanceID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -204,6 +213,11 @@ func (_m *InstanceState) String() string {
 	builder.WriteString(", ")
 	if v := _m.ActivityWorkspaceID; v != nil {
 		builder.WriteString("activity_workspace_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.SignUpOpen; v != nil {
+		builder.WriteString("sign_up_open=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

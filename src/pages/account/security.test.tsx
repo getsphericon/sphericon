@@ -327,7 +327,9 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {
   serveSecurity([], { ...off, passwordSet: false, identityProofFresh: false })
   worker.use(
-    handleSiteAuthSigninProviders({ body: { items: [{ name: 'google', displayName: 'Google' }] } }),
+    handleSiteAuthSigninProviders({
+      body: { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true },
+    }),
   )
   const { screen } = await renderPage()
   await authenticatorSwitch(screen).click()

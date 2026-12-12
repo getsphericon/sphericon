@@ -370,6 +370,7 @@ export default interface Resources {
       "instanceActivityDestinationChange": "Changed the Instance activity destination",
       "instanceDefaultSendCapChange": "Changed the default Send cap",
       "instanceLegalDocumentPublish": "Published a Legal document",
+      "instanceSignUpChange": "Opened or closed sign-up",
       "instanceSignupItemAdd": "Added a Sign-up item",
       "instanceSignupItemChange": "Changed a Sign-up item",
       "instanceSignupItemDelete": "Deleted a Sign-up item",
@@ -1323,6 +1324,20 @@ export default interface Resources {
           "previewDescription": "This is exactly what this instance would send now. It is shown whether or not sending is on, and nothing is sent by opening it.",
           "previewTitle": "Usage report preview",
           "schema": "What the report contains"
+        },
+        "signUp": {
+          "description": "Whether a person can create an account with a password. An invitation and a sign-in provider that proves an address on a verified join domain admit a person whether or not sign-up is open. While the instance has no user, sign-up is always open.",
+          "errorTitle": "Could not change sign-up",
+          "modeDefaultClosed": "Following the default of this deployment: closed",
+          "modeDefaultOpen": "Following the default of this deployment: open",
+          "saved": "Sign-up setting saved",
+          "selfhostedWarning": "Anyone who can reach this instance can create an account with any email address. Accounts are verified at once and no email is sent. Close sign-up to admit people by invitation only.",
+          "selfhostedWarningTitle": "Open sign-up on a self-hosted instance",
+          "setByStaff": "Set by a Staff member (the default of this deployment is {{default}})",
+          "switchLabel": "Anyone can sign up",
+          "title": "Sign-up",
+          "valueClosed": "closed",
+          "valueOpen": "open"
         },
         "telemetry": {
           "description": "Send the project one anonymous report a day with the version, deployment and rough size of this instance. It never contains names, addresses or exact numbers.",
@@ -3605,6 +3620,8 @@ export default interface Resources {
       "editEmail": "Edit email address",
       "emailLabel": "Email",
       "errorTitle": "Sign-up failed",
+      "invitationOnlyBody": "This instance does not take new sign-ups. Ask for an invitation, or sign in with a sign-in provider if your workspace allows it.",
+      "invitationOnlyTitle": "Sign-up is by invitation",
       "loginLink": "Already have an account? Sign in",
       "mismatch": "Passwords do not match",
       "nameLabel": "Name",

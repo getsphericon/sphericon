@@ -106,6 +106,11 @@ func newRacingRig(t *testing.T) rig {
 	return r
 }
 
+// signUpClosed answers that sign-up is closed.
+func signUpClosed(cfg *signup.SignUpConfig) {
+	cfg.SignUpOpen = func(context.Context, *ent.Client) (bool, error) { return false, nil }
+}
+
 // build is the Sign-up over env, with a mail budget of budget per address.
 func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) rig {
 	t.Helper()
@@ -117,6 +122,9 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	q := requests{env: env}
 	cfg := signup.SignUpConfig{
 		Budget: attempts, RequireVerification: true, SurveyDue: func() bool { return false },
+		// The Instance's switch is the Instance-states module's (ADR 0237): this module's tests ask only
+		// what a Sign-up does with the answer, and the site tests drive the real switch.
+		SignUpOpen: func(context.Context, *ent.Client) (bool, error) { return true, nil },
 	}
 	for _, o := range opts {
 		o(&cfg)
@@ -223,6 +231,17 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 	assert.True(t, credentials.VerifyPassword(winner.PasswordHash, password), "the loser replaced the winner's password")
 	published := r.queue.published(t)
 	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, 1)}, published)
+}
+
+func TestAClosedSignUpRefusesBeforeTheFormOrTheBudgetIsTouched(t *testing.T) {
+	env := testhelper.Setup(t)
+	r := build(t, env, 1, signUpClosed)
+
+	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "", Email: "not-an-address", Password: ""})
+
+	require.ErrorIs(t, err, signup.ErrSignupClosed)
+	_, err = r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Grace", Email: "grace@example.com", Password: "grace-password-1"})
+	require.ErrorIs(t, err, signup.ErrSignupClosed, "the budget of the address is untouched, so it is still closed rather than throttled")
 }
 
 func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {

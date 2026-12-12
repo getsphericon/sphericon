@@ -437,6 +437,7 @@ var (
 	ErrorsServiceCredentialScope                          = ID{key: "errors.service_credential_scope"}
 	ErrorsSigninPendingGone                               = ID{key: "errors.signin_pending_gone"}
 	ErrorsSigninProviderUnknown                           = ID{key: "errors.signin_provider_unknown"}
+	ErrorsSignupClosed                                    = ID{key: "errors.signup_closed"}
 	ErrorsSignupItemDeleteMailings                        = ID{key: "errors.signup_item_delete_mailings"}
 	ErrorsSignupItemKeyTaken                              = ID{key: "errors.signup_item_key_taken"}
 	ErrorsSignupItemMailingsKind                          = ID{key: "errors.signup_item_mailings_kind"}

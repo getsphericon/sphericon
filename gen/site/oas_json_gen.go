@@ -50326,6 +50326,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeStaffTotpReconfirmationRequired
 	case ProblemCodePermissionRequired:
 		*s = ProblemCodePermissionRequired
+	case ProblemCodeSignupClosed:
+		*s = ProblemCodeSignupClosed
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
 	case ProblemCodeRevisionChanged:
@@ -100007,10 +100009,15 @@ func (s *SiteSigninProviders) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("signUpOpen")
+		e.Bool(s.SignUpOpen)
+	}
 }
 
-var jsonFieldsNameOfSiteSigninProviders = [1]string{
+var jsonFieldsNameOfSiteSigninProviders = [2]string{
 	0: "items",
+	1: "signUpOpen",
 }
 
 // Decode decodes SiteSigninProviders from json.
@@ -100040,6 +100047,18 @@ func (s *SiteSigninProviders) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
+		case "signUpOpen":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SignUpOpen = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"signUpOpen\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -100050,7 +100069,7 @@ func (s *SiteSigninProviders) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

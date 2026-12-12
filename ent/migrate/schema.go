@@ -2489,6 +2489,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "sign_up_open", Type: field.TypeBool, Nullable: true},
 		{Name: "instance_id", Type: field.TypeString},
 		{Name: "telemetry_enabled", Type: field.TypeBool, Default: true},
 		{Name: "notice_acknowledged_at", Type: field.TypeTime, Nullable: true},
@@ -2505,7 +2506,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "instance_state_workspaces_activity_workspace",
-				Columns:    []*schema.Column{InstanceStateColumns[9]},
+				Columns:    []*schema.Column{InstanceStateColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2514,7 +2515,7 @@ var (
 			{
 				Name:    "instancestate_activity_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{InstanceStateColumns[9]},
+				Columns: []*schema.Column{InstanceStateColumns[10]},
 			},
 		},
 	}

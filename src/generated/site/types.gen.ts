@@ -6913,6 +6913,7 @@ export const ProblemCode = {
   EMAIL_VERIFICATION_REQUIRED: 'email_verification_required',
   STAFF_TOTP_RECONFIRMATION_REQUIRED: 'staff_totp_reconfirmation_required',
   PERMISSION_REQUIRED: 'permission_required',
+  SIGNUP_CLOSED: 'signup_closed',
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   PRECONDITION_REQUIRED: 'precondition_required',
@@ -14697,11 +14698,16 @@ export type SiteSigninProvider = {
 };
 
 /**
- * The Sign-in providers this Instance has configured. Empty on an Instance that
- * configured none, which leaves the login and sign-up pages as they are.
+ * What the login and sign-up pages fetch before they draw: the Sign-in providers this Instance
+ * has configured (none leaves the pages as they are) and whether sign-up is open.
  */
 export type SiteSigninProviders = {
   items: Array<SiteSigninProvider>;
+  /**
+   * Whether a person can sign up with a password now (ADR 0237). Never cached, so a Staff member's
+   * closing shows at once; while it is false the sign-up page says sign-up is by invitation.
+   */
+  signUpOpen: boolean;
 };
 
 /**
