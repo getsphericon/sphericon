@@ -702,18 +702,19 @@ export function liveAutomation(
   }
 }
 
-// A Condition group of the entries given, matching when all of them do.
-export const and = (...entries: SegmentCondition['entries']): SegmentCondition => ({
-  kind: 'group',
-  combinator: 'and',
+// A Condition group of the entries given, matching when all of them do: a Segment's or a Rule's
+// Condition, or the filter of an Event or Order test, by the entries it is given.
+export const and = <Entry>(...entries: Entry[]) => ({
+  kind: 'group' as const,
+  combinator: 'and' as const,
   entries,
 })
 
 // A Condition entry testing that a text property equals a value.
-export const propertyIs = (key: string, value: string): SegmentCondition['entries'][number] => ({
-  kind: 'property',
+export const propertyIs = <Key extends string>(key: Key, value: string) => ({
+  kind: 'property' as const,
   key,
-  test: { kind: 'text', operator: 'eq', value },
+  test: { kind: 'text' as const, operator: 'eq' as const, value },
 })
 
 // A standing opt-out of a Sending source, made by hand at the start of 2026 unless the fields given
