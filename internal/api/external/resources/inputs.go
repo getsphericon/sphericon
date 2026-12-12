@@ -130,9 +130,8 @@ import (
 // goverter:extend timeIn
 // goverter:extend enrollmentStatusIn
 type Inputs interface {
-	// The Channel defaults to email, which the handler picks with ConsentChannel and assigns.
 	// goverter:map SendingSource Source | sendingSourceIn
-	// goverter:ignore Channel
+	// goverter:map Channel | consentChannelIn
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
@@ -1082,6 +1081,12 @@ func BroadcastUpdate(c Inputs, in *externalapi.UpdateBroadcastInput, ifMatch str
 	}
 	out, err := c.EmailBroadcastUpdate(in.OneOf.UpdateEmailBroadcastInput, ifMatch)
 	return out, channels.Email, err
+}
+
+// consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the
+// decoded request (ogen), so an omitted Channel arrives as that.
+func consentChannelIn(c Inputs, o externalapi.OptConsentChannel) channels.Channel {
+	return c.ConsentChannel(o.Value)
 }
 
 // broadcastChannelPtrIn is the Channel a Segment preview is narrowed to: nil for every Channel.

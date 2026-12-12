@@ -38,7 +38,7 @@ model SuppressionList is CursorPage<SuppressionResource>;
 @example(#{ channel: SuppressionChannel.email, destination: "ann@example.com" })
 model CreateSuppressionInput {
   /** The Channel to stop sending on; `email` when omitted */
-  channel?: SuppressionChannel;
+  channel?: SuppressionChannel = SuppressionChannel.email;
 
   /** What to stop sending to: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164) */
   @maxLength(320)
@@ -76,7 +76,7 @@ model UnsubscribeList is CursorPage<UnsubscribeResource>;
 })
 model CreateUnsubscribeInput {
   /** The Channel the destination opted out on; `email` when omitted */
-  channel?: ConsentChannel;
+  channel?: ConsentChannel = ConsentChannel.email;
 
   /** What opted out: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the Workspace; an SMS opt-out covers every sender of the Workspace */
   @maxLength(320)
@@ -417,7 +417,7 @@ namespace EngagementTracking {
 @example(#{ channel: ConsentChannel.email, destination: "ann@example.com" })
 model LookupDestinationInput {
   /** The Channel of the Destination; `email` when omitted */
-  channel?: ConsentChannel;
+  channel?: ConsentChannel = ConsentChannel.email;
 
   /** The Destination: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (matched in E.164) */
   @maxLength(320)

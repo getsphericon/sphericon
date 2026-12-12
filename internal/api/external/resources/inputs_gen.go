@@ -681,7 +681,7 @@ func (c *InputsImpl) MessageStyleIn(source external.MessageStyleInput) emailbloc
 func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error) {
 	var unsubscriberecordingOptOutInput unsubscriberecording.OptOutInput
 	if source != nil {
-		// unsubscriberecordingOptOutInput.Channel: ignore
+		unsubscriberecordingOptOutInput.Channel = consentChannelIn(c, (*source).Channel)
 		unsubscriberecordingOptOutInput.Destination = (*source).Destination
 		sendingsourceSource, err := sendingSourceIn(c, (*source).SendingSource)
 		if err != nil {

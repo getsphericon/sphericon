@@ -17,7 +17,7 @@ import (
 func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (*externalapi.SuppressionResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
 
-	row, err := h.suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Or(externalapi.SuppressionChannelEmail)), req.Destination)
+	row, err := h.suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,6 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	in.Channel = inputs.ConsentChannel(req.Channel.Or(externalapi.ConsentChannelEmail))
 	u, err := h.unsubscribe.OptOut(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
@@ -108,7 +107,7 @@ func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.Conf
 // DestinationsLookup answers the state of a Destination by its address, which travels in the body:
 // the rows Send eligibility reads for it, whether or not a Contact holds it. It only reads.
 func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationStateHeaders, error) {
-	read, err := h.destinations.ReadDestination(ctx, auth.TokenScoped(ctx), inputs.ConsentChannel(req.Channel.Or(externalapi.ConsentChannelEmail)), req.Destination)
+	read, err := h.destinations.ReadDestination(ctx, auth.TokenScoped(ctx), inputs.ConsentChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
 	}

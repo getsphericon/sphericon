@@ -5743,7 +5743,7 @@ export const zSuppressionChannel = z.enum([
  * Site request body for manually suppressing a destination
  */
 export const zSiteCreateSuppressionInput = z.strictObject({
-  channel: zSuppressionChannel.exactOptional(),
+  channel: zSuppressionChannel.optional().default('email'),
   destination: z.string()
 });
 

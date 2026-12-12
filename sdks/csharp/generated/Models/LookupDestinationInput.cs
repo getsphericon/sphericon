@@ -44,6 +44,7 @@ namespace Sphericon.Generated.Models
         public LookupDestinationInput()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            Channel = global::Sphericon.Generated.Models.ConsentChannel.Email;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value

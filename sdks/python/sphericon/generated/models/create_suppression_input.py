@@ -16,8 +16,10 @@ class CreateSuppressionInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    from .suppression_channel import SuppressionChannel
+
     # The Channel to stop sending on; `email` when omitted
-    channel: Optional[SuppressionChannel] = None
+    channel: Optional[SuppressionChannel] = SuppressionChannel("email")
     # What to stop sending to: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164)
     destination: Optional[str] = None
     

@@ -39,7 +39,7 @@ model SiteSuppressionResource {
 /** Site request body for manually suppressing a destination */
 model SiteCreateSuppressionInput {
   /** Channel (defaults to email when omitted) */
-  channel?: SuppressionChannel;
+  channel?: SuppressionChannel = SuppressionChannel.email;
 
   /** The destination to suppress: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164) */
   destination: string;
