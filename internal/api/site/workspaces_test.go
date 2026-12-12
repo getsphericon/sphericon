@@ -109,6 +109,25 @@ func TestSiteWorkspacesListExposesSuspension(t *testing.T) {
 	assert.Equal(t, "complaint rate above 0.3%", reason)
 }
 
+// A Workspace that has no Send cap and no Two-factor requirement answers those
+// fields as null or absent, never as a zero value (ADR 0197), and an Owner's resource carries the
+// Instance's values (ADR 0239).
+func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
+	env := testhelper.Setup(t)
+	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}, listedWorkspaceIDs(list))
+	w := list[0]
+
+	assert.True(t, w.SendCap.Null, "no Send cap applies")
+	assert.True(t, w.SecondFactorGraceEndsAt.Null, "no requirement gives no grace")
+	assert.True(t, w.SecondFactorRequirementGraceEndsAt.Null)
+	assert.True(t, w.SupportEmail.Null, "a Workspace that can send needs no appeal address")
+	assert.Equal(t, siteapi.SiteMembershipRoleOwner, w.Role)
+	assert.Contains(t, w.Permissions, siteapi.PermissionAccountLinkOpen)
+	assert.NotEmpty(t, w.McpUrl)
+}
+
 // The tracker snippet is built on the tracker's own host when the instance has one
 // (SPHERICON_TRACKER_URL) and on the app origin otherwise.
 func TestSiteWorkspacesListExposesTrackerURL(t *testing.T) {

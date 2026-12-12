@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -56,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -111,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 // Converter maps ent entities to site API resources. goverter generates the
@@ -269,47 +272,36 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	PersonalTokensToResources(source []*ent.ApiToken) []siteapi.SitePersonalTokenResource
 
-	// Verification is derived: a non-nil email_verified_at means verified.
-	// The Sign-up survey is due only while the Instance still asks it, which the mapper cannot
-	// see: the handler sets it from the marker and the Instance switch.
+	// Verification is derived: a non-nil email_verified_at means verified. The Sign-up survey is due
+	// only while the User carries the marker and the Instance still asks it (surveyAsked: a switch
+	// turned off or a lapsed license stops asking at once, for a User marked earlier too).
 	// goverter:map EmailVerifiedAt EmailVerified | emailVerified
-	// goverter:ignore SignupSurveyDue
-	UserToResource(source *ent.User) *siteapi.SiteUserResource
-	// The provider is shown by its display name, which the Instance's registry holds and the
-	// mapper cannot see: the handler sets it.
-	// goverter:ignore Provider
-	PendingSignupToResource(source *ent.PendingSignup) *siteapi.SitePendingSignup
-	// The grace end, whether it is over, the role and its Permissions belong to the authenticated
-	// User's Membership, which the mapper cannot see: the handler attaches them.
-	// goverter:ignore SecondFactorGraceEndsAt
-	// goverter:ignore SecondFactorWithheld
-	// The requirement's grace end is the Two-factor module's rule, read into the summary: the
-	// handler attaches it.
-	// goverter:ignore SecondFactorRequirementGraceEndsAt
-	// goverter:ignore Role
-	// goverter:ignore Permissions
-	// goverter:ignore AccountLinkAvailable
-	// goverter:ignore ImageUploadAvailable
-	// The active holds are read through the Workspace's scope, which the mapper cannot
-	// see: the handler attaches them.
-	// goverter:ignore Holds
-	// The support contact is instance configuration, attached by the handler.
-	// goverter:ignore SupportEmail
-	// The MCP origin is instance configuration, attached by the handler.
-	// goverter:ignore McpUrl
-	// goverter:ignore TrackerUrl
-	// goverter:ignore TrackingTarget
-	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
-	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
-	// goverter:ignore SendCap
-	// The length of a short tracked link depends on the Workspace's serving Tracking domain
-	// (outboundmessages.Module.ShortLinkLength): the handler attaches it.
-	// goverter:ignore ShortLinkLength
-	// The SMS provider's length limit is the send path's (outboundmessages.Module.SMSLengthLimit): the
-	// handler attaches it through SmsLengthLimitToResource.
-	// goverter:ignore SmsMaxLength
-	// goverter:map . PostalAddress | workspaceAddress
-	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
+	// goverter:map SignupSurveyDueAt SignupSurveyDue | signupSurveyDue
+	// goverter:context surveyAsked
+	UserToResource(source *ent.User, surveyAsked bool) *siteapi.SiteUserResource
+	// The provider is shown by its display name, which the Instance's registry holds.
+	// goverter:map Provider | registeredProviderName
+	// goverter:context registry
+	PendingSignupToResource(source *ent.PendingSignup, registry *signinprovider.Providers) *siteapi.SitePendingSignup
+	// A Workspace as one of its members sees it (workspaceview.View): the row and the summary by
+	// name, the Role and the Permissions it holds, the grace end under the Two-factor requirement
+	// (ADR 0020), and the Instance's values (instance) besides the app's own.
+	// goverter:autoMap Summary
+	// goverter:autoMap Summary.Workspace
+	// goverter:map Summary.SendCap SendCap
+	// goverter:map Summary.Holds Holds
+	// goverter:map Membership Role | membershipRole
+	// goverter:map Membership Permissions | membershipPermissions
+	// goverter:map Membership AccountLinkAvailable | accountLinkAvailable
+	// goverter:map Summary.Workspace SupportEmail | supportEmail
+	// goverter:map McpUrl | mcpURL
+	// goverter:map TrackerUrl | trackerURL
+	// goverter:map ImageUploadAvailable | imageUploadAvailable
+	// goverter:map Summary.TrackingTarget TrackingTarget | optNonZeroString
+	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
+	// goverter:map Summary.Workspace PostalAddress | workspaceAddress
+	// goverter:context instance
+	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
@@ -2580,3 +2572,70 @@ func savedTemplateAuthors(c Converter, t *ent.EmailTemplate) []siteapi.Author {
 func recentAttempts(c Converter, e *ent.WebhookEndpoint) []siteapi.SiteWebhookAttempt {
 	return c.WebhookAttemptsToResources(e.Edges.Attempts)
 }
+
+// Instance holds the values of the Instance a Workspace resource names beside its own data (ADR
+// 0239): the support address where a suspended Workspace's owner appeals, the origins an AI agent
+// and the tracker snippet use, and what the installation is configured for.
+type Instance struct {
+	SupportEmail string
+	MCPURL       string
+	TrackerURL   string
+	// AccountLink is whether the installation is configured for the Account link.
+	AccountLink bool
+	// ImageUpload is whether the installation has storage for uploads.
+	ImageUpload bool
+}
+
+// signupSurveyDue is whether the Sign-up survey is due: the User carries the marker and the
+// Instance still asks it.
+//
+// goverter:context surveyAsked
+func signupSurveyDue(dueAt *time.Time, surveyAsked bool) bool { return dueAt != nil && surveyAsked }
+
+// registeredProviderName is the provider as the registry names it for the screen.
+//
+// goverter:context registry
+func registeredProviderName(provider string, registry *signinprovider.Providers) string {
+	return registry.DisplayName(provider)
+}
+
+// membershipRole is the Role of the Membership.
+func membershipRole(c Converter, m *ent.Membership) siteapi.SiteMembershipRole {
+	return c.MembershipRoleToResource(m.Role)
+}
+
+// membershipPermissions are the Permissions its Role holds.
+func membershipPermissions(c Converter, m *ent.Membership) []siteapi.Permission {
+	return c.PermissionsToResources(memberships.Permissions(m.Role))
+}
+
+// accountLinkAvailable is whether the Membership's Role may open the Account link on an
+// installation configured for it.
+//
+// goverter:context instance
+func accountLinkAvailable(m *ent.Membership, instance Instance) bool {
+	return instance.AccountLink && slices.Contains(memberships.Permissions(m.Role), memberships.PermAccountLinkOpen)
+}
+
+// supportEmail is the address a suspended Workspace's owner appeals to, null while it can send or
+// the Instance has none.
+//
+// goverter:context instance
+func supportEmail(ws *ent.Workspace, instance Instance) siteapi.NilString {
+	if suspension.Is(ws) && instance.SupportEmail != "" {
+		return siteapi.NewNilString(instance.SupportEmail)
+	}
+	return siteapi.NilString{Null: true}
+}
+
+// goverter:context instance
+func mcpURL(instance Instance) string { return instance.MCPURL }
+
+// goverter:context instance
+func trackerURL(instance Instance) string { return instance.TrackerURL }
+
+// goverter:context instance
+func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload }
+
+// optNonZeroString is the string, absent when it is empty.
+func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }

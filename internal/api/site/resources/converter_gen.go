@@ -85,6 +85,7 @@ import (
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/kernel/mailboxprovider"
+	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -99,6 +100,7 @@ import (
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	jx "github.com/go-faster/jx"
 	"time"
 )
@@ -3744,11 +3746,11 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 	}
 	return siteapiPathStepSumType
 }
-func (c *ConverterImpl) PendingSignupToResource(source *ent.PendingSignup) *site.SitePendingSignup {
+func (c *ConverterImpl) PendingSignupToResource(source *ent.PendingSignup, context *signinprovider.Providers) *site.SitePendingSignup {
 	var pSiteapiSitePendingSignup *site.SitePendingSignup
 	if source != nil {
 		var siteapiSitePendingSignup site.SitePendingSignup
-		// siteapiSitePendingSignup.Provider: ignore
+		siteapiSitePendingSignup.Provider = registeredProviderName((*source).Provider, context)
 		siteapiSitePendingSignup.Email = site.EmailAddress((*source).Email)
 		siteapiSitePendingSignup.Name = (*source).Name
 		pSiteapiSitePendingSignup = &siteapiSitePendingSignup
@@ -5627,7 +5629,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 	}
 	return siteapiContactExportUnsubscribe
 }
-func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource {
+func (c *ConverterImpl) UserToResource(source *ent.User, context bool) *site.SiteUserResource {
 	var pSiteapiSiteUserResource *site.SiteUserResource
 	if source != nil {
 		var siteapiSiteUserResource site.SiteUserResource
@@ -5637,7 +5639,7 @@ func (c *ConverterImpl) UserToResource(source *ent.User) *site.SiteUserResource 
 		siteapiSiteUserResource.EmailVerified = emailVerified((*source).EmailVerifiedAt)
 		siteapiSiteUserResource.Timezone = nilTimeZone((*source).Timezone)
 		siteapiSiteUserResource.RegionalFormat = nilRegionalFormat((*source).RegionalFormat)
-		// siteapiSiteUserResource.SignupSurveyDue: ignore
+		siteapiSiteUserResource.SignupSurveyDue = signupSurveyDue((*source).SignupSurveyDueAt, context)
 		siteapiSiteUserResource.CreatedAt = timestamp((*source).CreatedAt)
 		pSiteapiSiteUserResource = &siteapiSiteUserResource
 	}
@@ -5885,43 +5887,109 @@ func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) site.Wee
 	}
 	return siteapiWeekday
 }
-func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWorkspaceResource {
+func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context Instance) site.SiteWorkspaceResource {
 	var siteapiSiteWorkspaceResource site.SiteWorkspaceResource
-	if source != nil {
-		siteapiSiteWorkspaceResource.ID = EntityID((*source).ID)
-		siteapiSiteWorkspaceResource.Name = (*source).Name
-		siteapiSiteWorkspaceResource.CollectKey = (*source).CollectKey
-		siteapiSiteWorkspaceResource.PostalAddress = workspaceAddress(c, source)
-		siteapiSiteWorkspaceResource.Timezone = workspaceTimezone((*source).Timezone)
-		siteapiSiteWorkspaceResource.RequireConfirmedOptIn = (*source).RequireConfirmedOptIn
-		siteapiSiteWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource((*source).EngagementTrackingDefault)
-		siteapiSiteWorkspaceResource.LinkIdentityEnabled = (*source).LinkIdentityEnabled
-		if (*source).LinkIdentityHosts != nil {
-			siteapiSiteWorkspaceResource.LinkIdentityHosts = make([]string, len((*source).LinkIdentityHosts))
-			for i := 0; i < len((*source).LinkIdentityHosts); i++ {
-				siteapiSiteWorkspaceResource.LinkIdentityHosts[i] = (*source).LinkIdentityHosts[i]
+	var pInt64 *int64
+	if source.Summary.Workspace != nil {
+		pInt64 = &source.Summary.Workspace.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteWorkspaceResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Summary.Workspace != nil {
+		pString = &source.Summary.Workspace.Name
+	}
+	if pString != nil {
+		siteapiSiteWorkspaceResource.Name = *pString
+	}
+	var pString2 *string
+	if source.Summary.Workspace != nil {
+		pString2 = &source.Summary.Workspace.CollectKey
+	}
+	if pString2 != nil {
+		siteapiSiteWorkspaceResource.CollectKey = *pString2
+	}
+	siteapiSiteWorkspaceResource.PostalAddress = workspaceAddress(c, source.Summary.Workspace)
+	var pString3 *string
+	if source.Summary.Workspace != nil {
+		pString3 = source.Summary.Workspace.Timezone
+	}
+	siteapiSiteWorkspaceResource.Timezone = workspaceTimezone(pString3)
+	var pBool *bool
+	if source.Summary.Workspace != nil {
+		pBool = &source.Summary.Workspace.RequireConfirmedOptIn
+	}
+	if pBool != nil {
+		siteapiSiteWorkspaceResource.RequireConfirmedOptIn = *pBool
+	}
+	var pWorkspaceEngagementTrackingDefault *workspace.EngagementTrackingDefault
+	if source.Summary.Workspace != nil {
+		pWorkspaceEngagementTrackingDefault = &source.Summary.Workspace.EngagementTrackingDefault
+	}
+	if pWorkspaceEngagementTrackingDefault != nil {
+		siteapiSiteWorkspaceResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pWorkspaceEngagementTrackingDefault)
+	}
+	var pBool2 *bool
+	if source.Summary.Workspace != nil {
+		pBool2 = &source.Summary.Workspace.LinkIdentityEnabled
+	}
+	if pBool2 != nil {
+		siteapiSiteWorkspaceResource.LinkIdentityEnabled = *pBool2
+	}
+	var pStringList *[]string
+	if source.Summary.Workspace != nil {
+		pStringList = &source.Summary.Workspace.LinkIdentityHosts
+	}
+	if pStringList != nil {
+		if (*pStringList) != nil {
+			siteapiSiteWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
+			for i := 0; i < len((*pStringList)); i++ {
+				siteapiSiteWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
 			}
 		}
-		// siteapiSiteWorkspaceResource.Role: ignore
-		// siteapiSiteWorkspaceResource.Permissions: ignore
-		siteapiSiteWorkspaceResource.SuspendedAt = nilTimestamp((*source).SuspendedAt)
-		siteapiSiteWorkspaceResource.SuspensionReason = site.NewNilStringFromPtr((*source).SuspensionReason)
-		// siteapiSiteWorkspaceResource.SupportEmail: ignore
-		// siteapiSiteWorkspaceResource.McpUrl: ignore
-		// siteapiSiteWorkspaceResource.TrackerUrl: ignore
-		// siteapiSiteWorkspaceResource.TrackingTarget: ignore
-		// siteapiSiteWorkspaceResource.ShortLinkLength: ignore
-		// siteapiSiteWorkspaceResource.SmsMaxLength: ignore
-		// siteapiSiteWorkspaceResource.Holds: ignore
-		siteapiSiteWorkspaceResource.SecondFactorRequiredAt = nilTimestamp((*source).SecondFactorRequiredAt)
-		// siteapiSiteWorkspaceResource.SecondFactorGraceEndsAt: ignore
-		// siteapiSiteWorkspaceResource.SecondFactorWithheld: ignore
-		// siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt: ignore
-		// siteapiSiteWorkspaceResource.SendCap: ignore
-		// siteapiSiteWorkspaceResource.AccountLinkAvailable: ignore
-		// siteapiSiteWorkspaceResource.ImageUploadAvailable: ignore
-		siteapiSiteWorkspaceResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteWorkspaceResource.Revision = revision((*source).Revision)
+	}
+	siteapiSiteWorkspaceResource.Role = membershipRole(c, source.Membership)
+	siteapiSiteWorkspaceResource.Permissions = membershipPermissions(c, source.Membership)
+	var pTimeTime *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime = source.Summary.Workspace.SuspendedAt
+	}
+	siteapiSiteWorkspaceResource.SuspendedAt = nilTimestamp(pTimeTime)
+	var pString4 *string
+	if source.Summary.Workspace != nil {
+		pString4 = source.Summary.Workspace.SuspensionReason
+	}
+	siteapiSiteWorkspaceResource.SuspensionReason = site.NewNilStringFromPtr(pString4)
+	siteapiSiteWorkspaceResource.SupportEmail = supportEmail(source.Summary.Workspace, context)
+	siteapiSiteWorkspaceResource.McpUrl = mcpURL(context)
+	siteapiSiteWorkspaceResource.TrackerUrl = trackerURL(context)
+	siteapiSiteWorkspaceResource.TrackingTarget = optNonZeroString(source.Summary.TrackingTarget)
+	siteapiSiteWorkspaceResource.ShortLinkLength = narrow.Int32(source.Summary.ShortLinkLength)
+	siteapiSiteWorkspaceResource.SmsMaxLength = c.SmsLengthLimitToResource(source.Summary.SMSMaxLength)
+	siteapiSiteWorkspaceResource.Holds = c.HoldsToResources(source.Summary.Holds)
+	var pTimeTime2 *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime2 = source.Summary.Workspace.SecondFactorRequiredAt
+	}
+	siteapiSiteWorkspaceResource.SecondFactorRequiredAt = nilTimestamp(pTimeTime2)
+	siteapiSiteWorkspaceResource.SecondFactorGraceEndsAt = nilTimestamp(source.SecondFactorGraceEndsAt)
+	siteapiSiteWorkspaceResource.SecondFactorWithheld = source.SecondFactorWithheld
+	siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt = nilTimestamp(source.Summary.SecondFactorRequirementGraceEndsAt)
+	siteapiSiteWorkspaceResource.SendCap = nilSendCap(c, source.Summary.SendCap)
+	siteapiSiteWorkspaceResource.AccountLinkAvailable = accountLinkAvailable(source.Membership, context)
+	siteapiSiteWorkspaceResource.ImageUploadAvailable = imageUploadAvailable(context)
+	var pTimeTime3 *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime3 = &source.Summary.Workspace.CreatedAt
+	}
+	siteapiSiteWorkspaceResource.CreatedAt = timestampOf(pTimeTime3)
+	var pInt642 *int64
+	if source.Summary.Workspace != nil {
+		pInt642 = &source.Summary.Workspace.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteWorkspaceResource.Revision = revision(*pInt642)
 	}
 	return siteapiSiteWorkspaceResource
 }

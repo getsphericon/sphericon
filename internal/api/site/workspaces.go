@@ -2,20 +2,16 @@ package site
 
 import (
 	"context"
-	"slices"
 
 	"github.com/samber/lo"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -30,32 +26,16 @@ func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorksp
 	return lo.Map(views, func(v workspaceview.View, _ int) siteapi.SiteWorkspaceResource { return h.workspaceResource(v) }), nil
 }
 
-// workspaceResource maps the Workspace summary as the member of the View sees it, with their Role
-// and Permissions, their grace end under the Two-factor requirement (ADR 0020) and the Instance's
-// addresses besides the app's own.
+// workspaceResource maps the Workspace summary as the member of the View sees it (ADR 0239): by
+// the converter alone, given the Instance's values.
 func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspaceResource {
-	sum := v.Summary
-	r := mapper.WorkspaceToResource(sum.Workspace)
-	r.Role = mapper.MembershipRoleToResource(v.Membership.Role)
-	r.SupportEmail = siteapi.NilString{Null: true}
-	if suspension.Is(sum.Workspace) && h.SupportEmail != "" {
-		r.SupportEmail = siteapi.NewNilString(h.SupportEmail)
-	}
-	r.McpUrl = h.Origins.MCP.String()
-	r.TrackerUrl = h.Origins.Tracker.String()
-	r.TrackingTarget = convert.OptNonZero[siteapi.OptString](sum.TrackingTarget)
-	held := memberships.Permissions(v.Membership.Role)
-	r.Permissions = mapper.PermissionsToResources(held)
-	r.AccountLinkAvailable = h.AccountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
-	r.ImageUploadAvailable = h.Images.Available()
-	r.SecondFactorGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(v.SecondFactorGraceEndsAt))
-	r.SecondFactorWithheld = v.SecondFactorWithheld
-	r.SecondFactorRequirementGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(sum.SecondFactorRequirementGraceEndsAt))
-	r.Holds = mapper.HoldsToResources(sum.Holds)
-	r.SendCap = mapper.SendCapStatusToResource(sum.SendCap)
-	r.ShortLinkLength = narrow.Int32(sum.ShortLinkLength)
-	r.SmsMaxLength = mapper.SmsLengthLimitToResource(sum.SMSMaxLength)
-	return r
+	return mapper.WorkspaceToResource(v, resources.Instance{
+		SupportEmail: h.SupportEmail,
+		MCPURL:       h.Origins.MCP.String(),
+		TrackerURL:   h.Origins.Tracker.String(),
+		AccountLink:  h.AccountLink != nil,
+		ImageUpload:  h.Images.Available(),
+	})
 }
 
 // SiteWorkspacesCreate creates a Workspace for the authenticated User, who becomes its

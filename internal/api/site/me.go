@@ -19,9 +19,7 @@ func (h *Handlers) SiteUserGetMe(ctx context.Context) (*siteapi.SiteUserResource
 // marker and the Instance still asks the survey (a switch turned off or a lapsed license stops
 // asking at once, for a User marked earlier too).
 func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
-	res := mapper.UserToResource(u)
-	res.SignupSurveyDue = u.SignupSurveyDueAt != nil && h.SignupSurvey.Enabled()
-	return res
+	return mapper.UserToResource(u, h.SignupSurvey.Enabled())
 }
 
 // SiteUserUpdateMe changes the authenticated User's name, time zone, Regional format and/or password through users,
