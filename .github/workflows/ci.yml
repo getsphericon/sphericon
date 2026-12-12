@@ -40,8 +40,21 @@ jobs:
       backend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.backend == 'true' }}
       frontend: ${{ github.event_name != 'pull_request' || steps.filter.outputs.frontend == 'true' }}
       sdks: ${{ github.event_name != 'pull_request' || steps.sdks.outputs.sdks == 'true' }}
+      # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
+      # to main has none against origin/main.
+      mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
 
     steps:
+      - name: Find a change to the logic the mutation job covers
+        id: mutation
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            mutation:
+              - 'internal/domain/contacts/eligibility/**'
+              - 'internal/domain/sending/providerlimit/**'
+
       # A step of its own: the filter below needs every pattern to match, this one any.
       - name: Find a change to the server SDKs
         id: sdks
@@ -516,9 +529,42 @@ jobs:
   # without touching the ruleset. `always()` makes it report a failure rather than be skipped. A job
   # the changed paths skip passes; the changes job itself must succeed, so that a filter that failed
   # never reads as "nothing to run" (its dependents are skipped then, not failed).
+  # Mutation testing of the logic that decides what is sent, on the lines the pull request changes
+  # (test:mutation): a surviving mutant is a change the tests do not notice.
+  mutation:
+    needs: changes
+    if: needs.changes.outputs.mutation == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The changed lines are found against the merge base with origin/main.
+          fetch-depth: 0
+
+      - name: Setup mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_save: false
+
+      - name: Cache Go
+        uses: $/.github/actions/go-cache
+        with:
+          # The job runs on pull requests only, so main never saves this scope: the test shard's
+          # entry gives it the packages already built.
+          scope: mutation
+          fallback: test-1
+
+      # The task starts the `db` mise daemon (Postgres preset) itself.
+      - name: Mutate the changed lines
+        run: mise run test:mutation
+
   ci:
     if: always()
-    needs: [changes, lint, arch, checks, sdks, test, test-e2e, test-frontend]
+    needs: [changes, lint, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
