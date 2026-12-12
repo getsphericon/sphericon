@@ -2489,7 +2489,6 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "sign_up", Type: field.TypeEnum, Enums: []string{"mode_default", "open", "closed"}, Default: "mode_default"},
 		{Name: "instance_id", Type: field.TypeString},
 		{Name: "telemetry_enabled", Type: field.TypeBool, Default: true},
 		{Name: "notice_acknowledged_at", Type: field.TypeTime, Nullable: true},
@@ -2506,7 +2505,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "instance_state_workspaces_activity_workspace",
-				Columns:    []*schema.Column{InstanceStateColumns[10]},
+				Columns:    []*schema.Column{InstanceStateColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2515,7 +2514,7 @@ var (
 			{
 				Name:    "instancestate_activity_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{InstanceStateColumns[10]},
+				Columns: []*schema.Column{InstanceStateColumns[9]},
 			},
 		},
 	}
@@ -4215,6 +4214,19 @@ var (
 		Columns:    ServiceCredentialsColumns,
 		PrimaryKey: []*schema.Column{ServiceCredentialsColumns[0]},
 	}
+	// SignUpSettingColumns holds the columns for the "sign_up_setting" table.
+	SignUpSettingColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "choice", Type: field.TypeEnum, Enums: []string{"mode_default", "open", "closed"}, Default: "mode_default"},
+	}
+	// SignUpSettingTable holds the schema information for the "sign_up_setting" table.
+	SignUpSettingTable = &schema.Table{
+		Name:       "sign_up_setting",
+		Columns:    SignUpSettingColumns,
+		PrimaryKey: []*schema.Column{SignUpSettingColumns[0]},
+	}
 	// SignupItemsColumns holds the columns for the "signup_items" table.
 	SignupItemsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5196,6 +5208,7 @@ var (
 		SendingDomainEnvelopesTable,
 		SendingWindowsTable,
 		ServiceCredentialsTable,
+		SignUpSettingTable,
 		SignupItemsTable,
 		SignupSurveyResponsesTable,
 		StaffInvitationsTable,
@@ -5639,6 +5652,9 @@ func init() {
 	}
 	ServiceCredentialsTable.Annotation = &entsql.Annotation{
 		Table: "service_credentials",
+	}
+	SignUpSettingTable.Annotation = &entsql.Annotation{
+		Table: "sign_up_setting",
 	}
 	SignupItemsTable.Annotation = &entsql.Annotation{
 		Table: "signup_items",

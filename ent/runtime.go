@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
@@ -1223,11 +1224,11 @@ func init() {
 	// instancestate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	instancestate.UpdateDefaultUpdatedAt = instancestateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// instancestateDescInstanceID is the schema descriptor for instance_id field.
-	instancestateDescInstanceID := instancestateFields[3].Descriptor()
+	instancestateDescInstanceID := instancestateFields[2].Descriptor()
 	// instancestate.DefaultInstanceID holds the default value on creation for the instance_id field.
 	instancestate.DefaultInstanceID = instancestateDescInstanceID.Default.(func() string)
 	// instancestateDescTelemetryEnabled is the schema descriptor for telemetry_enabled field.
-	instancestateDescTelemetryEnabled := instancestateFields[4].Descriptor()
+	instancestateDescTelemetryEnabled := instancestateFields[3].Descriptor()
 	// instancestate.DefaultTelemetryEnabled holds the default value on creation for the telemetry_enabled field.
 	instancestate.DefaultTelemetryEnabled = instancestateDescTelemetryEnabled.Default.(bool)
 	integrationMixin := schema.Integration{}.Mixin()
@@ -2099,6 +2100,21 @@ func init() {
 	servicecredentialDescScopes := servicecredentialFields[4].Descriptor()
 	// servicecredential.DefaultScopes holds the default value on creation for the scopes field.
 	servicecredential.DefaultScopes = servicecredentialDescScopes.Default.([]string)
+	signupsettingMixin := schema.SignUpSetting{}.Mixin()
+	signupsettingMixinFields0 := signupsettingMixin[0].Fields()
+	_ = signupsettingMixinFields0
+	signupsettingFields := schema.SignUpSetting{}.Fields()
+	_ = signupsettingFields
+	// signupsettingDescCreatedAt is the schema descriptor for created_at field.
+	signupsettingDescCreatedAt := signupsettingMixinFields0[0].Descriptor()
+	// signupsetting.DefaultCreatedAt holds the default value on creation for the created_at field.
+	signupsetting.DefaultCreatedAt = signupsettingDescCreatedAt.Default.(func() time.Time)
+	// signupsettingDescUpdatedAt is the schema descriptor for updated_at field.
+	signupsettingDescUpdatedAt := signupsettingMixinFields0[1].Descriptor()
+	// signupsetting.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	signupsetting.DefaultUpdatedAt = signupsettingDescUpdatedAt.Default.(func() time.Time)
+	// signupsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	signupsetting.UpdateDefaultUpdatedAt = signupsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
 	signupitemMixin := schema.SignupItem{}.Mixin()
 	signupitemMixinFields0 := signupitemMixin[0].Fields()
 	_ = signupitemMixinFields0

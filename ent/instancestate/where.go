@@ -210,26 +210,6 @@ func ActivityWorkspaceIDNotNil() predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldNotNull(FieldActivityWorkspaceID))
 }
 
-// SignUpEQ applies the EQ predicate on the "sign_up" field.
-func SignUpEQ(v SignUp) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldEQ(FieldSignUp, v))
-}
-
-// SignUpNEQ applies the NEQ predicate on the "sign_up" field.
-func SignUpNEQ(v SignUp) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldNEQ(FieldSignUp, v))
-}
-
-// SignUpIn applies the In predicate on the "sign_up" field.
-func SignUpIn(vs ...SignUp) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldIn(FieldSignUp, vs...))
-}
-
-// SignUpNotIn applies the NotIn predicate on the "sign_up" field.
-func SignUpNotIn(vs ...SignUp) predicate.InstanceState {
-	return predicate.InstanceState(sql.FieldNotIn(FieldSignUp, vs...))
-}
-
 // InstanceIDEQ applies the EQ predicate on the "instance_id" field.
 func InstanceIDEQ(v string) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldInstanceID, v))

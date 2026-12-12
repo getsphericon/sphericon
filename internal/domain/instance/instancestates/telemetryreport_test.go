@@ -105,7 +105,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config), observe ...
 	client, err := instancestates.NewTelemetryReceiver(recv.URL, httptelemetry.New())
 	require.NoError(t, err)
 	mod := instancestates.New(env.DB, instancestates.EnvironmentOf(cfg, version, time.Time{}, nil), clk.Now,
-		nil, nil, nil, host, client, slog.Default())
+		nil, nil, nil, nil, host, client, slog.Default())
 	err = mod.AcknowledgeNotice(t.Context())
 	require.NoError(t, err)
 	return &rig{mod: mod, recv: recv, clock: clk, db: env.DB, host: host}
@@ -284,7 +284,7 @@ func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testi
 	failing := newReceiver(t, http.StatusInternalServerError)
 	client, err := instancestates.NewTelemetryReceiver(failing.URL, httptelemetry.New())
 	require.NoError(t, err)
-	sender := instancestates.New(r.db, r.mod.Environment(), r.clock.Now, nil, nil, nil, r.host, client, slog.Default())
+	sender := instancestates.New(r.db, r.mod.Environment(), r.clock.Now, nil, nil, nil, nil, r.host, client, slog.Default())
 
 	require.NoError(t, sender.SendTelemetryReport(t.Context()))
 	sent = r.lastSent(t)

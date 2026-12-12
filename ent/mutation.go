@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/servicecredential"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/ent/signupsetting"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
@@ -240,6 +241,7 @@ const (
 	TypeSendingDomainEnvelope         = "SendingDomainEnvelope"
 	TypeSendingWindow                 = "SendingWindow"
 	TypeServiceCredential             = "ServiceCredential"
+	TypeSignUpSetting                 = "SignUpSetting"
 	TypeSignupItem                    = "SignupItem"
 	TypeSignupSurveyResponse          = "SignupSurveyResponse"
 	TypeStaffInvitation               = "StaffInvitation"
@@ -52918,7 +52920,6 @@ type InstanceStateMutation struct {
 	id                        *int64
 	created_at                *time.Time
 	updated_at                *time.Time
-	sign_up                   *instancestate.SignUp
 	instance_id               *string
 	telemetry_enabled         *bool
 	notice_acknowledged_at    *time.Time
@@ -53156,42 +53157,6 @@ func (m *InstanceStateMutation) ActivityWorkspaceIDCleared() bool {
 func (m *InstanceStateMutation) ResetActivityWorkspaceID() {
 	m.activity_workspace = nil
 	delete(m.clearedFields, instancestate.FieldActivityWorkspaceID)
-}
-
-// SetSignUp sets the "sign_up" field.
-func (m *InstanceStateMutation) SetSignUp(iu instancestate.SignUp) {
-	m.sign_up = &iu
-}
-
-// SignUp returns the value of the "sign_up" field in the mutation.
-func (m *InstanceStateMutation) SignUp() (r instancestate.SignUp, exists bool) {
-	v := m.sign_up
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSignUp returns the old "sign_up" field's value of the InstanceState entity.
-// If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *InstanceStateMutation) OldSignUp(ctx context.Context) (v instancestate.SignUp, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSignUp is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSignUp requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSignUp: %w", err)
-	}
-	return oldValue.SignUp, nil
-}
-
-// ResetSignUp resets all changes to the "sign_up" field.
-func (m *InstanceStateMutation) ResetSignUp() {
-	m.sign_up = nil
 }
 
 // SetInstanceID sets the "instance_id" field.
@@ -53523,7 +53488,7 @@ func (m *InstanceStateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InstanceStateMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, instancestate.FieldCreatedAt)
 	}
@@ -53532,9 +53497,6 @@ func (m *InstanceStateMutation) Fields() []string {
 	}
 	if m.activity_workspace != nil {
 		fields = append(fields, instancestate.FieldActivityWorkspaceID)
-	}
-	if m.sign_up != nil {
-		fields = append(fields, instancestate.FieldSignUp)
 	}
 	if m.instance_id != nil {
 		fields = append(fields, instancestate.FieldInstanceID)
@@ -53568,8 +53530,6 @@ func (m *InstanceStateMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case instancestate.FieldActivityWorkspaceID:
 		return m.ActivityWorkspaceID()
-	case instancestate.FieldSignUp:
-		return m.SignUp()
 	case instancestate.FieldInstanceID:
 		return m.InstanceID()
 	case instancestate.FieldTelemetryEnabled:
@@ -53597,8 +53557,6 @@ func (m *InstanceStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldUpdatedAt(ctx)
 	case instancestate.FieldActivityWorkspaceID:
 		return m.OldActivityWorkspaceID(ctx)
-	case instancestate.FieldSignUp:
-		return m.OldSignUp(ctx)
 	case instancestate.FieldInstanceID:
 		return m.OldInstanceID(ctx)
 	case instancestate.FieldTelemetryEnabled:
@@ -53640,13 +53598,6 @@ func (m *InstanceStateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetActivityWorkspaceID(v)
-		return nil
-	case instancestate.FieldSignUp:
-		v, ok := value.(instancestate.SignUp)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSignUp(v)
 		return nil
 	case instancestate.FieldInstanceID:
 		v, ok := value.(string)
@@ -53783,9 +53734,6 @@ func (m *InstanceStateMutation) ResetField(name string) error {
 		return nil
 	case instancestate.FieldActivityWorkspaceID:
 		m.ResetActivityWorkspaceID()
-		return nil
-	case instancestate.FieldSignUp:
-		m.ResetSignUp()
 		return nil
 	case instancestate.FieldInstanceID:
 		m.ResetInstanceID()
@@ -92690,6 +92638,446 @@ func (m *ServiceCredentialMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ServiceCredentialMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown ServiceCredential edge %s", name)
+}
+
+// SignUpSettingMutation represents an operation that mutates the SignUpSetting nodes in the graph.
+type SignUpSettingMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int64
+	created_at    *time.Time
+	updated_at    *time.Time
+	choice        *signupsetting.Choice
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*SignUpSetting, error)
+	predicates    []predicate.SignUpSetting
+}
+
+var _ ent.Mutation = (*SignUpSettingMutation)(nil)
+
+// signupsettingOption allows management of the mutation configuration using functional options.
+type signupsettingOption func(*SignUpSettingMutation)
+
+// newSignUpSettingMutation creates new mutation for the SignUpSetting entity.
+func newSignUpSettingMutation(c config, op Op, opts ...signupsettingOption) *SignUpSettingMutation {
+	m := &SignUpSettingMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSignUpSetting,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSignUpSettingID sets the ID field of the mutation.
+func withSignUpSettingID(id int64) signupsettingOption {
+	return func(m *SignUpSettingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SignUpSetting
+		)
+		m.oldValue = func(ctx context.Context) (*SignUpSetting, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SignUpSetting.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSignUpSetting sets the old SignUpSetting of the mutation.
+func withSignUpSetting(node *SignUpSetting) signupsettingOption {
+	return func(m *SignUpSettingMutation) {
+		m.oldValue = func(context.Context) (*SignUpSetting, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SignUpSettingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SignUpSettingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SignUpSetting entities.
+func (m *SignUpSettingMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SignUpSettingMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SignUpSettingMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SignUpSetting.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SignUpSettingMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SignUpSettingMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SignUpSetting entity.
+// If the SignUpSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignUpSettingMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SignUpSettingMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SignUpSettingMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SignUpSettingMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SignUpSetting entity.
+// If the SignUpSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignUpSettingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SignUpSettingMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetChoice sets the "choice" field.
+func (m *SignUpSettingMutation) SetChoice(s signupsetting.Choice) {
+	m.choice = &s
+}
+
+// Choice returns the value of the "choice" field in the mutation.
+func (m *SignUpSettingMutation) Choice() (r signupsetting.Choice, exists bool) {
+	v := m.choice
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChoice returns the old "choice" field's value of the SignUpSetting entity.
+// If the SignUpSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignUpSettingMutation) OldChoice(ctx context.Context) (v signupsetting.Choice, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChoice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChoice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChoice: %w", err)
+	}
+	return oldValue.Choice, nil
+}
+
+// ResetChoice resets all changes to the "choice" field.
+func (m *SignUpSettingMutation) ResetChoice() {
+	m.choice = nil
+}
+
+// Where appends a list predicates to the SignUpSettingMutation builder.
+func (m *SignUpSettingMutation) Where(ps ...predicate.SignUpSetting) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SignUpSettingMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SignUpSettingMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SignUpSetting, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SignUpSettingMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SignUpSettingMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SignUpSetting).
+func (m *SignUpSettingMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SignUpSettingMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.created_at != nil {
+		fields = append(fields, signupsetting.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, signupsetting.FieldUpdatedAt)
+	}
+	if m.choice != nil {
+		fields = append(fields, signupsetting.FieldChoice)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SignUpSettingMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case signupsetting.FieldCreatedAt:
+		return m.CreatedAt()
+	case signupsetting.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case signupsetting.FieldChoice:
+		return m.Choice()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SignUpSettingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case signupsetting.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case signupsetting.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case signupsetting.FieldChoice:
+		return m.OldChoice(ctx)
+	}
+	return nil, fmt.Errorf("unknown SignUpSetting field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SignUpSettingMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case signupsetting.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case signupsetting.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case signupsetting.FieldChoice:
+		v, ok := value.(signupsetting.Choice)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChoice(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SignUpSetting field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SignUpSettingMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SignUpSettingMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SignUpSettingMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SignUpSetting numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SignUpSettingMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SignUpSettingMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SignUpSettingMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SignUpSetting nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SignUpSettingMutation) ResetField(name string) error {
+	switch name {
+	case signupsetting.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case signupsetting.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case signupsetting.FieldChoice:
+		m.ResetChoice()
+		return nil
+	}
+	return fmt.Errorf("unknown SignUpSetting field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SignUpSettingMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SignUpSettingMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SignUpSettingMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SignUpSettingMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SignUpSettingMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SignUpSettingMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SignUpSettingMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SignUpSetting unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SignUpSettingMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SignUpSetting edge %s", name)
 }
 
 // SignupItemMutation represents an operation that mutates the SignupItem nodes in the graph.

@@ -56,20 +56,6 @@ func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
 	return _u
 }
 
-// SetSignUp sets the "sign_up" field.
-func (_u *InstanceStateUpdate) SetSignUp(v instancestate.SignUp) *InstanceStateUpdate {
-	_u.mutation.SetSignUp(v)
-	return _u
-}
-
-// SetNillableSignUp sets the "sign_up" field if the given value is not nil.
-func (_u *InstanceStateUpdate) SetNillableSignUp(v *instancestate.SignUp) *InstanceStateUpdate {
-	if v != nil {
-		_u.SetSignUp(*v)
-	}
-	return _u
-}
-
 // SetTelemetryEnabled sets the "telemetry_enabled" field.
 func (_u *InstanceStateUpdate) SetTelemetryEnabled(v bool) *InstanceStateUpdate {
 	_u.mutation.SetTelemetryEnabled(v)
@@ -216,16 +202,6 @@ func (_u *InstanceStateUpdate) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *InstanceStateUpdate) check() error {
-	if v, ok := _u.mutation.SignUp(); ok {
-		if err := instancestate.SignUpValidator(v); err != nil {
-			return &ValidationError{Name: "sign_up", err: fmt.Errorf(`ent: validator failed for field "InstanceState.sign_up": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *InstanceStateUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *InstanceStateUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -233,9 +209,6 @@ func (_u *InstanceStateUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *
 }
 
 func (_u *InstanceStateUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(instancestate.Table, instancestate.Columns, sqlgraph.NewFieldSpec(instancestate.FieldID, field.TypeInt64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -246,9 +219,6 @@ func (_u *InstanceStateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.SignUp(); ok {
-		_spec.SetField(instancestate.FieldSignUp, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)
@@ -351,20 +321,6 @@ func (_u *InstanceStateUpdateOne) SetNillableActivityWorkspaceID(v *int64) *Inst
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdateOne {
 	_u.mutation.ClearActivityWorkspaceID()
-	return _u
-}
-
-// SetSignUp sets the "sign_up" field.
-func (_u *InstanceStateUpdateOne) SetSignUp(v instancestate.SignUp) *InstanceStateUpdateOne {
-	_u.mutation.SetSignUp(v)
-	return _u
-}
-
-// SetNillableSignUp sets the "sign_up" field if the given value is not nil.
-func (_u *InstanceStateUpdateOne) SetNillableSignUp(v *instancestate.SignUp) *InstanceStateUpdateOne {
-	if v != nil {
-		_u.SetSignUp(*v)
-	}
 	return _u
 }
 
@@ -527,16 +483,6 @@ func (_u *InstanceStateUpdateOne) defaults() {
 	}
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *InstanceStateUpdateOne) check() error {
-	if v, ok := _u.mutation.SignUp(); ok {
-		if err := instancestate.SignUpValidator(v); err != nil {
-			return &ValidationError{Name: "sign_up", err: fmt.Errorf(`ent: validator failed for field "InstanceState.sign_up": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *InstanceStateUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *InstanceStateUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -544,9 +490,6 @@ func (_u *InstanceStateUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)
 }
 
 func (_u *InstanceStateUpdateOne) sqlSave(ctx context.Context) (_node *InstanceState, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(instancestate.Table, instancestate.Columns, sqlgraph.NewFieldSpec(instancestate.FieldID, field.TypeInt64))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -574,9 +517,6 @@ func (_u *InstanceStateUpdateOne) sqlSave(ctx context.Context) (_node *InstanceS
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.SignUp(); ok {
-		_spec.SetField(instancestate.FieldSignUp, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)

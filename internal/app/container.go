@@ -81,6 +81,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
@@ -668,6 +669,10 @@ var identityPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*suspension.Suspender, error) {
 		return suspension.NewSuspender(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	// The sign-up switch (ADR 0237): open by default in the saas Mode only.
+	do.Lazy(func(i do.Injector) (*signupswitch.Module, error) {
+		return signupswitch.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
+	}),
 	// The default Send cap a new Workspace starts with (ADR 0146), suspension's, given whether the
 	// Instance has Send caps: identity sits below sending, so it takes the flag as a plain bool.
 	do.Lazy(func(i do.Injector) (*suspension.DefaultSendCap, error) {
@@ -691,7 +696,7 @@ var identityPackage = do.Package(
 		return users.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), passwords, do.MustInvoke[*consentrecords.Module](i), prover,
 			users.Modules{
 				Memberships: do.MustInvoke[*memberships.Module](i), Invitations: do.MustInvoke[*invitations.Module](i),
-				JoinDomains: do.MustInvoke[*joindomains.Module](i),
+				JoinDomains: do.MustInvoke[*joindomains.Module](i), SignUp: do.MustInvoke[*signupswitch.Module](i),
 			},
 			do.MustInvoke[Clock](i)), nil
 	}),
@@ -723,7 +728,7 @@ var identityPackage = do.Package(
 				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
 				Mail:                do.MustInvoke[addresscheck.Resolver](i),
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
-				SignUpOpen:          do.MustInvoke[*instancestates.Module](i).SignUpOpenIn,
+				Switch:              do.MustInvoke[*signupswitch.Module](i),
 				BotCheck:            do.MustInvoke[*botcheck.Guard](i),
 			},
 			signup.SignInConfig{
@@ -1177,7 +1182,7 @@ var instancePackage = do.Package(
 			return nil, err
 		}
 		return instancestates.New(do.MustInvoke[*ent.Client](i), instancestates.EnvironmentOf(cfg, version, lapsedAt, licenseFeatures(lic)), do.MustInvoke[Clock](i),
-			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
+			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
 	}),
 )
 

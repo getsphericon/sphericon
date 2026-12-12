@@ -170,11 +170,15 @@ func (m *Module) ResetPasswordLink(ctx context.Context, token, password string) 
 // 0030): in one transaction it creates a User that is Verified at once with its password and the
 // Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
 // exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
-// owing the Sign-up survey. The Sign-up is complete, so it publishes events.UserSignedUp, which
+// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is complete, so it publishes events.UserSignedUp, which
 // welcomes the User (ADR 0105).
 func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
 	created, _, err := m.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *ent.Workspace, error) {
+		// A Sign-up asks the switch in the transaction that creates the User (ADR 0237).
+		if err := m.requireOpen(ctx, tx); err != nil {
+			return nil, nil, err
+		}
 		usr, err := m.users.CreateVerifiedIn(ctx, tx, n)
 		if err != nil {
 			return nil, nil, err

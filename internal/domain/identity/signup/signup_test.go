@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -106,9 +107,11 @@ func newRacingRig(t *testing.T) rig {
 	return r
 }
 
-// signUpClosed answers that sign-up is closed.
-func signUpClosed(cfg *signup.SignUpConfig) {
-	cfg.SignUpOpen = func(context.Context, *ent.Client) (bool, error) { return false, nil }
+// closeSignUp closes the sign-up switch, as a Staff member does; the Instance has Users.
+func closeSignUp(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
+	require.NoError(t, err)
 }
 
 // build is the Sign-up over env, with a mail budget of budget per address.
@@ -122,9 +125,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	q := requests{env: env}
 	cfg := signup.SignUpConfig{
 		Budget: attempts, RequireVerification: true, SurveyDue: func() bool { return false },
-		// The Instance's switch is the Instance-states module's (ADR 0237): this module's tests ask only
-		// what a Sign-up does with the answer, and the site tests drive the real switch.
-		SignUpOpen: func(context.Context, *ent.Client) (bool, error) { return true, nil },
+		Switch: testhelper.Module[*signupswitch.Module](env),
 	}
 	for _, o := range opts {
 		o(&cfg)
@@ -235,7 +236,8 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 
 func TestAClosedSignUpRefusesBeforeTheFormOrTheBudgetIsTouched(t *testing.T) {
 	env := testhelper.Setup(t)
-	r := build(t, env, 1, signUpClosed)
+	closeSignUp(t, env)
+	r := build(t, env, 1)
 
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "", Email: "not-an-address", Password: ""})
 
@@ -299,4 +301,19 @@ func TestTheSignUpBrowserIsTheOneWhoseHashTheLinkCarries(t *testing.T) {
 	assert.False(t, users.SameBrowser(hash, other.Browser))
 	assert.False(t, users.SameBrowser("", res.Browser), "a link minted without a browser trusts none")
 	assert.False(t, users.SameBrowser(hash, ""))
+}
+
+// A Sign-up without verification asks the switch in the transaction that creates the User (ADR
+// 0237), so a sign-up closed by then creates nobody.
+func TestASignUpWithoutVerificationCreatesNobodyOnAClosedInstance(t *testing.T) {
+	env := testhelper.Setup(t)
+	r := build(t, env, 5, verificationOff)
+	closeSignUp(t, env)
+
+	_, err := r.module.SignUpVerified(t.Context(), users.NewUser{Name: "Nora", Email: "nora@example.com", PasswordHash: "x"})
+
+	require.ErrorIs(t, err, signup.ErrSignupClosed)
+	exists, err := r.db.User.Query().Where(user.Email("nora@example.com")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, exists)
 }

@@ -40,9 +40,6 @@ type ProviderLogin struct {
 	// SignupItemsInEffect: the Instance asks Sign-up items, so a sign-in that would create a User
 	// keeps a pending sign-up instead (ADR 0062).
 	SignupItemsInEffect bool
-	// SignupOpen: the Instance's sign-up is open, or the sign-in accepts an Invitation, which
-	// never reads the switch (ADR 0237). The caller reads it in the transaction it decides in.
-	SignupOpen bool
 }
 
 // SigninRefusedError is a sign-in the decision refused; Reason is what the person is told.
@@ -93,10 +90,10 @@ func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (Decided
 // signinFacts loads, through c, the User whose Linked identity is the provider's subject, and the
 // User that holds the provider's email (both in Email case, so a different spelling of a held
 // address finds its holder).
-// The email is read only when the provider's proof of it is accepted, and the Join domain only when
-// the address is nobody's and sign-up is closed, the one case it weighs in.
+// The email is read only when the provider's proof of it is accepted, and the sign-up switch and the
+// Join domain only when the address is nobody's, the one case they weigh in (admitsNewUser).
 func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogin) (known, holder *ent.User, facts SigninFacts, err error) {
-	facts = SigninFacts{TrustFailure: in.TrustFailure, SignupItemsInEffect: in.SignupItemsInEffect, SignupOpen: in.SignupOpen}
+	facts = SigninFacts{TrustFailure: in.TrustFailure, SignupItemsInEffect: in.SignupItemsInEffect}
 	identity, err := c.UserIdentity.Query().
 		Where(useridentity.Provider(in.Provider), useridentity.Subject(in.Subject)).
 		WithUser().
@@ -119,11 +116,25 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 	case !ent.IsNotFound(err):
 		return nil, nil, facts, err
 	}
-	if in.SignupOpen {
-		return nil, nil, facts, nil
-	}
-	facts.JoinDomainAdmits, err = a.joinDomainAdmits(ctx, c, in.Email)
+	facts.SignupOpen, facts.JoinDomainAdmits, err = a.admitsNewUser(ctx, c, in)
 	return nil, nil, facts, err
+}
+
+// admitsNewUser is what lets a sign-in create a User for an address nobody holds, read on c (the
+// transaction a decision or a creation runs in, ADR 0237). An Invitation never reads the switch:
+// it admits its User whatever the switch says, which is the one place that states the rule.
+// Otherwise the switch decides, and the Join domain is read only while sign-up is closed, the one
+// case it weighs in.
+func (a *Module) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLogin) (open, joinDomainAdmits bool, err error) {
+	if in.Invitation != nil {
+		return true, false, nil
+	}
+	open, err = a.mods.SignUp.OpenIn(ctx, c)
+	if err != nil || open {
+		return open, false, err
+	}
+	joinDomainAdmits, err = a.joinDomainAdmits(ctx, c, in.Email)
+	return false, joinDomainAdmits, err
 }
 
 // joinDomainAdmits reports whether a User of the address, which nobody holds, would join a
@@ -161,8 +172,18 @@ func providerName(in ProviderLogin) string {
 // CreateProviderUserIn writes the Verified User of a trusted provider email and its Linked
 // identity in tx: the provider's name, or the address's local part when it gave none, and no
 // password. Its email is proven now, by the module's clock; the caller creates its first Workspace
-// and records `user.email_verify` on the same transaction (internal/domain/identity/signup).
+// and records `user.email_verify` on the same transaction (internal/domain/identity/signup). The
+// switch and the Join domain are read again in tx, the transaction that creates the User, so a
+// sign-up closed since the decision is refused with a *SigninRefusedError of
+// signinprovider.ReasonSignupClosed (ADR 0237).
 func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin) (*ent.User, error) {
+	open, joins, err := a.admitsNewUser(ctx, tx, in)
+	if err != nil {
+		return nil, err
+	}
+	if !open && !joins {
+		return nil, &SigninRefusedError{Reason: signinprovider.ReasonSignupClosed}
+	}
 	return createProviderUserIn(ctx, tx, in, a.now())
 }
 

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/internal/domain/identity/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -78,10 +79,8 @@ type SignUpConfig struct {
 	// with. Without one a request of a link still goes out as an event, and the operator is
 	// alerted (ADR 0229).
 	SystemSender bool
-	// SignUpOpen answers whether sign-up is open, on the transaction it is given (ADR 0237). The
-	// Instance-states module owns the answer, which sits above identity, so the wiring hands it
-	// in; the same question serves every step that creates a User for a stranger.
-	SignUpOpen func(ctx context.Context, tx *ent.Client) (bool, error)
+	// Switch is the sign-up switch (ADR 0237), asked on the transaction that creates the User.
+	Switch *signupswitch.Module
 	// BotCheck checks the token of the bot-check widget (ADR 0237); nil, or a Guard that is off,
 	// checks nothing.
 	BotCheck *botcheck.Guard
@@ -118,7 +117,7 @@ type SignUpConfig struct {
 //     Workspace.
 func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
-	if err := m.requireOpen(ctx); err != nil {
+	if err := m.requireOpenFirst(ctx); err != nil {
 		return SignUpResult{}, err
 	}
 	if err := cfg.BotCheck.Check(ctx, botcheck.ActionSignUp, in.BotToken); err != nil {
@@ -174,10 +173,11 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	return SignUpResult{Browser: browser, Verification: schedule}, nil
 }
 
-// requireOpen is ErrSignupClosed unless sign-up is open (SignUpConfig.SignUpOpen), asked inside a
-// transaction of its own: the answer reads the Users and the switch together.
-func (m *Module) requireOpen(ctx context.Context) error {
-	open, err := m.signUpOpen(ctx)
+// requireOpen is ErrSignupClosed unless sign-up is open (signupswitch.Module.OpenIn), read on tx.
+// The password Sign-up asks it twice: first before the form and the address are read, so every
+// address gets the same answer, then in the transaction that creates the User (ADR 0237).
+func (m *Module) requireOpen(ctx context.Context, tx *ent.Client) error {
+	open, err := m.signUp.Switch.OpenIn(ctx, tx)
 	if err != nil {
 		return err
 	}
@@ -187,23 +187,12 @@ func (m *Module) requireOpen(ctx context.Context) error {
 	return nil
 }
 
-// signUpOpen asks whether sign-up is open (SignUpConfig.SignUpOpen) in a transaction of its own.
-func (m *Module) signUpOpen(ctx context.Context) (bool, error) {
-	var open bool
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		var err error
-		open, err = m.signUpOpenIn(ctx, tx)
-		return err
+// requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a
+// read that decides nothing but the refusal, which the creating transaction confirms.
+func (m *Module) requireOpenFirst(ctx context.Context) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		return m.requireOpen(ctx, tx)
 	})
-	return open, err
-}
-
-// signUpOpenIn asks whether sign-up is open on the transaction tx.
-func (m *Module) signUpOpenIn(ctx context.Context, tx *ent.Client) (bool, error) {
-	if m.signUp.SignUpOpen == nil {
-		return false, errors.New("signup: the module needs the sign-up question")
-	}
-	return m.signUp.SignUpOpen(ctx, tx)
 }
 
 // checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a
@@ -246,7 +235,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		return nil, err
 	}
 	if !found {
-		usr, err = m.users.CreateUnverified(ctx, n)
+		usr, err = m.createUnverified(ctx, n)
 		if !errors.Is(err, users.ErrEmailTaken) {
 			return usr, err
 		}
@@ -261,6 +250,21 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		}
 	}
 	return m.users.ReplaceUnverifiedPassword(ctx, users.ReplaceUnverifiedPasswordInput{UserID: usr.ID, PasswordHash: n.PasswordHash, Consents: n.Consents})
+}
+
+// createUnverified creates the Unverified User of a new address, asking the switch once more in
+// the transaction that creates it (ADR 0237): a sign-up closed since the first question refuses it.
+func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.User, error) {
+	var created *ent.User
+	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		if err := m.requireOpen(ctx, tx); err != nil {
+			return err
+		}
+		var err error
+		created, err = m.users.CreateUnverifiedIn(ctx, tx, n)
+		return err
+	})
+	return created, err
 }
 
 // signUpVerified is a Sign-up on an Instance that does not require email verification: the
