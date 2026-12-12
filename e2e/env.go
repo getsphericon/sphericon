@@ -130,6 +130,7 @@ func Boot() (_ *Env, _ func(), err error) {
 		"SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE":                   "0",
 		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR": "0",
 		"SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_IP_PER_HOUR":          "0",
+		"SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR":                   "0",
 		// Mailpit, the Workspaces' SMTP relay in the suite, is a loopback host.
 		"SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS": "true",
 		// The suite scrapes no metrics: no listener collides with a running dev stack's.

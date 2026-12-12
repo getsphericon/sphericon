@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/caarlos0/env/v11"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
@@ -214,4 +215,16 @@ func TestEveryVariableIsInTheReference(t *testing.T) {
 	for _, name := range config.Variables() {
 		require.Contains(t, reference, "`"+name+"`", "%s is missing from docs/configuration.md: run `mise run generate:configdoc`", name)
 	}
+}
+
+func TestTheSignupLimitDefaultsToFiveAnHourAndFollowsTheEnvironment(t *testing.T) {
+	unset(t, "SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR")
+	limits, err := env.ParseAs[config.RateLimits]()
+	require.NoError(t, err)
+	require.Equal(t, 5, limits.SignupIP)
+
+	t.Setenv("SPHERICON_RATE_LIMIT_SIGNUP_IP_PER_HOUR", "0")
+	limits, err = env.ParseAs[config.RateLimits]()
+	require.NoError(t, err)
+	require.Equal(t, 0, limits.SignupIP)
 }

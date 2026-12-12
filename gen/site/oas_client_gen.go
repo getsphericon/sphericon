@@ -314,7 +314,7 @@ type Invoker interface {
 	// otherwise the request must carry a password, which replaces it, and without one the answer is 428
 	// and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
 	// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-	// address it was sent to. Rate limited like Sign-up.
+	// address it was sent to. Rate limited by the human-endpoint limit.
 	//
 	// POST /auth/verify-email
 	SiteAuthVerifyEmail(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
@@ -6983,7 +6983,7 @@ func (c *Client) sendSiteAuthUndoEmailChange(ctx context.Context, request *SiteU
 // otherwise the request must carry a password, which replaces it, and without one the answer is 428
 // and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
 // length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-// address it was sent to. Rate limited like Sign-up.
+// address it was sent to. Rate limited by the human-endpoint limit.
 //
 // POST /auth/verify-email
 func (c *Client) SiteAuthVerifyEmail(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error) {

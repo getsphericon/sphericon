@@ -424,13 +424,13 @@ function flag(decorator: DecoratorName) {
 
 /**
  * `@rateLimited`: the server limits the operation per client address under the policy: `login`, one
- * budget every step of a login shares, `forgot_password`, the reset requests', or `human`, a budget
+ * budget every step of a login shares, `forgot_password`, the reset requests', `signup`, Sign-up's own hourly budget, or `human`, a budget
  * of its own for each public form a person submits.
  */
 function $rateLimited(
   context: DecoratorContext,
   target: Operation,
-  policy: 'login' | 'forgot_password' | 'human',
+  policy: 'login' | 'forgot_password' | 'signup' | 'human',
 ) {
   declare(context, target, { decorator: 'rateLimited', value: policy })
 }
