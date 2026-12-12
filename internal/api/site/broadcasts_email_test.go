@@ -19,7 +19,7 @@ import (
 // emailRead reads the email Broadcast id of Acme through email's endpoint.
 func emailRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteEmailBroadcastResource, error) {
 	t.Helper()
-	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
+	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(id)})
 }
 
 // A draft made through email's create is read and saved through email's endpoints, its content
@@ -34,11 +34,11 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 		Name:      "Spring",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: hiddenEmailDocument(t)}),
 		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme()})
 	require.NoError(t, err)
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Hello again"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), ID: created.ID})
 	require.NoError(t, err)
 	read, err := emailRead(t, c, testhelper.Key(created.ID))
 	require.NoError(t, err)
@@ -81,10 +81,10 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: "Spring"},
-		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme()})
 
 	require.NoError(t, err)
-	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	kit := getBrandKit(t, c, acme())
 	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Content)
 	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
 }
@@ -98,29 +98,29 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 	save := func(id int64) error {
-		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
+		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), ID: idStr(id)})
 		return err
 	}
 	testSend := func(id int64) error {
 		_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(id)})
+			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: acme(), ID: idStr(id)})
 		return err
 	}
 
-	_, readSMS := emailRead(t, c, fixtures.BroadcastSmsDraftID)
-	_, readTelegram := emailRead(t, c, fixtures.BroadcastTelegramDraftID)
-	savedSMS := save(fixtures.BroadcastSmsDraftID)
-	savedTelegram := save(fixtures.BroadcastTelegramDraftID)
-	sentSMS := testSend(fixtures.BroadcastSmsDraftID)
-	sentTelegram := testSend(fixtures.BroadcastTelegramDraftID)
-
-	testhelper.SiteRefusal(t, readSMS, http.StatusNotFound)
-	testhelper.SiteRefusal(t, readTelegram, http.StatusNotFound)
-	testhelper.SiteRefusal(t, savedSMS, http.StatusNotFound)
-	testhelper.SiteRefusal(t, savedTelegram, http.StatusNotFound)
-	testhelper.SiteRefusal(t, sentSMS, http.StatusNotFound)
-	testhelper.SiteRefusal(t, sentTelegram, http.StatusNotFound)
-	sms, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastSmsDraftID)})
+	for _, tc := range []struct {
+		name string
+		call func() error
+	}{
+		{"read an SMS draft", func() error { _, err := emailRead(t, c, fixtures.BroadcastSmsDraftID); return err }},
+		{"read a Telegram draft", func() error { _, err := emailRead(t, c, fixtures.BroadcastTelegramDraftID); return err }},
+		{"save an SMS draft", func() error { return save(fixtures.BroadcastSmsDraftID) }},
+		{"save a Telegram draft", func() error { return save(fixtures.BroadcastTelegramDraftID) }},
+		{"test-send an SMS draft", func() error { return testSend(fixtures.BroadcastSmsDraftID) }},
+		{"test-send a Telegram draft", func() error { return testSend(fixtures.BroadcastTelegramDraftID) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) { testhelper.SiteRefusal(t, tc.call(), http.StatusNotFound) })
+	}
+	sms, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Hello", sms.Content.Text, "the SMS draft is left as it was")
 	mails := env.CustomerMail.Messages()
