@@ -53,7 +53,7 @@ func assertBroadcastActivity(t *testing.T, e siteapi.SiteEventResource, id int64
 	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
 	assert.JSONEq(t, strconv.Quote(strconv.FormatInt(id, 10)), string(e.Properties.Value["broadcastId"]))
 	assert.ElementsMatch(t, []string{"sourceWorkspaceId", "broadcastId"}, slices.Collect(maps.Keys(e.Properties.Value)))
-	assert.Equal(t, occurredAt.Truncate(time.Second), time.Time(e.OccurredAt))
+	assert.WithinDuration(t, occurredAt.Truncate(time.Second), time.Time(e.OccurredAt), 0)
 	assert.True(t, e.Email.IsNull())
 	assert.True(t, e.EmailSubject.IsNull())
 }
