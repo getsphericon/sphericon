@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteContactConsentsGet,
+  handleSiteTelegramListBindings,
   handleSiteContactsGet,
 } from '../../generated/site/msw.gen.ts'
 import type {

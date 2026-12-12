@@ -88,7 +88,11 @@ test('names a matching contact as the contacts list does: the name, with the ema
 })
 
 test('says the segment condition in a line under its name', async () => {
-  const condition = and({ kind: 'tag', name: 'newsletter', operator: 'has' })
+  const condition: SiteSegmentResource['condition'] = and({
+    kind: 'tag',
+    name: 'newsletter',
+    operator: 'has',
+  })
   worker.use(
     handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
     handleSiteSegmentContactsList({ body: NO_CONTACTS }),

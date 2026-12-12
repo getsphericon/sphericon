@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw'
 import { useState } from 'react'
 import type { ComponentProps } from 'react'
-import { expect, test, vi } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
@@ -22,7 +22,7 @@ import {
 } from '../../generated/site/types.gen.ts'
 import type { RuleCondition, SegmentCondition } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup } from './condition.ts'
@@ -54,15 +54,17 @@ function Held({
   )
 }
 
-// The builder of a Segment's Condition (or of the place given) in the Workspace 101.
+// The builder of a Segment's Condition (or of the place given) in the Workspace 101, with the spy
+// of the drafts it emits.
 async function renderBuilder(
   value: Props['value'],
-  {
-    place = 'segment',
-    onChange = vi.fn<() => void>(),
-  }: Partial<Pick<Props, 'place' | 'onChange'>> = {},
+  { place = 'segment' }: Partial<Pick<Props, 'place'>> = {},
 ) {
-  return renderWithRouter(<Held start={value} place={place} onChange={onChange} />)
+  const onChange = vi.fn<Props['onChange']>()
+  const { screen } = await renderWithRouter(
+    <Held start={value} place={place} onChange={onChange} />,
+  )
+  return { screen, onChange }
 }
 
 function serve() {
@@ -122,20 +124,15 @@ function serve() {
   )
 }
 
-const emailContains: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    {
-      kind: 'attribute',
-      attribute: 'email',
-      test: { kind: 'text', operator: 'contains', value: '@x' },
-    },
-  ],
-}
+beforeEach(serve)
+
+const emailContains: SegmentCondition = and({
+  kind: 'attribute',
+  attribute: 'email',
+  test: { kind: 'text', operator: 'contains', value: '@x' },
+})
 
 test("a Segment's builder offers no test of the triggering Event", async () => {
-  serve()
   const { screen } = await renderBuilder(emailContains)
 
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -148,7 +145,6 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
 
 // An event field reads as its action: a System event by its words, a tracked action by its name.
 test('an event field names a System event by its words and a tracked action as it was tracked', async () => {
-  serve()
   worker.use(
     handleSiteEventsActions({
       body: eventActions(['purchase', 'email.opened']),
@@ -163,9 +159,7 @@ test('an event field names a System event by its words and a tracked action as i
 })
 
 test("a Rule's builder offers the test of the triggering Event, with its key", async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(emptyGroup, { place: 'rule', onChange })
+  const { screen, onChange } = await renderBuilder(emptyGroup, { place: 'rule' })
 
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -175,36 +169,24 @@ test("a Rule's builder offers the test of the triggering Event, with its key", a
 
   await expect
     .poll(() => onChange.mock.lastCall?.[0])
-    .toEqual({
-      kind: 'group',
-      combinator: 'and',
-      entries: [
-        {
-          kind: 'property',
-          of: { kind: 'trigger' },
-          key: 'url',
-          test: { kind: 'text', operator: 'eq', value: '/pricing' },
-        },
-      ],
-    })
+    .toEqual(
+      and({
+        kind: 'property',
+        of: { kind: 'trigger' },
+        key: 'url',
+        test: { kind: 'text', operator: 'eq', value: '/pricing' },
+      }),
+    )
 })
 
 test("a property's presence test keeps its key and asks for no value", async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const value: RuleCondition = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      {
-        kind: 'property',
-        of: { kind: 'trigger' },
-        key: 'coupon',
-        test: { kind: 'text', operator: 'eq', value: 'x' },
-      },
-    ],
-  }
-  const { screen } = await renderBuilder(value, { place: 'rule', onChange })
+  const value: RuleCondition = and({
+    kind: 'property',
+    of: { kind: 'trigger' },
+    key: 'coupon',
+    test: { kind: 'text', operator: 'eq', value: 'x' },
+  })
+  const { screen, onChange } = await renderBuilder(value, { place: 'rule' })
 
   await screen.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'is set' }).click()
@@ -224,36 +206,30 @@ test("a property's presence test keeps its key and asks for no value", async () 
 })
 
 test('adding a rule emits the typed Condition', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(emptyGroup, { onChange })
+  const { screen, onChange } = await renderBuilder(emptyGroup)
 
   await screen.getByRole('button', { name: 'Add rule' }).click()
 
   await expect.poll(() => onChange).toHaveBeenCalled()
-  expect(onChange.mock.calls[0]?.[0]).toEqual({
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      {
-        kind: 'attribute',
-        attribute: 'email',
-        test: { kind: 'text', operator: 'eq', value: '' },
-      },
-    ],
-  })
+  expect(onChange.mock.calls[0]?.[0]).toEqual(
+    and({
+      kind: 'attribute',
+      attribute: 'email',
+      test: { kind: 'text', operator: 'eq', value: '' },
+    }),
+  )
 })
 
-const counted: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 2, withinDays: 7 }],
-}
+const counted: SegmentCondition = and({
+  kind: 'event',
+  action: 'purchase',
+  operator: 'atLeast',
+  times: 2,
+  withinDays: 7,
+})
 
 test('an event rule edits its count and its window', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(counted, { onChange })
+  const { screen, onChange } = await renderBuilder(counted)
 
   await screen.getByLabelText('Times').fill('3')
   await screen.getByLabelText('In the last (days)').fill('14')
@@ -268,9 +244,7 @@ test('an event rule edits its count and its window', async () => {
 // The operator the user picked stays picked while the count is typed: "at least 1" on the way to
 // 15 is not turned into the "performed" preset, and an emptied count stays empty and required.
 test('a count is typed digit by digit and can be emptied', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(counted, { onChange })
+  const { screen, onChange } = await renderBuilder(counted)
   const times = screen.getByLabelText('Times')
 
   await userEvent.clear(times)
@@ -294,12 +268,12 @@ test('a count is typed digit by digit and can be emptied', async () => {
 })
 
 test('a loaded count of at least once shows as the performed preset, with only its window', async () => {
-  serve()
-  const value: SegmentCondition = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'event', action: 'purchase', operator: 'atLeast', times: 1 }],
-  }
+  const value: SegmentCondition = and({
+    kind: 'event',
+    action: 'purchase',
+    operator: 'atLeast',
+    times: 1,
+  })
   const { screen } = await renderBuilder(value)
 
   await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('performed')
@@ -307,18 +281,13 @@ test('a loaded count of at least once shows as the performed preset, with only i
   await expect.element(screen.getByLabelText('Times')).not.toBeInTheDocument()
 })
 
-const customFieldTests: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    { kind: 'customField', key: 'age', test: { kind: 'number', operator: 'gte', value: 30 } },
-    { kind: 'customField', key: 'plan', test: { kind: 'text', operator: 'eq', value: 'pro' } },
-    { kind: 'customField', key: 'renews_at', test: { kind: 'presence', operator: 'set' } },
-  ],
-}
+const customFieldTests: SegmentCondition = and(
+  { kind: 'customField', key: 'age', test: { kind: 'number', operator: 'gte', value: 30 } },
+  { kind: 'customField', key: 'plan', test: { kind: 'text', operator: 'eq', value: 'pro' } },
+  { kind: 'customField', key: 'renews_at', test: { kind: 'presence', operator: 'set' } },
+)
 
 test('a number Custom field shows a comparison with its number', async () => {
-  serve()
   const { screen } = await renderBuilder(customFieldTests)
 
   // The rules keep the order of the Condition's entries: the first is the age test.
@@ -330,9 +299,7 @@ test('a number Custom field shows a comparison with its number', async () => {
 })
 
 test('a rule picks a Channel state field: is one of the states picked, and is not', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(emptyGroup, { onChange })
+  const { screen, onChange } = await renderBuilder(emptyGroup)
 
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -357,9 +324,7 @@ test('a rule picks a Channel state field: is one of the states picked, and is no
 })
 
 test('a rule picks a tracking consent field: is a state picked from the list, or is not set', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(emptyGroup, { onChange })
+  const { screen, onChange } = await renderBuilder(emptyGroup)
 
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
@@ -394,14 +359,8 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
 })
 
 test('a loaded Tag shows its name and is edited as the Tag it tests', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const value: SegmentCondition = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
-  }
-  const { screen } = await renderBuilder(value, { onChange })
+  const value: SegmentCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
+  const { screen, onChange } = await renderBuilder(value)
 
   await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('Tag')
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('vip')
@@ -414,30 +373,20 @@ test('a loaded Tag shows its name and is edited as the Tag it tests', async () =
 
 // An event test of a click with a filter that names an archived Broadcast and tests the link, over
 // all time: it counts only the Events kept (ADR 0153).
-const clickedLastMonth: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
+const clickedLastMonth: SegmentCondition = and({
+  kind: 'event',
+  action: 'email.clicked',
+  operator: 'atLeast',
+  times: 2,
+  filter: and(
+    { kind: 'sentBy', sender: 'broadcast', id: testId(9) },
     {
-      kind: 'event',
-      action: 'email.clicked',
-      operator: 'atLeast',
-      times: 2,
-      filter: {
-        kind: 'group',
-        combinator: 'and',
-        entries: [
-          { kind: 'sentBy', sender: 'broadcast', id: testId(9) },
-          {
-            kind: 'property',
-            key: 'url',
-            test: { kind: 'text', operator: 'contains', value: '/pricing' },
-          },
-        ],
-      },
+      kind: 'property',
+      key: 'url',
+      test: { kind: 'text', operator: 'contains', value: '/pricing' },
     },
-  ],
-}
+  ),
+})
 
 // What the filter of a click offers: the keys of recent clicks, the kept Broadcasts and, asked
 // for, the archived ones.
@@ -490,10 +439,8 @@ test("a Branch path's event test opens its filter's builder as a Segment's does"
 // The filter's builder is a field of its event test: what is typed in it stays with the test, a
 // rule still being typed included, and shows when the filter is opened again.
 test("an event test's filter keeps what was typed in it when it is opened again", async () => {
-  serve()
   worker.use(handleSiteEventsPropertyKeys({ body: { keys: [] } }))
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(counted, { onChange })
+  const { screen, onChange } = await renderBuilder(counted)
 
   await screen.getByRole('button', { name: 'Filter' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Add rule' }).click()
@@ -511,29 +458,18 @@ test("an event test's filter keeps what was typed in it when it is opened again"
       operator: 'atLeast',
       times: 2,
       withinDays: 7,
-      filter: {
-        kind: 'group',
-        combinator: 'and',
-        entries: [
-          { kind: 'property', key: 'coupon', test: { kind: 'text', operator: 'eq', value: '' } },
-        ],
-      },
+      filter: and(propertyIs('coupon', '')),
     },
   ])
 })
 
-const ordered: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 2, withinDays: 90 } },
-  ],
-}
+const ordered: SegmentCondition = and({
+  kind: 'order',
+  test: { measure: 'count', operator: 'atLeast', times: 2, withinDays: 90 },
+})
 
 test('an order test edits its bound and its window', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(ordered, { onChange })
+  const { screen, onChange } = await renderBuilder(ordered)
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Field' }))
@@ -550,15 +486,8 @@ test('an order test edits its bound and its window', async () => {
 })
 
 test('an order test at most zero takes no window to mean no Order ever', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(
-    {
-      kind: 'group',
-      combinator: 'and',
-      entries: [{ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }],
-    },
-    { onChange },
+  const { screen, onChange } = await renderBuilder(
+    and({ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }),
   )
 
   await screen.getByRole('combobox', { name: 'Operator' }).click()
@@ -571,9 +500,7 @@ test('an order test at most zero takes no window to mean no Order ever', async (
 })
 
 test('an order bound that is emptied stays empty and required', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(ordered, { onChange })
+  const { screen, onChange } = await renderBuilder(ordered)
 
   await userEvent.clear(screen.getByLabelText('Orders', { exact: true }))
 
@@ -584,17 +511,8 @@ test('an order bound that is emptied stays empty and required', async () => {
 })
 
 test('the last Order is tested by a day before or after, or by a window in days', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(
-    {
-      kind: 'group',
-      combinator: 'and',
-      entries: [
-        { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 90 } } },
-      ],
-    },
-    { onChange },
+  const { screen, onChange } = await renderBuilder(
+    and({ kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 90 } } }),
   )
   const operator = screen.getByRole('combobox', { name: 'Operator' })
 
@@ -625,22 +543,15 @@ const earned = (revenue: {
   amount?: number
   currency?: string
   withinDays?: number
-}): ConditionDraft => ({
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    {
-      kind: 'order',
-      test: { measure: 'revenue', operator: EventCountOperator.AT_LEAST, ...revenue },
-    },
-  ],
-})
+}): ConditionDraft =>
+  and({
+    kind: 'order',
+    test: { measure: 'revenue', operator: EventCountOperator.AT_LEAST, ...revenue },
+  })
 
 test('a revenue test edits its amount in major units, its currency and its window', async () => {
-  serve()
   serveReportingCurrency('EUR')
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(earned({ amount: 50000, currency: 'EUR' }), { onChange })
+  const { screen, onChange } = await renderBuilder(earned({ amount: 50000, currency: 'EUR' }))
 
   await expect
     .element(screen.getByRole('combobox', { name: 'Field' }))
@@ -666,10 +577,8 @@ test('a revenue test edits its amount in major units, its currency and its windo
 })
 
 test("a revenue amount is in the currency's minor unit: a yen has no decimals", async () => {
-  serve()
   serveReportingCurrency(null)
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(earned({ amount: 500, currency: 'JPY' }), { onChange })
+  const { screen, onChange } = await renderBuilder(earned({ amount: 500, currency: 'JPY' }))
 
   await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
   await screen.getByLabelText('Amount').fill('700')
@@ -685,10 +594,8 @@ test("a revenue amount is in the currency's minor unit: a yen has no decimals", 
 })
 
 test('the currency picker offers the reporting currency first and takes it for a new test', async () => {
-  serve()
   serveReportingCurrency('EUR')
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(earned({ amount: 100 }), { onChange })
+  const { screen, onChange } = await renderBuilder(earned({ amount: 100 }))
 
   await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('EUR')
   await screen.getByRole('combobox', { name: 'Currency' }).click()
@@ -705,10 +612,8 @@ test('the currency picker offers the reporting currency first and takes it for a
 })
 
 test('with no reporting currency a revenue test requires a currency to be chosen', async () => {
-  serve()
   serveReportingCurrency(null)
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(earned({ amount: 100 }), { onChange })
+  const { screen, onChange } = await renderBuilder(earned({ amount: 100 }))
 
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('')
@@ -727,14 +632,12 @@ test('with no reporting currency a revenue test requires a currency to be chosen
 
 // An order test's line filter (ADR 0162): the keys of a line, the operators of an Event filter's
 // tests, and the revenue it labels "revenue of Orders with…".
-const orderedOnce: ConditionDraft = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }],
-}
+const orderedOnce: ConditionDraft = and({
+  kind: 'order',
+  test: { measure: 'count', operator: 'atLeast', times: 1 },
+})
 
 test("an order test's line filter offers the eight keys of a line", async () => {
-  serve()
   serveReportingCurrency('EUR')
   const { screen } = await renderBuilder(orderedOnce)
 
@@ -751,10 +654,8 @@ test("an order test's line filter offers the eight keys of a line", async () => 
 })
 
 test("an order test's line filter takes the operators of an Event filter and keeps its tests", async () => {
-  serve()
   serveReportingCurrency('EUR')
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const { screen } = await renderBuilder(orderedOnce, { onChange })
+  const { screen, onChange } = await renderBuilder(orderedOnce)
 
   await screen.getByRole('button', { name: 'Filter by lines' }).click()
   const dialog = screen.getByRole('dialog')
@@ -781,17 +682,11 @@ test("an order test's line filter takes the operators of an Event filter and kee
           measure: 'count',
           operator: 'atLeast',
           times: 1,
-          line: {
-            kind: 'group',
-            combinator: 'and',
-            entries: [
-              {
-                kind: 'property',
-                key: 'sku',
-                test: { kind: 'text', operator: 'contains', value: 'mug' },
-              },
-            ],
-          },
+          line: and({
+            kind: 'property',
+            key: 'sku',
+            test: { kind: 'text', operator: 'contains', value: 'mug' },
+          }),
         },
       },
     ])
@@ -799,33 +694,21 @@ test("an order test's line filter takes the operators of an Event filter and kee
   await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
 })
 
-const withLine = (line?: ConditionDraft): ConditionDraft => ({
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    {
-      kind: 'order',
-      test: {
-        measure: 'revenue',
-        operator: EventCountOperator.AT_LEAST,
-        amount: 20000,
-        currency: 'EUR',
-        ...(line === undefined ? {} : { line }),
-      },
+const withLine = (line?: ConditionDraft): ConditionDraft =>
+  and({
+    kind: 'order',
+    test: {
+      measure: 'revenue',
+      operator: EventCountOperator.AT_LEAST,
+      amount: 20000,
+      currency: 'EUR',
+      ...(line === undefined ? {} : { line }),
     },
-  ],
-})
+  })
 
 test('a revenue test with a line filter is labelled as the revenue of Orders with', async () => {
-  serve()
   serveReportingCurrency('EUR')
-  const bought: ConditionDraft = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [
-      { kind: 'property', key: 'category', test: { kind: 'text', operator: 'eq', value: 'C' } },
-    ],
-  }
+  const bought: ConditionDraft = and(propertyIs('category', 'C'))
 
   const plain = await renderBuilder(withLine())
   await expect.element(plain.screen.getByText('revenue of Orders with…')).not.toBeInTheDocument()
@@ -837,22 +720,9 @@ test('a revenue test with a line filter is labelled as the revenue of Orders wit
 })
 
 test('the last Order keeps the line filter of its test when it is edited', async () => {
-  serve()
-  const onChange = vi.fn<(draft: ConditionDraft) => void>()
-  const line: ConditionDraft = {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'property', key: 'sku', test: { kind: 'text', operator: 'eq', value: 'Y' } }],
-  }
-  const { screen } = await renderBuilder(
-    {
-      kind: 'group',
-      combinator: 'and',
-      entries: [
-        { kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 }, line } },
-      ],
-    },
-    { onChange },
+  const line: ConditionDraft = and(propertyIs('sku', 'Y'))
+  const { screen, onChange } = await renderBuilder(
+    and({ kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 30 }, line } }),
   )
 
   await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
