@@ -159,14 +159,6 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Event_sourceDelete,
         #pragma warning restore CS1591
-        [EnumMember(Value = "event_source.archive")]
-        #pragma warning disable CS1591
-        Event_sourceArchive,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "event_source.unarchive")]
-        #pragma warning disable CS1591
-        Event_sourceUnarchive,
-        #pragma warning restore CS1591
         [EnumMember(Value = "automation.create")]
         #pragma warning disable CS1591
         AutomationCreate,

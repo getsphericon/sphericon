@@ -270,8 +270,6 @@ export const AuditAction = {
   EVENT_SOURCE_CREATE: 'event_source.create',
   EVENT_SOURCE_UPDATE: 'event_source.update',
   EVENT_SOURCE_DELETE: 'event_source.delete',
-  EVENT_SOURCE_ARCHIVE: 'event_source.archive',
-  EVENT_SOURCE_UNARCHIVE: 'event_source.unarchive',
   AUTOMATION_CREATE: 'automation.create',
   AUTOMATION_UPDATE: 'automation.update',
   AUTOMATION_DELETE: 'automation.delete',
@@ -2452,6 +2450,10 @@ export type ContactExportEvent = {
    */
   visitorId: string | null;
   /**
+   * The namespace of that visitor id; null when the event has no visitor
+   */
+  visitorNamespace: ContactExportVisitorNamespace | null;
+  /**
    * Canonical subject identifier
    */
   subjectId: string;
@@ -2716,9 +2718,13 @@ export type ContactExportVisitor = {
    */
   id: EntityId;
   /**
-   * The visitor id the tracker assigned
+   * The visitor id the tracker or the platform assigned
    */
   visitorId: string;
+  /**
+   * Whose id it is: the tracker's or a customer data platform's
+   */
+  namespace: ContactExportVisitorNamespace;
   /**
    * When the visitor was last seen
    */
@@ -2728,6 +2734,20 @@ export type ContactExportVisitor = {
    */
   createdAt: Timestamp;
 };
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const ContactExportVisitorNamespace = {
+  TRACKER: 'tracker',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
+} as const;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export type ContactExportVisitorNamespace = typeof ContactExportVisitorNamespace[keyof typeof ContactExportVisitorNamespace];
 
 /**
  * A core attribute a column of an import writes, by the contract's name (ADR 0072)
@@ -10892,13 +10912,6 @@ export type SiteCreateEmailBroadcastInput = {
 };
 
 /**
- * Create the Event source of a platform
- */
-export type SiteCreateEventSourceInput = {
-  platform: EventSourcePlatform;
-};
-
-/**
  * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
  */
 export type SiteCreateIntegrationConfigInput = ({
@@ -11851,7 +11864,7 @@ export type SiteEventSourceKeyResponse = {
 };
 
 /**
- * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). The Key is never returned again after it is shown
+ * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401
  */
 export type SiteEventSourceResource = {
   /**
@@ -11863,25 +11876,21 @@ export type SiteEventSourceResource = {
    */
   platform: EventSourcePlatform;
   /**
-   * Public prefix of the Key
+   * Public prefix of the Key it holds; null while it is disconnected
    */
-  keyPrefix: string;
+  keyPrefix: string | null;
+  /**
+   * When the Key it holds was issued; null while it is disconnected
+   */
+  keyIssuedAt: Timestamp | null;
   /**
    * Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and fill alias keys. Off by default, when an Identify is a claim
    */
   serverOnly: boolean;
   /**
-   * Creation timestamp
+   * Creation timestamp: the platform's first connect
    */
   createdAt: Timestamp;
-  /**
-   * When the Event source was archived; null while it is kept. Creating the platform's Event source again unarchives it
-   */
-  archivedAt: Timestamp | null;
-  /**
-   * When the Key was last regenerated, if it was
-   */
-  regeneratedAt: Timestamp | null;
 };
 
 /**
@@ -25821,46 +25830,14 @@ export type SiteEventSourcesListResponses = {
 
 export type SiteEventSourcesListResponse = SiteEventSourcesListResponses[keyof SiteEventSourcesListResponses];
 
-export type SiteEventSourcesCreateData = {
-  body: SiteCreateEventSourceInput;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/event-sources';
-};
-
-export type SiteEventSourcesCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteEventSourcesCreateError = SiteEventSourcesCreateErrors[keyof SiteEventSourcesCreateErrors];
-
-export type SiteEventSourcesCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteEventSourceKeyResponse;
-};
-
-export type SiteEventSourcesCreateResponse = SiteEventSourcesCreateResponses[keyof SiteEventSourcesCreateResponses];
-
 export type SiteEventSourcesUpdateData = {
   body: SiteUpdateEventSourceInput;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    platform: EventSourcePlatform;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{id}';
+  url: '/workspaces/{workspaceId}/event-sources/{platform}';
 };
 
 export type SiteEventSourcesUpdateErrors = {
@@ -25886,17 +25863,17 @@ export type SiteEventSourcesUpdateResponses = {
 
 export type SiteEventSourcesUpdateResponse = SiteEventSourcesUpdateResponses[keyof SiteEventSourcesUpdateResponses];
 
-export type SiteEventSourcesArchiveData = {
+export type SiteEventSourcesRevokeKeyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    platform: EventSourcePlatform;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{id}/archive';
+  url: '/workspaces/{workspaceId}/event-sources/{platform}/key';
 };
 
-export type SiteEventSourcesArchiveErrors = {
+export type SiteEventSourcesRevokeKeyErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -25908,28 +25885,28 @@ export type SiteEventSourcesArchiveErrors = {
   default: ProblemDetails;
 };
 
-export type SiteEventSourcesArchiveError = SiteEventSourcesArchiveErrors[keyof SiteEventSourcesArchiveErrors];
+export type SiteEventSourcesRevokeKeyError = SiteEventSourcesRevokeKeyErrors[keyof SiteEventSourcesRevokeKeyErrors];
 
-export type SiteEventSourcesArchiveResponses = {
+export type SiteEventSourcesRevokeKeyResponses = {
   /**
-   * The request has succeeded.
+   * There is no content to send for this request, but the headers may be useful.
    */
-  200: SiteEventSourceResource;
+  204: void;
 };
 
-export type SiteEventSourcesArchiveResponse = SiteEventSourcesArchiveResponses[keyof SiteEventSourcesArchiveResponses];
+export type SiteEventSourcesRevokeKeyResponse = SiteEventSourcesRevokeKeyResponses[keyof SiteEventSourcesRevokeKeyResponses];
 
-export type SiteEventSourcesRegenerateData = {
+export type SiteEventSourcesIssueKeyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    id: EntityId;
+    platform: EventSourcePlatform;
   };
   query?: never;
-  url: '/workspaces/{workspaceId}/event-sources/{id}/regenerate';
+  url: '/workspaces/{workspaceId}/event-sources/{platform}/key';
 };
 
-export type SiteEventSourcesRegenerateErrors = {
+export type SiteEventSourcesIssueKeyErrors = {
   /**
    * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
    * status is the response's and the body's `status`, and `code` tells apart the answers a client
@@ -25941,16 +25918,16 @@ export type SiteEventSourcesRegenerateErrors = {
   default: ProblemDetails;
 };
 
-export type SiteEventSourcesRegenerateError = SiteEventSourcesRegenerateErrors[keyof SiteEventSourcesRegenerateErrors];
+export type SiteEventSourcesIssueKeyError = SiteEventSourcesIssueKeyErrors[keyof SiteEventSourcesIssueKeyErrors];
 
-export type SiteEventSourcesRegenerateResponses = {
+export type SiteEventSourcesIssueKeyResponses = {
   /**
-   * The request has succeeded.
+   * The request has succeeded and a new resource has been created as a result.
    */
-  200: SiteEventSourceKeyResponse;
+  201: SiteEventSourceKeyResponse;
 };
 
-export type SiteEventSourcesRegenerateResponse = SiteEventSourcesRegenerateResponses[keyof SiteEventSourcesRegenerateResponses];
+export type SiteEventSourcesIssueKeyResponse = SiteEventSourcesIssueKeyResponses[keyof SiteEventSourcesIssueKeyResponses];
 
 export type SiteEventsListData = {
   body?: never;

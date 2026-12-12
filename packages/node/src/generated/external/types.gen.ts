@@ -542,8 +542,6 @@ export const AuditAction = {
   EVENT_SOURCE_CREATE: 'event_source.create',
   EVENT_SOURCE_UPDATE: 'event_source.update',
   EVENT_SOURCE_DELETE: 'event_source.delete',
-  EVENT_SOURCE_ARCHIVE: 'event_source.archive',
-  EVENT_SOURCE_UNARCHIVE: 'event_source.unarchive',
   AUTOMATION_CREATE: 'automation.create',
   AUTOMATION_UPDATE: 'automation.update',
   AUTOMATION_DELETE: 'automation.delete',
@@ -3667,6 +3665,10 @@ export type ContactExportEvent = {
    */
   visitorId: string | null;
   /**
+   * The namespace of that visitor id; null when the event has no visitor
+   */
+  visitorNamespace: ContactExportVisitorNamespace | null;
+  /**
    * Canonical subject identifier
    */
   subjectId: string;
@@ -3952,9 +3954,13 @@ export type ContactExportVisitor = {
    */
   id: EntityId;
   /**
-   * The visitor id the tracker assigned
+   * The visitor id the tracker or the platform assigned
    */
   visitorId: string;
+  /**
+   * Whose id it is: the tracker's or a customer data platform's
+   */
+  namespace: ContactExportVisitorNamespace;
   /**
    * When the visitor was last seen
    */
@@ -3964,6 +3970,20 @@ export type ContactExportVisitor = {
    */
   createdAt: Timestamp;
 };
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const ContactExportVisitorNamespace = {
+  TRACKER: 'tracker',
+  SEGMENT: 'segment',
+  RUDDERSTACK: 'rudderstack'
+} as const;
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export type ContactExportVisitorNamespace = typeof ContactExportVisitorNamespace[keyof typeof ContactExportVisitorNamespace];
 
 /**
  * The data of `contact.field_changed`

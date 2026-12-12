@@ -2,9 +2,9 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteEventSourcesCreate,
+  handleSiteEventSourcesIssueKey,
   handleSiteEventSourcesList,
-  handleSiteEventSourcesRegenerate,
+  handleSiteEventSourcesRevokeKey,
   handleSiteEventSourcesUpdate,
 } from '../../../generated/site/msw.gen.ts'
 import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
@@ -18,17 +18,18 @@ const segment: SiteEventSourceResource = {
   id: testId(7),
   platform: 'segment',
   keyPrefix: 'abcdefghij12',
+  keyIssuedAt: TIMESTAMPS.createdAt,
   serverOnly: false,
-  regeneratedAt: null,
-  archivedAt: null,
   createdAt: TIMESTAMPS.createdAt,
 }
 
-test('creates the Segment Event source and shows its URL and Key once', async () => {
+const disconnected: SiteEventSourceResource = { ...segment, keyPrefix: null, keyIssuedAt: null }
+
+test('connects Segment and shows its URL and Key once', async () => {
   let listed: SiteEventSourceResource[] = []
   worker.use(
     handleSiteEventSourcesList(() => HttpResponse.json(listed)),
-    handleSiteEventSourcesCreate(() => {
+    handleSiteEventSourcesIssueKey(() => {
       listed = [segment]
       return HttpResponse.json(
         { key: 'omes_abcdefghij12_secret', resource: segment },
@@ -39,7 +40,7 @@ test('creates the Segment Event source and shows its URL and Key once', async ()
 
   const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
 
-  await screen.getByRole('button', { name: 'Create Segment Event source' }).click()
+  await screen.getByRole('button', { name: 'Connect Segment' }).click()
 
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
@@ -63,11 +64,11 @@ test('the Key is not shown again on a fresh load', async () => {
 test('regenerating asks first and then shows the new Key', async () => {
   worker.use(
     handleSiteEventSourcesList({ body: [segment] }),
-    handleSiteEventSourcesRegenerate(() =>
-      HttpResponse.json({
-        key: 'omes_klmnopqrst34_fresh',
-        resource: { ...segment, keyPrefix: 'klmnopqrst34' },
-      }),
+    handleSiteEventSourcesIssueKey(() =>
+      HttpResponse.json(
+        { key: 'omes_klmnopqrst34_fresh', resource: { ...segment, keyPrefix: 'klmnopqrst34' } },
+        { status: 201 },
+      ),
     ),
   )
 
@@ -79,6 +80,31 @@ test('regenerating asks first and then shows the new Key', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_fresh')
+})
+
+test('disconnecting asks first, revokes the Key and keeps the Event source and its declaration', async () => {
+  let listed: SiteEventSourceResource = { ...segment, serverOnly: true }
+  let revoked = false
+  worker.use(
+    handleSiteEventSourcesList(() => HttpResponse.json([listed])),
+    handleSiteEventSourcesRevokeKey(() => {
+      revoked = true
+      listed = { ...disconnected, serverOnly: true }
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
+
+  await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
+
+  await expect.element(screen.getByRole('button', { name: 'Connect Segment' })).toBeInTheDocument()
+  expect(revoked).toBe(true)
+  await expect.element(screen.getByText(/^Key starting/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
+    .toBeChecked()
 })
 
 test('declares the Event source server-only and says what it means', async () => {

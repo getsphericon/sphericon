@@ -62,8 +62,6 @@ export const zAuditAction = z.enum([
   'event_source.create',
   'event_source.update',
   'event_source.delete',
-  'event_source.archive',
-  'event_source.unarchive',
   'automation.create',
   'automation.update',
   'automation.delete',

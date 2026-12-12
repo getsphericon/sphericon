@@ -39,8 +39,6 @@ class AuditAction(str, Enum):
     Event_sourceCreate = "event_source.create",
     Event_sourceUpdate = "event_source.update",
     Event_sourceDelete = "event_source.delete",
-    Event_sourceArchive = "event_source.archive",
-    Event_sourceUnarchive = "event_source.unarchive",
     AutomationCreate = "automation.create",
     AutomationUpdate = "automation.update",
     AutomationDelete = "automation.delete",

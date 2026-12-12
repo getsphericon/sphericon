@@ -7,16 +7,14 @@ import { CopyField } from '../../../components/CopyField.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteEventSourcesArchiveMutation,
-  siteEventSourcesCreateMutation,
+  siteEventSourcesIssueKeyMutation,
   siteEventSourcesListOptions,
-  siteEventSourcesRegenerateMutation,
+  siteEventSourcesRevokeKeyMutation,
   siteEventSourcesUpdateMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { EventSourcePlatform } from '../../../generated/site/types.gen.ts'
 import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 
@@ -47,41 +45,44 @@ function EventSourceRow({
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const name = t(($) => $.settings.eventSources.platforms[platform])
+  // An Event source without a Key is disconnected: it stays for its Visitors and its declaration.
+  const keyPrefix = source?.keyPrefix ?? null
+  const connected = keyPrefix !== null
   // The URL is the instance's own address: the console is served from it.
   const url = `${window.location.origin}/sources/${platform}`
 
-  const create = useResourceMutation({
-    mutation: siteEventSourcesCreateMutation(),
-    errorTitle: t(($) => $.settings.eventSources.createError),
+  // Connecting and regenerating are one operation: the Key is issued, and shown once.
+  const issue = useResourceMutation({
+    mutation: siteEventSourcesIssueKeyMutation(),
+    errorTitle: t(($) => $.settings.eventSources.issueError),
     onDone: (data) => onIssued({ platform, key: data.key }),
   })
-  const regenerate = useResourceMutation({
-    mutation: siteEventSourcesRegenerateMutation(),
-    errorTitle: t(($) => $.settings.eventSources.regenerateError),
-    onDone: (data) => onIssued({ platform, key: data.key }),
+  const revoke = useResourceMutation({
+    mutation: siteEventSourcesRevokeKeyMutation(),
+    errorTitle: t(($) => $.settings.eventSources.disconnectError),
   })
   const declare = useResourceMutation({
     mutation: siteEventSourcesUpdateMutation(),
     errorTitle: t(($) => $.settings.eventSources.serverOnlyError),
   })
-  const remove = useDeleteResource({
-    mutation: siteEventSourcesArchiveMutation(),
-    workspaceId,
-    // Remove archives the Event source (ADR 0100): nothing is lost but the Key, so the confirmation is not red.
-    destructive: false,
-    errorTitle: t(($) => $.settings.eventSources.removeError),
-    title: t(($) => $.settings.eventSources.removeConfirmTitle, { platform: name }),
-    consequence: t(($) => $.settings.eventSources.removeConfirmDescription),
-    confirmLabel: t(($) => $.settings.eventSources.remove),
-  })
 
-  const onRegenerate = (id: string) =>
+  const onRegenerate = () =>
     confirm({
       title: t(($) => $.settings.eventSources.regenerateConfirmTitle, { platform: name }),
       description: t(($) => $.settings.eventSources.regenerateConfirmDescription),
       confirmLabel: t(($) => $.settings.eventSources.regenerate),
       destructive: true,
-      onConfirm: () => regenerate.mutate({ path: { workspaceId, id } }),
+      onConfirm: () => issue.mutate({ path: { workspaceId, platform } }),
+    })
+  // Disconnecting loses nothing: the Event source and its Visitors stay, and a new Key opens it
+  // again, so the confirmation is not red.
+  const onDisconnect = () =>
+    confirm({
+      title: t(($) => $.settings.eventSources.disconnectConfirmTitle, { platform: name }),
+      description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
+      confirmLabel: t(($) => $.settings.eventSources.disconnect),
+      destructive: false,
+      onConfirm: () => revoke.mutate({ path: { workspaceId, platform } }),
     })
 
   return (
@@ -89,49 +90,51 @@ function EventSourceRow({
       <Stack gap="sm">
         <Group justify="space-between">
           <Text fw={600}>{name}</Text>
-          {source ? (
+          {connected ? (
             <Group gap="xs">
               <Button
                 variant="default"
                 size="compact-sm"
-                loading={regenerate.isPending}
-                onClick={() => onRegenerate(source.id)}
+                loading={issue.isPending}
+                onClick={onRegenerate}
               >
                 {t(($) => $.settings.eventSources.regenerate)}
               </Button>
-              <Button variant="default" size="compact-sm" onClick={() => remove(source.id, name)}>
-                {t(($) => $.settings.eventSources.remove)}
+              <Button variant="default" size="compact-sm" onClick={onDisconnect}>
+                {t(($) => $.settings.eventSources.disconnect)}
               </Button>
             </Group>
           ) : (
             <Button
               size="compact-sm"
-              loading={create.isPending}
-              onClick={() => create.mutate({ path: { workspaceId }, body: { platform } })}
+              loading={issue.isPending}
+              onClick={() => issue.mutate({ path: { workspaceId, platform } })}
             >
-              {t(($) => $.settings.eventSources.create, { platform: name })}
+              {t(($) => $.settings.eventSources.connect, { platform: name })}
             </Button>
           )}
         </Group>
-        {source ? (
+        {connected ? (
           <>
             <CopyField label={t(($) => $.settings.eventSources.url)} value={url} />
             <Text size="sm" c="dimmed">
-              {t(($) => $.settings.eventSources.keyPrefix, { prefix: source.keyPrefix })}
+              {t(($) => $.settings.eventSources.keyPrefix, { prefix: keyPrefix })}
             </Text>
-            <Switch
-              label={t(($) => $.settings.eventSources.serverOnly)}
-              description={t(($) => $.settings.eventSources.serverOnlyDescription)}
-              checked={source.serverOnly}
-              disabled={declare.isPending}
-              onChange={(event) =>
-                declare.mutate({
-                  path: { workspaceId, id: source.id },
-                  body: { serverOnly: event.currentTarget.checked },
-                })
-              }
-            />
           </>
+        ) : null}
+        {source ? (
+          <Switch
+            label={t(($) => $.settings.eventSources.serverOnly)}
+            description={t(($) => $.settings.eventSources.serverOnlyDescription)}
+            checked={source.serverOnly}
+            disabled={declare.isPending}
+            onChange={(event) =>
+              declare.mutate({
+                path: { workspaceId, platform },
+                body: { serverOnly: event.currentTarget.checked },
+              })
+            }
+          />
         ) : null}
         {issued?.platform === platform ? (
           <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issued.key} />
@@ -162,7 +165,7 @@ function EventSourceRows({ workspaceId }: { workspaceId: string }) {
 }
 
 // EventSourcesSection is where an Owner or Admin connects a customer data platform (ADR 0236): it
-// lists the two platforms, creates an Event source, and shows the URL to paste and the Key once.
+// lists the two platforms, issues the Key that connects one (or revokes it), and shows the URL to paste and the Key once.
 // The page offers it only with event_sources:manage, as the API refuses everyone else.
 export function EventSourcesSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()

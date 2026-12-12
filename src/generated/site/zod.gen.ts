@@ -149,8 +149,6 @@ export const zAuditAction = z.enum([
   'event_source.create',
   'event_source.update',
   'event_source.delete',
-  'event_source.archive',
-  'event_source.unarchive',
   'automation.create',
   'automation.update',
   'automation.delete',
@@ -590,6 +588,15 @@ export const zContactExportSource = z.enum([
   'import',
   'instance',
   'event_source'
+]);
+
+/**
+ * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
+ */
+export const zContactExportVisitorNamespace = z.enum([
+  'tracker',
+  'segment',
+  'rudderstack'
 ]);
 
 /**
@@ -3394,13 +3401,6 @@ export const zSiteCreateEmailBroadcastInput = z.strictObject({
   segmentId: zEntityId.exactOptional(),
   integrationId: zEntityId.nullable().exactOptional(),
   content: zEmailBroadcastContentInput.exactOptional()
-});
-
-/**
- * Create the Event source of a platform
- */
-export const zSiteCreateEventSourceInput = z.strictObject({
-  platform: zEventSourcePlatform
 });
 
 /**
@@ -6414,6 +6414,7 @@ export const zContactExportEvent = z.object({
   id: zEntityId,
   sourceId: z.string().nullable(),
   visitorId: z.string().nullable(),
+  visitorNamespace: zContactExportVisitorNamespace.nullable(),
   subjectId: z.string(),
   email: z.string().nullable(),
   phone: z.string().nullable(),
@@ -6498,6 +6499,7 @@ export const zContactExportUnsubscribe = z.object({
 export const zContactExportVisitor = z.object({
   id: zEntityId,
   visitorId: z.string(),
+  namespace: zContactExportVisitorNamespace,
   lastSeenAt: zTimestamp,
   createdAt: zTimestamp
 });
@@ -7284,16 +7286,15 @@ export const zSiteEventResource = z.object({
 });
 
 /**
- * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). The Key is never returned again after it is shown
+ * A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401
  */
 export const zSiteEventSourceResource = z.object({
   id: zEntityId,
   platform: zEventSourcePlatform,
-  keyPrefix: z.string(),
+  keyPrefix: z.string().nullable(),
+  keyIssuedAt: zTimestamp.nullable(),
   serverOnly: z.boolean(),
-  createdAt: zTimestamp,
-  archivedAt: zTimestamp.nullable(),
-  regeneratedAt: zTimestamp.nullable()
+  createdAt: zTimestamp
 });
 
 /**
@@ -11972,22 +11973,11 @@ export const zSiteEventSourcesListPath = z.object({
  */
 export const zSiteEventSourcesListResponse = z.array(zSiteEventSourceResource);
 
-export const zSiteEventSourcesCreateBody = zSiteCreateEventSourceInput;
-
-export const zSiteEventSourcesCreatePath = z.object({
-  workspaceId: zEntityId
-});
-
-/**
- * The request has succeeded and a new resource has been created as a result.
- */
-export const zSiteEventSourcesCreateResponse = zSiteEventSourceKeyResponse;
-
 export const zSiteEventSourcesUpdateBody = zSiteUpdateEventSourceInput;
 
 export const zSiteEventSourcesUpdatePath = z.object({
   workspaceId: zEntityId,
-  id: zEntityId
+  platform: zEventSourcePlatform
 });
 
 /**
@@ -11995,25 +11985,25 @@ export const zSiteEventSourcesUpdatePath = z.object({
  */
 export const zSiteEventSourcesUpdateResponse = zSiteEventSourceResource;
 
-export const zSiteEventSourcesArchivePath = z.object({
+export const zSiteEventSourcesRevokeKeyPath = z.object({
   workspaceId: zEntityId,
-  id: zEntityId
+  platform: zEventSourcePlatform
 });
 
 /**
- * The request has succeeded.
+ * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteEventSourcesArchiveResponse = zSiteEventSourceResource;
+export const zSiteEventSourcesRevokeKeyResponse = z.void();
 
-export const zSiteEventSourcesRegeneratePath = z.object({
+export const zSiteEventSourcesIssueKeyPath = z.object({
   workspaceId: zEntityId,
-  id: zEntityId
+  platform: zEventSourcePlatform
 });
 
 /**
- * The request has succeeded.
+ * The request has succeeded and a new resource has been created as a result.
  */
-export const zSiteEventSourcesRegenerateResponse = zSiteEventSourceKeyResponse;
+export const zSiteEventSourcesIssueKeyResponse = zSiteEventSourceKeyResponse;
 
 export const zSiteEventsListPath = z.object({
   workspaceId: zEntityId

@@ -46,8 +46,6 @@ public enum AuditAction implements ValuedEnum {
     Event_sourceCreate("event_source.create"),
     Event_sourceUpdate("event_source.update"),
     Event_sourceDelete("event_source.delete"),
-    Event_sourceArchive("event_source.archive"),
-    Event_sourceUnarchive("event_source.unarchive"),
     AutomationCreate("automation.create"),
     AutomationUpdate("automation.update"),
     AutomationDelete("automation.delete"),
@@ -153,8 +151,6 @@ public enum AuditAction implements ValuedEnum {
             case "event_source.create": return Event_sourceCreate;
             case "event_source.update": return Event_sourceUpdate;
             case "event_source.delete": return Event_sourceDelete;
-            case "event_source.archive": return Event_sourceArchive;
-            case "event_source.unarchive": return Event_sourceUnarchive;
             case "automation.create": return AutomationCreate;
             case "automation.update": return AutomationUpdate;
             case "automation.delete": return AutomationDelete;

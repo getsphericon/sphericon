@@ -125,6 +125,7 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
             'sourceId' => fn(ParseNode $n) => $o->setSourceId($n->getObjectValue([ContactExportEvent_sourceId::class, 'createFromDiscriminatorValue'])),
             'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getStringValue()),
             'visitorId' => fn(ParseNode $n) => $o->setVisitorId($n->getObjectValue([ContactExportEvent_visitorId::class, 'createFromDiscriminatorValue'])),
+            'visitorNamespace' => fn(ParseNode $n) => $o->setVisitorNamespace($n->getEnumValue(ContactExportVisitorNamespace::class)),
         ];
     }
 
@@ -213,6 +214,18 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
+     * @return ContactExportVisitorNamespace|null
+    */
+    public function getVisitorNamespace(): ?ContactExportVisitorNamespace {
+        $val = $this->getBackingStore()->get('visitorNamespace');
+        if (is_null($val) || $val instanceof ContactExportVisitorNamespace) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'visitorNamespace'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -228,6 +241,7 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('sourceId', $this->getSourceId());
         $writer->writeStringValue('subjectId', $this->getSubjectId());
         $writer->writeObjectValue('visitorId', $this->getVisitorId());
+        $writer->writeEnumValue('visitorNamespace', $this->getVisitorNamespace());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -333,6 +347,14 @@ class ContactExportEvent implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setVisitorId(?ContactExportEvent_visitorId $value): void {
         $this->getBackingStore()->set('visitorId', $value);
+    }
+
+    /**
+     * Sets the visitorNamespace property value. The namespace of that visitor id; null when the event has no visitor
+     * @param ContactExportVisitorNamespace|null $value Value to set for the visitorNamespace property.
+    */
+    public function setVisitorNamespace(?ContactExportVisitorNamespace $value): void {
+        $this->getBackingStore()->set('visitorNamespace', $value);
     }
 
 }

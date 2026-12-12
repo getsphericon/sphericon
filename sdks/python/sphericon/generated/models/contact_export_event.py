@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from .contact_export_event_phone import ContactExportEvent_phone
     from .contact_export_event_source_id import ContactExportEvent_sourceId
     from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+    from .contact_export_visitor_namespace import ContactExportVisitorNamespace
     from .json_object import JsonObject
 
 @dataclass
@@ -45,6 +46,8 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
     subject_id: Optional[str] = None
     # Visitor id the event was tracked under
     visitor_id: Optional[ContactExportEvent_visitorId] = None
+    # The namespace of that visitor id; null when the event has no visitor
+    visitor_namespace: Optional[ContactExportVisitorNamespace] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactExportEvent:
@@ -66,12 +69,14 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
         from .contact_export_event_phone import ContactExportEvent_phone
         from .contact_export_event_source_id import ContactExportEvent_sourceId
         from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+        from .contact_export_visitor_namespace import ContactExportVisitorNamespace
         from .json_object import JsonObject
 
         from .contact_export_event_email import ContactExportEvent_email
         from .contact_export_event_phone import ContactExportEvent_phone
         from .contact_export_event_source_id import ContactExportEvent_sourceId
         from .contact_export_event_visitor_id import ContactExportEvent_visitorId
+        from .contact_export_visitor_namespace import ContactExportVisitorNamespace
         from .json_object import JsonObject
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -86,6 +91,7 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
             "sourceId": lambda n : setattr(self, 'source_id', n.get_object_value(ContactExportEvent_sourceId)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_str_value()),
             "visitorId": lambda n : setattr(self, 'visitor_id', n.get_object_value(ContactExportEvent_visitorId)),
+            "visitorNamespace": lambda n : setattr(self, 'visitor_namespace', n.get_enum_value(ContactExportVisitorNamespace)),
         }
         return fields
     
@@ -108,6 +114,7 @@ class ContactExportEvent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("sourceId", self.source_id)
         writer.write_str_value("subjectId", self.subject_id)
         writer.write_object_value("visitorId", self.visitor_id)
+        writer.write_enum_value("visitorNamespace", self.visitor_namespace)
         writer.write_additional_data_value(self.additional_data)
     
 
