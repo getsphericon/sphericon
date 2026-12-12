@@ -3645,7 +3645,8 @@ export default interface Resources {
         "invitation_email_mismatch": "This invitation is for a different email address than the one this provider vouches for. Use the account with the invited address, or sign in another way.",
         "invitation_invalid": "This invitation is no longer valid. Ask for a new one.",
         "provider_error": "The provider could not complete the sign-in. Try again.",
-        "provider_unavailable": "That sign-in method is not available on this instance"
+        "provider_unavailable": "That sign-in method is not available on this instance",
+        "signup_closed": "Sign-up on this instance is by invitation only. Ask for an invitation, or sign in with the account you already have."
       },
       "linked": {
         "connect": "Connect",
