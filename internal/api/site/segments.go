@@ -5,8 +5,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -119,9 +117,7 @@ func (h *Handlers) SiteSegmentsPreview(ctx context.Context, req *siteapi.SitePre
 	if err != nil {
 		return nil, err
 	}
-	res := &siteapi.SitePreviewSegmentResult{Count: narrow.Int32(preview.Count), UnknownEngagement: narrow.Int32(preview.UnknownEngagement)}
-	res.Recipients = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(preview.Recipients))
-	return res, nil
+	return new(mapper.SegmentPreviewToResource(preview)), nil
 }
 
 // SiteSegmentContactsList lists the Contacts a Segment matches right now: its rule alone,
@@ -132,7 +128,5 @@ func (h *Handlers) SiteSegmentContactsList(ctx context.Context, params siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	out := &siteapi.SiteSegmentContactList{Items: mapper.ContactsToResources(page.Contacts)}
-	out.NextCursor = convert.NilNonZero[siteapi.NilString](page.Next)
-	return out, nil
+	return new(mapper.SegmentContactPageToResource(page)), nil
 }

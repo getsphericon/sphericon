@@ -7,18 +7,14 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // An SMS Broadcast through SMS's own endpoints (ADR 0210): each handler builds SMS's domain input
 // and reads the Broadcast on SMS, so one of another Channel is not found.
 
-// smsBroadcastResource maps an SMS Broadcast's view and attaches what the converter cannot see:
-// its figures and its progress while it is sending (ADR 0023).
+// smsBroadcastResource maps an SMS Broadcast's view.
 func smsBroadcastResource(v broadcasts.View) *siteapi.SiteSmsBroadcastResource {
-	res := mapper.SmsBroadcastToResource(v.Broadcast)
-	res.Stats = mapper.SmsBroadcastFiguresToResource(v.DetailFigures())
-	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
+	res := mapper.SmsBroadcastToResource(v)
 	return &res
 }
 

@@ -244,6 +244,29 @@ func (m *Module) ServingHost(ctx context.Context, s *ent.Scoped) (string, error)
 	return row.Host, nil
 }
 
+// ServingHosts is ServingHost of every Workspace in workspaceIDs at once, by Workspace id, read in one
+// query: a list of a User's Workspaces costs what one Workspace costs. A Workspace with no serving
+// host is absent, and so is every one while the Instance offers no Tracking domains.
+func (m *Module) ServingHosts(ctx context.Context, workspaceIDs []int64) (map[int64]string, error) {
+	hosts := map[int64]string{}
+	if m.check == nil || len(workspaceIDs) == 0 {
+		return hosts, nil
+	}
+	rows, err := m.client.TrackingDomain.Query().
+		Where(
+			trackingdomain.WorkspaceIDIn(workspaceIDs...),
+			trackingdomain.RoleEQ(trackingdomain.RoleCurrent), trackingdomain.StateEQ(trackingdomain.StateServing),
+		).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		hosts[row.WorkspaceID] = row.Host
+	}
+	return hosts, nil
+}
+
 // HostWorkspace is the id of the Workspace a host is served for (ADR 0038): a Tracking domain whose
 // DNS is verified (trackinghostchanges.Serving, in any role: a retired host still serves what was
 // sent on it), of a live Workspace. It reads the Instance-wide host index before any scope exists:

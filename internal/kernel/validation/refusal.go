@@ -48,6 +48,10 @@ const (
 	// (the bot check's vendor, ADR 0237). The request is refused, not let through, and may be sent
 	// again; the answer carries Retry-After.
 	KindUnavailable
+	// KindGone is a resource that existed and is no longer usable: a mailed link past its
+	// lifetime, which its person can replace with a new one. A link is not a credential: an expired
+	// credential on an authenticated request stays KindUnauthorized (ADR 0061).
+	KindGone
 )
 
 // RefusalError is a sentinel domain error that carries its kind and the text to show a user.
@@ -145,6 +149,11 @@ func Unauthorized(text string, key i18n.ID) *RefusalError {
 // (KindInvalidReference).
 func InvalidReference(text string, key i18n.ID) *RefusalError {
 	return &RefusalError{kind: KindInvalidReference, text: text, key: key}
+}
+
+// Gone makes the sentinel for a resource that existed and is no longer usable (KindGone).
+func Gone(text string, key i18n.ID) *RefusalError {
+	return &RefusalError{kind: KindGone, text: text, key: key}
 }
 
 // Incomplete makes the sentinel for a request that lacks an input this case alone needs

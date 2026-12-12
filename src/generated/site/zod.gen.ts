@@ -6530,6 +6530,15 @@ export const zDestinationSuppression = z.object({
 });
 
 /**
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
+ */
+export const zDnsProof = z.object({
+  verified: z.boolean(),
+  lastCheckedAt: zTimestamp.nullable(),
+  verifiedAt: zTimestamp.nullable()
+});
+
+/**
  * A link a browser follows once, in the session that asked for it, within a minute
  */
 export const zDownloadLink = z.object({
@@ -6725,20 +6734,22 @@ export const zSendingDomainEnvelope = z.object({
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 export const zSendingDomainResource = z.object({
   id: zEntityId,
   domain: z.string(),
   dkimSelector: z.string(),
   verified: z.boolean(),
+  lastCheckedAt: zTimestamp.nullable(),
+  verifiedAt: zTimestamp.nullable(),
   dkimRecord: zDnsRecord,
   envelopes: z.array(zSendingDomainEnvelope),
   dmarcRecord: zDnsRecord,
   dmarcCheckedAt: zTimestamp.nullable(),
   dmarcFoundAt: zTimestamp.nullable(),
-  lastCheckedAt: zTimestamp.nullable(),
-  verifiedAt: zTimestamp.nullable(),
   verificationLostAt: zTimestamp.nullable(),
   discardedAt: zTimestamp.nullable(),
   createdAt: zTimestamp,
@@ -7359,15 +7370,15 @@ export const zSiteCreateInvitationResponse = z.object({
 /**
  * A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified.
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
  */
 export const zSiteJoinDomainResource = z.object({
   id: zEntityId,
   domain: z.string(),
   verified: z.boolean(),
-  record: zDnsRecord,
   lastCheckedAt: zTimestamp.nullable(),
   verifiedAt: zTimestamp.nullable(),
+  record: zDnsRecord,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });

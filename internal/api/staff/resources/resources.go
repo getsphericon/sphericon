@@ -55,9 +55,12 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	QueuesToResources(source []*rivertype.Queue) []staffapi.StaffJobQueue
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
+	// The caller's own view: the Staff member of the session and when the session last confirmed
+	// its TOTP.
 	// goverter:useEmptyOnNil:slice
-	// goverter:ignore TotpConfirmedAt
-	StaffMemberToMeResource(source *ent.StaffMember) staffapi.StaffMeResource
+	// goverter:autoMap Member
+	// goverter:map . TotpConfirmedAt | sessionTOTPConfirmedAt
+	StaffMemberToMeResource(source *staffmembers.AuthenticatedSession) staffapi.StaffMeResource
 	// goverter:useEmptyOnNil:slice
 	StaffMemberToAccessResource(source *ent.StaffMember) staffapi.StaffMemberResource
 	// goverter:useEmptyOnNil:slice
@@ -75,8 +78,22 @@ type Converter interface {
 	IssuedInvitationToResource(source staffmembers.IssuedInvitation) staffapi.StaffInvitationIssued
 	ActivationStartToResource(source staffmembers.ActivationStart) staffapi.StaffActivationStartResult
 	TOTPKeyToEnrolment(source *totp.Key) staffapi.StaffEnrolment
+	// The challenge of the second login step, and the key to enrol when the Staff member has none.
+	// goverter:map Result.Challenge Challenge
+	// goverter:map . Outcome | loginOutcome
+	// goverter:map . ChallengeLifetimeSeconds | challengeLifetimeSeconds
+	// goverter:map Enrolment | optEnrolment
+	StaffLoginToResult(source staffmembers.PasswordStep) staffapi.StaffLoginResult
+	// goverter:map Key Enrolment
+	AuthenticatorReplacementToResource(source AuthenticatorReplacement) staffapi.StaffAuthenticatorReplacement
+	// goverter:map . Response
+	// goverter:map . CacheControl | noStore
+	AuthenticatorReplacementHeaders(source AuthenticatorReplacement) staffapi.StaffAuthenticatorReplacementHeaders
 
 	ActivityWorkspaceToResource(source *ent.Workspace) staffapi.StaffActivityWorkspace
+	// The Workspace receiving new Instance activity, absent while none does.
+	// goverter:map . Workspace | optActivityWorkspace
+	ActivityDestinationToResource(source *ent.Workspace) staffapi.StaffActivityDestination
 	// goverter:useEmptyOnNil:slice
 	ActivityWorkspacesToResources(source []*ent.Workspace) []staffapi.StaffActivityWorkspace
 
@@ -130,6 +147,11 @@ func jobNextCursor(page pagination.CursorPage[*rivertype.JobRow]) staffapi.NilSt
 
 func optTimestamp(t *time.Time) staffapi.OptTimestamp {
 	return staffapi.NewOptTimestampFromPtr((*staffapi.Timestamp)(t))
+}
+
+// sessionTOTPConfirmedAt is the last TOTP confirmation of the session, absent when it has none.
+func sessionTOTPConfirmedAt(s *staffmembers.AuthenticatedSession) staffapi.OptTimestamp {
+	return optTimestamp(s.TOTPConfirmedAt())
 }
 
 func position(p int) int32 { return narrow.Int32(p) }
@@ -188,3 +210,42 @@ func invitationDelivery(in staffmembers.IssuedInvitation) staffapi.StaffInvitati
 func EntityID(key int64) staffapi.EntityId { return convert.ID[staffapi.EntityId](key) }
 
 func EntityKey(id staffapi.EntityId) int64 { return convert.Key(id) }
+
+// AuthenticatorReplacement is the pending key of a Staff member's new authenticator and the
+// challenge that confirms it.
+type AuthenticatorReplacement struct {
+	Key       *totp.Key
+	Challenge string
+}
+
+// loginOutcome is an enrolment while the Staff member has no confirmed key, else a challenge.
+func loginOutcome(step staffmembers.PasswordStep) staffapi.StaffLoginOutcome {
+	if step.Enrolment != nil {
+		return staffapi.StaffLoginOutcomeEnrolment
+	}
+	return staffapi.StaffLoginOutcomeChallenge
+}
+
+// challengeLifetimeSeconds is how long the challenge of the second step stands.
+func challengeLifetimeSeconds(staffmembers.PasswordStep) int32 {
+	return int32(staffmembers.ChallengeLifetime / time.Second)
+}
+
+// optEnrolment is the key to enrol, absent for a Staff member that has confirmed one.
+func optEnrolment(c Converter, key *totp.Key) staffapi.OptStaffEnrolment {
+	if key == nil {
+		return staffapi.OptStaffEnrolment{}
+	}
+	return staffapi.NewOptStaffEnrolment(c.TOTPKeyToEnrolment(key))
+}
+
+// noStore keeps the secret key out of every cache.
+func noStore(AuthenticatorReplacement) string { return "no-store" }
+
+// optActivityWorkspace is the Workspace receiving new Instance activity, absent for none.
+func optActivityWorkspace(c Converter, ws *ent.Workspace) staffapi.OptStaffActivityWorkspace {
+	if ws == nil {
+		return staffapi.OptStaffActivityWorkspace{}
+	}
+	return staffapi.NewOptStaffActivityWorkspace(c.ActivityWorkspaceToResource(ws))
+}

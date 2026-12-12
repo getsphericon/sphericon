@@ -62,7 +62,7 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 
 	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
-	assert.NotEmpty(t, listed.Response.Items)
+	assert.NotEmpty(t, listed.Items)
 }
 
 // The one pagination smoke of the external surface: the envelope is copied from the module's page.
@@ -93,10 +93,10 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	}
 	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(4)})
 	require.NoError(t, err)
-	four := broadcastIDs(firstFour.Response.Items)
+	four := broadcastIDs(firstFour.Items)
 
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.BroadcastList, error) {
-		return testhelper.ResponseOf(c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)}))
+		return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)})
 	})
 	require.NotEmpty(t, lo.Drop(pages, 2), "more than four Broadcasts")
 	assert.Equal(t, four, broadcastIDs(lo.Flatten(pages[:2])), "pages of two hold the first four, in the order a page of four does")
@@ -183,22 +183,22 @@ func TestExternalBroadcastReport(t *testing.T) {
 
 	r, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: failedBroadcast})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.BroadcastStatusFailed, r.Response.Status)
-	assert.EqualValues(t, 2, r.Response.SkippedCount)
-	assert.EqualValues(t, 3, r.Response.FailedCount)
+	assert.Equal(t, externalapi.BroadcastStatusFailed, r.Status)
+	assert.EqualValues(t, 2, r.SkippedCount)
+	assert.EqualValues(t, 3, r.FailedCount)
 
 	sent, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: sentBroadcast})
 	require.NoError(t, err)
 	sr := sent
 	// The figures are the recipients' (fixtures: 11 sent, 5 opened, 2 clicked).
-	assert.EqualValues(t, 11, sr.Response.RecipientsTotal)
-	assert.EqualValues(t, 11, sr.Response.SentCount)
-	assert.EqualValues(t, 5, sr.Response.OpenedCount.Value.Value)
-	assert.EqualValues(t, 2, sr.Response.ClickedCount)
-	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastCancelledID)})
+	assert.EqualValues(t, 11, sr.RecipientsTotal)
+	assert.EqualValues(t, 11, sr.SentCount)
+	assert.EqualValues(t, 5, sr.OpenedCount.Value.Value)
+	assert.EqualValues(t, 2, sr.ClickedCount)
+	cancelled, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastCancelledID)})
 	require.NoError(t, err)
-	require.False(t, cancelled.Response.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")
-	assert.Zero(t, cancelled.Response.MachineOpenedCount.Value.Value)
+	require.False(t, cancelled.MachineOpenedCount.Null, "a cancelled Broadcast that began sending has its machine opens counted")
+	assert.Zero(t, cancelled.MachineOpenedCount.Value.Value)
 }
 
 func TestExternalBroadcastsRequireScopes(t *testing.T) {
@@ -296,7 +296,7 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 
 	list, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
-	for _, item := range list.Response.Items {
+	for _, item := range list.Items {
 		assert.NotEqual(t, foreignID, item.ID, "another tenant's broadcast leaked")
 	}
 
@@ -382,9 +382,9 @@ func TestExternalBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 
 	assert.Equal(t, externalapi.BroadcastStatusCancelled, b.Response.Status)
 	assert.Equal(t, externalapi.NewOptInt32(1), b.Response.Unsent)
-	assert.Equal(t, externalapi.BroadcastStatusCancelled, report.Response.Status)
-	assert.EqualValues(t, 1, report.Response.CancelledCount)
-	assert.Zero(t, report.Response.PendingCount)
+	assert.Equal(t, externalapi.BroadcastStatusCancelled, report.Status)
+	assert.EqualValues(t, 1, report.CancelledCount)
+	assert.Zero(t, report.PendingCount)
 }
 
 // Only a sending Broadcast is cancelled: a draft, a scheduled, a sent, a failed and a cancelled one

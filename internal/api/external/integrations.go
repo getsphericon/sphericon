@@ -8,6 +8,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -18,12 +19,12 @@ import (
 
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
-func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationListHeaders, error) {
+func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationList, error) {
 	page, err := h.Integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.IntegrationListHeaders{Response: *mapper.IntegrationList(page.Map(integrationResource))}, nil
+	return mapper.IntegrationList(page)
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
@@ -36,7 +37,11 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.IntegrationCreated(integrationResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	created := mapper.IntegrationCreated(res)
 	return &created, nil
 }
 
@@ -46,7 +51,11 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
@@ -61,7 +70,11 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
@@ -72,67 +85,31 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(integrationResource(v))
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	read := mapper.IntegrationETagged(res)
 	return &read, nil
 }
 
 // PresetsList returns the Presets the Instance offers with the params schema of each:
 // how an agent learns what an Integration's `params` takes.
-func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetListHeaders, error) {
-	return &externalapi.PresetListHeaders{Response: h.presets()}, nil
+func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetList, error) {
+	result := h.presets()
+	return &result, nil
 }
 
 // presetList is the Presets the Instance offers as the list answers them. The registry is loaded
 // once and never changes, so the list is built on the first request and kept.
 func presetList(m *integrations.Module) func() externalapi.PresetList {
 	return sync.OnceValue(func() externalapi.PresetList {
-		choosable := m.Choosable()
-		items := make([]externalapi.PresetResource, 0, len(choosable))
-		for _, p := range choosable {
-			items = append(items, externalapi.PresetResource{
-				Name: p.Name(), Description: p.Description(),
-				ParamsSchema: externalapi.JsonObject(integrations.RawOf(p.ParamsSchema())),
-			})
-		}
-		return *mapper.PresetList(pagination.NewestPage[externalapi.PresetResource]{Items: items})
+		return *mapper.PresetList(pagination.NewestPage[*preset.Preset]{Items: m.Choosable()})
 	})
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up
 // the default, unless live work uses it (409).
-func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) (*externalapi.IntegrationsDeleteNoContent, error) {
-	if err := h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
-		return nil, err
-	}
-	return &externalapi.IntegrationsDeleteNoContent{}, nil
-}
-
-// integrationResource maps the Integration's View: the row with goverter, then what the module
-// built beside it (the redacted config and params, the hook URL and the Provider limit).
-func integrationResource(v integrations.View) externalapi.IntegrationResource {
-	res := mapper.IntegrationToResource(v.Row)
-	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.Params = externalapi.JsonObject(v.MaskedParams())
-	res.SecretsRetiring = v.SecretsRetiring
-	res.HookUrl = v.HookURL
-	// The config is a oneOf per provider, which goverter cannot express: only the wrapper
-	// is hand-written, the members are mapped by goverter.
-	cfg := v.Config
-	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSmtpConfigIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case integrations.KindSESCompatible:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesCompatibleConfigIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
-	case integrations.KindSES:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewSesConfigIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case integrations.KindInbox:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}
-	case integrations.KindTelegram:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case integrations.KindTwilioAPIKey:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
-	case integrations.KindTwilioAuthToken:
-		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioAuthTokenConfigIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
-	}
-	return res
+func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.IntegrationsDeleteParams) error {
+	return h.IntegrationDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 }

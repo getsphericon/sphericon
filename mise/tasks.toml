@@ -641,7 +641,9 @@ run = "heavy -- go run -mod=mod entc.go"
 description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
-  "for api in site external collect staff staffee service; do heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean openapi/$api.openapi.json || exit 1; done",
+  # The external server is built from the contract without the headers only the server writes (sdks/ogen-server.jq).
+  "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json > tmp/ogen/external.openapi.json",
+  "for api in site external collect staff staffee service; do spec=openapi/$api.openapi.json; [ $api = external ] && spec=tmp/ogen/external.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
 

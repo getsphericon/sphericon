@@ -23,7 +23,7 @@ func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, 
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	ws := env.DB.Workspace.GetX(t.Context(), m.WorkspaceID)
-	v, err := testhelper.Module[*workspaceview.UseCase](env).Update(t.Context(), s, workspaceview.Caller{Membership: m},
+	v, err := testhelper.Module[*workspaceview.UseCase](env).Update(t.Context(), s, memberships.Caller{Membership: m},
 		workspaceview.UpdateInput{Revision: new(ws.Revision), Name: name, PostalAddress: address})
 	return v.Summary.Workspace, err
 }

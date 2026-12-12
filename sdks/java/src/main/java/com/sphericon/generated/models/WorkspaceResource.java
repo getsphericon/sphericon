@@ -72,7 +72,7 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
         deserializerMap.put("engagementTrackingDefault", (n) -> { this.setEngagementTrackingDefault(n.getEnumValue(EngagementTrackingDecision::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("linkIdentityEnabled", (n) -> { this.setLinkIdentityEnabled(n.getBooleanValue()); });
@@ -82,7 +82,6 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
         deserializerMap.put("requireConfirmedOptIn", (n) -> { this.setRequireConfirmedOptIn(n.getBooleanValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("sendCap", (n) -> { this.setSendCap(n.getObjectValue(SendCap::createFromDiscriminatorValue)); });
-        deserializerMap.put("sendingRules", (n) -> { this.setSendingRules(n.getObjectValue(SendingRules::createFromDiscriminatorValue)); });
         deserializerMap.put("timezone", (n) -> { this.setTimezone(n.getStringValue()); });
         return deserializerMap;
     }
@@ -151,14 +150,6 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore.get("sendCap");
     }
     /**
-     * Gets the sendingRules property value. The Workspace&apos;s sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console&apos;s Workspace settings.
-     * @return a {@link SendingRules}
-     */
-    @jakarta.annotation.Nullable
-    public SendingRules getSendingRules() {
-        return this.backingStore.get("sendingRules");
-    }
-    /**
      * Gets the timezone property value. The IANA time zone every analytics report counts its days in (ADR 0057)
      * @return a {@link String}
      */
@@ -181,7 +172,6 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
         writer.writeBooleanValue("requireConfirmedOptIn", this.getRequireConfirmedOptIn());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("sendCap", this.getSendCap());
-        writer.writeObjectValue("sendingRules", this.getSendingRules());
         writer.writeStringValue("timezone", this.getTimezone());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -262,13 +252,6 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      */
     public void setSendCap(@jakarta.annotation.Nullable final SendCap value) {
         this.backingStore.set("sendCap", value);
-    }
-    /**
-     * Sets the sendingRules property value. The Workspace&apos;s sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending windows.Read-only: only a person changes them, in the console&apos;s Workspace settings.
-     * @param value Value to set for the sendingRules property.
-     */
-    public void setSendingRules(@jakarta.annotation.Nullable final SendingRules value) {
-        this.backingStore.set("sendingRules", value);
     }
     /**
      * Sets the timezone property value. The IANA time zone every analytics report counts its days in (ADR 0057)

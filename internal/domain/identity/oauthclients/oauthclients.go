@@ -173,7 +173,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	member := admitted.Membership
+	member := admitted.Caller.Membership
 	client, err := s.Client(ctx, d.ClientID, d.RedirectURI)
 	if err != nil {
 		return "", err

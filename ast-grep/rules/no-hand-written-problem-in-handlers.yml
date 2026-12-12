@@ -6,13 +6,13 @@ note: >-
   A refusal answers the same on every surface and is mapped once (review rule 15): the module that
   decides it returns a sentinel whose kind carries its status (not found 404, refused 422,
   conflict 409, denied 403, unauthorized 401, an invalid reference 400, incomplete 428, a
-  capability the License does not include 402) and which may be marked with a code (403
+  capability the License does not include 402, a resource no longer usable 410) and which may be marked with a code (403
   permission_required, 409 revision_changed), the
   handler returns it as its error, and the surface's NewError answers it through internal/api/problem.
   A handler that builds a surface's ProblemDetails (or its ProblemDetailsStatusCode) or a
   problem.Error writes a second mapping of the decision, next to the handler rather than the
-  module, which drifts from the other surfaces. The files under `ignores` keep an answer no refusal
-  kind gives (a problem.Error); a new file is covered at once.
+  module, which drifts from the other surfaces. No handler file is exempt: an expired link is the
+  Gone kind (410), and a new file is covered at once.
 rule:
   any:
     - kind: composite_literal
@@ -31,5 +31,3 @@ ignores:
   - '**/*_gen.go'
   # The one place the problems are written: the mapping this rule sends every handler to.
   - internal/api/problem/**
-  # No refusal kind fits this: the 410 of an expired confirmation link (consent).
-  - internal/api/site/consent.go

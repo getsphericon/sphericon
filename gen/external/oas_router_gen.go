@@ -344,6 +344,9 @@ var (
 	rn151AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
+	rn154AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
 )
 
 func (s *Server) cutPrefix(path string) (string, bool) {
@@ -3755,29 +3758,68 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/control-group-report"
+					case '/': // Prefix: "/"
 
-						if l := len("/control-group-report"); len(elem) >= l && elem[0:l] == "/control-group-report" {
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
-							switch r.Method {
-							case "GET":
-								s.handleWorkspaceControlGroupReportRequest([0]string{}, elemIsEscaped, w, r)
-							default:
-								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "GET",
-									allowedHeaders: rn151AllowedHeaders,
-									acceptPost:     "",
-									acceptPatch:    "",
-								})
+							break
+						}
+						switch elem[0] {
+						case 'c': // Prefix: "control-group-report"
+
+							if l := len("control-group-report"); len(elem) >= l && elem[0:l] == "control-group-report" {
+								elem = elem[l:]
+							} else {
+								break
 							}
 
-							return
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleWorkspaceControlGroupReportRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn151AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
+						case 's': // Prefix: "sending-rules"
+
+							if l := len("sending-rules"); len(elem) >= l && elem[0:l] == "sending-rules" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch r.Method {
+								case "GET":
+									s.handleWorkspaceSendingRulesRequest([0]string{}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "GET",
+										allowedHeaders: rn154AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "",
+									})
+								}
+
+								return
+							}
+
 						}
 
 					}
@@ -7340,29 +7382,68 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						}
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/control-group-report"
+					case '/': // Prefix: "/"
 
-						if l := len("/control-group-report"); len(elem) >= l && elem[0:l] == "/control-group-report" {
+						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
 						if len(elem) == 0 {
-							// Leaf node.
-							switch method {
-							case "GET":
-								r.name = WorkspaceControlGroupReportOperation
-								r.summary = ""
-								r.operationID = "Workspace_controlGroupReport"
-								r.operationGroup = ""
-								r.pathPattern = "/workspace/control-group-report"
-								r.args = args
-								r.count = 0
-								return r, true
-							default:
-								return
+							break
+						}
+						switch elem[0] {
+						case 'c': // Prefix: "control-group-report"
+
+							if l := len("control-group-report"); len(elem) >= l && elem[0:l] == "control-group-report" {
+								elem = elem[l:]
+							} else {
+								break
 							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = WorkspaceControlGroupReportOperation
+									r.summary = ""
+									r.operationID = "Workspace_controlGroupReport"
+									r.operationGroup = ""
+									r.pathPattern = "/workspace/control-group-report"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
+						case 's': // Prefix: "sending-rules"
+
+							if l := len("sending-rules"); len(elem) >= l && elem[0:l] == "sending-rules" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								// Leaf node.
+								switch method {
+								case "GET":
+									r.name = WorkspaceSendingRulesOperation
+									r.summary = ""
+									r.operationID = "Workspace_sendingRules"
+									r.operationGroup = ""
+									r.pathPattern = "/workspace/sending-rules"
+									r.args = args
+									r.count = 0
+									return r, true
+								default:
+									return
+								}
+							}
+
 						}
 
 					}

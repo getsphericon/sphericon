@@ -18,8 +18,8 @@ func (h *Handlers) ConfirmationRequestsCreate(ctx context.Context, params extern
 	}
 	switch status {
 	case confirmationrequests.Confirmed:
-		return &externalapi.ConfirmationRequestsCreateOK{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusConfirmed}}, nil
+		return &externalapi.ConfirmationRequestsCreateOK{Status: externalapi.ConfirmationRequestStatusConfirmed}, nil
 	case confirmationrequests.Accepted:
 	}
-	return &externalapi.ConfirmationRequestsCreateAccepted{Response: externalapi.ConfirmationRequestResult{Status: externalapi.ConfirmationRequestStatusAccepted}}, nil
+	return &externalapi.ConfirmationRequestsCreateAccepted{Status: externalapi.ConfirmationRequestStatusAccepted}, nil
 }

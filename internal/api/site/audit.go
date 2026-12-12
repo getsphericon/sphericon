@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
@@ -59,7 +58,7 @@ func (h *Handlers) SiteAuditGetRetention(ctx context.Context, _ siteapi.SiteAudi
 	if err != nil {
 		return nil, err
 	}
-	return retentionResource(window), nil
+	return new(mapper.AuditRetentionToResource(window)), nil
 }
 
 // SiteAuditSetRetention sets or clears the Audit log retention window and records the
@@ -70,12 +69,5 @@ func (h *Handlers) SiteAuditSetRetention(ctx context.Context, req *siteapi.SiteA
 	if err != nil {
 		return nil, err
 	}
-	return retentionResource(window), nil
-}
-
-func retentionResource(window auditlog.RetentionWindow) *siteapi.SiteAuditRetention {
-	return &siteapi.SiteAuditRetention{
-		Revision:      siteapi.Revision(window.Revision),
-		RetentionDays: siteapi.NewNilRetentionDaysFromPtr((*siteapi.RetentionDays)(convert.Int32Ptr(window.Days))),
-	}
+	return new(mapper.AuditRetentionToResource(window)), nil
 }

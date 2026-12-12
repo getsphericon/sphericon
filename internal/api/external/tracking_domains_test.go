@@ -33,19 +33,19 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 
 	list, err := c.TrackingDomainsList(ctx)
 	require.NoError(t, err)
-	hosts := lo.Map(list.Response.Items, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
+	hosts := lo.Map(list.Items, func(d externalapi.TrackingDomainResource, _ int) string { return d.Host })
 	require.Equal(t, []string{"links.acme.com"}, hosts)
 
 	read, err := c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: set.ID})
 	require.NoError(t, err)
-	assert.Equal(t, "links.acme.com", read.Response.Host)
-	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: entityIDString(999999)})
+	assert.Equal(t, "links.acme.com", read.Host)
+	_, err = c.TrackingDomainsGet(ctx, externalapi.TrackingDomainsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.TrackingDomainsVerify(ctx, externalapi.TrackingDomainsVerifyParams{ID: set.ID})
 	require.NoError(t, err)
 
-	_, err = c.TrackingDomainsRemove(ctx, externalapi.TrackingDomainsRemoveParams{ID: set.ID})
+	err = c.TrackingDomainsRemove(ctx, externalapi.TrackingDomainsRemoveParams{ID: set.ID})
 	require.NoError(t, err)
 }
 

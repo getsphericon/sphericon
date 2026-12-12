@@ -22,7 +22,7 @@ func consentOf(t *testing.T, c *externalapi.Client, contactID int64) *externalap
 	t.Helper()
 	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(contactID)})
 	require.NoError(t, err)
-	return &read.Response
+	return read
 }
 
 // statesOf is each Channel's state in a consent read, keyed by the Channel.

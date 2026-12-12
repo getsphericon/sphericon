@@ -4286,6 +4286,24 @@ export type DestinationSuppression = {
 };
 
 /**
+ * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
+ */
+export type DnsProof = {
+  /**
+   * Whether the domain is verified now: its DNS record was found
+   */
+  verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
+   */
+  verifiedAt: Timestamp | null;
+};
+
+/**
  * A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership
  */
 export type DnsRecord = {
@@ -7902,7 +7920,9 @@ export type SendingDomainMailFrom = {
 /**
  * Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the
  * DKIM TXT record. The private key is never returned. `verified` is re-checked in the
- * background: the domain loses it (`verificationLostAt`) if the DNS record disappears.
+ * background: the domain loses it (`verificationLostAt`) if the DNS record disappears. Its
+ * `verifiedAt` is kept after a loss: `verified` means a `verifiedAt` and no `verificationLostAt`
+ * since.
  */
 export type SendingDomainResource = {
   /**
@@ -7918,9 +7938,17 @@ export type SendingDomainResource = {
    */
   dkimSelector: string;
   /**
-   * Whether the domain is verified now: it has a `verifiedAt` and no `verificationLostAt` since
+   * Whether the domain is verified now: its DNS record was found
    */
   verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
+   */
+  verifiedAt: Timestamp | null;
   /**
    * The required DKIM TXT record
    */
@@ -7945,14 +7973,6 @@ export type SendingDomainResource = {
    * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
    */
   dmarcFoundAt: Timestamp | null;
-  /**
-   * When the DKIM DNS was most recently checked (null = never)
-   */
-  lastCheckedAt: Timestamp | null;
-  /**
-   * When the domain most recently became verified (null = never); kept after a loss
-   */
-  verifiedAt: Timestamp | null;
   /**
    * When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
    */
@@ -12214,7 +12234,7 @@ export type SiteInvitationResource = {
 /**
  * A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified.
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified.
  */
 export type SiteJoinDomainResource = {
   /**
@@ -12226,21 +12246,21 @@ export type SiteJoinDomainResource = {
    */
   domain: string;
   /**
-   * Whether the TXT record was found and the Workspace holds the domain
+   * Whether the domain is verified now: its DNS record was found
    */
   verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
+   */
+  verifiedAt: Timestamp | null;
   /**
    * The TXT record to publish to prove the domain
    */
   record: DnsRecord;
-  /**
-   * When the TXT record was most recently checked (null = never)
-   */
-  lastCheckedAt: Timestamp | null;
-  /**
-   * When the domain most recently became verified (null = pending)
-   */
-  verifiedAt: Timestamp | null;
   /**
    * Creation timestamp
    */

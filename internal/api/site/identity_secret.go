@@ -4,7 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteIdentitySecretGet returns the Workspace's Identity secret, none until one is generated
@@ -14,7 +14,7 @@ func (h *Handlers) SiteIdentitySecretGet(ctx context.Context, _ siteapi.SiteIden
 	if err != nil {
 		return nil, err
 	}
-	return identitySecretResource(secret), nil
+	return new(mapper.IdentitySecretToResource(resources.IdentitySecret{Secret: secret})), nil
 }
 
 // SiteIdentitySecretRegenerate generates the Workspace's Identity secret, replacing the one it had,
@@ -24,9 +24,5 @@ func (h *Handlers) SiteIdentitySecretRegenerate(ctx context.Context, _ siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	return identitySecretResource(secret), nil
-}
-
-func identitySecretResource(secret string) *siteapi.SiteIdentitySecretResource {
-	return &siteapi.SiteIdentitySecretResource{Secret: convert.OptNonZero[siteapi.OptString](secret)}
+	return new(mapper.IdentitySecretToResource(resources.IdentitySecret{Secret: secret})), nil
 }

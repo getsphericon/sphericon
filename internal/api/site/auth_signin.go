@@ -9,6 +9,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -24,12 +25,10 @@ func (h *Handlers) SiteAuthSigninProviders(ctx context.Context) (*siteapi.SiteSi
 	if err != nil {
 		return nil, err
 	}
-	res := &siteapi.SiteSigninProviders{Items: mapper.SigninProvidersToResources(h.Signin.Enabled()), SignUpOpen: signUpOpen}
-	// The widget's site key, only while the bot check is on (ADR 0237).
-	if key := h.BotCheck.SiteKey(); key != "" {
-		res.TurnstileSiteKey = siteapi.NewOptString(key)
-	}
-	return res, nil
+	// The widget's site key is empty unless the bot check is on (ADR 0237).
+	return new(mapper.SigninProvidersListToResource(resources.SigninProviders{
+		Items: h.Signin.Enabled(), SignUpOpen: signUpOpen, TurnstileSiteKey: h.BotCheck.SiteKey(),
+	})), nil
 }
 
 // SiteAuthSigninStart begins a provider sign-in (ADR 0048): it draws the flow, keeps it in
@@ -98,17 +97,14 @@ func (h *Handlers) SiteAuthSigninCallback(ctx context.Context, params siteapi.Si
 		}
 		return h.signinHeld(flow, pagelinks.LoginSecondFactor(), "challenge", challenge), nil
 	case signup.IdentityLinked:
-		// Signing in again with a provider account the User already had is a fresh provider
-		// login. A provider account added now proves nothing about the person (a stolen session
-		// could add its own), so the session keeps the login time it had; every other session
-		// goes on.
+		// The session keeps the login time the result names, or the one it had.
 		sess, _ := h.Sessions.SessionOf(session)
-		if !res.Added {
-			sess.ProviderLoginAt = res.At
+		if res.LoginAt != nil {
+			sess.ProviderLoginAt = *res.LoginAt
 		}
 		return h.signinLanded(flow, sess, res)
 	case signup.SignedIn:
-		return h.signinLanded(flow, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: res.At}, res)
+		return h.signinLanded(flow, auth.Session{Method: auth.MethodProvider, ProviderLoginAt: *res.LoginAt}, res)
 	}
 	return nil, fmt.Errorf("signin: unhandled outcome %d", res.Outcome)
 }

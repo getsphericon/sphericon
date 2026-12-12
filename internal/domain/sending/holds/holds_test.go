@@ -46,7 +46,7 @@ func (w world) until(id int64, expires time.Time) {
 
 // holds is the module at the world's clock, honouring Staff holds or not.
 func (w world) holds(staffHonoured bool) *holds.Holds {
-	return holds.New(func() bool { return staffHonoured }, 0, func() time.Time { return w.now })
+	return holds.New(w.env.DB, func() bool { return staffHonoured }, 0, func() time.Time { return w.now })
 }
 
 func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {
@@ -156,8 +156,8 @@ func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	w := newWorld(t)
 	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
 	clock := func() time.Time { return w.now }
-	on := holds.New(func() bool { return true }, 0, clock)
-	off := holds.New(func() bool { return false }, 0, clock)
+	on := holds.New(nil, func() bool { return true }, 0, clock)
+	off := holds.New(nil, func() bool { return false }, 0, clock)
 	reason := func(h *holds.Holds) holdreason.Reason {
 		t.Helper()
 		ws, err := w.s.Workspace(w.t.Context())

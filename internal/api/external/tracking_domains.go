@@ -12,12 +12,12 @@ import (
 // (ADR 0071), the module /site shares. No operation can set a state: only the live check does.
 
 // TrackingDomainsList returns the Workspace's Tracking domains with the CNAME to publish.
-func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.TrackingDomainListHeaders, error) {
+func (h *Handlers) TrackingDomainsList(ctx context.Context) (*externalapi.TrackingDomainList, error) {
 	rows, err := h.TrackingDomains.List(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.TrackingDomainListHeaders{Response: externalapi.TrackingDomainList{Items: mapper.TrackingDomainsToResources(rows)}}, nil
+	return &externalapi.TrackingDomainList{Items: mapper.TrackingDomainsToResources(rows)}, nil
 }
 
 // TrackingDomainsCreate creates a Tracking domain of the Workspace (the module's Set) and answers
@@ -32,29 +32,26 @@ func (h *Handlers) TrackingDomainsCreate(ctx context.Context, req *externalapi.S
 }
 
 // TrackingDomainsGet reads one Tracking domain of the Workspace with the records to publish.
-func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.TrackingDomainsGetParams) (*externalapi.TrackingDomainsGetOKHeaders, error) {
+func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.TrackingDomainsGetParams) (*externalapi.TrackingDomainResource, error) {
 	d, err := h.TrackingDomains.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.TrackingDomainToResource(d)
-	return &externalapi.TrackingDomainsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // TrackingDomainsVerify checks a Tracking domain now.
-func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi.TrackingDomainsVerifyParams) (*externalapi.TrackingDomainsGetOKHeaders, error) {
+func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi.TrackingDomainsVerifyParams) (*externalapi.TrackingDomainResource, error) {
 	d, err := h.TrackingDomains.Verify(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.TrackingDomainToResource(d)
-	return &externalapi.TrackingDomainsGetOKHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // TrackingDomainsRemove removes a Tracking domain by its role.
-func (h *Handlers) TrackingDomainsRemove(ctx context.Context, params externalapi.TrackingDomainsRemoveParams) (*externalapi.TrackingDomainsRemoveNoContent, error) {
-	if err := h.TrackingDomains.Remove(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID)); err != nil {
-		return nil, err
-	}
-	return &externalapi.TrackingDomainsRemoveNoContent{}, nil
+func (h *Handlers) TrackingDomainsRemove(ctx context.Context, params externalapi.TrackingDomainsRemoveParams) error {
+	return h.TrackingDomains.Remove(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 }

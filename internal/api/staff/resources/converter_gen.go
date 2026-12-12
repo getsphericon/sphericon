@@ -27,6 +27,13 @@ func (c *ConverterImpl) ActivationStartToResource(source staffmembers.Activation
 	staffapiStaffActivationStartResult.Enrolment = c.TOTPKeyToEnrolment(source.Enrolment)
 	return staffapiStaffActivationStartResult
 }
+func (c *ConverterImpl) ActivityDestinationToResource(source *ent.Workspace) staff.StaffActivityDestination {
+	var staffapiStaffActivityDestination staff.StaffActivityDestination
+	if source != nil {
+		staffapiStaffActivityDestination.Workspace = optActivityWorkspace(c, source)
+	}
+	return staffapiStaffActivityDestination
+}
 func (c *ConverterImpl) ActivityWorkspaceToResource(source *ent.Workspace) staff.StaffActivityWorkspace {
 	var staffapiStaffActivityWorkspace staff.StaffActivityWorkspace
 	if source != nil {
@@ -42,6 +49,18 @@ func (c *ConverterImpl) ActivityWorkspacesToResources(source []*ent.Workspace) [
 		staffapiStaffActivityWorkspaceList[i] = c.ActivityWorkspaceToResource(source[i])
 	}
 	return staffapiStaffActivityWorkspaceList
+}
+func (c *ConverterImpl) AuthenticatorReplacementHeaders(source AuthenticatorReplacement) staff.StaffAuthenticatorReplacementHeaders {
+	var staffapiStaffAuthenticatorReplacementHeaders staff.StaffAuthenticatorReplacementHeaders
+	staffapiStaffAuthenticatorReplacementHeaders.CacheControl = noStore(source)
+	staffapiStaffAuthenticatorReplacementHeaders.Response = c.AuthenticatorReplacementToResource(source)
+	return staffapiStaffAuthenticatorReplacementHeaders
+}
+func (c *ConverterImpl) AuthenticatorReplacementToResource(source AuthenticatorReplacement) staff.StaffAuthenticatorReplacement {
+	var staffapiStaffAuthenticatorReplacement staff.StaffAuthenticatorReplacement
+	staffapiStaffAuthenticatorReplacement.Challenge = source.Challenge
+	staffapiStaffAuthenticatorReplacement.Enrolment = c.TOTPKeyToEnrolment(source.Key)
+	return staffapiStaffAuthenticatorReplacement
 }
 func (c *ConverterImpl) DefaultSendCapChangeToResource(source instancestates.DefaultSendCapChange) staff.StaffDefaultSendCapChange {
 	var staffapiStaffDefaultSendCapChange staff.StaffDefaultSendCapChange
@@ -258,6 +277,14 @@ func (c *ConverterImpl) StaffInvitationsToResources(source []*ent.StaffInvitatio
 	}
 	return staffapiStaffInvitationResourceList
 }
+func (c *ConverterImpl) StaffLoginToResult(source staffmembers.PasswordStep) staff.StaffLoginResult {
+	var staffapiStaffLoginResult staff.StaffLoginResult
+	staffapiStaffLoginResult.Outcome = loginOutcome(source)
+	staffapiStaffLoginResult.Challenge = source.Result.Challenge
+	staffapiStaffLoginResult.ChallengeLifetimeSeconds = challengeLifetimeSeconds(source)
+	staffapiStaffLoginResult.Enrolment = optEnrolment(c, source.Enrolment)
+	return staffapiStaffLoginResult
+}
 func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) staff.StaffMemberResource {
 	var staffapiStaffMemberResource staff.StaffMemberResource
 	if source != nil {
@@ -271,16 +298,34 @@ func (c *ConverterImpl) StaffMemberToAccessResource(source *ent.StaffMember) sta
 	}
 	return staffapiStaffMemberResource
 }
-func (c *ConverterImpl) StaffMemberToMeResource(source *ent.StaffMember) staff.StaffMeResource {
+func (c *ConverterImpl) StaffMemberToMeResource(source *staffmembers.AuthenticatedSession) staff.StaffMeResource {
 	var staffapiStaffMeResource staff.StaffMeResource
 	if source != nil {
-		staffapiStaffMeResource.ID = EntityID((*source).ID)
-		staffapiStaffMeResource.Email = staff.EmailAddress((*source).Email)
-		staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*source).Permissions))
-		for i := 0; i < len((*source).Permissions); i++ {
-			staffapiStaffMeResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
+		var pInt64 *int64
+		if (*source).Member != nil {
+			pInt64 = &(*source).Member.ID
 		}
-		// staffapiStaffMeResource.TotpConfirmedAt: ignore
+		if pInt64 != nil {
+			staffapiStaffMeResource.ID = EntityID(*pInt64)
+		}
+		var pString *string
+		if (*source).Member != nil {
+			pString = &(*source).Member.Email
+		}
+		if pString != nil {
+			staffapiStaffMeResource.Email = staff.EmailAddress(*pString)
+		}
+		var pStaffpermissionPermissionList *[]staffpermission.Permission
+		if (*source).Member != nil {
+			pStaffpermissionPermissionList = &(*source).Member.Permissions
+		}
+		if pStaffpermissionPermissionList != nil {
+			staffapiStaffMeResource.Permissions = make([]staff.StaffPermission, len((*pStaffpermissionPermissionList)))
+			for i := 0; i < len((*pStaffpermissionPermissionList)); i++ {
+				staffapiStaffMeResource.Permissions[i] = c.StaffPermissionToResource((*pStaffpermissionPermissionList)[i])
+			}
+		}
+		staffapiStaffMeResource.TotpConfirmedAt = sessionTOTPConfirmedAt(source)
 	}
 	return staffapiStaffMeResource
 }

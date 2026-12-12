@@ -26,7 +26,7 @@ func (h *ServiceHandlers) ServiceHoldsSet(ctx context.Context, req *serviceapi.H
 	if err != nil {
 		return nil, err
 	}
-	return &serviceapi.HoldSetResult{Changed: change.Changed, Hold: serviceMapper.HoldToResource(change.Hold)}, nil
+	return new(serviceMapper.HoldSetToResult(change)), nil
 }
 
 // ServiceHoldsClear clears a hold; a missing one is cleared already.
@@ -37,7 +37,7 @@ func (h *ServiceHandlers) ServiceHoldsClear(ctx context.Context, params servicea
 	if err != nil {
 		return nil, err
 	}
-	return &serviceapi.HoldClearResult{Changed: change.Changed}, nil
+	return new(serviceMapper.HoldClearToResult(change)), nil
 }
 
 // StaffWorkspacesSetHold sets or renews a hold for the signed-in Staff member.
@@ -48,7 +48,7 @@ func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.H
 	if err != nil {
 		return nil, err
 	}
-	return &staffeeapi.StaffWorkspaceChange{Changed: changed}, nil
+	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
 }
 
 // StaffWorkspacesClearHold clears the signed-in Staff member's hold, if present.

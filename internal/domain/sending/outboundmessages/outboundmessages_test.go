@@ -67,7 +67,7 @@ func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
 func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
 	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.Chats = bindings.NewChats(env.Bus, now)
-	mods.Limits = providerlimit.New(now)
+	mods.Limits = providerlimit.New(env.DB, now)
 	mods.Standing = integrations.NewStanding(now)
 	mods.Caps = frequencycap.New(env.Bus, now)
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
@@ -603,7 +603,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	ctx := t.Context()
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsErase))
 	sender := &reentrantSender{EmailSender: env.CustomerMail, onSend: func() {
-		require.NoError(t, testhelper.ErrOf(client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)})))
+		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}))
 	}}
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	req := transactional("tx:erased", fixtures.ContactAliceEmail)

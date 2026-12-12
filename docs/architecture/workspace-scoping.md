@@ -241,7 +241,8 @@ re-check of verified domains, a river job in `internal/jobs`, lists the due doma
 loses a domain, by that re-check or by a hand-over, are told by the `join_domain.lost` event the loss publishes in its transaction), `internal/domain/sending/sendingdomains` (only `Due`, the Sending domains of every Workspace due a DKIM re-check, ADR 0010,
 listed by a river job that then reads each domain by id to learn its Workspace and calls `Module.Recheck`
 in that Workspace's scope; and `SecretSweeps`, the DKIM private keys the re-encryption rewrites; every other
-function takes a `*ent.Scoped`), `internal/domain/sending/trackingdomains` (the Workspaces' Tracking domains, ADR 0071: the recheck job lists the verified hosts of every
+function takes a `*ent.Scoped`), `internal/domain/sending/holds` and `internal/domain/sending/providerlimit` (only `Holds.StandingsWith` and `Module.SentLast24hOf`, the batched reads of the Workspace view's list over a User's Workspaces: the standing Holds and the sends of the last 24 hours of each Workspace in one query, so the list runs the same queries for any number of Workspaces; every other function takes a `*ent.Scoped`), `internal/domain/sending/trackingdomains` (the Workspaces' Tracking domains, ADR 0071:
+`Module.ServingHosts` reads the serving host of each Workspace of such a list in one query too; the recheck job lists the verified hosts of every
 Workspace with `Module.Due` and loads a row by id in `Module.Recheck` before any scope exists, then writes through that
 Workspace's scope; `Module.HostWorkspace` reads the Instance-wide Tracking host index, ADR 0038, for the host gate of
 `internal/server` (`trackinghost.go`) and the edge's TLS question (`internal/api/tlsask`), which resolve a host to its

@@ -178,8 +178,9 @@ or `AGENTS.md`.
 
 15. **A refusal answers the same on every surface, and is mapped once.** 400: the request could not
     be decoded, a module's rule refused the input itself whatever the subject's state, or it names a
-    reference that is unknown or expired (a mailed link that does not stand, a pending sign-up, a
-    feed cursor: `validation.InvalidReference`, code `invalid_reference`). 400 and 409 are told apart by cause (ADR 0109, ADR 0222). 409: the
+    reference that is unknown or broken (a mailed link that does not stand, a pending sign-up, a
+    feed cursor: `validation.InvalidReference`, code `invalid_reference`). 410: a signed link that
+    was valid and aged out (`validation.Gone`, code `gone`, ADR 0240); a broken or forged link stays 400. 400 and 409 are told apart by cause (ADR 0109, ADR 0222). 409: the
     subject's current state refuses the request: it is in use, in the wrong state (a Broadcast past
     draft, the last Owner of a Workspace), its key is taken, or it lost a race. A taken key is the
     refusal its owner declares for the unique constraint (ADR 0106); an undeclared violation stays a

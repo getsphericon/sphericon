@@ -24,6 +24,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import {
   getApiErrorMessage,
   hasErrorStatus,
+  isGoneError,
   isInvalidReferenceError,
 } from '../../utils/apiErrors.ts'
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
@@ -40,7 +41,7 @@ function StatusCard({ children }: { children: ReactNode }) {
   )
 }
 
-// A refused link is spent, garbage or expired: the page says so instead of the form.
+// A refused link is spent or garbage: the page says so instead of the form.
 function SpentLink() {
   const { t } = useTranslation()
   return (
@@ -48,6 +49,23 @@ function SpentLink() {
       <PageHeader title={t(($) => $.verifyEmail.errorTitle)} />
       <Text c="dimmed" ta="center">
         {t(($) => $.verifyEmail.errorBody)}
+      </Text>
+      <AnchorLink to={loginRoute.to} size="sm" mt="md">
+        {t(($) => $.verifyEmail.signIn)}
+      </AnchorLink>
+    </StatusCard>
+  )
+}
+
+// A link that only aged out (410, ADR 0229): the page says so and sends the person to sign in,
+// where a new verification link is asked for.
+function ExpiredLink() {
+  const { t } = useTranslation()
+  return (
+    <StatusCard>
+      <PageHeader title={t(($) => $.verifyEmail.expiredTitle)} />
+      <Text c="dimmed" ta="center">
+        {t(($) => $.verifyEmail.expiredBody)}
       </Text>
       <AnchorLink to={loginRoute.to} size="sm" mt="md">
         {t(($) => $.verifyEmail.signIn)}
@@ -107,7 +125,7 @@ function PasswordForm({ token }: { token: string }) {
     },
     onError: (error) => {
       form.reset()
-      if (isInvalidReferenceError(error)) {
+      if (isInvalidReferenceError(error) || isGoneError(error)) {
         return
       }
       notify({
@@ -126,6 +144,9 @@ function PasswordForm({ token }: { token: string }) {
     mutation.mutate({ body: { token, password } })
   }
 
+  if (mutation.isError && isGoneError(mutation.error)) {
+    return <ExpiredLink />
+  }
   if (mutation.isError && isInvalidReferenceError(mutation.error)) {
     return <SpentLink />
   }
@@ -168,7 +189,7 @@ function PasswordForm({ token }: { token: string }) {
 
 // What the token alone yields: in the Sign-up browser the password from the Sign-up form stays
 // and the answer starts the session; anywhere else the answer is "password needed" (428) and
-// nothing has changed; a refused link (400) is spent. The page reads it once (oneShotTokenQuery).
+// nothing has changed; a refused link (400) is spent, an expired one (410) is told apart. The page reads it once (oneShotTokenQuery).
 function Verification({ token }: { token: string }) {
   const [, setNotice] = useSignUpNotice()
   const { data } = useSuspenseQuery(
@@ -186,6 +207,9 @@ function Verification({ token }: { token: string }) {
           if (hasErrorStatus(error, [428])) {
             return { kind: 'needsPassword' } as const
           }
+          if (isGoneError(error)) {
+            return { kind: 'expired' } as const
+          }
           throw error
         }
       },
@@ -195,6 +219,9 @@ function Verification({ token }: { token: string }) {
 
   if (data.kind === 'needsPassword') {
     return <PasswordForm token={token} />
+  }
+  if (data.kind === 'expired') {
+    return <ExpiredLink />
   }
   if (data.kind === 'spent') {
     return <SpentLink />

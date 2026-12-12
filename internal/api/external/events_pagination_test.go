@@ -26,7 +26,7 @@ func TestExternalEventActionsListPagesTheActionsAscendingByCursor(t *testing.T) 
 	want, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Order(ent.Asc(event.FieldAction)).GroupBy(event.FieldAction).Strings(ctx)
 	require.NoError(t, err)
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.EventActionList, error) {
-		return testhelper.ResponseOf(c.EventActionsList(ctx, externalapi.EventActionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(10)}))
+		return c.EventActionsList(ctx, externalapi.EventActionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(10)})
 	})
 
 	got := lo.Map(lo.Flatten(pages), func(a externalapi.EventActionResource, _ int) string { return a.Action })
@@ -44,4 +44,25 @@ func TestExternalEventActionsListRefusesACursorItDidNotHandOut(t *testing.T) {
 	_, err := c.EventActionsList(t.Context(), externalapi.EventActionsListParams{Cursor: externalapi.NewOptString("not a cursor!")})
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+}
+
+// An Erasure removes the Events of the erased Contact, so an action no other Event carries leaves
+// the list.
+func TestExternalEventActionsListDropsAnActionWhoseLastEventWasErased(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
+	list := func() []string {
+		pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.EventActionList, error) {
+			return c.EventActionsList(ctx, externalapi.EventActionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(5)})
+		})
+		return lo.Map(lo.Flatten(pages), func(a externalapi.EventActionResource, _ int) string { return a.Action })
+	}
+	require.Contains(t, list(), fixtures.EventExportCustomAction)
+
+	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
+	err := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactExportSubjectID)})
+	require.NoError(t, err)
+
+	assert.NotContains(t, list(), fixtures.EventExportCustomAction)
 }

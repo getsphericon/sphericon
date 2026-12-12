@@ -17,15 +17,15 @@ func ErrorContainsOrNone(tb testing.TB, err error, want string) {
 	assert.ErrorContains(tb, err, want)
 }
 
-// ErrOf is the error of a call of the external client that answers a body or an empty success with
-// its headers: a test of a delete or an erasure asks only whether it failed, as the call read before
-// the rate limit headers were declared (ADR 0222).
+// ErrOf is the error of a call that answers a body and an error, for a test that asks only whether
+// the call failed.
 func ErrOf[T any](_ T, err error) error {
 	return err
 }
 
-// ResponseOf is the body of a call of the external client that answers it with its headers (ADR
-// 0222), for a test that reads only the body.
+// ResponseOf is the body of a call whose answer wraps it with the headers its handler sets (ETag,
+// Location, Set-Cookie), for a test that reads only the body. The headers the server writes itself
+// (the rate limit, the version, the replay mark) are no field of the wrapper.
 func ResponseOf[H interface{ GetResponse() T }, T any](res H, err error) (*T, error) {
 	if err != nil {
 		return nil, err

@@ -61,3 +61,32 @@ func (m *Module) SentLast24h(ctx context.Context, s *ent.Scoped) (int, error) {
 		).
 		Count(ctx)
 }
+
+// SentLast24hOf is SentLast24h of every Workspace in workspaceIDs at once, by Workspace id, read in
+// one query. A Workspace that sent nothing is absent.
+func (m *Module) SentLast24hOf(ctx context.Context, workspaceIDs []int64) (map[int64]int, error) {
+	sent := map[int64]int{}
+	if len(workspaceIDs) == 0 {
+		return sent, nil
+	}
+	var rows []struct {
+		WorkspaceID int64 `json:"workspace_id"`
+		Count       int   `json:"count"`
+	}
+	err := m.client.OutboundMessage.Query().
+		Where(
+			outboundmessage.WorkspaceIDIn(workspaceIDs...),
+			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.SentAtGT(m.now().Add(-window)),
+		).
+		GroupBy(outboundmessage.FieldWorkspaceID).
+		Aggregate(ent.Count()).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		sent[r.WorkspaceID] = r.Count
+	}
+	return sent, nil
+}

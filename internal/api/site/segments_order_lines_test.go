@@ -215,7 +215,7 @@ func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
 	placed(s, "ER-1", "100", 3, "products", `[{"sku":"X"},{"sku":"Y","name":"Cap"}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	_, err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
+	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
 	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())

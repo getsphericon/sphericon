@@ -25,9 +25,14 @@ import (
 // address, taken address).
 func signer(t *testing.T) *authtoken.Signer {
 	t.Helper()
+	return authtoken.New(signerSecret(t), time.Now)
+}
+
+func signerSecret(t *testing.T) string {
+	t.Helper()
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	return authtoken.New(cfg.JWTSecret, time.Now)
+	return cfg.JWTSecret
 }
 
 // Verifying an address creates a Workspace named "Personal" for each User: the name is not
@@ -72,6 +77,20 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	t.Run("verify rejects garbage", func(t *testing.T) {
 		_, err := c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	})
+
+	t.Run("verify answers an expired link as gone, and a broken one as invalid", func(t *testing.T) {
+		past := authtoken.New(signerSecret(t), func() time.Time { return time.Now().Add(-2 * time.Hour) })
+		tok, err := past.Mint(authtoken.PurposeEmailVerify, john.ID, john.PasswordHash, time.Hour, map[string]string{"email": john.Email})
+		require.NoError(t, err)
+		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired link is a 410")
+		assert.EqualValues(t, "gone", problem.Code)
+		assert.NotEmpty(t, problem.Detail)
+
+		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
+		problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a broken link stays a 400")
+		assert.EqualValues(t, "invalid_reference", problem.Code)
 	})
 
 	t.Run("verify rejects a token for a user that no longer exists", func(t *testing.T) {

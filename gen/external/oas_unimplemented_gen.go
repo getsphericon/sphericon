@@ -18,7 +18,7 @@ var _ Handler = UnimplementedHandler{}
 // Read what needs attention in the Workspace, most urgent first.
 //
 // GET /attention
-func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionListHeaders, _ error) {
+func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -27,7 +27,7 @@ func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionListH
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryListHeaders, _ error) {
+func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -36,7 +36,7 @@ func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEn
 // Read the API token the call is made with: its name, scopes and when it was last used.
 //
 // GET /auth/me
-func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfoHeaders, _ error) {
+func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -65,8 +65,8 @@ func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApi
 // Revoke and delete an API token of the Workspace by id.
 //
 // DELETE /auth/tokens/{id}
-func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) (r *AuthTokensDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // AuthTokensGet implements Auth_tokensGet operation.
@@ -75,7 +75,7 @@ func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTok
 // its secret.
 //
 // GET /auth/tokens/{id}
-func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfoHeaders, _ error) {
+func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -84,7 +84,7 @@ func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokens
 // List the Workspace's API tokens, newest first, a page at a time.
 //
 // GET /auth/tokens
-func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *ApiTokenListHeaders, _ error) {
+func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *ApiTokenList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -123,7 +123,7 @@ func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params Au
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /automations/dry-run-http-step
-func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResultHeaders, _ error) {
+func (UnimplementedHandler) AutomationsDryRunHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -141,7 +141,7 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /automations
-func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationListHeaders, _ error) {
+func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -173,7 +173,7 @@ func (UnimplementedHandler) AutomationsPublish(ctx context.Context, params Autom
 // automations:read scope.
 //
 // GET /automations/{id}/report
-func (UnimplementedHandler) AutomationsReport(ctx context.Context, params AutomationsReportParams) (r *AutomationReportHeaders, _ error) {
+func (UnimplementedHandler) AutomationsReport(ctx context.Context, params AutomationsReportParams) (r *AutomationReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -195,7 +195,7 @@ func (UnimplementedHandler) AutomationsRevert(ctx context.Context, params Automa
 // read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
 //
 // GET /automations/{id}/review
-func (UnimplementedHandler) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (r *AutomationDraftReviewHeaders, _ error) {
+func (UnimplementedHandler) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (r *AutomationDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -280,7 +280,7 @@ func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params Broadcasts
 // List the broadcasts of every Channel, each as its summary.
 //
 // GET /broadcasts
-func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastListHeaders, _ error) {
+func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -290,7 +290,7 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 // credited to the broadcast and its Revenue per recipient.
 //
 // GET /broadcasts/{id}/report
-func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReportHeaders, _ error) {
+func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (r *BroadcastReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -304,7 +304,7 @@ func (UnimplementedHandler) BroadcastsReport(ctx context.Context, params Broadca
 // send-class: over MCP no mcp:send.
 //
 // GET /broadcasts/{id}/review
-func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (r *BroadcastReviewHeaders, _ error) {
+func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (r *BroadcastReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -389,8 +389,8 @@ func (UnimplementedHandler) BroadcastsUpdate(ctx context.Context, req *UpdateBro
 // Delete one Captured message.
 //
 // DELETE /captured-messages/{id}
-func (UnimplementedHandler) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) (r *CapturedMessagesDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) CapturedMessagesDelete(ctx context.Context, params CapturedMessagesDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // CapturedMessagesDeleteAll implements CapturedMessages_deleteAll operation.
@@ -398,8 +398,8 @@ func (UnimplementedHandler) CapturedMessagesDelete(ctx context.Context, params C
 // Delete every Captured message of the Workspace. Needs a person: hidden from MCP.
 //
 // DELETE /captured-messages
-func (UnimplementedHandler) CapturedMessagesDeleteAll(ctx context.Context) (r *CapturedMessagesDeleteAllNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) CapturedMessagesDeleteAll(ctx context.Context) error {
+	return ht.ErrNotImplemented
 }
 
 // CapturedMessagesGet implements CapturedMessages_get operation.
@@ -407,7 +407,7 @@ func (UnimplementedHandler) CapturedMessagesDeleteAll(ctx context.Context) (r *C
 // Read one Captured message in full: headers, HTML, text and links.
 //
 // GET /captured-messages/{id}
-func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (r *CapturedMessageResourceHeaders, _ error) {
+func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params CapturedMessagesGetParams) (r *CapturedMessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -416,7 +416,7 @@ func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params Capt
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageListHeaders, _ error) {
+func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -458,7 +458,7 @@ func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *Create
 // Read a Confirmation by its id, the one a create answered.
 //
 // GET /confirmations/{id}
-func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (r *ConfirmationsGetOKHeaders, _ error) {
+func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params ConfirmationsGetParams) (r *ConfirmationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -468,7 +468,7 @@ func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params Confirm
 // with `POST /destinations/lookup`.
 //
 // GET /confirmations
-func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationListHeaders, _ error) {
+func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -487,7 +487,7 @@ func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params Confir
 // one that already stands.
 //
 // GET /contacts/{contactId}/consent
-func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (r *ContactConsentHeaders, _ error) {
+func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (r *ContactConsent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -499,8 +499,8 @@ func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params Conta
 // contacts:erase scope.
 //
 // POST /contacts/erasures
-func (UnimplementedHandler) ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) (r *ContactErasuresCreateNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) ContactErasuresCreate(ctx context.Context, req *ContactErasureInput, params ContactErasuresCreateParams) error {
+	return ht.ErrNotImplemented
 }
 
 // ContactExportsCreate implements ContactExports_create operation.
@@ -523,7 +523,7 @@ func (UnimplementedHandler) ContactExportsCreate(ctx context.Context, req *Conta
 // accepted.
 //
 // POST /contacts/batch
-func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (r *UpsertContactsResultHeaders, _ error) {
+func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (r *UpsertContactsResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -542,8 +542,8 @@ func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateConta
 // its opt-outs survive. Requires the contacts:erase scope.
 //
 // DELETE /contacts/{id}
-func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsDeleteParams) (r *ContactsDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // ContactsGet implements Contacts_get operation.
@@ -560,7 +560,7 @@ func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetP
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /contacts
-func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactListHeaders, _ error) {
+func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -588,7 +588,7 @@ func (UnimplementedHandler) CustomFieldsGet(ctx context.Context, params CustomFi
 // List the workspace's custom field definitions, newest first, a page at a time.
 //
 // GET /custom-fields
-func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldListHeaders, _ error) {
+func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -613,7 +613,7 @@ func (UnimplementedHandler) CustomFieldsUpdate(ctx context.Context, req *UpdateC
 // `Idempotency-Key`.
 //
 // POST /destinations/lookup
-func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (r *DestinationStateHeaders, _ error) {
+func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupDestinationInput) (r *DestinationState, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -627,7 +627,7 @@ func (UnimplementedHandler) DestinationsLookup(ctx context.Context, req *LookupD
 // result.
 //
 // POST /emails/lint
-func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResultHeaders, _ error) {
+func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -639,7 +639,7 @@ func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInp
 // Template, Broadcast or Automation email step.
 //
 // GET /emails/schema
-func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaResultHeaders, _ error) {
+func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -656,7 +656,7 @@ func (UnimplementedHandler) EmailSchemaGet(ctx context.Context) (r *EmailSchemaR
 // with a different body returns 400.
 //
 // POST /emails
-func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (r *MessageResourceHeaders, _ error) {
+func (UnimplementedHandler) EmailsSend(ctx context.Context, req *SendTransactionalEmailInput, params EmailsSendParams) (r *MessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -679,7 +679,7 @@ func (UnimplementedHandler) EngagementTrackingCreate(ctx context.Context, req *R
 // Read an Engagement tracking consent by its id, the one a create answered.
 //
 // GET /engagement-tracking-consents/{id}
-func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResourceHeaders, _ error) {
+func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params EngagementTrackingGetParams) (r *EngagementTrackingConsentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -689,7 +689,7 @@ func (UnimplementedHandler) EngagementTrackingGet(ctx context.Context, params En
 // filter: an address is looked up with `POST /destinations/lookup`.
 //
 // GET /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentListHeaders, _ error) {
+func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -698,7 +698,7 @@ func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params E
 // Get one Enrollment of an Automation. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments/{enrollmentId}
-func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResourceHeaders, _ error) {
+func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -707,7 +707,7 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentListHeaders, _ error) {
+func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -716,7 +716,7 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 // List unique event actions.
 //
 // GET /events/actions
-func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionListHeaders, _ error) {
+func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -728,7 +728,7 @@ func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventAc
 // a `400` problem. With `backfill: true` the Events are history.
 //
 // POST /events
-func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (r *RecordEventsResultHeaders, _ error) {
+func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (r *RecordEventsResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -801,8 +801,8 @@ func (UnimplementedHandler) IntegrationsCreate(ctx context.Context, req *CreateI
 // webhook is removed, best effort.
 //
 // DELETE /integrations/{id}
-func (UnimplementedHandler) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) (r *IntegrationsDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) IntegrationsDelete(ctx context.Context, params IntegrationsDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // IntegrationsGet implements Integrations_get operation.
@@ -819,7 +819,7 @@ func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params Integrat
 // List integrations with pagination.
 //
 // GET /integrations
-func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationListHeaders, _ error) {
+func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -848,7 +848,7 @@ func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateI
 // Read one Message with its current status. A Message of another Workspace answers 404.
 //
 // GET /messages/{id}
-func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetParams) (r *MessageResourceHeaders, _ error) {
+func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetParams) (r *MessageResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -857,7 +857,7 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 // List the Presets the Instance offers, with the params schema of each.
 //
 // GET /presets
-func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetListHeaders, _ error) {
+func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -866,7 +866,7 @@ func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetListHeade
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringListHeaders, _ error) {
+func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -893,8 +893,8 @@ func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDea
 // Delete a resource.
 //
 // DELETE /rules/{id}
-func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteParams) (r *RulesDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // RulesDryRun implements Rules_dryRun operation.
@@ -903,7 +903,7 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 // nothing. Needs the automations:read scope.
 //
 // POST /rules/{id}/dry-run
-func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResourceHeaders, _ error) {
+func (UnimplementedHandler) RulesDryRun(ctx context.Context, req *DryRunRuleInput, params RulesDryRunParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -921,7 +921,7 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /rules
-func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleListHeaders, _ error) {
+func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -955,7 +955,7 @@ func (UnimplementedHandler) RulesRevert(ctx context.Context, params RulesRevertP
 // mcp:send. Needs the automations:read scope.
 //
 // GET /rules/{id}/review
-func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewParams) (r *RuleDraftReviewHeaders, _ error) {
+func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewParams) (r *RuleDraftReview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1002,7 +1002,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /segments
-func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentListHeaders, _ error) {
+func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1013,7 +1013,7 @@ func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsLis
 // handed over for scheduling (ADR 0149).
 //
 // POST /segments/preview
-func (UnimplementedHandler) SegmentsPreview(ctx context.Context, req *PreviewSegmentInput) (r *PreviewSegmentResultHeaders, _ error) {
+func (UnimplementedHandler) SegmentsPreview(ctx context.Context, req *PreviewSegmentInput) (r *PreviewSegmentResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1041,7 +1041,7 @@ func (UnimplementedHandler) SegmentsUpdate(ctx context.Context, req *UpdateSegme
 // Complaint and bounce rates per sending domain over a trailing window.
 //
 // GET /sending-domains/rates
-func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (r *SendingDomainRatesListHeaders, _ error) {
+func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (r *SendingDomainRatesList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1061,8 +1061,8 @@ func (UnimplementedHandler) SendingDomainsCreate(ctx context.Context, req *Creat
 // sends from it.
 //
 // DELETE /sending-domains/{id}
-func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) (r *SendingDomainsDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SendingDomainsGet implements SendingDomains_get operation.
@@ -1070,7 +1070,7 @@ func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params Sen
 // Get a resource by ID.
 //
 // GET /sending-domains/{id}
-func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (r *SendingDomainsGetOKHeaders, _ error) {
+func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1079,7 +1079,7 @@ func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params Sendin
 // List resources with pagination.
 //
 // GET /sending-domains
-func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainListHeaders, _ error) {
+func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1090,7 +1090,7 @@ func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params Sendi
 // so the update names none and the answer carries no `ETag`.
 //
 // PATCH /sending-domains/{id}
-func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (r *SendingDomainsGetOKHeaders, _ error) {
+func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *UpdateSendingDomainInput, params SendingDomainsUpdateParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1101,7 +1101,7 @@ func (UnimplementedHandler) SendingDomainsUpdate(ctx context.Context, req *Updat
 // again (404).
 //
 // POST /sending-domains/{id}/verify
-func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (r *SendingDomainsGetOKHeaders, _ error) {
+func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params SendingDomainsVerifyParams) (r *SendingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1111,7 +1111,7 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryListHeaders, _ error) {
+func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1131,7 +1131,7 @@ func (UnimplementedHandler) SuppressionsCreate(ctx context.Context, req *CreateS
 // Read a Suppression that stands by its id, the one a create answered.
 //
 // GET /suppressions/{id}
-func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (r *SuppressionsGetOKHeaders, _ error) {
+func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params SuppressionsGetParams) (r *SuppressionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1141,7 +1141,7 @@ func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params Suppress
 // address filter: an address is looked up with `POST /destinations/lookup`.
 //
 // GET /suppressions
-func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionListHeaders, _ error) {
+func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1150,7 +1150,7 @@ func (UnimplementedHandler) SuppressionsList(ctx context.Context, params Suppres
 // Apply a tag to a contact, creating the tag on first use. Idempotent.
 //
 // POST /contacts/{contactId}/tags
-func (UnimplementedHandler) TagsApply(ctx context.Context, req *ApplyTagInput, params TagsApplyParams) (r *TagResourceHeaders, _ error) {
+func (UnimplementedHandler) TagsApply(ctx context.Context, req *ApplyTagInput, params TagsApplyParams) (r *TagResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1160,8 +1160,8 @@ func (UnimplementedHandler) TagsApply(ctx context.Context, req *ApplyTagInput, p
 // the users.
 //
 // DELETE /tags/{id}
-func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeleteParams) (r *TagsDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // TagsList implements Tags_list operation.
@@ -1169,7 +1169,7 @@ func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeletePar
 // List the workspace's tags.
 //
 // GET /tags
-func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagListHeaders, _ error) {
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1178,7 +1178,7 @@ func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams)
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagListHeaders, _ error) {
+func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1188,8 +1188,8 @@ func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsL
 // stays in the catalogue. A tag the Workspace does not hold is 404.
 //
 // DELETE /contacts/{contactId}/tags/{tagId}
-func (UnimplementedHandler) TagsRemove(ctx context.Context, params TagsRemoveParams) (r *TagsRemoveNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) TagsRemove(ctx context.Context, params TagsRemoveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // TelegramStartLinksIssue implements TelegramStartLinks_issue operation.
@@ -1198,7 +1198,7 @@ func (UnimplementedHandler) TagsRemove(ctx context.Context, params TagsRemovePar
 // binds to the contact, once. Each call issues a new link.
 //
 // POST /contacts/{contactId}/telegram-start-links
-func (UnimplementedHandler) TelegramStartLinksIssue(ctx context.Context, req *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (r *TelegramStartLinkResourceHeaders, _ error) {
+func (UnimplementedHandler) TelegramStartLinksIssue(ctx context.Context, req *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (r *TelegramStartLinkResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1216,8 +1216,8 @@ func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemp
 // Delete a resource.
 //
 // DELETE /templates/{id}
-func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) (r *TemplatesDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // TemplatesGet implements Templates_get operation.
@@ -1234,7 +1234,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /templates
-func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateListHeaders, _ error) {
+func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1266,7 +1266,7 @@ func (UnimplementedHandler) TrackingDomainsCreate(ctx context.Context, req *SetT
 // Read a Tracking domain of the Workspace, with the records to publish.
 //
 // GET /tracking-domains/{id}
-func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (r *TrackingDomainsGetOKHeaders, _ error) {
+func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params TrackingDomainsGetParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1276,7 +1276,7 @@ func (UnimplementedHandler) TrackingDomainsGet(ctx context.Context, params Track
 // every one in one response (ADR 0222). Empty while the Instance offers none.
 //
 // GET /tracking-domains
-func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *TrackingDomainListHeaders, _ error) {
+func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *TrackingDomainList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1288,8 +1288,8 @@ func (UnimplementedHandler) TrackingDomainsList(ctx context.Context) (r *Trackin
 // it stop working.
 //
 // DELETE /tracking-domains/{id}
-func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) (r *TrackingDomainsRemoveNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params TrackingDomainsRemoveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // TrackingDomainsVerify implements TrackingDomains_verify operation.
@@ -1298,7 +1298,7 @@ func (UnimplementedHandler) TrackingDomainsRemove(ctx context.Context, params Tr
 // replacement that reaches `serving` becomes current. Verification is never set by the caller.
 //
 // POST /tracking-domains/{id}/verify
-func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (r *TrackingDomainsGetOKHeaders, _ error) {
+func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (r *TrackingDomainResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1317,7 +1317,7 @@ func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateU
 // Read an Unsubscribe by its id, the one a create answered.
 //
 // GET /unsubscribes/{id}
-func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (r *UnsubscribesGetOKHeaders, _ error) {
+func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (r *UnsubscribeResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1327,7 +1327,7 @@ func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params Unsubscr
 // looked up with `POST /destinations/lookup`.
 //
 // GET /unsubscribes
-func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeListHeaders, _ error) {
+func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1345,8 +1345,8 @@ func (UnimplementedHandler) WebhooksCreate(ctx context.Context, req *CreateWebho
 // Delete a resource.
 //
 // DELETE /webhooks/{id}
-func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) (r *WebhooksDeleteNoContent, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error {
+	return ht.ErrNotImplemented
 }
 
 // WebhooksGet implements Webhooks_get operation.
@@ -1363,7 +1363,7 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 // List resources, newest first, a page at a time (ADR 0222).
 //
 // GET /webhooks
-func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookListHeaders, _ error) {
+func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1383,7 +1383,7 @@ func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params
 // Does not change the endpoint's failure state. Needs the webhooks:test scope.
 //
 // POST /webhooks/{id}/test
-func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (r *WebhookTestResultHeaders, _ error) {
+func (UnimplementedHandler) WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (r *WebhookTestResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1407,26 +1407,35 @@ func (UnimplementedHandler) WebhooksUpdate(ctx context.Context, req *UpdateWebho
 // changes its share, in the console.
 //
 // GET /workspace/control-group-report
-func (UnimplementedHandler) WorkspaceControlGroupReport(ctx context.Context) (r *ControlGroupReportHeaders, _ error) {
+func (UnimplementedHandler) WorkspaceControlGroupReport(ctx context.Context) (r *ControlGroupReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // WorkspaceGet implements Workspace_get operation.
 //
 // Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-// tracking default, Link identity token settings, time zone, Send cap and sending rules. Read the
-// postal address before arming marketing email: an empty one refuses it, and only a person can set it.
-// Read the Send cap to explain a slow send or to plan one: a send larger than what remains of it in
-// the last 24 hours goes out over more than a day. Read confirmed opt-in to know whether a Contact
-// needs a Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-// Destination with no consent recorded is tracked. Read the sending rules to explain a marketing
-// message that waits or is skipped: a Frequency cap limits the marketing messages one Destination
-// receives per period, and a Sending window the hours a marketing text goes out in the recipient's
-// local time. Read-only: no operation changes the Send cap, the postal address, confirmed opt-in, the
-// Engagement tracking default or the sending rules.
+// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
+// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
+// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
+// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
+// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
+// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
+// postal address, confirmed opt-in or the Engagement tracking default.
 //
 // GET /workspace
 func (UnimplementedHandler) WorkspaceGet(ctx context.Context) (r *WorkspaceResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WorkspaceSendingRules implements Workspace_sendingRules operation.
+//
+// Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
+// or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
+// and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
+// only a person changes them, in the console's Workspace settings.
+//
+// GET /workspace/sending-rules
+func (UnimplementedHandler) WorkspaceSendingRules(ctx context.Context) (r *SendingRules, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

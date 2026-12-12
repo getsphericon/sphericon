@@ -196,9 +196,9 @@ func (l *Links) VerificationLink(u *ent.User, browserHash string) (string, error
 		map[string]string{claimEmail: email, claimBrowser: browserHash})
 }
 
-// ErrVerifyLinkExpired distinguishes a signed but expired link for the operator. The public
-// verification flow continues to use ErrVerifyLinkInvalid for this case.
-var ErrVerifyLinkExpired = errors.New("users: verification link expired")
+// ErrVerifyLinkExpired is a signed email verification link past its lifetime (KindGone): its page
+// says the link expired and offers a new one (ADR 0229). A forged link is ErrVerifyLinkInvalid.
+var ErrVerifyLinkExpired = validation.Gone("users: verification link expired", i18n.ErrorsVerifyLinkExpired)
 
 // VerificationNoticeInput identifies the original verification Notice and its credential.
 type VerificationNoticeInput struct {
@@ -251,16 +251,13 @@ type VerificationLinkRead struct {
 // keep the one stored at Sign-up. in.Browser is the Sign-up browser cookie the request carries, ""
 // for none: the Sign-up browser keeps the password stored at Sign-up, and any other browser must
 // send in.Password, which replaces it. The link is single use and scoped to the address it was sent
-// to. Refusals: ErrVerifyLinkInvalid, ErrVerifyLinkUsed, ErrVerifyLinkStale,
+// to. Refusals: ErrVerifyLinkInvalid, ErrVerifyLinkExpired, ErrVerifyLinkUsed, ErrVerifyLinkStale,
 // ErrVerifyPasswordNeeded, and a *validation.FieldsError for a password the rule refuses (the
 // link stays valid for a better one).
 func (l *Links) Verification(ctx context.Context, in VerificationInput) (VerificationLinkRead, error) {
 	uid, extra, err := l.verificationClaims(in.Token, func(id int64) (*ent.User, error) {
 		return l.users.User(ctx, id)
 	})
-	if errors.Is(err, ErrVerifyLinkExpired) {
-		err = ErrVerifyLinkInvalid
-	}
 	if err != nil {
 		return VerificationLinkRead{}, err
 	}

@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -19,33 +18,22 @@ import (
 // send-class operations. The state rules live in internal/domain/orchestration/broadcasts; these
 // handlers check the scope, call it and map its errors.
 
-// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210) and attaches what the
-// converter cannot see: its figures, and the Recipients counted at Schedule (ADR 0149) or left
-// unsent by Cancel (ADR 0150).
-func broadcastSummary(v broadcasts.View) externalapi.BroadcastSummary {
-	res := mapper.BroadcastToSummary(v.Broadcast)
-	res.Stats = mapper.BroadcastFiguresToResource(v.Stats.Figures())
-	res.Recipients = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Recipients))
-	res.Unsent = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Unsent))
-	return res
-}
-
 // summarized answers a write with the summary of the Broadcast it left, and its Revision as the ETag
 // a later write names (ADR 0222).
 func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHeaders, error) {
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastSummarized(broadcastSummary(v))
+	res := mapper.BroadcastSummarized(mapper.BroadcastToSummary(v))
 	return &res, nil
 }
 
-func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastListHeaders, error) {
+func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastList, error) {
 	page, err := h.BroadcastViews.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.BroadcastsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.BroadcastListHeaders{Response: *mapper.BroadcastList(page.Map(broadcastSummary))}, nil
+	return mapper.BroadcastList(page.Map(mapper.BroadcastToSummary)), nil
 }
 
 // BroadcastsCreate makes a draft Broadcast on the Channel its body names.
@@ -108,7 +96,8 @@ func (h *Handlers) BroadcastsTestSend(ctx context.Context, req *externalapi.Test
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.TestSendEmailBroadcastResultHeaders{Response: mapper.EmailTestSendResultToResource(res)}, nil
+	result := mapper.EmailTestSendResultToResource(res)
+	return &result, nil
 }
 
 // BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
@@ -155,21 +144,21 @@ func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.Broa
 // BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches. An authoring read, never send-class.
-func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReviewHeaders, error) {
+func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.BroadcastReviewToResource(r)
-	return &externalapi.BroadcastReviewHeaders{Response: res}, nil
+	return &res, nil
 }
 
-func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReportHeaders, error) {
+func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	id := resources.EntityKey(params.ID)
 	r, err := h.Broadcasts.Report(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.BroadcastReportToResource(r)
-	return &externalapi.BroadcastReportHeaders{Response: res}, nil
+	return &res, nil
 }

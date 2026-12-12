@@ -1028,19 +1028,25 @@ type Invoker interface {
 	// WorkspaceGet invokes Workspace_get operation.
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-	// tracking default, Link identity token settings, time zone, Send cap and sending rules. Read the
-	// postal address before arming marketing email: an empty one refuses it, and only a person can set it.
-	// Read the Send cap to explain a slow send or to plan one: a send larger than what remains of it in
-	// the last 24 hours goes out over more than a day. Read confirmed opt-in to know whether a Contact
-	// needs a Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-	// Destination with no consent recorded is tracked. Read the sending rules to explain a marketing
-	// message that waits or is skipped: a Frequency cap limits the marketing messages one Destination
-	// receives per period, and a Sending window the hours a marketing text goes out in the recipient's
-	// local time. Read-only: no operation changes the Send cap, the postal address, confirmed opt-in, the
-	// Engagement tracking default or the sending rules.
+	// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
+	// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
+	// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
+	// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
+	// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
+	// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
+	// postal address, confirmed opt-in or the Engagement tracking default.
 	//
 	// GET /workspace
 	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)
+	// WorkspaceSendingRules invokes Workspace_sendingRules operation.
+	//
+	// Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
+	// or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
+	// and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
+	// only a person changes them, in the console's Workspace settings.
+	//
+	// GET /workspace/sending-rules
+	WorkspaceSendingRules(ctx context.Context) (*SendingRulesHeaders, error)
 }
 
 // Client implements OAS client.
@@ -20528,16 +20534,13 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 // WorkspaceGet invokes Workspace_get operation.
 //
 // Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-// tracking default, Link identity token settings, time zone, Send cap and sending rules. Read the
-// postal address before arming marketing email: an empty one refuses it, and only a person can set it.
-// Read the Send cap to explain a slow send or to plan one: a send larger than what remains of it in
-// the last 24 hours goes out over more than a day. Read confirmed opt-in to know whether a Contact
-// needs a Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-// Destination with no consent recorded is tracked. Read the sending rules to explain a marketing
-// message that waits or is skipped: a Frequency cap limits the marketing messages one Destination
-// receives per period, and a Sending window the hours a marketing text goes out in the recipient's
-// local time. Read-only: no operation changes the Send cap, the postal address, confirmed opt-in, the
-// Engagement tracking default or the sending rules.
+// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
+// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
+// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
+// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
+// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
+// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
+// postal address, confirmed opt-in or the Engagement tracking default.
 //
 // GET /workspace
 func (c *Client) WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error) {
@@ -20641,6 +20644,122 @@ func (c *Client) sendWorkspaceGet(ctx context.Context) (res *WorkspaceResourceHe
 
 	stage = "DecodeResponse"
 	result, err := decodeWorkspaceGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// WorkspaceSendingRules invokes Workspace_sendingRules operation.
+//
+// Read the Workspace's sending rules (ADR 0134, ADR 0137), to explain a marketing message that waits
+// or is skipped: a Frequency cap limits the marketing messages one Destination receives per period,
+// and a Sending window the hours a marketing text goes out in the recipient's local time. Read-only:
+// only a person changes them, in the console's Workspace settings.
+//
+// GET /workspace/sending-rules
+func (c *Client) WorkspaceSendingRules(ctx context.Context) (*SendingRulesHeaders, error) {
+	res, err := c.sendWorkspaceSendingRules(ctx)
+	return res, err
+}
+
+func (c *Client) sendWorkspaceSendingRules(ctx context.Context) (res *SendingRulesHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Workspace_sendingRules"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspace/sending-rules"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, WorkspaceSendingRulesOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/workspace/sending-rules"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, WorkspaceSendingRulesOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeWorkspaceSendingRulesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

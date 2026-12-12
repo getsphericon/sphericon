@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"time"
 
@@ -47,14 +48,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -90,8 +97,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -105,11 +114,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 // Converter maps ent entities to site API resources. goverter generates the
@@ -268,47 +279,36 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	PersonalTokensToResources(source []*ent.ApiToken) []siteapi.SitePersonalTokenResource
 
-	// Verification is derived: a non-nil email_verified_at means verified.
-	// The Sign-up survey is due only while the Instance still asks it, which the mapper cannot
-	// see: the handler sets it from the marker and the Instance switch.
+	// Verification is derived: a non-nil email_verified_at means verified. The Sign-up survey is due
+	// only while the User carries the marker and the Instance still asks it (surveyAsked: a switch
+	// turned off or a lapsed license stops asking at once, for a User marked earlier too).
 	// goverter:map EmailVerifiedAt EmailVerified | emailVerified
-	// goverter:ignore SignupSurveyDue
-	UserToResource(source *ent.User) *siteapi.SiteUserResource
-	// The provider is shown by its display name, which the Instance's registry holds and the
-	// mapper cannot see: the handler sets it.
-	// goverter:ignore Provider
-	PendingSignupToResource(source *ent.PendingSignup) *siteapi.SitePendingSignup
-	// The grace end, whether it is over, the role and its Permissions belong to the authenticated
-	// User's Membership, which the mapper cannot see: the handler attaches them.
-	// goverter:ignore SecondFactorGraceEndsAt
-	// goverter:ignore SecondFactorWithheld
-	// The requirement's grace end is the Two-factor module's rule, read into the summary: the
-	// handler attaches it.
-	// goverter:ignore SecondFactorRequirementGraceEndsAt
-	// goverter:ignore Role
-	// goverter:ignore Permissions
-	// goverter:ignore AccountLinkAvailable
-	// goverter:ignore ImageUploadAvailable
-	// The active holds are read through the Workspace's scope, which the mapper cannot
-	// see: the handler attaches them.
-	// goverter:ignore Holds
-	// The support contact is instance configuration, attached by the handler.
-	// goverter:ignore SupportEmail
-	// The MCP origin is instance configuration, attached by the handler.
-	// goverter:ignore McpUrl
-	// goverter:ignore TrackerUrl
-	// goverter:ignore TrackingTarget
-	// The Send cap shown is the one the send path enforces (outboundmessages.Module.SendCapStatus), which
-	// the mapper cannot see: the handler attaches it through SendCapStatusToResource.
-	// goverter:ignore SendCap
-	// The length of a short tracked link depends on the Workspace's serving Tracking domain
-	// (outboundmessages.Module.ShortLinkLength): the handler attaches it.
-	// goverter:ignore ShortLinkLength
-	// The SMS provider's length limit is the send path's (outboundmessages.Module.SMSLengthLimit): the
-	// handler attaches it through SmsLengthLimitToResource.
-	// goverter:ignore SmsMaxLength
-	// goverter:map . PostalAddress | workspaceAddress
-	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
+	// goverter:map SignupSurveyDueAt SignupSurveyDue | signupSurveyDue
+	// goverter:context surveyAsked
+	UserToResource(source *ent.User, surveyAsked bool) *siteapi.SiteUserResource
+	// The provider is shown by its display name, which the Instance's registry holds.
+	// goverter:map Provider | registeredProviderName
+	// goverter:context registry
+	PendingSignupToResource(source *ent.PendingSignup, registry *signinprovider.Providers) *siteapi.SitePendingSignup
+	// A Workspace as one of its members sees it (workspaceview.View): the row and the summary by
+	// name, the Role and the Permissions it holds, the grace end under the Two-factor requirement
+	// (ADR 0020), and the Instance's values (instance) besides the app's own.
+	// goverter:autoMap Summary
+	// goverter:autoMap Summary.Workspace
+	// goverter:map Summary.SendCap SendCap
+	// goverter:map Summary.Holds Holds
+	// goverter:map Membership Role | membershipRole
+	// goverter:map Membership Permissions | membershipPermissions
+	// goverter:map Membership AccountLinkAvailable | accountLinkAvailable
+	// goverter:map Summary.Workspace SupportEmail | supportEmail
+	// goverter:map McpUrl | mcpURL
+	// goverter:map TrackerUrl | trackerURL
+	// goverter:map ImageUploadAvailable | imageUploadAvailable
+	// goverter:map Summary.TrackingTarget TrackingTarget | optNonZeroString
+	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
+	// goverter:map Summary.Workspace PostalAddress | workspaceAddress
+	// goverter:context instance
+	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
@@ -472,14 +472,11 @@ type Converter interface {
 	AutomationResultsToResource(source automations.Results) siteapi.AutomationResults
 
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
-	// 0210). Its figures are derived from its recipients and their Outbound messages, which the mapper
-	// cannot see: the handler attaches them (BroadcastFiguresToResource).
-	// goverter:ignore Stats
-	// Recipients are counted by Schedule (ADR 0149): the handler attaches them to its answer.
-	// goverter:ignore Recipients
-	// The unsent are counted by Cancel (ADR 0150): the handler attaches them to its answer.
-	// goverter:ignore Unsent
-	BroadcastToSummary(source *ent.Broadcast) siteapi.SiteBroadcastSummary
+	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
+	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
+	// goverter:autoMap Broadcast
+	// goverter:map Stats | broadcastFigures
+	BroadcastToSummary(source broadcasts.View) siteapi.SiteBroadcastSummary
 	// The email content of an email Broadcast, which its resource carries: its document of Email
 	// blocks and its style (ADR 0218, emailBlocks and broadcastStyle).
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
@@ -500,21 +497,25 @@ type Converter interface {
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) siteapi.BroadcastFigures
 
-	// An email Broadcast as email's own endpoints answer it (ADR 0210). Its figures, its progress and
-	// the lint warnings of a draft are read beside the row, which the mapper cannot see: the handler
-	// attaches them.
-	// goverter:ignore Stats Progress Warnings
-	// goverter:map . Content
-	EmailBroadcastToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastResource
+	// An email Broadcast as email's own endpoints answer it (ADR 0210): the row by name, and beside
+	// it the View's figures, its progress while it is sending (ADR 0023) and the lint warnings of a
+	// draft (ADR 0040).
+	// goverter:autoMap Broadcast
+	// goverter:map Broadcast Content
+	// goverter:map . Stats | emailBroadcastStats
+	// goverter:map Progress | nilBroadcastProgress
+	EmailBroadcastToResource(source broadcasts.View) siteapi.SiteEmailBroadcastResource
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) siteapi.TestSendEmailBroadcastResult
 
-	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210). Its figures and its progress are
-	// derived from its recipients, which the mapper cannot see: the handler attaches them.
-	// goverter:ignore Stats Progress
-	// goverter:map . Content
-	SmsBroadcastToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastResource
+	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210): the row by name, and beside it
+	// the View's figures and its progress while it is sending (ADR 0023).
+	// goverter:autoMap Broadcast
+	// goverter:map Broadcast Content
+	// goverter:map . Stats | smsBroadcastStats
+	// goverter:map Progress | nilBroadcastProgress
+	SmsBroadcastToResource(source broadcasts.View) siteapi.SiteSmsBroadcastResource
 	// An SMS Broadcast's figures: those every Channel reports, the deliveries with their rate and the
 	// sends a Sending window judged by a single zone, which SMS always reports, and what it earned.
 	// goverter:autoMap Figures
@@ -534,11 +535,12 @@ type Converter interface {
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
-	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), its figures and its
-	// progress attached by the handler as on SMS.
-	// goverter:ignore Stats Progress
-	// goverter:map . Content
-	TelegramBroadcastToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastResource
+	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), as SMS's.
+	// goverter:autoMap Broadcast
+	// goverter:map Broadcast Content
+	// goverter:map . Stats | telegramBroadcastStats
+	// goverter:map Progress | nilBroadcastProgress
+	TelegramBroadcastToResource(source broadcasts.View) siteapi.SiteTelegramBroadcastResource
 	// A Telegram Broadcast's figures: those every Channel reports, and what it earned.
 	// goverter:autoMap Figures
 	// goverter:map Figures.Recipients RecipientsTotal
@@ -590,10 +592,14 @@ type Converter interface {
 	BroadcastLimitToResource(source deferralcause.Cause) siteapi.SiteBroadcastLimit
 
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132); a starter the Brand
-	// kit made has none.
-	// goverter:ignore Warnings
+	// kit made has none. A Template read as a row has no lint warnings to show.
+	// goverter:map Warnings | noLintFindings
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) siteapi.SiteEmailTemplateResource
+	// A Template as stored, with the lint warnings of its content (ADR 0040).
+	// goverter:autoMap Template
+	// goverter:map Template Authors | savedTemplateAuthors
+	SavedTemplateToResource(source emailtemplates.Saved) siteapi.SiteEmailTemplateResource
 	MessageStyleToResource(source emailblocks.Style) siteapi.MessageStyle
 	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
@@ -608,9 +614,15 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map Edges.LiveVersion Live | automationVersionOrNull
 	// goverter:map Edges.DraftVersion Draft | automationVersionOrNull
-	// The lint of the email steps reads the Brand kit: a handler attaches what automations.Views linted.
-	// goverter:ignore Warnings
+	// An Automation read as a row has no lint warnings of its email steps to show.
+	// goverter:map Warnings | noStepWarnings
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
+	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
+	// (ADR 0040), which read the Brand kit.
+	// goverter:autoMap Automation
+	// goverter:map Automation.Edges.LiveVersion Live | automationVersionOrNull
+	// goverter:map Automation.Edges.DraftVersion Draft | automationVersionOrNull
+	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
 	// goverter:useEmptyOnNil:slice
@@ -646,7 +658,8 @@ type Converter interface {
 	ApplyTagStepToResource(source automations.TagView) siteapi.ApplyTagStep
 	RemoveTagStepToResource(source automations.TagView) siteapi.RemoveTagStep
 	// The URL and the signing secret are never read back: they read blank (ADR 0206).
-	// goverter:ignore URL Secret
+	// goverter:map URL | blank
+	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) siteapi.HttpStep
 	EndStepToResource(source automations.EndView) siteapi.EndStep
 	BranchStepToResource(source automations.BranchView) (siteapi.BranchStep, error)
@@ -665,41 +678,39 @@ type Converter interface {
 	SplitStepToResource(source automations.SplitView) (siteapi.SplitStep, error)
 	WaitForEventStepToResource(source automations.WaitForEventView) (siteapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (siteapi.SplitPath, error)
-	// goverter:ignore Value
 	// A header's value is never read back: it reads blank (ADR 0206).
-	// goverter:ignore Value
+	// goverter:map Value | blank
 	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHttpHeader
 	TelegramButtonToResource(source telegramrender.Button) siteapi.TelegramButton
 
-	// The config is a oneOf the generator cannot express, and the params, hook URL and
-	// retiring secrets come from the integrations module (decryption, instance URL), and
-	// the Provider limit from providerlimit.Module.Statuses: the handler attaches them.
-	// goverter:ignore Config
-	// goverter:ignore Params
-	// goverter:ignore SecretsSet
-	// goverter:ignore SecretsRetiring
-	// goverter:ignore HookUrl
-	// goverter:ignore ProviderLimit
-	IntegrationToResource(source *ent.Integration) siteapi.SiteIntegrationResource
+	// The Integration's View: the row by name, and beside it what the integrations module built
+	// (the params, the hook URL, the retiring secrets and the Provider limit). The config is a oneOf,
+	// which integrationConfig wraps.
+	// goverter:autoMap Row
+	// goverter:map Config | integrationConfig
+	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
+	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
 	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
 	// as a write that keeps it sends it (ADR 0206).
 	// goverter:map . Kind | smtpConfigKind
-	// goverter:ignore Password
+	// goverter:map Password | blank
 	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteSmtpConfig
 	// goverter:map . Kind | sesConfigKind
 	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:ignore AccessKeyId SecretAccessKey
+	// goverter:map AccessKeyId | blank
+	// goverter:map SecretAccessKey | blank
 	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
 	// goverter:map . Kind | sesCompatibleConfigKind
 	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
 	// goverter:map ConfigurationSet | siteSesConfigurationSet
-	// goverter:ignore AccessKeyId SecretAccessKey
+	// goverter:map AccessKeyId | blank
+	// goverter:map SecretAccessKey | blank
 	SesCompatibleConfigToResource(source integrations.RedactedSES) siteapi.SiteSesCompatibleConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
-	// goverter:ignore Token
+	// goverter:map Token | blank
 	TelegramConfigToResource(source integrations.RedactedTelegram) siteapi.SiteTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source automationversion.EntryPolicy) siteapi.EntryPolicy
@@ -715,11 +726,11 @@ type Converter interface {
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
-	// goverter:ignore Secret
+	// goverter:map Secret | blank
 	TwilioApiKeyConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfig
 	// goverter:map . Kind | twilioAuthTokenConfigKind
 	// goverter:map AccountSID AccountSid
-	// goverter:ignore Secret
+	// goverter:map Secret | blank
 	TwilioAuthTokenConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioAuthTokenConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) siteapi.ProviderLimitStatus
@@ -968,12 +979,13 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
 
-	// The deletion window: the date the Workspace's data will be erased.
-	// goverter:map DiscardedAt EraseAt | eraseAt
-	// Whether the caller is its only Owner comes from the Memberships, which the mapper
-	// cannot see: the handler attaches it.
-	// goverter:ignore OnlyOwner
-	DeletedWorkspaceToResource(source *ent.Workspace) siteapi.SiteDeletedWorkspaceResource
+	// The deletion window: the date the Workspace's data will be erased, and whether the caller is
+	// its only Owner (read from the Memberships).
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.DiscardedAt EraseAt | eraseAt
+	DeletedWorkspaceToResource(source memberships.DeletedWorkspace) siteapi.SiteDeletedWorkspaceResource
+	// goverter:useEmptyOnNil:slice
+	DeletedWorkspacesToResources(source []memberships.DeletedWorkspace) []siteapi.SiteDeletedWorkspaceResource
 	// goverter:map DomainJoinEnabled Enabled
 	DomainJoinToResource(source *ent.Workspace) *siteapi.SiteDomainJoinResource
 	// The Workspace a User who just proved the address lands in.
@@ -1108,12 +1120,14 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	WebhookAttemptsToResources(source []*ent.WebhookAttempt) []siteapi.SiteWebhookAttempt
 
-	// goverter:ignore RecentAttempts
-	// goverter:ignore Secret
+	// The endpoint with its decrypted signing secret, which the UI displays for signature
+	// verification, and the recent attempts of a read that loaded them (none otherwise).
+	// goverter:autoMap WebhookEndpoint
 	// goverter:useEmptyOnNil:slice
-	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
-	WebhookEndpointToResource(source *ent.WebhookEndpoint) siteapi.SiteWebhookEndpointResource
+	// goverter:map WebhookEndpoint RecentAttempts | recentAttempts
+	// goverter:map WebhookEndpoint Failure | webhookFailure
+	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	WebhookEndpointToResource(source webhookendpoints.Endpoint) siteapi.SiteWebhookEndpointResource
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
 	// stored rows, so the ent JSON tags are never the public format.
@@ -1310,10 +1324,74 @@ type Converter interface {
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
 	WebhookErrorKindToResource(source webhook.ErrorKind) siteapi.WebhookErrorKind
+	// What an HTTP step's dry run answered: the body when it rendered, else the error kind and its detail.
+	// goverter:map Body | optNonEmpty
+	// goverter:map ErrorKind | optDryRunErrorKind
+	// goverter:map Detail | optNonEmpty
+	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHttpStepResult
+	// A page of the Contacts a Segment matches right now.
+	// goverter:map Contacts Items
+	// goverter:map Next NextCursor | omitEmpty
+	SegmentContactPageToResource(source segments.ContactPage) siteapi.SiteSegmentContactList
+	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
+	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
 	WebhookTestResultToResource(source webhookendpoints.TestResult) siteapi.WebhookTestResult
+	// The Identity secret a regenerate answers, shown once.
+	// goverter:map Secret | optNonEmpty
+	IdentitySecretToResource(source IdentitySecret) siteapi.SiteIdentitySecretResource
+	// The Sign-in providers beside whether sign-up is open and the bot check's site key.
+	// goverter:map TurnstileSiteKey | optNonEmpty
+	SigninProvidersListToResource(source SigninProviders) siteapi.SiteSigninProviders
+	// An Invitation with the one-time accept link.
+	// goverter:map Invitation Resource
+	// goverter:map URL InviteUrl
+	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteCreateInvitationResponse
+	// An update of the Workspace answers it as the list does, with the warning about its postal code.
+	// goverter:context instance
+	// goverter:map View Workspace
+	// goverter:map PostalCodeWarning Warnings | postalCodeWarnings
+	WorkspaceUpdatedToResource(source workspaceview.UpdateResult, instance Instance) siteapi.SiteWorkspaceUpdateResult
+	TelegramPreviewToResult(source outboundmessages.TelegramPreview) siteapi.SitePreviewTelegramResult
+	EmailPreviewToResult(source EmailPreview) siteapi.SitePreviewEmailResult
+	// The Owner's Account link: where it opens, its token and when the token expires.
+	AccountLinkToResource(source AccountLink) siteapi.SiteAccountLinkResource
+	// The distinct Event actions of the Workspace, and those whose filter may name what sent a message.
+	EventActionsToResult(source EventActions) siteapi.SiteEventActionsResult
+	// goverter:useEmptyOnNil:slice
+	EventPropertyKeysToResult(source EventPropertyKeys) siteapi.SiteEventPropertyKeysResult
+	// goverter:useEmptyOnNil:slice
+	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
+	// What an SMS's unsaved text renders to, and its part count.
+	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSmsResult
+	// The state of a User's Second factor beside the standing of their password.
+	// goverter:autoMap Status
+	// goverter:autoMap Standing
+	SecondFactorStatusToResource(source SecondFactorState) siteapi.SiteSecondFactorStatus
+	// goverter:map ID EnrollmentId
+	// goverter:map URI OtpauthUri
+	SecondFactorEnrollmentToResource(source *secondfactors.Enrollment) siteapi.SiteSecondFactorEnrollment
+	// A token a mint answers: the value shown once, and the token's resource.
+	// goverter:map Value Token
+	// goverter:map Token Resource
+	TokenMintedToResource(source apitokens.Minted) siteapi.SiteCreateTokenResponse
+	// goverter:map Value Token
+	// goverter:map Token Resource
+	PersonalTokenMintedToResource(source apitokens.Minted) siteapi.SiteCreatePersonalTokenResponse
+	// An Event source with the key shown once.
+	// goverter:map Source Resource
+	EventSourceIssuedToResource(source eventsources.Issued) siteapi.SiteEventSourceKeyResponse
+	// goverter:map Days RetentionDays | nilRetentionDays
+	AuditRetentionToResource(source auditlog.RetentionWindow) siteapi.SiteAuditRetention
+	// The Identities linked to a User beside the standing of their password.
+	// goverter:map Rows Items
+	// goverter:autoMap Standing
+	LinkedIdentitiesToResource(source LinkedIdentities) siteapi.SiteLinkedIdentities
+	// goverter:map Rows Items
+	// goverter:autoMap Standing
+	PasskeyListToResource(source PasskeyList) siteapi.SitePasskeyList
 	// The Sign-in providers the Instance enabled, for the buttons of the login and sign up pages.
 	// goverter:useEmptyOnNil:slice
 	SigninProvidersToResources(source []signinprovider.Info) []siteapi.SiteSigninProvider
@@ -2096,8 +2174,8 @@ func auditDiff(d map[string]jx.Raw) siteapi.NilJsonObject {
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
-func webhookFailure(c Converter, e ent.WebhookEndpoint) siteapi.OptWebhookFailure {
-	h := webhookendpoints.HealthOf(&e)
+func webhookFailure(c Converter, e *ent.WebhookEndpoint) siteapi.OptWebhookFailure {
+	h := webhookendpoints.HealthOf(e)
 	if h.ConsecutiveFailures == nil || h.FailingSince == nil || h.LastFailureAt == nil || h.LastErrorKind == nil {
 		return siteapi.OptWebhookFailure{}
 	}
@@ -2503,3 +2581,215 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) siteapi.NilSendin
 func EntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.EntityId](key) }
 
 func EntityKey(id siteapi.EntityId) int64 { return convert.Key(id) }
+
+// broadcastFigures are the figures every Channel reports of a Broadcast.
+func broadcastFigures(c Converter, st broadcasts.Stats) siteapi.BroadcastFigures {
+	return c.BroadcastFiguresToResource(st.Figures())
+}
+
+func emailBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteEmailBroadcastFigures {
+	return c.EmailBroadcastFiguresToResource(v.DetailFigures())
+}
+
+func smsBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteSmsBroadcastFigures {
+	return c.SmsBroadcastFiguresToResource(v.DetailFigures())
+}
+
+func telegramBroadcastStats(c Converter, v broadcasts.View) siteapi.SiteTelegramBroadcastFigures {
+	return c.TelegramBroadcastFiguresToResource(v.DetailFigures())
+}
+
+// nilBroadcastProgress is the Progress of a Broadcast while it is sending, null otherwise.
+func nilBroadcastProgress(c Converter, p *broadcasts.Progress) siteapi.NilSiteBroadcastProgress {
+	return convert.NilVia[siteapi.NilSiteBroadcastProgress](p, c.BroadcastProgressToResource)
+}
+
+// noLintFindings is the lint warnings of a Template read as a row: none.
+func noLintFindings() []siteapi.LintFinding { return []siteapi.LintFinding{} }
+
+// noStepWarnings is the lint warnings of an Automation read as a row: none.
+func noStepWarnings() []siteapi.AutomationStepWarnings { return []siteapi.AutomationStepWarnings{} }
+
+// blank is a secret the contract never reads back: it reads blank (ADR 0206).
+func blank() string { return "" }
+
+// integrationConfig is the Integration's redacted provider config as the contract's oneOf, the arm
+// of the provider it is for.
+func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.SiteIntegrationConfig, error) {
+	switch cfg.Kind() {
+	case integrations.KindSMTP:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(c.SmtpConfigToResource(*cfg.SMTP))}, nil
+	case integrations.KindSESCompatible:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(c.SesCompatibleConfigToResource(*cfg.SES))}, nil
+	case integrations.KindSES:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(c.SesConfigToResource(*cfg.SES))}, nil
+	case integrations.KindInbox:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
+	case integrations.KindTelegram:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
+	case integrations.KindTwilioAPIKey:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
+	case integrations.KindTwilioAuthToken:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(c.TwilioAuthTokenConfigToResource(*cfg.Twilio))}, nil
+	}
+	return siteapi.SiteIntegrationConfig{}, fmt.Errorf("integration config of kind %q has no arm", cfg.Kind())
+}
+
+// savedTemplateAuthors are the authors the Template was read with.
+func savedTemplateAuthors(c Converter, t *ent.EmailTemplate) []siteapi.Author {
+	return templateAuthors(c, t.Edges.Authors)
+}
+
+// recentAttempts are the recent attempts of an endpoint read with them, none otherwise.
+func recentAttempts(c Converter, e *ent.WebhookEndpoint) []siteapi.SiteWebhookAttempt {
+	return c.WebhookAttemptsToResources(e.Edges.Attempts)
+}
+
+// Instance holds the values of the Instance a Workspace resource names beside its own data (ADR
+// 0239): the support address where a suspended Workspace's owner appeals, the origins an AI agent
+// and the tracker snippet use, and what the installation is configured for.
+type Instance struct {
+	SupportEmail string
+	MCPURL       string
+	TrackerURL   string
+	// AccountLink is whether the installation is configured for the Account link.
+	AccountLink bool
+	// ImageUpload is whether the installation has storage for uploads.
+	ImageUpload bool
+}
+
+// signupSurveyDue is whether the Sign-up survey is due: the User carries the marker and the
+// Instance still asks it.
+//
+// goverter:context surveyAsked
+func signupSurveyDue(dueAt *time.Time, surveyAsked bool) bool { return dueAt != nil && surveyAsked }
+
+// registeredProviderName is the provider as the registry names it for the screen.
+//
+// goverter:context registry
+func registeredProviderName(provider string, registry *signinprovider.Providers) string {
+	return registry.DisplayName(provider)
+}
+
+// membershipRole is the Role of the Membership.
+func membershipRole(c Converter, m *ent.Membership) siteapi.SiteMembershipRole {
+	return c.MembershipRoleToResource(m.Role)
+}
+
+// membershipPermissions are the Permissions its Role holds.
+func membershipPermissions(c Converter, m *ent.Membership) []siteapi.Permission {
+	return c.PermissionsToResources(memberships.Permissions(m.Role))
+}
+
+// accountLinkAvailable is whether the Membership's Role may open the Account link on an
+// installation configured for it.
+//
+// goverter:context instance
+func accountLinkAvailable(m *ent.Membership, instance Instance) bool {
+	return instance.AccountLink && slices.Contains(memberships.Permissions(m.Role), memberships.PermAccountLinkOpen)
+}
+
+// supportEmail is the address a suspended Workspace's owner appeals to, null while it can send or
+// the Instance has none.
+//
+// goverter:context instance
+func supportEmail(ws *ent.Workspace, instance Instance) siteapi.NilString {
+	if suspension.Is(ws) && instance.SupportEmail != "" {
+		return siteapi.NewNilString(instance.SupportEmail)
+	}
+	return siteapi.NilString{Null: true}
+}
+
+// goverter:context instance
+func mcpURL(instance Instance) string { return instance.MCPURL }
+
+// goverter:context instance
+func trackerURL(instance Instance) string { return instance.TrackerURL }
+
+// goverter:context instance
+func imageUploadAvailable(instance Instance) bool { return instance.ImageUpload }
+
+// optNonZeroString is the string, absent when it is empty.
+func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[siteapi.OptString](v) }
+
+// optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
+func optDryRunErrorKind(kind string) siteapi.OptAutomationHttpErrorKind {
+	return convert.OptNonZero[siteapi.OptAutomationHttpErrorKind](siteapi.AutomationHttpErrorKind(kind))
+}
+
+// Standing is how a User stands with their password: whether one is set and whether the session
+// proved the identity lately. The Account pages answer it beside their own lists.
+type Standing struct {
+	PasswordSet        bool
+	IdentityProofFresh bool
+}
+
+// nilRetentionDays is the Audit log's retention window in days, null while entries are kept for good.
+func nilRetentionDays(days *int) siteapi.NilRetentionDays {
+	return siteapi.NewNilRetentionDaysFromPtr((*siteapi.RetentionDays)(convert.Int32Ptr(days)))
+}
+
+// SecondFactorState is a User's Second factor and the standing of their password.
+type SecondFactorState struct {
+	Status   secondfactors.Status
+	Standing Standing
+}
+
+// LinkedIdentities are the Identities linked to a User and the standing of their password.
+type LinkedIdentities struct {
+	Rows     []*ent.UserIdentity
+	Standing Standing
+}
+
+// PasskeyList is a User's Passkeys, whether the Instance offers Passkeys, and the standing of their password.
+type PasskeyList struct {
+	Rows      []*ent.Passkey
+	Available bool
+	Standing  Standing
+}
+
+// IdentitySecret is a Workspace's Identity secret, shown once when it is generated.
+type IdentitySecret struct{ Secret string }
+
+// SigninProviders are the Sign-in providers the Instance enabled, whether sign-up is open, and the
+// site key of the bot check, empty while it is off.
+type SigninProviders struct {
+	Items            []signinprovider.Info
+	SignUpOpen       bool
+	TurnstileSiteKey string
+}
+
+// InvitationIssued is an Invitation and the one-time link that accepts it.
+type InvitationIssued struct {
+	Invitation *ent.Invitation
+	URL        string
+}
+
+// EmailPreview is the rendered body of an email's unsaved content.
+type EmailPreview struct{ Body string }
+
+// postalCodeWarnings is the advice about the postal code, keyed by the field it is about.
+func postalCodeWarnings(warn bool) siteapi.SiteWorkspaceUpdateResultWarnings {
+	warnings := siteapi.SiteWorkspaceUpdateResultWarnings{}
+	if warn {
+		warnings[validation.Nested(fieldname.PostalAddress, fieldname.PostalCode)] = i18n.T(i18n.WarningsPostalCodePattern, nil)
+	}
+	return warnings
+}
+
+// AccountLink is the Owner's Account link token with where it opens and when it expires.
+type AccountLink struct {
+	URL       string
+	Token     string
+	ExpiresAt time.Time
+}
+
+// EventActions are the Workspace's distinct Event actions and the actions whose filter may name what
+// sent a message.
+type EventActions struct {
+	Actions        []string
+	MessageActions []string
+}
+
+// EventPropertyKeys are the property keys of an action's most recent Events.
+type EventPropertyKeys struct{ Keys []string }

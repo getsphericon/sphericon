@@ -322,6 +322,7 @@ var (
 	ErrorsLoginChallengeInvalid                           = ID{key: "errors.login_challenge_invalid"}
 	ErrorsMemberNotFound                                  = ID{key: "errors.member_not_found"}
 	ErrorsMessageNotFound                                 = ID{key: "errors.message_not_found"}
+	ErrorsMigrationsNotOffered                            = ID{key: "errors.migrations_not_offered"}
 	ErrorsNameEmpty                                       = ID{key: "errors.name_empty"}
 	ErrorsNameInvalid                                     = ID{key: "errors.name_invalid"}
 	ErrorsNameRequired                                    = ID{key: "errors.name_required"}
@@ -498,12 +499,14 @@ var (
 	ErrorsTrackingDomainNotFound                          = ID{key: "errors.tracking_domain_not_found"}
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}
 	ErrorsTrackingDomainsOff                              = ID{key: "errors.tracking_domains_off"}
+	ErrorsTrackingLinkExpired                             = ID{key: "errors.tracking_link_expired"}
 	ErrorsTrackingLinkInvalid                             = ID{key: "errors.tracking_link_invalid"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
 	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}
+	ErrorsVerifyLinkExpired                               = ID{key: "errors.verify_link_expired"}
 	ErrorsVerifyLinkInvalid                               = ID{key: "errors.verify_link_invalid"}
 	ErrorsVerifyLinkStale                                 = ID{key: "errors.verify_link_stale"}
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}

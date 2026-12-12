@@ -286,7 +286,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	_, err := testhelper.Module[*memberships.Module](env).ChangeRole(ctx, acme,
-		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Role: membership.RoleOwner},
+		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}},
 		memberships.ChangeRoleInput{ID: fixtures.AcmeAdminMembershipID, Role: membership.RoleMember})
 	require.NoError(t, err)
 

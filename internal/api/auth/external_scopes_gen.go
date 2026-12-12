@@ -146,4 +146,5 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WebhooksUpdateOperation:              {apitokens.ScopeWebhooksWrite},
 	externalapi.WorkspaceControlGroupReportOperation: nil,
 	externalapi.WorkspaceGetOperation:                nil,
+	externalapi.WorkspaceSendingRulesOperation:       nil,
 }

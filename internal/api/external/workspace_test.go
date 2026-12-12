@@ -1,6 +1,8 @@
 package external_test
 
 import (
+	"encoding/json"
+	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -84,17 +86,19 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 
 // An agent reads the Workspace's sending rules (ADR 0134, ADR 0137) to explain a marketing message
 // that waits or is skipped; only a person changes them, in the console.
-func TestExternalWorkspaceCarriesItsSendingRules(t *testing.T) {
+func TestExternalReadsTheWorkspacesSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ws := workspaceOf(t, env)
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceSendingRules(t.Context())
+	require.NoError(t, err)
+	ws := res
 
 	wantCap := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NilCountryCode{Null: true},
 		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(3), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(1440)}
-	assert.Equal(t, []externalapi.FrequencyCap{wantCap}, ws.SendingRules.FrequencyCaps)
-	channels := lo.Map(ws.SendingRules.SendingWindows, func(w externalapi.SendingWindow, _ int) externalapi.SendingWindowChannel { return w.Channel })
+	assert.Equal(t, []externalapi.FrequencyCap{wantCap}, ws.FrequencyCaps)
+	channels := lo.Map(ws.SendingWindows, func(w externalapi.SendingWindow, _ int) externalapi.SendingWindowChannel { return w.Channel })
 	require.Equal(t, []externalapi.SendingWindowChannel{externalapi.SendingWindowChannelSMS}, channels)
-	window := ws.SendingRules.SendingWindows[0]
+	window := ws.SendingWindows[0]
 	assert.True(t, window.Country.Null)
 	allDay := lo.Map([]externalapi.Weekday{
 		externalapi.WeekdayMonday, externalapi.WeekdayTuesday, externalapi.WeekdayWednesday, externalapi.WeekdayThursday,
@@ -103,4 +107,47 @@ func TestExternalWorkspaceCarriesItsSendingRules(t *testing.T) {
 		return externalapi.SendingWindowHours{Day: day, StartMinute: 0, EndMinute: 1440}
 	})
 	assert.Equal(t, allDay, window.Hours, "Acme's window in the fixtures is open all day")
+}
+
+// The Workspace resource no longer embeds the rules: they are read from their own resource.
+func TestExternalWorkspaceHasNoSendingRules(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
+	require.NoError(t, err)
+	raw, err := json.Marshal(res.Response)
+	require.NoError(t, err)
+
+	assert.NotContains(t, string(raw), "sendingRules")
+}
+
+// The rules answered are those of the token's own Workspace: Globex's token reads Globex's cap for
+// Germany, which Acme's token does not.
+func TestExternalSendingRulesAreTheTokensOwnWorkspacesRules(t *testing.T) {
+	env := testhelper.Setup(t)
+	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsRead))
+
+	res, err := globex.WorkspaceSendingRules(t.Context())
+	require.NoError(t, err)
+
+	wantCap := externalapi.FrequencyCap{Channel: externalapi.FrequencyCapChannelSMS, Country: externalapi.NewNilCountryCode("DE"),
+		MaxMessages: externalapi.NewNilFrequencyCapMaxMessages(1), PeriodMinutes: externalapi.NewNilFrequencyCapPeriodMinutes(60)}
+	assert.Contains(t, res.FrequencyCaps, wantCap, "Globex's own cap for Germany")
+
+	acme, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceSendingRules(t.Context())
+	require.NoError(t, err)
+	assert.NotContains(t, acme.FrequencyCaps, wantCap, "Acme's rules hold no cap of Globex's")
+}
+
+// The rules are read-only on /api: a write is a method the contract does not offer there (ADR 0137).
+func TestExternalSendingRulesOfferNoWrite(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	headers := map[string]string{"Content-Type": "application/json", "If-Match": `"1"`}
+
+	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodPost, http.MethodDelete} {
+		rec := send(t, env, bearer, method, "/api/workspace/sending-rules", `{}`, headers)
+
+		assert.Equal(t, http.StatusMethodNotAllowed, rec.Code, "%s: %s", method, rec.Body.String())
+	}
 }

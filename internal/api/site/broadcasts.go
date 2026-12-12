@@ -7,19 +7,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210) and attaches what the
-// converter cannot see: its figures, and the Recipients counted at Schedule (ADR 0149) or left
-// unsent by Cancel (ADR 0150).
+// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210).
 func broadcastSummary(v broadcasts.View) siteapi.SiteBroadcastSummary {
-	res := mapper.BroadcastToSummary(v.Broadcast)
-	res.Stats = mapper.BroadcastFiguresToResource(v.Stats.Figures())
-	res.Recipients = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Recipients))
-	res.Unsent = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Unsent))
-	return res
+	return mapper.BroadcastToSummary(v)
 }
 
 // onChannel names the Broadcast id as the endpoints of one Channel read it: on that Channel.

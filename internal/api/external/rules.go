@@ -14,7 +14,7 @@ import (
 // and authoring (Deactivate included) take automations:read and automations:write, and
 // publishing takes the send-class automations:publish (ADR 0016, ADR 0065).
 
-func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RuleListHeaders, error) {
+func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListParams) (*externalapi.RuleList, error) {
 	page, err := h.Rules.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
 	if err != nil {
 		return nil, err
@@ -23,7 +23,7 @@ func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListPa
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.RuleListHeaders{Response: *res}, nil
+	return res, nil
 }
 
 // RulesCreate always stores an inactive Rule: publishing is the send-class operation.
@@ -60,12 +60,12 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 }
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
-func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDeleteParams) (*externalapi.RulesDeleteNoContent, error) {
+func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDeleteParams) error {
 	err := h.Rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &externalapi.RulesDeleteNoContent{}, nil
+	return nil
 }
 
 // RulesPublish needs automations:publish, which authoring scopes never imply (ADR 0016, ADR 0065).
@@ -106,32 +106,32 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 
 // RulesDryRun reports what a stored Event would do to the Rule. It writes and runs nothing, so
 // reading scope is enough.
-func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.RulesDryRunParams) (*externalapi.RuleDryRunResourceHeaders, error) {
+func (h *Handlers) RulesDryRun(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.RulesDryRunParams) (*externalapi.RuleDryRunResource, error) {
 	dry, err := h.Rules.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.EntityKey(req.EventId))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.RuleDryRunToResource(dry)
-	return &externalapi.RuleDryRunResourceHeaders{Response: res}, nil
+	return &res, nil
 }
 
 // RuleFiringsList lists a Rule's Firings, newest first.
-func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringListHeaders, error) {
+func (h *Handlers) RuleFiringsList(ctx context.Context, params externalapi.RuleFiringsListParams) (*externalapi.RuleFiringList, error) {
 	page, err := h.Rules.FiringsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.FiringsFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.RuleFiringListHeaders{Response: *mapper.RuleFiringList(page)}, nil
+	return mapper.RuleFiringList(page), nil
 }
 
 // RulesReview reads what publishing the Rule would approve (ADR 0132): the authors of its draft
 // since it was last published and the hosts of the HTTP Actions it adds. An authoring read, never
 // send-class.
-func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesReviewParams) (*externalapi.RuleDraftReviewHeaders, error) {
+func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesReviewParams) (*externalapi.RuleDraftReview, error) {
 	r, err := h.Rules.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
 	res := mapper.RuleDraftReviewToResource(r)
-	return &externalapi.RuleDraftReviewHeaders{Response: res}, nil
+	return &res, nil
 }

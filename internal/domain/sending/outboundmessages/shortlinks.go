@@ -84,6 +84,27 @@ func (m *Module) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error
 	return len(tr.ShortURL(strings.Repeat("x", ShortTokenLength))), nil
 }
 
+// ShortLinkLengths is ShortLinkLength of each Workspace in workspaceIDs, by Workspace id, whose
+// serving Tracking domains it reads in one query.
+func (m *Module) ShortLinkLengths(ctx context.Context, workspaceIDs []int64) (map[int64]int, error) {
+	lengths := map[int64]int{}
+	if m.tracker == nil {
+		return lengths, nil
+	}
+	hosts, err := m.trackingDomains.ServingHosts(ctx, workspaceIDs)
+	if err != nil {
+		return nil, fmt.Errorf("tracking host: %w", err)
+	}
+	for _, id := range workspaceIDs {
+		tr := m.tracker
+		if host := hosts[id]; host != "" {
+			tr = tr.OnHost(host)
+		}
+		lengths[id] = len(tr.ShortURL(strings.Repeat("x", ShortTokenLength)))
+	}
+	return lengths, nil
+}
+
 // text rewrites the href of every link of the rendered text.
 func (l *shortLinks) text(ctx context.Context, markup string) (string, error) {
 	if l == nil {

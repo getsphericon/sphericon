@@ -29,7 +29,7 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 
 	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	inList := lo.KeyBy(listed.Response.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
 
 	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
 	for _, id := range channelDrafts {
@@ -74,7 +74,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 
 		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
 			ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
-		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Response.Revision)), ID: id})
+		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), ID: id})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Response.Status, "broadcast %d", id)
 		assert.True(t, scheduled.Response.Recipients.Set, "schedule of %d counts its recipients", id)

@@ -3,6 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./control_group_report/control_group_report_request_builder"
+require_relative "./sending_rules/sending_rules_request_builder"
 
 module Sphericon
   module Generated
@@ -14,6 +15,11 @@ module Sphericon
           Sphericon::Generated::Workspace::ControlGroupReport::ControlGroupReportRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
+        # The sendingRules property
+        def sending_rules
+          Sphericon::Generated::Workspace::SendingRules::SendingRulesRequestBuilder.new(@path_parameters, @request_adapter)
+        end
+
         # Instantiates a new WorkspaceRequestBuilder and sets the default values.
         # @param path_parameters Path parameters for the request
         # @param request_adapter The request adapter to use to execute the requests.
@@ -22,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/workspace")
         end
 
-        # Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient's local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+        # Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of workspace_resource
         def get(request_configuration = nil)
@@ -32,7 +38,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WorkspaceResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone, Send cap and sending rules. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read the sendingrules to explain a marketing message that waits or is skipped: a Frequency cap limits themarketing messages one Destination receives per period, and a Sending window the hours amarketing text goes out in the recipient's local time. Read-only: no operation changes the Sendcap, the postal address, confirmed opt-in, the Engagement tracking default or the sendingrules.
+        # Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)

@@ -16,12 +16,5 @@ func (h *Handlers) SiteAutomationsDryRunHttpStep(ctx context.Context, req *sitea
 	if err != nil {
 		return nil, err
 	}
-	out := siteapi.DryRunHttpStepResult{}
-	if res.ErrorKind != "" {
-		out.ErrorKind = siteapi.NewOptAutomationHttpErrorKind(siteapi.AutomationHttpErrorKind(res.ErrorKind))
-		out.Detail = siteapi.NewOptString(res.Detail)
-	} else {
-		out.Body = siteapi.NewOptString(res.Body)
-	}
-	return &out, nil
+	return new(mapper.DryRunHttpStepToResult(res)), nil
 }

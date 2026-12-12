@@ -67,5 +67,5 @@ func (h *Handlers) SiteAnalyticsRecentActivity(ctx context.Context, params sitea
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteRecentActivity{Day: report.Day, Items: mapper.RecentActivityItems(report.Items)}, nil
+	return new(mapper.RecentActivityToResource(report)), nil
 }

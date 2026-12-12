@@ -19,6 +19,12 @@
 // `goverter:ignore` with its reason, and the handler assigns it after the call; an assignment is not
 // a literal and is not reported.
 //
+// A response converter maps every field: goverter's own check that no field is left unmapped covers
+// each resource only while no method ignores one, so `goverter:ignore` on a method of a response
+// converter is reported (ADR 0239). A response converter is a `goverter:converter` interface whose name
+// does not end in "Inputs"; the Inputs interfaces of the surfaces (Inputs, StaffInputs, ServiceInputs)
+// are the input converters, which keep `goverter:ignore` for a field the request does not carry.
+//
 // Test files are not API code and are skipped, and so are generated files.
 package handmapper
 
@@ -67,6 +73,7 @@ func run(pass *analysis.Pass) (any, error) {
 	if isOneOf(pass.Pkg.Path(), handlerPackages) {
 		reportInputLiterals(pass, insp, skipped)
 	}
+	reportConverterIgnores(pass, skipped)
 	reported := map[*ast.FuncDecl]bool{}
 	for fn := range inspector.All[*ast.FuncDecl](insp) {
 		if skipped(fn.Pos()) || registered[fn.Name.Name] {
@@ -94,6 +101,55 @@ func run(pass *analysis.Pass) (any, error) {
 		}, via())
 	}
 	return nil, nil
+}
+
+// reportConverterIgnores reports each method of a response converter (a goverter:converter interface
+// not named ...Inputs) that carries a `goverter:ignore` line, in its doc comment or in the interface's.
+func reportConverterIgnores(pass *analysis.Pass, skipped func(token.Pos) bool) {
+	for _, f := range pass.Files {
+		for _, decl := range f.Decls {
+			gd, ok := decl.(*ast.GenDecl)
+			if !ok || gd.Tok != token.TYPE {
+				continue
+			}
+			for _, spec := range gd.Specs {
+				ts, ok := spec.(*ast.TypeSpec)
+				if !ok {
+					continue
+				}
+				iface, ok := ts.Type.(*ast.InterfaceType)
+				doc := ts.Doc
+				if doc == nil {
+					doc = gd.Doc
+				}
+				if !ok || skipped(ts.Pos()) || strings.HasSuffix(ts.Name.Name, "Inputs") || !hasLine(doc, "goverter:converter") {
+					continue
+				}
+				ifaceIgnore := hasLine(doc, "goverter:ignore")
+				for _, m := range iface.Methods.List {
+					if len(m.Names) == 0 || (!ifaceIgnore && !hasLine(m.Doc, "goverter:ignore")) {
+						continue
+					}
+					rule.Report(pass, m.Names[0].Pos(), 1,
+						m.Names[0].Name+" carries goverter:ignore on a response converter",
+						"map the field with goverter:map (a helper or a goverter:context argument for a value the row lacks), so goverter checks that every field is mapped")
+				}
+			}
+		}
+	}
+}
+
+// hasLine holds when a line of the comment group starts with the goverter directive.
+func hasLine(cg *ast.CommentGroup, directive string) bool {
+	if cg == nil {
+		return false
+	}
+	for _, c := range cg.List {
+		if text := strings.TrimSpace(strings.TrimPrefix(c.Text, "//")); text == directive || strings.HasPrefix(text, directive+" ") {
+			return true
+		}
+	}
+	return false
 }
 
 // literalPackages are the packages that build API types from what a module returned: the handlers

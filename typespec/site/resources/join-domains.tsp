@@ -5,7 +5,7 @@ namespace Sphericon;
 
 /** A Join domain: a domain whose Users may join the Workspace once domain join
  * is on, proven by a TXT record. `verified` is a live property: it holds while the record
- * is published. Any Workspace may claim a domain, and only one holds it verified. */
+ * is published, and `verifiedAt` is null whenever it does not (a lost proof is pending again). Any Workspace may claim a domain, and only one holds it verified. */
 model SiteJoinDomainResource {
   /** Unique identifier */
   id: EntityId;
@@ -13,17 +13,10 @@ model SiteJoinDomainResource {
   /** The canonical domain: lower case, Unicode as punycode */
   domain: string;
 
-  /** Whether the TXT record was found and the Workspace holds the domain */
-  verified: boolean;
+  ...DnsProof;
 
   /** The TXT record to publish to prove the domain */
   record: DnsRecord;
-
-  /** When the TXT record was most recently checked (null = never) */
-  lastCheckedAt: Timestamp | null;
-
-  /** When the domain most recently became verified (null = pending) */
-  verifiedAt: Timestamp | null;
 
   /** Creation timestamp */
   createdAt: Timestamp;

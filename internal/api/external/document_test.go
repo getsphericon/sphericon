@@ -249,9 +249,9 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})
 	require.NoError(t, err)
 
-	assert.Empty(t, res.Response.Errors)
-	assert.Empty(t, res.Response.Warnings)
-	codes := lo.Map(got.Response.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
+	assert.Empty(t, res.Errors)
+	assert.Empty(t, res.Warnings)
+	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
 	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
-	assert.Contains(t, got.Response.Errors[0].Detail.Or(""), "doc[0].props.level")
+	assert.Contains(t, got.Errors[0].Detail.Or(""), "doc[0].props.level")
 }

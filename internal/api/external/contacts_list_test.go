@@ -17,7 +17,7 @@ import (
 func contactPages(t *testing.T, c *externalapi.Client, limit int32) [][]externalapi.EntityId {
 	t.Helper()
 	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.ContactList, error) {
-		return testhelper.ResponseOf(c.ContactsList(t.Context(), externalapi.ContactsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)}))
+		return c.ContactsList(t.Context(), externalapi.ContactsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 	})
 	return lo.Map(pages, func(page []externalapi.ContactResource, _ int) []externalapi.EntityId {
 		return lo.Map(page, func(it externalapi.ContactResource, _ int) externalapi.EntityId { return it.ID })

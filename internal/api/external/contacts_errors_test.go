@@ -69,7 +69,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Hijack")}, externalapi.ContactsUpdateParams{ID: foreign, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(foreign)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: foreign})
+	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	still, err := env.DB.Contact.Get(ctx, testhelper.Key(foreign))
@@ -78,7 +78,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 
 	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{}, externalapi.ContactsUpdateParams{ID: entityIDString(999999), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, int64(999999)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(999999)})
+	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -94,10 +94,10 @@ func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {
 		}),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, out.Response.Results[0].Status)
-	stored, err := env.DB.Contact.Get(ctx, testhelper.Key(out.Response.Results[0].ContactId.Value))
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, out.Results[0].Status)
+	stored, err := env.DB.Contact.Get(ctx, testhelper.Key(out.Results[0].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "gold", stored.CustomFields["tier"])
 }
@@ -116,11 +116,11 @@ func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0, 1}, indexes)
 
-	assert.Equal(t, contacts.ErrPhoneTaken.Message(), out.Response.Results[0].Error.Value.Detail.Or(""))
-	assert.Equal(t, contacts.ErrIdentityRequired.Message(), out.Response.Results[1].Error.Value.Detail.Or(""))
+	assert.Equal(t, contacts.ErrPhoneTaken.Message(), out.Results[0].Error.Value.Detail.Or(""))
+	assert.Equal(t, contacts.ErrIdentityRequired.Message(), out.Results[1].Error.Value.Detail.Or(""))
 }
 
 // errStorageDown is a storage failure whose words name an address the caller must never see.
@@ -139,11 +139,11 @@ func TestABatchItemStorageFailureHidesTheCause(t *testing.T) {
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("batch.down@example.com")}},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
-	indexes := lo.Map(out.Response.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
+	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
 
-	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Response.Results[0].Status)
-	problem := out.Response.Results[0].Error.Value
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, out.Results[0].Status)
+	problem := out.Results[0].Error.Value
 	assert.Equal(t, externalapi.ProblemCodeInternalError, problem.Code)
 	assert.Equal(t, int32(http.StatusInternalServerError), problem.Status.Or(0))
 	assert.Empty(t, problem.Detail.Or(""), "what the database said never reaches the caller")

@@ -95,9 +95,9 @@ func TestSuccessfulResponsesCarryTheRateLimitHeaders(t *testing.T) {
 	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 }
 
-// The contract declares RateLimit and RateLimit-Policy on every success response, which makes ogen
-// wrap the handlers' answers; a handler leaves both headers unset, so the rate-limit middleware's
-// values reach the client whatever the shape of the answer (ADR 0222).
+// The contract declares RateLimit and RateLimit-Policy on every success response, but the server's
+// types do not carry them (sdks/ogen-server.jq): the rate-limit middleware's values reach the client
+// whatever the shape of the answer (ADR 0222).
 func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) {
 	for _, tc := range []struct {
 		name, method, path, body string

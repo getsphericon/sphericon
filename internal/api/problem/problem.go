@@ -59,8 +59,8 @@ func NextRequestAt(at time.Time) siteapi.OptTimestamp {
 	return siteapi.NewOptTimestamp(siteapi.Timestamp(whole))
 }
 
-// Error is a handler's answer that no refusal kind gives (the 410 of an expired confirmation
-// link): its status and its detail. A refusal a
+// Error is a handler's answer that no refusal kind gives (a development server's page): its
+// status and its detail. A refusal a
 // module decides is the module's sentinel, never an Error (ast-grep rule
 // no-hand-written-problem-in-handlers).
 type Error struct {
@@ -142,7 +142,7 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 		}
 		return http.StatusTooManyRequests, p
 	}
-	// A handler error that knows its own problem (a link that expired) is answered as it says.
+	// A handler error that knows its own problem (a page outside the contract) is answered as it says.
 	if known, ok := errors.AsType[*Error](err); ok {
 		return known.Status, Body(known.Status, known.Detail)
 	}

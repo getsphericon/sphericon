@@ -32,9 +32,7 @@ func (h *Handlers) SiteAuthSigninPending(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.PendingSignupToResource(pending)
-	res.Provider = h.Signin.DisplayName(pending.Provider)
-	return res, nil
+	return mapper.PendingSignupToResource(pending, h.Signin), nil
 }
 
 // SiteAuthSigninPendingSubmit completes a pending sign-up with the answers to the Sign-up items

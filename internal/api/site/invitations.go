@@ -43,10 +43,7 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 	inviteURL := pagelinks.InvitationsToken(issued.Token).On(h.AppURL)
 
 	inv.Edges.Inviter = a.User
-	return &siteapi.SiteCreateInvitationResponse{
-		InviteUrl: inviteURL,
-		Resource:  mapper.InvitationToResource(inv),
-	}, nil
+	return new(mapper.InvitationIssuedToResource(resources.InvitationIssued{Invitation: inv, URL: inviteURL})), nil
 }
 
 // SiteInvitationsDelete revokes a pending invitation. Owner/admin only.

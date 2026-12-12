@@ -101,6 +101,10 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   API) and call it; a field the request does not carry (the actor) is a `goverter:ignore` with
   its reason, assigned by the handler after the call, and a value of the request outside the mapped part (a
   batch's flag on each of its Events) is a `goverter:context` argument.
+  A response converter (a `goverter:converter` interface not named `...Inputs`) takes no `goverter:ignore` on any
+  method (ADR 0239): goverter's check that every field is mapped then covers every resource; map the field with
+  `goverter:map` (a helper, or a `goverter:context` argument for a value the row lacks). Only the input converters
+  (`Inputs`, `StaffInputs`, `ServiceInputs`) keep it.
 - **Rule 6, `check:copies` (`tools/contractcopy`, in `check`).** It reads the generated `openapi/*.openapi.json`
   and fails on a hand-written copy of its values: a Go list, `case` list or TypeScript array (its
   spreads aside) or union of literals, or a TypeScript file's top-level string constants together, that
@@ -334,9 +338,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `problem.Error`: every operation answers a refusal with the contract's one `Problem` (its
   `default` response), the handler returns the module's sentinel as its error, and the surface's
   `NewError` answers it through `internal/api/problem`, which the rule does not cover: it is where
-  the problems are written. Its other `ignores` are the files that keep an answer no refusal kind
-  gives as a `problem.Error` (the 410 of an expired confirmation link). A single answer kept by hand in a covered file carries
-  `// ast-grep-ignore: no-hand-written-problem-in-handlers` under a comment that says why. A batch
+  the problems are written. It has no handler file in its `ignores`: an expired link is
+  the `Gone` kind (410), and no answer is kept by hand: a refusal only the handler knows is a
+  sentinel it declares. A batch
   that reports each item inside a 200 words a failed item with `validation.Shown`.
 - **Rule 15, `access-is-a-permission-go` and `access-is-a-permission-tsx` (ast-grep).** No code compares
   a Role: in Go, `==`/`!=` or a `case` with `RoleOwner`/`RoleAdmin`/`RoleMember` of any package

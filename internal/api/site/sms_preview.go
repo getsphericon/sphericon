@@ -5,7 +5,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // SiteSmsPreviewRender renders an SMS's unsaved text for a sample Contact, for its editor's Preview
@@ -15,5 +14,5 @@ func (h *Handlers) SiteSmsPreviewRender(ctx context.Context, req *siteapi.SitePr
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SitePreviewSmsResult{Text: preview.Text, Parts: narrow.Int32(preview.Parts)}, nil
+	return new(mapper.SmsPreviewToResult(preview)), nil
 }

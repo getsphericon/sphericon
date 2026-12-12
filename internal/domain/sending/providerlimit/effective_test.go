@@ -18,7 +18,7 @@ import (
 )
 
 // reads are the limits read at the wall clock.
-var reads = providerlimit.New(time.Now)
+var reads = providerlimit.New(nil, time.Now)
 
 func TestEffectiveOfReportsManualValuesAndTheirSource(t *testing.T) {
 	perSecond, perDay := 14, 50000
@@ -192,9 +192,9 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 		First(ctx)
 	require.NoError(t, err)
 
-	inside, err := providerlimit.New(func() time.Time { return oldest.SentAt.Add(23*time.Hour + 30*time.Minute) }).Usage(ctx, s)
+	inside, err := providerlimit.New(nil, func() time.Time { return oldest.SentAt.Add(23*time.Hour + 30*time.Minute) }).Usage(ctx, s)
 	require.NoError(t, err)
-	outside, err := providerlimit.New(func() time.Time { return oldest.SentAt.Add(24*time.Hour + 30*time.Minute) }).Usage(ctx, s)
+	outside, err := providerlimit.New(nil, func() time.Time { return oldest.SentAt.Add(24*time.Hour + 30*time.Minute) }).Usage(ctx, s)
 	require.NoError(t, err)
 
 	countedInside, countedOutside := inside[fixtures.IntegrationAcmeDefaultID], outside[fixtures.IntegrationAcmeDefaultID]

@@ -25,10 +25,7 @@ func (h *Handlers) SitePersonalTokensCreate(ctx context.Context, req *siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteCreatePersonalTokenResponse{
-		Token:    minted.Value,
-		Resource: mapper.PersonalTokenToResource(minted.Token),
-	}, nil
+	return new(mapper.PersonalTokenMintedToResource(minted)), nil
 }
 
 // SitePersonalTokensDelete revokes a Personal token: the caller's own, or anyone's with

@@ -53,7 +53,7 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 		}
 		return next(req)
 	}
-	r := h.admissionOf(session)
+	r := h.admissionOf(req.Context, session)
 	r.WhileWithheld = a.whileWithheld
 	if a.workspace {
 		id, _ := req.Params.Path("workspaceId")
@@ -68,12 +68,12 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 	if err != nil {
 		return middleware.Response{}, err
 	}
-	c := caller{scoped: admitted.Scoped, membership: admitted.Membership}
+	c := caller{scoped: admitted.Scoped, Caller: admitted.Caller}
 	if !a.workspace {
 		return next(req)
 	}
 	for _, p := range a.permissions {
-		if err := memberships.Require(c.membership.Role, p); err != nil {
+		if err := memberships.Require(c.Role(), p); err != nil {
 			return middleware.Response{}, err
 		}
 	}
@@ -82,8 +82,8 @@ func (h *Handlers) Access(req middleware.Request, next middleware.Next) (middlew
 }
 
 // admissionOf is the admission request of the session's User, before it names a Workspace.
-func (h *Handlers) admissionOf(session *auth.SiteAuth) admission.Request {
-	return admission.Request{User: session.User, StrongSession: session.Method.Strong(), At: h.Clock()}
+func (h *Handlers) admissionOf(ctx context.Context, session *auth.SiteAuth) admission.Request {
+	return admission.Request{User: session.User, Actor: h.actor(ctx), StrongSession: session.Method.Strong(), At: h.Clock()}
 }
 
 // workspaceKey is the context key of the caller Access resolved.
@@ -91,8 +91,9 @@ type workspaceKey struct{}
 
 // caller is the Workspace an operation addresses, as Access resolved it.
 type caller struct {
-	scoped     *ent.Scoped
-	membership *ent.Membership
+	memberships.Caller
+
+	scoped *ent.Scoped
 }
 
 // workspaceScope is the scoped client of the Workspace the operation addresses, put in the
@@ -106,7 +107,14 @@ func workspaceScope(ctx context.Context) *ent.Scoped {
 // and Workspace loaded), put in the context by Access.
 func callerMembership(ctx context.Context) *ent.Membership {
 	c, _ := ctx.Value(workspaceKey{}).(caller)
-	return c.membership
+	return c.Membership
+}
+
+// callerOf is who acts in the Workspace the operation addresses, as the Admission decided it, put
+// in the context by Access.
+func callerOf(ctx context.Context) memberships.Caller {
+	c, _ := ctx.Value(workspaceKey{}).(caller)
+	return c.Caller
 }
 
 // callerWorkspace is the Workspace the operation addresses, loaded with the caller's Membership

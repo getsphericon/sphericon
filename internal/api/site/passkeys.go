@@ -19,9 +19,7 @@ func (h *Handlers) SitePasskeysList(ctx context.Context) (*siteapi.SitePasskeyLi
 		return nil, err
 	}
 	passwordSet, proofFresh := h.passwordStanding(ctx, u)
-	return &siteapi.SitePasskeyList{
-		Items: mapper.PasskeysToResources(rows), Available: h.Passkeys.Available(), PasswordSet: passwordSet, IdentityProofFresh: proofFresh,
-	}, nil
+	return new(mapper.PasskeyListToResource(resources.PasskeyList{Rows: rows, Available: h.Passkeys.Available(), Standing: resources.Standing{PasswordSet: passwordSet, IdentityProofFresh: proofFresh}})), nil
 }
 
 // SitePasskeysBeginRegistration answers the creation options for the browser and sets the

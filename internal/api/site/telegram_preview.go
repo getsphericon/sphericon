@@ -13,5 +13,5 @@ func (h *Handlers) SiteTelegramPreviewRender(_ context.Context, req *siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SitePreviewTelegramResult{Text: preview.Text}, nil
+	return new(mapper.TelegramPreviewToResult(preview)), nil
 }

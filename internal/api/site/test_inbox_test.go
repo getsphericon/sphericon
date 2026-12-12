@@ -57,7 +57,7 @@ func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (
 	if err != nil {
 		return nil, err
 	}
-	return &res.Response, nil
+	return res, nil
 }
 
 // newGlobexCaptures are the messages Globex's Test inbox captured besides its fixture ones and

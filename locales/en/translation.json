@@ -4027,6 +4027,8 @@
     "errorBody": "This verification link is invalid or has expired",
     "errorMessage": "We couldn't verify your email. The link may have expired.",
     "errorTitle": "Verification failed",
+    "expiredBody": "Sign in to request a new verification link.",
+    "expiredTitle": "This verification link has expired",
     "mismatch": "Passwords do not match",
     "otherBrowserBody": "We couldn't confirm that this is the browser used to sign up. Set a new password to verify your email. This prevents someone who signed up with your email from using the password they entered.",
     "passwordLabel": "Password",

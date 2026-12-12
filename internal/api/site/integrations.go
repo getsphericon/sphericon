@@ -4,10 +4,7 @@ import (
 	"context"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
-	"github.com/samber/lo"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
 // SiteIntegrationsList returns the workspace's sending-provider integrations
@@ -17,7 +14,7 @@ func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteInteg
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(views, func(v integrations.View, _ int) siteapi.SiteIntegrationResource { return integrationResource(v) }), nil
+	return mapper.IntegrationsToResources(views)
 }
 
 // SiteIntegrationsCreate stores a new provider integration; credentials are
@@ -31,7 +28,11 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
@@ -40,7 +41,11 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsUpdate edits an integration's settings, its credentials aside
@@ -54,7 +59,11 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsSaveCredentials saves an integration's credentials: a config of its own kind,
@@ -69,7 +78,11 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
@@ -79,7 +92,11 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	if err != nil {
 		return nil, err
 	}
-	return new(integrationResource(v)), nil
+	res, err := mapper.IntegrationToResource(v)
+	if err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 // SitePresetsList returns the Presets the Instance offers with their params schemas.
@@ -91,34 +108,4 @@ func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource,
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {
 	return h.IntegrationDeletion.Delete(ctx, workspaceScope(ctx), resources.EntityKey(params.ID))
-}
-
-// integrationResource maps the Integration's View: the row with goverter, then what the module
-// built beside it (the redacted config and params, the hook URL and the Provider limit).
-func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
-	res := mapper.IntegrationToResource(v.Row)
-	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.HookUrl = v.HookURL
-	res.Params = siteapi.JsonObject(v.Params)
-	res.SecretsSet = v.SecretsSet
-	res.SecretsRetiring = v.SecretsRetiring
-	// The config is a oneOf per provider, which goverter cannot express.
-	cfg := v.Config
-	switch cfg.Kind() {
-	case integrations.KindSMTP:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
-	case integrations.KindSESCompatible:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesCompatibleConfigSiteIntegrationConfigSum(mapper.SesCompatibleConfigToResource(*cfg.SES))}
-	case integrations.KindSES:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
-	case integrations.KindInbox:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
-	case integrations.KindTelegram:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
-	case integrations.KindTwilioAPIKey:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(mapper.TwilioApiKeyConfigToResource(*cfg.Twilio))}
-	case integrations.KindTwilioAuthToken:
-		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(mapper.TwilioAuthTokenConfigToResource(*cfg.Twilio))}
-	}
-	return res
 }

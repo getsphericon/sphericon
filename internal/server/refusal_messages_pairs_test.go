@@ -113,7 +113,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				return testhelper.ErrOf(c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
@@ -254,7 +254,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				return testhelper.ErrOf(c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
@@ -263,7 +263,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteContactsErase(t.Context(), siteapi.SiteContactsEraseParams{WorkspaceId: ws, Email: "nobody.at.all@example.com"})
 			},
 			ext: func(c *externalapi.Client) error {
-				return testhelper.ErrOf(c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{}))
+				return c.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress("nobody.at.all@example.com")}, externalapi.ContactErasuresCreateParams{})
 			},
 		},
 		{
@@ -299,7 +299,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return c.SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](missing)})
 			},
 			ext: func(c *externalapi.Client) error {
-				return testhelper.ErrOf(c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)}))
+				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{ID: testhelper.EID[externalapi.EntityId](missing)})
 			},
 		},
 		{
