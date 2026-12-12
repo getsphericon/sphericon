@@ -31,7 +31,7 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{
-		ID:     testhelper.EID[externalapi.EntityId](fixtures.AutomationLacunaSmsCartID),
+		ID:     entityIDString(fixtures.AutomationLacunaSmsCartID),
 		Period: externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod7d),
 	})
 

@@ -35,7 +35,7 @@ func requester(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 
 func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (externalapi.ConfirmationRequestsCreateRes, error) {
 	t.Helper()
-	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: testhelper.EID[externalapi.EntityId](contactID)})
+	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactId: entityIDString(contactID)})
 }
 
 // An unconfirmed Contact of a Workspace that requires confirmed opt-in gets one confirmation email

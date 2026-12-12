@@ -26,7 +26,7 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationLacunaSmsCartID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationLacunaSmsCartID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 2000, report.Response.Revenue.Amount)
@@ -53,7 +53,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePe
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationLacunaSmsCartID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationLacunaSmsCartID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 2000, report.Response.Revenue.Amount, "the revenue keeps Bea's Order")

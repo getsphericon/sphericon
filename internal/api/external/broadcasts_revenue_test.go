@@ -26,7 +26,7 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastLacunaSmsOfferID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastLacunaSmsOfferID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Response.Revenue.ReportingCurrency)
@@ -54,7 +54,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastLacunaSmsOfferID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastLacunaSmsOfferID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 2000, report.Response.Revenue.Amount, "the revenue keeps Bea's Order")

@@ -28,7 +28,7 @@ func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) 
 
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)
-	one, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageGlobexWelcomeID)})
+	one, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
 	require.NoError(t, err)
 
 	page := list
@@ -46,7 +46,7 @@ func TestExternalCapturedMessagesNeedTheirScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 	reader := globexClient(t, env, "captured_messages:read")
 	writer := globexClient(t, env, "captured_messages:write")
-	id := testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageGlobexWelcomeID)
+	id := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
 
 	_, noRead := writer.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	_, noReadOne := writer.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: id})
@@ -62,12 +62,12 @@ func TestExternalCapturedMessagesNeedTheirScopes(t *testing.T) {
 func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
-	welcome := testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageGlobexWelcomeID)
+	welcome := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
 	others := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
 
 	_, one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
 	_, again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
-	_, foreign := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageUmbrellaID)})
+	_, foreign := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{ID: entityIDString(fixtures.CapturedMessageUmbrellaID)})
 
 	require.NoError(t, one)
 	testhelper.ExternalRefusal(t, again, http.StatusNotFound)
@@ -85,7 +85,7 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
-	foreign := testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageUmbrellaID)
+	foreign := entityIDString(fixtures.CapturedMessageUmbrellaID)
 
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)

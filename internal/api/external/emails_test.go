@@ -27,7 +27,7 @@ func variablesTemplate(db *ent.Client) *ent.EmailTemplate {
 }
 
 func templateID(tmpl *ent.EmailTemplate) externalapi.EntityId {
-	return testhelper.EID[externalapi.EntityId](tmpl.ID)
+	return entityIDString(tmpl.ID)
 }
 
 // A transactional send renders the referenced template with per-call variables
@@ -173,7 +173,7 @@ func TestExternalEmailsSendMissingTemplate(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 
 	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  testhelper.EID[externalapi.EntityId](999999),
+		TemplateId:  entityIDString(999999),
 		Destination: "x@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)

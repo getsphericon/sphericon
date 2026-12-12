@@ -30,7 +30,7 @@ func TestAttentionGetShowsTheLostDomain(t *testing.T) {
 	require.NoError(t, err)
 	lost, ok := attentionAbout(report.Response.Items, externalapi.AttentionKindSendingDomainVerificationLost,
 		externalapi.NewAttentionSendingDomainObjectAttentionObjectSum(externalapi.AttentionSendingDomainObject{
-			Type: externalapi.AttentionSendingDomainObjectTypeSendingDomain, ID: testhelper.EID[externalapi.EntityId](fixtures.SendingDomainLostID),
+			Type: externalapi.AttentionSendingDomainObjectTypeSendingDomain, ID: entityIDString(fixtures.SendingDomainLostID),
 		}))
 	require.True(t, ok)
 	assert.Equal(t, externalapi.AttentionSeverityBlocked, lost.Severity)
@@ -58,7 +58,7 @@ func TestAttentionGetShowsAHeldBroadcastWithItsChannel(t *testing.T) {
 // heldBroadcast is the object of an item about a Broadcast of the Channel.
 func heldBroadcast(id int64, channel externalapi.BroadcastChannel) externalapi.AttentionObjectSum {
 	return externalapi.NewAttentionBroadcastObjectAttentionObjectSum(externalapi.AttentionBroadcastObject{
-		Type: externalapi.AttentionBroadcastObjectTypeBroadcast, ID: testhelper.EID[externalapi.EntityId](id), Channel: channel,
+		Type: externalapi.AttentionBroadcastObjectTypeBroadcast, ID: entityIDString(id), Channel: channel,
 	})
 }
 

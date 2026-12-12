@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -97,16 +96,14 @@ func TestAKeyHoldsWhateverTheCaseOfTheBearerScheme(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 	body := `{"email":"lower@example.com"}`
-	send := func() *httptest.ResponseRecorder {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(body))
-		req.Header.Set("Authorization", "bearer "+bearer)
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Idempotency-Key", "lower-1")
-		return env.Serve(req)
+	post := func() *httptest.ResponseRecorder {
+		return send(t, env, bearer, http.MethodPost, "/api/contacts", body, map[string]string{
+			"Authorization": "bearer " + bearer, "Content-Type": jsonType, "Idempotency-Key": "lower-1",
+		})
 	}
 
-	first := send()
-	second := send()
+	first := post()
+	second := post()
 
 	require.Equal(t, http.StatusCreated, first.Code)
 	assert.Equal(t, "true", second.Header().Get("Idempotent-Replayed"))
@@ -213,16 +210,11 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 
 	for name, key := range map[string]string{"empty": "", "too long": strings.Repeat("k", 256)} {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(`{"email":"never@example.com"}`))
-		req.Header.Set("Authorization", "Bearer "+bearer)
-		req.Header.Set("Content-Type", "application/json")
-		req.Header["Idempotency-Key"] = []string{key}
-		rec := env.Serve(req)
+		rec := send(t, env, bearer, http.MethodPost, "/api/contacts", `{"email":"never@example.com"}`, map[string]string{"Content-Type": jsonType, "Idempotency-Key": key})
 
 		assert.Equal(t, http.StatusBadRequest, rec.Code, name)
 		// A header is no part of the body a JSON Pointer points into: the problem names no field.
-		var problem map[string]any
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem), name)
+		problem := bodyOf(t, rec)
 		assert.Equal(t, "invalid_request", problem["code"], name)
 		assert.NotEmpty(t, problem["detail"], name)
 		assert.Nil(t, problem["errors"], name)
@@ -249,11 +241,7 @@ func TestAPostThatOnlyReadsTakesNoKey(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeTemplatesRead)
 
 	for _, subject := range []string{"one", "two"} {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/emails/lint", strings.NewReader(`{"subject":"`+subject+`","doc":[]}`))
-		req.Header.Set("Authorization", "Bearer "+bearer)
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Idempotency-Key", "lint-1")
-		rec := env.Serve(req)
+		rec := send(t, env, bearer, http.MethodPost, "/api/emails/lint", `{"subject":"`+subject+`","doc":[]}`, map[string]string{"Content-Type": jsonType, "Idempotency-Key": "lint-1"})
 
 		assert.Equal(t, http.StatusOK, rec.Code, "the same key with another body is no refusal on a read")
 	}

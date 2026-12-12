@@ -77,7 +77,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 	made, err := testhelper.CreateSMSBroadcast(ctx, author, &externalapi.CreateSmsBroadcastInput{
 		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(account.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
+		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))

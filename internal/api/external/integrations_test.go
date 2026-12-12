@@ -41,7 +41,7 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 		return testhelper.Key(it.ID) == fixtures.IntegrationAcmeDefaultID
 	})
 	require.True(t, found, "the default Integration is listed")
-	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeDefaultID), def.ID)
+	assert.Equal(t, entityIDString(fixtures.IntegrationAcmeDefaultID), def.ID)
 	assert.Equal(t, fixtures.IntegrationAcmeDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
 	assert.Equal(t, int32(14), def.ProviderLimit.PerSecond.Limit.Or(0))

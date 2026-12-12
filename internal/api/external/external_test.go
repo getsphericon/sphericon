@@ -66,7 +66,7 @@ func TestExternalContactsCRUD(t *testing.T) {
 	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 
-	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: testhelper.EID[externalapi.EntityId](999999)})
+	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: entityIDString(fixtures.ContactAliceID)})

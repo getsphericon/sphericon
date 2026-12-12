@@ -24,7 +24,7 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 
 	send := func() error {
 		_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-			TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateBrokenSubjectID), Destination: "render@example.com",
+			TemplateId: entityIDString(fixtures.TemplateBrokenSubjectID), Destination: "render@example.com",
 		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("render-1")})
 		return err
 	}
