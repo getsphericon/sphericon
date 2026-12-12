@@ -440,16 +440,10 @@ echo "trimmed the Go build cache by its $count least recently used entries ($use
 # --- tests -----------------------------------------------------------------------
 
 [test]
-description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); results cached, also in CI (the nightly test:cover and test:race shuffle); pass packages/flags after `--`"
+description = "Go tests, packages in parallel, each on a database of its own (creates the test DB first); results cached, also in CI (the nightly test:race:cover shuffles); pass packages/flags after `--`"
 extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
-
-["test:race"]
-description = "Go tests under the race detector, two packages at a time (slow, so this runs nightly, not per pull request)"
-extends = "test-db"
-env = { CGO_ENABLED = "1" }
-run = "heavy -- go test -race -shuffle=on -p 2 ./..."
 
 ["test:mutation"]
 description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages"
@@ -483,11 +477,13 @@ description = "Every Fuzz target of cmd/, tools/, internal/ and ee/ as <dir>:<Fu
 # or in the nightly.
 run = '''grep -rEo --include='*_test.go' '^func Fuzz[A-Za-z0-9_]+' cmd tools internal ee | sed -E 's|/[^/]+_test\.go:func |:|' | sort -u'''
 
-["test:cover"]
-description = "Go tests with coverage over cmd/, tools/ and internal/ (ee/ too), failing under the total in .testcoverage.yml"
+["test:race:cover"]
+description = "Go tests once under the race detector and with coverage over cmd/, tools/ and internal/ (ee/ too), two packages at a time, failing under the total in .testcoverage.yml (slow, so this runs nightly, not per pull request)"
 extends = "test-db"
+# Under -race Go counts coverage atomically, so -covermode=atomic is the mode in effect either way.
+env = { CGO_ENABLED = "1" }
 run = [
-  "heavy -- go test -shuffle=on ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
+  "heavy -- go test -race -shuffle=on -p 2 ./... -coverpkg=./cmd/...,./tools/...,./internal/...,./ee/... -coverprofile=cover.out -covermode=atomic",
   "go tool go-test-coverage --config=.testcoverage.yml",
 ]
 

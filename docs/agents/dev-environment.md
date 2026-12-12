@@ -109,13 +109,12 @@ them. In CI a heavy command runs at once with no queue, and so does one started 
 disables Go's test result cache, and without it an unchanged package is `(cached)` on the next run,
 in CI from the build cache `main` saves (`-count=1` forces a run). Go keys a file a test reads by
 its size and modification time, not its content, so CI dates the checkout by content first
-(`mise/scripts/date-checkout.ts`, run by `.github/actions/go-cache`). The nightly `test:cover` and
-`test:race` run with `-shuffle=on` (the seed is printed; reproduce an order with
+(`mise/scripts/date-checkout.ts`, run by `.github/actions/go-cache`). The nightly `test:race:cover` runs with `-shuffle=on` (the seed is printed; reproduce an order with
 `mise run test -- -shuffle=<seed>`), so a test must not depend on another's side effects.
 
-**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:cover`,
+**Nightly, not per PR.** `.github/workflows/nightly.yml` runs `mise run test:race:cover` (the Go suite once, under the race detector and with coverage),
 `mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand
-(`workflow_dispatch`). A pull request runs the tests without coverage. The coverage floors in
+(`workflow_dispatch`). A scheduled run skips the jobs that depend only on our code when `main` has not moved since the last successful scheduled run (its `gate` job); the dependency scan and the external links run every night. A pull request runs the tests without coverage. The coverage floors in
 `.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never
 lowered. A new advisory can fail
 `check:vulns` with no change on our side, so it is deliberately not part of `check`: put a check

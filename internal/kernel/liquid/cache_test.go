@@ -13,7 +13,7 @@ import (
 
 // One source is compiled once and its tree serves every render, concurrent ones included: each
 // render keeps its own variables, loop counters, cycles, captures and budget. The race detector
-// (mise run test:race) reads the shared tree.
+// (mise run test:race:cover) reads the shared tree.
 func TestACompiledTreeServesConcurrentRenders(t *testing.T) {
 	tmpl := `{% assign greeting = "Hi " | append: name %}{% capture tail %}{{ name | upcase }}{% endcapture %}` +
 		`{{ greeting }}:{% for t in tags %}{% cycle "a", "b" %}{{ forloop.index }}{{ t }}{% endfor %}:{{ tail }}`
