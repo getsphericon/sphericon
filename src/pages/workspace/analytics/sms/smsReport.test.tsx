@@ -68,11 +68,8 @@ test("shows SMS's figures, each with the previous period, and no opens or bounce
     .toBeVisible()
   await expect.element(screen.getByText(/open/i)).not.toBeInTheDocument()
   await expect.element(screen.getByText(/bounce/i)).not.toBeInTheDocument()
-})
 
-test('splits the undelivered texts by the code their provider reported', async () => {
-  const { screen } = await renderWithRouter(<SmsReportPage />, mount)
-
+  // The undelivered texts are split by the code their provider reported.
   await expect.element(screen.getByRole('row', { name: '30003 25' })).toBeVisible()
   await expect.element(screen.getByRole('row', { name: '30007 9' })).toBeVisible()
   await expect.element(screen.getByRole('row', { name: 'No code reported 3' })).toBeVisible()

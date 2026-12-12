@@ -43,6 +43,10 @@ beforeEach(() => {
   worker.use(handleSiteAnalyticsEmailReport({ body: report }))
 })
 
+// One render reads every figure of the report: the counts with the previous period, the machine
+// opens, the low confidence of the open figures, the untracked messages beside the tracked ones (the
+// rates count tracked messages only, ADR 0120), the links in the same window and no block of
+// Contacts or Automations.
 test("shows email's figures, each with the previous period", async () => {
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
@@ -59,13 +63,33 @@ test("shows email's figures, each with the previous period", async () => {
   await expect
     .element(screen.getByRole('article', { name: 'Transactional' }).getByText('8', { exact: true }))
     .toBeVisible()
-})
-
-test('shows the number of machine-opened messages beside human opens', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('13', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen
+        .getByRole('article', { name: 'Open rate', exact: true })
+        .getByText('Low confidence', { exact: true })
+        .first(),
+    )
+    .toBeVisible()
+  await expect
+    .element(
+      screen
+        .getByRole('article', { name: 'Untracked', exact: true })
+        .getByText('7', { exact: true }),
+    )
+    .toBeInTheDocument()
+  await expect.element(screen.getByText('Opened (Low confidence)', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Opens by hour' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/email/opens-by-hour?range=30d')
+  await expect
+    .element(screen.getByRole('link', { name: 'Deliverability' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/email/deliverability?range=30d')
+  await expect.element(screen.getByText('Contacts')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Automations')).not.toBeInTheDocument()
 })
 
 // Click-to-open is clicked over opened, so a previous period without an open has no rate to
@@ -87,51 +111,6 @@ test('shows no click-to-open change from a previous period without an open', asy
   await expect
     .element(screen.getByRole('article', { name: 'Open rate', exact: true }).getByText(/pp/))
     .toBeVisible()
-})
-
-test('marks the open figures as low confidence', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect
-    .element(
-      screen
-        .getByRole('article', { name: 'Open rate', exact: true })
-        .getByText('Low confidence', { exact: true })
-        .first(),
-    )
-    .toBeVisible()
-})
-
-// The rates count tracked messages only; the untracked ones are shown beside them (ADR 0120).
-test('shows the untracked messages beside the tracked ones', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect
-    .element(
-      screen
-        .getByRole('article', { name: 'Untracked', exact: true })
-        .getByText('7', { exact: true }),
-    )
-    .toBeInTheDocument()
-})
-
-test('links its pages, Opens by hour and Deliverability, in the same window', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Opens by hour' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/email/opens-by-hour?range=30d')
-  await expect
-    .element(screen.getByRole('link', { name: 'Deliverability' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/email/deliverability?range=30d')
-})
-
-test('has no block of Contacts or Automations', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect.element(screen.getByRole('article', { name: 'Bounced' })).toBeVisible()
-  await expect.element(screen.getByText('Contacts')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Automations')).not.toBeInTheDocument()
 })
 
 test('reads the section window from the URL', async () => {
@@ -168,10 +147,4 @@ test('a window without sent email shows the empty state instead of the chart', a
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
   await expect.element(screen.getByText('No email sent in this window')).toBeInTheDocument()
-})
-
-test('the series labels the opened series with its confidence', async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect.element(screen.getByText('Opened (Low confidence)', { exact: true })).toBeVisible()
 })
