@@ -37,17 +37,19 @@ describe('the Telegram text in the editor', () => {
     expect(roundTrip(text)).toBe(text)
   })
 
-  it('writes the tags Telegram reads for the ones it also takes', () => {
-    expect(roundTrip('<strong>a</strong> <em>b</em> <del>c</del> <ins>d</ins>')).toBe(
+  it.each([
+    [
+      'writes the tags Telegram reads for the ones it also takes',
+      '<strong>a</strong> <em>b</em> <del>c</del> <ins>d</ins>',
       '<b>a</b> <i>b</i> <s>c</s> <u>d</u>',
-    )
-  })
-
-  it('reads a line break written as a tag as the newline the server reads it as', () => {
-    expect(roundTrip('one<br>two')).toBe('one\ntwo')
-  })
-
-  it('escapes a bare ampersand once it is saved', () => {
-    expect(roundTrip('Tom & Jerry')).toBe('Tom &amp; Jerry')
+    ],
+    [
+      'reads a line break written as a tag as the newline the server reads it as',
+      'one<br>two',
+      'one\ntwo',
+    ],
+    ['escapes a bare ampersand once it is saved', 'Tom & Jerry', 'Tom &amp; Jerry'],
+  ])('%s', (_name, text, saved) => {
+    expect(roundTrip(text)).toBe(saved)
   })
 })
