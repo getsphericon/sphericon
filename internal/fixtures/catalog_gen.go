@@ -2095,6 +2095,10 @@ const (
 	AutomationTagOnEngagementName = "Tag on engagement"
 	// AutomationTagOnEngagementVersionID is from fixtures/automation_versions.
 	AutomationTagOnEngagementVersionID = 104
+	// AutomationTimedConsentWelcomeID is from fixtures/automations.
+	AutomationTimedConsentWelcomeID = 995070
+	// AutomationTimedConsentWelcomeName is from fixtures/automations.
+	AutomationTimedConsentWelcomeName = "Welcome"
 	// AutomationTyrellMatrixID is from fixtures/automations.
 	AutomationTyrellMatrixID = 5551
 	// AutomationTyrellMatrixName is from fixtures/automations.
@@ -9934,7 +9938,7 @@ const (
 	// InvitationGlobexToken is from fixtures/invitations.
 	InvitationGlobexToken = "inv_fixture_token_globex"
 	// InvitationInvitedOscarMemberEmail is from fixtures/invitations.
-	InvitationInvitedOscarMemberEmail = "oscar@nowhere.test"
+	InvitationInvitedOscarMemberEmail = "vera@invited.test"
 	// InvitationInvitedOscarMemberID is from fixtures/invitations.
 	InvitationInvitedOscarMemberID = 995040
 	// InvitationInvitedOscarMemberToken is from fixtures/invitations.
@@ -9957,6 +9961,14 @@ const (
 	InvitedOscarID = 995040
 	// InvitedOscarName is from fixtures/workspaces.
 	InvitedOscarName = "Invited Oscar"
+	// InvitedVeraEmail is from fixtures/users.
+	InvitedVeraEmail = "vera@invited.test"
+	// InvitedVeraID is from fixtures/users.
+	InvitedVeraID = 995041
+	// InvitedVeraName is from fixtures/users.
+	InvitedVeraName = "Vera"
+	// InvitedVeraPassword is from fixtures/users.
+	InvitedVeraPassword = "password"
 	// JcAttentionCollectKey is from fixtures/workspaces.
 	JcAttentionCollectKey = "omck_test_jcattention_collect_key"
 	// JcAttentionID is from fixtures/workspaces.

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -107,7 +106,7 @@ func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 func TestTheSweepLeavesARunWhoseJobIsLive(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.ContactImportJcImportTenRunningID)
-	env.EnqueueJob(t, contactimports.RunArgs{Workspace: jobkind.Workspace{WorkspaceID: fixtures.JcImportTenID}, ImportID: id})
+	env.EnqueueJob(t, contactimports.RunArgs{WorkspaceID: fixtures.JcImportTenID, ImportID: id})
 
 	sweepContactImports(t, env)
 

@@ -2593,3 +2593,11 @@
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# TimedConsent: the Automation whose emails Ula stopped by its link (eligibility states_test.go).
+- id: 995070 # fixture: AutomationTimedConsentWelcome
+  revision: 1
+  name: Welcome
+  activity_state: inactive
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

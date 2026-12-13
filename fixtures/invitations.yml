@@ -204,10 +204,10 @@
   expires_at: '{{daysAhead 7}}'
   invited_by: 1
   workspace_id: 985000
-# InvitedOscar: the member Invitation of Oscar, whose address no Acme Invitation is for as a member.
+# InvitedOscar: the member Invitation of Vera (InvitedVera in users.yml), a Verified User with no membership.
 - id: 995040 # fixture: InvitationInvitedOscarMember
   workspace_id: 995040
-  email: oscar@nowhere.test
+  email: vera@invited.test
   role: member
   token_hash: '{{ secretHash "inv_fixture_token_invited_oscar" }}'
   invited_by: 1

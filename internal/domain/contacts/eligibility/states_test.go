@@ -411,7 +411,7 @@ func TestChannelStateOfANumberKeptUnderBothKeysReadsEachFactOnce(t *testing.T) {
 // of other scopes as well, and the scopes are listed by their name.
 func TestOptedOutByIsTheOptOutOfEverythingAmongOthers(t *testing.T) {
 	env := testhelper.Setup(t)
-	automation := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
+	automation := sendingsource.Automation(fixtures.AutomationTimedConsentWelcomeID)
 
 	got := statesOf(t, env, fixtures.TimedConsentID)[fixtures.TimedConsentUlaID][channels.Email]
 
