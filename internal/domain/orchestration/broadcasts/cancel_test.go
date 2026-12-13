@@ -180,7 +180,7 @@ func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelle
 			}
 			tx, terr := claim.Tx()
 			if terr != nil {
-				return v, err
+				return v, terr
 			}
 			done = true
 			tx.OnCommit(func(commit ent.Committer) ent.Committer {
