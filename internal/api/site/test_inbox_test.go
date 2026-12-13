@@ -187,7 +187,7 @@ func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThro
 	ok, err := sendGlobexTransactional(t, env, "Ada@Example.com")
 
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSent, ok.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, ok.DeliveryState)
 	captured := newGlobexCaptures(t, env)
 	recipients := capturedRecipients(captured)
 	require.Equal(t, []string{"ada@example.com"}, recipients, "only the send through the Test inbox is captured")
@@ -249,8 +249,8 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	assert.False(t, captured.SendingSource.Null, "a marketing send carries its Sending source")
 	unsubscribed := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexEmail)).IDsX(t.Context())
 	assert.Empty(t, unsubscribed, "a Contact unsubscribed from Broadcasts is skipped as for any Integration")
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
-	assert.Equal(t, broadcast.StatusSent, status)
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).SendState
+	assert.Equal(t, broadcast.SendStateSent, status)
 }
 
 func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCaptured(t *testing.T) {
@@ -272,7 +272,7 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	require.NoError(t, delivered, "nothing was queued")
 	assert.Empty(t, captured)
 	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID)
-	assert.Equal(t, broadcast.StatusDraft, row.Status)
+	assert.Equal(t, broadcast.SendStateDraft, row.SendState)
 }
 
 // A Broadcast through the Test inbox is never refused for its From: the inbox keeps its mail and
@@ -307,7 +307,7 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 	require.True(t, suspended)
 	_, frozen := sendGlobexTransactional(t, env, "free@example.com")
 
-	assert.Equal(t, externalapi.MessageStatusSkipped, suppressedResult.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, suppressedResult.DeliveryState)
 	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", heldResult.Detail.Value)
 	captured := newGlobexCaptures(t, env)

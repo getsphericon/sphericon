@@ -50,9 +50,9 @@ func TestAnErasureCancelsTheContactsUnsentBroadcastRecipients(t *testing.T) {
 	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableID)).ExistX(ctx))
 	// A Broadcast left with nothing pending settles; one with a pending recipient keeps sending.
 	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
-	assert.Equal(t, broadcast.StatusSent, solo.Status)
+	assert.Equal(t, broadcast.SendStateSent, solo.SendState)
 	still := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
-	assert.Equal(t, broadcast.StatusSending, still.Status)
+	assert.Equal(t, broadcast.SendStateSending, still.SendState)
 	// The figures follow the recipient rows: one pending recipient removed from each Broadcast, so
 	// reports' rates do not divide by recipients that are gone.
 	figures, err := testhelper.Module[*broadcasts.Module](env).StatsOf(ctx, env.DB.Scoped(fixtures.InitechID), solo.ID, still.ID)

@@ -634,7 +634,7 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
 	sent = e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email), lo.FromPtr(c.Email)}, sent)
-	assert.Equal(t, automationrun.StatusCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
 	steps = queuedRunSteps(t, e.TestEnv)
 	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
 
@@ -692,7 +692,7 @@ func TestBroadcastWorkers(t *testing.T) {
 
 	// Fan-out: one recipient job per eligible contact.
 	require.NoError(t, armed(ctx, e.Unscoped, fixtures.BroadcastDraftID))
-	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
+	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDraftID})))
 	kinds := e.queued(t)
 	require.NotEmpty(t, kinds)
@@ -714,7 +714,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email) })
 	sent := e.sender.recipients()
 	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, broadcast.StatusSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastEmptyAudienceID})))
@@ -726,7 +726,7 @@ func TestBroadcastWorkers(t *testing.T) {
 
 	// A resolver failure is a plain error: river retries it, spending an attempt.
 	require.NoError(t, armed(ctx, e.Unscoped, fixtures.BroadcastProSegmentID))
-	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
+	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	failing := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, failingResolver(errors.New("no integration")))))
 	err := failing.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastProSegmentID}))
 	require.Error(t, err)
@@ -765,7 +765,7 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 	due, err := e.Unscoped.TrackingDomain.Query().
-		Where(trackingdomain.StateIn(trackingdomain.StateDNSVerified, trackingdomain.StateServing)).
+		Where(trackingdomain.ServingStateIn(trackingdomain.ServingStateDNSVerified, trackingdomain.ServingStateServing)).
 		IDs(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, due)

@@ -80,9 +80,9 @@ func TestATelegramStepSendsTheRenderedAndEscapedTextToTheBoundChat(t *testing.T)
 	assert.Equal(t, bot.Token, sends[0].Token)
 	assert.Equal(t, "HTML", sends[0].String("parse_mode"))
 	assert.Equal(t, "Hi &lt;i&gt;Bob&lt;/i&gt; &amp; co, <b>welcome</b>", sends[0].String("text"))
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.Equal(t, channels.Telegram, msg.Channel)
 	assert.Equal(t, "555001", msg.Destination)
 	env.QueuedOne(t, systemevent.TelegramSent, map[string]any{
@@ -119,8 +119,8 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 	subjects := lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	assert.Equal(t, []string{"First", "Last"}, subjects)
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	telegramStepID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, telegramStepID, *skipped.AutomationStepID)
@@ -139,11 +139,11 @@ func TestARenderedTextOverTheLimitFailsThatMessageAlone(t *testing.T) {
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "content_too_long", "the Enrollment fails with the message's reason")
-	assert.Equal(t, automationrun.StatusFailed, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.ProgressStateFailed, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
 	assert.Equal(t, "content_too_long", *msg.Failure)
 }
 

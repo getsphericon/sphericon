@@ -31,8 +31,8 @@ func TestAClearingOfThePostalAddressQueuedFirstRefusesTheSchedule(t *testing.T) 
 
 	require.NoError(t, errs["clear"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrPostalAddressRequired)
-	status := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
-	assert.Equal(t, broadcast.StatusDraft, status)
+	status := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).SendState
+	assert.Equal(t, broadcast.SendStateDraft, status)
 }
 
 func TestAScheduleQueuedFirstRefusesTheClearingOfThePostalAddress(t *testing.T) {

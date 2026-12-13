@@ -123,7 +123,7 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 			assert.Empty(t, fs.sent, "no email goes out")
-			assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status, "the skips do not end the Enrollment")
+			assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "the skips do not end the Enrollment")
 			tags := tagNames(t, env, contactID)
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
@@ -173,7 +173,7 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "no email goes out")
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	tags := tagNames(t, env, fixtures.ContactAliceID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 	records := stepRecordsOf(t, env, runID)
@@ -194,7 +194,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 
 	assert.Equal(t, []string{"First", "Second"}, subjectsOf(fs))
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeMailgunID}, through)
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
 	assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepId(firstEmailStepID), 1, nil), sendStep(externalapi.StepId(secondEmailStepID), 1, nil)}, figures)
 }
@@ -233,7 +233,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			assert.Equal(t, []string{"First"}, subjectsOf(fs), "the default's step sent")
 			assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, through, "nothing fell back to the default")
 			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-			assert.Equal(t, automationrun.StatusActive, run.Status)
+			assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
 			heldStep := env.StepIDAt(t, runID, 2)
 			assert.Equal(t, heldStep, lo.FromPtr(run.CurrentStepID), "the Enrollment waits at the held step")
 			heldJob := stepJob(t, env, runID, 2)

@@ -59,7 +59,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
-	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
 // The report carries the reason a broadcast is held.

@@ -229,7 +229,7 @@ func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 	// MarkFailed honours the same lease: it leaves a claim someone may still be working on.
 	require.NoError(t, configured(env, outboundmessages.Config{Lease: time.Hour}).MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), staleClaimKey, errors.New("gave up")))
 	claim := byKey(t, env, staleClaimKey)
-	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
+	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
 
 	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
@@ -400,7 +400,7 @@ func TestClaimErrors(t *testing.T) {
 				// test writes: a concurrent write simulated inside a hook is the race under test
 				testhelper.UnscopedOf(m.Client()).OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(outboundmessage.KindTransactional).
 					SetIdempotencyKey("tx:race").SetDestination("a@example.com").SetClaimedAt(time.Now()).
-					SetStatus(outboundmessage.StatusSent).ExecX(ctx)
+					SetDeliveryState(outboundmessage.DeliveryStateSent).ExecX(ctx)
 				// The real insert now meets the key and inserts nothing.
 			}
 			return next.Mutate(ctx, m)
@@ -545,7 +545,7 @@ func TestFinishErrors(t *testing.T) {
 	t.Run("recording a skip fails", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-			if st, ok := m.Status(); ok && st == outboundmessage.StatusSkipped {
+			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
 				return nil, errors.New("write refused")
 			}
 			return next.Mutate(ctx, m)
@@ -560,7 +560,7 @@ func TestFinishErrors(t *testing.T) {
 		// before the Skipped is written.
 		const key = "transactional:fixture-stale-claim"
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-			if st, ok := m.Status(); ok && st == outboundmessage.StatusSkipped {
+			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
 				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
 					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 			}
@@ -579,7 +579,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 	req := transactional("tx:stale-failed", "a@example.com")
 	req = withSubject(req, "{% if %}broken")
 	onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
-		if st, ok := m.Status(); ok && st == outboundmessage.StatusFailed {
+		if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateFailed {
 			// Another attempt takes the claim over just before this one writes.
 			env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 				SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
@@ -591,7 +591,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
-	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
+	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
 }
 
 // takeoverSender is a provider whose call outlives the lease: another attempt takes the claim
@@ -625,7 +625,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
-	assert.Equal(t, outboundmessage.StatusPending, claim.Status)
+	assert.Equal(t, outboundmessage.DeliveryStatePending, claim.DeliveryState)
 }
 
 func TestPreflightErrors(t *testing.T) {

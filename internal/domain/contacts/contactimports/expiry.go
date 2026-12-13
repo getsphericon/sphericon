@@ -45,7 +45,7 @@ func (m *Module) Sweep(ctx context.Context, unscoped *ent.Unscoped) (Swept, erro
 func (m *Module) expire(ctx context.Context, unscoped *ent.Unscoped) (Expired, error) {
 	now := m.now()
 	uploads, err := unscoped.ContactImport.Delete().
-		Where(contactimport.StateIn(contactimport.StateUploaded, contactimport.StateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
+		Where(contactimport.ProgressStateIn(contactimport.ProgressStateUploaded, contactimport.ProgressStateReady), contactimport.CreatedAtLT(now.Add(-UploadKept))).
 		Exec(ctx)
 	if err != nil {
 		return Expired{}, fmt.Errorf("contactimports: delete abandoned uploads: %w", err)
@@ -70,7 +70,7 @@ type Running struct {
 
 // runningIn are the running imports of every Workspace.
 func runningIn(ctx context.Context, unscoped *ent.Unscoped) ([]Running, error) {
-	imps, err := unscoped.ContactImport.Query().Where(contactimport.StateEQ(contactimport.StateRunning)).
+	imps, err := unscoped.ContactImport.Query().Where(contactimport.ProgressStateEQ(contactimport.ProgressStateRunning)).
 		Select(contactimport.FieldID, contactimport.FieldWorkspaceID).All(ctx)
 	if err != nil {
 		return nil, err
