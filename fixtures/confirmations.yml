@@ -932,3 +932,12 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erased: the Confirmation of ContactErasedStamped's address (consent_stamp_erasure_test.go).
+- id: 991000 # fixture: ConfirmationErasedStamped
+  channel: email
+  destination: erased.stamped@example.com
+  provenance: double_opt_in
+  contact_id: 991000
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

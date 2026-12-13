@@ -24,7 +24,7 @@ func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	sms := env.AcmeTwilio(t)
-	// test writes: creating the Contact through the API is the step the scenario walks through: the test asserts what the reimport or the incoming text does with it
+	// test writes: the Contact created by the text's phone is the entry under test: the sms.received Automation must enroll it and its steps see the words
 	res, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString("+14155550188"),
 	}, externalapi.ContactsCreateParams{})

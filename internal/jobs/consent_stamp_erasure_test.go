@@ -4,16 +4,12 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/consentstamp"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
 // An Erasure keeps of the times a person's consent observations occurred only the time of a stop
@@ -22,17 +18,10 @@ import (
 func TestErasingAContactKeepsOnlyTheTimeOfTheStopsThatStand(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	address := fixtures.ContactAliceEmail
-	// test writes: the Confirmation is the step the scenario walks through: the test asserts what the Unsubscribe and the Erasure do to its stamp
-	require.NoError(t, testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, s, linktarget.Confirmation{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: address,
-	}, ""))
-	// test writes: the unsubscribe is the step the scenario walks through: the test asserts what the Erasure does to the consent stamp it leaves
-	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, address, sendingsource.Broadcasts())
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.ErasedID)
+	address := fixtures.ContactErasedStampedEmail
 
-	eraseContact(t, env, fixtures.ContactAliceID)
+	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedStampedID)
 
 	stamps := s.ConsentStamp().Query().Where(
 		consentstamp.ChannelEQ(channels.Email), consentstamp.DestinationEQ(address),

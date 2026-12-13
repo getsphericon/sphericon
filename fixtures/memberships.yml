@@ -1235,3 +1235,18 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JcImportTen, JcImportBig: John owns them (their running imports are his).
+- id: 991000 # fixture: JcImportTenOwnerMembership
+  source: creator
+  user_id: 1
+  workspace_id: 991000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 991001 # fixture: JcImportBigOwnerMembership
+  source: creator
+  user_id: 1
+  workspace_id: 991001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

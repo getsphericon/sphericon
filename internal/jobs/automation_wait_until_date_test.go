@@ -27,7 +27,7 @@ import (
 // assert: the Wait until computes its due moment as the Enrollment reaches it.
 func enrollOnItsTrigger(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, automationID, contactID int64) int64 {
 	t.Helper()
-	// test writes: the trigger Event reaching the engine is the operation under test: it decides which Enrollments begin
+	// test writes: the trigger Event at the clock's moment is the entry its callers assert: the Wait until computes its due moment as the Enrollment reaches it
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.JeNewYorkID), automations.OnEventInput{
 		ContactID: contactID,
 		Event:     automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: clock.Now()},

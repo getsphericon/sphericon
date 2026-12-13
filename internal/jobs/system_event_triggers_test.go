@@ -62,7 +62,7 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
-	// test writes: applying the Tag is the operation under test: the test asserts the Event it emits and what an Automation or Rule then does
+	// test writes: applying the Tag is the trigger under test: its contact.tagged Event must enroll the Contact and the steps see which Tag it was
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, acme, fixtures.ContactLiamID, "onboarding-ready")
 	require.NoError(t, err)
 	onlyEnvelope(t, env, systemevent.ContactTagged)
@@ -95,7 +95,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) int64 { return args.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, evaluated)
 	m := testhelper.Module[*rules.Module](env)
-	// test writes: evaluating the Event against the Rules is the operation under test: the test asserts the firings it records
+	// test writes: evaluating the automation.completed Event is the operation under test: the Rule must fire
 	fired, err := m.Evaluate(ctx, acme, rules.Event{
 		ContactID: evaluations[0].ContactID, Action: evaluations[0].Action, SourceID: evaluations[0].SourceID,
 		RecordedAt: evaluations[0].RecordedAt, Properties: evaluations[0].Properties,
@@ -103,7 +103,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	require.NoError(t, err)
 	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.Unscoped.RuleFiring.GetX(ctx, id).RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
-	// test writes: running the firing's actions is the operation under test: the test asserts what they apply
+	// test writes: running the Firing's actions is the operation under test: the Tag it applies must fire no Rule, Rules never chain
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, acme, fired[0]))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
@@ -153,7 +153,7 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 			AllX(ctx)
 	}
 
-	// test writes: the Confirmation recorded through the API is the operation under test: the test asserts the Event and the Enrollment it triggers
+	// test writes: the SMS Confirmation of the phone is the trigger under test: it records sms.confirmed and must not enroll the marketing.confirmed Automation
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(ctx, &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: fixtures.ContactTexterPhone,
 		Wording: "Text me offers", Source: "checkout form", Brand: "Acme",
@@ -162,7 +162,7 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 
 	onSMS := router.deliver(t)
 	afterSMS := runs()
-	// test writes: the Confirmation is the step the scenario walks through: the test asserts what the Unsubscribe and the Erasure do to its stamp
+	// test writes: the email Confirmation of the address is the trigger under test: it records marketing.confirmed and must now enroll the Contact
 	require.NoError(t, testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), linktarget.Confirmation{
 		Destination: fixtures.ContactTexterEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactTexterID,
 	}, "203.0.113.10"))

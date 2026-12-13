@@ -91,12 +91,12 @@ func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 	ctx := t.Context()
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
-	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
+	// test writes: the send gives Bea the unsubscribe link naming the Broadcast: the test follows it and asserts the opt-out counts once
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 	token := unsubscribeLink(t, env, fixtures.ContactLacunaBeaPhone)
 
-	// test writes: the recipient's unsubscribe through the link is the operation under test: the test asserts the opt-out, the Event and the refusal that follow
+	// test writes: following the unsubscribe link is the operation under test: it must name the Broadcast on the opt-out and count it once
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)
@@ -134,7 +134,7 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	// test writes: the other half of that move, the number arriving at the other Contact.
 	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone(fixtures.ContactTexterConfirmedPhone).ExecX(ctx)
 
-	// test writes: the recipient's unsubscribe through the link is the operation under test: the test asserts the opt-out, the Event and the refusal that follow
+	// test writes: following the link after the number moved to another Contact is the operation under test: it opts out that Contact but names no Automation
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)

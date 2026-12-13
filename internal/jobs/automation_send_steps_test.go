@@ -268,7 +268,7 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 		automationstep.Step{ID: editableEmailStepID, Payload: automationstep.Email{Subject: "Old steps", Doc: paragraphDoc("old")}},
 	))})
 	require.NoError(t, err)
-	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
+	// test writes: publishing version 2, which inserts a wait above the email, is the operation under test: figures and message keys must stay by the step's id across both versions
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 	late := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactCarolID)

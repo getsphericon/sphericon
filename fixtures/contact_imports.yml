@@ -62,3 +62,46 @@
   report_expires_at: '{{daysAhead 4}}'
   membership_id: 985000
   workspace_id: 985000
+# JcImportTen: the Owner's import of ten addresses, running with no job (contact_import_sweep_test.go).
+- id: 991000 # fixture: ContactImportJcImportTenRunning
+  membership_id: 991000
+  member_name: John
+  progress_state: running
+  delimiter: comma
+  header: '["email"]'
+  size: 157
+  row_count: 10
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point"}'
+  started_at: '{{hoursAgo 1}}'
+  workspace_id: 991000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# JcImportTen: an upload of the moment that never ran, which the sweep leaves (contact_import_sweep_test.go).
+- id: 991001 # fixture: ContactImportJcImportTenUploaded
+  membership_id: 991000
+  member_name: John
+  progress_state: uploaded
+  delimiter: comma
+  header: '["email"]'
+  size: 21
+  row_count: 1
+  malformed_rows: 0
+  workspace_id: 991000
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# JcImportBig: the Owner's import of 1500 addresses, running with no job (contact_import_sweep_test.go).
+- id: 991002 # fixture: ContactImportJcImportBigRunning
+  membership_id: 991001
+  member_name: John
+  progress_state: running
+  delimiter: comma
+  header: '["email"]'
+  size: 25899
+  row_count: 1500
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point"}'
+  started_at: '{{hoursAgo 1}}'
+  workspace_id: 991001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

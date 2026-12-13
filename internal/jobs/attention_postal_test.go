@@ -22,7 +22,7 @@ func savePostalAddress(t *testing.T, env *testhelper.TestEnv, address postaladdr
 	member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, env.User(t, fixtures.JcPostlessObservedOwnerID), fixtures.JcPostlessObservedID)
 	require.NoError(t, err)
 	ws := env.DB.Workspace.GetX(ctx, fixtures.JcPostlessObservedID)
-	// test writes: saving the postal address is the transition under test: the attention item resolves when the address is saved
+	// test writes: saving the postal address is the transition under test: the missing-address attention item must close once the Owner saves one, which the next observation asserts
 	_, err = testhelper.Module[*workspaceview.UseCase](env).Update(ctx, member.Scope, memberships.Caller{Membership: member.Membership},
 		workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Set(address)})
 	require.NoError(t, err)

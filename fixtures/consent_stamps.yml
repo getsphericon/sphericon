@@ -92,3 +92,21 @@
   sending_source: 'everything'
   confirmation_occurred_at: '2026-02-01 00:00:00'
   workspace_id: 985000
+# Erased: the stamps of ContactErasedStamped's address, the time it confirmed and the time it stopped the Broadcasts, which an
+# Erasure keeps only for the stop (consent_stamp_erasure_test.go).
+- id: 991000
+  channel: email
+  destination: erased.stamped@example.com
+  sending_source: everything
+  confirmation_occurred_at: '2026-01-01 00:00:00'
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 991001
+  channel: email
+  destination: erased.stamped@example.com
+  sending_source: broadcasts
+  opt_out_occurred_at: '2026-01-02 00:00:00'
+  workspace_id: 904200
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

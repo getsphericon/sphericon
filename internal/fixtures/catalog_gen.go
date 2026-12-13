@@ -4049,6 +4049,10 @@ const (
 	ConfirmationErasableDestination = "erin@initech.test"
 	// ConfirmationErasableID is from fixtures/confirmations.
 	ConfirmationErasableID = 300
+	// ConfirmationErasedStampedDestination is from fixtures/confirmations.
+	ConfirmationErasedStampedDestination = "erased.stamped@example.com"
+	// ConfirmationErasedStampedID is from fixtures/confirmations.
+	ConfirmationErasedStampedID = 991000
 	// ConfirmationGlobexDestination is from fixtures/confirmations.
 	ConfirmationGlobexDestination = "pat@globex.test"
 	// ConfirmationGlobexID is from fixtures/confirmations.
@@ -4643,6 +4647,10 @@ const (
 	ContactErasedExporterID = 913800
 	// ContactErasedExporterPhone is from fixtures/contacts.
 	ContactErasedExporterPhone = "+14155559201"
+	// ContactErasedStampedEmail is from fixtures/contacts.
+	ContactErasedStampedEmail = "erased.stamped@example.com"
+	// ContactErasedStampedID is from fixtures/contacts.
+	ContactErasedStampedID = 991000
 	// ContactErasedTexterEmail is from fixtures/contacts.
 	ContactErasedTexterEmail = "erased.texter@example.com"
 	// ContactErasedTexterID is from fixtures/contacts.
@@ -4717,6 +4725,12 @@ const (
 	ContactImportAcmeDoneID = 1
 	// ContactImportGlobexUploadedID is from fixtures/contact_imports.
 	ContactImportGlobexUploadedID = 2
+	// ContactImportJcImportBigRunningID is from fixtures/contact_imports.
+	ContactImportJcImportBigRunningID = 991002
+	// ContactImportJcImportTenRunningID is from fixtures/contact_imports.
+	ContactImportJcImportTenRunningID = 991000
+	// ContactImportJcImportTenUploadedID is from fixtures/contact_imports.
+	ContactImportJcImportTenUploadedID = 991001
 	// ContactInPeakAnaEmail is from fixtures/contacts.
 	ContactInPeakAnaEmail = "ana@inpeak.test"
 	// ContactInPeakAnaID is from fixtures/contacts.
@@ -9869,6 +9883,22 @@ const (
 	JcGoalID = 928103
 	// JcGoalName is from fixtures/workspaces.
 	JcGoalName = "Jc goal"
+	// JcImportBigCollectKey is from fixtures/workspaces.
+	JcImportBigCollectKey = "omck_test_jcimportbig_collect_key"
+	// JcImportBigID is from fixtures/workspaces.
+	JcImportBigID = 991001
+	// JcImportBigName is from fixtures/workspaces.
+	JcImportBigName = "Jc import big"
+	// JcImportBigOwnerMembershipID is from fixtures/memberships.
+	JcImportBigOwnerMembershipID = 991001
+	// JcImportTenCollectKey is from fixtures/workspaces.
+	JcImportTenCollectKey = "omck_test_jcimportten_collect_key"
+	// JcImportTenID is from fixtures/workspaces.
+	JcImportTenID = 991000
+	// JcImportTenName is from fixtures/workspaces.
+	JcImportTenName = "Jc import ten"
+	// JcImportTenOwnerMembershipID is from fixtures/memberships.
+	JcImportTenOwnerMembershipID = 991000
 	// JcNoTrackCollectKey is from fixtures/workspaces.
 	JcNoTrackCollectKey = "omck_test_jcnotrack_collect_key"
 	// JcNoTrackID is from fixtures/workspaces.
@@ -14195,6 +14225,10 @@ const (
 	UnsubscribeErasedExporterSmsDestination = "+14155559201"
 	// UnsubscribeErasedExporterSmsID is from fixtures/unsubscribes.
 	UnsubscribeErasedExporterSmsID = 913800
+	// UnsubscribeErasedStampedBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedStampedBroadcastsDestination = "erased.stamped@example.com"
+	// UnsubscribeErasedStampedBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeErasedStampedBroadcastsID = 991000
 	// UnsubscribeEverythingNoContactDestination is from fixtures/unsubscribes.
 	UnsubscribeEverythingNoContactDestination = "optout@example.com"
 	// UnsubscribeEverythingNoContactID is from fixtures/unsubscribes.

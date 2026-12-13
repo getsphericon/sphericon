@@ -31,7 +31,7 @@ import (
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
-	// test writes: the Erasure of the Contact is the operation under test: the test asserts what it removes and what stays
+	// test writes: the Erasure of the Contact through /api is what each caller asserts: no click, queued job or Event may name its number or user afterwards
 	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](contactID)}))
 }
 
@@ -84,7 +84,7 @@ func clickPhones(t *testing.T, env *testhelper.TestEnv) []*string {
 func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
+	// test writes: the send gives Bea the SMS whose click the Erasure must leave as a count naming no number
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
@@ -110,7 +110,7 @@ func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	// test writes: the send of the Broadcast through the delivery job is the step the scenario walks through: the test then asserts what the click, refusal or erasure does to the messages this send leaves
+	// test writes: the send gives Ben the Telegram message whose click the Erasure must leave as a count naming no user
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
@@ -147,7 +147,7 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheNumber(t *testing.
 func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	// test writes: creating the Contact through the API is the step the scenario walks through: the test asserts what the reimport or the incoming text does with it
+	// test writes: the Contact created through /api is the one the refusal of its address, in another case, is then given for before the Erasure: the queued reach-back must not name the address
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Rae@Lacuna.example")}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelEmail, "RAE@lacuna.example", externalapi.EngagementTrackingStateDenied)
@@ -182,7 +182,7 @@ func TestAnErasureLeavesNoQueuedJobOfTheConsentItsNumberGaveBeforeItWasAContact(
 	naming := queuedNaming(t, env, number)
 	require.Contains(t, naming, systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	// test writes: creating the Contact through the API is the step the scenario walks through: the test asserts what the reimport or the incoming text does with it
+	// test writes: the Contact taking the number after its consent was given is the step the Erasure test needs: no queued job of that consent's Event may name the number afterwards
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 

@@ -99,7 +99,7 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	rcv := newHookReceiver(t)
 	quahog := env.DB.Scoped(fixtures.QuahogID)
 
-	// test writes: running the firing's actions is the operation under test: the test asserts what they apply
+	// test writes: running the firing's actions is the operation under test: the HTTP action stays pending while the actions after it run
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
 
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)

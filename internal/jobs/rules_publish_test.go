@@ -27,7 +27,7 @@ func TestAFiringRunsTheLiveVersionNotTheDraft(t *testing.T) {
 
 func TestAfterPublishTheNextFiringRunsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
+	// test writes: publishing the Rule's new version is the operation under test: the next Firing must run it
 	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Publish(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.RuleTagClickedID, env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID))
 	require.NoError(t, err)
 
@@ -45,11 +45,11 @@ func TestAFiringInProgressKeepsTheVersionItBeganWith(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
-	// test writes: publishing the Automation or Rule is the operation under test: the test asserts which version the Enrollments and firings then run
+	// test writes: publishing the draft while a Firing is pending is the operation under test: the Firing must keep the version it began with
 	_, err := m.Publish(ctx, s, fixtures.RuleTagClickedID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.RuleTagClickedID))
 	require.NoError(t, err)
 
-	// test writes: running the firing's actions is the operation under test: the test asserts what they apply
+	// test writes: running the pending Firing after the publish is the check: it must run the version it fired on
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fixtures.RuleFiringPendingID))
 
 	tags := tagNames(t, env, fixtures.ContactBobID)

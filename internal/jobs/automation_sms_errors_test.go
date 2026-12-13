@@ -116,7 +116,7 @@ func TestAHeldTwilioIntegrationSendsNothingUntilItIsSavedAgain(t *testing.T) {
 // saveTwilioKey saves the Integration of the Workspace ws with key, as its owner fixing its credentials does.
 func saveTwilioKey(t *testing.T, env *testhelper.TestEnv, owner string, ws int64, account testhelper.TwilioAccount, key twiliotest.APIKey) {
 	t.Helper()
-	// test writes: saving the Integration's credentials is the operation under test: the test asserts how the held items resolve once the bot or the key works
+	// test writes: the Owner saving the Integration again is the change under test: it is what lifts the provider hold, which the callers assert by the held step sending
 	_, err := env.SiteActor(t, owner).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: testhelper.SiteSaveTwilio(account.Account.SID, key.SID, key.Secret, testhelper.TwilioNumber)}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), ID: account.Integration.ID})
 	require.NoError(t, err)
 }
