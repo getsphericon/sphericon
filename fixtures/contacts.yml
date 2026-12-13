@@ -6063,3 +6063,13 @@
   workspace_id: 1040002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# --- JcImportBig: the thousand Contacts the first try of its import wrote before its checkpoint (internal/jobs/contact_import_sweep_test.go) ---
+# {{range $i := seq 1050001 1051000}}
+- id: '{{$i}}'
+  source: import
+  revision: 1
+  email: 'imported-{{$i}}@example.com'
+  workspace_id: 991001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
