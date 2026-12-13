@@ -104,7 +104,7 @@ func (m *Module) DeliverInvitation(ctx context.Context, args DeliverInvitationAr
 		if err != nil {
 			deliveryErr = errors.New("staff invitation delivery: could not open the sealed activation link")
 		} else {
-			deliveryErr = m.mailInvitation(ctx, row.Email, string(activationURL))
+			deliveryErr = m.mailInvitation(ctx, row.Email.String(), string(activationURL))
 		}
 		if deliveryErr != nil {
 			_, err := moveInvitationDelivery(ctx, tx, row, failInvitation, func(*ent.StaffInvitationUpdateOne) {})

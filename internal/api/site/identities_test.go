@@ -13,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -223,7 +224,7 @@ func TestIdentitiesAProviderWithAnotherEmailCanBeLinked(t *testing.T) {
 	assert.ElementsMatch(t, []string{originalID, linkedID}, afterIDs)
 	actingStatus := meStatus(t, b)
 	assert.Equal(t, http.StatusOK, actingStatus, "the acting session continues")
-	elsewhere, err := env.DB.User.Query().Where(entuser.Email(maryAtWork.Email)).Exist(t.Context())
+	elsewhere, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(maryAtWork.Email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, elsewhere, "no account was made for the other address")
 	signedInAgain := env.NewRedirectBrowser(t)
@@ -232,7 +233,7 @@ func TestIdentitiesAProviderWithAnotherEmailCanBeLinked(t *testing.T) {
 	assert.Equal(t, http.StatusOK, againStatus, "the linked account signs in to the same User")
 	signedInUser, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(maryAtWork.Subject)).QueryUser().Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.MemberMaryEmail, signedInUser.Email)
+	assert.Equal(t, fixtures.MemberMaryEmail, signedInUser.Email.String())
 }
 
 func TestIdentitiesLinkingKeepsTheOtherSessions(t *testing.T) {

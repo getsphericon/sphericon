@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -26,7 +27,7 @@ func (StaffInvitation) Mixin() []ent.Mixin {
 func (StaffInvitation) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		field.String("email").NotEmpty().Unique().Immutable(),
+		field.String("email").GoType(emailaddress.Address("")).NotEmpty().Unique().Immutable(),
 		field.JSON("permissions", []staffpermission.Permission{}),
 		field.String("token_hash").NotEmpty().Sensitive().Unique(),
 		field.String("activation_url_encrypted").Sensitive().Optional(),

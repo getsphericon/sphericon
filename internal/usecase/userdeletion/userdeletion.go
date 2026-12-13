@@ -99,11 +99,11 @@ func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 	}
 	hadPassword := u.PasswordHash != ""
 	if hadPassword {
-		if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email, PasswordHash: u.PasswordHash, Password: req.Password}); err != nil {
+		if err := uc.login.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: req.Password}); err != nil {
 			return err
 		}
 	} else {
-		if err := uc.login.CheckThrottle(ctx, u.Email); err != nil {
+		if err := uc.login.CheckThrottle(ctx, u.Email.String()); err != nil {
 			return err
 		}
 		if err := uc.links.CheckDeletionLink(req.Token, u); err != nil {
@@ -116,7 +116,7 @@ func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 	})
 	if errors.Is(err, secondfactors.ErrDeletionCodeInvalid) {
 		// The wrong code is counted like a wrong password (ADR 0025), after the rollback.
-		if cerr := uc.login.CountFailure(ctx, u.Email); cerr != nil {
+		if cerr := uc.login.CountFailure(ctx, u.Email.String()); cerr != nil {
 			return cerr
 		}
 	}

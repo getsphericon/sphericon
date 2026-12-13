@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -32,7 +33,7 @@ func deleteUser(t *testing.T, c *siteapi.Client, in *siteapi.SiteDeleteUserInput
 
 func userExists(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
-	exists, err := env.DB.User.Query().Where(entuser.Email(email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Exist(t.Context())
 	require.NoError(t, err)
 	return exists
 }

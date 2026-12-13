@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ID filters vertices based on their ID field.
@@ -65,8 +66,9 @@ func UpdatedAt(v time.Time) predicate.StaffInvitation {
 }
 
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
-func Email(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldEQ(FieldEmail, v))
+func Email(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldEQ(FieldEmail, vc))
 }
 
 // TokenHash applies equality check predicate on the "token_hash" field. It's identical to TokenHashEQ.
@@ -185,68 +187,87 @@ func UpdatedAtLTE(v time.Time) predicate.StaffInvitation {
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.
-func EmailEQ(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldEQ(FieldEmail, v))
+func EmailEQ(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldEQ(FieldEmail, vc))
 }
 
 // EmailNEQ applies the NEQ predicate on the "email" field.
-func EmailNEQ(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNEQ(FieldEmail, v))
+func EmailNEQ(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldNEQ(FieldEmail, vc))
 }
 
 // EmailIn applies the In predicate on the "email" field.
-func EmailIn(vs ...string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldIn(FieldEmail, vs...))
+func EmailIn(vs ...emailaddress.Address) predicate.StaffInvitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.StaffInvitation(sql.FieldIn(FieldEmail, v...))
 }
 
 // EmailNotIn applies the NotIn predicate on the "email" field.
-func EmailNotIn(vs ...string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldNotIn(FieldEmail, vs...))
+func EmailNotIn(vs ...emailaddress.Address) predicate.StaffInvitation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.StaffInvitation(sql.FieldNotIn(FieldEmail, v...))
 }
 
 // EmailGT applies the GT predicate on the "email" field.
-func EmailGT(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldGT(FieldEmail, v))
+func EmailGT(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldGT(FieldEmail, vc))
 }
 
 // EmailGTE applies the GTE predicate on the "email" field.
-func EmailGTE(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldGTE(FieldEmail, v))
+func EmailGTE(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldGTE(FieldEmail, vc))
 }
 
 // EmailLT applies the LT predicate on the "email" field.
-func EmailLT(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldLT(FieldEmail, v))
+func EmailLT(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldLT(FieldEmail, vc))
 }
 
 // EmailLTE applies the LTE predicate on the "email" field.
-func EmailLTE(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldLTE(FieldEmail, v))
+func EmailLTE(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldLTE(FieldEmail, vc))
 }
 
 // EmailContains applies the Contains predicate on the "email" field.
-func EmailContains(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldContains(FieldEmail, v))
+func EmailContains(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldContains(FieldEmail, vc))
 }
 
 // EmailHasPrefix applies the HasPrefix predicate on the "email" field.
-func EmailHasPrefix(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldHasPrefix(FieldEmail, v))
+func EmailHasPrefix(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldHasPrefix(FieldEmail, vc))
 }
 
 // EmailHasSuffix applies the HasSuffix predicate on the "email" field.
-func EmailHasSuffix(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldHasSuffix(FieldEmail, v))
+func EmailHasSuffix(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldHasSuffix(FieldEmail, vc))
 }
 
 // EmailEqualFold applies the EqualFold predicate on the "email" field.
-func EmailEqualFold(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldEqualFold(FieldEmail, v))
+func EmailEqualFold(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldEqualFold(FieldEmail, vc))
 }
 
 // EmailContainsFold applies the ContainsFold predicate on the "email" field.
-func EmailContainsFold(v string) predicate.StaffInvitation {
-	return predicate.StaffInvitation(sql.FieldContainsFold(FieldEmail, v))
+func EmailContainsFold(v emailaddress.Address) predicate.StaffInvitation {
+	vc := string(v)
+	return predicate.StaffInvitation(sql.FieldContainsFold(FieldEmail, vc))
 }
 
 // TokenHashEQ applies the EQ predicate on the "token_hash" field.

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -94,7 +95,7 @@ func tryVerify(t *testing.T, env *testhelper.TestEnv, token, password string) er
 
 func userByEmail(t *testing.T, env *testhelper.TestEnv, email string) *ent.User {
 	t.Helper()
-	u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	return u
 }
@@ -707,7 +708,7 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 	signUpAndVerify(t, env, "Ada Lovelace", "ada@example.com", "password123")
 
 	for _, email := range []string{"grace@example.com", "ada@example.com"} {
-		u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
+		u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
 		require.NoError(t, err)
 		member, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
 		require.NoError(t, err)

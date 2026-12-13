@@ -3,13 +3,14 @@ package users
 import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // NewUser is a User a Sign-up creates (internal/domain/identity/signup), with the Consent
 // records its answers make, written in the transaction that creates the User.
 type NewUser struct {
 	Name         string
-	Email        string
+	Email        emailaddress.Address
 	PasswordHash string
 	// SurveyDue marks the User as owing the Sign-up survey.
 	SurveyDue bool

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -78,7 +79,13 @@ func TestAccountEmailIsStricterThanAStoredAddress(t *testing.T) {
 
 	email, err := validation.AccountEmail(fieldname.Email, " Grace@Example.com")
 	require.NoError(t, err)
-	assert.Equal(t, "grace@example.com", email)
+	assert.Equal(t, emailaddress.Address("grace@example.com"), email)
+}
+
+func TestAccountEmailAcceptsAnInternationalizedDomainInItsASCIIForm(t *testing.T) {
+	email, err := validation.AccountEmail(fieldname.Email, "Ada@пример.рф")
+	require.NoError(t, err)
+	assert.Equal(t, emailaddress.Address("ada@xn--e1afmkfd.xn--p1ai"), email)
 }
 
 func TestArgsFillsTheMessageAndKeepsTheSentinel(t *testing.T) {

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -53,7 +54,7 @@ type InvitationAcceptance struct {
 	// SignupItems is that account's answers to the Sign-up items (ADR 0062).
 	SignupItems []consentrecords.Answer
 	// SessionEmail is the login email of the session the request carried ("" for none).
-	SessionEmail string
+	SessionEmail emailaddress.Address
 }
 
 // AcceptInvitationLink accepts the pending Invitation whose link carries token (AcceptInvitation):
@@ -112,7 +113,7 @@ func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in I
 // acceptInvitationIn is AcceptInvitation in the caller's bus transaction tx, publishing there. account
 // sets up the account of an address no Verified User holds; a caller that accepts for a Verified
 // User by its proof of the address (sessionEmail) passes none.
-func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail string) error {
+func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
 	at := a.now()
 	role := membership.Role(inv.Role)
 	u, byInvitation, err := a.invitee(ctx, tx, inv, account, sessionEmail, at)
@@ -165,7 +166,7 @@ type newAccount struct {
 // any other address by the account the link's holder sets up (ADR 0030), with the Consent
 // records of its answers (ADR 0062). byInvitation is true when the User was created or completed
 // from the link, which Verifies the address but proves it not (ADR 0158).
-func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail string, at time.Time) (u *ent.User, byInvitation bool, err error) {
+func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address, at time.Time) (u *ent.User, byInvitation bool, err error) {
 	// Only a pending Invitation has an address: an accepted one is past accepting.
 	if inv.Email == nil {
 		return nil, false, lifecycle.ErrInvalidTransition
@@ -222,7 +223,7 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 
 // ownSession accepts for a Verified User by their own session (ADR 0030): ErrSignInRequired without
 // one, ErrWrongAccount for another User's. It proves nothing about the address (ADR 0158).
-func ownSession(invitedEmail, sessionEmail string) error {
+func ownSession(invitedEmail, sessionEmail emailaddress.Address) error {
 	if sessionEmail == "" {
 		return ErrSignInRequired
 	}

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/authattempt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // AuthAttemptCreate is the builder for creating a AuthAttempt entity.
@@ -51,7 +52,7 @@ func (_c *AuthAttemptCreate) SetNillableUpdatedAt(v *time.Time) *AuthAttemptCrea
 }
 
 // SetEmail sets the "email" field.
-func (_c *AuthAttemptCreate) SetEmail(v string) *AuthAttemptCreate {
+func (_c *AuthAttemptCreate) SetEmail(v emailaddress.Address) *AuthAttemptCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
@@ -149,7 +150,7 @@ func (_c *AuthAttemptCreate) check() error {
 		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "AuthAttempt.email"`)}
 	}
 	if v, ok := _c.mutation.Email(); ok {
-		if err := authattempt.EmailValidator(v); err != nil {
+		if err := authattempt.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "AuthAttempt.email": %w`, err)}
 		}
 	}

@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Invitation is a pending offer of Membership to an email address. It carries its
@@ -33,6 +35,7 @@ func (Invitation) Fields() []ent.Field {
 		// latch, since the Membership and the Audit entry are what remain of the offer, and an
 		// address kept there would outlive a User who deletes themself (ADR 0050).
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Optional().
 			Nillable(),

@@ -317,7 +317,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		return Result{}, fmt.Errorf("outbound: the user who asks for a test send: %w", err)
 	}
 	to := emailcase.Of(req.To)
-	if to != emailcase.Of(asker.Email) {
+	if to != emailcase.Of(asker.Email.String()) {
 		return Result{Outcome: Refused, Refusal: RefuseOtherRecipient}, nil
 	}
 	if m.system == nil {

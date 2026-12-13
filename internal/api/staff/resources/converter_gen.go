@@ -13,6 +13,7 @@ import (
 	signupswitch "github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	emailaddress "github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	staffpermission "github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	totp "github.com/getsphericon/sphericon/internal/kernel/totp"
@@ -308,12 +309,12 @@ func (c *ConverterImpl) StaffMemberToMeResource(source *staffmembers.Authenticat
 		if pInt64 != nil {
 			staffapiStaffMeResource.ID = EntityID(*pInt64)
 		}
-		var pString *string
+		var pEmailaddressAddress *emailaddress.Address
 		if (*source).Member != nil {
-			pString = &(*source).Member.Email
+			pEmailaddressAddress = &(*source).Member.Email
 		}
-		if pString != nil {
-			staffapiStaffMeResource.Email = staff.EmailAddress(*pString)
+		if pEmailaddressAddress != nil {
+			staffapiStaffMeResource.Email = staff.EmailAddress(*pEmailaddressAddress)
 		}
 		var pStaffpermissionPermissionList *[]staffpermission.Permission
 		if (*source).Member != nil {

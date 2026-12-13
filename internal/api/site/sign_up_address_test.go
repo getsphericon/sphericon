@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -101,7 +102,7 @@ func TestAProviderSignUpWithADisposableDomainAddressIsNotRefused(t *testing.T) {
 	resp := signInWith(t, fake, b, who, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
-	created, err := env.DB.User.Query().Where(entuser.Email(who.Email)).Only(t.Context())
+	created, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(who.Email))).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, created.EmailVerifiedAt)
 }

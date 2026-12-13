@@ -185,7 +185,7 @@ func (m *Module) parseChallenge(ctx context.Context, challenge string) (login.Pe
 	}
 	return login.Pending[*ent.User]{
 		Principal:       u,
-		Address:         u.Email,
+		Address:         u.Email.String(),
 		Binding:         binding,
 		Method:          cmp.Or(extra[methodClaim], users.LoginPassword),
 		ProviderLoginAt: providerLoginAt,
@@ -217,7 +217,7 @@ func (m *Module) findPasskey(ctx context.Context, a login.PasskeyAssertion) (log
 	if err != nil {
 		return login.Pending[*ent.User]{}, err
 	}
-	return login.Pending[*ent.User]{Principal: u, Address: u.Email, Method: users.LoginPasskey}, nil
+	return login.Pending[*ent.User]{Principal: u, Address: u.Email.String(), Method: users.LoginPasskey}, nil
 }
 
 // verifyPasskey is the login module's PasskeyVerify.

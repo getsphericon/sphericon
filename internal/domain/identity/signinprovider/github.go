@@ -13,7 +13,6 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 // githubAPI is where GitHub's account and emails are read.
@@ -67,7 +66,8 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 	}
 	for _, e := range emails {
 		if e.Primary {
-			p.Email, p.EmailVerified = emailcase.Of(e.Email), e.Verified
+			p.Email = profileEmail(e.Email)
+			p.EmailVerified = e.Verified
 			break
 		}
 	}

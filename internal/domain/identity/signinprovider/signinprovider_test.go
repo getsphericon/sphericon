@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Whatever arrives as `return_to`, what comes back is either nothing or a path inside the
@@ -95,7 +96,7 @@ func TestGoogleTrustRefusesAnUnverifiedAddressWhateverItsDomain(t *testing.T) {
 		email := rapid.SampledFrom([]string{"ann@gmail.com", "ann@corp.test", "", "ANN@GMAIL.COM"}).Draw(t, "email")
 		hd := rapid.SampledFrom([]string{"", "corp.test"}).Draw(t, "hd")
 
-		got := p.Trust("google", signinprovider.Profile{Email: email, EmailVerified: false, HostedDomain: hd})
+		got := p.Trust("google", signinprovider.Profile{Email: emailaddress.Address(email), EmailVerified: false, HostedDomain: hd})
 
 		require.Equal(t, signinprovider.ReasonEmailUnverified, got)
 	})

@@ -6,6 +6,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // AuthAttempt is the failed-attempt counter of one normalized email for one action
@@ -35,6 +37,7 @@ func (AuthAttempt) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// Lower-cased, trimmed address, whether or not an account exists.
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Immutable(),
 		field.Enum("kind").

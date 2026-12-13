@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -52,7 +53,7 @@ func (_c *StaffInvitationCreate) SetNillableUpdatedAt(v *time.Time) *StaffInvita
 }
 
 // SetEmail sets the "email" field.
-func (_c *StaffInvitationCreate) SetEmail(v string) *StaffInvitationCreate {
+func (_c *StaffInvitationCreate) SetEmail(v emailaddress.Address) *StaffInvitationCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
@@ -226,7 +227,7 @@ func (_c *StaffInvitationCreate) check() error {
 		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "StaffInvitation.email"`)}
 	}
 	if v, ok := _c.mutation.Email(); ok {
-		if err := staffinvitation.EmailValidator(v); err != nil {
+		if err := staffinvitation.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "StaffInvitation.email": %w`, err)}
 		}
 	}

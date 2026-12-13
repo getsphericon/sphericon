@@ -175,12 +175,12 @@ func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.Sit
 		if pString != nil {
 			siteapiSiteAgentConnectionResource.UserName = *pString
 		}
-		var pString2 *string
+		var pEmailaddressAddress *emailaddress.Address
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString2 = &(*source).Edges.Membership.Edges.User.Email
+			pEmailaddressAddress = &(*source).Edges.Membership.Edges.User.Email
 		}
-		if pString2 != nil {
-			siteapiSiteAgentConnectionResource.UserEmail = site.EmailAddress(*pString2)
+		if pEmailaddressAddress != nil {
+			siteapiSiteAgentConnectionResource.UserEmail = site.EmailAddress(*pEmailaddressAddress)
 		}
 		siteapiSiteAgentConnectionResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3530,19 +3530,19 @@ func (c *ConverterImpl) MembershipToResource(source *ent.Membership) site.SiteMe
 	if source != nil {
 		siteapiSiteMembershipResource.ID = EntityID((*source).ID)
 		siteapiSiteMembershipResource.UserId = EntityID((*source).UserID)
+		var pEmailaddressAddress *emailaddress.Address
+		if (*source).Edges.User != nil {
+			pEmailaddressAddress = &(*source).Edges.User.Email
+		}
+		if pEmailaddressAddress != nil {
+			siteapiSiteMembershipResource.Email = site.EmailAddress(*pEmailaddressAddress)
+		}
 		var pString *string
 		if (*source).Edges.User != nil {
-			pString = &(*source).Edges.User.Email
+			pString = &(*source).Edges.User.Name
 		}
 		if pString != nil {
-			siteapiSiteMembershipResource.Email = site.EmailAddress(*pString)
-		}
-		var pString2 *string
-		if (*source).Edges.User != nil {
-			pString2 = &(*source).Edges.User.Name
-		}
-		if pString2 != nil {
-			siteapiSiteMembershipResource.Name = *pString2
+			siteapiSiteMembershipResource.Name = *pString
 		}
 		siteapiSiteMembershipResource.Role = c.MembershipRoleToResource((*source).Role)
 		siteapiSiteMembershipResource.Source = c.MembershipSourceToResource((*source).Source)
@@ -4044,12 +4044,12 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SiteP
 		if pString != nil {
 			siteapiSitePersonalTokenResource.UserName = *pString
 		}
-		var pString2 *string
+		var pEmailaddressAddress *emailaddress.Address
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString2 = &(*source).Edges.Membership.Edges.User.Email
+			pEmailaddressAddress = &(*source).Edges.Membership.Edges.User.Email
 		}
-		if pString2 != nil {
-			siteapiSitePersonalTokenResource.UserEmail = site.EmailAddress(*pString2)
+		if pEmailaddressAddress != nil {
+			siteapiSitePersonalTokenResource.UserEmail = site.EmailAddress(*pEmailaddressAddress)
 		}
 		siteapiSitePersonalTokenResource.CreatedAt = timestamp((*source).CreatedAt)
 	}

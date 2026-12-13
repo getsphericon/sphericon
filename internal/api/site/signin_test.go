@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -101,7 +102,7 @@ func TestSigninANewPersonIsSignedUpVerifiedWithNoMail(t *testing.T) {
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	status := meStatus(t, b)
 	assert.Equal(t, http.StatusOK, status, "the callback started a session")
-	u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, u.EmailVerifiedAt, "the email is Verified")
 	assert.NotNil(t, u.EmailProvenAt, "the provider proved it")
@@ -121,7 +122,7 @@ func TestSigninWithoutANameUsesTheLocalPartOfTheEmail(t *testing.T) {
 
 	signInWith(t, fake, env.NewRedirectBrowser(t), who, "")
 
-	u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "nina", u.Name)
 }
@@ -142,7 +143,7 @@ func TestSigninANameNoUserMayHaveIsDroppedForTheLocalPartOfTheEmail(t *testing.T
 			resp := signInWith(t, fake, b, who, "")
 
 			assert.Equal(t, "/", resp.Header.Get("Location"), "a third party's name refuses no sign-in")
-			u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
+			u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "nina", u.Name)
 		})
@@ -152,7 +153,7 @@ func TestSigninANameNoUserMayHaveIsDroppedForTheLocalPartOfTheEmail(t *testing.T
 func TestSigninTheSamePersonSignsInAgainBySubjectAlsoAfterChangingTheEmail(t *testing.T) {
 	env, fake := signinEnv(t)
 	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
-	first, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
+	first, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
 	require.NoError(t, err)
 	moved := newcomer
 	moved.Email = "nina.new@gmail.com"
@@ -166,7 +167,7 @@ func TestSigninTheSamePersonSignsInAgainBySubjectAlsoAfterChangingTheEmail(t *te
 	identity, err := env.DB.UserIdentity.Query().Where(useridentity.Provider("google"), useridentity.Subject(newcomer.Subject)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, first.ID, identity.UserID)
-	exists, err := env.DB.User.Query().Where(entuser.Email(moved.Email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(moved.Email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "no second account was made for the new address")
 }
@@ -244,7 +245,7 @@ func TestSigninABadStateIsRefused(t *testing.T) {
 
 	code := refusalCode(t, resp, loginErrorPath)
 	assert.Equal(t, signinprovider.ReasonInvalidState, code)
-	exists, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "nothing was created")
 }
