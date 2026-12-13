@@ -5,6 +5,7 @@ package testhelper
 import (
 	"context"
 	"database/sql"
+	"net/url"
 	"testing"
 	"time"
 
@@ -81,8 +82,8 @@ func TestZZStartupProfile(t *testing.T) {
 
 func withDB(t *testing.T, raw, name string) string {
 	t.Helper()
-	cfg, err := pgx.ParseConfig(raw)
+	u, err := url.Parse(raw)
 	require.NoError(t, err)
-	cfg.Database = name
-	return cfg.ConnString()
+	u.Path = "/" + name
+	return u.String()
 }
