@@ -184,17 +184,17 @@ func foreignWrite(pass *analysis.Pass, call *ast.CallExpr, inTest bool) (Path, b
 	case Module:
 		return Module, strings.TrimPrefix(callee.Pkg().Path(), tier.Module) != ownPath(pass)
 	case API:
-		return API, servers[strings.TrimPrefix(callee.Pkg().Path(), tier.Module)] != ownPath(pass)
+		return API, Servers[strings.TrimPrefix(callee.Pkg().Path(), tier.Module)] != ownPath(pass)
 	default:
 		return Helper, inTest
 	}
 }
 
-// servers names, for each generated API client, the handler that serves its API: a test of that
+// Servers names, for each generated API client, the handler that serves its API: a test of that
 // handler exercises the API, and a write through it is the operation under test. The test of a
 // handler is an external test package that reaches it through the harness's server, so the
 // handler is not one of its imports.
-var servers = map[string]string{
+var Servers = map[string]string{
 	"gen/site":     "internal/api/site",
 	"gen/external": "internal/api/external",
 	"gen/collect":  "internal/api/collect",

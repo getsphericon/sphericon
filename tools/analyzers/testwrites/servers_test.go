@@ -1,4 +1,4 @@
-package testwrites
+package testwrites_test
 
 import (
 	"go/parser"
@@ -12,14 +12,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/tools/analyzers/testwrites"
 	"github.com/getsphericon/sphericon/tools/analyzers/tier"
 )
 
-// TestEachServerImportsTheClientItServes keeps servers in step with the code: a handler named there
+// TestEachServerImportsTheClientItServes keeps testwrites.Servers in step with the code: a handler named there
 // imports the generated package of the API it serves, so a renamed or moved one fails here.
 func TestEachServerImportsTheClientItServes(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
-	for client, handler := range servers {
+	for client, handler := range testwrites.Servers {
 		t.Run(client, func(t *testing.T) {
 			imports := importsOf(t, filepath.Join(root, handler))
 			assert.Contains(t, imports, tier.Module+client)
