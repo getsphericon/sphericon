@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // PendingSignup is a Sign-in provider's sign-up held until the person answers the Sign-up items
@@ -42,6 +44,7 @@ func (PendingSignup) Fields() []ent.Field {
 			Immutable(),
 		// The provider's trusted email, the address the User gets.
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Immutable(),
 		// The provider's name of the person, "" when it gave none.

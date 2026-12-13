@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // PendingSignup is the model entity for the PendingSignup schema.
@@ -27,7 +28,7 @@ type PendingSignup struct {
 	// Subject holds the value of the "subject" field.
 	Subject string `json:"-"`
 	// Email holds the value of the "email" field.
-	Email string `json:"email,omitempty"`
+	Email emailaddress.Address `json:"email,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// InvitationID holds the value of the "invitation_id" field.
@@ -120,7 +121,7 @@ func (_m *PendingSignup) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
-				_m.Email = value.String
+				_m.Email = emailaddress.Address(value.String)
 			}
 		case pendingsignup.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -194,7 +195,7 @@ func (_m *PendingSignup) String() string {
 	builder.WriteString("subject=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("email=")
-	builder.WriteString(_m.Email)
+	builder.WriteString(fmt.Sprintf("%v", _m.Email))
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)

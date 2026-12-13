@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -36,7 +37,7 @@ type ProfileChange struct {
 // hold, so the composition root hands it to New. Every step that asks for the current password
 // takes it (ProveIdentity, ChangeProfile, Requests.EmailChange).
 func (a *Module) provePassword(ctx context.Context, u *ent.User, password string) error {
-	return a.prover.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email, PasswordHash: u.PasswordHash, Password: password})
+	return a.prover.ProvePassword(ctx, login.ProvePasswordInput{Address: u.Email.String(), PasswordHash: u.PasswordHash, Password: password})
 }
 
 // ErrIdentityProofRequired is a step that asks for the password, of a User who has none and
@@ -105,7 +106,7 @@ var ErrNewEmailSame = validation.RefuseField(fieldname.NewEmail, "users: the new
 // NewEmailFor is the address the User u asks to change their login email to, typed as it was: in
 // its Email case, refused as a *validation.FieldsError when it is no address
 // (validation.AccountEmail), and ErrNewEmailSame when it is the User's own.
-func NewEmailFor(u *ent.User, typed string) (string, error) {
+func NewEmailFor(u *ent.User, typed string) (emailaddress.Address, error) {
 	email, err := validation.AccountEmail(fieldname.NewEmail, typed)
 	if err != nil {
 		return "", formLabels.Fields(err)

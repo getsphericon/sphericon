@@ -73,7 +73,7 @@ func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, pub events.
 	if err := m.users.RecordActionOnUser(ctx, tx, users.ActionOnUser{Actor: actor, User: u, Action: events.ActionUserSecondFactorReset}); err != nil {
 		return err
 	}
-	return pub.Publish(ctx, &events.SecondFactorReset{UserID: u.ID, Email: u.Email})
+	return pub.Publish(ctx, &events.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
 }
 
 // ClearFactorAndPasskeysIn clears whatever Second factor, Recovery codes and Passkeys the User holds on the

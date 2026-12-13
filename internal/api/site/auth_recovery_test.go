@@ -197,7 +197,7 @@ func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "invalid or expired confirmation link", refused.Detail.Value)
 			john := userByEmail(t, env, fixtures.OwnerJohnEmail)
-			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email)
+			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email.String())
 		})
 	}
 }

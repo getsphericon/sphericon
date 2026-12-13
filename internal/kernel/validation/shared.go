@@ -112,8 +112,8 @@ func Email(field, raw string) (string, error) {
 
 // AccountEmail is Email for the address of an account (a User's, an Invitation's, a Staff
 // member's), which a person must be able to receive mail at: IsAccountEmail refuses the rest.
-func AccountEmail(field, raw string) (string, error) {
-	address, err := Email(field, raw)
+func AccountEmail(field, raw string) (emailaddress.Address, error) {
+	address, err := ParseEmail(field, raw)
 	if err != nil {
 		return "", err
 	}

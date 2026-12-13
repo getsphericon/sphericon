@@ -19,7 +19,7 @@ func TestOwnersAreTheOwnerMembershipsWithTheirUsers(t *testing.T) {
 	owners, err := testhelper.Module[*memberships.Module](env).Owners(t.Context(), env.DB.Scoped(fixtures.InitechID))
 	require.NoError(t, err)
 
-	emails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email })
+	emails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })
 	assert.ElementsMatch(t, []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenEmail}, emails)
 }
 

@@ -42,7 +42,7 @@ func TestAConfirmedEmailChangeContinuesTheUsersCurrentSession(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, confirmed.Continues)
-	assert.Equal(t, "john.new@example.com", confirmed.User.Email)
+	assert.Equal(t, "john.new@example.com", confirmed.User.Email.String())
 	assert.Equal(t, r.john.SessionEpoch+1, confirmed.User.SessionEpoch)
 }
 
@@ -65,7 +65,7 @@ func TestAConfirmedEmailChangeContinuesNoOtherSession(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.False(t, confirmed.Continues)
-			assert.Equal(t, "john.new@example.com", confirmed.User.Email)
+			assert.Equal(t, "john.new@example.com", confirmed.User.Email.String())
 		})
 	}
 }

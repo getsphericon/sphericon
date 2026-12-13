@@ -66,5 +66,5 @@ func (m *Module) ApplyDeletion(ctx context.Context, tx *ent.Client, d *Deletion)
 	if err := tx.User.DeleteOneID(d.user.ID).Exec(ctx); err != nil {
 		return err
 	}
-	return m.bus.PublishIn(ctx, tx, &events.UserDeleted{UserID: d.user.ID, Email: d.user.Email})
+	return m.bus.PublishIn(ctx, tx, &events.UserDeleted{UserID: d.user.ID, Email: d.user.Email.String()})
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -136,7 +137,7 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.surveyDue(), Consents: consents}, in.Password)
 	}
 
-	schedule, err := cfg.Budget.TakeVerification(ctx, email)
+	schedule, err := cfg.Budget.TakeVerification(ctx, email.String())
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -156,11 +157,11 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	// User draws the same browser, and the notice to its owner carries no token.
 	browser, browserHash := newBrowser()
 	var request events.DomainEvent = &events.LinkRequested{
-		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email,
+		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email.String(),
 		BrowserHash: browserHash, SessionEpoch: usr.SessionEpoch, Deliver: true,
 	}
 	if usr.EmailVerifiedAt != nil {
-		request = &events.AddressClaimed{Email: usr.Email, Deliver: true}
+		request = &events.AddressClaimed{Email: usr.Email.String(), Deliver: true}
 	}
 	if !cfg.SystemSender && usr.EmailVerifiedAt == nil {
 		// The operator's alert: links requested after a sender is configured go out.
@@ -199,11 +200,11 @@ func (m *Module) requireOpenFirst(ctx context.Context) error {
 // domain whose verdict is no mail are refused on the email. An unknown verdict (a DNS timeout) is
 // accepted, and so is a role address. It is a step of its own, before the mail budget is taken;
 // a Sign-in provider sign-up, whose address the provider proved, never calls it.
-func (m *Module) checkAddress(ctx context.Context, email string) error {
-	if slices.Contains(addresscheck.Flags(email), addresscheck.Disposable) {
+func (m *Module) checkAddress(ctx context.Context, email emailaddress.Address) error {
+	if slices.Contains(addresscheck.Flags(email.String()), addresscheck.Disposable) {
 		return ErrEmailDisposable
 	}
-	domain := addresscheck.Domain(email)
+	domain := email.Domain()
 	if addresscheck.Domains(ctx, m.signUp.Mail, []string{domain})[domain] == addresscheck.NoMail {
 		return ErrEmailDomainNoMail
 	}
@@ -230,7 +231,7 @@ func (m *Module) lookupUser(ctx context.Context, email string) (*ent.User, bool,
 // writes once, so the work does not say which one it took.
 func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	email := n.Email
-	usr, found, err := m.lookup(ctx, email)
+	usr, found, err := m.lookup(ctx, email.String())
 	if err != nil {
 		return nil, err
 	}
@@ -241,7 +242,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		}
 		// Two Sign-ups of one new address raced: the loser finds the winner's User and goes on
 		// as a repeated Sign-up, replacing the winner's password too (ADR 0030).
-		usr, found, err = m.lookup(ctx, email)
+		usr, found, err = m.lookup(ctx, email.String())
 		if err != nil {
 			return nil, err
 		}

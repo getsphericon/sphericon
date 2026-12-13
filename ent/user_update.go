@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -60,13 +61,13 @@ func (_u *UserUpdate) SetNillableName(v *string) *UserUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *UserUpdate) SetEmail(v string) *UserUpdate {
+func (_u *UserUpdate) SetEmail(v emailaddress.Address) *UserUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *UserUpdate) SetNillableEmail(v *string) *UserUpdate {
+func (_u *UserUpdate) SetNillableEmail(v *emailaddress.Address) *UserUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -622,7 +623,7 @@ func (_u *UserUpdate) check() error {
 		}
 	}
 	if v, ok := _u.mutation.Email(); ok {
-		if err := user.EmailValidator(v); err != nil {
+		if err := user.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
 		}
 	}
@@ -1175,13 +1176,13 @@ func (_u *UserUpdateOne) SetNillableName(v *string) *UserUpdateOne {
 }
 
 // SetEmail sets the "email" field.
-func (_u *UserUpdateOne) SetEmail(v string) *UserUpdateOne {
+func (_u *UserUpdateOne) SetEmail(v emailaddress.Address) *UserUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *UserUpdateOne) SetNillableEmail(v *string) *UserUpdateOne {
+func (_u *UserUpdateOne) SetNillableEmail(v *emailaddress.Address) *UserUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -1750,7 +1751,7 @@ func (_u *UserUpdateOne) check() error {
 		}
 	}
 	if v, ok := _u.mutation.Email(); ok {
-		if err := user.EmailValidator(v); err != nil {
+		if err := user.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
 		}
 	}

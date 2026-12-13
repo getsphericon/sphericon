@@ -49,5 +49,5 @@ func TestAProviderUserOfAnInvitationIsCreatedWhateverTheSwitch(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.InvitationAcmeColleagueEmail, created.Email)
+	assert.Equal(t, fixtures.InvitationAcmeColleagueEmail, created.Email.String())
 }

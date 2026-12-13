@@ -530,7 +530,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).WithUser().All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, owners)
-	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email })
+	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })
 
 	h.rcv.setStatus(http.StatusGone)
 	require.Error(t, h.deliver(), "river still sees the failed delivery")

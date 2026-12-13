@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 type User struct {
@@ -27,6 +29,7 @@ func (User) Fields() []ent.Field {
 		field.String(NameColumn).
 			NotEmpty(),
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Unique(),
 		field.String("password_hash").

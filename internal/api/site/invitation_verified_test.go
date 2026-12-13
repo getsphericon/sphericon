@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,7 +22,7 @@ func acceptInvitation(t *testing.T, c *siteapi.Client, token string, in *siteapi
 
 func isMemberOfAcme(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
-	u, err := env.DB.User.Query().Where(user.Email(email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(user.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	ok, err := env.Unscoped.Membership.Query().
 		Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())

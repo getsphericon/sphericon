@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -28,7 +28,11 @@ type staffStore struct{ m *Module }
 // Lookup finds a Staff member by email, whatever its case. A second factor always follows a
 // right password: the TOTP is mandatory, enrolled at the first sign-in.
 func (s staffStore) Lookup(ctx context.Context, address string) (login.Account[*ent.StaffMember], bool, error) {
-	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(address)), entstaffmember.DisabledAtIsNil()).Only(ctx)
+	email := typedAddress(address)
+	if email == "" {
+		return login.Account[*ent.StaffMember]{}, false, nil
+	}
+	op, err := s.m.ent.StaffMember.Query().Where(entstaffmember.Email(email), entstaffmember.DisabledAtIsNil()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.StaffMember]{}, false, nil
 	}
@@ -36,6 +40,15 @@ func (s staffStore) Lookup(ctx context.Context, address string) (login.Account[*
 		return login.Account[*ent.StaffMember]{}, false, err
 	}
 	return login.Account[*ent.StaffMember]{Principal: op, PasswordHash: op.PasswordHash, SecondFactor: true}, true, nil
+}
+
+// typedAddress is a typed address in its Email case, empty when it is none: no Staff member holds it.
+func typedAddress(raw string) emailaddress.Address {
+	address, err := emailaddress.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return address
 }
 
 // newLogin builds the login module over the Staff member's adapter (ADR 0020, 0026).
@@ -96,7 +109,7 @@ func (m *Module) enrolment(op *ent.StaffMember) (*totp.Key, error) {
 	if err != nil {
 		return nil, err
 	}
-	return totp.FromSecret(Issuer, op.Email, string(raw))
+	return totp.FromSecret(Issuer, op.Email.String(), string(raw))
 }
 
 // mintChallenge is the login module's Challenge: a Staff member without a confirmed
@@ -114,7 +127,7 @@ func (m *Module) mintChallenge(ctx context.Context, op *ent.StaffMember) (string
 // prepareEnrolment supplies one pending key to concurrent password steps for the same
 // session epoch. A concurrent credential reset ends the authority of the password check.
 func (m *Module) prepareEnrolment(ctx context.Context, op *ent.StaffMember) error {
-	key, err := totp.New(Issuer, op.Email)
+	key, err := totp.New(Issuer, op.Email.String())
 	if err != nil {
 		return err
 	}
@@ -173,7 +186,7 @@ func (m *Module) parseChallenge(ctx context.Context, challenge string) (login.Pe
 	if err != nil {
 		return login.Pending[*ent.StaffMember]{}, fmt.Errorf("%w: %w", login.ErrNoChallenge, err)
 	}
-	return login.Pending[*ent.StaffMember]{Principal: op, Address: op.Email, Method: users.LoginPassword, Binding: held}, nil
+	return login.Pending[*ent.StaffMember]{Principal: op, Address: op.Email.String(), Method: users.LoginPassword, Binding: held}, nil
 }
 
 // verifyCode is the login module's Verify: the code check in a transaction with the

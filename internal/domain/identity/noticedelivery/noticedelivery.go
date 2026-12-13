@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
@@ -197,7 +198,7 @@ type linkCopy struct {
 }
 
 // addressMoved is the staleness of a link mailed to the User's own address: it moved since.
-func addressMoved(usr *ent.User, e *events.LinkRequested) bool { return e.Email != usr.Email }
+func addressMoved(usr *ent.User, e *events.LinkRequested) bool { return e.Email != usr.Email.String() }
 
 // sessionEnded is the staleness of a link mailed to an address the User asks for, not their own:
 // the session that asked has ended since.
@@ -441,7 +442,7 @@ func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, dead
 		"Deadline":  mailTime(deadline, usr.Timezone),
 		"Link":      pagelinks.AccountSecurity().On(u.cfg.AppURL),
 	}
-	return Notice{To: usr.Email, Subject: i18n.T(subject, data), Text: i18n.T(body, data)}
+	return Notice{To: usr.Email.String(), Subject: i18n.T(subject, data), Text: i18n.T(body, data)}
 }
 
 // mailTime is t as a User's mail prints it: the wall clock in the User time zone (ADR 0068) and the
@@ -537,15 +538,15 @@ func (u *Module) toOwners(ctx context.Context, workspaceID int64, subject, body 
 	var notices []Notice
 	for _, m := range owners {
 		if usr := m.Edges.User; usr != nil && usr.Email != "" {
-			notices = append(notices, Notice{To: usr.Email, Subject: subjectText, Text: bodyText})
+			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: bodyText})
 		}
 	}
 	return notices, nil
 }
 
 // maskedEmail keeps the first character of each part and the top-level domain.
-func maskedEmail(email string) string {
-	local, domain, _ := strings.Cut(email, "@")
+func maskedEmail(email emailaddress.Address) string {
+	local, domain := email.Local(), email.Domain()
 	firstLocal, _ := utf8.DecodeRuneInString(local)
 	firstDomain, _ := utf8.DecodeRuneInString(domain)
 	masked := string(firstLocal) + "***@" + string(firstDomain) + "***"
@@ -555,7 +556,12 @@ func maskedEmail(email string) string {
 	return masked
 }
 func (u *Module) emailChanged(ctx context.Context, e *events.EmailChanged) ([]Notice, error) {
-	body := i18n.T(i18n.EmailEmailChangedIntro, map[string]any{"Email": maskedEmail(e.NewEmail)})
+	// The event carries the address a User holds, already in its Email case.
+	newEmail, err := emailaddress.Parse(e.NewEmail)
+	if err != nil {
+		return nil, err
+	}
+	body := i18n.T(i18n.EmailEmailChangedIntro, map[string]any{"Email": maskedEmail(newEmail)})
 	action := i18n.T(i18n.EmailEmailChangedContact, nil)
 	if e.RecoveryID != 0 {
 		token, err := u.links.EmailRecoveryLink(ctx, e)

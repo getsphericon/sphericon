@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -42,7 +43,7 @@ func TestSiteAuthVerifyNamesEveryFirstWorkspacePersonal(t *testing.T) {
 
 	wsOf := func(email string) (*ent.Workspace, membership.Role) {
 		signUpAndVerify(t, env, "Someone", email, "password123")
-		u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
+		u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
 		require.NoError(t, err)
 		ws, err := env.DB.Workspace.Query().Where(workspace.HasMembershipsWith(membership.UserID(u.ID))).Only(t.Context())
 		require.NoError(t, err)
@@ -81,7 +82,7 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 
 	t.Run("verify answers an expired link as gone, and a broken one as invalid", func(t *testing.T) {
 		past := authtoken.New(signerSecret(t), func() time.Time { return time.Now().Add(-2 * time.Hour) })
-		tok, err := past.Mint(authtoken.PurposeEmailVerify, john.ID, john.PasswordHash, time.Hour, map[string]string{"email": john.Email})
+		tok, err := past.Mint(authtoken.PurposeEmailVerify, john.ID, john.PasswordHash, time.Hour, map[string]string{"email": john.Email.String()})
 		require.NoError(t, err)
 		_, err = c.SiteAuthVerifyEmail(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthVerifyEmailParams{})
 		problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired link is a 410")
@@ -113,13 +114,13 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	})
 
 	t.Run("confirm email change never says the address is in use", func(t *testing.T) {
-		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, john.Email, time.Hour, map[string]string{"new": fixtures.MemberMaryEmail})
+		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, john.Email.String(), time.Hour, map[string]string{"new": fixtures.MemberMaryEmail})
 		require.NoError(t, err)
 		_, err = c.SiteAuthConfirmEmailChange(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthConfirmEmailChangeParams{})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "to the confirmer a Taken address is an invalid link (ADR 0031)")
 		after, err := env.DB.User.Get(ctx, john.ID)
 		require.NoError(t, err)
-		assert.Equal(t, fixtures.OwnerJohnEmail, after.Email)
+		assert.Equal(t, fixtures.OwnerJohnEmail, after.Email.String())
 	})
 }
 

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -50,7 +51,7 @@ func signInToAccept(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.Red
 // acmeRoleOf is the role email holds in Acme; the test fails when the User or the Membership is missing.
 func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
-	u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
 	require.NoError(t, err)
@@ -60,7 +61,7 @@ func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 // pendingInvitationIDs are the ids of the Invitations of email that are not accepted yet.
 func pendingInvitationIDs(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	ids, err := env.Unscoped.Invitation.Query().Where(invitation.Email(email), invitation.AcceptedAtIsNil()).IDs(t.Context())
+	ids, err := env.Unscoped.Invitation.Query().Where(invitation.Email(emailaddress.Address(email)), invitation.AcceptedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -79,7 +80,7 @@ func TestSigninAnInvitationIsAcceptedWithTheMatchingProviderEmailWithTheInvitedR
 	assert.Equal(t, "admin", role, "the Membership has the invited Role")
 	pending := pendingInvitationIDs(t, env, newcomer.Email)
 	assert.Empty(t, pending, "the Invitation is accepted")
-	u, err := env.DB.User.Query().Where(entuser.Email(newcomer.Email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
 	require.NoError(t, err)
 	joined, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
 	require.NoError(t, err)

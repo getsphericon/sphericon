@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -29,7 +30,7 @@ import (
 type store struct{ db *ent.Client }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.db.User.Query().Where(user.Email(emailcase.Of(address))).Only(ctx)
+	u, err := s.db.User.Query().Where(user.Email(emailaddress.Address(emailcase.Of(address)))).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}
@@ -69,7 +70,7 @@ func (f *factor) Parse(ctx context.Context, token string) (login.Pending[*ent.Us
 	if err != nil {
 		return login.Pending[*ent.User]{}, login.ErrNoChallenge
 	}
-	return login.Pending[*ent.User]{Principal: u, Address: u.Email, Method: "password"}, nil
+	return login.Pending[*ent.User]{Principal: u, Address: u.Email.String(), Method: "password"}, nil
 }
 
 func (f *factor) Verify(_ context.Context, _ login.Pending[*ent.User], code string) (login.Verdict, error) {

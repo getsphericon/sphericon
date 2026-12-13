@@ -34,7 +34,7 @@ func (m *Module) InvitationRecipient(ctx context.Context, token string) (string,
 	if err != nil {
 		return "", db.NotFoundAs(err, errInvitationInvalid)
 	}
-	return row.Email, nil
+	return row.Email.String(), nil
 }
 
 // StartActivation stores a new attempt and returns its key. Starting again replaces
@@ -124,7 +124,7 @@ func (m *Module) parseActivation(ctx context.Context, challenge string) (login.P
 	}
 	return login.Pending[*activationAttempt]{
 		Principal: &activationAttempt{id: row.ID},
-		Address:   row.Email,
+		Address:   row.Email.String(),
 		Binding:   hash,
 	}, nil
 }
