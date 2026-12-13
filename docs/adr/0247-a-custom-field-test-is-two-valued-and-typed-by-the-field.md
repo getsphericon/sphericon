@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2608]
+build: [2608, 2625, 2626]
 ---
 
 # A Custom field test is two-valued and typed by the field

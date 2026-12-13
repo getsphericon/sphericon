@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2607]
+build: [2607, 2624]
 ---
 
 # An export stream reads up to the oldest running transaction
