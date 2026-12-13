@@ -42,7 +42,7 @@ func requireMetadataOnly(t *testing.T, w map[string]any) {
 // the session, and the cookie for raw requests.
 func (h *harness) staffSession(t *testing.T) (*staffeeapi.Client, *http.Cookie) {
 	t.Helper()
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	return h.env.StaffEnterpriseWithToken(t, cookie.Value), cookie
 }
 

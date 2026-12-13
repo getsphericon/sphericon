@@ -29,12 +29,11 @@ func newHarnessInHoldWindow(t *testing.T, opts ...testhelper.Option) *harness {
 	return h
 }
 
-// session runs the whole two-step login of an enrolled Staff member on the core surface and
-// returns the session cookie.
-func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {
+// signedIn is the session cookie of an enrolled Staff member for the console calls under test: the
+// Instance's issuer signs it on the harness clock, with no login (a session is a signed token, no row).
+func (h *harness) signedIn(t *testing.T, email string) *http.Cookie {
 	t.Helper()
-	// test writes: the Staff login is the session the console calls under test run in; a session is no fixture row
-	return h.env.StaffSession(t, email, password, secret, h.clock.Now)
+	return h.env.StaffSessionFor(t, email)
 }
 
 func get(t *testing.T, h http.Handler, path string, cookies ...*http.Cookie) *httptest.ResponseRecorder {

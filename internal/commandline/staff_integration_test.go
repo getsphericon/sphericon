@@ -84,8 +84,7 @@ func signedInWithPending(t *testing.T) staffSession {
 	email := fixtures.StaffEnrolledEmail
 	password := fixtures.StaffEnrolledPassword
 	secret := fixtures.StaffEnrolledTotpSecret
-	// test writes: the member's sign-in opens the session the recovery command must end, so it is a step of the scenario
-	cookie := env.StaffSignIn(t, email, password, func() string { return staffCode(t, secret, clock.Now()) })
+	cookie := env.StaffSessionFor(t, email)
 	member := env.StaffWithToken(t, cookie.Value)
 	before, err := member.StaffMeGet(t.Context())
 	require.NoError(t, err)
@@ -93,7 +92,7 @@ func signedInWithPending(t *testing.T) staffSession {
 
 	anonymous := env.StaffAnonymous(t)
 	login := &staffapi.StaffLoginInput{Email: email, Password: password}
-	// test writes: the login leaves the pending challenge the recovery command must end, so it is a step of the scenario
+	// test writes: the login mints the pending challenge the recovery command must end; only a login signs a challenge, no fixture row holds one
 	pending, err := anonymous.StaffAuthLogin(t.Context(), login)
 	require.NoError(t, err)
 	clock.Advance(30 * time.Second)

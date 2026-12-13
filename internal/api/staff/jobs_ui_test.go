@@ -21,7 +21,7 @@ import (
 // forged one or a customer's session cookie is refused before the UI sees the request.
 func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 	h := newHarness(t)
-	session := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	session := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	for _, c := range []struct {
 		name   string
@@ -42,7 +42,7 @@ func TestTheJobQueueUIServesOnlyASignedInStaffMember(t *testing.T) {
 
 func TestStaffWithoutJobsReadCannotOpenTheJobQueue(t *testing.T) {
 	h := newHarness(t)
-	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	session := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 
 	for _, path := range []string{"/staff/jobs", "/staff/jobs/", "/staff/jobs/api/jobs", "/staff/jobs/api/queues", "/staff/job-queue/jobs", "/staff/job-queue/queues"} {
 		res := jobsUI(t, h.env.Server, session, http.MethodGet, path)
@@ -52,14 +52,14 @@ func TestStaffWithoutJobsReadCannotOpenTheJobQueue(t *testing.T) {
 
 func TestStaffWithJobsReadCanListJobsInTheConsole(t *testing.T) {
 	h := newHarness(t)
-	reader := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
+	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
 	response := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs")
 	assert.Equal(t, http.StatusOK, response.Code, response.Body.String())
 }
 
 func TestStaffJobListRefusesAnInvalidCursor(t *testing.T) {
 	h := newHarness(t)
-	session := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
+	session := h.signedIn(t, fixtures.StaffJobsReaderEmail)
 	reader := h.env.StaffWithToken(t, session.Value)
 	_, err := reader.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{Cursor: staffapi.NewOptString("not a cursor")})
 	requireProblem(t, err, http.StatusBadRequest)
@@ -67,7 +67,7 @@ func TestStaffJobListRefusesAnInvalidCursor(t *testing.T) {
 
 func TestStaffCannotDeleteARunningJob(t *testing.T) {
 	h := newHarness(t)
-	session := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	session := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	operator := h.env.StaffWithToken(t, session.Value)
 	h.env.EnqueueRunningJob(t, jobs.ReleaseCheckArgs{})
 	list, err := operator.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{State: staffapi.NewOptString("running")})
@@ -80,9 +80,9 @@ func TestStaffCannotDeleteARunningJob(t *testing.T) {
 
 func TestTheJobQueueAPIRequiresEachActionGrant(t *testing.T) {
 	h := newHarness(t)
-	reader := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
-	retrier := h.session(t, fixtures.StaffJobsRetrierEmail, fixtures.StaffJobsRetrierPassword, fixtures.StaffJobsRetrierTotpSecret)
-	operator := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
+	retrier := h.signedIn(t, fixtures.StaffJobsRetrierEmail)
+	operator := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	for _, test := range []struct {
 		method, path              string
@@ -113,8 +113,8 @@ func TestTheStaffJobQueueExposesRetryOnlyToStaffWhoCanUseIt(t *testing.T) {
 	h := newHarness(t)
 	job := jobs.ReleaseCheckArgs{}
 	h.env.EnqueueDiscardedJob(t, job)
-	readerSession := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
-	retrierSession := h.session(t, fixtures.StaffJobsRetrierEmail, fixtures.StaffJobsRetrierPassword, fixtures.StaffJobsRetrierTotpSecret)
+	readerSession := h.signedIn(t, fixtures.StaffJobsReaderEmail)
+	retrierSession := h.signedIn(t, fixtures.StaffJobsRetrierEmail)
 	reader := h.env.StaffWithToken(t, readerSession.Value)
 	retrier := h.env.StaffWithToken(t, retrierSession.Value)
 
@@ -149,7 +149,7 @@ func TestTheStaffJobQueueExposesRetryOnlyToStaffWhoCanUseIt(t *testing.T) {
 
 func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	h := newHarness(t)
-	reader := h.session(t, fixtures.StaffJobsReaderEmail, fixtures.StaffJobsReaderPassword, fixtures.StaffJobsReaderTotpSecret)
+	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
 	job := jobs.DeliverWebhookArgs{
 		Workspace: workspace,

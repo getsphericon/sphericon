@@ -238,7 +238,7 @@ func TestOnlyOneCompetingStaffActivationConsumesTheInvitation(t *testing.T) {
 func TestStaffInvitationActionsAndInitialGrantsAreIndependentlyAuthorized(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
 	inviter := h.console(t)
-	readerCookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	readerCookie := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	reader := h.env.StaffWithToken(t, readerCookie.Value)
 	req := &staffapi.StaffInvitationInput{Email: "limited-staff@example.com", Permissions: []staffapi.StaffPermission{
 		staffapi.StaffPermissionStaffInvitationsCreate,

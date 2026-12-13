@@ -97,7 +97,7 @@ func TestStaffGrantAndDisableRequireRecentTOTP(t *testing.T) {
 func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
 	manager := h.console(t)
-	first := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	first := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	reader := h.env.StaffWithToken(t, first.Value)
 	disable := staffapi.StaffMembersDisableParams{ID: testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)}
 	requireProblem(t, reader.StaffMembersDisable(t.Context(), disable), http.StatusForbidden)
@@ -116,7 +116,7 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	require.NoError(t, err)
 
 	h.clock.Advance(time.Minute)
-	second := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	second := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	challenge := h.challenge(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword)
 	h.clock.Advance(time.Minute)
 	require.NoError(t, manager.StaffMembersDisable(t.Context(), disable))
@@ -213,7 +213,7 @@ func TestConcurrentStaffRevokeAndDisableKeepAnAccessManager(t *testing.T) {
 
 func (h *harness) staffReader(t *testing.T) *staffapi.Client {
 	t.Helper()
-	token := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	token := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	return h.env.StaffWithToken(t, token.Value)
 }
 

@@ -43,7 +43,7 @@ func TestAResetTOTPRefusesTheOldAuthenticator(t *testing.T) {
 
 func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	// test writes: resetting the TOTP is the operation under test
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
@@ -61,7 +61,7 @@ func TestResettingAnUnknownStaffIsRefused(t *testing.T) {
 // A lost TOTP is recoverable only through the CLI: no web route resets it.
 func TestNoEndpointResetsATOTP(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	for _, path := range []string{"/staff/auth/reset-totp", "/staff/auth/reset", "/staff/totp/reset", "/staff/me/totp"} {
 		rec := post(t, h.env.Server, path, `{"email":"`+fixtures.StaffEnrolledEmail+`"}`)
