@@ -1,0 +1,88 @@
+package emailaddress_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"golang.org/x/net/idna"
+	"pgregory.net/rapid"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+)
+
+// An ASCII address is read in its Email case whatever its padding and case.
+func TestParseReadsAnASCIIAddressWhateverItsPaddingAndCase(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		address := rapid.StringMatching(`[a-z0-9]{1,12}@[a-z0-9]{1,12}\.[a-z]{2,6}`).Draw(rt, "address")
+		cased := rapid.SampledFrom([]string{address, strings.ToUpper(address)}).Draw(rt, "case")
+		pad := rapid.StringMatching(`[ \t]{0,3}`).Draw(rt, "pad")
+
+		got, err := emailaddress.Parse(pad + cased + pad)
+
+		require.NoError(rt, err)
+		require.Equal(rt, address, got.String())
+	})
+}
+
+// A Unicode domain becomes its idna.Lookup ASCII form, and the result is its own Email case.
+func TestParseConvertsAUnicodeDomainToItsLookupForm(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		local := rapid.StringMatching(`[a-z0-9]{1,12}`).Draw(rt, "local")
+		label := rapid.StringMatching(`[a-zäöüéа-я0-9]{1,10}`).Draw(rt, "label")
+		domain := label + "." + rapid.SampledFrom([]string{"рф", "com", "de"}).Draw(rt, "tld")
+		ascii, convErr := idna.Lookup.ToASCII(domain)
+		require.NoError(rt, convErr, "the generated domains convert")
+
+		got, err := emailaddress.Parse(local + "@" + domain)
+
+		require.NoError(rt, err)
+		require.Equal(rt, local+"@"+ascii, got.String())
+		require.Equal(rt, ascii, got.Domain())
+		require.Equal(rt, local, got.Local())
+		again, err := emailaddress.Parse(got.String())
+		require.NoError(rt, err)
+		require.Equal(rt, got, again)
+	})
+}
+
+// firstAndSecondRead is what Parse gives raw, and what it gives its own result: "" for a refusal.
+func firstAndSecondRead(raw string) (first, second string) {
+	got, err := emailaddress.Parse(raw)
+	if err != nil {
+		return "", ""
+	}
+	again, _ := emailaddress.Parse(got.String())
+	return got.String(), again.String()
+}
+
+// Whatever comes in, Parse reads an address that is its own Email case, or refuses it as required
+// or invalid.
+func TestParseReadsOrRefusesWhateverComesIn(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		raw := rapid.String().Draw(rt, "raw")
+
+		first, second := firstAndSecondRead(raw)
+		_, err := emailaddress.Parse(raw)
+
+		require.Equal(rt, first, second)
+		require.Contains(rt, []error{nil, emailaddress.ErrRequired, emailaddress.ErrInvalid}, err, "%q", raw)
+	})
+}
+
+func TestParseRefusals(t *testing.T) {
+	_, err := emailaddress.Parse("  \t")
+	assert.ErrorIs(t, err, emailaddress.ErrRequired)
+	for _, raw := range []string{"no-at", "a@b@c.com", "Anna <a@b.com>", "a@" + strings.Repeat("a", 330) + ".com", "a@xn--.com", "a@exa mple.com"} {
+		_, err := emailaddress.Parse(raw)
+		assert.ErrorIs(t, err, emailaddress.ErrInvalid, raw)
+	}
+}
+
+func TestParseExample(t *testing.T) {
+	got, err := emailaddress.Parse(" Info@ПРИМЕР.рф ")
+	require.NoError(t, err)
+	assert.Equal(t, "info@xn--e1afmkfd.xn--p1ai", got.String())
+	assert.Equal(t, "xn--e1afmkfd.xn--p1ai", got.Domain())
+}

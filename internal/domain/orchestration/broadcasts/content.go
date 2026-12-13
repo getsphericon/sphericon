@@ -70,17 +70,20 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 	if err != nil {
 		return err
 	}
+	fromEmail := c.FromEmail
 	if setsFrom(c.FromEmail, nil) {
-		if err := checkFrom(ctx, s, *c.FromEmail); err != nil {
+		from, err := checkFrom(ctx, s, *c.FromEmail)
+		if err != nil {
 			return err
 		}
+		fromEmail = &from
 	}
 	q.SetSubject(lo.FromPtr(c.Subject)).
 		SetPreviewText(c.PreviewText).
 		SetStyle(&style).
 		SetBody(body).
 		SetNillableFromName(c.FromName).
-		SetNillableFromEmail(c.FromEmail)
+		SetNillableFromEmail(fromEmail)
 	if len(c.Doc) > 0 {
 		q.SetDoc(c.Doc)
 	}
@@ -132,9 +135,11 @@ func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped,
 	fromName := blankToClear(c.FromName.Map(strings.TrimSpace))
 	fromEmail := blankToClear(c.FromEmail.Map(strings.TrimSpace))
 	if from, ok := fromEmail.Get(); ok && setsFrom(&from, cur.FromEmail) {
-		if err := checkFrom(ctx, s, from); err != nil {
+		checked, err := checkFrom(ctx, s, from)
+		if err != nil {
 			return err
 		}
+		fromEmail = patch.Set(checked)
 	}
 	fromName.Apply(u.SetFromName, u.ClearFromName)
 	fromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)

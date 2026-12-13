@@ -2,7 +2,8 @@ package messaging
 
 import (
 	"errors"
-	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ErrUnverifiedSendingDomain is returned by the send path when a workspace
@@ -12,9 +13,11 @@ import (
 // automation surfaces.
 var ErrUnverifiedSendingDomain = errors.New("the sending domain of the From is not verified")
 
-// DomainOf returns the lower-cased domain of an email address, or "" when there
-// is no single "@".
+// DomainOf returns the ASCII domain of an email address, or "" when it is no address.
 func DomainOf(email string) string {
-	_, domain, _ := strings.CutLast(email, "@")
-	return strings.ToLower(domain)
+	address, err := emailaddress.Parse(email)
+	if err != nil {
+		return ""
+	}
+	return address.Domain()
 }

@@ -1,12 +1,12 @@
 package validation
 
 import (
-	"net/mail"
+	"errors"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -90,21 +90,24 @@ func UserName(raw string) (string, error) {
 	return name, nil
 }
 
-// Email is the rule of a stored address, refused on the request field named field: it is put in
-// its Email case, and refused when it is blank, longer than the contract's EmailAddress or no
-// single bare address.
-func Email(field, raw string) (string, error) {
-	address := emailcase.Of(raw)
-	if address == "" {
+// ParseEmail is the rule of a stored address, refused on the request field named field: it is
+// put in its Email case (domain in ASCII), and refused when it is blank, longer than the
+// contract's EmailAddress, no single bare address, or its domain does not convert (ADR 0244).
+func ParseEmail(field, raw string) (emailaddress.Address, error) {
+	address, err := emailaddress.Parse(raw)
+	switch {
+	case errors.Is(err, emailaddress.ErrRequired):
 		return "", ErrEmailRequired.On(field)
-	}
-	if len(address) > bounds.EmailAddressMaxLength {
-		return "", ErrEmailInvalid.On(field)
-	}
-	if parsed, err := mail.ParseAddress(address); err != nil || parsed.Address != address {
+	case err != nil:
 		return "", ErrEmailInvalid.On(field)
 	}
 	return address, nil
+}
+
+// Email is ParseEmail's address as a string.
+func Email(field, raw string) (string, error) {
+	address, err := ParseEmail(field, raw)
+	return address.String(), err
 }
 
 // AccountEmail is Email for the address of an account (a User's, an Invitation's, a Staff
