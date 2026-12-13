@@ -3839,3 +3839,17 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackChannels: a Workspace of its own for the SMS and Telegram Broadcasts to Destinations that refused or agreed to
+# tracking (internal/jobs/tracking_consent_channels_test.go): a Twilio account and a bot, each with the Contacts of its
+# Segments and the consent a Destination recorded.
+- id: 1020001 # fixture: TrackChannels
+  revision: 1
+  name: Track channels
+  collect_key: omck_test_trackchannels_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3290,3 +3290,32 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 170}}'
   updated_at: '{{daysAgo 170}}'
+# TrackChannels: its Twilio account and its Telegram bot (internal/jobs/tracking_consent_channels_test.go), which the test adds to the fakes.
+- id: 1020001 # fixture: IntegrationTrackChannelsSms
+  revision: 1
+  ingest_key: omik_test_integrationtrackchannelssms
+  name: Track channels Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020001\",\"secret\":\"fixturetrackchannelstwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002 # fixture: IntegrationTrackChannelsTelegram
+  revision: 1
+  ingest_key: omik_test_integrationtrackchannelstelegram
+  name: Track channels bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\",\"bot_id\":9602,\"username\":\"trackchannels_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-trackchannels-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

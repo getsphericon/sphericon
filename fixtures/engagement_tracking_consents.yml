@@ -309,3 +309,29 @@
   workspace_id: 1020000
   created_at: '2026-01-07 00:00:00'
   updated_at: '2026-01-07 00:00:00'
+# TrackChannels: Rho's phone refused tracking and Gus's agreed to it; Ben's chat refused it, Fay's recorded nothing
+# (internal/jobs/tracking_consent_channels_test.go).
+- id: 1020001 # fixture: TrackingRefuserRho
+  channel: sms
+  destination: '+16175551020002'
+  state: denied
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 1020002 # fixture: TrackingGranterGus
+  channel: sms
+  destination: '+16175551020003'
+  state: granted
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 1020003 # fixture: TrackingRefuserBenChat
+  channel: telegram
+  destination: '10200041'
+  state: denied
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'

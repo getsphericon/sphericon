@@ -4129,6 +4129,22 @@ const (
 	BroadcastThrottledHeldName = "Throttled Held"
 	// BroadcastThrottledHeldSubject is from fixtures/broadcasts.
 	BroadcastThrottledHeldSubject = "Hello from Throttled Held"
+	// BroadcastTrackChannelsSmsLinksID is from fixtures/broadcasts.
+	BroadcastTrackChannelsSmsLinksID = 1020000
+	// BroadcastTrackChannelsSmsLinksName is from fixtures/broadcasts.
+	BroadcastTrackChannelsSmsLinksName = "Track channels SmsLinks"
+	// BroadcastTrackChannelsSmsUntrackedID is from fixtures/broadcasts.
+	BroadcastTrackChannelsSmsUntrackedID = 1020001
+	// BroadcastTrackChannelsSmsUntrackedName is from fixtures/broadcasts.
+	BroadcastTrackChannelsSmsUntrackedName = "Track channels SmsUntracked"
+	// BroadcastTrackChannelsTelegramClicksID is from fixtures/broadcasts.
+	BroadcastTrackChannelsTelegramClicksID = 1020002
+	// BroadcastTrackChannelsTelegramClicksName is from fixtures/broadcasts.
+	BroadcastTrackChannelsTelegramClicksName = "Track channels TelegramClicks"
+	// BroadcastTrackChannelsTelegramRichID is from fixtures/broadcasts.
+	BroadcastTrackChannelsTelegramRichID = 1020003
+	// BroadcastTrackChannelsTelegramRichName is from fixtures/broadcasts.
+	BroadcastTrackChannelsTelegramRichName = "Track channels TelegramRich"
 	// BroadcastUmbrellaTestSendsID is from fixtures/broadcasts.
 	BroadcastUmbrellaTestSendsID = 7345
 	// BroadcastUmbrellaTestSendsName is from fixtures/broadcasts.
@@ -6297,6 +6313,18 @@ const (
 	ContactThrottledCatEmail = "cat@throttled.example.com"
 	// ContactThrottledCatID is from fixtures/contacts.
 	ContactThrottledCatID = 946213
+	// ContactTrackChannelsBenID is from fixtures/contacts.
+	ContactTrackChannelsBenID = 1020004
+	// ContactTrackChannelsFayID is from fixtures/contacts.
+	ContactTrackChannelsFayID = 1020005
+	// ContactTrackChannelsGusID is from fixtures/contacts.
+	ContactTrackChannelsGusID = 1020003
+	// ContactTrackChannelsGusPhone is from fixtures/contacts.
+	ContactTrackChannelsGusPhone = "+16175551020003"
+	// ContactTrackChannelsRhoID is from fixtures/contacts.
+	ContactTrackChannelsRhoID = 1020002
+	// ContactTrackChannelsRhoPhone is from fixtures/contacts.
+	ContactTrackChannelsRhoPhone = "+16175551020002"
 	// ContactTrackConsentTessEmail is from fixtures/contacts.
 	ContactTrackConsentTessEmail = "tess@trackconsent.example"
 	// ContactTrackConsentTessID is from fixtures/contacts.
@@ -10527,6 +10555,22 @@ const (
 	IntegrationThrottledDefaultName = "Throttled SMTP"
 	// IntegrationThrottledDefaultProvider is from fixtures/integrations.
 	IntegrationThrottledDefaultProvider = "smtp"
+	// IntegrationTrackChannelsSmsID is from fixtures/integrations.
+	IntegrationTrackChannelsSmsID = 1020001
+	// IntegrationTrackChannelsSmsIngestKey is from fixtures/integrations.
+	IntegrationTrackChannelsSmsIngestKey = "omik_test_integrationtrackchannelssms"
+	// IntegrationTrackChannelsSmsName is from fixtures/integrations.
+	IntegrationTrackChannelsSmsName = "Track channels Twilio"
+	// IntegrationTrackChannelsSmsProvider is from fixtures/integrations.
+	IntegrationTrackChannelsSmsProvider = "twilio"
+	// IntegrationTrackChannelsTelegramID is from fixtures/integrations.
+	IntegrationTrackChannelsTelegramID = 1020002
+	// IntegrationTrackChannelsTelegramIngestKey is from fixtures/integrations.
+	IntegrationTrackChannelsTelegramIngestKey = "omik_test_integrationtrackchannelstelegram"
+	// IntegrationTrackChannelsTelegramName is from fixtures/integrations.
+	IntegrationTrackChannelsTelegramName = "Track channels bot"
+	// IntegrationTrackChannelsTelegramProvider is from fixtures/integrations.
+	IntegrationTrackChannelsTelegramProvider = "telegram"
 	// IntegrationTrackConsentAutomationID is from fixtures/integrations.
 	IntegrationTrackConsentAutomationID = 1020000
 	// IntegrationTrackConsentAutomationIngestKey is from fixtures/integrations.
@@ -13667,6 +13711,18 @@ const (
 	SegmentThrottledAllID = 946200
 	// SegmentThrottledAllName is from fixtures/segments.
 	SegmentThrottledAllName = "All contacts"
+	// SegmentTrackChannelsChatID is from fixtures/segments.
+	SegmentTrackChannelsChatID = 1020002
+	// SegmentTrackChannelsChatName is from fixtures/segments.
+	SegmentTrackChannelsChatName = "Lives in Chat"
+	// SegmentTrackChannelsGrantID is from fixtures/segments.
+	SegmentTrackChannelsGrantID = 1020001
+	// SegmentTrackChannelsGrantName is from fixtures/segments.
+	SegmentTrackChannelsGrantName = "Lives in Grant"
+	// SegmentTrackChannelsRefusalID is from fixtures/segments.
+	SegmentTrackChannelsRefusalID = 1020000
+	// SegmentTrackChannelsRefusalName is from fixtures/segments.
+	SegmentTrackChannelsRefusalName = "Lives in Refusal"
 	// SegmentTyrellTextableID is from fixtures/segments.
 	SegmentTyrellTextableID = 7500
 	// SegmentTyrellTextableName is from fixtures/segments.
@@ -14080,7 +14136,7 @@ const (
 	// SendingDomainThrottledID is from fixtures/sending_domains.
 	SendingDomainThrottledID = 946200
 	// SendingDomainTrackConsentDomain is from fixtures/sending_domains.
-	SendingDomainTrackConsentDomain = "trackconsent.example"
+	SendingDomainTrackConsentDomain = "codebasics.dev"
 	// SendingDomainTrackConsentID is from fixtures/sending_domains.
 	SendingDomainTrackConsentID = 1020000
 	// SendingDomainUmbrellaDomain is from fixtures/sending_domains.
@@ -14127,6 +14183,8 @@ const (
 	SendingWindowLacunaSMSID = 1096
 	// SendingWindowOrDatedSMSID is from fixtures/sending_windows.
 	SendingWindowOrDatedSMSID = 939001
+	// SendingWindowTrackChannelsSMSID is from fixtures/sending_windows.
+	SendingWindowTrackChannelsSMSID = 1020001
 	// ServiceCredentialDomainsReaderID is from fixtures/service_credentials.
 	ServiceCredentialDomainsReaderID = 7101
 	// ServiceCredentialDomainsReaderName is from fixtures/service_credentials.
@@ -15471,6 +15529,12 @@ const (
 	TokyoOwnerName = "Tokyo owner"
 	// TokyoOwnerPassword is from fixtures/users.
 	TokyoOwnerPassword = "password"
+	// TrackChannelsCollectKey is from fixtures/workspaces.
+	TrackChannelsCollectKey = "omck_test_trackchannels_collect_key"
+	// TrackChannelsID is from fixtures/workspaces.
+	TrackChannelsID = 1020001
+	// TrackChannelsName is from fixtures/workspaces.
+	TrackChannelsName = "Track channels"
 	// TrackConsentAutomationCollectKey is from fixtures/workspaces.
 	TrackConsentAutomationCollectKey = "omck_test_trackconsentautomation_collect_key"
 	// TrackConsentAutomationID is from fixtures/workspaces.
@@ -15617,10 +15681,22 @@ const (
 	TrackingDomainServingHost = "t.umbrella.test"
 	// TrackingDomainServingID is from fixtures/tracking_domains.
 	TrackingDomainServingID = 10
+	// TrackingGranterGusDestination is from fixtures/engagement_tracking_consents.
+	TrackingGranterGusDestination = "+16175551020003"
+	// TrackingGranterGusID is from fixtures/engagement_tracking_consents.
+	TrackingGranterGusID = 1020002
+	// TrackingRefuserBenChatDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserBenChatDestination = "10200041"
+	// TrackingRefuserBenChatID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserBenChatID = 1020003
 	// TrackingRefuserEmailDestination is from fixtures/engagement_tracking_consents.
 	TrackingRefuserEmailDestination = "rita@initech.test"
 	// TrackingRefuserEmailID is from fixtures/engagement_tracking_consents.
 	TrackingRefuserEmailID = 3
+	// TrackingRefuserRhoDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserRhoDestination = "+16175551020002"
+	// TrackingRefuserRhoID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserRhoID = 1020001
 	// TrackingRefuserSMSDestination is from fixtures/engagement_tracking_consents.
 	TrackingRefuserSMSDestination = "+14155550302"
 	// TrackingRefuserSMSID is from fixtures/engagement_tracking_consents.
