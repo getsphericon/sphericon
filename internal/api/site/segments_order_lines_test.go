@@ -85,7 +85,9 @@ func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testin
 func TestALineFilterMatchesTheBrandVariantCategoryQuantityAndPriceOfALine(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SegLinesAttrsMemberEmail)
-	count := func(filter string) int32 { return previewCountIn(t, c, fixtures.SegLinesAttrsID, orderWithLine(filter)) }
+	count := func(filter string) int32 {
+		return previewCountIn(t, c, fixtures.SegLinesAttrsID, orderWithLine(filter))
+	}
 
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("brand", "eq", "Acme"))))
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("variant", "eq", "XL"))))
