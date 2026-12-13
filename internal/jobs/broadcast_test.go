@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -41,7 +42,7 @@ type fakeSender struct {
 
 // DefaultFrom is on the fixtures' verified Sending domain, so sends without an
 // explicit From pass the verified-domain gate.
-func (f *fakeSender) DefaultFrom() (address, name string) {
+func (f *fakeSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
@@ -58,7 +59,7 @@ func (f *fakeSender) recipients() []string {
 // erroringSender fails every send, to exercise the delivery-failure path.
 type erroringSender struct{}
 
-func (erroringSender) DefaultFrom() (address, name string) {
+func (erroringSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
@@ -326,7 +327,7 @@ type refusingSender struct {
 	to    []string
 }
 
-func (*refusingSender) DefaultFrom() (address, name string) {
+func (*refusingSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 

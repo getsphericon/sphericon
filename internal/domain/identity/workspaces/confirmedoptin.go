@@ -4,6 +4,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -15,7 +16,7 @@ import (
 // address) is fixed by sphericon.
 type ConfirmationEmail struct {
 	// FromEmail is "" while the email is not set up.
-	FromEmail string
+	FromEmail emailaddress.Address
 	FromName  string
 	Subject   string
 	Intro     string
@@ -32,7 +33,7 @@ type ConfirmationEmailDefaults struct {
 // ConfirmationEmailSettings is the confirmation email as a person edits it: what the Workspace
 // stores, nil where it keeps the default, beside the defaults and the Workspace's revision.
 type ConfirmationEmailSettings struct {
-	FromEmail *string
+	FromEmail *emailaddress.Address
 	FromName  *string
 	Subject   *string
 	Intro     *string

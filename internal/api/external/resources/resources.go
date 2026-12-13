@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"strconv"
 	"time"
@@ -343,6 +344,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
+// goverter:extend nilAddress
 // goverter:extend nilTimeZone
 // goverter:extend nilCountry
 // goverter:extend nilLocale
@@ -1486,6 +1488,11 @@ func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageSt
 
 func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)
+}
+
+// nilAddress is a stored address that may be absent, null when it is.
+func nilAddress(v *emailaddress.Address) externalapi.NilEmailAddress {
+	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
 }
 
 func nilEmailAddress(v *string) externalapi.NilEmailAddress {

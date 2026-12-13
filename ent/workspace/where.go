@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ID filters vertices based on their ID field.
@@ -91,8 +92,9 @@ func RequireConfirmedOptIn(v bool) predicate.Workspace {
 }
 
 // ConfirmationFromEmail applies equality check predicate on the "confirmation_from_email" field. It's identical to ConfirmationFromEmailEQ.
-func ConfirmationFromEmail(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmail(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromName applies equality check predicate on the "confirmation_from_name" field. It's identical to ConfirmationFromNameEQ.
@@ -531,58 +533,75 @@ func RequireConfirmedOptInNEQ(v bool) predicate.Workspace {
 }
 
 // ConfirmationFromEmailEQ applies the EQ predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailEQ(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEQ(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailEQ(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldEQ(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailNEQ applies the NEQ predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailNEQ(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNEQ(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailNEQ(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldNEQ(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailIn applies the In predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailIn(vs ...string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldIn(FieldConfirmationFromEmail, vs...))
+func ConfirmationFromEmailIn(vs ...emailaddress.Address) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Workspace(sql.FieldIn(FieldConfirmationFromEmail, v...))
 }
 
 // ConfirmationFromEmailNotIn applies the NotIn predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailNotIn(vs ...string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldNotIn(FieldConfirmationFromEmail, vs...))
+func ConfirmationFromEmailNotIn(vs ...emailaddress.Address) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Workspace(sql.FieldNotIn(FieldConfirmationFromEmail, v...))
 }
 
 // ConfirmationFromEmailGT applies the GT predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailGT(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGT(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailGT(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldGT(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailGTE applies the GTE predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailGTE(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGTE(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailGTE(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldGTE(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailLT applies the LT predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailLT(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLT(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailLT(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldLT(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailLTE applies the LTE predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailLTE(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLTE(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailLTE(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldLTE(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailContains applies the Contains predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailContains(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldContains(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailContains(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldContains(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailHasPrefix applies the HasPrefix predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailHasPrefix(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldHasPrefix(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailHasPrefix(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldHasPrefix(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailHasSuffix applies the HasSuffix predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailHasSuffix(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldHasSuffix(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailHasSuffix(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldHasSuffix(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailIsNil applies the IsNil predicate on the "confirmation_from_email" field.
@@ -596,13 +615,15 @@ func ConfirmationFromEmailNotNil() predicate.Workspace {
 }
 
 // ConfirmationFromEmailEqualFold applies the EqualFold predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailEqualFold(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldEqualFold(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailEqualFold(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldEqualFold(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromEmailContainsFold applies the ContainsFold predicate on the "confirmation_from_email" field.
-func ConfirmationFromEmailContainsFold(v string) predicate.Workspace {
-	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationFromEmail, v))
+func ConfirmationFromEmailContainsFold(v emailaddress.Address) predicate.Workspace {
+	vc := string(v)
+	return predicate.Workspace(sql.FieldContainsFold(FieldConfirmationFromEmail, vc))
 }
 
 // ConfirmationFromNameEQ applies the EQ predicate on the "confirmation_from_name" field.

@@ -295,7 +295,7 @@ func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: test send to %s: %w", to, err)
 	}
-	return Result{Outcome: Sent, From: as.address}, nil
+	return Result{Outcome: Sent, From: as.address.String()}, nil
 }
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other

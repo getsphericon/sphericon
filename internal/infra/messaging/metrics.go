@@ -8,6 +8,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -71,7 +72,7 @@ func providerAs[C any](sender EmailSender) (C, bool) {
 
 // DefaultFrom forwards the wrapped sender's DefaultFromer, which the decorator
 // would otherwise hide from the send path (see DefaultFromer).
-func (s instrumentedSender) DefaultFrom() (address, name string) {
+func (s instrumentedSender) DefaultFrom() (address emailaddress.Address, name string) {
 	if d, ok := s.EmailSender.(DefaultFromer); ok {
 		return d.DefaultFrom()
 	}

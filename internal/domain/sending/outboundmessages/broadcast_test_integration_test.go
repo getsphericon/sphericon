@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -46,6 +47,10 @@ func globexBroadcastTestVia(env *testhelper.TestEnv, to string, via perIntegrati
 }
 
 func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string, via perIntegration, integrationID *int64) (outboundmessages.Result, error) {
+	address, err := emailaddress.Parse(from)
+	if err != nil {
+		return outboundmessages.Result{}, err
+	}
 	m := outboundmessages.New(
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
@@ -55,7 +60,7 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 		outboundmessages.Config{},
 		time.Now,
 	)
-	b := &ent.Broadcast{WorkspaceID: workspaceID, Channel: channels.Email, Subject: new("Launch"), Body: new(htmlBody), FromEmail: &from, IntegrationID: integrationID}
+	b := &ent.Broadcast{WorkspaceID: workspaceID, Channel: channels.Email, Subject: new("Launch"), Body: new(htmlBody), FromEmail: &address, IntegrationID: integrationID}
 	return m.SendEmailBroadcastTest(context.Background(), asJane(env, workspaceID), b, outboundmessages.EmailTestAddress{Email: to})
 }
 

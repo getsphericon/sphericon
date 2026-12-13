@@ -90,7 +90,7 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	assert.Contains(t, *b.Body, "Hello", "the render of the document")
 	assert.JSONEq(t, string(doc), string(b.Doc))
 	require.NotNil(t, b.FromEmail)
-	assert.Equal(t, from, *b.FromEmail)
+	assert.Equal(t, from, b.FromEmail.String())
 }
 
 // A Broadcast takes its Channel from its content (ADR 0210): one created with none has no Channel

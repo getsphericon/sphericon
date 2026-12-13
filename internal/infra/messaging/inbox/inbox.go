@@ -18,6 +18,7 @@ import (
 	"golang.org/x/net/html"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
@@ -46,7 +47,7 @@ type sender struct {
 
 // DefaultFrom is the From of a message that names none: a Test inbox has no configured one, and
 // nothing sent under it reaches anyone, so it is an address of the reserved .invalid zone.
-func (*sender) DefaultFrom() (address, name string) {
+func (*sender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "noreply@test-inbox.invalid", "Test inbox"
 }
 

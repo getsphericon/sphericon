@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -70,7 +71,7 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 	if err != nil {
 		return err
 	}
-	fromEmail := c.FromEmail
+	var fromEmail *emailaddress.Address
 	if setsFrom(c.FromEmail, nil) {
 		from, err := checkFrom(ctx, s, *c.FromEmail)
 		if err != nil {
@@ -133,9 +134,19 @@ func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped,
 		}
 	}
 	fromName := blankToClear(c.FromName.Map(strings.TrimSpace))
-	fromEmail := blankToClear(c.FromEmail.Map(strings.TrimSpace))
-	if from, ok := fromEmail.Get(); ok && setsFrom(&from, cur.FromEmail) {
-		checked, err := checkFrom(ctx, s, from)
+	typed := blankToClear(c.FromEmail.Map(strings.TrimSpace))
+	fromEmail := patch.Keep[emailaddress.Address]()
+	if typed.IsClear() {
+		fromEmail = patch.Clear[emailaddress.Address]()
+	}
+	if from, ok := typed.Get(); ok {
+		var err error
+		var checked emailaddress.Address
+		if setsFrom(&from, cur.FromEmail) {
+			checked, err = checkFrom(ctx, s, from)
+		} else {
+			checked, err = validation.ParseEmail(fromEmailField, from)
+		}
 		if err != nil {
 			return err
 		}

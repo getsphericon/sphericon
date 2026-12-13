@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"slices"
 	"strconv"
@@ -345,7 +346,7 @@ type Converter interface {
 	SendingWindowChannelToResource(source channels.Channel) siteapi.SendingWindowChannel
 	// The confirmation email's settings (ADR 0013): what the Workspace stores beside the defaults,
 	// '' where it keeps the default and before the From is set, as its form holds them (ADR 0206).
-	// goverter:map FromEmail | textOf
+	// goverter:map FromEmail | addressText
 	// goverter:map FromName | textOf
 	// goverter:map Subject | textOf
 	// goverter:map Intro | textOf
@@ -1440,6 +1441,9 @@ func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(
 
 // textOf is a text a form edits: ” for one not set (ADR 0206).
 func textOf(v *string) string { return lo.FromPtr(v) }
+
+// addressText is an address a form edits: ” for one not set.
+func addressText(v *emailaddress.Address) string { return lo.FromPtr(v).String() }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {

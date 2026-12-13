@@ -10,6 +10,7 @@ import (
 	"github.com/mazznoer/csscolorparser"
 	"golang.org/x/net/html"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -76,7 +77,7 @@ type Message struct {
 	// From is the address the message goes out with: its own From, else its Integration's
 	// default (a Broadcast, an Automation's email step). "" when it has none to check: a Template,
 	// whose sender is its sender's to choose at send time.
-	From string
+	From emailaddress.Address
 	// Brand is the Workspace's Brand kit; nil for a Workspace that has saved none.
 	Brand *Brand
 }
@@ -185,13 +186,12 @@ var noReplyWords = []string{"noreply", "no-reply", "donotreply", "do-not-reply"}
 // sender checks the message's From, which is beside its HTML. It runs before the walk, so a body
 // that fills the report cannot crowd it out.
 func (l *linter) sender() {
-	at := strings.LastIndex(l.msg.From, "@")
-	if at <= 0 {
+	local := strings.ToLower(l.msg.From.Local())
+	if local == "" {
 		return
 	}
-	local := strings.ToLower(l.msg.From[:at])
 	if slices.Contains(noReplyWords, local) {
-		l.add(Finding{Code: CodeNoReplySender, Message: "the From address refuses replies; replies tell mailbox providers the message is wanted", Element: "From", Detail: l.msg.From})
+		l.add(Finding{Code: CodeNoReplySender, Message: "the From address refuses replies; replies tell mailbox providers the message is wanted", Element: "From", Detail: l.msg.From.String()})
 	}
 }
 

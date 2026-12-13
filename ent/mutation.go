@@ -132,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -5517,7 +5518,7 @@ func (m *BroadcastMutation) OldFromName(ctx context.Context) (v *string, err err
 // OldFromEmail returns the old "from_email" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldFromEmail(ctx context.Context) (v *string, err error) {
+func (m *BroadcastMutation) OldFromEmail(ctx context.Context) (v *emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldFromEmail is only allowed on UpdateOne operations")
 	}
@@ -6831,7 +6832,7 @@ func (m *CapturedMessageMutation) OldRecipient(ctx context.Context) (v string, e
 // OldFromEmail returns the old "from_email" field's value of the CapturedMessage entity.
 // If the CapturedMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *CapturedMessageMutation) OldFromEmail(ctx context.Context) (v string, err error) {
+func (m *CapturedMessageMutation) OldFromEmail(ctx context.Context) (v emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldFromEmail is only allowed on UpdateOne operations")
 	}
@@ -33766,7 +33767,7 @@ func (m *WorkspaceMutation) OldRequireConfirmedOptIn(ctx context.Context) (v boo
 // OldConfirmationFromEmail returns the old "confirmation_from_email" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkspaceMutation) OldConfirmationFromEmail(ctx context.Context) (v *string, err error) {
+func (m *WorkspaceMutation) OldConfirmationFromEmail(ctx context.Context) (v *emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldConfirmationFromEmail is only allowed on UpdateOne operations")
 	}

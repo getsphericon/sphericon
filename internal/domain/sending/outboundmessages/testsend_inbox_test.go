@@ -67,7 +67,7 @@ func TestTestSendWithoutVerifiedDomainKeepsTheSystemSenderForASenderThatDelivers
 			assert.False(t, res.Captured)
 			notices := env.SystemMail.Messages()
 			require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(notices))
-			assert.Equal(t, notices[0].From, res.From)
+			assert.Equal(t, notices[0].From.String(), res.From)
 			assert.Empty(t, env.CustomerMail.Messages())
 
 			other, err := globexTestSend(env, via(env), "stranger@example.com")

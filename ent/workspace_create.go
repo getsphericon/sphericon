@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // WorkspaceCreate is the builder for creating a Workspace entity.
@@ -185,13 +186,13 @@ func (_c *WorkspaceCreate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceC
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (_c *WorkspaceCreate) SetConfirmationFromEmail(v string) *WorkspaceCreate {
+func (_c *WorkspaceCreate) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceCreate {
 	_c.mutation.SetConfirmationFromEmail(v)
 	return _c
 }
 
 // SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableConfirmationFromEmail(v *string) *WorkspaceCreate {
+func (_c *WorkspaceCreate) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceCreate {
 	if v != nil {
 		_c.SetConfirmationFromEmail(*v)
 	}
@@ -1900,7 +1901,7 @@ func (_c *WorkspaceCreate) check() error {
 		return &ValidationError{Name: "require_confirmed_opt_in", err: errors.New(`ent: missing required field "Workspace.require_confirmed_opt_in"`)}
 	}
 	if v, ok := _c.mutation.ConfirmationFromEmail(); ok {
-		if err := workspace.ConfirmationFromEmailValidator(v); err != nil {
+		if err := workspace.ConfirmationFromEmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "confirmation_from_email", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_from_email": %w`, err)}
 		}
 	}
@@ -3606,7 +3607,7 @@ func (u *WorkspaceUpsert) UpdateRequireConfirmedOptIn() *WorkspaceUpsert {
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (u *WorkspaceUpsert) SetConfirmationFromEmail(v string) *WorkspaceUpsert {
+func (u *WorkspaceUpsert) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpsert {
 	u.Set(workspace.FieldConfirmationFromEmail, v)
 	return u
 }
@@ -4259,7 +4260,7 @@ func (u *WorkspaceUpsertOne) UpdateRequireConfirmedOptIn() *WorkspaceUpsertOne {
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (u *WorkspaceUpsertOne) SetConfirmationFromEmail(v string) *WorkspaceUpsertOne {
+func (u *WorkspaceUpsertOne) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpsertOne {
 	return u.Update(func(s *WorkspaceUpsert) {
 		s.SetConfirmationFromEmail(v)
 	})
@@ -5162,7 +5163,7 @@ func (u *WorkspaceUpsertBulk) UpdateRequireConfirmedOptIn() *WorkspaceUpsertBulk
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (u *WorkspaceUpsertBulk) SetConfirmationFromEmail(v string) *WorkspaceUpsertBulk {
+func (u *WorkspaceUpsertBulk) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpsertBulk {
 	return u.Update(func(s *WorkspaceUpsert) {
 		s.SetConfirmationFromEmail(v)
 	})

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -24,7 +25,9 @@ type configuredFrom struct {
 	address string
 }
 
-func (s configuredFrom) DefaultFrom() (address, name string) { return s.address, "" }
+func (s configuredFrom) DefaultFrom() (address emailaddress.Address, name string) {
+	return emailaddress.Address(s.address), ""
+}
 
 // withSenders is newModule with the Integrations' senders built by ss.
 func withSenders(env *testhelper.TestEnv, ss senders) *outboundmessages.Module {
@@ -48,11 +51,11 @@ func TestEmailFromIsTheMessagesOwnElseItsIntegrations(t *testing.T) {
 
 	got, err := m.EmailFrom(t.Context(), s, nil, "")
 	require.NoError(t, err)
-	assert.Equal(t, "no-reply@acme.com", got, "the default Integration's configured From")
+	assert.Equal(t, "no-reply@acme.com", got.String(), "the default Integration's configured From")
 
 	got, err = m.EmailFrom(t.Context(), s, nil, "news@acme.com")
 	require.NoError(t, err)
-	assert.Equal(t, "news@acme.com", got, "the message's own From wins")
+	assert.Equal(t, "news@acme.com", got.String(), "the message's own From wins")
 }
 
 // An Integration whose sender cannot be built sends nothing: it has no From to check, and the lint

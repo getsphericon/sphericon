@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -33,7 +34,7 @@ type Mutation struct {
 	preview_text       *string
 	style              **emailblocks.Style
 	from_name          *string
-	from_email         *string
+	from_email         *emailaddress.Address
 	text               *string
 	image_url          *string
 	buttons            *[]telegramrender.Button
@@ -375,12 +376,12 @@ func (m *Mutation) ResetFromName() {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (m *Mutation) SetFromEmail(s string) {
-	m.from_email = &s
+func (m *Mutation) SetFromEmail(e emailaddress.Address) {
+	m.from_email = &e
 }
 
 // FromEmail returns the value of the "from_email" field in the mutation.
-func (m *Mutation) FromEmail() (r string, exists bool) {
+func (m *Mutation) FromEmail() (r emailaddress.Address, exists bool) {
 	v := m.from_email
 	if v == nil {
 		return
@@ -1434,7 +1435,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetFromName(v)
 		return nil
 	case FieldFromEmail:
-		v, ok := value.(string)
+		v, ok := value.(emailaddress.Address)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

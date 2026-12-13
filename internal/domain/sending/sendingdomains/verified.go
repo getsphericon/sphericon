@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Verified selects the Sending domains that are verified now: the query form of IsVerified.
@@ -29,8 +30,8 @@ type Verification struct{}
 func NewVerification() *Verification { return &Verification{} }
 
 // HasFrom reports whether the From address belongs to a verified Sending domain in the Workspace.
-func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, fromEmail string) (bool, error) {
-	domain := messaging.DomainOf(fromEmail)
+func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (bool, error) {
+	domain := from.Domain()
 	if domain == "" {
 		return false, nil
 	}
@@ -44,8 +45,8 @@ func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, fromEmail strin
 
 // DKIMKey opens the key of the Workspace's verified Sending domain matching the From address
 // exactly. A From without a verified domain has no key.
-func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, fromEmail string) (*messaging.DKIMKey, error) {
-	domain := messaging.DomainOf(fromEmail)
+func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
+	domain := from.Domain()
 	if domain == "" {
 		return nil, nil
 	}

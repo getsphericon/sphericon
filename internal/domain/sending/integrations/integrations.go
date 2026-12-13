@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -707,10 +708,15 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 	case in.SMTP != nil:
 		c := in.SMTP
 		provider = providers.SMTP
+		from, err := parseFrom(c.From)
+		if err != nil {
+			return "", "", nil, err
+		}
 		plaintext, err = json.Marshal(smtp.Config{
 			Host: strings.TrimSpace(c.Host), Port: c.Port, Username: strings.TrimSpace(c.Username), Password: c.Password,
-			From: strings.TrimSpace(c.From), FromName: strings.TrimSpace(c.FromName),
+			From: from, FromName: strings.TrimSpace(c.FromName),
 		})
+		return provider, provider.Channel(), plaintext, err
 	case in.SES != nil:
 		c := in.SES
 		provider = providers.SES
@@ -718,11 +724,16 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 		if err := validConfigurationSet(set); err != nil {
 			return "", "", nil, err
 		}
+		from, err := parseFrom(c.From)
+		if err != nil {
+			return "", "", nil, err
+		}
 		plaintext, err = json.Marshal(ses.Config{
 			Region: strings.TrimSpace(c.Region), AccessKeyID: strings.TrimSpace(c.AccessKeyID),
-			SecretAccessKey: c.SecretAccessKey, From: strings.TrimSpace(c.From), FromName: strings.TrimSpace(c.FromName),
+			SecretAccessKey: c.SecretAccessKey, From: from, FromName: strings.TrimSpace(c.FromName),
 			Endpoint: strings.TrimSpace(c.Endpoint), ConfigurationSet: set,
 		})
+		return provider, provider.Channel(), plaintext, err
 	case in.Inbox != nil:
 		provider = providers.Inbox
 		plaintext = []byte("{}")
@@ -749,9 +760,6 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 		return providers.Telegram, providers.Telegram.Channel(), plaintext, err
 	default:
 		return "", "", nil, configError(errUnknownProvider)
-	}
-	if err != nil {
-		return "", "", nil, err
 	}
 	return provider, provider.Channel(), plaintext, nil
 }
@@ -1001,7 +1009,7 @@ func redactSMTP(plaintext []byte) (RedactedConfig, error) {
 		return RedactedConfig{}, err
 	}
 	return RedactedConfig{SMTP: &RedactedSMTP{
-		Host: c.Host, Port: c.Port, Username: c.Username, From: c.From, FromName: c.FromName,
+		Host: c.Host, Port: c.Port, Username: c.Username, From: c.From.String(), FromName: c.FromName,
 	}}, nil
 }
 
@@ -1016,7 +1024,7 @@ func redactSES(plaintext []byte) (RedactedConfig, error) {
 		last4 = last4[n-4:]
 	}
 	return RedactedConfig{SES: &RedactedSES{
-		Region: c.Region, From: c.From, FromName: c.FromName, Endpoint: c.Endpoint, AccessKeyIDLast4: last4,
+		Region: c.Region, From: c.From.String(), FromName: c.FromName, Endpoint: c.Endpoint, AccessKeyIDLast4: last4,
 		ConfigurationSet: c.ConfigurationSet, ConfigurationSetMissing: c.ConfigurationSetMissing,
 	}}, nil
 }
@@ -1024,4 +1032,10 @@ func redactSES(plaintext []byte) (RedactedConfig, error) {
 // redactInbox is the read side of the Test inbox's config, which has no field.
 func redactInbox([]byte) (RedactedConfig, error) {
 	return RedactedConfig{Inbox: &RedactedInbox{}}, nil
+}
+
+// parseFrom is a provider's default From written in a config, in its Email case with its domain in
+// ASCII (ADR 0244), refused on the config's `from` field.
+func parseFrom(raw string) (emailaddress.Address, error) {
+	return validation.ParseEmail(validation.Nested(fieldname.Config, fieldname.From), raw)
 }

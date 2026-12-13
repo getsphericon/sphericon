@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -81,7 +82,9 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
+	// A From that is no address is no sender to check: the lint never fails for it.
+	from, _ := emailaddress.Parse(in.FromEmail)
+	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: from}), nil
 }
 
 // lint runs emailrender.Lint over a message with the Workspace's Brand kit.

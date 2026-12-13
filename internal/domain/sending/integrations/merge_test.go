@@ -75,7 +75,7 @@ func TestABlankSMTPPasswordKeepsTheStoredOneForTheSameDestination(t *testing.T) 
 
 	got := stored[smtp.Config](t, env, id)
 	assert.Equal(t, "stored", got.Password)
-	assert.Equal(t, "new@acme.test", got.From, "the other fields take the edit")
+	assert.Equal(t, "new@acme.test", got.From.String(), "the other fields take the edit")
 }
 
 func TestABlankSMTPPasswordIsRefusedForAMovedDestination(t *testing.T) {
@@ -121,7 +121,7 @@ func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 
 	got := storedIn[ses.Config](t, env, fixtures.DomCompatID, id)
 	assert.Equal(t, "stored", got.SecretAccessKey)
-	assert.Equal(t, "new@acme.test", got.From, "the other fields take the edit")
+	assert.Equal(t, "new@acme.test", got.From.String(), "the other fields take the edit")
 }
 
 func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {

@@ -18,18 +18,19 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // Config is the cleartext credential shape stored (encrypted) for an SMTP
 // integration. Password is the only secret; it is never echoed back by the API.
 type Config struct {
-	Host     string `json:"host"`
-	Port     int    `json:"port"`
-	Username string `json:"username,omitempty"`
-	Password string `json:"password,omitempty"`
-	From     string `json:"from"`
-	FromName string `json:"fromName,omitempty"`
+	Host     string               `json:"host"`
+	Port     int                  `json:"port"`
+	Username string               `json:"username,omitempty"`
+	Password string               `json:"password,omitempty"`
+	From     emailaddress.Address `json:"from"`
+	FromName string               `json:"fromName,omitempty"`
 	// ReplyTo is the default Reply-To of a message that names none; empty sets no header.
 	ReplyTo string `json:"replyTo,omitempty"`
 }
@@ -94,7 +95,9 @@ type sender struct {
 }
 
 // DefaultFrom reports the integration's configured From (see messaging.DefaultFromer).
-func (s *sender) DefaultFrom() (address, name string) { return s.cfg.From, s.cfg.FromName }
+func (s *sender) DefaultFrom() (address emailaddress.Address, name string) {
+	return s.cfg.From, s.cfg.FromName
+}
 
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)

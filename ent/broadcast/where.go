@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 )
 
@@ -103,8 +104,9 @@ func FromName(v string) predicate.Broadcast {
 }
 
 // FromEmail applies equality check predicate on the "from_email" field. It's identical to FromEmailEQ.
-func FromEmail(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, v))
+func FromEmail(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
 }
 
 // Text applies equality check predicate on the "text" field. It's identical to TextEQ.
@@ -698,58 +700,75 @@ func FromNameContainsFold(v string) predicate.Broadcast {
 }
 
 // FromEmailEQ applies the EQ predicate on the "from_email" field.
-func FromEmailEQ(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, v))
+func FromEmailEQ(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEQ(FieldFromEmail, vc))
 }
 
 // FromEmailNEQ applies the NEQ predicate on the "from_email" field.
-func FromEmailNEQ(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNEQ(FieldFromEmail, v))
+func FromEmailNEQ(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldNEQ(FieldFromEmail, vc))
 }
 
 // FromEmailIn applies the In predicate on the "from_email" field.
-func FromEmailIn(vs ...string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIn(FieldFromEmail, vs...))
+func FromEmailIn(vs ...emailaddress.Address) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Broadcast(sql.FieldIn(FieldFromEmail, v...))
 }
 
 // FromEmailNotIn applies the NotIn predicate on the "from_email" field.
-func FromEmailNotIn(vs ...string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotIn(FieldFromEmail, vs...))
+func FromEmailNotIn(vs ...emailaddress.Address) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Broadcast(sql.FieldNotIn(FieldFromEmail, v...))
 }
 
 // FromEmailGT applies the GT predicate on the "from_email" field.
-func FromEmailGT(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldGT(FieldFromEmail, v))
+func FromEmailGT(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldGT(FieldFromEmail, vc))
 }
 
 // FromEmailGTE applies the GTE predicate on the "from_email" field.
-func FromEmailGTE(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldGTE(FieldFromEmail, v))
+func FromEmailGTE(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldGTE(FieldFromEmail, vc))
 }
 
 // FromEmailLT applies the LT predicate on the "from_email" field.
-func FromEmailLT(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldLT(FieldFromEmail, v))
+func FromEmailLT(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldLT(FieldFromEmail, vc))
 }
 
 // FromEmailLTE applies the LTE predicate on the "from_email" field.
-func FromEmailLTE(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldLTE(FieldFromEmail, v))
+func FromEmailLTE(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldLTE(FieldFromEmail, vc))
 }
 
 // FromEmailContains applies the Contains predicate on the "from_email" field.
-func FromEmailContains(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldContains(FieldFromEmail, v))
+func FromEmailContains(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldContains(FieldFromEmail, vc))
 }
 
 // FromEmailHasPrefix applies the HasPrefix predicate on the "from_email" field.
-func FromEmailHasPrefix(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldHasPrefix(FieldFromEmail, v))
+func FromEmailHasPrefix(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldHasPrefix(FieldFromEmail, vc))
 }
 
 // FromEmailHasSuffix applies the HasSuffix predicate on the "from_email" field.
-func FromEmailHasSuffix(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldHasSuffix(FieldFromEmail, v))
+func FromEmailHasSuffix(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldHasSuffix(FieldFromEmail, vc))
 }
 
 // FromEmailIsNil applies the IsNil predicate on the "from_email" field.
@@ -763,13 +782,15 @@ func FromEmailNotNil() predicate.Broadcast {
 }
 
 // FromEmailEqualFold applies the EqualFold predicate on the "from_email" field.
-func FromEmailEqualFold(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEqualFold(FieldFromEmail, v))
+func FromEmailEqualFold(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldEqualFold(FieldFromEmail, vc))
 }
 
 // FromEmailContainsFold applies the ContainsFold predicate on the "from_email" field.
-func FromEmailContainsFold(v string) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldContainsFold(FieldFromEmail, v))
+func FromEmailContainsFold(v emailaddress.Address) predicate.Broadcast {
+	vc := string(v)
+	return predicate.Broadcast(sql.FieldContainsFold(FieldFromEmail, vc))
 }
 
 // TextEQ applies the EQ predicate on the "text" field.

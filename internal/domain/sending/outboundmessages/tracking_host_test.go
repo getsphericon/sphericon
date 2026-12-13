@@ -32,7 +32,7 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 		Ref:         broadcastIn(t, ws),
 		Key:         key,
 		Destination: "reader@example.com",
-		Content:     outboundmessages.EmailContent{Subject: "News", Body: linkHTML, FromEmail: "news@" + domain},
+		Content:     outboundmessages.EmailContent{Subject: "News", Body: linkHTML, FromEmail: addr("news@" + domain)},
 		Track:       true,
 	})
 	require.NoError(t, err)

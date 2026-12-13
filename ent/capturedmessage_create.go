@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -123,7 +124,7 @@ func (_c *CapturedMessageCreate) SetRecipient(v string) *CapturedMessageCreate {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (_c *CapturedMessageCreate) SetFromEmail(v string) *CapturedMessageCreate {
+func (_c *CapturedMessageCreate) SetFromEmail(v emailaddress.Address) *CapturedMessageCreate {
 	_c.mutation.SetFromEmail(v)
 	return _c
 }
@@ -300,7 +301,7 @@ func (_c *CapturedMessageCreate) check() error {
 		return &ValidationError{Name: "from_email", err: errors.New(`ent: missing required field "CapturedMessage.from_email"`)}
 	}
 	if v, ok := _c.mutation.FromEmail(); ok {
-		if err := capturedmessage.FromEmailValidator(v); err != nil {
+		if err := capturedmessage.FromEmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "from_email", err: fmt.Errorf(`ent: validator failed for field "CapturedMessage.from_email": %w`, err)}
 		}
 	}
