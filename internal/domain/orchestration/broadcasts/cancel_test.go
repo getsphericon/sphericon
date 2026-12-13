@@ -2,6 +2,7 @@ package broadcasts_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -180,7 +181,7 @@ func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelle
 			}
 			tx, terr := claim.Tx()
 			if terr != nil {
-				return v, err
+				return v, fmt.Errorf("the claim is written outside a transaction: %w", terr)
 			}
 			done = true
 			tx.OnCommit(func(commit ent.Committer) ent.Committer {

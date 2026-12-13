@@ -78,7 +78,7 @@ func TestWorkRegisteredUnderAKeyRunsOnceBeforeTheCommit(t *testing.T) {
 	assert.Equal(t, []string{"once@example.com"}, after)
 }
 
-// Work that work registers while it runs runs too, before the commit.
+// Work registered by running work runs too, before the commit.
 func TestWorkThatWorkRegistersRunsBeforeTheCommit(t *testing.T) {
 	ctx := t.Context()
 	client := appClient(t)
