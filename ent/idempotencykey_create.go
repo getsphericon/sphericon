@@ -76,6 +76,34 @@ func (_c *IdempotencyKeyCreate) SetRequestHash(v string) *IdempotencyKeyCreate {
 	return _c
 }
 
+// SetGeneration sets the "generation" field.
+func (_c *IdempotencyKeyCreate) SetGeneration(v int) *IdempotencyKeyCreate {
+	_c.mutation.SetGeneration(v)
+	return _c
+}
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (_c *IdempotencyKeyCreate) SetNillableGeneration(v *int) *IdempotencyKeyCreate {
+	if v != nil {
+		_c.SetGeneration(*v)
+	}
+	return _c
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (_c *IdempotencyKeyCreate) SetLeasedAt(v time.Time) *IdempotencyKeyCreate {
+	_c.mutation.SetLeasedAt(v)
+	return _c
+}
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (_c *IdempotencyKeyCreate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyCreate {
+	if v != nil {
+		_c.SetLeasedAt(*v)
+	}
+	return _c
+}
+
 // SetCompletedAt sets the "completed_at" field.
 func (_c *IdempotencyKeyCreate) SetCompletedAt(v time.Time) *IdempotencyKeyCreate {
 	_c.mutation.SetCompletedAt(v)
@@ -175,6 +203,14 @@ func (_c *IdempotencyKeyCreate) defaults() {
 		v := idempotencykey.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Generation(); !ok {
+		v := idempotencykey.DefaultGeneration
+		_c.mutation.SetGeneration(v)
+	}
+	if _, ok := _c.mutation.LeasedAt(); !ok {
+		v := idempotencykey.DefaultLeasedAt()
+		_c.mutation.SetLeasedAt(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -206,6 +242,17 @@ func (_c *IdempotencyKeyCreate) check() error {
 		if err := idempotencykey.RequestHashValidator(v); err != nil {
 			return &ValidationError{Name: "request_hash", err: fmt.Errorf(`ent: validator failed for field "IdempotencyKey.request_hash": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Generation(); !ok {
+		return &ValidationError{Name: "generation", err: errors.New(`ent: missing required field "IdempotencyKey.generation"`)}
+	}
+	if v, ok := _c.mutation.Generation(); ok {
+		if err := idempotencykey.GenerationValidator(v); err != nil {
+			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "IdempotencyKey.generation": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.LeasedAt(); !ok {
+		return &ValidationError{Name: "leased_at", err: errors.New(`ent: missing required field "IdempotencyKey.leased_at"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "IdempotencyKey.workspace"`)}
@@ -261,6 +308,14 @@ func (_c *IdempotencyKeyCreate) createSpec() (*IdempotencyKey, *sqlgraph.CreateS
 	if value, ok := _c.mutation.RequestHash(); ok {
 		_spec.SetField(idempotencykey.FieldRequestHash, field.TypeString, value)
 		_node.RequestHash = value
+	}
+	if value, ok := _c.mutation.Generation(); ok {
+		_spec.SetField(idempotencykey.FieldGeneration, field.TypeInt, value)
+		_node.Generation = value
+	}
+	if value, ok := _c.mutation.LeasedAt(); ok {
+		_spec.SetField(idempotencykey.FieldLeasedAt, field.TypeTime, value)
+		_node.LeasedAt = value
 	}
 	if value, ok := _c.mutation.CompletedAt(); ok {
 		_spec.SetField(idempotencykey.FieldCompletedAt, field.TypeTime, value)
@@ -373,6 +428,36 @@ func (u *IdempotencyKeyUpsert) SetUpdatedAt(v time.Time) *IdempotencyKeyUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *IdempotencyKeyUpsert) UpdateUpdatedAt() *IdempotencyKeyUpsert {
 	u.SetExcluded(idempotencykey.FieldUpdatedAt)
+	return u
+}
+
+// SetGeneration sets the "generation" field.
+func (u *IdempotencyKeyUpsert) SetGeneration(v int) *IdempotencyKeyUpsert {
+	u.Set(idempotencykey.FieldGeneration, v)
+	return u
+}
+
+// UpdateGeneration sets the "generation" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsert) UpdateGeneration() *IdempotencyKeyUpsert {
+	u.SetExcluded(idempotencykey.FieldGeneration)
+	return u
+}
+
+// AddGeneration adds v to the "generation" field.
+func (u *IdempotencyKeyUpsert) AddGeneration(v int) *IdempotencyKeyUpsert {
+	u.Add(idempotencykey.FieldGeneration, v)
+	return u
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (u *IdempotencyKeyUpsert) SetLeasedAt(v time.Time) *IdempotencyKeyUpsert {
+	u.Set(idempotencykey.FieldLeasedAt, v)
+	return u
+}
+
+// UpdateLeasedAt sets the "leased_at" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsert) UpdateLeasedAt() *IdempotencyKeyUpsert {
+	u.SetExcluded(idempotencykey.FieldLeasedAt)
 	return u
 }
 
@@ -528,6 +613,41 @@ func (u *IdempotencyKeyUpsertOne) SetUpdatedAt(v time.Time) *IdempotencyKeyUpser
 func (u *IdempotencyKeyUpsertOne) UpdateUpdatedAt() *IdempotencyKeyUpsertOne {
 	return u.Update(func(s *IdempotencyKeyUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetGeneration sets the "generation" field.
+func (u *IdempotencyKeyUpsertOne) SetGeneration(v int) *IdempotencyKeyUpsertOne {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.SetGeneration(v)
+	})
+}
+
+// AddGeneration adds v to the "generation" field.
+func (u *IdempotencyKeyUpsertOne) AddGeneration(v int) *IdempotencyKeyUpsertOne {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.AddGeneration(v)
+	})
+}
+
+// UpdateGeneration sets the "generation" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsertOne) UpdateGeneration() *IdempotencyKeyUpsertOne {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.UpdateGeneration()
+	})
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (u *IdempotencyKeyUpsertOne) SetLeasedAt(v time.Time) *IdempotencyKeyUpsertOne {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.SetLeasedAt(v)
+	})
+}
+
+// UpdateLeasedAt sets the "leased_at" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsertOne) UpdateLeasedAt() *IdempotencyKeyUpsertOne {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.UpdateLeasedAt()
 	})
 }
 
@@ -862,6 +982,41 @@ func (u *IdempotencyKeyUpsertBulk) SetUpdatedAt(v time.Time) *IdempotencyKeyUpse
 func (u *IdempotencyKeyUpsertBulk) UpdateUpdatedAt() *IdempotencyKeyUpsertBulk {
 	return u.Update(func(s *IdempotencyKeyUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetGeneration sets the "generation" field.
+func (u *IdempotencyKeyUpsertBulk) SetGeneration(v int) *IdempotencyKeyUpsertBulk {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.SetGeneration(v)
+	})
+}
+
+// AddGeneration adds v to the "generation" field.
+func (u *IdempotencyKeyUpsertBulk) AddGeneration(v int) *IdempotencyKeyUpsertBulk {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.AddGeneration(v)
+	})
+}
+
+// UpdateGeneration sets the "generation" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsertBulk) UpdateGeneration() *IdempotencyKeyUpsertBulk {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.UpdateGeneration()
+	})
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (u *IdempotencyKeyUpsertBulk) SetLeasedAt(v time.Time) *IdempotencyKeyUpsertBulk {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.SetLeasedAt(v)
+	})
+}
+
+// UpdateLeasedAt sets the "leased_at" field to the value that was provided on create.
+func (u *IdempotencyKeyUpsertBulk) UpdateLeasedAt() *IdempotencyKeyUpsertBulk {
+	return u.Update(func(s *IdempotencyKeyUpsert) {
+		s.UpdateLeasedAt()
 	})
 }
 

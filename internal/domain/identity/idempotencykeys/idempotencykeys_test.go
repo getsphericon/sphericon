@@ -217,3 +217,69 @@ func TestPruneDeletesTheKeysPastTheirLifetime(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"fresh"}, left, "the two old keys went and the fresh one stays")
 }
+
+// takenOver runs the first request of req, which outlives its lease; a second request takes the key
+// over and runs until the test lets it go. finishFirst is what the first request answers when it ends.
+// It returns the second request's result channel and, once the first has ended, the row the key holds.
+func takenOver(t *testing.T, clock *testhelper.Clock, keys *idempotencykeys.Module, s *ent.Scoped, req idempotencykeys.Request, first idempotencykeys.Answer, keepFirst bool) (release func() idempotencykeys.Outcome, before, after *ent.IdempotencyKey) {
+	t.Helper()
+	started, let := make(chan struct{}), make(chan struct{})
+	done := make(chan idempotencykeys.Outcome, 1)
+	_, err := keys.Run(t.Context(), s, req, func(ctx context.Context) (idempotencykeys.Answer, bool) {
+		clock.Advance(idempotencykeys.Lease + time.Second)
+		go func() {
+			out, err := keys.Run(ctx, s, req, func(context.Context) (idempotencykeys.Answer, bool) {
+				close(started)
+				<-let
+				return otherAnswer, true
+			})
+			assert.NoError(t, err)
+			done <- out
+		}()
+		<-started
+		var err error
+		before, err = s.IdempotencyKey().Query().Where(idempotencykey.Key(req.Key)).Only(ctx)
+		assert.NoError(t, err)
+		return first, keepFirst
+	})
+	require.NoError(t, err)
+	after, err = s.IdempotencyKey().Query().Where(idempotencykey.Key(req.Key)).Only(t.Context())
+	require.NoError(t, err, "the newer attempt's row is still there")
+	return func() idempotencykeys.Outcome { close(let); return <-done }, before, after
+}
+
+func TestATakeoverKeepsTheRowAndRaisesItsGeneration(t *testing.T) {
+	clock, keys, s := setup(t)
+
+	release, before, after := takenOver(t, clock, keys, s, firstRequest, answer, false)
+	release()
+
+	assert.Equal(t, before.ID, after.ID, "the row keeps its id for the key's life")
+	assert.Equal(t, 2, before.Generation, "the takeover raised the generation")
+}
+
+func TestAStaleRequestsCompletionDoesNotWriteOverANewerGenerationsAnswer(t *testing.T) {
+	clock, keys, s := setup(t)
+
+	release, _, after := takenOver(t, clock, keys, s, firstRequest, answer, true)
+	repeatWhileRunning, err := keys.Run(t.Context(), s, firstRequest, answers(answer))
+	second := release()
+	repeat, repeatErr := keys.Run(t.Context(), s, firstRequest, answers(answer))
+
+	assert.Nil(t, after.CompletedAt, "the stale completion changed nothing")
+	require.ErrorIs(t, err, idempotencykeys.ErrInUse)
+	assert.Equal(t, idempotencykeys.Outcome{}, repeatWhileRunning)
+	assert.Equal(t, idempotencykeys.Outcome{Answer: otherAnswer}, second)
+	require.NoError(t, repeatErr)
+	assert.Equal(t, idempotencykeys.Outcome{Answer: otherAnswer, Replayed: true}, repeat, "the newer generation's answer stands")
+}
+
+func TestAStaleRequestsAbandonDoesNotDeleteANewerGenerationsRow(t *testing.T) {
+	clock, keys, s := setup(t)
+
+	release, before, after := takenOver(t, clock, keys, s, firstRequest, answer, false)
+	release()
+
+	assert.Equal(t, before.ID, after.ID, "the row the stale request abandoned is the newer one's, and it stays")
+	assert.Equal(t, 2, after.Generation)
+}

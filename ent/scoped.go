@@ -49240,6 +49240,42 @@ func (x *IdempotencyKeyScopedCreate) SetRequestHash(v string) *IdempotencyKeySco
 
 const RoleOf_IdempotencyKeyScopedCreate_SetRequestHash = RoleStep
 
+// SetGeneration sets the "generation" field.
+func (x *IdempotencyKeyScopedCreate) SetGeneration(v int) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetGeneration(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetGeneration = RoleStep
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableGeneration(v *int) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetGeneration(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableGeneration = RoleStep
+
+// SetLeasedAt sets the "leased_at" field.
+func (x *IdempotencyKeyScopedCreate) SetLeasedAt(v time.Time) *IdempotencyKeyScopedCreate {
+	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetLeasedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetLeasedAt = RoleStep
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedCreate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyScopedCreate {
+	if v != nil {
+		x.SetLeasedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedCreate_SetNillableLeasedAt = RoleStep
+
 // SetCompletedAt sets the "completed_at" field.
 func (x *IdempotencyKeyScopedCreate) SetCompletedAt(v time.Time) *IdempotencyKeyScopedCreate {
 	x.set = append(x.set, func(b *IdempotencyKeyCreate) { b.SetCompletedAt(v) })
@@ -49420,6 +49456,46 @@ func (u *IdempotencyKeyScopedUpsert) UpdateUpdatedAt() *IdempotencyKeyScopedUpse
 }
 
 const RoleOf_IdempotencyKeyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetGeneration sets the "generation" field.
+func (u *IdempotencyKeyScopedUpsert) SetGeneration(v int) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldGeneration, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetGeneration = RoleStep
+
+// AddGeneration adds v to the "generation" field.
+func (u *IdempotencyKeyScopedUpsert) AddGeneration(v int) *IdempotencyKeyScopedUpsert {
+	u.u.Add(idempotencykey.FieldGeneration, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_AddGeneration = RoleStep
+
+// UpdateGeneration sets the "generation" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateGeneration() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldGeneration)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateGeneration = RoleStep
+
+// SetLeasedAt sets the "leased_at" field.
+func (u *IdempotencyKeyScopedUpsert) SetLeasedAt(v time.Time) *IdempotencyKeyScopedUpsert {
+	u.u.Set(idempotencykey.FieldLeasedAt, v)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_SetLeasedAt = RoleStep
+
+// UpdateLeasedAt sets the "leased_at" field to the value that was provided on create.
+func (u *IdempotencyKeyScopedUpsert) UpdateLeasedAt() *IdempotencyKeyScopedUpsert {
+	u.u.SetExcluded(idempotencykey.FieldLeasedAt)
+	return u
+}
+
+const RoleOf_IdempotencyKeyScopedUpsert_UpdateLeasedAt = RoleStep
 
 // SetCompletedAt sets the "completed_at" field.
 func (u *IdempotencyKeyScopedUpsert) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpsert {
@@ -49714,6 +49790,50 @@ func (x *IdempotencyKeyScopedUpdateOne) SetUpdatedAt(v time.Time) *IdempotencyKe
 
 const RoleOf_IdempotencyKeyScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetGeneration sets the "generation" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetGeneration(v int) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetGeneration(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetGeneration = RoleStep
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdateOne) SetNillableGeneration(v *int) *IdempotencyKeyScopedUpdateOne {
+	if v != nil {
+		x.SetGeneration(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetNillableGeneration = RoleStep
+
+// AddGeneration adds value to the "generation" field.
+func (x *IdempotencyKeyScopedUpdateOne) AddGeneration(v int) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.AddGeneration(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_AddGeneration = RoleStep
+
+// SetLeasedAt sets the "leased_at" field.
+func (x *IdempotencyKeyScopedUpdateOne) SetLeasedAt(v time.Time) *IdempotencyKeyScopedUpdateOne {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetLeasedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetLeasedAt = RoleStep
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdateOne) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyScopedUpdateOne {
+	if v != nil {
+		x.SetLeasedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdateOne_SetNillableLeasedAt = RoleStep
+
 // SetCompletedAt sets the "completed_at" field.
 func (x *IdempotencyKeyScopedUpdateOne) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpdateOne {
 	x.set = append(x.set, func(b *IdempotencyKeyUpdateOne) { b.SetCompletedAt(v) })
@@ -49901,6 +50021,50 @@ func (x *IdempotencyKeyScopedUpdate) SetUpdatedAt(v time.Time) *IdempotencyKeySc
 }
 
 const RoleOf_IdempotencyKeyScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetGeneration sets the "generation" field.
+func (x *IdempotencyKeyScopedUpdate) SetGeneration(v int) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetGeneration(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetGeneration = RoleStep
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdate) SetNillableGeneration(v *int) *IdempotencyKeyScopedUpdate {
+	if v != nil {
+		x.SetGeneration(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetNillableGeneration = RoleStep
+
+// AddGeneration adds value to the "generation" field.
+func (x *IdempotencyKeyScopedUpdate) AddGeneration(v int) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.AddGeneration(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_AddGeneration = RoleStep
+
+// SetLeasedAt sets the "leased_at" field.
+func (x *IdempotencyKeyScopedUpdate) SetLeasedAt(v time.Time) *IdempotencyKeyScopedUpdate {
+	x.set = append(x.set, func(b *IdempotencyKeyUpdate) { b.SetLeasedAt(v) })
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetLeasedAt = RoleStep
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (x *IdempotencyKeyScopedUpdate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyScopedUpdate {
+	if v != nil {
+		x.SetLeasedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IdempotencyKeyScopedUpdate_SetNillableLeasedAt = RoleStep
 
 // SetCompletedAt sets the "completed_at" field.
 func (x *IdempotencyKeyScopedUpdate) SetCompletedAt(v time.Time) *IdempotencyKeyScopedUpdate {
