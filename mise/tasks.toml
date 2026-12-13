@@ -932,6 +932,10 @@ run = "node mise/scripts/check-lint-pins.ts"
 description = "Where CI's time goes: median and max of each CI job over its last successful pull request runs, and each job's longest steps, as Markdown (reads the Actions API with gh; the nightly workflow puts it in its summary); pass the number of runs after `--` (default 20)"
 run = "node mise/scripts/ci-timing.ts"
 
+["ci:go-test-times"]
+description = "Refresh mise/ci-go-test-times.json, the package test times CI splits the Go suite by (mise/scripts/go-test-shard.ts), from the test jobs of the last successful CI runs (gh); pass the number of runs after `--` (default 10)"
+run = "node mise/scripts/ci-go-test-times.ts"
+
 ["check:playwright-image"]
 description = "CI's frontend tests run in the Playwright image of the version package.json pins"
 run = "node mise/scripts/check-playwright-image.ts"
