@@ -1,6 +1,8 @@
 // Where CI's time goes: the median and the maximum of each job of the CI workflow over its last
-// successful pull request runs, and the three longest steps of each job, as a Markdown table. The
-// nightly workflow writes it to its job summary, so a job or a step that grows shows there.
+// successful pull request runs, and the three longest steps of each job, as a Markdown table; then
+// the job minutes of the last 24 hours by kind of run (pull requests, pushes to main, the release
+// pull request) and by outcome, so a kind of run that repeats work shows. The nightly workflow
+// writes it to its job summary, so a job or a step that grows shows there.
 //
 //   mise run ci:timing -- [<runs>]   (default 20)
 import { spawnSync } from 'node:child_process'
@@ -26,7 +28,14 @@ const timed = z.object({
 })
 const runList = z.object({
   workflow_runs: z.array(
-    z.object({ id: z.number(), created_at: z.string(), updated_at: z.string() }),
+    z.object({
+      id: z.number(),
+      created_at: z.string(),
+      updated_at: z.string(),
+      event: z.string(),
+      head_branch: z.string().nullable(),
+      conclusion: z.string().nullable(),
+    }),
   ),
 })
 const jobList = z.object({ jobs: z.array(timed.extend({ steps: z.array(timed).default([]) })) })
@@ -95,5 +104,59 @@ for (const [name, times] of [...jobTimes].toSorted((a, b) => median(b[1]) - medi
   lines.push(
     `| ${name} | ${times.length} | ${fmt(median(times))} | ${fmt(Math.max(...times))} | ${steps} |`,
   )
+}
+
+// Every run of the last 24 hours, whatever its outcome: a cancelled or failed run spent its minutes
+// too. A job's minutes run from its start to its end; a skipped job has neither.
+const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+const recent: z.infer<typeof runList>['workflow_runs'] = []
+for (let page = 1; ; page++) {
+  const { workflow_runs: batch } = runList.parse(
+    api(
+      `repos/{owner}/{repo}/actions/workflows/ci.yml/runs?created=>=${since}&per_page=100&page=${page}`,
+    ),
+  )
+  recent.push(...batch)
+  if (batch.length < 100) {
+    break
+  }
+}
+function kindOf(run: (typeof recent)[number]): string {
+  if (run.head_branch === 'release-please--branches--main') {
+    return 'release pull request'
+  }
+  return run.event === 'push' ? 'push to main' : 'pull request'
+}
+const outcomes = ['success', 'failure', 'cancelled'] as const
+const byKind = new Map<string, { runs: number; total: number; minutes: Record<string, number> }>()
+let total = 0
+for (const run of recent) {
+  const kind = byKind.get(kindOf(run)) ?? { runs: 0, total: 0, minutes: {} }
+  kind.runs++
+  const { jobs } = jobList.parse(
+    api(`repos/{owner}/{repo}/actions/runs/${run.id}/jobs?per_page=100`),
+  )
+  let spent = 0
+  for (const job of jobs) {
+    if (job.started_at && job.completed_at) {
+      spent += (Date.parse(job.completed_at) - Date.parse(job.started_at)) / 60000
+    }
+  }
+  const outcome = run.conclusion ?? 'running'
+  kind.minutes[outcome] = (kind.minutes[outcome] ?? 0) + spent
+  kind.total += spent
+  total += spent
+  byKind.set(kindOf(run), kind)
+}
+lines.push(
+  '',
+  `### CI job minutes over the last 24 hours: ${Math.round(total)}`,
+  '',
+  '| Kind of run | Runs | Job minutes | Passed | Failed | Cancelled |',
+  '| --- | ---: | ---: | ---: | ---: | ---: |',
+)
+for (const [kind, k] of [...byKind].toSorted((a, b) => a[0].localeCompare(b[0]))) {
+  const cells = outcomes.map((o) => Math.round(k.minutes[o] ?? 0)).join(' | ')
+  lines.push(`| ${kind} | ${k.runs} | ${Math.round(k.total)} | ${cells} |`)
 }
 process.stdout.write(`${lines.join('\n')}\n`)
