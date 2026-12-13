@@ -445,7 +445,7 @@ jobs:
   # its shard. With a warm Go build cache a shard takes 4 to 6 minutes, under test-e2e and
   # test-frontend: a third shard would cost a setup and shorten nothing.
   test:
-    name: test (${{ matrix.shard }})
+    name: test (${{ matrix.variant }} ${{ matrix.shard }}/${{ matrix.of }})
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
@@ -453,7 +453,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        include:
+          - { variant: base, mode: oddeven, shard: 1, of: 2, flags: '' }
+          - { variant: base, mode: oddeven, shard: 2, of: 2, flags: '' }
+          - { variant: lpt, mode: lpt, shard: 1, of: 2, flags: '' }
+          - { variant: lpt, mode: lpt, shard: 2, of: 2, flags: '' }
+          - { variant: lptfast, mode: lpt, shard: 1, of: 2, flags: '-vet=off -ldflags=-w' }
+          - { variant: lptfast, mode: lpt, shard: 2, of: 2, flags: '-vet=off -ldflags=-w' }
+          - { variant: lpt3, mode: lpt, shard: 1, of: 3, flags: '' }
+          - { variant: lpt3, mode: lpt, shard: 2, of: 3, flags: '' }
+          - { variant: lpt3, mode: lpt, shard: 3, of: 3, flags: '' }
 
     steps:
       - name: Checkout repository
@@ -472,15 +481,31 @@ jobs:
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
         env:
+          MODE: ${{ matrix.mode }}
           SHARD: ${{ matrix.shard }}
+          OF: ${{ matrix.of }}
+          FLAGS: ${{ matrix.flags }}
         run: |
-          # Shard 1 takes the odd lines, shard 2 the even ones.
-          # shellcheck disable=SC2046 # one argument per package
-          mise run test -- $(go list ./... | awk -v n="$SHARD" 'NR % 2 == n % 2')
+          nproc
+          node mise/scripts/go-test-shards.ts "$MODE" "$SHARD" "$OF" > "$RUNNER_TEMP/packages.txt"
+          wc -l < "$RUNNER_TEMP/packages.txt"
+          # shellcheck disable=SC2046,SC2086 # one argument per package and per flag
+          mise run test -- -count=1 $FLAGS -json -debug-trace="$RUNNER_TEMP/trace.json" $(cat "$RUNNER_TEMP/packages.txt") > "$RUNNER_TEMP/test.json"
+
+      - name: Upload the test events and the build trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-${{ matrix.variant }}-${{ matrix.shard }}-of-${{ matrix.of }}
+          path: |
+            ${{ runner.temp }}/test.json
+            ${{ runner.temp }}/trace.json
+            ${{ runner.temp }}/packages.txt
+          retention-days: 3
 
       # Needs the migrated database the tests' Postgres provides, so it is not part of `check`.
       - name: Check the schema against the models
-        if: matrix.shard == 1
+        if: matrix.shard == 1 && matrix.variant == 'base'
         run: mise run check:schema
 
       - name: Save the Go build cache
