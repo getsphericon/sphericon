@@ -124,7 +124,7 @@ func (_u *ContactImportReportRowUpdate) sqlSave(ctx context.Context) (_node int,
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(contactimportreportrow.Table, contactimportreportrow.Columns, sqlgraph.NewFieldSpec(contactimportreportrow.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -309,7 +309,7 @@ func (_u *ContactImportReportRowUpdateOne) sqlSave(ctx context.Context) (_node *
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

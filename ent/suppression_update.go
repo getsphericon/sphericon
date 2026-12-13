@@ -231,7 +231,7 @@ func (_u *SuppressionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(suppression.Table, suppression.Columns, sqlgraph.NewFieldSpec(suppression.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -565,7 +565,7 @@ func (_u *SuppressionUpdateOne) sqlSave(ctx context.Context) (_node *Suppression
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

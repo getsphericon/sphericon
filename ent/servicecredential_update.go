@@ -184,7 +184,7 @@ func (_u *ServiceCredentialUpdate) sqlSave(ctx context.Context) (_node int, err 
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(servicecredential.Table, servicecredential.Columns, sqlgraph.NewFieldSpec(servicecredential.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -429,7 +429,7 @@ func (_u *ServiceCredentialUpdateOne) sqlSave(ctx context.Context) (_node *Servi
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -288,7 +288,7 @@ func (_u *RuleAuthorUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(ruleauthor.Table, ruleauthor.Columns, sqlgraph.NewFieldSpec(ruleauthor.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -723,7 +723,7 @@ func (_u *RuleAuthorUpdateOne) sqlSave(ctx context.Context) (_node *RuleAuthor, 
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

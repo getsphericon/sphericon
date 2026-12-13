@@ -288,7 +288,7 @@ func (_u *BroadcastAuthorUpdate) sqlSave(ctx context.Context) (_node int, err er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(broadcastauthor.Table, broadcastauthor.Columns, sqlgraph.NewFieldSpec(broadcastauthor.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -723,7 +723,7 @@ func (_u *BroadcastAuthorUpdateOne) sqlSave(ctx context.Context) (_node *Broadca
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

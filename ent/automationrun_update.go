@@ -391,7 +391,7 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(automationrun.Table, automationrun.Columns, sqlgraph.NewFieldSpec(automationrun.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -982,7 +982,7 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

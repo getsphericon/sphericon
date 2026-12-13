@@ -74,9 +74,10 @@ func (SendingWindow) Fields() []ent.Field {
 func (SendingWindow) Indexes() []ent.Index {
 	return []ent.Index{
 		// One window per Channel and country (one without a country) per Workspace: its NULL
-		// country is one value (NullsNotDistinctIndexes).
+		// country is one value (NULLS NOT DISTINCT).
 		index.Fields("workspace_id", "channel", "country").
 			Unique().
+			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(SendingWindowIndex),
 	}
 }

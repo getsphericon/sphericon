@@ -125,7 +125,7 @@ func (m *BrandKitMutation) ifChanged() (func(context.Context) (Value, error), bo
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().BrandKit.Query().Where(brandkit.ID(id)).Where(preds...).Only(ctx)
@@ -164,7 +164,7 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Broadcast.Query().Where(broadcast.ID(id)).Where(preds...).Only(ctx)
@@ -196,7 +196,7 @@ func (m *ContactMutation) ifChanged() (func(context.Context) (Value, error), boo
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Contact.Query().Where(contact.ID(id)).Where(preds...).Only(ctx)
@@ -227,7 +227,7 @@ func (m *CustomFieldMutation) ifChanged() (func(context.Context) (Value, error),
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().CustomField.Query().Where(customfield.ID(id)).Where(preds...).Only(ctx)
@@ -261,7 +261,7 @@ func (m *EmailTemplateMutation) ifChanged() (func(context.Context) (Value, error
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().EmailTemplate.Query().Where(emailtemplate.ID(id)).Where(preds...).Only(ctx)
@@ -298,7 +298,7 @@ func (m *IntegrationMutation) ifChanged() (func(context.Context) (Value, error),
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Integration.Query().Where(integration.ID(id)).Where(preds...).Only(ctx)
@@ -329,7 +329,7 @@ func (m *SegmentMutation) ifChanged() (func(context.Context) (Value, error), boo
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Segment.Query().Where(segment.ID(id)).Where(preds...).Only(ctx)
@@ -366,7 +366,7 @@ func (m *WebhookEndpointMutation) ifChanged() (func(context.Context) (Value, err
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().WebhookEndpoint.Query().Where(webhookendpoint.ID(id)).Where(preds...).Only(ctx)
@@ -408,7 +408,7 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Workspace.Query().Where(workspace.ID(id)).Where(preds...).Only(ctx)

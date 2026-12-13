@@ -356,6 +356,11 @@ linters:
       under: 20
     dogsled:
       max-blank-identifiers: 2
+    gomoddirectives:
+      # ent builds from getsphericon/ent until a release carries the pull requests named beside the
+      # replace in go.mod.
+      replace-allow-list:
+        - entgo.io/ent
     gosec:
       # Rules left out are the ones that cannot tell this codebase's deliberate code from a
       # defect (each deliberate use would need a //nolint of its own); the rest of

@@ -84,7 +84,7 @@ func (m AuthorMixin) object() string {
 func AuthorObjectColumn(object string) string { return snake(object) + "_id" }
 
 // AuthorsUnapprovedIndex names the unique index of an author table's unapproved rows, one per
-// distinct author, which counts its NULLs as one value (nullsNotDistinct).
+// distinct author, which counts its NULLs as one value (NULLS NOT DISTINCT).
 func AuthorsUnapprovedIndex(object string) string { return snake(object) + "_authors_unapproved" }
 
 // AuthorsUnapprovedFault is why no client can break that index, as each author table's owner
@@ -165,7 +165,7 @@ func (m AuthorMixin) Indexes() []ent.Index {
 		// null one value): the scoped client's recording upserts on it.
 		index.Fields(WorkspaceColumn, object, AuthorKindColumn, AuthorUserColumn, AuthorTokenColumn).
 			Unique().
-			Annotations(entsql.IndexWhere(AuthorsUnapprovedWhere)).
+			Annotations(entsql.IndexWhere(AuthorsUnapprovedWhere), entsql.IndexNullsNotDistinct()).
 			StorageKey(AuthorsUnapprovedIndex(m.object())),
 		index.Fields(WorkspaceColumn, object),
 		// The objects by the kinds of their authors (ADR 0139's list filter).

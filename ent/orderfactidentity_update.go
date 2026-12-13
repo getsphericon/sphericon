@@ -121,7 +121,7 @@ func (_u *OrderFactIdentityUpdate) sqlSave(ctx context.Context) (_node int, err 
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(orderfactidentity.Table, orderfactidentity.Columns, sqlgraph.NewFieldSpec(orderfactidentity.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -306,7 +306,7 @@ func (_u *OrderFactIdentityUpdateOne) sqlSave(ctx context.Context) (_node *Order
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

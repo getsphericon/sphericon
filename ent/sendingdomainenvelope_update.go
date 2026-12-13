@@ -310,7 +310,7 @@ func (_u *SendingDomainEnvelopeUpdate) sqlSave(ctx context.Context) (_node int, 
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(sendingdomainenvelope.Table, sendingdomainenvelope.Columns, sqlgraph.NewFieldSpec(sendingdomainenvelope.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -721,7 +721,7 @@ func (_u *SendingDomainEnvelopeUpdateOne) sqlSave(ctx context.Context) (_node *S
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

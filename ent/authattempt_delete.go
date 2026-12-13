@@ -41,7 +41,7 @@ func (_d *AuthAttemptDelete) ExecX(ctx context.Context) int {
 
 func (_d *AuthAttemptDelete) sqlExec(ctx context.Context) (int, error) {
 	_spec := sqlgraph.NewDeleteSpec(authattempt.Table, sqlgraph.NewFieldSpec(authattempt.FieldID, field.TypeInt64))
-	if ps := _d.mutation.predicates; len(ps) > 0 {
+	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

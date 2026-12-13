@@ -133,7 +133,7 @@ func (m *{{ $N }}Mutation) ifChanged() (func(context.Context) (Value, error), bo
 	if !ok {
 		return nil, false
 	}
-	preds := slices.Clone(m.predicates)
+	preds := slices.Clone(m.Predicates())
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().{{ $N }}.Query().Where({{ $P }}.ID(id)).Where(preds...).Only(ctx)

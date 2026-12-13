@@ -893,7 +893,7 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(outboundmessage.Table, outboundmessage.Columns, sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -2224,7 +2224,7 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -101,10 +101,11 @@ func (Unsubscribe) Indexes() []ent.Index {
 		// One opt-out per (channel, destination, sending source) per workspace;
 		// lets the unsubscribe link upsert idempotently. Its leading columns also
 		// serve the layered eligibility check and display by (channel, destination).
-		// Its NULLs count as one value (NullsNotDistinctIndexes): every source but an Automation's
+		// Its NULLs count as one value (NULLS NOT DISTINCT): every source but an Automation's
 		// has no automation_id.
 		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
 			Unique().
+			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(UnsubscribeSourceIndex),
 		// Erasure and contact lookups reach this table by contact; the contact foreign key's
 		// index (whole: a key's index cannot be partial).

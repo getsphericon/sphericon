@@ -385,7 +385,7 @@ func (_u *TrackingAttemptUpdate) sqlSave(ctx context.Context) (_node int, err er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(trackingattempt.Table, trackingattempt.Columns, sqlgraph.NewFieldSpec(trackingattempt.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -947,7 +947,7 @@ func (_u *TrackingAttemptUpdateOne) sqlSave(ctx context.Context) (_node *Trackin
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -124,7 +124,7 @@ func (_u *DefaultSendCapUpdate) sqlSave(ctx context.Context) (_node int, err err
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(defaultsendcap.Table, defaultsendcap.Columns, sqlgraph.NewFieldSpec(defaultsendcap.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -290,7 +290,7 @@ func (_u *DefaultSendCapUpdateOne) sqlSave(ctx context.Context) (_node *DefaultS
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

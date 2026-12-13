@@ -72,8 +72,11 @@ func (Visitor) Edges() []ent.Edge {
 func (Visitor) Indexes() []ent.Index {
 	return []ent.Index{
 		// One Visitor per id in each namespace, the tracker's (no Event source) and each Event
-		// source's: its NULL Event source is one value (NullsNotDistinctIndexes).
-		index.Fields("workspace_id", "event_source_id", "visitor_id").Unique().StorageKey(VisitorIndex),
+		// source's: its NULL Event source is one value (NULLS NOT DISTINCT).
+		index.Fields("workspace_id", "event_source_id", "visitor_id").
+			Unique().
+			Annotations(entsql.IndexNullsNotDistinct()).
+			StorageKey(VisitorIndex),
 		index.Fields("workspace_id", "contact_id"),
 	}
 }

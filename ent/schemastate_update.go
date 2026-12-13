@@ -119,7 +119,7 @@ func (_u *SchemaStateUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Sc
 
 func (_u *SchemaStateUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(schemastate.Table, schemastate.Columns, sqlgraph.NewFieldSpec(schemastate.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -280,7 +280,7 @@ func (_u *SchemaStateUpdateOne) sqlSave(ctx context.Context) (_node *SchemaState
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -138,7 +138,7 @@ func (_u *RecipientDomainUpdate) sqlSave(ctx context.Context) (_node int, err er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(recipientdomain.Table, recipientdomain.Columns, sqlgraph.NewFieldSpec(recipientdomain.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -320,7 +320,7 @@ func (_u *RecipientDomainUpdateOne) sqlSave(ctx context.Context) (_node *Recipie
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

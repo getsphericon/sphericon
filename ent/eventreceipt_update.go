@@ -84,7 +84,7 @@ func (_u *EventReceiptUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *E
 
 func (_u *EventReceiptUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(eventreceipt.Table, eventreceipt.Columns, sqlgraph.NewFieldSpec(eventreceipt.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -201,7 +201,7 @@ func (_u *EventReceiptUpdateOne) sqlSave(ctx context.Context) (_node *EventRecei
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

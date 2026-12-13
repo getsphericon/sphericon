@@ -1220,7 +1220,7 @@ func (c *ApiTokenClient) DeleteOne(_m *ApiToken) *ApiTokenDeleteOne {
 func (c *ApiTokenClient) DeleteOneID(id int64) *ApiTokenDeleteOne {
 	builder := c.Delete().Where(apitoken.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ApiTokenDeleteOne{builder}
 }
 
@@ -1417,7 +1417,7 @@ func (c *AttentionBaselineClient) DeleteOne(_m *AttentionBaseline) *AttentionBas
 func (c *AttentionBaselineClient) DeleteOneID(id int64) *AttentionBaselineDeleteOne {
 	builder := c.Delete().Where(attentionbaseline.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AttentionBaselineDeleteOne{builder}
 }
 
@@ -1566,7 +1566,7 @@ func (c *AttentionItemClient) DeleteOne(_m *AttentionItem) *AttentionItemDeleteO
 func (c *AttentionItemClient) DeleteOneID(id int64) *AttentionItemDeleteOne {
 	builder := c.Delete().Where(attentionitem.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AttentionItemDeleteOne{builder}
 }
 
@@ -1715,7 +1715,7 @@ func (c *AuditEntryClient) DeleteOne(_m *AuditEntry) *AuditEntryDeleteOne {
 func (c *AuditEntryClient) DeleteOneID(id int64) *AuditEntryDeleteOne {
 	builder := c.Delete().Where(auditentry.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AuditEntryDeleteOne{builder}
 }
 
@@ -1864,7 +1864,7 @@ func (c *AuthAttemptClient) DeleteOne(_m *AuthAttempt) *AuthAttemptDeleteOne {
 func (c *AuthAttemptClient) DeleteOneID(id int64) *AuthAttemptDeleteOne {
 	builder := c.Delete().Where(authattempt.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AuthAttemptDeleteOne{builder}
 }
 
@@ -1997,7 +1997,7 @@ func (c *AutomationClient) DeleteOne(_m *Automation) *AutomationDeleteOne {
 func (c *AutomationClient) DeleteOneID(id int64) *AutomationDeleteOne {
 	builder := c.Delete().Where(automation.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationDeleteOne{builder}
 }
 
@@ -2226,7 +2226,7 @@ func (c *AutomationAuthorClient) DeleteOne(_m *AutomationAuthor) *AutomationAuth
 func (c *AutomationAuthorClient) DeleteOneID(id int64) *AutomationAuthorDeleteOne {
 	builder := c.Delete().Where(automationauthor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationAuthorDeleteOne{builder}
 }
 
@@ -2423,7 +2423,7 @@ func (c *AutomationOccurrenceCursorClient) DeleteOne(_m *AutomationOccurrenceCur
 func (c *AutomationOccurrenceCursorClient) DeleteOneID(id int64) *AutomationOccurrenceCursorDeleteOne {
 	builder := c.Delete().Where(automationoccurrencecursor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationOccurrenceCursorDeleteOne{builder}
 }
 
@@ -2588,7 +2588,7 @@ func (c *AutomationRunClient) DeleteOne(_m *AutomationRun) *AutomationRunDeleteO
 func (c *AutomationRunClient) DeleteOneID(id int64) *AutomationRunDeleteOne {
 	builder := c.Delete().Where(automationrun.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationRunDeleteOne{builder}
 }
 
@@ -2817,7 +2817,7 @@ func (c *AutomationSkippedEntryClient) DeleteOne(_m *AutomationSkippedEntry) *Au
 func (c *AutomationSkippedEntryClient) DeleteOneID(id int64) *AutomationSkippedEntryDeleteOne {
 	builder := c.Delete().Where(automationskippedentry.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationSkippedEntryDeleteOne{builder}
 }
 
@@ -3014,7 +3014,7 @@ func (c *AutomationStepRecordClient) DeleteOne(_m *AutomationStepRecord) *Automa
 func (c *AutomationStepRecordClient) DeleteOneID(id int64) *AutomationStepRecordDeleteOne {
 	builder := c.Delete().Where(automationsteprecord.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationStepRecordDeleteOne{builder}
 }
 
@@ -3179,7 +3179,7 @@ func (c *AutomationVersionClient) DeleteOne(_m *AutomationVersion) *AutomationVe
 func (c *AutomationVersionClient) DeleteOneID(id int64) *AutomationVersionDeleteOne {
 	builder := c.Delete().Where(automationversion.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &AutomationVersionDeleteOne{builder}
 }
 
@@ -3360,7 +3360,7 @@ func (c *BindingClient) DeleteOne(_m *Binding) *BindingDeleteOne {
 func (c *BindingClient) DeleteOneID(id int64) *BindingDeleteOne {
 	builder := c.Delete().Where(binding.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &BindingDeleteOne{builder}
 }
 
@@ -3557,7 +3557,7 @@ func (c *BrandKitClient) DeleteOne(_m *BrandKit) *BrandKitDeleteOne {
 func (c *BrandKitClient) DeleteOneID(id int64) *BrandKitDeleteOne {
 	builder := c.Delete().Where(brandkit.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &BrandKitDeleteOne{builder}
 }
 
@@ -3706,7 +3706,7 @@ func (c *BroadcastClient) DeleteOne(_m *Broadcast) *BroadcastDeleteOne {
 func (c *BroadcastClient) DeleteOneID(id int64) *BroadcastDeleteOne {
 	builder := c.Delete().Where(broadcast.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &BroadcastDeleteOne{builder}
 }
 
@@ -3903,7 +3903,7 @@ func (c *BroadcastAuthorClient) DeleteOne(_m *BroadcastAuthor) *BroadcastAuthorD
 func (c *BroadcastAuthorClient) DeleteOneID(id int64) *BroadcastAuthorDeleteOne {
 	builder := c.Delete().Where(broadcastauthor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &BroadcastAuthorDeleteOne{builder}
 }
 
@@ -4100,7 +4100,7 @@ func (c *BroadcastRecipientClient) DeleteOne(_m *BroadcastRecipient) *BroadcastR
 func (c *BroadcastRecipientClient) DeleteOneID(id int64) *BroadcastRecipientDeleteOne {
 	builder := c.Delete().Where(broadcastrecipient.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &BroadcastRecipientDeleteOne{builder}
 }
 
@@ -4281,7 +4281,7 @@ func (c *CapturedMessageClient) DeleteOne(_m *CapturedMessage) *CapturedMessageD
 func (c *CapturedMessageClient) DeleteOneID(id int64) *CapturedMessageDeleteOne {
 	builder := c.Delete().Where(capturedmessage.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &CapturedMessageDeleteOne{builder}
 }
 
@@ -4478,7 +4478,7 @@ func (c *ConfirmationClient) DeleteOne(_m *Confirmation) *ConfirmationDeleteOne 
 func (c *ConfirmationClient) DeleteOneID(id int64) *ConfirmationDeleteOne {
 	builder := c.Delete().Where(confirmation.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ConfirmationDeleteOne{builder}
 }
 
@@ -4643,7 +4643,7 @@ func (c *ConsentRecordClient) DeleteOne(_m *ConsentRecord) *ConsentRecordDeleteO
 func (c *ConsentRecordClient) DeleteOneID(id int64) *ConsentRecordDeleteOne {
 	builder := c.Delete().Where(consentrecord.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ConsentRecordDeleteOne{builder}
 }
 
@@ -4808,7 +4808,7 @@ func (c *ConsentStampClient) DeleteOne(_m *ConsentStamp) *ConsentStampDeleteOne 
 func (c *ConsentStampClient) DeleteOneID(id int64) *ConsentStampDeleteOne {
 	builder := c.Delete().Where(consentstamp.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ConsentStampDeleteOne{builder}
 }
 
@@ -4973,7 +4973,7 @@ func (c *ContactClient) DeleteOne(_m *Contact) *ContactDeleteOne {
 func (c *ContactClient) DeleteOneID(id int64) *ContactDeleteOne {
 	builder := c.Delete().Where(contact.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ContactDeleteOne{builder}
 }
 
@@ -5266,7 +5266,7 @@ func (c *ContactDateClient) DeleteOne(_m *ContactDate) *ContactDateDeleteOne {
 func (c *ContactDateClient) DeleteOneID(id int64) *ContactDateDeleteOne {
 	builder := c.Delete().Where(contactdate.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ContactDateDeleteOne{builder}
 }
 
@@ -5431,7 +5431,7 @@ func (c *ContactImportClient) DeleteOne(_m *ContactImport) *ContactImportDeleteO
 func (c *ContactImportClient) DeleteOneID(id int64) *ContactImportDeleteOne {
 	builder := c.Delete().Where(contactimport.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ContactImportDeleteOne{builder}
 }
 
@@ -5628,7 +5628,7 @@ func (c *ContactImportChunkClient) DeleteOne(_m *ContactImportChunk) *ContactImp
 func (c *ContactImportChunkClient) DeleteOneID(id int64) *ContactImportChunkDeleteOne {
 	builder := c.Delete().Where(contactimportchunk.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ContactImportChunkDeleteOne{builder}
 }
 
@@ -5793,7 +5793,7 @@ func (c *ContactImportReportRowClient) DeleteOne(_m *ContactImportReportRow) *Co
 func (c *ContactImportReportRowClient) DeleteOneID(id int64) *ContactImportReportRowDeleteOne {
 	builder := c.Delete().Where(contactimportreportrow.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ContactImportReportRowDeleteOne{builder}
 }
 
@@ -5934,8 +5934,8 @@ func (c *ContactTagClient) Update() *ContactTagUpdate {
 // UpdateOne returns an update builder for the given entity.
 func (c *ContactTagClient) UpdateOne(_m *ContactTag) *ContactTagUpdateOne {
 	mutation := newContactTagMutation(c.config, OpUpdateOne)
-	mutation.contact = &_m.ContactID
-	mutation.tag = &_m.TagID
+	mutation.SetContactID(_m.ContactID)
+	mutation.SetTagID(_m.TagID)
 	return &ContactTagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
@@ -6081,7 +6081,7 @@ func (c *ControlGroupPeriodClient) DeleteOne(_m *ControlGroupPeriod) *ControlGro
 func (c *ControlGroupPeriodClient) DeleteOneID(id int64) *ControlGroupPeriodDeleteOne {
 	builder := c.Delete().Where(controlgroupperiod.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ControlGroupPeriodDeleteOne{builder}
 }
 
@@ -6230,7 +6230,7 @@ func (c *CustomFieldClient) DeleteOne(_m *CustomField) *CustomFieldDeleteOne {
 func (c *CustomFieldClient) DeleteOneID(id int64) *CustomFieldDeleteOne {
 	builder := c.Delete().Where(customfield.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &CustomFieldDeleteOne{builder}
 }
 
@@ -6379,7 +6379,7 @@ func (c *DefaultSendCapClient) DeleteOne(_m *DefaultSendCap) *DefaultSendCapDele
 func (c *DefaultSendCapClient) DeleteOneID(id int64) *DefaultSendCapDeleteOne {
 	builder := c.Delete().Where(defaultsendcap.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &DefaultSendCapDeleteOne{builder}
 }
 
@@ -6512,7 +6512,7 @@ func (c *DownloadLinkClient) DeleteOne(_m *DownloadLink) *DownloadLinkDeleteOne 
 func (c *DownloadLinkClient) DeleteOneID(id int64) *DownloadLinkDeleteOne {
 	builder := c.Delete().Where(downloadlink.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &DownloadLinkDeleteOne{builder}
 }
 
@@ -6661,7 +6661,7 @@ func (c *EmailChangeRecoveryClient) DeleteOne(_m *EmailChangeRecovery) *EmailCha
 func (c *EmailChangeRecoveryClient) DeleteOneID(id int64) *EmailChangeRecoveryDeleteOne {
 	builder := c.Delete().Where(emailchangerecovery.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EmailChangeRecoveryDeleteOne{builder}
 }
 
@@ -6810,7 +6810,7 @@ func (c *EmailTemplateClient) DeleteOne(_m *EmailTemplate) *EmailTemplateDeleteO
 func (c *EmailTemplateClient) DeleteOneID(id int64) *EmailTemplateDeleteOne {
 	builder := c.Delete().Where(emailtemplate.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EmailTemplateDeleteOne{builder}
 }
 
@@ -6991,7 +6991,7 @@ func (c *EmailTemplateAuthorClient) DeleteOne(_m *EmailTemplateAuthor) *EmailTem
 func (c *EmailTemplateAuthorClient) DeleteOneID(id int64) *EmailTemplateAuthorDeleteOne {
 	builder := c.Delete().Where(emailtemplateauthor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EmailTemplateAuthorDeleteOne{builder}
 }
 
@@ -7188,7 +7188,7 @@ func (c *EmailTemplateTransactionalUseClient) DeleteOne(_m *EmailTemplateTransac
 func (c *EmailTemplateTransactionalUseClient) DeleteOneID(id int64) *EmailTemplateTransactionalUseDeleteOne {
 	builder := c.Delete().Where(emailtemplatetransactionaluse.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EmailTemplateTransactionalUseDeleteOne{builder}
 }
 
@@ -7353,7 +7353,7 @@ func (c *EngagementTrackingConsentClient) DeleteOne(_m *EngagementTrackingConsen
 func (c *EngagementTrackingConsentClient) DeleteOneID(id int64) *EngagementTrackingConsentDeleteOne {
 	builder := c.Delete().Where(engagementtrackingconsent.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EngagementTrackingConsentDeleteOne{builder}
 }
 
@@ -7502,7 +7502,7 @@ func (c *ErasureClient) DeleteOne(_m *Erasure) *ErasureDeleteOne {
 func (c *ErasureClient) DeleteOneID(id int64) *ErasureDeleteOne {
 	builder := c.Delete().Where(erasure.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ErasureDeleteOne{builder}
 }
 
@@ -7651,7 +7651,7 @@ func (c *EventClient) DeleteOne(_m *Event) *EventDeleteOne {
 func (c *EventClient) DeleteOneID(id int64) *EventDeleteOne {
 	builder := c.Delete().Where(event.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EventDeleteOne{builder}
 }
 
@@ -7880,7 +7880,7 @@ func (c *EventJournalEntryClient) DeleteOne(_m *EventJournalEntry) *EventJournal
 func (c *EventJournalEntryClient) DeleteOneID(id int64) *EventJournalEntryDeleteOne {
 	builder := c.Delete().Where(eventjournalentry.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EventJournalEntryDeleteOne{builder}
 }
 
@@ -8029,7 +8029,7 @@ func (c *EventReceiptClient) DeleteOne(_m *EventReceipt) *EventReceiptDeleteOne 
 func (c *EventReceiptClient) DeleteOneID(id int64) *EventReceiptDeleteOne {
 	builder := c.Delete().Where(eventreceipt.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EventReceiptDeleteOne{builder}
 }
 
@@ -8162,7 +8162,7 @@ func (c *EventSourceClient) DeleteOne(_m *EventSource) *EventSourceDeleteOne {
 func (c *EventSourceClient) DeleteOneID(id int64) *EventSourceDeleteOne {
 	builder := c.Delete().Where(eventsource.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &EventSourceDeleteOne{builder}
 }
 
@@ -8327,7 +8327,7 @@ func (c *FrequencyCapClient) DeleteOne(_m *FrequencyCap) *FrequencyCapDeleteOne 
 func (c *FrequencyCapClient) DeleteOneID(id int64) *FrequencyCapDeleteOne {
 	builder := c.Delete().Where(frequencycap.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &FrequencyCapDeleteOne{builder}
 }
 
@@ -8476,7 +8476,7 @@ func (c *FrequencyCountClient) DeleteOne(_m *FrequencyCount) *FrequencyCountDele
 func (c *FrequencyCountClient) DeleteOneID(id int64) *FrequencyCountDeleteOne {
 	builder := c.Delete().Where(frequencycount.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &FrequencyCountDeleteOne{builder}
 }
 
@@ -8641,7 +8641,7 @@ func (c *HeldOrderEventClient) DeleteOne(_m *HeldOrderEvent) *HeldOrderEventDele
 func (c *HeldOrderEventClient) DeleteOneID(id int64) *HeldOrderEventDeleteOne {
 	builder := c.Delete().Where(heldorderevent.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &HeldOrderEventDeleteOne{builder}
 }
 
@@ -8790,7 +8790,7 @@ func (c *HoldClient) DeleteOne(_m *Hold) *HoldDeleteOne {
 func (c *HoldClient) DeleteOneID(id int64) *HoldDeleteOne {
 	builder := c.Delete().Where(hold.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &HoldDeleteOne{builder}
 }
 
@@ -8939,7 +8939,7 @@ func (c *IdempotencyKeyClient) DeleteOne(_m *IdempotencyKey) *IdempotencyKeyDele
 func (c *IdempotencyKeyClient) DeleteOneID(id int64) *IdempotencyKeyDeleteOne {
 	builder := c.Delete().Where(idempotencykey.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &IdempotencyKeyDeleteOne{builder}
 }
 
@@ -9104,7 +9104,7 @@ func (c *IdentitySecretClient) DeleteOne(_m *IdentitySecret) *IdentitySecretDele
 func (c *IdentitySecretClient) DeleteOneID(id int64) *IdentitySecretDeleteOne {
 	builder := c.Delete().Where(identitysecret.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &IdentitySecretDeleteOne{builder}
 }
 
@@ -9253,7 +9253,7 @@ func (c *ImageClient) DeleteOne(_m *Image) *ImageDeleteOne {
 func (c *ImageClient) DeleteOneID(id int64) *ImageDeleteOne {
 	builder := c.Delete().Where(image.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ImageDeleteOne{builder}
 }
 
@@ -9418,7 +9418,7 @@ func (c *InstanceAuditEntryClient) DeleteOne(_m *InstanceAuditEntry) *InstanceAu
 func (c *InstanceAuditEntryClient) DeleteOneID(id int64) *InstanceAuditEntryDeleteOne {
 	builder := c.Delete().Where(instanceauditentry.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &InstanceAuditEntryDeleteOne{builder}
 }
 
@@ -9567,7 +9567,7 @@ func (c *InstanceStateClient) DeleteOne(_m *InstanceState) *InstanceStateDeleteO
 func (c *InstanceStateClient) DeleteOneID(id int64) *InstanceStateDeleteOne {
 	builder := c.Delete().Where(instancestate.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &InstanceStateDeleteOne{builder}
 }
 
@@ -9716,7 +9716,7 @@ func (c *IntegrationClient) DeleteOne(_m *Integration) *IntegrationDeleteOne {
 func (c *IntegrationClient) DeleteOneID(id int64) *IntegrationDeleteOne {
 	builder := c.Delete().Where(integration.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &IntegrationDeleteOne{builder}
 }
 
@@ -9977,7 +9977,7 @@ func (c *IntegrationProviderStateClient) DeleteOne(_m *IntegrationProviderState)
 func (c *IntegrationProviderStateClient) DeleteOneID(id int64) *IntegrationProviderStateDeleteOne {
 	builder := c.Delete().Where(integrationproviderstate.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &IntegrationProviderStateDeleteOne{builder}
 }
 
@@ -10142,7 +10142,7 @@ func (c *InvitationClient) DeleteOne(_m *Invitation) *InvitationDeleteOne {
 func (c *InvitationClient) DeleteOneID(id int64) *InvitationDeleteOne {
 	builder := c.Delete().Where(invitation.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &InvitationDeleteOne{builder}
 }
 
@@ -10323,7 +10323,7 @@ func (c *JoinDomainClient) DeleteOne(_m *JoinDomain) *JoinDomainDeleteOne {
 func (c *JoinDomainClient) DeleteOneID(id int64) *JoinDomainDeleteOne {
 	builder := c.Delete().Where(joindomain.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &JoinDomainDeleteOne{builder}
 }
 
@@ -10472,7 +10472,7 @@ func (c *KnownHostClient) DeleteOne(_m *KnownHost) *KnownHostDeleteOne {
 func (c *KnownHostClient) DeleteOneID(id int64) *KnownHostDeleteOne {
 	builder := c.Delete().Where(knownhost.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &KnownHostDeleteOne{builder}
 }
 
@@ -10637,7 +10637,7 @@ func (c *LegalDocumentDraftClient) DeleteOne(_m *LegalDocumentDraft) *LegalDocum
 func (c *LegalDocumentDraftClient) DeleteOneID(id int64) *LegalDocumentDraftDeleteOne {
 	builder := c.Delete().Where(legaldocumentdraft.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &LegalDocumentDraftDeleteOne{builder}
 }
 
@@ -10786,7 +10786,7 @@ func (c *LegalDocumentVersionClient) DeleteOne(_m *LegalDocumentVersion) *LegalD
 func (c *LegalDocumentVersionClient) DeleteOneID(id int64) *LegalDocumentVersionDeleteOne {
 	builder := c.Delete().Where(legaldocumentversion.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &LegalDocumentVersionDeleteOne{builder}
 }
 
@@ -10967,7 +10967,7 @@ func (c *MembershipClient) DeleteOne(_m *Membership) *MembershipDeleteOne {
 func (c *MembershipClient) DeleteOneID(id int64) *MembershipDeleteOne {
 	builder := c.Delete().Where(membership.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &MembershipDeleteOne{builder}
 }
 
@@ -11196,7 +11196,7 @@ func (c *OAuthClientClient) DeleteOne(_m *OAuthClient) *OAuthClientDeleteOne {
 func (c *OAuthClientClient) DeleteOneID(id int64) *OAuthClientDeleteOne {
 	builder := c.Delete().Where(oauthclient.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OAuthClientDeleteOne{builder}
 }
 
@@ -11377,7 +11377,7 @@ func (c *OAuthCodeClient) DeleteOne(_m *OAuthCode) *OAuthCodeDeleteOne {
 func (c *OAuthCodeClient) DeleteOneID(id int64) *OAuthCodeDeleteOne {
 	builder := c.Delete().Where(oauthcode.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OAuthCodeDeleteOne{builder}
 }
 
@@ -11558,7 +11558,7 @@ func (c *OAuthRefreshTokenClient) DeleteOne(_m *OAuthRefreshToken) *OAuthRefresh
 func (c *OAuthRefreshTokenClient) DeleteOneID(id int64) *OAuthRefreshTokenDeleteOne {
 	builder := c.Delete().Where(oauthrefreshtoken.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OAuthRefreshTokenDeleteOne{builder}
 }
 
@@ -11723,7 +11723,7 @@ func (c *OrderClient) DeleteOne(_m *Order) *OrderDeleteOne {
 func (c *OrderClient) DeleteOneID(id int64) *OrderDeleteOne {
 	builder := c.Delete().Where(order.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OrderDeleteOne{builder}
 }
 
@@ -11952,7 +11952,7 @@ func (c *OrderFactClient) DeleteOne(_m *OrderFact) *OrderFactDeleteOne {
 func (c *OrderFactClient) DeleteOneID(id int64) *OrderFactDeleteOne {
 	builder := c.Delete().Where(orderfact.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OrderFactDeleteOne{builder}
 }
 
@@ -12101,7 +12101,7 @@ func (c *OrderFactIdentityClient) DeleteOne(_m *OrderFactIdentity) *OrderFactIde
 func (c *OrderFactIdentityClient) DeleteOneID(id int64) *OrderFactIdentityDeleteOne {
 	builder := c.Delete().Where(orderfactidentity.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OrderFactIdentityDeleteOne{builder}
 }
 
@@ -12250,7 +12250,7 @@ func (c *OrderMovementClient) DeleteOne(_m *OrderMovement) *OrderMovementDeleteO
 func (c *OrderMovementClient) DeleteOneID(id int64) *OrderMovementDeleteOne {
 	builder := c.Delete().Where(ordermovement.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OrderMovementDeleteOne{builder}
 }
 
@@ -12415,7 +12415,7 @@ func (c *OutboundMessageClient) DeleteOne(_m *OutboundMessage) *OutboundMessageD
 func (c *OutboundMessageClient) DeleteOneID(id int64) *OutboundMessageDeleteOne {
 	builder := c.Delete().Where(outboundmessage.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &OutboundMessageDeleteOne{builder}
 }
 
@@ -12724,7 +12724,7 @@ func (c *PasskeyClient) DeleteOne(_m *Passkey) *PasskeyDeleteOne {
 func (c *PasskeyClient) DeleteOneID(id int64) *PasskeyDeleteOne {
 	builder := c.Delete().Where(passkey.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &PasskeyDeleteOne{builder}
 }
 
@@ -12873,7 +12873,7 @@ func (c *PasskeyChallengeClient) DeleteOne(_m *PasskeyChallenge) *PasskeyChallen
 func (c *PasskeyChallengeClient) DeleteOneID(id int64) *PasskeyChallengeDeleteOne {
 	builder := c.Delete().Where(passkeychallenge.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &PasskeyChallengeDeleteOne{builder}
 }
 
@@ -13006,7 +13006,7 @@ func (c *PendingSignupClient) DeleteOne(_m *PendingSignup) *PendingSignupDeleteO
 func (c *PendingSignupClient) DeleteOneID(id int64) *PendingSignupDeleteOne {
 	builder := c.Delete().Where(pendingsignup.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &PendingSignupDeleteOne{builder}
 }
 
@@ -13155,7 +13155,7 @@ func (c *PrivateRelayRangeClient) DeleteOne(_m *PrivateRelayRange) *PrivateRelay
 func (c *PrivateRelayRangeClient) DeleteOneID(id int64) *PrivateRelayRangeDeleteOne {
 	builder := c.Delete().Where(privaterelayrange.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &PrivateRelayRangeDeleteOne{builder}
 }
 
@@ -13288,7 +13288,7 @@ func (c *ProviderLimiterClient) DeleteOne(_m *ProviderLimiter) *ProviderLimiterD
 func (c *ProviderLimiterClient) DeleteOneID(id int64) *ProviderLimiterDeleteOne {
 	builder := c.Delete().Where(providerlimiter.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ProviderLimiterDeleteOne{builder}
 }
 
@@ -13453,7 +13453,7 @@ func (c *RecipientDomainClient) DeleteOne(_m *RecipientDomain) *RecipientDomainD
 func (c *RecipientDomainClient) DeleteOneID(id int64) *RecipientDomainDeleteOne {
 	builder := c.Delete().Where(recipientdomain.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RecipientDomainDeleteOne{builder}
 }
 
@@ -13586,7 +13586,7 @@ func (c *RecoveryCodeClient) DeleteOne(_m *RecoveryCode) *RecoveryCodeDeleteOne 
 func (c *RecoveryCodeClient) DeleteOneID(id int64) *RecoveryCodeDeleteOne {
 	builder := c.Delete().Where(recoverycode.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RecoveryCodeDeleteOne{builder}
 }
 
@@ -13735,7 +13735,7 @@ func (c *RuleClient) DeleteOne(_m *Rule) *RuleDeleteOne {
 func (c *RuleClient) DeleteOneID(id int64) *RuleDeleteOne {
 	builder := c.Delete().Where(rule.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RuleDeleteOne{builder}
 }
 
@@ -13948,7 +13948,7 @@ func (c *RuleAuthorClient) DeleteOne(_m *RuleAuthor) *RuleAuthorDeleteOne {
 func (c *RuleAuthorClient) DeleteOneID(id int64) *RuleAuthorDeleteOne {
 	builder := c.Delete().Where(ruleauthor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RuleAuthorDeleteOne{builder}
 }
 
@@ -14145,7 +14145,7 @@ func (c *RuleFiringClient) DeleteOne(_m *RuleFiring) *RuleFiringDeleteOne {
 func (c *RuleFiringClient) DeleteOneID(id int64) *RuleFiringDeleteOne {
 	builder := c.Delete().Where(rulefiring.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RuleFiringDeleteOne{builder}
 }
 
@@ -14342,7 +14342,7 @@ func (c *RuleVersionClient) DeleteOne(_m *RuleVersion) *RuleVersionDeleteOne {
 func (c *RuleVersionClient) DeleteOneID(id int64) *RuleVersionDeleteOne {
 	builder := c.Delete().Where(ruleversion.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RuleVersionDeleteOne{builder}
 }
 
@@ -14539,7 +14539,7 @@ func (c *RuleVersionTriggerClient) DeleteOne(_m *RuleVersionTrigger) *RuleVersio
 func (c *RuleVersionTriggerClient) DeleteOneID(id int64) *RuleVersionTriggerDeleteOne {
 	builder := c.Delete().Where(ruleversiontrigger.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &RuleVersionTriggerDeleteOne{builder}
 }
 
@@ -14704,7 +14704,7 @@ func (c *SchemaStateClient) DeleteOne(_m *SchemaState) *SchemaStateDeleteOne {
 func (c *SchemaStateClient) DeleteOneID(id int64) *SchemaStateDeleteOne {
 	builder := c.Delete().Where(schemastate.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SchemaStateDeleteOne{builder}
 }
 
@@ -14837,7 +14837,7 @@ func (c *SecondFactorClient) DeleteOne(_m *SecondFactor) *SecondFactorDeleteOne 
 func (c *SecondFactorClient) DeleteOneID(id int64) *SecondFactorDeleteOne {
 	builder := c.Delete().Where(secondfactor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SecondFactorDeleteOne{builder}
 }
 
@@ -14986,7 +14986,7 @@ func (c *SegmentClient) DeleteOne(_m *Segment) *SegmentDeleteOne {
 func (c *SegmentClient) DeleteOneID(id int64) *SegmentDeleteOne {
 	builder := c.Delete().Where(segment.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SegmentDeleteOne{builder}
 }
 
@@ -15151,7 +15151,7 @@ func (c *SegmentAuthorClient) DeleteOne(_m *SegmentAuthor) *SegmentAuthorDeleteO
 func (c *SegmentAuthorClient) DeleteOneID(id int64) *SegmentAuthorDeleteOne {
 	builder := c.Delete().Where(segmentauthor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SegmentAuthorDeleteOne{builder}
 }
 
@@ -15348,7 +15348,7 @@ func (c *SendCapLimiterClient) DeleteOne(_m *SendCapLimiter) *SendCapLimiterDele
 func (c *SendCapLimiterClient) DeleteOneID(id int64) *SendCapLimiterDeleteOne {
 	builder := c.Delete().Where(sendcaplimiter.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SendCapLimiterDeleteOne{builder}
 }
 
@@ -15497,7 +15497,7 @@ func (c *SendingDomainClient) DeleteOne(_m *SendingDomain) *SendingDomainDeleteO
 func (c *SendingDomainClient) DeleteOneID(id int64) *SendingDomainDeleteOne {
 	builder := c.Delete().Where(sendingdomain.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SendingDomainDeleteOne{builder}
 }
 
@@ -15662,7 +15662,7 @@ func (c *SendingDomainEnvelopeClient) DeleteOne(_m *SendingDomainEnvelope) *Send
 func (c *SendingDomainEnvelopeClient) DeleteOneID(id int64) *SendingDomainEnvelopeDeleteOne {
 	builder := c.Delete().Where(sendingdomainenvelope.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SendingDomainEnvelopeDeleteOne{builder}
 }
 
@@ -15843,7 +15843,7 @@ func (c *SendingWindowClient) DeleteOne(_m *SendingWindow) *SendingWindowDeleteO
 func (c *SendingWindowClient) DeleteOneID(id int64) *SendingWindowDeleteOne {
 	builder := c.Delete().Where(sendingwindow.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SendingWindowDeleteOne{builder}
 }
 
@@ -15992,7 +15992,7 @@ func (c *ServiceCredentialClient) DeleteOne(_m *ServiceCredential) *ServiceCrede
 func (c *ServiceCredentialClient) DeleteOneID(id int64) *ServiceCredentialDeleteOne {
 	builder := c.Delete().Where(servicecredential.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &ServiceCredentialDeleteOne{builder}
 }
 
@@ -16125,7 +16125,7 @@ func (c *SignUpSettingClient) DeleteOne(_m *SignUpSetting) *SignUpSettingDeleteO
 func (c *SignUpSettingClient) DeleteOneID(id int64) *SignUpSettingDeleteOne {
 	builder := c.Delete().Where(signupsetting.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SignUpSettingDeleteOne{builder}
 }
 
@@ -16258,7 +16258,7 @@ func (c *SignupItemClient) DeleteOne(_m *SignupItem) *SignupItemDeleteOne {
 func (c *SignupItemClient) DeleteOneID(id int64) *SignupItemDeleteOne {
 	builder := c.Delete().Where(signupitem.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SignupItemDeleteOne{builder}
 }
 
@@ -16423,7 +16423,7 @@ func (c *SignupSurveyResponseClient) DeleteOne(_m *SignupSurveyResponse) *Signup
 func (c *SignupSurveyResponseClient) DeleteOneID(id int64) *SignupSurveyResponseDeleteOne {
 	builder := c.Delete().Where(signupsurveyresponse.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SignupSurveyResponseDeleteOne{builder}
 }
 
@@ -16572,7 +16572,7 @@ func (c *StaffInvitationClient) DeleteOne(_m *StaffInvitation) *StaffInvitationD
 func (c *StaffInvitationClient) DeleteOneID(id int64) *StaffInvitationDeleteOne {
 	builder := c.Delete().Where(staffinvitation.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &StaffInvitationDeleteOne{builder}
 }
 
@@ -16705,7 +16705,7 @@ func (c *StaffMemberClient) DeleteOne(_m *StaffMember) *StaffMemberDeleteOne {
 func (c *StaffMemberClient) DeleteOneID(id int64) *StaffMemberDeleteOne {
 	builder := c.Delete().Where(staffmember.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &StaffMemberDeleteOne{builder}
 }
 
@@ -16838,7 +16838,7 @@ func (c *StartTokenClient) DeleteOne(_m *StartToken) *StartTokenDeleteOne {
 func (c *StartTokenClient) DeleteOneID(id int64) *StartTokenDeleteOne {
 	builder := c.Delete().Where(starttoken.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &StartTokenDeleteOne{builder}
 }
 
@@ -17035,7 +17035,7 @@ func (c *SuppressionClient) DeleteOne(_m *Suppression) *SuppressionDeleteOne {
 func (c *SuppressionClient) DeleteOneID(id int64) *SuppressionDeleteOne {
 	builder := c.Delete().Where(suppression.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &SuppressionDeleteOne{builder}
 }
 
@@ -17200,7 +17200,7 @@ func (c *TagClient) DeleteOne(_m *Tag) *TagDeleteOne {
 func (c *TagClient) DeleteOneID(id int64) *TagDeleteOne {
 	builder := c.Delete().Where(tag.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TagDeleteOne{builder}
 }
 
@@ -17381,7 +17381,7 @@ func (c *TestSendReceiptClient) DeleteOne(_m *TestSendReceipt) *TestSendReceiptD
 func (c *TestSendReceiptClient) DeleteOneID(id int64) *TestSendReceiptDeleteOne {
 	builder := c.Delete().Where(testsendreceipt.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TestSendReceiptDeleteOne{builder}
 }
 
@@ -17546,7 +17546,7 @@ func (c *TrackedLinkClient) DeleteOne(_m *TrackedLink) *TrackedLinkDeleteOne {
 func (c *TrackedLinkClient) DeleteOneID(id int64) *TrackedLinkDeleteOne {
 	builder := c.Delete().Where(trackedlink.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TrackedLinkDeleteOne{builder}
 }
 
@@ -17711,7 +17711,7 @@ func (c *TrackingAttemptClient) DeleteOne(_m *TrackingAttempt) *TrackingAttemptD
 func (c *TrackingAttemptClient) DeleteOneID(id int64) *TrackingAttemptDeleteOne {
 	builder := c.Delete().Where(trackingattempt.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TrackingAttemptDeleteOne{builder}
 }
 
@@ -17892,7 +17892,7 @@ func (c *TrackingDomainClient) DeleteOne(_m *TrackingDomain) *TrackingDomainDele
 func (c *TrackingDomainClient) DeleteOneID(id int64) *TrackingDomainDeleteOne {
 	builder := c.Delete().Where(trackingdomain.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TrackingDomainDeleteOne{builder}
 }
 
@@ -18041,7 +18041,7 @@ func (c *TrackingHostChangeClient) DeleteOne(_m *TrackingHostChange) *TrackingHo
 func (c *TrackingHostChangeClient) DeleteOneID(id int64) *TrackingHostChangeDeleteOne {
 	builder := c.Delete().Where(trackinghostchange.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &TrackingHostChangeDeleteOne{builder}
 }
 
@@ -18174,7 +18174,7 @@ func (c *UnsubscribeClient) DeleteOne(_m *Unsubscribe) *UnsubscribeDeleteOne {
 func (c *UnsubscribeClient) DeleteOneID(id int64) *UnsubscribeDeleteOne {
 	builder := c.Delete().Where(unsubscribe.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &UnsubscribeDeleteOne{builder}
 }
 
@@ -18355,7 +18355,7 @@ func (c *UsageClient) DeleteOne(_m *Usage) *UsageDeleteOne {
 func (c *UsageClient) DeleteOneID(id int64) *UsageDeleteOne {
 	builder := c.Delete().Where(usage.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &UsageDeleteOne{builder}
 }
 
@@ -18504,7 +18504,7 @@ func (c *UserClient) DeleteOne(_m *User) *UserDeleteOne {
 func (c *UserClient) DeleteOneID(id int64) *UserDeleteOne {
 	builder := c.Delete().Where(user.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &UserDeleteOne{builder}
 }
 
@@ -18797,7 +18797,7 @@ func (c *UserIdentityClient) DeleteOne(_m *UserIdentity) *UserIdentityDeleteOne 
 func (c *UserIdentityClient) DeleteOneID(id int64) *UserIdentityDeleteOne {
 	builder := c.Delete().Where(useridentity.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &UserIdentityDeleteOne{builder}
 }
 
@@ -18946,7 +18946,7 @@ func (c *UserTombstoneClient) DeleteOne(_m *UserTombstone) *UserTombstoneDeleteO
 func (c *UserTombstoneClient) DeleteOneID(id int64) *UserTombstoneDeleteOne {
 	builder := c.Delete().Where(usertombstone.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &UserTombstoneDeleteOne{builder}
 }
 
@@ -19079,7 +19079,7 @@ func (c *VisitorClient) DeleteOne(_m *Visitor) *VisitorDeleteOne {
 func (c *VisitorClient) DeleteOneID(id int64) *VisitorDeleteOne {
 	builder := c.Delete().Where(visitor.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &VisitorDeleteOne{builder}
 }
 
@@ -19292,7 +19292,7 @@ func (c *WebhookAttemptClient) DeleteOne(_m *WebhookAttempt) *WebhookAttemptDele
 func (c *WebhookAttemptClient) DeleteOneID(id int64) *WebhookAttemptDeleteOne {
 	builder := c.Delete().Where(webhookattempt.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &WebhookAttemptDeleteOne{builder}
 }
 
@@ -19457,7 +19457,7 @@ func (c *WebhookEndpointClient) DeleteOne(_m *WebhookEndpoint) *WebhookEndpointD
 func (c *WebhookEndpointClient) DeleteOneID(id int64) *WebhookEndpointDeleteOne {
 	builder := c.Delete().Where(webhookendpoint.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &WebhookEndpointDeleteOne{builder}
 }
 
@@ -19638,7 +19638,7 @@ func (c *WebhookEndpointHealthClient) DeleteOne(_m *WebhookEndpointHealth) *Webh
 func (c *WebhookEndpointHealthClient) DeleteOneID(id int64) *WebhookEndpointHealthDeleteOne {
 	builder := c.Delete().Where(webhookendpointhealth.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &WebhookEndpointHealthDeleteOne{builder}
 }
 
@@ -19803,7 +19803,7 @@ func (c *WorkspaceClient) DeleteOne(_m *Workspace) *WorkspaceDeleteOne {
 func (c *WorkspaceClient) DeleteOneID(id int64) *WorkspaceDeleteOne {
 	builder := c.Delete().Where(workspace.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &WorkspaceDeleteOne{builder}
 }
 
@@ -21232,7 +21232,7 @@ func (c *WorkspaceStandingClient) DeleteOne(_m *WorkspaceStanding) *WorkspaceSta
 func (c *WorkspaceStandingClient) DeleteOneID(id int64) *WorkspaceStandingDeleteOne {
 	builder := c.Delete().Where(workspacestanding.ID(id))
 	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
+	builder.mutation.SetOp(OpDeleteOne)
 	return &WorkspaceStandingDeleteOne{builder}
 }
 

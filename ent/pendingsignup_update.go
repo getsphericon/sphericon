@@ -84,7 +84,7 @@ func (_u *PendingSignupUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *
 
 func (_u *PendingSignupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(pendingsignup.Table, pendingsignup.Columns, sqlgraph.NewFieldSpec(pendingsignup.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -201,7 +201,7 @@ func (_u *PendingSignupUpdateOne) sqlSave(ctx context.Context) (_node *PendingSi
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

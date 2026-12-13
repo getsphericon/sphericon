@@ -278,7 +278,7 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(integrationproviderstate.Table, integrationproviderstate.Columns, sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -661,7 +661,7 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
