@@ -469,7 +469,7 @@ usage = 'arg "[packages]" var=#true help="package directories to mutate (default
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-eval "set -- $usage_packages"
+eval "set -- ${usage_packages:-}"
 [ $# -gt 0 ] || set -- ./internal/domain/contacts/eligibility ./internal/domain/sending/providerlimit
 results=$(mktemp)
 trap 'rm -f "$results"' EXIT
@@ -494,7 +494,7 @@ usage = 'arg "[targets]" var=#true help="targets to fuzz as <dir>:<Fuzz func> (d
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-eval "set -- $usage_targets"
+eval "set -- ${usage_targets:-}"
 [ $# -gt 0 ] || set -- $(mise run --quiet test:fuzz:targets)
 for target in "$@"; do
   go test "./${target%%:*}" -run '^$' -fuzz "^${target#*:}\$" -fuzztime "${SPHERICON_FUZZTIME:-30s}"
