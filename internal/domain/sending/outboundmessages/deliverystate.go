@@ -45,5 +45,6 @@ func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 		}
 		return DeliverySent
 	}
-	return DeliverySent
+	// A state outside the enum (a zero value) is not a delivery that went out.
+	return DeliveryPending
 }

@@ -1608,9 +1608,10 @@ func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactiona
 		return siteapi.SiteTransactionalEmailDeliveryStateSuppressed
 	case outboundmessage.DeliveryStateFailed:
 		return siteapi.SiteTransactionalEmailDeliveryStateFailed
-	default:
+	case outboundmessage.DeliveryStatePending:
 		return siteapi.SiteTransactionalEmailDeliveryStatePending
 	}
+	return siteapi.SiteTransactionalEmailDeliveryStatePending
 }
 
 // transactionalError exposes the failure text only for a failed send.
