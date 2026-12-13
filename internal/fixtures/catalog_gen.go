@@ -15759,6 +15759,12 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
+	// TypedTraitsCollectKey is from fixtures/workspaces.
+	TypedTraitsCollectKey = "omck_test_typedtraits_collect_key"
+	// TypedTraitsID is from fixtures/workspaces.
+	TypedTraitsID = 1020003
+	// TypedTraitsName is from fixtures/workspaces.
+	TypedTraitsName = "Typed traits"
 	// TyrellCollectKey is from fixtures/workspaces.
 	TyrellCollectKey = "omck_test_tyrell_collect_key"
 	// TyrellID is from fixtures/workspaces.
