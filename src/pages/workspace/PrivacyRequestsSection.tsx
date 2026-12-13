@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -256,6 +257,10 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
         </Group>
       </SaveForm>
       <Stack mt="md">
+        {/* The lookup read again (after an Erase) and failed. */}
+        {lookup.isError ? (
+          <ApiErrorAlert error={lookup.error} title={t(($) => $.settings.privacy.lookupError)} />
+        ) : null}
         {lookup.data ? (
           <LookupResult workspaceId={workspaceId} email={address} held={lookup.data} />
         ) : null}

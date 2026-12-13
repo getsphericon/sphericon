@@ -47,7 +47,7 @@ export function ContactCsvExportModal({
   } else if (segmentId) {
     description = t(($) => $.contactCsvExport.segmentDescription)
   }
-  const start: ExportValues = { columns: everyCsvColumn, ...(segmentId ? { segmentId } : {}) }
+  const start: ExportValues = { columns: everyCsvColumn }
   const form = useAppForm({
     defaultValues: start,
     validators: {
@@ -72,7 +72,8 @@ export function ContactCsvExportModal({
     await exportMutation.mutateAsync({
       path: { workspaceId },
       ...(filtered && filter && { query: filter }),
-      body: value,
+      // The Segment is the modal's, read as the file is asked for.
+      body: { ...value, ...(segmentId ? { segmentId } : {}) },
     })
   }
 

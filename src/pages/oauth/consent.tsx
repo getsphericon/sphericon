@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Group, Loader, Paper, Stack, Text, ThemeIcon } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useMutation, useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -9,7 +9,7 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { chosen } from '../../forms/chosen.ts'
-import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -22,9 +22,9 @@ import {
 import { GrantableScope } from '../../generated/site/types.gen.ts'
 import type { SiteOAuthDecisionInput } from '../../generated/site/types.gen.ts'
 import { zSiteOAuthDecideBody } from '../../generated/site/zod.gen.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
-import { getApiErrorMessage, isForbiddenError } from '../../utils/apiErrors.ts'
+import { isForbiddenError } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 
 // The authorization request exactly as the OAuth client sent it (the backend's
@@ -93,7 +93,6 @@ interface DecisionAction {
 
 function ConsentForm({ request }: { request: ConsentRequest }) {
   const { t } = useTranslation()
-  const notify = useNotify()
 
   const [{ data: info }, { data: workspaces }] = useSuspenseQueries({
     queries: [
@@ -130,25 +129,14 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   })
   submits.handle(async () => decideWith(form.state.values, false))
 
-  const decide = useMutation({
-    ...siteOAuthDecideMutation(),
+  const decide = useResourceMutation({
+    mutation: siteOAuthDecideMutation(),
+    errorTitle: t(($) => $.oauthConsent.errorTitle),
+    // A 403 is explained inline (below) so it stays visible.
+    handleError: (error) => isForbiddenError(error),
+    form,
     // Hand the browser back to the client (an external URL the server built).
-    onSuccess: (data) => window.location.assign(data.redirectUrl),
-    onError: (error) => {
-      // A 403 is explained inline (below) so it stays visible, and a refusal of a field shows
-      // under it; other failures toast.
-      if (isForbiddenError(error) || placeRefusals(form, error).unplaced === undefined) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.oauthConsent.errorTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.oauthConsent.errorMessage),
-        ),
-      })
-    },
+    onDone: (data) => window.location.assign(data.redirectUrl),
   })
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
