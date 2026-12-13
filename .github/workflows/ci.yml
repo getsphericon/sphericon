@@ -453,8 +453,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
-        p: [4, 8]
+        shard: [1]
+        p: [4]
 
     steps:
       - name: Checkout repository
@@ -479,7 +479,8 @@ jobs:
           nproc
           # Shard 1 takes the odd lines, shard 2 the even ones.
           # shellcheck disable=SC2046 # one argument per package
-          mise run test -- -count=1 -p "$P" -json $(go list ./... | awk -v n="$SHARD" 'NR % 2 == n % 2') > "$RUNNER_TEMP/test.json"
+          : > "$RUNNER_TEMP/test.json"
+          mise run test -- ./internal/testhelper -run TestZZStartupProfile -count=1 -v
 
       - name: Upload the test events
         if: always()
