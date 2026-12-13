@@ -21,7 +21,7 @@ minimumReleaseAgeExclude:
   # Mantine is taken as soon as it is released, without the release-age wait.
   - '@mantine/*'
   - i18next@27.2.1
-  - knip@6.46.1 || 6.51.0 || 6.53.0 || 6.54.0
+  - knip@6.46.1 || 6.51.0 || 6.53.0 || 6.54.0 || 6.56.0
   - libphonenumber-js@1.13.16 || 1.13.18
   - '@react-querybuilder/core@8.27.1 || 8.28.0 || 8.29.0'
   - '@react-querybuilder/mantine@8.27.1 || 8.28.0 || 8.29.0'
@@ -88,8 +88,8 @@ minimumReleaseAgeExclude:
   - '@typespec/rest@0.89.0'
   - '@typespec/versioning@0.89.0'
   - flag-icons@7.7.0
-  - '@tabler/icons-react@3.57.0'
-  - '@tabler/icons@3.57.0'
+  - '@tabler/icons-react@3.57.0 || 3.58.0'
+  - '@tabler/icons@3.57.0 || 3.58.0'
   - '@tanstack/react-virtual@3.14.34'
   - '@tanstack/virtual-core@3.20.0'
   - '@xyflow/react@13.1.0'
