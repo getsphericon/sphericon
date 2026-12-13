@@ -41,14 +41,6 @@ func (env *TestEnv) FollowTextLink(t *testing.T, phone string) {
 	env.followLinkOf(t, text)
 }
 
-// FollowLatestTextLink is FollowTextLink on the latest text Twilio got for the person at phone.
-func (env *TestEnv) FollowLatestTextLink(t *testing.T, phone string) {
-	t.Helper()
-	text, _, found := lo.FindLastIndexOf(env.Twilio.Messages(), func(m twiliotest.Message) bool { return m.To == phone })
-	require.True(t, found, "no text was sent to %s", phone)
-	env.followLinkOf(t, text)
-}
-
 // followLinkOf follows the first Short tracked link of the text in a person's browser.
 func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
 	t.Helper()
@@ -105,20 +97,6 @@ func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action str
 		Properties: externalapi.NewOptNilJsonObject(raw),
 	}}})
 	require.NoError(t, err)
-}
-
-// GrantTextTracking records through /api that each texter at phones granted the tracking of the
-// Workspace's texts (ADR 0120), as a shop that collected the consent imports it.
-func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ...string) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	for _, phone := range phones {
-		// test writes: the helper is the consent import whose tracking callers assert on
-		_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-			Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateGranted,
-		}, externalapi.EngagementTrackingCreateParams{})
-		require.NoError(t, err)
-	}
 }
 
 // TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default

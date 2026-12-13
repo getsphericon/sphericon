@@ -335,3 +335,200 @@
   workspace_id: 996101
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
+- id: 996200
+  outbound_message_id: 996200
+  token: 'lmn996200s0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996201
+  outbound_message_id: 996200
+  token: 'lmn996200s1'
+  url: 'https://shop.test/cart'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996202
+  outbound_message_id: 996201
+  token: 'lmn996201s0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996203
+  outbound_message_id: 996201
+  token: 'lmn996201s1'
+  url: 'https://shop.test/cart'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996204
+  outbound_message_id: 996202
+  token: 'lmn996202t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996205
+  outbound_message_id: 996202
+  token: 'lmn996202t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996206
+  outbound_message_id: 996203
+  token: 'lmn996203t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996207
+  outbound_message_id: 996203
+  token: 'lmn996203t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996208
+  outbound_message_id: 996204
+  token: 'lmn996204t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996209
+  outbound_message_id: 996204
+  token: 'lmn996204t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996210
+  outbound_message_id: 996205
+  token: 'lmn996205t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996211
+  outbound_message_id: 996205
+  token: 'lmn996205t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996212
+  outbound_message_id: 996206
+  token: 'lmn996206t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996213
+  outbound_message_id: 996206
+  token: 'lmn996206t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996214
+  outbound_message_id: 996207
+  token: 'lmn996207t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996215
+  outbound_message_id: 996207
+  token: 'lmn996207t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996216
+  outbound_message_id: 996208
+  token: 'lmn996208t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996217
+  outbound_message_id: 996208
+  token: 'lmn996208t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996218
+  outbound_message_id: 996209
+  token: 'lmn996209t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996219
+  outbound_message_id: 996209
+  token: 'lmn996209t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996220
+  outbound_message_id: 996210
+  token: 'lmn996210t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996221
+  outbound_message_id: 996210
+  token: 'lmn996210t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996222
+  outbound_message_id: 996211
+  token: 'lmn996211t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996223
+  outbound_message_id: 996211
+  token: 'lmn996211t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996224
+  outbound_message_id: 996212
+  token: 'lmn996212t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996225
+  outbound_message_id: 996212
+  token: 'lmn996212t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996226
+  outbound_message_id: 996213
+  token: 'lmn996213t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996227
+  outbound_message_id: 996213
+  token: 'lmn996213t1'
+  url: 'https://shop.test/button'
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

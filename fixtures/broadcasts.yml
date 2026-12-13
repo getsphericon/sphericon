@@ -4398,3 +4398,67 @@
   workspace_id: 996001
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+# Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
+- id: 996200 # fixture: BroadcastLumenSmsFollowed
+  revision: 3
+  name: 'Lumen SMS links, followed'
+  channel: 'sms'
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
+  integration_id: 996200
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996201 # fixture: BroadcastLumenSmsFresh
+  revision: 3
+  name: 'Lumen SMS links'
+  channel: 'sms'
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
+  integration_id: 996200
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996202 # fixture: BroadcastLumenTelegramBenFay
+  revision: 3
+  name: 'Lumen Telegram, Ben and Fay followed'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 996201
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996203 # fixture: BroadcastLumenTelegramTia
+  revision: 3
+  name: 'Lumen Telegram, Tia followed'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 996201
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996204 # fixture: BroadcastLumenTelegramFresh
+  revision: 3
+  name: 'Lumen Telegram'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 996201
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'

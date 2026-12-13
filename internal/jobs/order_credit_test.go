@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -61,19 +60,15 @@ func TestAnOrderAfterAClickOnABroadcastEmailNamesTheClickedEmail(t *testing.T) {
 // Bea follows a short link of the SMS Broadcast she was sent.
 func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	id := int64(fixtures.BroadcastLacunaSmsLinksID)
-	// test writes: the send of the SMS Broadcast gives Bea the short link whose click the test follows: the Order after it must name the clicked text
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, sendErr)
-	paths := smsShortPaths(t, env)
+	id := int64(fixtures.BroadcastLumenSmsFreshID)
+	paths := shortPathsOf(trackedLinksOf(t, env, outboundmessage.BroadcastID(id)))
 	require.NotEmpty(t, paths)
 	resp := follow(t, env, paths[0], browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
 	text, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).Only(t.Context())
 	require.NoError(t, err)
 
-	o := orderAfterClick(t, env, fixtures.LacunaID, fixtures.ContactLacunaBeaID)
+	o := orderAfterClick(t, env, fixtures.LumenID, fixtures.ContactLumenBeaID)
 
 	require.NotNil(t, o.BroadcastID)
 	assert.Equal(t, id, *o.BroadcastID)

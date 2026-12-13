@@ -83,7 +83,7 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	assert.Empty(t, tokensLeft, "no Start token")
 	followed := follow(t, env, text[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
-	linksLeft := env.Unscoped.TrackedLink.Query().Where(trackedlink.URL(textLink)).IDsX(ctx)
+	linksLeft := env.Unscoped.TrackedLink.Query().Where(trackedlink.WorkspaceID(fixtures.JtTelegramID), trackedlink.URL(textLink)).IDsX(ctx)
 	assert.Empty(t, linksLeft)
 	assert.False(t, env.Unscoped.Event.Query().Where(event.ID(received)).ExistX(ctx), "the person's words are gone")
 	assert.True(t, env.Unscoped.Event.Query().Where(event.ID(otherReceived)).ExistX(ctx), "another Contact's stay")

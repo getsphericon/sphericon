@@ -8344,3 +8344,291 @@
   workspace_id: 996101
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
+- id: 996200
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996200'
+  channel: 'sms'
+  destination: '+16175559801'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996200'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996200
+  integration_id: 996200
+  broadcast_recipient_id: 996200
+  contact_id: 996200
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996201
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996201'
+  channel: 'sms'
+  destination: '+16175559801'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996201'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996201
+  integration_id: 996200
+  broadcast_recipient_id: 996201
+  contact_id: 996200
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996202
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996202'
+  channel: 'telegram'
+  destination: '77401'
+  destinations: '["77401","77402"]'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '1'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996202
+  integration_id: 996201
+  broadcast_recipient_id: 996202
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996203
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996203'
+  channel: 'telegram'
+  destination: '77403'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '2'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996202
+  integration_id: 996201
+  broadcast_recipient_id: 996203
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996204
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996204'
+  channel: 'telegram'
+  destination: '77404'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '3'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996202
+  integration_id: 996201
+  broadcast_recipient_id: 996204
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996205
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996205'
+  channel: 'telegram'
+  destination: '77405'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '4'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996202
+  integration_id: 996201
+  broadcast_recipient_id: 996205
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996206
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996206'
+  channel: 'telegram'
+  destination: '77401'
+  destinations: '["77401","77402"]'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '1'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996203
+  integration_id: 996201
+  broadcast_recipient_id: 996206
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996207
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996207'
+  channel: 'telegram'
+  destination: '77403'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '2'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996203
+  integration_id: 996201
+  broadcast_recipient_id: 996207
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996208
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996208'
+  channel: 'telegram'
+  destination: '77404'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '3'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996203
+  integration_id: 996201
+  broadcast_recipient_id: 996208
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996209
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996209'
+  channel: 'telegram'
+  destination: '77405'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '4'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996203
+  integration_id: 996201
+  broadcast_recipient_id: 996209
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996210
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996210'
+  channel: 'telegram'
+  destination: '77401'
+  destinations: '["77401","77402"]'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '1'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996204
+  integration_id: 996201
+  broadcast_recipient_id: 996210
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996211
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996211'
+  channel: 'telegram'
+  destination: '77403'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '2'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996204
+  integration_id: 996201
+  broadcast_recipient_id: 996211
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996212
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996212'
+  channel: 'telegram'
+  destination: '77404'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '3'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996204
+  integration_id: 996201
+  broadcast_recipient_id: 996212
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996213
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996213'
+  channel: 'telegram'
+  destination: '77405'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: '4'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996204
+  integration_id: 996201
+  broadcast_recipient_id: 996213
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

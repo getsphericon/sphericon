@@ -3326,3 +3326,15 @@
   collect_key: 'omck_test_cartwheelbare_collect_key'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Lumen: SMS and Telegram Broadcasts already sent to its texter and its chats, with the clicks and the Order some of them earned,
+# for the tracking withdrawal, erasure, consent and click tests of internal/jobs (tracking_withdrawal_test.go,
+# tracking_withdrawal_channels_test.go, tracking_erasure_test.go, tracking_consent_channels_test.go, order_credit_test.go,
+# telegram_clicks_test.go).
+# Its Reporting currency is USD, as its Orders are.
+- id: 996200 # fixture: Lumen
+  revision: 1
+  name: 'Lumen'
+  collect_key: 'omck_test_lumen_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

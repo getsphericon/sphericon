@@ -65,14 +65,8 @@ func shopOrder(id, total, currency string) map[string]string {
 	return map[string]string{"order_id": `"` + id + `"`, "total": total, "currency": `"` + currency + `"`}
 }
 
-// refuseLacunaTracking records a refusal of tracking by the texter's number through /api, and works
+// refuseTracking records a refusal of tracking by the texter's number through /api, and works
 // the reach-back it starts.
-func refuseLacunaTracking(t *testing.T, env *testhelper.TestEnv, phone string) {
-	t.Helper()
-	refuseTracking(t, env, fixtures.LacunaID, phone)
-}
-
-// refuseTracking is refuseLacunaTracking in another Workspace.
 func refuseTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, phone string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))

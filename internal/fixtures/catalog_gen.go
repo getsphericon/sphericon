@@ -3441,6 +3441,26 @@ const (
 	BroadcastLedgerName = "Ledger sale"
 	// BroadcastLedgerSubject is from fixtures/broadcasts.
 	BroadcastLedgerSubject = "Ledger sale"
+	// BroadcastLumenSmsFollowedID is from fixtures/broadcasts.
+	BroadcastLumenSmsFollowedID = 996200
+	// BroadcastLumenSmsFollowedName is from fixtures/broadcasts.
+	BroadcastLumenSmsFollowedName = "Lumen SMS links, followed"
+	// BroadcastLumenSmsFreshID is from fixtures/broadcasts.
+	BroadcastLumenSmsFreshID = 996201
+	// BroadcastLumenSmsFreshName is from fixtures/broadcasts.
+	BroadcastLumenSmsFreshName = "Lumen SMS links"
+	// BroadcastLumenTelegramBenFayID is from fixtures/broadcasts.
+	BroadcastLumenTelegramBenFayID = 996202
+	// BroadcastLumenTelegramBenFayName is from fixtures/broadcasts.
+	BroadcastLumenTelegramBenFayName = "Lumen Telegram, Ben and Fay followed"
+	// BroadcastLumenTelegramFreshID is from fixtures/broadcasts.
+	BroadcastLumenTelegramFreshID = 996204
+	// BroadcastLumenTelegramFreshName is from fixtures/broadcasts.
+	BroadcastLumenTelegramFreshName = "Lumen Telegram"
+	// BroadcastLumenTelegramTiaID is from fixtures/broadcasts.
+	BroadcastLumenTelegramTiaID = 996203
+	// BroadcastLumenTelegramTiaName is from fixtures/broadcasts.
+	BroadcastLumenTelegramTiaName = "Lumen Telegram, Tia followed"
 	// BroadcastMailroomID is from fixtures/broadcasts.
 	BroadcastMailroomID = 970001
 	// BroadcastMailroomName is from fixtures/broadcasts.
@@ -5295,6 +5315,18 @@ const (
 	ContactLiftedEmail = "lifted@codebasics.dev"
 	// ContactLiftedID is from fixtures/contacts.
 	ContactLiftedID = 131
+	// ContactLumenBeaID is from fixtures/contacts.
+	ContactLumenBeaID = 996200
+	// ContactLumenBeaPhone is from fixtures/contacts.
+	ContactLumenBeaPhone = "+16175559801"
+	// ContactLumenBenID is from fixtures/contacts.
+	ContactLumenBenID = 996202
+	// ContactLumenEveID is from fixtures/contacts.
+	ContactLumenEveID = 996203
+	// ContactLumenFayID is from fixtures/contacts.
+	ContactLumenFayID = 996204
+	// ContactLumenTiaID is from fixtures/contacts.
+	ContactLumenTiaID = 996201
 	// ContactMeridianEnrolledEmail is from fixtures/contacts.
 	ContactMeridianEnrolledEmail = "enrolled@meridian.test"
 	// ContactMeridianEnrolledID is from fixtures/contacts.
@@ -9519,6 +9551,22 @@ const (
 	IntegrationLimitsSpentName = "Spent relay"
 	// IntegrationLimitsSpentProvider is from fixtures/integrations.
 	IntegrationLimitsSpentProvider = "smtp"
+	// IntegrationLumenSmsID is from fixtures/integrations.
+	IntegrationLumenSmsID = 996200
+	// IntegrationLumenSmsIngestKey is from fixtures/integrations.
+	IntegrationLumenSmsIngestKey = "omik_test_lumensms"
+	// IntegrationLumenSmsName is from fixtures/integrations.
+	IntegrationLumenSmsName = "Lumen Twilio"
+	// IntegrationLumenSmsProvider is from fixtures/integrations.
+	IntegrationLumenSmsProvider = "twilio"
+	// IntegrationLumenTelegramID is from fixtures/integrations.
+	IntegrationLumenTelegramID = 996201
+	// IntegrationLumenTelegramIngestKey is from fixtures/integrations.
+	IntegrationLumenTelegramIngestKey = "omik_test_lumentelegram"
+	// IntegrationLumenTelegramName is from fixtures/integrations.
+	IntegrationLumenTelegramName = "Lumen bot"
+	// IntegrationLumenTelegramProvider is from fixtures/integrations.
+	IntegrationLumenTelegramProvider = "telegram"
 	// IntegrationMeridianArchivedID is from fixtures/integrations.
 	IntegrationMeridianArchivedID = 7406
 	// IntegrationMeridianArchivedIngestKey is from fixtures/integrations.
@@ -10713,6 +10761,22 @@ const (
 	LedgerOwnerLenaName = "Lena"
 	// LedgerOwnerLenaPassword is from fixtures/users.
 	LedgerOwnerLenaPassword = "password"
+	// LumenCollectKey is from fixtures/workspaces.
+	LumenCollectKey = "omck_test_lumen_collect_key"
+	// LumenID is from fixtures/workspaces.
+	LumenID = 996200
+	// LumenLuxMembershipID is from fixtures/memberships.
+	LumenLuxMembershipID = 996200
+	// LumenName is from fixtures/workspaces.
+	LumenName = "Lumen"
+	// LumenOwnerLuxEmail is from fixtures/users.
+	LumenOwnerLuxEmail = "lux@lumen.test"
+	// LumenOwnerLuxID is from fixtures/users.
+	LumenOwnerLuxID = 996200
+	// LumenOwnerLuxName is from fixtures/users.
+	LumenOwnerLuxName = "Lux"
+	// LumenOwnerLuxPassword is from fixtures/users.
+	LumenOwnerLuxPassword = "password"
 	// LumonCollectKey is from fixtures/workspaces.
 	LumonCollectKey = "omck_test_lumon_collect_key"
 	// LumonID is from fixtures/workspaces.

@@ -3122,3 +3122,32 @@
   workspace_id: 996101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Lumen: the Twilio account its texts and the bot its Telegram messages went through.
+- id: 996200 # fixture: IntegrationLumenSms
+  revision: 1
+  ingest_key: 'omik_test_lumensms'
+  name: 'Lumen Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturelumentwilioauthtoken996200\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201 # fixture: IntegrationLumenTelegram
+  revision: 1
+  ingest_key: 'omik_test_lumentelegram'
+  name: 'Lumen bot'
+  channel: 'telegram'
+  provider: 'telegram'
+  config_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\",\"bot_id\":996201,\"username\":\"lumen_fixture_bot\"}" }}'
+  preset: 'telegram'
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lumen-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

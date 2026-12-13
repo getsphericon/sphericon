@@ -5489,3 +5489,40 @@
   workspace_id: 996101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Lumen: Bea, who is texted, and Tia (in two chats), Ben, Eve and Fay (in one each), who are messaged on its bot.
+- id: 996200 # fixture: ContactLumenBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559801'
+  first_name: 'Bea'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201 # fixture: ContactLumenTia
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996202 # fixture: ContactLumenBen
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996203 # fixture: ContactLumenEve
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996204 # fixture: ContactLumenFay
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

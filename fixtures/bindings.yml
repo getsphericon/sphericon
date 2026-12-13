@@ -734,3 +734,54 @@
   workspace_id: 995010
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# Lumen, on its bot: Tia in two chats, Ben, Eve and Fay in one each.
+- id: 996200
+  integration_id: 996201
+  channel: 'telegram'
+  destination: '77401'
+  chat_id: '77401'
+  contact_id: 996201
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201
+  integration_id: 996201
+  channel: 'telegram'
+  destination: '77402'
+  chat_id: '77402'
+  contact_id: 996201
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996202
+  integration_id: 996201
+  channel: 'telegram'
+  destination: '77403'
+  chat_id: '77403'
+  contact_id: 996202
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996203
+  integration_id: 996201
+  channel: 'telegram'
+  destination: '77404'
+  chat_id: '77404'
+  contact_id: 996203
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996204
+  integration_id: 996201
+  channel: 'telegram'
+  destination: '77405'
+  chat_id: '77405'
+  contact_id: 996204
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
