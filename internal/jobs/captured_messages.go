@@ -18,6 +18,6 @@ func (PruneCapturedMessagesArgs) Kind() string { return "captured_messages_prune
 // capturedmessages module does the deleting, Instance-wide, by its clock. A zero retention
 // disables it.
 func (PruneCapturedMessagesArgs) prune(ctx context.Context, d Deps) error {
-	deleted, err := d.CapturedMessages.Purge(ctx, d.Retention.CapturedMessages, capturedMessagesBatch)
+	deleted, err := d.CapturedMessages.Purge(ctx, d.Unscoped, d.Retention.CapturedMessages, capturedMessagesBatch)
 	return logPruned(ctx, "expired captured messages pruned", deleted, err)
 }

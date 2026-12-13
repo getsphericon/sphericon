@@ -34,7 +34,7 @@ func TestSiteBroadcastsRefuseABlankNameWith400(t *testing.T) {
 			}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
-			assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
+			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 		})
 	}
 }

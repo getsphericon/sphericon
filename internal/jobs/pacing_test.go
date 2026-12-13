@@ -53,14 +53,14 @@ func (e *riverEnv) recipientJobRecipients(t *testing.T) []int64 {
 // broadcastRecipients are the recipient rows of the Broadcast.
 func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastRecipient {
 	t.Helper()
-	return e.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(t.Context())
+	return e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(t.Context())
 }
 
 func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
-	require.NoError(t, armed(e.workCtx(), e.DB, id))
-	e.DB.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(e.workCtx())
-	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	require.NoError(t, armed(e.workCtx(), e.Unscoped, id))
+	e.Unscoped.Broadcast.UpdateOneID(id).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(e.workCtx())
+	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
 	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
 }
 
@@ -69,7 +69,7 @@ func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at })))
-	e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(e.workCtx())
+	e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(e.workCtx())
 
 	e.planBroadcast(t, fixtures.BroadcastDraftID)
 
@@ -82,7 +82,7 @@ func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	e.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
+	e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
 
 	e.planBroadcast(t, fixtures.BroadcastDraftID)
 

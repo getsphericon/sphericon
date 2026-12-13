@@ -143,7 +143,7 @@ func TestAClickWithATokenThatDoesNotDecodeIsInvalid(t *testing.T) {
 
 func TestAShortLinkPublishesTheClickOfItsMessageAndReturnsItsURL(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	token := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
 
 	dest, err := testhelper.Module[*engagement.Recorder](env).ShortLink(t.Context(), token, person(fixtures.AcmeID))
 
@@ -157,7 +157,7 @@ func TestAShortLinkPublishesTheClickOfItsMessageAndReturnsItsURL(t *testing.T) {
 
 func TestAShortLinkOnAnotherWorkspacesTrackingHostIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	token := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
 
 	_, err := testhelper.Module[*engagement.Recorder](env).ShortLink(t.Context(), token, person(fixtures.GlobexID))
 

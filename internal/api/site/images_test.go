@@ -88,7 +88,7 @@ func fetch(t *testing.T, env *testhelper.TestEnv, address string) fetched {
 // upload stores another.
 func acmeImages(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	keys, err := env.DB.Image.Query().Where(entimage.HasWorkspaceWith(workspace.ID(fixtures.AcmeID))).Select(entimage.FieldKey).Strings(t.Context())
+	keys, err := env.Unscoped.Image.Query().Where(entimage.HasWorkspaceWith(workspace.ID(fixtures.AcmeID))).Select(entimage.FieldKey).Strings(t.Context())
 	require.NoError(t, err)
 	return keys
 }
@@ -274,7 +274,7 @@ func TestAnImageKeepsItsUploader(t *testing.T) {
 
 	img, err := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), pngFile(t, 2, 2))
 	require.NoError(t, err)
-	stored, err := env.DB.Image.Get(t.Context(), testhelper.Key(img.ID))
+	stored, err := env.Unscoped.Image.Get(t.Context(), testhelper.Key(img.ID))
 	require.NoError(t, err)
 
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), stored.MembershipID)

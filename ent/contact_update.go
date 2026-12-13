@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ContactUpdate is the builder for updating Contact entities.
@@ -40,20 +39,6 @@ func (_u *ContactUpdate) Where(ps ...predicate.Contact) *ContactUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ContactUpdate) SetUpdatedAt(v time.Time) *ContactUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactUpdate) SetWorkspaceID(v int64) *ContactUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableWorkspaceID(v *int64) *ContactUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -310,11 +295,6 @@ func (_u *ContactUpdate) ClearCustomFields() *ContactUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactUpdate) SetWorkspace(v *Workspace) *ContactUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (_u *ContactUpdate) AddVisitorIDs(ids ...int64) *ContactUpdate {
 	_u.mutation.AddVisitorIDs(ids...)
@@ -423,12 +403,6 @@ func (_u *ContactUpdate) AddOrders(v ...*Order) *ContactUpdate {
 // Mutation returns the ContactMutation object of the builder.
 func (_u *ContactUpdate) Mutation() *ContactMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactUpdate) ClearWorkspace() *ContactUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -725,35 +699,6 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CustomFieldsCleared() {
 		_spec.ClearField(contact.FieldCustomFields, field.TypeJSON)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.WorkspaceTable,
-			Columns: []string{contact.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.WorkspaceTable,
-			Columns: []string{contact.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1098,20 +1043,6 @@ func (_u *ContactUpdateOne) SetUpdatedAt(v time.Time) *ContactUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactUpdateOne) SetWorkspaceID(v int64) *ContactUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableWorkspaceID(v *int64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetRevision sets the "revision" field.
 func (_u *ContactUpdateOne) SetRevision(v int64) *ContactUpdateOne {
 	_u.mutation.ResetRevision()
@@ -1365,11 +1296,6 @@ func (_u *ContactUpdateOne) ClearCustomFields() *ContactUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactUpdateOne) SetWorkspace(v *Workspace) *ContactUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (_u *ContactUpdateOne) AddVisitorIDs(ids ...int64) *ContactUpdateOne {
 	_u.mutation.AddVisitorIDs(ids...)
@@ -1478,12 +1404,6 @@ func (_u *ContactUpdateOne) AddOrders(v ...*Order) *ContactUpdateOne {
 // Mutation returns the ContactMutation object of the builder.
 func (_u *ContactUpdateOne) Mutation() *ContactMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactUpdateOne) ClearWorkspace() *ContactUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -1810,35 +1730,6 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	}
 	if _u.mutation.CustomFieldsCleared() {
 		_spec.ClearField(contact.FieldCustomFields, field.TypeJSON)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.WorkspaceTable,
-			Columns: []string{contact.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.WorkspaceTable,
-			Columns: []string{contact.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{

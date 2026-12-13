@@ -562,7 +562,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 
 	// Verified domain whose DNS vanished: flips, owner is emailed.
-	w := jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
+	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 	require.NoError(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
 	msgs := env.SystemMail.Messages()
 	alerted := testhelper.MailRecipients(msgs)
@@ -570,7 +570,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 
 	// A failing alert never fails the verification.
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	require.NoError(t, jobs.NewVerifySendingDomainWorker(env.DB, sendingdomains.New(env.DB, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)).
+	require.NoError(t, jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now)).
 		Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
 
 	// Unknown domain id is an error.
@@ -579,10 +579,10 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
-	kept, err := e.DB.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).IDs(t.Context())
+	kept, err := e.Unscoped.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 
-	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.New(e.DB, e.Bus, nil, nil, testhelper.Module[domainname.MXLookup](e.TestEnv), testhelper.Module[*integrations.Module](e.TestEnv), time.Now)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.New(e.Unscoped, e.Bus, nil, nil, testhelper.Module[domainname.MXLookup](e.TestEnv), testhelper.Module[*integrations.Module](e.TestEnv), time.Now)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
@@ -609,20 +609,20 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
-	c := e.DB.Contact.GetX(ctx, fixtures.ContactLiamID)
+	c := e.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
 	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
 
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(e.DB, testhelper.Module[*automations.StepExecution](e.TestEnv)).Work(ctx, job(jobs.EvaluateTriggerArgs{
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv)).Work(ctx, job(jobs.EvaluateTriggerArgs{
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: time.Now(), SourceID: "evt-liam-greeting",
 	})))
-	run := e.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(c.ID)).OnlyX(ctx)
+	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(c.ID)).OnlyX(ctx)
 	first, wait, last := e.StepIDAt(t, run.ID, 0), e.StepIDAt(t, run.ID, 1), e.StepIDAt(t, run.ID, 2)
 	steps := queuedRunSteps(t, e.TestEnv)
 	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment is queued with its first step")
 
 	// Step 1 sends and moves onto the wait, whose job is queued for its due moment; the wait,
 	// past it, queues the last step; the last step completes the run without queueing more.
-	w := jobs.NewRunStepWorker(e.DB, stepperOf(e.TestEnv, resolvingTo(e.sender)))
+	w := jobs.NewRunStepWorker(e.Unscoped, stepperOf(e.TestEnv, resolvingTo(e.sender)))
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: first})))
 	sent := e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email)}, sent)
@@ -634,7 +634,7 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
 	sent = e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email), lo.FromPtr(c.Email)}, sent)
-	assert.Equal(t, automationrun.StatusCompleted, e.DB.AutomationRun.GetX(ctx, run.ID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).Status)
 	steps = queuedRunSteps(t, e.TestEnv)
 	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
 
@@ -671,14 +671,14 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	}
 	realQueue, err := jobs.NewInserter(e.SQLDB)
 	require.NoError(t, err)
-	w := jobs.NewEvaluateTriggerWorker(e.DB, testhelper.Module[*automations.StepExecution](e.TestEnv))
+	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))
 
 	e.Bus.UseJobs(failingQueue{err: errors.New("queue is down")})
 	require.Error(t, w.Work(ctx, job(args)), "the trigger fails when its first step cannot be queued")
 	e.Bus.UseJobs(realQueue)
 	require.NoError(t, w.Work(ctx, job(args)))
 
-	run := e.DB.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).OnlyX(ctx)
+	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).OnlyX(ctx)
 	first := e.StepIDAt(t, run.ID, 0)
 	steps := queuedRunSteps(t, e.TestEnv)
 	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment has its first step queued")
@@ -687,34 +687,34 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 func TestBroadcastWorkers(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	w := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
 	assert.Equal(t, 10*time.Minute, w.Timeout(nil))
 
 	// Fan-out: one recipient job per eligible contact.
-	require.NoError(t, armed(ctx, e.DB, fixtures.BroadcastDraftID))
-	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
+	require.NoError(t, armed(ctx, e.Unscoped, fixtures.BroadcastDraftID))
+	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDraftID})))
 	kinds := e.queued(t)
 	require.NotEmpty(t, kinds)
 	for _, k := range kinds {
 		assert.Equal(t, jobkind.SendRecipient.Kind, k)
 	}
-	recs := e.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).AllX(ctx)
+	recs := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).AllX(ctx)
 	recipientIDs := lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
 	recipientJobs := queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())
 	queuedRecipients := lo.Map(recipientJobs, func(args jobs.SendRecipientArgs, _ int) int64 { return args.RecipientID })
 	require.ElementsMatch(t, recipientIDs, queuedRecipients)
 
 	// Delivering every recipient finalizes the broadcast.
-	rw := jobs.NewSendRecipientWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	rw := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
 	for _, r := range recs {
 		require.NoError(t, rw.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: r.ID, BroadcastID: fixtures.BroadcastDraftID})))
 	}
-	audience := e.DB.Contact.Query().Where(contact.IDIn(lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })...)).AllX(ctx)
+	audience := e.Unscoped.Contact.Query().Where(contact.IDIn(lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })...)).AllX(ctx)
 	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email) })
 	sent := e.sender.recipients()
 	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, broadcast.StatusSent, e.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 
 	// An empty audience finalizes in the plan phase and queues nothing more.
 	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastEmptyAudienceID})))
@@ -725,9 +725,9 @@ func TestBroadcastWorkers(t *testing.T) {
 	assert.Empty(t, emptyAudienceJobs)
 
 	// A resolver failure is a plain error: river retries it, spending an attempt.
-	require.NoError(t, armed(ctx, e.DB, fixtures.BroadcastProSegmentID))
-	e.DB.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
-	failing := jobs.NewSendBroadcastWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, failingResolver(errors.New("no integration")))))
+	require.NoError(t, armed(ctx, e.Unscoped, fixtures.BroadcastProSegmentID))
+	e.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastProSegmentID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
+	failing := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, failingResolver(errors.New("no integration")))))
 	err := failing.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastProSegmentID}))
 	require.Error(t, err)
 	var snooze *river.JobSnoozeError
@@ -745,32 +745,32 @@ func TestSendRecipientWorkerRecordsTerminalFailure(t *testing.T) {
 	ctx := e.workCtx()
 	ids := []int64{e.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)}
 
-	failing := jobs.NewSendRecipientWorker(e.DB, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(erroringSender{}))))
+	failing := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(erroringSender{}))))
 	// Not the last attempt: the error surfaces for retry, row stays pending.
 	err := failing.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastSendingID}))
 	require.Error(t, err)
 	var snooze *river.JobSnoozeError
 	assert.NotErrorAs(t, err, &snooze, "a failure spends an attempt: it is not a snooze")
-	assert.True(t, stillPending(ctx, e.DB, ids[0]))
+	assert.True(t, stillPending(ctx, e.Unscoped, ids[0]))
 
 	// Last attempt: the row is marked failed so the broadcast can finalize.
 	last := job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastSendingID})
 	last.Attempt = last.MaxAttempts
 	require.Error(t, failing.Work(ctx, last))
-	assert.False(t, stillPending(ctx, e.DB, ids[0]), "the last attempt fails the recipient so the broadcast can finalize")
+	assert.False(t, stillPending(ctx, e.Unscoped, ids[0]), "the last attempt fails the recipient so the broadcast can finalize")
 }
 
 // Every verified host is due, retired ones included: a retired host goes once its CNAME does.
 func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	due, err := e.DB.TrackingDomain.Query().
+	due, err := e.Unscoped.TrackingDomain.Query().
 		Where(trackingdomain.StateIn(trackingdomain.StateDNSVerified, trackingdomain.StateServing)).
 		IDs(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, due)
 
-	mod := trackingdomains.New(e.DB, e.Bus, trackingdomains.Config{Now: time.Now})
+	mod := trackingdomains.New(e.Unscoped, e.Bus, trackingdomains.Config{Now: time.Now})
 	require.NoError(t, jobs.NewRecheckTrackingDomainsWorker(mod).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifyTrackingDomainArgs](t, e.TestEnv, jobs.VerifyTrackingDomainArgs{}.Kind())

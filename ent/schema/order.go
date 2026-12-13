@@ -80,8 +80,7 @@ func (Order) Fields() []ent.Field {
 		field.Int64("credited_message_id").
 			Optional().
 			Nillable().
-			Annotations(ScopedRef{
-				Unchecked: true,
+			Annotations(NoKey{
 				Reason: "a snapshot of the clicked message, as the click Event names it in its properties, " +
 					"which hold no key (ADR 0064)",
 			}),

@@ -27,7 +27,11 @@ func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.U
 	if domain == "" {
 		return nil, nil
 	}
-	holder, err := a.mods.JoinDomains.HolderIn(ctx, tx, domain)
+	unscoped, err := a.bus.UnscopedIn(tx)
+	if err != nil {
+		return nil, err
+	}
+	holder, err := a.mods.JoinDomains.HolderIn(ctx, unscoped, domain)
 	if err != nil || holder == nil {
 		return nil, err
 	}

@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/tag"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // TagUpdate is the builder for updating Tag entities.
@@ -37,20 +36,6 @@ func (_u *TagUpdate) SetUpdatedAt(v time.Time) *TagUpdate {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TagUpdate) SetWorkspaceID(v int64) *TagUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TagUpdate) SetNillableWorkspaceID(v *int64) *TagUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *TagUpdate) SetName(v string) *TagUpdate {
 	_u.mutation.SetName(v)
@@ -63,11 +48,6 @@ func (_u *TagUpdate) SetNillableName(v *string) *TagUpdate {
 		_u.SetName(*v)
 	}
 	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TagUpdate) SetWorkspace(v *Workspace) *TagUpdate {
-	return _u.SetWorkspaceID(v.ID)
 }
 
 // AddContactIDs adds the "contacts" edge to the Contact entity by IDs.
@@ -88,12 +68,6 @@ func (_u *TagUpdate) AddContacts(v ...*Contact) *TagUpdate {
 // Mutation returns the TagMutation object of the builder.
 func (_u *TagUpdate) Mutation() *TagMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TagUpdate) ClearWorkspace() *TagUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContacts clears all "contacts" edges to the Contact entity.
@@ -190,35 +164,6 @@ func (_u *TagUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(tag.FieldName, field.TypeString, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tag.WorkspaceTable,
-			Columns: []string{tag.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tag.WorkspaceTable,
-			Columns: []string{tag.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -292,20 +237,6 @@ func (_u *TagUpdateOne) SetUpdatedAt(v time.Time) *TagUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TagUpdateOne) SetWorkspaceID(v int64) *TagUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TagUpdateOne) SetNillableWorkspaceID(v *int64) *TagUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *TagUpdateOne) SetName(v string) *TagUpdateOne {
 	_u.mutation.SetName(v)
@@ -318,11 +249,6 @@ func (_u *TagUpdateOne) SetNillableName(v *string) *TagUpdateOne {
 		_u.SetName(*v)
 	}
 	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TagUpdateOne) SetWorkspace(v *Workspace) *TagUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
 }
 
 // AddContactIDs adds the "contacts" edge to the Contact entity by IDs.
@@ -343,12 +269,6 @@ func (_u *TagUpdateOne) AddContacts(v ...*Contact) *TagUpdateOne {
 // Mutation returns the TagMutation object of the builder.
 func (_u *TagUpdateOne) Mutation() *TagMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TagUpdateOne) ClearWorkspace() *TagUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContacts clears all "contacts" edges to the Contact entity.
@@ -474,35 +394,6 @@ func (_u *TagUpdateOne) sqlSave(ctx context.Context) (_node *Tag, err error) {
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(tag.FieldName, field.TypeString, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tag.WorkspaceTable,
-			Columns: []string{tag.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tag.WorkspaceTable,
-			Columns: []string{tag.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactsCleared() {
 		edge := &sqlgraph.EdgeSpec{

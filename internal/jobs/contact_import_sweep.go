@@ -20,17 +20,17 @@ type SweepContactImportsArgs struct{}
 func (SweepContactImportsArgs) Kind() string { return "contact_imports_sweep" }
 
 // SweepContactImportsWorker runs the sweep of the imports of every Workspace. It is Instance-wide,
-// so it hands the module the raw ent client.
+// so it hands the module an *ent.Unscoped.
 type SweepContactImportsWorker struct {
 	river.WorkerDefaults[SweepContactImportsArgs]
 
 	imports *contactimports.Module
-	ent     *ent.Client
+	ent     *ent.Unscoped
 }
 
 // NewSweepContactImportsWorker builds the sweep of the imports of imports over client.
-func NewSweepContactImportsWorker(imports *contactimports.Module, client *ent.Client) *SweepContactImportsWorker {
-	return &SweepContactImportsWorker{imports: imports, ent: client}
+func NewSweepContactImportsWorker(imports *contactimports.Module, unscoped *ent.Unscoped) *SweepContactImportsWorker {
+	return &SweepContactImportsWorker{imports: imports, ent: unscoped}
 }
 
 func (w *SweepContactImportsWorker) Work(ctx context.Context, _ *river.Job[SweepContactImportsArgs]) error {
@@ -68,12 +68,12 @@ type RecoverContactImportWorker struct {
 	river.WorkerDefaults[RecoverContactImportArgs]
 
 	imports *contactimports.Module
-	ent     *ent.Client
+	ent     *ent.Unscoped
 }
 
 // NewRecoverContactImportWorker builds the check of an import's job over client.
-func NewRecoverContactImportWorker(imports *contactimports.Module, client *ent.Client) *RecoverContactImportWorker {
-	return &RecoverContactImportWorker{imports: imports, ent: client}
+func NewRecoverContactImportWorker(imports *contactimports.Module, unscoped *ent.Unscoped) *RecoverContactImportWorker {
+	return &RecoverContactImportWorker{imports: imports, ent: unscoped}
 }
 
 func (w *RecoverContactImportWorker) Work(ctx context.Context, job *river.Job[RecoverContactImportArgs]) error {

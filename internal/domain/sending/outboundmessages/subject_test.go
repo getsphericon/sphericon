@@ -39,11 +39,11 @@ func TestBroadcastAndAutomationSendsKeepTheirRenderedSubject(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	rec := env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
-	bc := env.DB.Broadcast.GetX(ctx, rec.BroadcastID)
-	contact := env.DB.Contact.GetX(ctx, rec.ContactID)
-	automation := env.DB.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
+	bc := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)
+	contact := env.Unscoped.Contact.GetX(ctx, rec.ContactID)
+	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
 
 	broadcastReq, err := outboundmessages.BroadcastRecipient(bc, rec, contact)
 	require.NoError(t, err)

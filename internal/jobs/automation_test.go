@@ -59,7 +59,7 @@ func stepperAt(env *testhelper.TestEnv, mod *outboundmessages.Module, now func()
 // previous step would have.
 func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 	t.Helper()
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	env.EnqueueJob(t, automations.RunStepArgs{WorkspaceID: run.WorkspaceID, RunID: runID, StepID: lo.FromPtr(run.CurrentStepID)})
 }
 
@@ -79,14 +79,14 @@ func queuedSteps(t *testing.T, env *testhelper.TestEnv) []map[string]any {
 // Workspace included: the job of the Step at pos of the Enrollment's version ("" past the last).
 func stepJob(t *testing.T, env *testhelper.TestEnv, runID int64, pos int) map[string]any {
 	t.Helper()
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	return map[string]any{"run_id": float64(runID), "step_id": env.StepIDAt(t, runID, pos).String(), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
 }
 
 // stepAt is the args of the queued job of the Step the Enrollment runID stands on now.
 func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 	t.Helper()
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	return map[string]any{"run_id": float64(runID), "step_id": lo.FromPtr(run.CurrentStepID).String(), jobkind.WorkspaceArg: float64(run.WorkspaceID)}
 }
 
@@ -94,7 +94,7 @@ func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 // Automations module, in the order it reached them.
 func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	records, err := testhelper.Module[*automations.Module](env).StepRecords(t.Context(), env.DB.Scoped(run.WorkspaceID), run.AutomationID, runID)
 	require.NoError(t, err)
 	return records
@@ -105,7 +105,7 @@ func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.Au
 func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string {
 	t.Helper()
 	ctx := t.Context()
-	a := env.DB.Automation.Query().Where(automation.ID(automationID)).WithLiveAndDraftVersions().OnlyX(ctx)
+	a := env.Unscoped.Automation.Query().Where(automation.ID(automationID)).WithLiveAndDraftVersions().OnlyX(ctx)
 	version := a.LiveVersion()
 	if version == nil {
 		version = a.DraftVersion()
@@ -125,7 +125,7 @@ func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 // msgAndArgs when given, unless the Contact has exactly one.
 func enrollmentOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64, msgAndArgs ...any) int64 {
 	t.Helper()
-	id, err := env.DB.AutomationRun.Query().
+	id, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		OnlyID(t.Context())
 	if len(msgAndArgs) == 0 {
@@ -158,7 +158,7 @@ func emailSends(t *testing.T, env *testhelper.TestEnv) []emailSend {
 // enrollmentsOf is the ids of the Contact's Enrollments in the Automation.
 func enrollmentsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []int64 {
 	t.Helper()
-	return env.DB.AutomationRun.Query().
+	return env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		IDsX(t.Context())
 }
@@ -166,7 +166,7 @@ func enrollmentsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactI
 func TestAutomationEnrollAndRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	alice := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 
 	// Enroll-once: a second matching event creates no new run.
@@ -184,7 +184,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 	assert.Equal(t, "Hi "+*alice.FirstName, fs.sent[0].Subject)
 	assert.NotContains(t, fs.sent[0].HTML, "{{")
 
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 
 	// Each automation send publishes email.sent, so an
 	// automation send is segmentable through the same Event log as broadcast sends.
@@ -206,7 +206,7 @@ func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 
 	recipients := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactBobEmail}, recipients, "broadcasts opt-out must not block the automation")
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 }
 
 // An automation send carries an unsubscribe footer scoped to the automation, so
@@ -246,7 +246,7 @@ func TestAnEnrollmentReachingAWaitStandsOnItUntilItIsDue(t *testing.T) {
 	before := time.Now()
 	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	schedules := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
 
@@ -271,7 +271,7 @@ func TestTheInstanceTimesAWaitOnTheInstanceClock(t *testing.T) {
 	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
 	want := at.Add(time.Hour)
 
-	run := env.DB.AutomationRun.GetX(t.Context(), runID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 
 	require.NotNil(t, run.ResumeAt)
 	assert.WithinDuration(t, want, *run.ResumeAt, time.Microsecond, "an hour after the Instance clock's time")
@@ -284,13 +284,13 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
-	due := env.DB.AutomationRun.GetX(ctx, runID).ResumeAt
+	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
 	fs := &fakeSender{}
 
 	stepped := env.RunNextStep(t, stepperWith(env, newMod(env, resolvingTo(fs))))
 	require.True(t, stepped)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	assert.Empty(t, fs.sent, "the email after the wait is not sent before the due moment")
 	waitID := env.StepIDAt(t, runID, 0)
@@ -327,7 +327,7 @@ func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testin
 	stepped = env.RunNextStep(t, mod) // the last email
 	require.True(t, stepped)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	assert.Equal(t, automationrun.StatusCompleted, run.Status, "leaving the last Step completed the Enrollment")
 	steps := []automationstep.ID{env.StepIDAt(t, runID, 0), env.StepIDAt(t, runID, 1), env.StepIDAt(t, runID, 2)}
@@ -356,7 +356,7 @@ func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 
 	runID := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactCarolID)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusCompleted, run.Status)
 	assert.Nil(t, run.CurrentStepID, "it stands on no Step")
 	queued := queuedSteps(t, env)
@@ -375,13 +375,13 @@ func TestAStepJobExecutedTwiceMovesTheEnrollmentOnce(t *testing.T) {
 	waitID := env.StepIDAt(t, runID, 0)
 	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
 	afterFirst := queuedSteps(t, env)
-	runAfterFirst := env.DB.AutomationRun.GetX(ctx, runID)
+	runAfterFirst := env.Unscoped.AutomationRun.GetX(ctx, runID)
 
 	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
 
 	afterSecond := queuedSteps(t, env)
 	assert.Equal(t, afterFirst, afterSecond, "the second execution queues nothing")
-	runAfterSecond := env.DB.AutomationRun.GetX(ctx, runID)
+	runAfterSecond := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	emailID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, emailID, lo.FromPtr(runAfterSecond.CurrentStepID), "the Enrollment moved once")
 	assert.Equal(t, runAfterFirst.UpdatedAt, runAfterSecond.UpdatedAt, "the second execution wrote nothing")
@@ -405,7 +405,7 @@ func TestATagStepJobExecutedTwiceMovesOnce(t *testing.T) {
 	tagJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{tagJob}, queued, "the enrolling job and no follow-up")
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	current := env.CurrentStepID(t, runID)
 	assert.Equal(t, tagID, current)
 }
@@ -417,12 +417,14 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunJobsSingleEmailLiamID)
 	queueStep(t, env, runID)
-	env.Feed(t, func(tx *ent.Client) error { return tx.Contact.DeleteOneID(fixtures.ContactLiamID).Exec(ctx) })
+	env.Feed(t, func(tx *ent.Client) error {
+		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactLiamID).Exec(ctx)
+	})
 	fs := &fakeSender{}
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
-	assert.False(t, env.DB.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
+	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
 	assert.Empty(t, fs.sent)
 	queued := queuedSteps(t, env)
 	assert.Empty(t, queued)
@@ -443,7 +445,7 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
 	heldID := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, heldID, lo.FromPtr(run.CurrentStepID), "a hold does not advance the enrollment")
@@ -479,7 +481,7 @@ func TestAnAutomationWithoutAnIntegrationSendsThroughTheDefault(t *testing.T) {
 func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunJobsBrokenTemplateID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunJobsBrokenTemplateID)
 	queueStep(t, env, run.ID)
 
 	// The Contact unsubscribes while the step is already running: the provider lookup
@@ -492,7 +494,7 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 
 	env.RunQueuedSteps(t, stepperOf(env, resolver))
 
-	assert.Equal(t, automationrun.StatusExited, env.DB.AutomationRun.GetX(ctx, run.ID).Status)
+	assert.Equal(t, automationrun.StatusExited, env.Unscoped.AutomationRun.GetX(ctx, run.ID).Status)
 	queued := queuedSteps(t, env)
 	assert.Empty(t, queued)
 }
@@ -507,7 +509,7 @@ func TestStepOnAnExitedRunSendsNothingAndStaysPut(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "nothing is sent after an exit")
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusExited, run.Status)
 	emailID := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, emailID, lo.FromPtr(run.CurrentStepID))
@@ -519,12 +521,12 @@ func TestTagStepOnAnExitedRunChangesNoTagAndDoesNotAdvance(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunJobsExitedOnTagID)
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	queueStep(t, env, runID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	assert.False(t, env.DB.Contact.GetX(ctx, run.ContactID).QueryTags().Where(tag.Name("system-made")).ExistX(ctx), "the exited Contact was not tagged")
+	assert.False(t, env.Unscoped.Contact.GetX(ctx, run.ContactID).QueryTags().Where(tag.Name("system-made")).ExistX(ctx), "the exited Contact was not tagged")
 	tagID := env.StepIDAt(t, runID, 0)
 	current := env.CurrentStepID(t, runID)
 	assert.Equal(t, tagID, current)
@@ -540,7 +542,7 @@ func TestWaitStepOnAnExitedRunDoesNotSetResumeAt(t *testing.T) {
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusExited, run.Status)
 	assert.Nil(t, run.ResumeAt)
 	waitID := env.StepIDAt(t, runID, 1)
@@ -583,8 +585,8 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 	require.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactCarolEmail}, recipients)
 	assert.Equal(t, "Old steps", fs.sent[0].Subject, "the Enrollment begun before the edit finished on its own version")
 	assert.Equal(t, "New steps", fs.sent[1].Subject, "the Enrollment begun after the edit used the new steps")
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, early).Status)
-	assert.NotEqual(t, env.DB.AutomationRun.GetX(ctx, early).VersionID, env.DB.AutomationRun.GetX(ctx, late).VersionID)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, early).Status)
+	assert.NotEqual(t, env.Unscoped.AutomationRun.GetX(ctx, early).VersionID, env.Unscoped.AutomationRun.GetX(ctx, late).VersionID)
 }
 
 // An Enrollment names the Step it stands on by its id (ADR 0122): a new version that inserts a
@@ -600,9 +602,9 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 	stepper := stepperOf(env, resolvingTo(fs))
 	stepped := env.RunNextStep(t, stepper) // the wait
 	require.True(t, stepped)
-	live := testhelper.LatestSteps(ctx, t, env.DB, fixtures.AutomationJobsEditableID)
+	live := testhelper.LatestSteps(ctx, t, env.Unscoped, fixtures.AutomationJobsEditableID)
 	wait, email := live.Steps[0], live.Steps[1]
-	require.Equal(t, email.ID, lo.FromPtr(env.DB.AutomationRun.GetX(ctx, runID).CurrentStepID), "the Enrollment stands on the email")
+	require.Equal(t, email.ID, lo.FromPtr(env.Unscoped.AutomationRun.GetX(ctx, runID).CurrentStepID), "the Enrollment stands on the email")
 
 	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: &automationstep.Path{ID: live.ID, Steps: []automationstep.Step{
 		wait,
@@ -613,14 +615,14 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, email.ID, lo.FromPtr(run.CurrentStepID), "the Enrollment stays on its Step")
 	env.RunQueuedSteps(t, stepper)
 
 	subjects := subjectsOf(fs)
 	require.Equal(t, []string{"Old steps"}, subjects)
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	assert.False(t, env.DB.Tag.Query().Where(tag.Name("inserted")).ExistX(ctx), "the Step inserted above is not run for it")
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
+	assert.False(t, env.Unscoped.Tag.Query().Where(tag.Name("inserted")).ExistX(ctx), "the Step inserted above is not run for it")
 }
 
 // An End completes the Enrollment at once (ADR 0124): it ends `completed`, no exit, and the Steps
@@ -632,9 +634,9 @@ func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
-	before := env.DB.Tag.Query().Where(tag.Name("before-end")).ExistX(ctx)
-	after := env.DB.Tag.Query().Where(tag.Name("after-end")).ExistX(ctx)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
+	before := env.Unscoped.Tag.Query().Where(tag.Name("before-end")).ExistX(ctx)
+	after := env.Unscoped.Tag.Query().Where(tag.Name("after-end")).ExistX(ctx)
 	assert.Equal(t, automationrun.StatusCompleted, run.Status)
 	assert.True(t, before, "the Step before the End runs")
 	assert.False(t, after, "the Step after the End does not run")
@@ -662,7 +664,7 @@ func TestAGoalEventEndsTheEnrollmentBeforeItsNextStep(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "no step runs after the goal")
-	run, err := env.DB.AutomationRun.Get(ctx, enrolled)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, enrolled)
 	require.NoError(t, err)
 	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
 }
@@ -684,7 +686,7 @@ func TestAGoalEventHandledBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *testi
 
 	assert.Empty(t, fs.sent)
 	runID := enrollmentOf(t, env, fixtures.AutomationPaymentRecoveryID, contactID)
-	run, err := env.DB.AutomationRun.Get(ctx, runID)
+	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)
 	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
 }

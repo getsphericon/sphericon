@@ -35,13 +35,13 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Alicia", got.Response.FirstName.Value)
 
-	stored, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Equal(t, "Alicia", *stored.FirstName)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 	assert.EqualValues(t, 4, stored.CustomFields["seats"])
 	assert.Equal(t, fixtures.ContactAliceEmail, *stored.Email, "an absent email is left alone")
-	field, err := env.DB.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
+	field, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
 	require.NoError(t, err, "the field is declared by use")
 	assert.Equal(t, customfield.TypeNumber, field.Type, "the field is declared by use, typed")
 }
@@ -63,7 +63,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 	foreign := entityIDString(fixtures.ContactGlobexID)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	before := env.DB.Contact.GetX(ctx, testhelper.Key(foreign))
+	before := env.Unscoped.Contact.GetX(ctx, testhelper.Key(foreign))
 
 	_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -72,7 +72,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	still, err := env.DB.Contact.Get(ctx, testhelper.Key(foreign))
+	still, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(foreign))
 	require.NoError(t, err)
 	assert.Equal(t, before.FirstName, still.FirstName, "the foreign contact is untouched")
 
@@ -97,7 +97,7 @@ func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {
 	indexes := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) int32 { return r.Index })
 	require.Equal(t, []int32{0}, indexes)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, out.Results[0].Status)
-	stored, err := env.DB.Contact.Get(ctx, testhelper.Key(out.Results[0].ContactId.Value))
+	stored, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(out.Results[0].ContactId.Value))
 	require.NoError(t, err)
 	assert.Equal(t, "gold", stored.CustomFields["tier"])
 }
@@ -106,7 +106,7 @@ func TestExternalContactsBatchUpsertCarriesCustomFields(t *testing.T) {
 // so in the module's own words.
 func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
 	env := testhelper.Setup(t)
-	taken := env.DB.Contact.GetX(t.Context(), fixtures.ContactExportSubjectID).Phone
+	taken := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactExportSubjectID).Phone
 	require.NotNil(t, taken)
 
 	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
@@ -163,7 +163,7 @@ func TestExternalContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, got.Response.FirstName.Value, "first name cleared by explicit null")
 
-	stored, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Nil(t, stored.FirstName, "the clear is persisted")
 	assert.Equal(t, "Smith", *stored.LastName, "an absent last name is kept")

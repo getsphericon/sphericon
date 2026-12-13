@@ -242,7 +242,7 @@ func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *
 func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 	env := testhelper.Setup(t)
 	boom := errors.New("boom")
-	env.DB.Usage.Use(func(next ent.Mutator) ent.Mutator {
+	env.Unscoped.Usage.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if id, ok := m.(interface{ WorkspaceID() (int64, bool) }); ok {
 				if ws, set := id.WorkspaceID(); set && ws == fixtures.AcmeID {

@@ -63,7 +63,7 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
 	welcome := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
-	others := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
+	others := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
 
 	one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
 	again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{ID: welcome})
@@ -78,7 +78,7 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)
 	assert.Empty(t, list.Items)
-	kept := env.DB.CapturedMessage.Query().IDsX(t.Context())
+	kept := env.Unscoped.CapturedMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, others, kept, "the other Workspaces' messages are untouched")
 }
 
@@ -95,7 +95,7 @@ func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *t
 		assert.NotEqual(t, testhelper.Key(foreign), testhelper.Key(item.ID), "another Workspace's message is not listed")
 	}
 	testhelper.ExternalRefusal(t, deleted, http.StatusNotFound)
-	assert.True(t, env.DB.CapturedMessage.Query().Where(capturedmessage.ID(testhelper.Key(foreign))).ExistX(t.Context()), "and it survives")
+	assert.True(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(testhelper.Key(foreign))).ExistX(t.Context()), "and it survives")
 }
 
 // The captured messages are cleared by a DELETE of their collection; `/captured-messages/all` is

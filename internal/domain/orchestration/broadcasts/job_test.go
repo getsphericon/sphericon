@@ -3,6 +3,7 @@ package broadcasts_test
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"testing"
 	"time"
 
@@ -40,7 +41,7 @@ func (d *delivery) deliver(recipientID int64, attempt jobrun.Attempt) jobrun.Out
 }
 
 func (d *delivery) status(id int64) broadcast.Status {
-	return d.env.DB.Broadcast.GetX(d.t.Context(), id).Status
+	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), id).Status
 }
 
 // A queued job runs only a Broadcast that was claimed for it (scheduled or sending). One that an
@@ -72,10 +73,10 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 // + schedule) the superseded job must not send the Broadcast early.
 func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	oldAt := d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
+	oldAt := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
 	require.NotNil(t, oldAt)
 	newAt := oldAt.Add(48 * time.Hour)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetScheduledAt(newAt).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetScheduledAt(newAt).ExecX(d.t.Context())
 
 	superseded, sched := d.runQueued(fixtures.BroadcastScheduledID, oldAt)
 
@@ -93,15 +94,15 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 // retry of the job that legitimately started the send (sending, same scheduled_at) runs.
 func TestAQueuedPlanOfADelayedJobAcrossSendAndRetry(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	at := *d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(d.t.Context())
+	at := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetStatus(broadcast.StatusSending).SetSendingStartedAt(time.Now()).ExecX(d.t.Context())
 
 	retry, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
 
 	assert.Equal(t, jobrun.Outcome{}, retry)
 	assert.NotEmpty(t, sched.sends, "retry of the job that started the send")
 
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).ClearScheduledAt().ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).ClearScheduledAt().ExecX(d.t.Context())
 	sentNow, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
 
 	assert.Equal(t, jobrun.Outcome{}, sentNow)
@@ -209,7 +210,7 @@ type takeover struct{ db *ent.Client }
 func (takeover) DefaultFrom() (address, name string) { return "hello@codebasics.dev", "CodeBasics" }
 
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
-	s.db.OutboundMessage.Update().
+	testhelper.UnscopedOf(s.db).OutboundMessage.Update().
 		Where(outboundmessage.StatusEQ(outboundmessage.StatusPending)).
 		SetClaimedAt(time.Now()).ExecX(ctx)
 	return messaging.Receipt{}, errors.New("smtp unavailable")
@@ -257,7 +258,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 	id := d.recipient(fixtures.ContactAliceID)
 	b := d.broadcastRow()
 	rec := d.recipientRow(id)
-	c := d.env.DB.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
+	c := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
 	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
 	require.NoError(d.t, err)
 	res, err := d.out.Send(d.t.Context(), d.s, req)

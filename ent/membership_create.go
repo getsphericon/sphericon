@@ -466,18 +466,6 @@ func (u *MembershipUpsert) UpdateUpdatedAt() *MembershipUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *MembershipUpsert) SetWorkspaceID(v int64) *MembershipUpsert {
-	u.Set(membership.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *MembershipUpsert) UpdateWorkspaceID() *MembershipUpsert {
-	u.SetExcluded(membership.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *MembershipUpsert) SetUserID(v int64) *MembershipUpsert {
 	u.Set(membership.FieldUserID, v)
@@ -552,6 +540,9 @@ func (u *MembershipUpsertOne) UpdateNewValues() *MembershipUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(membership.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(membership.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -594,20 +585,6 @@ func (u *MembershipUpsertOne) SetUpdatedAt(v time.Time) *MembershipUpsertOne {
 func (u *MembershipUpsertOne) UpdateUpdatedAt() *MembershipUpsertOne {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *MembershipUpsertOne) SetWorkspaceID(v int64) *MembershipUpsertOne {
-	return u.Update(func(s *MembershipUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *MembershipUpsertOne) UpdateWorkspaceID() *MembershipUpsertOne {
-	return u.Update(func(s *MembershipUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -859,6 +836,9 @@ func (u *MembershipUpsertBulk) UpdateNewValues() *MembershipUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(membership.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(membership.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -902,20 +882,6 @@ func (u *MembershipUpsertBulk) SetUpdatedAt(v time.Time) *MembershipUpsertBulk {
 func (u *MembershipUpsertBulk) UpdateUpdatedAt() *MembershipUpsertBulk {
 	return u.Update(func(s *MembershipUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *MembershipUpsertBulk) SetWorkspaceID(v int64) *MembershipUpsertBulk {
-	return u.Update(func(s *MembershipUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *MembershipUpsertBulk) UpdateWorkspaceID() *MembershipUpsertBulk {
-	return u.Update(func(s *MembershipUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

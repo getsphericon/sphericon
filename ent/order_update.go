@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
@@ -41,20 +40,6 @@ func (_u *OrderUpdate) Where(ps ...predicate.Order) *OrderUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrderUpdate) SetUpdatedAt(v time.Time) *OrderUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderUpdate) SetWorkspaceID(v int64) *OrderUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableWorkspaceID(v *int64) *OrderUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -263,11 +248,6 @@ func (_u *OrderUpdate) ClearCreditedTrackingWithdrawnAt() *OrderUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderUpdate) SetWorkspace(v *Workspace) *OrderUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *OrderUpdate) SetContact(v *Contact) *OrderUpdate {
 	return _u.SetContactID(v.ID)
@@ -306,12 +286,6 @@ func (_u *OrderUpdate) AddMovements(v ...*OrderMovement) *OrderUpdate {
 // Mutation returns the OrderMutation object of the builder.
 func (_u *OrderUpdate) Mutation() *OrderMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderUpdate) ClearWorkspace() *OrderUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -472,35 +446,6 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CreditedTrackingWithdrawnAtCleared() {
 		_spec.ClearField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   order.WorkspaceTable,
-			Columns: []string{order.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   order.WorkspaceTable,
-			Columns: []string{order.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -688,20 +633,6 @@ type OrderUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrderUpdateOne) SetUpdatedAt(v time.Time) *OrderUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderUpdateOne) SetWorkspaceID(v int64) *OrderUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableWorkspaceID(v *int64) *OrderUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -910,11 +841,6 @@ func (_u *OrderUpdateOne) ClearCreditedTrackingWithdrawnAt() *OrderUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderUpdateOne) SetWorkspace(v *Workspace) *OrderUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *OrderUpdateOne) SetContact(v *Contact) *OrderUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -953,12 +879,6 @@ func (_u *OrderUpdateOne) AddMovements(v ...*OrderMovement) *OrderUpdateOne {
 // Mutation returns the OrderMutation object of the builder.
 func (_u *OrderUpdateOne) Mutation() *OrderMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderUpdateOne) ClearWorkspace() *OrderUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -1149,35 +1069,6 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	}
 	if _u.mutation.CreditedTrackingWithdrawnAtCleared() {
 		_spec.ClearField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   order.WorkspaceTable,
-			Columns: []string{order.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   order.WorkspaceTable,
-			Columns: []string{order.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -73,8 +73,8 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	got := lo.Map(auditedEntries(t, env, "automation", fixtures.AutomationWelcomeSeriesID), func(e *events.AuditEntry, _ int) string { return e.Action })
 	assert.Equal(t, []string{"automation.revert", "automation.update", "automation.publish"}, got, "Revert, the next draft, Publish")
 	newID := versionIDOf(t, env, fixtures.AutomationWelcomeSeriesID, int(draft.Number))
-	assert.Equal(t, automationversion.PublicationStateLive, env.DB.AutomationVersion.GetX(ctx, newID).PublicationState)
-	assert.Equal(t, automationversion.PublicationStateSuperseded, env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID).PublicationState)
+	assert.Equal(t, automationversion.PublicationStateLive, env.Unscoped.AutomationVersion.GetX(ctx, newID).PublicationState)
+	assert.Equal(t, automationversion.PublicationStateSuperseded, env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID).PublicationState)
 }
 
 // An edit of an existing draft rewrites the draft in place and changes no column of the
@@ -96,7 +96,7 @@ func TestSiteAutomationDraftEditIsAudited(t *testing.T) {
 // versionIDOf is the id of the Automation's version with that number.
 func versionIDOf(t *testing.T, env *testhelper.TestEnv, automationID int64, number int) int64 {
 	t.Helper()
-	id, err := env.DB.AutomationVersion.Query().
+	id, err := env.Unscoped.AutomationVersion.Query().
 		Where(automationversion.AutomationID(automationID), automationversion.Version(number)).
 		OnlyID(t.Context())
 	require.NoError(t, err)

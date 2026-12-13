@@ -19,7 +19,7 @@ func TestAContactCreatedByIdentifyCarriesTheTrackerSource(t *testing.T) {
 	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-source", Email: new("source-tracker@example.com")})
 	require.NoError(t, err)
 
-	created, err := env.DB.Contact.Query().Where(contact.Email("source-tracker@example.com")).Only(ctx)
+	created, err := env.Unscoped.Contact.Query().Where(contact.Email("source-tracker@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, contact.SourceTracker, created.Source)
 }
@@ -31,7 +31,7 @@ func TestIdentifyOfAnExistingContactLeavesItsSource(t *testing.T) {
 	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-alice", Email: new(fixtures.ContactAliceEmail)})
 	require.NoError(t, err)
 
-	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Equal(t, contact.SourceManual, alice.Source, "Identify keeps the source the Contact was created with")
 }

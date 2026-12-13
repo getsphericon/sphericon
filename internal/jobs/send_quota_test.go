@@ -21,11 +21,11 @@ import (
 
 func TestRefreshSendQuotasWorkerFansOutOneJobPerSESIntegration(t *testing.T) {
 	e := newRiverEnv(t)
-	ses, err := e.DB.Integration.Query().Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).IDs(t.Context())
+	ses, err := e.Unscoped.Integration.Query().Where(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 
-	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.DB, testhelper.Module[*integrations.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
+	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.Unscoped, testhelper.Module[*integrations.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
 
 	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "integration_quota_refresh")
 	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.IntegrationID })
@@ -42,7 +42,7 @@ func TestRefreshIntegrationQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	fake := env.SES
 	fake.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
-	worker := jobs.NewRefreshIntegrationQuotaWorker(env.DB, testhelper.Module[*integrations.Module](env))
+	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 	run := func() {
 		require.NoError(t, worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationAcmeSesID})))
 	}
@@ -72,7 +72,7 @@ func TestRefreshIntegrationQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 
 func TestRefreshIntegrationQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T) {
 	env := testhelper.Setup(t)
-	worker := jobs.NewRefreshIntegrationQuotaWorker(env.DB, testhelper.Module[*integrations.Module](env))
+	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 	require.NoError(t, worker.Work(t.Context(), job(integrations.RefreshQuotaArgs{IntegrationID: 424242})))
 }
 
@@ -80,15 +80,15 @@ func TestRefreshIntegrationQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T)
 func TestRefreshIntegrationQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(ctx)
 	fake := env.SES
 	fake.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	worker := jobs.NewRefreshIntegrationQuotaWorker(env.DB, testhelper.Module[*integrations.Module](env))
+	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 
 	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationAcmeSesID}))
 
 	require.NoError(t, err)
-	row, err := env.DB.Integration.Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).WithProviderState().Only(ctx)
+	row, err := env.Unscoped.Integration.Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).WithProviderState().Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.Edges.ProviderState.ProviderQuotaCheckedAt)
 	assert.Nil(t, row.Edges.ProviderState.ProviderMaxPerSecond)

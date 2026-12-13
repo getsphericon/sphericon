@@ -380,18 +380,6 @@ func (u *WebhookEndpointHealthUpsert) UpdateUpdatedAt() *WebhookEndpointHealthUp
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointHealthUpsert) SetWorkspaceID(v int64) *WebhookEndpointHealthUpsert {
-	u.Set(webhookendpointhealth.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointHealthUpsert) UpdateWorkspaceID() *WebhookEndpointHealthUpsert {
-	u.SetExcluded(webhookendpointhealth.FieldWorkspaceID)
-	return u
-}
-
 // SetConsecutiveFailures sets the "consecutive_failures" field.
 func (u *WebhookEndpointHealthUpsert) SetConsecutiveFailures(v int) *WebhookEndpointHealthUpsert {
 	u.Set(webhookendpointhealth.FieldConsecutiveFailures, v)
@@ -514,6 +502,9 @@ func (u *WebhookEndpointHealthUpsertOne) UpdateNewValues() *WebhookEndpointHealt
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(webhookendpointhealth.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(webhookendpointhealth.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.WebhookEndpointID(); exists {
 			s.SetIgnore(webhookendpointhealth.FieldWebhookEndpointID)
 		}
@@ -559,20 +550,6 @@ func (u *WebhookEndpointHealthUpsertOne) SetUpdatedAt(v time.Time) *WebhookEndpo
 func (u *WebhookEndpointHealthUpsertOne) UpdateUpdatedAt() *WebhookEndpointHealthUpsertOne {
 	return u.Update(func(s *WebhookEndpointHealthUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointHealthUpsertOne) SetWorkspaceID(v int64) *WebhookEndpointHealthUpsertOne {
-	return u.Update(func(s *WebhookEndpointHealthUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointHealthUpsertOne) UpdateWorkspaceID() *WebhookEndpointHealthUpsertOne {
-	return u.Update(func(s *WebhookEndpointHealthUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -880,6 +857,9 @@ func (u *WebhookEndpointHealthUpsertBulk) UpdateNewValues() *WebhookEndpointHeal
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(webhookendpointhealth.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(webhookendpointhealth.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.WebhookEndpointID(); exists {
 				s.SetIgnore(webhookendpointhealth.FieldWebhookEndpointID)
 			}
@@ -926,20 +906,6 @@ func (u *WebhookEndpointHealthUpsertBulk) SetUpdatedAt(v time.Time) *WebhookEndp
 func (u *WebhookEndpointHealthUpsertBulk) UpdateUpdatedAt() *WebhookEndpointHealthUpsertBulk {
 	return u.Update(func(s *WebhookEndpointHealthUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *WebhookEndpointHealthUpsertBulk) SetWorkspaceID(v int64) *WebhookEndpointHealthUpsertBulk {
-	return u.Update(func(s *WebhookEndpointHealthUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *WebhookEndpointHealthUpsertBulk) UpdateWorkspaceID() *WebhookEndpointHealthUpsertBulk {
-	return u.Update(func(s *WebhookEndpointHealthUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

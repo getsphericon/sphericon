@@ -65,7 +65,7 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	steps := testhelper.SitePathEdit(siteEmailStepVia(siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationGlobexID)))) // another Workspace's
-	draftBefore := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps
+	draftBefore := env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps
 
 	_, create := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger("signup"), Steps: steps},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
@@ -74,6 +74,6 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 
 	testhelper.SiteRefusal(t, create, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, update, http.StatusBadRequest)
-	assert.False(t, env.DB.Automation.Query().Where(automation.Name("x")).ExistX(ctx), "a refused create stores nothing")
-	assert.Equal(t, draftBefore, env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps, "a refused update changes nothing")
+	assert.False(t, env.Unscoped.Automation.Query().Where(automation.Name("x")).ExistX(ctx), "a refused create stores nothing")
+	assert.Equal(t, draftBefore, env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesDraftVersionID).Steps, "a refused update changes nothing")
 }

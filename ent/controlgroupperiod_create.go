@@ -311,18 +311,6 @@ func (u *ControlGroupPeriodUpsert) UpdateUpdatedAt() *ControlGroupPeriodUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ControlGroupPeriodUpsert) SetWorkspaceID(v int64) *ControlGroupPeriodUpsert {
-	u.Set(controlgroupperiod.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsert) UpdateWorkspaceID() *ControlGroupPeriodUpsert {
-	u.SetExcluded(controlgroupperiod.FieldWorkspaceID)
-	return u
-}
-
 // SetEndedAt sets the "ended_at" field.
 func (u *ControlGroupPeriodUpsert) SetEndedAt(v time.Time) *ControlGroupPeriodUpsert {
 	u.Set(controlgroupperiod.FieldEndedAt, v)
@@ -360,6 +348,9 @@ func (u *ControlGroupPeriodUpsertOne) UpdateNewValues() *ControlGroupPeriodUpser
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(controlgroupperiod.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(controlgroupperiod.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.Salt(); exists {
 			s.SetIgnore(controlgroupperiod.FieldSalt)
@@ -412,20 +403,6 @@ func (u *ControlGroupPeriodUpsertOne) SetUpdatedAt(v time.Time) *ControlGroupPer
 func (u *ControlGroupPeriodUpsertOne) UpdateUpdatedAt() *ControlGroupPeriodUpsertOne {
 	return u.Update(func(s *ControlGroupPeriodUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ControlGroupPeriodUpsertOne) SetWorkspaceID(v int64) *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertOne) UpdateWorkspaceID() *ControlGroupPeriodUpsertOne {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -635,6 +612,9 @@ func (u *ControlGroupPeriodUpsertBulk) UpdateNewValues() *ControlGroupPeriodUpse
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(controlgroupperiod.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(controlgroupperiod.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Salt(); exists {
 				s.SetIgnore(controlgroupperiod.FieldSalt)
 			}
@@ -687,20 +667,6 @@ func (u *ControlGroupPeriodUpsertBulk) SetUpdatedAt(v time.Time) *ControlGroupPe
 func (u *ControlGroupPeriodUpsertBulk) UpdateUpdatedAt() *ControlGroupPeriodUpsertBulk {
 	return u.Update(func(s *ControlGroupPeriodUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ControlGroupPeriodUpsertBulk) SetWorkspaceID(v int64) *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ControlGroupPeriodUpsertBulk) UpdateWorkspaceID() *ControlGroupPeriodUpsertBulk {
-	return u.Update(func(s *ControlGroupPeriodUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

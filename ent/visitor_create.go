@@ -430,18 +430,6 @@ func (u *VisitorUpsert) UpdateUpdatedAt() *VisitorUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *VisitorUpsert) SetWorkspaceID(v int64) *VisitorUpsert {
-	u.Set(visitor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *VisitorUpsert) UpdateWorkspaceID() *VisitorUpsert {
-	u.SetExcluded(visitor.FieldWorkspaceID)
-	return u
-}
-
 // SetVisitorID sets the "visitor_id" field.
 func (u *VisitorUpsert) SetVisitorID(v string) *VisitorUpsert {
 	u.Set(visitor.FieldVisitorID, v)
@@ -504,6 +492,9 @@ func (u *VisitorUpsertOne) UpdateNewValues() *VisitorUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(visitor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(visitor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.EventSourceID(); exists {
 			s.SetIgnore(visitor.FieldEventSourceID)
 		}
@@ -549,20 +540,6 @@ func (u *VisitorUpsertOne) SetUpdatedAt(v time.Time) *VisitorUpsertOne {
 func (u *VisitorUpsertOne) UpdateUpdatedAt() *VisitorUpsertOne {
 	return u.Update(func(s *VisitorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *VisitorUpsertOne) SetWorkspaceID(v int64) *VisitorUpsertOne {
-	return u.Update(func(s *VisitorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *VisitorUpsertOne) UpdateWorkspaceID() *VisitorUpsertOne {
-	return u.Update(func(s *VisitorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -800,6 +777,9 @@ func (u *VisitorUpsertBulk) UpdateNewValues() *VisitorUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(visitor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(visitor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.EventSourceID(); exists {
 				s.SetIgnore(visitor.FieldEventSourceID)
 			}
@@ -846,20 +826,6 @@ func (u *VisitorUpsertBulk) SetUpdatedAt(v time.Time) *VisitorUpsertBulk {
 func (u *VisitorUpsertBulk) UpdateUpdatedAt() *VisitorUpsertBulk {
 	return u.Update(func(s *VisitorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *VisitorUpsertBulk) SetWorkspaceID(v int64) *VisitorUpsertBulk {
-	return u.Update(func(s *VisitorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *VisitorUpsertBulk) UpdateWorkspaceID() *VisitorUpsertBulk {
-	return u.Update(func(s *VisitorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

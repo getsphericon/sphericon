@@ -34,7 +34,7 @@ func canceled() context.Context {
 
 // failBroadcastReads makes every Broadcast query fail (writes are unaffected).
 func failBroadcastReads(env *testhelper.TestEnv) {
-	env.DB.Broadcast.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
+	env.Unscoped.Broadcast.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(context.Context, ent.Query) (ent.Value, error) {
 			return nil, errors.New("read refused")
 		})
@@ -103,13 +103,13 @@ func TestUpdateOnRefusesContentOfAnotherChannel(t *testing.T) {
 	m := testhelper.Module[*broadcasts.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := m.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID},
 		broadcasts.UpdateInput{Content: broadcasts.SMSContentPatch{Text: patch.Set("Hello")}})
 	require.ErrorIs(t, err, broadcasts.ErrChannelFixed)
 
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, before.Channel, after.Channel, "the Broadcast keeps its Channel")
 	assert.Equal(t, before.Revision, after.Revision, "nothing is written")
 }
@@ -120,7 +120,7 @@ func TestUpdateOnlyEditsDraftsAndKeepsUnsetFields(t *testing.T) {
 	ctx := t.Context()
 	subject := "New subject"
 
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	b, err := m.UpdateOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.NoError(t, err)
 	assert.Equal(t, "New subject", *b.Subject)
@@ -168,7 +168,7 @@ func TestReport(t *testing.T) {
 
 	// The figures are the rows': 11 recipients of the sent Broadcast, all sent, 5 opened and 2
 	// clicked in the fixtures; one more unsubscribes now.
-	env.DB.BroadcastRecipient.UpdateOneID(fixtures.BroadcastRecipientSentID).SetUnsubscribedAt(time.Now()).ExecX(ctx)
+	env.Unscoped.BroadcastRecipient.UpdateOneID(fixtures.BroadcastRecipientSentID).SetUnsubscribedAt(time.Now()).ExecX(ctx)
 	r, err := m.Report(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.StatusSent, r.Status)
@@ -318,7 +318,7 @@ func TestCreateAndUpdateRefuseABlankName(t *testing.T) {
 
 		_, err = m.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), Name: patch.Set(name)})
 		require.ErrorIs(t, err, validation.ErrNameBlank)
-		assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
+		assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 	}
 }
 

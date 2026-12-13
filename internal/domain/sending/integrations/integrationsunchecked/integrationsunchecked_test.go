@@ -133,7 +133,7 @@ func TestTheDeletionOfATelegramIntegrationQueuesTheReleaseOfItsWebhook(t *testin
 
 	t.Run("a disabled bot holds no webhook", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetEnabled(false).ExecX(t.Context())
+		env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetEnabled(false).ExecX(t.Context())
 
 		err := deletion(t, env, fixtures.IntegrationAcmeTelegramID, apply)
 

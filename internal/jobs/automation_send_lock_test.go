@@ -47,11 +47,11 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 			on("payment_failed", false)
 			on("account_closed", c.sendLocked)
 			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-			exited, err := env.DB.AutomationRun.Query().
+			exited, err := env.Unscoped.AutomationRun.Query().
 				Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactBobID)).
 				Only(ctx)
 			require.NoError(t, err)
-			enrolled, err := env.DB.AutomationRun.Query().
+			enrolled, err := env.Unscoped.AutomationRun.Query().
 				Where(automationrun.AutomationID(onExit.ID)).
 				Select(automationrun.FieldContactID).
 				Ints(ctx)

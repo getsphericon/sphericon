@@ -43,7 +43,7 @@ const candidatePage = 500
 // Workspaces, each with its id and its Workspace: the date scheduler's tick queues one job per
 // Automation (ADR 0126). It reads with the raw client, as no Workspace scope covers every Workspace
 // (docs/architecture/workspace-scoping.md).
-func (m *Module) DateDue(ctx context.Context, client *ent.Client) ([]*ent.Automation, error) {
+func (m *Module) DateDue(ctx context.Context, client *ent.Unscoped) ([]*ent.Automation, error) {
 	return client.Automation.Query().
 		Where(
 			automation.ActivityStateEQ(automation.ActivityStateActive),

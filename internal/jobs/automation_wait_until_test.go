@@ -63,7 +63,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 
-	reached := env.DB.AutomationRun.GetX(ctx, runID)
+	reached := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	waitStep := env.StepIDAt(t, runID, 0)
 	waitJob := stepJob(t, env, runID, 0)
@@ -82,7 +82,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran)
 
-	restarted := env.DB.AutomationRun.GetX(ctx, runID)
+	restarted := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Empty(t, fs.sent, "the email after the Wait until is not sent early")
 	assert.Equal(t, waitStep, lo.FromPtr(restarted.CurrentStepID), "the Enrollment stays on the Wait until")
 	assert.Equal(t, reached.ResumeAt, restarted.ResumeAt, "the due moment is not computed again")
@@ -92,7 +92,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)
 
-	ended := env.DB.AutomationRun.GetX(ctx, runID)
+	ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "at the due moment the next Step sends")
 	assert.Equal(t, automationrun.StatusCompleted, ended.Status)
 }
@@ -110,7 +110,7 @@ func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactAliceID)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	require.NotNil(t, run.ResumeAt)
 	assert.WithinDuration(t, time.Date(2027, time.January, 18, 9, 0, 0, 0, berlin), *run.ResumeAt, 0, "Monday at 9:00 in Berlin")
 }
@@ -124,7 +124,7 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 	fs := &fakeSender{}
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
-	due := env.DB.AutomationRun.GetX(ctx, runID).ResumeAt
+	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
 
 	updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{TimeZone: patch.Set("Asia/Tokyo")})
 	clock.Set(time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork))
@@ -150,7 +150,7 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
 	waitStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, automationrun.StatusExited, run.Status)

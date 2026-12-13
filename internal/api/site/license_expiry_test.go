@@ -88,7 +88,7 @@ func TestRenewingTheKeyRestoresTheAuditLogWithItsData(t *testing.T) {
 	// Renewal: the same database read under the renewed key, as after a restart.
 	renewed, err := licensekey.Parse(l.valid, l.pub, lapseNow)
 	require.NoError(t, err)
-	log := auditentries.NewLog(env.DB, renewed, env.Bus)
+	log := auditentries.NewLog(env.Unscoped, renewed, env.Bus)
 	require.True(t, log.Licensed())
 	page, err := log.Entries(t.Context(), acme, auditlog.EntriesInput{Limit: len(stored) + 1})
 	require.NoError(t, err)

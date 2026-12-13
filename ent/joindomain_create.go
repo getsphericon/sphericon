@@ -321,18 +321,6 @@ func (u *JoinDomainUpsert) UpdateUpdatedAt() *JoinDomainUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *JoinDomainUpsert) SetWorkspaceID(v int64) *JoinDomainUpsert {
-	u.Set(joindomain.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *JoinDomainUpsert) UpdateWorkspaceID() *JoinDomainUpsert {
-	u.SetExcluded(joindomain.FieldWorkspaceID)
-	return u
-}
-
 // SetDomain sets the "domain" field.
 func (u *JoinDomainUpsert) SetDomain(v string) *JoinDomainUpsert {
 	u.Set(joindomain.FieldDomain, v)
@@ -413,6 +401,9 @@ func (u *JoinDomainUpsertOne) UpdateNewValues() *JoinDomainUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(joindomain.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(joindomain.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -455,20 +446,6 @@ func (u *JoinDomainUpsertOne) SetUpdatedAt(v time.Time) *JoinDomainUpsertOne {
 func (u *JoinDomainUpsertOne) UpdateUpdatedAt() *JoinDomainUpsertOne {
 	return u.Update(func(s *JoinDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *JoinDomainUpsertOne) SetWorkspaceID(v int64) *JoinDomainUpsertOne {
-	return u.Update(func(s *JoinDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *JoinDomainUpsertOne) UpdateWorkspaceID() *JoinDomainUpsertOne {
-	return u.Update(func(s *JoinDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -727,6 +704,9 @@ func (u *JoinDomainUpsertBulk) UpdateNewValues() *JoinDomainUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(joindomain.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(joindomain.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -770,20 +750,6 @@ func (u *JoinDomainUpsertBulk) SetUpdatedAt(v time.Time) *JoinDomainUpsertBulk {
 func (u *JoinDomainUpsertBulk) UpdateUpdatedAt() *JoinDomainUpsertBulk {
 	return u.Update(func(s *JoinDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *JoinDomainUpsertBulk) SetWorkspaceID(v int64) *JoinDomainUpsertBulk {
-	return u.Update(func(s *JoinDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *JoinDomainUpsertBulk) UpdateWorkspaceID() *JoinDomainUpsertBulk {
-	return u.Update(func(s *JoinDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

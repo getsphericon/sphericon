@@ -24,7 +24,7 @@ import (
 // checkContact runs the point check for a Contact's own address in Acme.
 func checkContact(t *testing.T, env *testhelper.TestEnv, contactID int64, mode eligibility.Mode) eligibility.Decision {
 	t.Helper()
-	c := env.DB.Contact.GetX(t.Context(), contactID)
+	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
 		Channel: channels.Email, Destination: lo.FromPtr(c.Email), ContactID: contactID, Mode: mode,
 	})
@@ -67,7 +67,7 @@ func TestTheControlGroupStillGetsWhatIsNotMarketing(t *testing.T) {
 // group, and a Workspace whose group is off holds no one back.
 func TestTheControlGroupNeedsAContactAndAnOpenPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
-	alice := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	alice := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 
 	off := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(sendingsource.Broadcasts()))
 	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)

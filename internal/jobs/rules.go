@@ -37,14 +37,14 @@ func (EvaluateRulesArgs) InsertOpts() river.InsertOpts {
 type EvaluateRulesWorker struct {
 	river.WorkerDefaults[EvaluateRulesArgs]
 
-	ent *ent.Client
+	ent *ent.Unscoped
 	mod *rules.Module
 }
 
 // NewEvaluateRulesWorker builds the worker that hands an Event of a Contact to the Rules
-// (rules.Module.Evaluate) over the raw client the job entry point scopes from.
-func NewEvaluateRulesWorker(client *ent.Client, mod *rules.Module) *EvaluateRulesWorker {
-	return &EvaluateRulesWorker{ent: client, mod: mod}
+// (rules.Module.Evaluate) over the Unscoped the job entry point scopes from.
+func NewEvaluateRulesWorker(unscoped *ent.Unscoped, mod *rules.Module) *EvaluateRulesWorker {
+	return &EvaluateRulesWorker{ent: unscoped, mod: mod}
 }
 
 func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateRulesArgs]) error {
@@ -69,14 +69,14 @@ func (w *EvaluateRulesWorker) Work(ctx context.Context, job *river.Job[EvaluateR
 type RunRuleActionsWorker struct {
 	river.WorkerDefaults[rules.ActionsArgs]
 
-	ent    *ent.Client
+	ent    *ent.Unscoped
 	runner *rules.Runner
 }
 
 // NewRunRuleActionsWorker builds the worker that runs the Firings of mod (rules.Runner.Run),
 // enrolling through steps (RuleEnroller).
-func NewRunRuleActionsWorker(client *ent.Client, mod *rules.Module, steps *automations.StepExecution) *RunRuleActionsWorker {
-	return &RunRuleActionsWorker{ent: client, runner: rules.NewRunner(mod, RuleEnroller(steps))}
+func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution) *RunRuleActionsWorker {
+	return &RunRuleActionsWorker{ent: unscoped, runner: rules.NewRunner(mod, RuleEnroller(steps))}
 }
 
 func (w *RunRuleActionsWorker) Work(ctx context.Context, job *river.Job[rules.ActionsArgs]) error {

@@ -44,7 +44,7 @@ func TestAnSMSStartOlderThanTheStopItFollowsLeavesTheNumberOptedOut(t *testing.T
 	}))
 	consent := smsConsent(t, env)
 	history := superseded(t, env, fixtures.ContactTexterID)
-	confirmed := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.Action(systemevent.SmsConfirmed)).IDsX(t.Context())
+	confirmed := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.Action(systemevent.SmsConfirmed)).IDsX(t.Context())
 
 	require.NotNil(t, consent.OptOut, "the person's last word was stop")
 	assert.Nil(t, consent.Confirmation, "the older START records no consent")
@@ -129,8 +129,8 @@ func TestTheStampOfANumberKeepsOnlyItsHash(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, Phone: texter, Via: events.UnsubscribedByKeyword, DedupID: "stop",
 	}))
 
-	plain := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(texter)).IDsX(t.Context())
-	hashed, err := env.DB.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(texter))).Only(t.Context())
+	plain := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(texter)).IDsX(t.Context())
+	hashed, err := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(texter))).Only(t.Context())
 
 	assert.Empty(t, plain)
 	require.NoError(t, err, "the number's hash holds the one stamp")
@@ -165,7 +165,7 @@ func transitionTimes(recorded []*events.SmsOptOutRecorded) []time.Time {
 
 func superseded(t *testing.T, env *testhelper.TestEnv, contactID int64) []*ent.Event {
 	t.Helper()
-	return env.DB.Event.Query().Where(
+	return env.Unscoped.Event.Query().Where(
 		event.ContactID(contactID), event.Action(systemevent.ContactConsentSuperseded),
 	).Order(ent.Asc(event.FieldID)).AllX(t.Context())
 }

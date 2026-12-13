@@ -65,12 +65,12 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	})
 	require.NoError(t, err)
 
-	bob := env.DB.Contact.GetX(t.Context(), fixtures.ContactBobID)
+	bob := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactBobID)
 	assert.Equal(t, "bob-1", lo.FromPtr(bob.SubjectID), "a proven key fills the Contact")
 	assert.Equal(t, "Robert", lo.FromPtr(bob.FirstName))
-	vis := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-proven")).OnlyX(t.Context())
+	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-proven")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(vis.ContactID), "the Visitor moves from Alice to Bob")
-	chat := env.DB.Binding.Query().Where(binding.Destination("6101")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6101")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(chat.ContactID), "the Visitor's chat is Bob's")
 	assert.Nil(t, chat.VisitorID)
 	bound := env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID})
@@ -90,7 +90,7 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 	env := testhelper.Setup(t)
 	hour := time.Now().Add(time.Hour).Unix()
 	bob := jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": hour}
-	env.DB.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
+	env.Unscoped.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
 		VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_never-generated", bob))),
@@ -116,7 +116,7 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, bob))),
 	})
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest, "a key the token does not prove")
-	assert.False(t, env.DB.Visitor.Query().Where(visitor.VisitorID("dev-x")).ExistX(t.Context()), "a refused Identify sees no Visitor")
+	assert.False(t, env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-x")).ExistX(t.Context()), "a refused Identify sees no Visitor")
 }
 
 // The tracker's start link with a token that proves a Contact is that Contact's: the chat that starts
@@ -126,7 +126,7 @@ func TestAStartLinkWithAnIdentityTokenIsTheProvenContacts(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	env.MakeDefaultTelegram(t, bot)
 	secret := identitySecret(t, env)
-	before := env.DB.StartToken.Query().IDsX(t.Context())
+	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-link",
@@ -134,7 +134,7 @@ func TestAStartLinkWithAnIdentityTokenIsTheProvenContacts(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	tok := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
+	tok := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(tok.ContactID))
 	assert.Nil(t, tok.VisitorID)
 }
@@ -145,7 +145,7 @@ func TestAStartLinkWithAnIdentityTokenThatDoesNotVerifyIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	env.MakeDefaultTelegram(t, bot)
-	before := env.DB.StartToken.Query().IDsX(t.Context())
+	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-forged",
@@ -153,9 +153,9 @@ func TestAStartLinkWithAnIdentityTokenThatDoesNotVerifyIsRefused(t *testing.T) {
 	})
 
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
+	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued, "no link is issued")
-	assert.False(t, env.DB.Visitor.Query().Where(visitor.VisitorID("dev-forged")).ExistX(t.Context()), "a refused link sees no Visitor")
+	assert.False(t, env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-forged")).ExistX(t.Context()), "a refused link sees no Visitor")
 }
 
 // A start link whose token verifies but proves no Contact the Workspace has is the Visitor's.
@@ -164,7 +164,7 @@ func TestAStartLinkWithAnIdentityTokenOfNoContactIsTheVisitors(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	env.MakeDefaultTelegram(t, bot)
 	secret := identitySecret(t, env)
-	before := env.DB.StartToken.Query().IDsX(t.Context())
+	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
 		VisitorId:     "dev-stranger",
@@ -172,8 +172,8 @@ func TestAStartLinkWithAnIdentityTokenOfNoContactIsTheVisitors(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	tok := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
-	vis := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-stranger")).OnlyX(t.Context())
+	tok := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
+	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-stranger")).OnlyX(t.Context())
 	assert.Nil(t, tok.ContactID)
 	assert.Equal(t, &vis.ID, tok.VisitorID, "the link is the Visitor's")
 }
@@ -184,7 +184,7 @@ func TestTheIdentitySecretIsAnOwnersAndAdminsAndRegeneratingReplacesIt(t *testin
 	env := testhelper.Setup(t)
 	params := siteapi.SiteIdentitySecretGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.DB.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
+	env.Unscoped.IdentitySecret.DeleteOneID(fixtures.IdentitySecretAcmeID).ExecX(t.Context())
 
 	none, err := owner.SiteIdentitySecretGet(t.Context(), params)
 	require.NoError(t, err)

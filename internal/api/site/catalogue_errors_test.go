@@ -32,7 +32,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 		bad := &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "  "})}
 		_, err = c.SiteAutomationsCreate(ctx, bad, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a tag step without a tag is invalid")
-		stored, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name("x")).IDs(ctx)
+		stored, err := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name("x")).IDs(ctx)
 		require.NoError(t, err)
 		assert.Empty(t, stored, "a refused create stores nothing")
 
@@ -71,7 +71,7 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 		assert.Equal(t, "Renamed", upd.Name)
 		types := stepTypes(upd.Draft.Value.Steps.Steps)
 		require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitStepAutomationStepSum}, types)
-		stored, err := env.DB.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
+		stored, err := env.Unscoped.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
 		require.NoError(t, err)
 		assert.Equal(t, "Renamed", stored.Name)
 	})
@@ -128,7 +128,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
 
-	stored, err := env.DB.Segment.Get(ctx, fixtures.SegmentProPlanID)
+	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", stored.Name)
 
@@ -139,7 +139,7 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: acme, ID: idStr(fixtures.SegmentBlackFridayID)})
 	require.NoError(t, err)
 
-	archived, err := env.DB.Segment.Get(ctx, fixtures.SegmentBlackFridayID)
+	archived, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentBlackFridayID)
 	require.NoError(t, err)
 	assert.NotNil(t, archived.ArchivedAt)
 }
@@ -159,7 +159,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r2
-	stored, err := env.DB.EmailTemplate.Get(ctx, testhelper.Key(created.ID))
+	stored, err := env.Unscoped.EmailTemplate.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "S", stored.Subject)
 
@@ -182,10 +182,10 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
 
-	tpl, err := env.DB.EmailTemplate.Get(ctx, fixtures.TemplateWelcomeID)
+	tpl, err := env.Unscoped.EmailTemplate.Get(ctx, fixtures.TemplateWelcomeID)
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", tpl.Name)
-	other, err := env.DB.EmailTemplate.Get(ctx, fixtures.TemplateGlobexID)
+	other, err := env.Unscoped.EmailTemplate.Get(ctx, fixtures.TemplateGlobexID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TemplateGlobexName, other.Name)
 
@@ -195,7 +195,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
-	exists, err := env.DB.EmailTemplate.Query().Where(emailtemplate.ID(fixtures.TemplateWelcomeID)).Exist(ctx)
+	exists, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.ID(fixtures.TemplateWelcomeID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }
@@ -216,7 +216,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	r3, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events, Enabled: siteapi.NewOptBool(false)}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
 	created := r3
-	stored, err := env.DB.WebhookEndpoint.Get(ctx, testhelper.Key(created.ID))
+	stored, err := env.Unscoped.WebhookEndpoint.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.NotNil(t, stored.DisabledAt)
 	assert.NotEmpty(t, stored.SecretEncrypted)
@@ -242,7 +242,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
 
-	hook, err := env.DB.WebhookEndpoint.Get(ctx, fixtures.WebhookCodebasicsID)
+	hook, err := env.Unscoped.WebhookEndpoint.Get(ctx, fixtures.WebhookCodebasicsID)
 	require.NoError(t, err)
 	assert.Equal(t, "https://new.test/h", hook.URL)
 	assert.NotNil(t, hook.DisabledAt)
@@ -254,7 +254,7 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
-	exists, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).Exist(ctx)
+	exists, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }

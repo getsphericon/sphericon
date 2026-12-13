@@ -21,8 +21,8 @@ func TestAcceptanceCannotReplaceAnEarlierAcceptance(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	require.NoError(t, invitations.New(env.DB, env.Bus, func() time.Time { return at }).MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
-	later := invitations.New(env.DB, env.Bus, func() time.Time { return at.Add(time.Hour) })
+	require.NoError(t, invitations.New(env.Unscoped, env.Bus, func() time.Time { return at }).MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
+	later := invitations.New(env.Unscoped, env.Bus, func() time.Time { return at.Add(time.Hour) })
 
 	err := later.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID)
 
@@ -37,7 +37,7 @@ func TestReinvitingAnAcceptedAddressPreservesItsAcceptance(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	invites := invitations.New(env.DB, env.Bus, func() time.Time { return at })
+	invites := invitations.New(env.Unscoped, env.Bus, func() time.Time { return at })
 	require.NoError(t, invites.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
 
 	reissued, err := invites.Invite(t.Context(), s, events.Actor{Kind: events.ActorUser}, invitations.InviteInput{
@@ -61,7 +61,7 @@ func TestAnAcceptedInvitationCannotBeRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Now()
-	invites := invitations.New(env.DB, env.Bus, func() time.Time { return at })
+	invites := invitations.New(env.Unscoped, env.Bus, func() time.Time { return at })
 	require.NoError(t, invites.MarkAcceptedIn(t.Context(), s, fixtures.InvitationAcmePendingID))
 
 	err := invites.RevokeInvitation(t.Context(), s, events.Actor{Kind: events.ActorUser}, fixtures.InvitationAcmePendingID)
@@ -75,7 +75,7 @@ func TestAnAcceptedInvitationCannotBeRevoked(t *testing.T) {
 
 func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 	env := testhelper.Setup(t)
-	invites := invitations.New(env.DB, env.Bus, time.Now)
+	invites := invitations.New(env.Unscoped, env.Bus, time.Now)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	actor := events.Actor{Kind: events.ActorUser}

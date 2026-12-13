@@ -46,7 +46,7 @@ func (w world) until(id int64, expires time.Time) {
 
 // holds is the module at the world's clock, honouring Staff holds or not.
 func (w world) holds(staffHonoured bool) *holds.Holds {
-	return holds.New(w.env.DB, func() bool { return staffHonoured }, 0, func() time.Time { return w.now })
+	return holds.New(w.env.Unscoped, func() bool { return staffHonoured }, 0, func() time.Time { return w.now })
 }
 
 func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {

@@ -149,7 +149,7 @@ func TestRecordSkipsAnEventItAlreadyStored(t *testing.T) {
 // storedActions are the actions of the stored Events of a subject, one per Event.
 func storedActions(t *testing.T, env *testhelper.TestEnv, subject string) []string {
 	t.Helper()
-	actions, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SubjectID(subject)).
+	actions, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SubjectID(subject)).
 		Select(event.FieldAction).Strings(t.Context())
 	require.NoError(t, err)
 	return actions

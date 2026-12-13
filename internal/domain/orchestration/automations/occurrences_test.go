@@ -94,7 +94,7 @@ func (c *dateCase) tickAt(id int64, now time.Time) {
 // Custom fields.
 func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Core, fields map[string]any) {
 	c.t.Helper()
-	held, err := c.env.DB.Contact.Get(ctx, contactID)
+	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
 	in := contacts.UpdateInput{Core: core, Revision: new(held.Revision)}
 	if fields != nil {
@@ -457,7 +457,7 @@ func TestAnOccurrenceAZoneChangeMovesIntoThePastEnrollsLate(t *testing.T) {
 func (c *dateCase) contactsRead() *[]int64 {
 	c.t.Helper()
 	read := new([]int64)
-	c.env.DB.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	c.env.Unscoped.Contact.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			v, err := next.Query(ctx, q)
 			rows, _ := v.([]*ent.Contact)

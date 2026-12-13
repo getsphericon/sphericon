@@ -345,18 +345,6 @@ func (u *CustomFieldUpsert) UpdateUpdatedAt() *CustomFieldUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CustomFieldUpsert) SetWorkspaceID(v int64) *CustomFieldUpsert {
-	u.Set(customfield.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CustomFieldUpsert) UpdateWorkspaceID() *CustomFieldUpsert {
-	u.SetExcluded(customfield.FieldWorkspaceID)
-	return u
-}
-
 // SetRevision sets the "revision" field.
 func (u *CustomFieldUpsert) SetRevision(v int64) *CustomFieldUpsert {
 	u.Set(customfield.FieldRevision, v)
@@ -419,6 +407,9 @@ func (u *CustomFieldUpsertOne) UpdateNewValues() *CustomFieldUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(customfield.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(customfield.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Key(); exists {
 			s.SetIgnore(customfield.FieldKey)
 		}
@@ -464,20 +455,6 @@ func (u *CustomFieldUpsertOne) SetUpdatedAt(v time.Time) *CustomFieldUpsertOne {
 func (u *CustomFieldUpsertOne) UpdateUpdatedAt() *CustomFieldUpsertOne {
 	return u.Update(func(s *CustomFieldUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CustomFieldUpsertOne) SetWorkspaceID(v int64) *CustomFieldUpsertOne {
-	return u.Update(func(s *CustomFieldUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CustomFieldUpsertOne) UpdateWorkspaceID() *CustomFieldUpsertOne {
-	return u.Update(func(s *CustomFieldUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -715,6 +692,9 @@ func (u *CustomFieldUpsertBulk) UpdateNewValues() *CustomFieldUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(customfield.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(customfield.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Key(); exists {
 				s.SetIgnore(customfield.FieldKey)
 			}
@@ -761,20 +741,6 @@ func (u *CustomFieldUpsertBulk) SetUpdatedAt(v time.Time) *CustomFieldUpsertBulk
 func (u *CustomFieldUpsertBulk) UpdateUpdatedAt() *CustomFieldUpsertBulk {
 	return u.Update(func(s *CustomFieldUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CustomFieldUpsertBulk) SetWorkspaceID(v int64) *CustomFieldUpsertBulk {
-	return u.Update(func(s *CustomFieldUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CustomFieldUpsertBulk) UpdateWorkspaceID() *CustomFieldUpsertBulk {
-	return u.Update(func(s *CustomFieldUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // BindingUpdate is the builder for updating Binding entities.
@@ -35,20 +34,6 @@ func (_u *BindingUpdate) Where(ps ...predicate.Binding) *BindingUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BindingUpdate) SetUpdatedAt(v time.Time) *BindingUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BindingUpdate) SetWorkspaceID(v int64) *BindingUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BindingUpdate) SetNillableWorkspaceID(v *int64) *BindingUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -126,11 +111,6 @@ func (_u *BindingUpdate) SetNillableBoundAt(v *time.Time) *BindingUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BindingUpdate) SetWorkspace(v *Workspace) *BindingUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *BindingUpdate) SetContact(v *Contact) *BindingUpdate {
 	return _u.SetContactID(v.ID)
@@ -144,12 +124,6 @@ func (_u *BindingUpdate) SetVisitor(v *Visitor) *BindingUpdate {
 // Mutation returns the BindingMutation object of the builder.
 func (_u *BindingUpdate) Mutation() *BindingMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BindingUpdate) ClearWorkspace() *BindingUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -246,35 +220,6 @@ func (_u *BindingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.BoundAt(); ok {
 		_spec.SetField(binding.FieldBoundAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   binding.WorkspaceTable,
-			Columns: []string{binding.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   binding.WorkspaceTable,
-			Columns: []string{binding.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -361,20 +306,6 @@ func (_u *BindingUpdateOne) SetUpdatedAt(v time.Time) *BindingUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BindingUpdateOne) SetWorkspaceID(v int64) *BindingUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BindingUpdateOne) SetNillableWorkspaceID(v *int64) *BindingUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetChatID sets the "chat_id" field.
 func (_u *BindingUpdateOne) SetChatID(v string) *BindingUpdateOne {
 	_u.mutation.SetChatID(v)
@@ -449,11 +380,6 @@ func (_u *BindingUpdateOne) SetNillableBoundAt(v *time.Time) *BindingUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BindingUpdateOne) SetWorkspace(v *Workspace) *BindingUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *BindingUpdateOne) SetContact(v *Contact) *BindingUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -467,12 +393,6 @@ func (_u *BindingUpdateOne) SetVisitor(v *Visitor) *BindingUpdateOne {
 // Mutation returns the BindingMutation object of the builder.
 func (_u *BindingUpdateOne) Mutation() *BindingMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BindingUpdateOne) ClearWorkspace() *BindingUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -598,35 +518,6 @@ func (_u *BindingUpdateOne) sqlSave(ctx context.Context) (_node *Binding, err er
 	}
 	if value, ok := _u.mutation.BoundAt(); ok {
 		_spec.SetField(binding.FieldBoundAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   binding.WorkspaceTable,
-			Columns: []string{binding.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   binding.WorkspaceTable,
-			Columns: []string{binding.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

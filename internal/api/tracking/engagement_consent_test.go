@@ -64,7 +64,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
+	kept := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.Recipient(fixtures.ContactGlobexReaderEmail)).OnlyX(ctx)
 	return kept.HTML
 }
 

@@ -123,7 +123,7 @@ func TestTheProviderStandingOfAnIntegrationIsAnItem(t *testing.T) {
 func TestAnIntegrationWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
 	refusedAt := time.Now().Add(-time.Hour).Truncate(time.Microsecond)
-	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
+	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 		SetProviderRefusedAt(refusedAt).Exec(t.Context()))
 
 	items := itemsOf(t, env, fixtures.AcmeID)
@@ -235,9 +235,9 @@ func TestNoticesComeOldestFirst(t *testing.T) {
 func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianDefaultID)).
+	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianDefaultID)).
 		SetProviderEnforcement(providers.EnforcementShutdown).Exec(ctx))
-	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianRelayID)).
+	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianRelayID)).
 		SetProviderRefusedAt(env.FixturesNow().Add(-time.Hour)).Exec(ctx))
 
 	items := itemsOf(t, env, fixtures.MeridianID)

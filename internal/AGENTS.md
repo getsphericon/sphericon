@@ -184,10 +184,10 @@ execution is `Module[*automations.StepExecution](env)`, for a test of how the In
 that hands it an Event (`OnEvent`), a Rule's enrollment (`EnrollOnRule`) or a step; a test that
 drives an Automation over senders, a fence or a clock of its own builds one with
 `automations.NewStepExecution`. The Release check and
-the Telemetry report are the Instance state module's: a test builds it with `instancestates.New(env.DB,
+the Telemetry report are the Instance state module's: a test builds it with `instancestates.New(env.Unscoped,
 …)`, passing its stub of the release source or the receiver's client, or nil where the operation is
-not exercised, and the server's own is `Module[*instancestates.Module](env)`. The re-encryption is built over each owner's `SecretSweeps` on `env.DB`
-(`integrations.SecretSweeps(env.DB)`, …) with the cipher under test. A use case of rows no Workspace
+not exercised, and the server's own is `Module[*instancestates.Module](env)`. The re-encryption is built over each owner's `SecretSweeps` on `env.Unscoped`
+(`integrations.SecretSweeps(env.Unscoped)`, …) with the cipher under test. A use case of rows no Workspace
 owns holds the raw client: the Workspace view's `Module[*workspaceview.UseCase](env)`
 (`internal/usecase/workspaceview`, which creates and restores a Workspace; the id retry of a
 creation is `workspaces.Creation.CreateIn`'s, tested with an id generator that collides), User deletion's `Module[*userdeletion.UseCase](env)`

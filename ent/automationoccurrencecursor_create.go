@@ -346,18 +346,6 @@ func (u *AutomationOccurrenceCursorUpsert) UpdateUpdatedAt() *AutomationOccurren
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationOccurrenceCursorUpsert) SetWorkspaceID(v int64) *AutomationOccurrenceCursorUpsert {
-	u.Set(automationoccurrencecursor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsert) UpdateWorkspaceID() *AutomationOccurrenceCursorUpsert {
-	u.SetExcluded(automationoccurrencecursor.FieldWorkspaceID)
-	return u
-}
-
 // SetSpanStart sets the "span_start" field.
 func (u *AutomationOccurrenceCursorUpsert) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpsert {
 	u.Set(automationoccurrencecursor.FieldSpanStart, v)
@@ -438,6 +426,9 @@ func (u *AutomationOccurrenceCursorUpsertOne) UpdateNewValues() *AutomationOccur
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationoccurrencecursor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automationoccurrencecursor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationoccurrencecursor.FieldAutomationID)
 		}
@@ -483,20 +474,6 @@ func (u *AutomationOccurrenceCursorUpsertOne) SetUpdatedAt(v time.Time) *Automat
 func (u *AutomationOccurrenceCursorUpsertOne) UpdateUpdatedAt() *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationOccurrenceCursorUpsertOne) SetWorkspaceID(v int64) *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertOne) UpdateWorkspaceID() *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -755,6 +732,9 @@ func (u *AutomationOccurrenceCursorUpsertBulk) UpdateNewValues() *AutomationOccu
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationoccurrencecursor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automationoccurrencecursor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationoccurrencecursor.FieldAutomationID)
 			}
@@ -801,20 +781,6 @@ func (u *AutomationOccurrenceCursorUpsertBulk) SetUpdatedAt(v time.Time) *Automa
 func (u *AutomationOccurrenceCursorUpsertBulk) UpdateUpdatedAt() *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) SetWorkspaceID(v int64) *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertBulk) UpdateWorkspaceID() *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

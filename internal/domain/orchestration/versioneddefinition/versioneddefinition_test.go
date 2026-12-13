@@ -131,7 +131,7 @@ func automationKind(env *testhelper.TestEnv) kind {
 		},
 		versions: func(t *testing.T, id int64) []int {
 			t.Helper()
-			rows, err := env.DB.AutomationVersion.Query().
+			rows, err := env.Unscoped.AutomationVersion.Query().
 				Where(automationversion.AutomationID(id)).
 				Order(automationversion.ByVersion()).
 				All(t.Context())
@@ -196,7 +196,7 @@ func ruleKind(env *testhelper.TestEnv) kind {
 		},
 		versions: func(t *testing.T, id int64) []int {
 			t.Helper()
-			rows, err := env.DB.RuleVersion.Query().
+			rows, err := env.Unscoped.RuleVersion.Query().
 				Where(ruleversion.RuleID(id)).
 				Order(ruleversion.ByVersion()).
 				All(t.Context())

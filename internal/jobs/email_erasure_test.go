@@ -24,13 +24,13 @@ func TestErasingAContactLeavesItsAddressInNoSourceIdOfItsDeliveryNotices(t *test
 		Action: systemevent.EmailBounced, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
 		Email: address, Provider: "ses", BounceKind: systemevent.BounceKindHard, DedupID: "sns-erasure/" + address,
 	}))
-	bounce := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactBobID), event.Action(systemevent.EmailBounced)).OnlyIDX(ctx)
+	bounce := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactBobID), event.Action(systemevent.EmailBounced)).OnlyIDX(ctx)
 
 	eraseContact(t, env, fixtures.ContactBobID)
 
-	kept := env.DB.Event.GetX(ctx, bounce)
+	kept := env.Unscoped.Event.GetX(ctx, bounce)
 	assert.Nil(t, kept.ContactID, "the bounce outlives the Contact as an anonymous count")
 	assert.Nil(t, kept.SourceID, "its source id, which names the address, is gone")
-	naming := env.DB.Event.Query().Where(event.SourceIDContains(address)).IDsX(ctx)
+	naming := env.Unscoped.Event.Query().Where(event.SourceIDContains(address)).IDsX(ctx)
 	assert.Empty(t, naming, "no Event's source id names the address")
 }

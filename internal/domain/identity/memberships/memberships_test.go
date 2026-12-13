@@ -28,7 +28,7 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 	actor := events.Actor{Kind: events.ActorUser}
 
 	roleOf := func(id int64) membership.Role {
-		return env.DB.Membership.GetX(ctx, id).Role
+		return env.Unscoped.Membership.GetX(ctx, id).Role
 	}
 
 	t.Run("an admin cannot grant the owner Role", func(t *testing.T) {
@@ -77,7 +77,7 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 func initechMembershipUpdates(t *testing.T, env *testhelper.TestEnv) *ent.AuditEntryQuery {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	return env.DB.AuditEntry.Query().
+	return env.Unscoped.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action(events.ActionMembershipUpdate)).
 		Order(ent.Asc(auditentry.FieldID))
 }
@@ -115,7 +115,7 @@ func TestRemoveMembershipInvariants(t *testing.T) {
 	actor := events.Actor{Kind: events.ActorUser}
 
 	exists := func(id int64) bool {
-		ok, err := env.DB.Membership.Query().Where(membership.ID(id)).Exist(ctx)
+		ok, err := env.Unscoped.Membership.Query().Where(membership.ID(id)).Exist(ctx)
 		require.NoError(t, err)
 		return ok
 	}
@@ -152,7 +152,7 @@ func TestLeaveRemovesTheCallersOwnMembershipWhateverTheRole(t *testing.T) {
 	s := env.DB.Scoped(fixtures.InitechID)
 
 	exists := func(id int64) bool {
-		ok, err := env.DB.Membership.Query().Where(membership.ID(id)).Exist(ctx)
+		ok, err := env.Unscoped.Membership.Query().Where(membership.ID(id)).Exist(ctx)
 		require.NoError(t, err)
 		return ok
 	}
@@ -177,7 +177,7 @@ func TestLeaveRefusesTheOnlyOwner(t *testing.T) {
 	err := ms.Leave(ctx, s, fixtures.InitechOwnerOlgaID)
 	require.ErrorIs(t, err, memberships.ErrOnlyOwnerLeaves)
 
-	ok, err := env.DB.Membership.Query().Where(membership.ID(fixtures.InitechOwnerMembershipID)).Exist(ctx)
+	ok, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.InitechOwnerMembershipID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, ok)
 }
@@ -198,7 +198,7 @@ func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	require.NoError(t, ms.Leave(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID))
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	entry, err := env.DB.AuditEntry.Query().Where(auditentry.Action(events.ActionMembershipDelete)).Only(ctx)
+	entry, err := env.Unscoped.AuditEntry.Query().Where(auditentry.Action(events.ActionMembershipDelete)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, auditentry.ActorKindUser, entry.ActorKind)
 	assert.Equal(t, fixtures.InitechMemberMaxName, lo.FromPtr(entry.ActorName))
@@ -245,7 +245,7 @@ var deletionNow = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
 // atDeletionNow is the Memberships of env on a clock stopped at deletionNow.
 func atDeletionNow(env *testhelper.TestEnv) *memberships.Module {
 	clock := func() time.Time { return deletionNow }
-	return memberships.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)
+	return memberships.New(env.Unscoped, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)
 }
 
 // The deleted Workspaces of an Owner say which have no other Owner to restore them: Bluth is Dan's

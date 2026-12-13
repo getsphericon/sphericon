@@ -39,7 +39,7 @@ func queuedField(msgs []testhelper.QueuedMessage, key string) []string {
 // bobsBindings is the destination of each Binding of Bob, in no particular order.
 func bobsBindings(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	return env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).Select(binding.FieldDestination).StringsX(t.Context())
+	return env.Unscoped.Binding.Query().Where(binding.ContactID(fixtures.ContactBobID)).Select(binding.FieldDestination).StringsX(t.Context())
 }
 
 // A 401 holds the bot: the Enrollment waits at its step with the Hold, nothing is recorded as sent,
@@ -57,7 +57,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
 
-	run := env.DB.AutomationRun.GetX(ctx, runID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.StatusActive, run.Status)
 	heldJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
@@ -84,7 +84,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 
 	env.RunQueuedSteps(t, mod)
 
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
 	assert.Equal(t, []string{"555101"}, queuedField(sent, "destination"))
 }
@@ -119,7 +119,7 @@ func TestAHeldTelegramIntegrationSavedWithTheSameTokenSendsAgain(t *testing.T) {
 			hold := holdOf(t, env, bot)
 			assert.Empty(t, hold, "the hold is lifted")
 			env.RunQueuedSteps(t, mod)
-			done := env.DB.AutomationRun.GetX(t.Context(), runID)
+			done := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, automationrun.StatusCompleted, done.Status)
 			sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
 			assert.Equal(t, []string{"555101"}, queuedField(sent, "destination"))
@@ -143,7 +143,7 @@ func TestAHeldTelegramIntegrationSavedWithATokenTelegramStillRefusesStaysHeld(t 
 	assert.Equal(t, holdreason.ProviderRefused, hold)
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
-	waiting := env.DB.AutomationRun.GetX(t.Context(), runID)
+	waiting := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, automationrun.StatusActive, waiting.Status)
 	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
 	assert.Empty(t, sent)
@@ -228,7 +228,7 @@ func TestATelegramTooManyRequestsDefersTheStepAndItSendsLater(t *testing.T) {
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
 
-	assert.Equal(t, automationrun.StatusActive, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusActive, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	deferredJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	require.Equal(t, []map[string]any{deferredJob}, queued)
@@ -237,7 +237,7 @@ func TestATelegramTooManyRequestsDefersTheStepAndItSendsLater(t *testing.T) {
 
 	env.RunQueuedSteps(t, mod)
 
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	chats := chatsSentTo(env)
 	assert.Equal(t, []string{"555111", "555111"}, chats)
 	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
@@ -257,11 +257,11 @@ func TestATelegramContentRefusalFailsThatMessageWithTelegramsReason(t *testing.T
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't parse entities")
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't parse entities")
-	assert.Equal(t, automationrun.StatusFailed, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	stays, err := env.DB.Binding.Query().Where(binding.Destination("555121")).Only(ctx)
+	assert.Equal(t, automationrun.StatusFailed, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
+	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555121")).Only(ctx)
 	require.NoError(t, err, "the Binding stays")
 	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(stays.ContactID))
 }
@@ -280,10 +280,10 @@ func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *t
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't initiate conversation")
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't initiate conversation")
-	stays, err := env.DB.Binding.Query().Where(binding.Destination("555141")).Only(ctx)
+	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555141")).Only(ctx)
 	require.NoError(t, err, "the Binding stays")
 	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(stays.ContactID))
 }
@@ -304,7 +304,7 @@ func TestATelegramForbiddenChatDoesNotKeepTheContactsOtherChatFromTheMessage(t *
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.NoError(t, err)
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 	sent := env.QueuedMatching(t, systemevent.TelegramSent, nil)
 	assert.Equal(t, []string{"555152"}, queuedField(sent, "destination"))
@@ -325,7 +325,7 @@ func TestATelegramMessageFailsWhenEveryChatForbidsIt(t *testing.T) {
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "can't initiate conversation")
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Contains(t, *msg.Failure, "can't initiate conversation")
 	chats := chatsSentTo(env)
@@ -367,10 +367,10 @@ func TestATelegramDeadChatLosesItsBinding(t *testing.T) {
 			assert.Empty(t, left)
 			unbound = env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 			assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactBobID)}, queuedField(unbound, "contactId"))
-			skipped := env.DB.OutboundMessage.Query().
+			skipped := env.Unscoped.OutboundMessage.Query().
 				Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
 			assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
-			assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
+			assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 		})
 	}
 }

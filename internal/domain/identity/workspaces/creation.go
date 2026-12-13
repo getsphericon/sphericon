@@ -45,7 +45,7 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, name string, send
 	if _, err := db.Inserted(err); err != nil {
 		return nil, err
 	}
-	if err := writeStartingRulesIn(ctx, tx, id); err != nil {
+	if err := writeStartingRulesIn(ctx, tx.Scoped(id)); err != nil {
 		return nil, err
 	}
 	return tx.Workspace.Get(ctx, id)

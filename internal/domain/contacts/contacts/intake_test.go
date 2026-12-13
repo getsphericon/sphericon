@@ -95,7 +95,7 @@ func TestUpsertBatchRefusesANewAddressAtADomainWithoutMail(t *testing.T) {
 	require.NoError(t, out.Items[2].Err)
 	assert.True(t, out.Items[2].Value.Created)
 	for _, address := range []string{"ann@nullmx.test", "bob@missing.test"} {
-		held, err := env.DB.Contact.Query().Where(contact.EmailEQ(address)).Exist(t.Context())
+		held, err := env.Unscoped.Contact.Query().Where(contact.EmailEQ(address)).Exist(t.Context())
 		require.NoError(t, err)
 		assert.False(t, held, "%s was not stored", address)
 	}

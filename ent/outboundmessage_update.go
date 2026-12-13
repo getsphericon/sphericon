@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -46,20 +45,6 @@ func (_u *OutboundMessageUpdate) Where(ps ...predicate.OutboundMessage) *Outboun
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OutboundMessageUpdate) SetUpdatedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OutboundMessageUpdate) SetWorkspaceID(v int64) *OutboundMessageUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWorkspaceID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -665,11 +650,6 @@ func (_u *OutboundMessageUpdate) ClearSubject() *OutboundMessageUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OutboundMessageUpdate) SetWorkspace(v *Workspace) *OutboundMessageUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (_u *OutboundMessageUpdate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageUpdate {
 	_u.mutation.AddTrackedLinkIDs(ids...)
@@ -728,12 +708,6 @@ func (_u *OutboundMessageUpdate) SetTemplate(v *EmailTemplate) *OutboundMessageU
 // Mutation returns the OutboundMessageMutation object of the builder.
 func (_u *OutboundMessageUpdate) Mutation() *OutboundMessageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OutboundMessageUpdate) ClearWorkspace() *OutboundMessageUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTrackedLinks clears all "tracked_links" edges to the TrackedLink entity.
@@ -1058,35 +1032,6 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.AppOriginCleared() {
 		_spec.ClearField(outboundmessage.FieldAppOrigin, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   outboundmessage.WorkspaceTable,
-			Columns: []string{outboundmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   outboundmessage.WorkspaceTable,
-			Columns: []string{outboundmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1347,20 +1292,6 @@ type OutboundMessageUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OutboundMessageUpdateOne) SetUpdatedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OutboundMessageUpdateOne) SetWorkspaceID(v int64) *OutboundMessageUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWorkspaceID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -1966,11 +1897,6 @@ func (_u *OutboundMessageUpdateOne) ClearSubject() *OutboundMessageUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OutboundMessageUpdateOne) SetWorkspace(v *Workspace) *OutboundMessageUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (_u *OutboundMessageUpdateOne) AddTrackedLinkIDs(ids ...int64) *OutboundMessageUpdateOne {
 	_u.mutation.AddTrackedLinkIDs(ids...)
@@ -2029,12 +1955,6 @@ func (_u *OutboundMessageUpdateOne) SetTemplate(v *EmailTemplate) *OutboundMessa
 // Mutation returns the OutboundMessageMutation object of the builder.
 func (_u *OutboundMessageUpdateOne) Mutation() *OutboundMessageMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OutboundMessageUpdateOne) ClearWorkspace() *OutboundMessageUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTrackedLinks clears all "tracked_links" edges to the TrackedLink entity.
@@ -2388,35 +2308,6 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.AppOriginCleared() {
 		_spec.ClearField(outboundmessage.FieldAppOrigin, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   outboundmessage.WorkspaceTable,
-			Columns: []string{outboundmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   outboundmessage.WorkspaceTable,
-			Columns: []string{outboundmessage.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -119,7 +119,7 @@ func TestAHoldPastItsExpiryIsIgnoredAtOnceWithNoCleanup(t *testing.T) {
 	h.sendOnAPI(t, "lapsed@example.com")
 	listed := h.listHolds(t)
 	assert.Empty(t, listed, "a lapsed hold is not listed")
-	row, err := h.env.DB.Hold.Query().Where(enthold.WorkspaceID(fixtures.AcmeID), enthold.Key("k1")).Only(t.Context())
+	row, err := h.env.Unscoped.Hold.Query().Where(enthold.WorkspaceID(fixtures.AcmeID), enthold.Key("k1")).Only(t.Context())
 	require.NoError(t, err, "the row stays: nothing depends on a sweep")
 	assert.True(t, row.ExpiresAt.Before(h.clock.Now()), "the stored row is the lapsed hold")
 }
@@ -156,7 +156,7 @@ func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 		refused := testhelper.ServiceRefusal(t, err, http.StatusBadRequest, name)
 		assert.NotEmpty(t, refused.Detail.Value, name)
 	}
-	stored := h.env.DB.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
+	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored, "a refused hold stores nothing")
 
 	_, err := h.trySetHold(t, "k", 30*24*time.Hour)
@@ -214,7 +214,7 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, Key: "k"})
 	require.Error(t, err)
-	stored := h.env.DB.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
+	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored)
 }
 

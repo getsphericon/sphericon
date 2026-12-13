@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ContactImportReportRowUpdate is the builder for updating ContactImportReportRow entities.
@@ -36,34 +35,9 @@ func (_u *ContactImportReportRowUpdate) SetUpdatedAt(v time.Time) *ContactImport
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportReportRowUpdate) SetWorkspaceID(v int64) *ContactImportReportRowUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportReportRowUpdate) SetNillableWorkspaceID(v *int64) *ContactImportReportRowUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportReportRowUpdate) SetWorkspace(v *Workspace) *ContactImportReportRowUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ContactImportReportRowMutation object of the builder.
 func (_u *ContactImportReportRowUpdate) Mutation() *ContactImportReportRowMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportReportRowUpdate) ClearWorkspace() *ContactImportReportRowUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -134,35 +108,6 @@ func (_u *ContactImportReportRowUpdate) sqlSave(ctx context.Context) (_node int,
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimportreportrow.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportreportrow.WorkspaceTable,
-			Columns: []string{contactimportreportrow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportreportrow.WorkspaceTable,
-			Columns: []string{contactimportreportrow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -191,34 +136,9 @@ func (_u *ContactImportReportRowUpdateOne) SetUpdatedAt(v time.Time) *ContactImp
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ContactImportReportRowUpdateOne) SetWorkspaceID(v int64) *ContactImportReportRowUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ContactImportReportRowUpdateOne) SetNillableWorkspaceID(v *int64) *ContactImportReportRowUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ContactImportReportRowUpdateOne) SetWorkspace(v *Workspace) *ContactImportReportRowUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ContactImportReportRowMutation object of the builder.
 func (_u *ContactImportReportRowUpdateOne) Mutation() *ContactImportReportRowMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ContactImportReportRowUpdateOne) ClearWorkspace() *ContactImportReportRowUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ContactImportReportRowUpdate builder.
@@ -318,35 +238,6 @@ func (_u *ContactImportReportRowUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimportreportrow.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportreportrow.WorkspaceTable,
-			Columns: []string{contactimportreportrow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contactimportreportrow.WorkspaceTable,
-			Columns: []string{contactimportreportrow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ContactImportReportRow{config: _u.config}

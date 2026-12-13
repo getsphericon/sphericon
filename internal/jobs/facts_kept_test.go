@@ -46,12 +46,12 @@ func TestTheDailyJobsKeepEveryFactWhateverItsAge(t *testing.T) {
 	// The Edition's tick fans out into a prune per Workspace.
 	env.PerformEnqueuedJobs(t, eejobs.WorkspaceRetentionPruneArgs{})
 
-	kept := env.DB.Event.Query().Where(event.IDIn(oldEvents...)).IDsX(ctx)
+	kept := env.Unscoped.Event.Query().Where(event.IDIn(oldEvents...)).IDsX(ctx)
 	assert.ElementsMatch(t, oldEvents, kept, "Events of every action")
-	firings := env.DB.RuleFiring.Query().Where(rulefiring.IDIn(fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID)).IDsX(ctx)
+	firings := env.Unscoped.RuleFiring.Query().Where(rulefiring.IDIn(fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.RuleFiringOldID, fixtures.RuleFiringDoneID}, firings)
-	skipped := env.DB.AutomationSkippedEntry.Query().Where(automationskippedentry.ID(fixtures.SkippedEntryOldID)).IDsX(ctx)
+	skipped := env.Unscoped.AutomationSkippedEntry.Query().Where(automationskippedentry.ID(fixtures.SkippedEntryOldID)).IDsX(ctx)
 	assert.Equal(t, []int64{fixtures.SkippedEntryOldID}, skipped)
-	erasures := env.DB.Erasure.Query().Where(erasure.IDIn(fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID)).IDsX(ctx)
+	erasures := env.Unscoped.Erasure.Query().Where(erasure.IDIn(fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.AcmeOldErasureID, fixtures.AcmeRecentErasureID}, erasures)
 }

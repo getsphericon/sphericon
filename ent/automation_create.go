@@ -463,18 +463,6 @@ func (u *AutomationUpsert) UpdateUpdatedAt() *AutomationUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationUpsert) SetWorkspaceID(v int64) *AutomationUpsert {
-	u.Set(automation.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationUpsert) UpdateWorkspaceID() *AutomationUpsert {
-	u.SetExcluded(automation.FieldWorkspaceID)
-	return u
-}
-
 // SetArchivedAt sets the "archived_at" field.
 func (u *AutomationUpsert) SetArchivedAt(v time.Time) *AutomationUpsert {
 	u.Set(automation.FieldArchivedAt, v)
@@ -573,6 +561,9 @@ func (u *AutomationUpsertOne) UpdateNewValues() *AutomationUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automation.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automation.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -615,20 +606,6 @@ func (u *AutomationUpsertOne) SetUpdatedAt(v time.Time) *AutomationUpsertOne {
 func (u *AutomationUpsertOne) UpdateUpdatedAt() *AutomationUpsertOne {
 	return u.Update(func(s *AutomationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationUpsertOne) SetWorkspaceID(v int64) *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationUpsertOne) UpdateWorkspaceID() *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -908,6 +885,9 @@ func (u *AutomationUpsertBulk) UpdateNewValues() *AutomationUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automation.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automation.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -951,20 +931,6 @@ func (u *AutomationUpsertBulk) SetUpdatedAt(v time.Time) *AutomationUpsertBulk {
 func (u *AutomationUpsertBulk) UpdateUpdatedAt() *AutomationUpsertBulk {
 	return u.Update(func(s *AutomationUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationUpsertBulk) SetWorkspaceID(v int64) *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationUpsertBulk) UpdateWorkspaceID() *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

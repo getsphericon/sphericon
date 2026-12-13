@@ -42,14 +42,14 @@ func (EvaluateTriggerArgs) InsertOpts() river.InsertOpts {
 type EvaluateTriggerWorker struct {
 	river.WorkerDefaults[EvaluateTriggerArgs]
 
-	ent   *ent.Client
+	ent   *ent.Unscoped
 	steps *automations.StepExecution
 }
 
 // NewEvaluateTriggerWorker builds the worker that hands an Event of a Contact to the Automations
 // (automations.StepExecution.OnEvent): the Enrollments it ends and the ones it makes.
-func NewEvaluateTriggerWorker(client *ent.Client, steps *automations.StepExecution) *EvaluateTriggerWorker {
-	return &EvaluateTriggerWorker{ent: client, steps: steps}
+func NewEvaluateTriggerWorker(unscoped *ent.Unscoped, steps *automations.StepExecution) *EvaluateTriggerWorker {
+	return &EvaluateTriggerWorker{ent: unscoped, steps: steps}
 }
 
 // errTriggerWithoutEvent fails a trigger evaluation that does not name its Event: when it occurred
@@ -82,13 +82,13 @@ func (w *EvaluateTriggerWorker) Work(ctx context.Context, job *river.Job[Evaluat
 type RunStepWorker struct {
 	river.WorkerDefaults[automations.RunStepArgs]
 
-	ent *ent.Client
+	ent *ent.Unscoped
 	mod *automations.StepExecution
 }
 
-// NewRunStepWorker builds the worker over the raw client the job entry point scopes from.
-func NewRunStepWorker(client *ent.Client, mod *automations.StepExecution) *RunStepWorker {
-	return &RunStepWorker{ent: client, mod: mod}
+// NewRunStepWorker builds the worker over the Unscoped the job entry point scopes from.
+func NewRunStepWorker(unscoped *ent.Unscoped, mod *automations.StepExecution) *RunStepWorker {
+	return &RunStepWorker{ent: unscoped, mod: mod}
 }
 
 func (w *RunStepWorker) Work(ctx context.Context, job *river.Job[automations.RunStepArgs]) error {

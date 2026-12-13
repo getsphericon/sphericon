@@ -58,7 +58,7 @@ func chatsSentTo(env *testhelper.TestEnv) []string {
 // recipientContacts is the Contact of each Broadcast recipient of ids, in the order of ids.
 func recipientContacts(t *testing.T, env *testhelper.TestEnv, ids []int64) []int64 {
 	t.Helper()
-	return lo.Map(ids, func(rid int64, _ int) int64 { return env.DB.BroadcastRecipient.GetX(t.Context(), rid).ContactID })
+	return lo.Map(ids, func(rid int64, _ int) int64 { return env.Unscoped.BroadcastRecipient.GetX(t.Context(), rid).ContactID })
 }
 
 func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *testing.T) {
@@ -70,13 +70,13 @@ func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *tes
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
-	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).Order(broadcastrecipient.ByContactID()).AllX(ctx)
+	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).Order(broadcastrecipient.ByContactID()).AllX(ctx)
 	assert.Equal(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		"only the Contacts bound on this bot (not Sid, who stopped, nor Cal, on the other bot), once each however many Bindings")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env), "one message per Binding")
-	assert.Equal(t, broadcast.StatusSent, env.DB.Broadcast.GetX(ctx, id).Status)
-	messages := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(ctx)
+	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, id).Status)
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(ctx)
 	messaged := lo.Map(messages, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.ContactID) })
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		messaged, "one Outbound message per Contact")
@@ -96,7 +96,7 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
 	// Ben's only Binding is gone between the freeze and the send.
-	env.DB.Binding.Delete().Where(binding.Destination(benChat)).ExecX(ctx)
+	env.Unscoped.Binding.Delete().Where(binding.Destination(benChat)).ExecX(ctx)
 	for _, rid := range ids {
 		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
@@ -105,7 +105,7 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		frozen, "Sid stopped, so he is not a recipient; Tia, Ben, Eve and Fay are")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, eveChat, fayChat}, chatsSentTo(env))
-	skipped := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
 	assert.Equal(t, int64(fixtures.ContactLacunaBenID), lo.FromPtr(skipped.ContactID))
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	figures := figuresOf(t, env, id)
@@ -117,7 +117,7 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)
@@ -132,7 +132,7 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	require.NotEmpty(t, times)
 	offsets := lo.Map(times, func(at time.Time, _ int) time.Duration { return at.Sub(times[0]) })
 	require.Equal(t, []time.Duration{0, 500 * time.Millisecond, time.Second}, offsets, "two a second is 500ms apart")
-	assert.True(t, env.DB.Broadcast.GetX(ctx, id).LastScheduledAt.Equal(times[2].Truncate(time.Microsecond)), "the progress estimate reads the last scheduled send")
+	assert.True(t, env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt.Equal(times[2].Truncate(time.Microsecond)), "the progress estimate reads the last scheduled send")
 }
 
 // The pacer spaces sends by the calls they make: a Contact with two chats takes two steps, so the
@@ -143,7 +143,7 @@ func TestATelegramBroadcastPaceReservesOneStepPerChatOfARecipient(t *testing.T) 
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return start }))
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)
@@ -184,7 +184,7 @@ func TestATelegramBroadcastToASegmentFreezesOnlyItsBoundContacts(t *testing.T) {
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
-	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
+	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		"the Segment's Contacts bound on the bot")
@@ -197,7 +197,7 @@ func TestATelegramBroadcastDoesNotReachAContactThroughItsVisitorsBinding(t *test
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	// The Condition the Broadcast holds once armed: its Segment's, all contacts here.
-	b := env.DB.Broadcast.UpdateOneID(fixtures.BroadcastTelegramDraftID).SetIntegrationID(fixtures.IntegrationAcmeTelegramID).
+	b := env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastTelegramDraftID).SetIntegrationID(fixtures.IntegrationAcmeTelegramID).
 		SetCondition(&conditiontree.Segment{Group: conditiontree.Empty()}).SaveX(ctx)
 
 	size, err := testhelper.Module[*broadcasts.Module](env).AudienceSize(ctx, s, b)
@@ -233,7 +233,7 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	require.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, textChats, "the text-only Broadcast's message per Binding")
 	sends := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
-	assert.Equal(t, broadcast.StatusSent, env.DB.Broadcast.GetX(ctx, id).Status)
+	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, id).Status)
 }
 
 // A caption over 1024 once rendered fails that message alone, as it does in a step: Lacuna's draft
@@ -242,14 +242,14 @@ func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.LacunaTelegram(t)
-	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaBenID).SetFirstName(fmt.Sprintf("%0100d", 0)).ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaBenID).SetFirstName(fmt.Sprintf("%0100d", 0)).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramLongCaptionID)
 
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
 	assert.Empty(t, requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat))
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Equal(t, outboundmessages.ReasonContentTooLong, *msg.Failure)
 }
@@ -274,7 +274,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(t, err)
 
-	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)
+	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)
 	assert.Equal(t, channels.Telegram, optOut.Channel)
 	assert.Equal(t, sendingsource.KindBroadcasts, optOut.SendingSource)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"broadcastId": id, "via": events.UnsubscribedByLink})
@@ -301,8 +301,8 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.ProviderRefused, held.Reason)
-	assert.True(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
-	assert.Equal(t, holdreason.ProviderRefused, *env.DB.Broadcast.GetX(ctx, id).HoldReason)
+	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
+	assert.Equal(t, holdreason.ProviderRefused, *env.Unscoped.Broadcast.GetX(ctx, id).HoldReason)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
@@ -318,8 +318,8 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
-	assert.False(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
-	assert.Nil(t, env.DB.Broadcast.GetX(ctx, id).HoldReason, "the hold clears when a send goes through")
+	assert.False(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[0]), broadcasts.Pending()).ExistX(ctx))
+	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, id).HoldReason, "the hold clears when a send goes through")
 	accepted := lo.Filter(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) bool { return r.Token == rotated })
 	acceptedChats := lo.Map(accepted, func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
 	chatOf := map[int64]string{fixtures.ContactLacunaBenID: benChat, fixtures.ContactLacunaEveID: eveChat, fixtures.ContactLacunaFayID: fayChat}
@@ -334,7 +334,7 @@ func TestATelegramContactWithSeveralChatsSpendsTheProviderLimitPerChat(t *testin
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return still }))
 	ctx := t.Context()
 	bot := env.LacunaTelegram(t)
-	env.DB.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(testhelper.Key(bot.Integration.ID)).SetMaxPerSecond(2).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	ids, err := planAudience(ctx, env, mod, id)

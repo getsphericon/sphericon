@@ -33,14 +33,14 @@ func TestCatalogPlaintextSecretsVerifyAgainstLoadedHashes(t *testing.T) {
 		require.False(t, credentials.VerifyPassword(u.PasswordHash, tc.password+"x"), "user %d", tc.id)
 	}
 
-	tok := env.DB.ApiToken.GetX(ctx, fixtures.AnchorTokenID)
+	tok := env.Unscoped.ApiToken.GetX(ctx, fixtures.AnchorTokenID)
 	require.True(t, credentials.VerifySecret(fixtures.AnchorTokenSecret, tok.SecretHash))
 	require.False(t, credentials.VerifySecret(fixtures.AnchorTokenSecret+"x", tok.SecretHash))
 
 	parsed := credentials.APIToken.Parse(credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.NotNil(t, parsed)
 	require.Equal(t, fixtures.AnchorTokenPrefix, parsed.Prefix)
-	tokens := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).IDsX(ctx)
+	tokens := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).IDsX(ctx)
 	require.Equal(t, []int64{fixtures.AnchorTokenID}, tokens)
 }
 
@@ -49,14 +49,14 @@ func TestAnchorTenancyRows(t *testing.T) {
 	ctx := t.Context()
 
 	role := func(userID, workspaceID int64) membership.Role {
-		return env.DB.Membership.Query().
+		return env.Unscoped.Membership.Query().
 			Where(membership.UserID(userID), membership.WorkspaceID(workspaceID)).
 			OnlyX(ctx).Role
 	}
 
 	require.Equal(t, membership.RoleOwner, role(fixtures.OwnerJaneID, fixtures.GlobexID))
 	require.Equal(t, membership.RoleMember, role(fixtures.MemberMaryID, fixtures.AcmeID))
-	oscarMemberships := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).IDsX(ctx)
+	oscarMemberships := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).IDsX(ctx)
 	require.Empty(t, oscarMemberships)
 	require.Equal(t, fixtures.OutsiderOscarEmail,
 		env.DB.User.Query().Where(user.ID(fixtures.OutsiderOscarID)).OnlyX(ctx).Email)

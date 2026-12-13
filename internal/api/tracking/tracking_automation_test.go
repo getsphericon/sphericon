@@ -83,7 +83,7 @@ func TestAnAutomationMessageIsStampedOnceByAHumanHitAndNeverByAMachineOne(t *tes
 	ctx := t.Context()
 	const id = fixtures.OutboundMessageAutomationTrackedID
 	stamps := func() (opened, clicked *time.Time) {
-		m := env.DB.OutboundMessage.GetX(ctx, id)
+		m := env.Unscoped.OutboundMessage.GetX(ctx, id)
 		return m.OpenedAt, m.ClickedAt
 	}
 

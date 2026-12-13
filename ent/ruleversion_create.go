@@ -440,18 +440,6 @@ func (u *RuleVersionUpsert) UpdateUpdatedAt() *RuleVersionUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionUpsert) SetWorkspaceID(v int64) *RuleVersionUpsert {
-	u.Set(ruleversion.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionUpsert) UpdateWorkspaceID() *RuleVersionUpsert {
-	u.SetExcluded(ruleversion.FieldWorkspaceID)
-	return u
-}
-
 // SetRuleID sets the "rule_id" field.
 func (u *RuleVersionUpsert) SetRuleID(v int64) *RuleVersionUpsert {
 	u.Set(ruleversion.FieldRuleID, v)
@@ -520,6 +508,9 @@ func (u *RuleVersionUpsertOne) UpdateNewValues() *RuleVersionUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(ruleversion.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(ruleversion.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.Version(); exists {
 			s.SetIgnore(ruleversion.FieldVersion)
 		}
@@ -565,20 +556,6 @@ func (u *RuleVersionUpsertOne) SetUpdatedAt(v time.Time) *RuleVersionUpsertOne {
 func (u *RuleVersionUpsertOne) UpdateUpdatedAt() *RuleVersionUpsertOne {
 	return u.Update(func(s *RuleVersionUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionUpsertOne) SetWorkspaceID(v int64) *RuleVersionUpsertOne {
-	return u.Update(func(s *RuleVersionUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionUpsertOne) UpdateWorkspaceID() *RuleVersionUpsertOne {
-	return u.Update(func(s *RuleVersionUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -823,6 +800,9 @@ func (u *RuleVersionUpsertBulk) UpdateNewValues() *RuleVersionUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(ruleversion.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(ruleversion.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.Version(); exists {
 				s.SetIgnore(ruleversion.FieldVersion)
 			}
@@ -869,20 +849,6 @@ func (u *RuleVersionUpsertBulk) SetUpdatedAt(v time.Time) *RuleVersionUpsertBulk
 func (u *RuleVersionUpsertBulk) UpdateUpdatedAt() *RuleVersionUpsertBulk {
 	return u.Update(func(s *RuleVersionUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleVersionUpsertBulk) SetWorkspaceID(v int64) *RuleVersionUpsertBulk {
-	return u.Update(func(s *RuleVersionUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleVersionUpsertBulk) UpdateWorkspaceID() *RuleVersionUpsertBulk {
-	return u.Update(func(s *RuleVersionUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

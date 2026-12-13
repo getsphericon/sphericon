@@ -243,7 +243,7 @@ func TestSiteBrandKitIsWorkspaceScoped(t *testing.T) {
 
 	owner := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	saveBrandKit(t, owner, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), brandKitInput())
-	globex := env.DB.BrandKit.GetX(t.Context(), fixtures.BrandKitGlobexID)
+	globex := env.Unscoped.BrandKit.GetX(t.Context(), fixtures.BrandKitGlobexID)
 	assert.Equal(t, "#cc0000", globex.AccentColor, "saving Acme's kit leaves Globex's alone")
 }
 

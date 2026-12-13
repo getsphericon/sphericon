@@ -373,18 +373,6 @@ func (u *SegmentUpsert) UpdateUpdatedAt() *SegmentUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentUpsert) SetWorkspaceID(v int64) *SegmentUpsert {
-	u.Set(segment.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateWorkspaceID() *SegmentUpsert {
-	u.SetExcluded(segment.FieldWorkspaceID)
-	return u
-}
-
 // SetArchivedAt sets the "archived_at" field.
 func (u *SegmentUpsert) SetArchivedAt(v time.Time) *SegmentUpsert {
 	u.Set(segment.FieldArchivedAt, v)
@@ -465,6 +453,9 @@ func (u *SegmentUpsertOne) UpdateNewValues() *SegmentUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(segment.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(segment.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -507,20 +498,6 @@ func (u *SegmentUpsertOne) SetUpdatedAt(v time.Time) *SegmentUpsertOne {
 func (u *SegmentUpsertOne) UpdateUpdatedAt() *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentUpsertOne) SetWorkspaceID(v int64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateWorkspaceID() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -779,6 +756,9 @@ func (u *SegmentUpsertBulk) UpdateNewValues() *SegmentUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(segment.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(segment.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -822,20 +802,6 @@ func (u *SegmentUpsertBulk) SetUpdatedAt(v time.Time) *SegmentUpsertBulk {
 func (u *SegmentUpsertBulk) UpdateUpdatedAt() *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentUpsertBulk) SetWorkspaceID(v int64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateWorkspaceID() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

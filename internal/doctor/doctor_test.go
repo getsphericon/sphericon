@@ -47,7 +47,7 @@ func healthy(t *testing.T) doctor.Input {
 	env := testhelper.Setup(t)
 	sqlDB := env.SQLDB
 	entClient := env.DB
-	domains, err := entClient.SendingDomain.Query().All(t.Context())
+	domains, err := testhelper.UnscopedOf(entClient).SendingDomain.Query().All(t.Context())
 	require.NoError(t, err)
 	keys := map[string][]string{} // two Workspaces may claim one name, each with its own key
 	for _, d := range domains {
@@ -67,7 +67,7 @@ func healthy(t *testing.T) doctor.Input {
 			RequireEmailVerification: true,
 		},
 		DB:       sqlDB,
-		Ent:      entClient,
+		Ent:      testhelper.UnscopedOf(entClient),
 		Build:    buildinfo.Info{Version: "v1.0.0"},
 		Now:      func() time.Time { return now },
 		DialSMTP: func(context.Context, *config.Config) error { return nil },

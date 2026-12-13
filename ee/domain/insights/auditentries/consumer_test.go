@@ -32,7 +32,7 @@ func recordEntry(t *testing.T, env *testhelper.TestEnv) {
 // recordEntry records.
 func entryKeys(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	keys, err := env.DB.AuditEntry.Query().
+	keys, err := env.Unscoped.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action("segment.update"), auditentry.TargetID("11")).
 		Select(auditentry.FieldEntryKey).
 		Strings(t.Context())

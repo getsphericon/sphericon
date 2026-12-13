@@ -424,18 +424,6 @@ func (u *AutomationSkippedEntryUpsert) UpdateUpdatedAt() *AutomationSkippedEntry
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationSkippedEntryUpsert) SetWorkspaceID(v int64) *AutomationSkippedEntryUpsert {
-	u.Set(automationskippedentry.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationSkippedEntryUpsert) UpdateWorkspaceID() *AutomationSkippedEntryUpsert {
-	u.SetExcluded(automationskippedentry.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -455,6 +443,9 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationskippedentry.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(automationskippedentry.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationskippedentry.FieldAutomationID)
@@ -519,20 +510,6 @@ func (u *AutomationSkippedEntryUpsertOne) SetUpdatedAt(v time.Time) *AutomationS
 func (u *AutomationSkippedEntryUpsertOne) UpdateUpdatedAt() *AutomationSkippedEntryUpsertOne {
 	return u.Update(func(s *AutomationSkippedEntryUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationSkippedEntryUpsertOne) SetWorkspaceID(v int64) *AutomationSkippedEntryUpsertOne {
-	return u.Update(func(s *AutomationSkippedEntryUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationSkippedEntryUpsertOne) UpdateWorkspaceID() *AutomationSkippedEntryUpsertOne {
-	return u.Update(func(s *AutomationSkippedEntryUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -721,6 +698,9 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationskippedentry.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(automationskippedentry.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationskippedentry.FieldAutomationID)
 			}
@@ -785,20 +765,6 @@ func (u *AutomationSkippedEntryUpsertBulk) SetUpdatedAt(v time.Time) *Automation
 func (u *AutomationSkippedEntryUpsertBulk) UpdateUpdatedAt() *AutomationSkippedEntryUpsertBulk {
 	return u.Update(func(s *AutomationSkippedEntryUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *AutomationSkippedEntryUpsertBulk) SetWorkspaceID(v int64) *AutomationSkippedEntryUpsertBulk {
-	return u.Update(func(s *AutomationSkippedEntryUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *AutomationSkippedEntryUpsertBulk) UpdateWorkspaceID() *AutomationSkippedEntryUpsertBulk {
-	return u.Update(func(s *AutomationSkippedEntryUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

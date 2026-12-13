@@ -766,18 +766,6 @@ func (u *ContactUpsert) UpdateUpdatedAt() *ContactUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactUpsert) SetWorkspaceID(v int64) *ContactUpsert {
-	u.Set(contact.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactUpsert) UpdateWorkspaceID() *ContactUpsert {
-	u.SetExcluded(contact.FieldWorkspaceID)
-	return u
-}
-
 // SetRevision sets the "revision" field.
 func (u *ContactUpsert) SetRevision(v int64) *ContactUpsert {
 	u.Set(contact.FieldRevision, v)
@@ -1032,6 +1020,9 @@ func (u *ContactUpsertOne) UpdateNewValues() *ContactUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contact.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(contact.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.UserID(); exists {
 			s.SetIgnore(contact.FieldUserID)
 		}
@@ -1080,20 +1071,6 @@ func (u *ContactUpsertOne) SetUpdatedAt(v time.Time) *ContactUpsertOne {
 func (u *ContactUpsertOne) UpdateUpdatedAt() *ContactUpsertOne {
 	return u.Update(func(s *ContactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactUpsertOne) SetWorkspaceID(v int64) *ContactUpsertOne {
-	return u.Update(func(s *ContactUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactUpsertOne) UpdateWorkspaceID() *ContactUpsertOne {
-	return u.Update(func(s *ContactUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1555,6 +1532,9 @@ func (u *ContactUpsertBulk) UpdateNewValues() *ContactUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contact.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(contact.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.UserID(); exists {
 				s.SetIgnore(contact.FieldUserID)
 			}
@@ -1604,20 +1584,6 @@ func (u *ContactUpsertBulk) SetUpdatedAt(v time.Time) *ContactUpsertBulk {
 func (u *ContactUpsertBulk) UpdateUpdatedAt() *ContactUpsertBulk {
 	return u.Update(func(s *ContactUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactUpsertBulk) SetWorkspaceID(v int64) *ContactUpsertBulk {
-	return u.Update(func(s *ContactUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactUpsertBulk) UpdateWorkspaceID() *ContactUpsertBulk {
-	return u.Update(func(s *ContactUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

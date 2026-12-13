@@ -61,3 +61,30 @@ func ForeignKeyOrphans(t *testing.T, sqlDB *sql.DB) []string {
 	}
 	return broken
 }
+
+// CompositeWorkspaceKeys are the names the database gives the foreign keys of two columns that
+// start with workspace_id: the composite Workspace keys (ADR 0242), sorted.
+func CompositeWorkspaceKeys(t *testing.T, sqlDB *sql.DB) []string {
+	t.Helper()
+	// raw sql: the keys and their columns are only in the catalog (pg_constraint); ent models none of it.
+	rows, err := sqlDB.QueryContext(t.Context(), `SELECT con.conname FROM pg_constraint con
+	JOIN pg_namespace n ON n.oid = con.connamespace
+	JOIN pg_attribute a ON a.attrelid = con.conrelid AND a.attnum = con.conkey[1]
+	WHERE n.nspname = 'public' AND con.contype = 'f' AND con.conparentid = 0
+	AND cardinality(con.conkey) = 2 AND a.attname = 'workspace_id' ORDER BY con.conname`)
+	require.NoError(t, err)
+	defer func() {
+		closeErr := rows.Close()
+		require.NoError(t, closeErr)
+	}()
+	var names []string
+	for rows.Next() {
+		var name string
+		scanErr := rows.Scan(&name)
+		require.NoError(t, scanErr)
+		names = append(names, name)
+	}
+	rowsErr := rows.Err()
+	require.NoError(t, rowsErr)
+	return names
+}

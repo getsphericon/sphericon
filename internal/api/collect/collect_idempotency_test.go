@@ -25,7 +25,7 @@ func clientEvent(id, action string) collectapi.CollectEventInput {
 // actionWorkspaces is the Workspace of each stored Event of action, in the order they were stored.
 func actionWorkspaces(t *testing.T, env *testhelper.TestEnv, action string) []int {
 	t.Helper()
-	workspaces, err := env.DB.Event.Query().Where(event.Action(action)).Order(event.ByID()).Select(event.FieldWorkspaceID).Ints(t.Context())
+	workspaces, err := env.Unscoped.Event.Query().Where(event.Action(action)).Order(event.ByID()).Select(event.FieldWorkspaceID).Ints(t.Context())
 	require.NoError(t, err)
 	return workspaces
 }

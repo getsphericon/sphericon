@@ -75,7 +75,7 @@ type hookLink struct {
 // (ReleaseWebhook).
 type heldHook struct {
 	holds   func(row *ent.Integration) bool
-	release func(m *Module, ctx context.Context, client *ent.Client, row *ent.Integration) error
+	release func(m *Module, ctx context.Context, client *ent.Unscoped, row *ent.Integration) error
 }
 
 // connection is what a new Integration's provider is connected with: the config encode made, the

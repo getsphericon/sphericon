@@ -72,7 +72,7 @@ func atEdge(hosts ...string) map[string]mockdns.Zone {
 func module(t *testing.T, env *testhelper.TestEnv, zones map[string]mockdns.Zone, probe trackingdomains.Doer) *trackingdomains.Module {
 	t.Helper()
 	dns := dnstest.Resolver(t, zones)
-	return trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{
+	return trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{
 		Checker: &trackingdomains.Checker{
 			Lookup: dns.LookupCNAME,
 			TXT:    dns.LookupTXT,
@@ -87,14 +87,14 @@ func module(t *testing.T, env *testhelper.TestEnv, zones map[string]mockdns.Zone
 
 func get(t *testing.T, env *testhelper.TestEnv, id int64) *ent.TrackingDomain {
 	t.Helper()
-	row, err := env.DB.TrackingDomain.Get(t.Context(), id)
+	row, err := env.Unscoped.TrackingDomain.Get(t.Context(), id)
 	require.NoError(t, err)
 	return row
 }
 
 func gone(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	_, err := env.DB.TrackingDomain.Get(t.Context(), id)
+	_, err := env.Unscoped.TrackingDomain.Get(t.Context(), id)
 	if ent.IsNotFound(err) {
 		return true
 	}
@@ -159,7 +159,7 @@ func TestSetRefusesAnInvalidOrOwnHost(t *testing.T) {
 
 func TestSetIsRefusedWhileTheFeatureIsOff(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
+	m := trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{Now: time.Now})
 
 	_, err := m.Set(t.Context(), env.DB.Scoped(fixtures.KramericaID), "t.kramerica.test")
 	require.ErrorIs(t, err, trackingdomains.ErrOff)
@@ -403,7 +403,7 @@ func TestAServingCurrentHostThatStopsAnsweringIsDemotedAndTheOwnersAreTold(t *te
 
 func TestAResolverFailureChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{
+	m := trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{
 		Checker: &trackingdomains.Checker{
 			Lookup: func(context.Context, string) (string, error) { return "", errors.New("servfail") },
 			Target: edge,
@@ -520,7 +520,7 @@ func TestAHostThatChangesHandsLeavesTheEarlierWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	wayneOnly := withTXT(fixtures.TrackingDomainClaimHost, mockdns.Zone{TXT: []string{"sphericon-tracking=fixture-wayne-claim"}})
 
-	err := module(t, env, wayneOnly, answering{}).Recheck(t.Context(), fixtures.TrackingDomainServingID)
+	err := module(t, env, wayneOnly, answering{}).Recheck(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainServingID)
 	require.NoError(t, err)
 	serving := get(t, env, fixtures.TrackingDomainServingID)
 	assert.Equal(t, trackingdomain.StatePending, serving.State)
@@ -535,7 +535,7 @@ func TestAHostThatChangesHandsLeavesTheEarlierWorkspace(t *testing.T) {
 func TestATXTResolverFailureChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	dns := dnstest.Resolver(t, atEdge(fixtures.TrackingDomainServingHost))
-	m := trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{
+	m := trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{
 		Checker: &trackingdomains.Checker{
 			Lookup: dns.LookupCNAME,
 			TXT:    func(context.Context, string) ([]string, error) { return nil, errors.New("servfail") },
@@ -557,7 +557,7 @@ func TestARetiredHostWhoseTXTLeftGoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	elsewhere := withTXT(fixtures.TrackingDomainRetiredHost, mockdns.Zone{TXT: []string{"sphericon-tracking=someone-else"}})
 
-	err := module(t, env, elsewhere, down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	err := module(t, env, elsewhere, down).Recheck(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainRetiredID)
 	require.NoError(t, err)
 
 	retiredGone := gone(t, env, fixtures.TrackingDomainRetiredID)
@@ -568,7 +568,7 @@ func TestARetiredHostWhoseTXTLeftGoes(t *testing.T) {
 func TestARetiredHostStaysWhileItsCnameReachesTheEdge(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := module(t, env, atEdge(fixtures.TrackingDomainRetiredHost), down).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	err := module(t, env, atEdge(fixtures.TrackingDomainRetiredHost), down).Recheck(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainRetiredID)
 	require.NoError(t, err)
 
 	row := get(t, env, fixtures.TrackingDomainRetiredID)
@@ -582,7 +582,7 @@ func TestARetiredHostStaysWhileItsCnameReachesTheEdge(t *testing.T) {
 func TestARetiredHostWhoseCnameLeftGoes(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := module(t, env, nil, answering{}).Recheck(t.Context(), fixtures.TrackingDomainRetiredID)
+	err := module(t, env, nil, answering{}).Recheck(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainRetiredID)
 	require.NoError(t, err)
 
 	retiredGone := gone(t, env, fixtures.TrackingDomainRetiredID)
@@ -682,7 +682,7 @@ func hostWorkspace(t *testing.T, m *trackingdomains.Module, host string) int64 {
 // on it), and only while its Workspace is live.
 func TestAHostIsServedForItsWorkspaceOnceItsDNSIsVerified(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
+	m := trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{Now: time.Now})
 
 	serving := hostWorkspace(t, m, fixtures.TrackingDomainServingHost)
 	assert.Equal(t, int64(fixtures.UmbrellaID), serving)

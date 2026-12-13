@@ -42,7 +42,7 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, fs.recipients())
 	sent := fs.sent[0]
-	alice := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	assert.Contains(t, sent.HTML, "Welcome, "+*alice.FirstName+"</h1>")
 	assert.Contains(t, sent.HTML, "Inside: a gift for "+*alice.FirstName, "the preview text is the preheader")
 	assert.Contains(t, sent.HTML, "color:#202124", "the step's style is the Brand kit's it was saved with")

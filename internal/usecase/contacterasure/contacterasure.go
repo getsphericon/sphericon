@@ -280,12 +280,16 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 // transaction (the foreign key from an Internal Contact refuses the opposite order). The Instance
 // erases them as no actor: the Audit log keeps no entry of it.
 func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs ...int64) error {
+	unscoped, err := u.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
 	for _, id := range userIDs {
 		subj, err := Identifier{UserID: id}.checked()
 		if err != nil {
 			return err
 		}
-		held, err := contacts.NewInternalContacts().OfUserIn(ctx, tx, id)
+		held, err := contacts.NewInternalContacts().OfUserIn(ctx, unscoped, id)
 		if err != nil {
 			return err
 		}

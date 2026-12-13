@@ -73,10 +73,10 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).DecideOccurrences(ctx, acme, created.ID))
-			enrollments, err := env.DB.AutomationRun.Query().
+			enrollments, err := env.Unscoped.AutomationRun.Query().
 				Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).Select(automationrun.FieldContactID).Ints(ctx)
 			require.NoError(t, err)
-			skipped, err := env.DB.AutomationSkippedEntry.Query().
+			skipped, err := env.Unscoped.AutomationSkippedEntry.Query().
 				Where(automationskippedentry.AutomationID(created.ID), automationskippedentry.ContactID(fixtures.ContactAliceID)).
 				Select(automationskippedentry.FieldReason).Strings(ctx)
 			require.NoError(t, err)

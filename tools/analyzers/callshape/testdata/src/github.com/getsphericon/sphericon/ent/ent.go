@@ -12,6 +12,9 @@ type WorkspaceLocked struct{ *Scoped }
 // DestinationLocked is the scope that stands for the Destination locks.
 type DestinationLocked struct{ *Scoped }
 
+// Unscoped is the access across Workspaces.
+type Unscoped struct{ c *Client }
+
 // Client is the raw client.
 type Client struct{}
 

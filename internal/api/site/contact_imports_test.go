@@ -302,7 +302,7 @@ func TestAContactImportOfNewSignUpsPublishesLiveEvents(t *testing.T) {
 			// Only the run: the jobs its live Events queue are their consumers' to test.
 			env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 			signedUp := contactByEmail(t, env, "signed-up@example.com")
-			stored, err := env.DB.Event.Query().Where(event.ContactID(signedUp.ID), event.Action(systemevent.ContactCreated)).Only(ctx)
+			stored, err := env.Unscoped.Event.Query().Where(event.ContactID(signedUp.ID), event.Action(systemevent.ContactCreated)).Only(ctx)
 			require.NoError(t, err, "one contact.created of the signed-up Contact")
 			queued := lo.Map(env.QueuedEnvelopes(t, systemevent.ContactCreated), func(e events.Envelope, _ int) events.Cause { return e.Cause })
 			imports := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {

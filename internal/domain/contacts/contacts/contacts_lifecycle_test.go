@@ -18,7 +18,7 @@ import (
 
 func fieldType(t *testing.T, env *testhelper.TestEnv, key string) customfield.Type {
 	t.Helper()
-	f, err := env.DB.CustomField.Query().
+	f, err := env.Unscoped.CustomField.Query().
 		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key(key)).Only(t.Context())
 	require.NoError(t, err)
 	return f.Type
@@ -68,7 +68,7 @@ func TestUpdateClearsExplicitlyClearedAttributes(t *testing.T) {
 	assert.Nil(t, cleared.Country)
 	assert.Empty(t, cleared.CustomFields)
 
-	stored, err := env.DB.Contact.Get(ctx, fixtures.ContactStarkFullID)
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactStarkFullID)
 	require.NoError(t, err)
 	assert.Nil(t, stored.Email, "clearing is persisted")
 }
@@ -166,13 +166,13 @@ func TestResolvePrefersSubjectThenEmailThenPhone(t *testing.T) {
 
 func TestEnsureCustomFieldsWithoutValuesDeclaresNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	before, err := env.DB.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
+	before, err := env.Unscoped.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 
 	typed, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil)
 	require.NoError(t, err)
 	assert.Nil(t, typed)
-	after, err := env.DB.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
+	after, err := env.Unscoped.CustomField.Query().Order(ent.Asc(customfield.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, before, after, "no Custom field is declared")
 }

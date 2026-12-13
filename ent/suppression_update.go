@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/suppression"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
@@ -35,20 +34,6 @@ func (_u *SuppressionUpdate) Where(ps ...predicate.Suppression) *SuppressionUpda
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SuppressionUpdate) SetUpdatedAt(v time.Time) *SuppressionUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SuppressionUpdate) SetWorkspaceID(v int64) *SuppressionUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SuppressionUpdate) SetNillableWorkspaceID(v *int64) *SuppressionUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -134,11 +119,6 @@ func (_u *SuppressionUpdate) ClearLiftedAt() *SuppressionUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SuppressionUpdate) SetWorkspace(v *Workspace) *SuppressionUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *SuppressionUpdate) SetContact(v *Contact) *SuppressionUpdate {
 	return _u.SetContactID(v.ID)
@@ -147,12 +127,6 @@ func (_u *SuppressionUpdate) SetContact(v *Contact) *SuppressionUpdate {
 // Mutation returns the SuppressionMutation object of the builder.
 func (_u *SuppressionUpdate) Mutation() *SuppressionMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SuppressionUpdate) ClearWorkspace() *SuppressionUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -256,35 +230,6 @@ func (_u *SuppressionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.LiftedAtCleared() {
 		_spec.ClearField(suppression.FieldLiftedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   suppression.WorkspaceTable,
-			Columns: []string{suppression.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   suppression.WorkspaceTable,
-			Columns: []string{suppression.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -339,20 +284,6 @@ type SuppressionUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SuppressionUpdateOne) SetUpdatedAt(v time.Time) *SuppressionUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SuppressionUpdateOne) SetWorkspaceID(v int64) *SuppressionUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SuppressionUpdateOne) SetNillableWorkspaceID(v *int64) *SuppressionUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -438,11 +369,6 @@ func (_u *SuppressionUpdateOne) ClearLiftedAt() *SuppressionUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SuppressionUpdateOne) SetWorkspace(v *Workspace) *SuppressionUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *SuppressionUpdateOne) SetContact(v *Contact) *SuppressionUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -451,12 +377,6 @@ func (_u *SuppressionUpdateOne) SetContact(v *Contact) *SuppressionUpdateOne {
 // Mutation returns the SuppressionMutation object of the builder.
 func (_u *SuppressionUpdateOne) Mutation() *SuppressionMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SuppressionUpdateOne) ClearWorkspace() *SuppressionUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -589,35 +509,6 @@ func (_u *SuppressionUpdateOne) sqlSave(ctx context.Context) (_node *Suppression
 	}
 	if _u.mutation.LiftedAtCleared() {
 		_spec.ClearField(suppression.FieldLiftedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   suppression.WorkspaceTable,
-			Columns: []string{suppression.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   suppression.WorkspaceTable,
-			Columns: []string{suppression.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

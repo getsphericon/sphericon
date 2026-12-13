@@ -88,7 +88,7 @@ func textable(t *testing.T, env *testhelper.TestEnv, number string) eligibility.
 // optOutOf is the number's opt-out on sms, nil when it has none.
 func optOutOf(t *testing.T, env *testhelper.TestEnv, number string) *ent.Unsubscribe {
 	t.Helper()
-	row, err := env.DB.Unsubscribe.Query().Where(
+	row, err := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(number),
 	).Only(t.Context())
 	if ent.IsNotFound(err) {
@@ -101,7 +101,7 @@ func optOutOf(t *testing.T, env *testhelper.TestEnv, number string) *ent.Unsubsc
 // smsConfirmationOf is the number's Confirmation on sms, nil when it has none.
 func smsConfirmationOf(t *testing.T, env *testhelper.TestEnv, number string) *ent.Confirmation {
 	t.Helper()
-	return lo.FirstOrEmpty(env.DB.Confirmation.Query().Where(
+	return lo.FirstOrEmpty(env.Unscoped.Confirmation.Query().Where(
 		confirmation.ChannelEQ(channels.SMS), confirmation.DestinationEQ(number),
 	).AllX(t.Context()))
 }
@@ -141,7 +141,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().IDsX(t.Context())
+	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
 		inbound(sms, "SM0102", "+14155550199", "стоп"))
@@ -152,7 +152,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	assert.Nil(t, stop.ContactID)
 	dec := textable(t, env, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
-	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter, "a stranger's STOP creates no Contact")
 	unsubscribed := env.QueuedMatching(t, systemevent.SmsUnsubscribed, nil)
 	assert.Empty(t, unsubscribed, "nor a Contact's Event")
@@ -216,7 +216,7 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	replies := env.QueuedMatching(t, systemevent.SmsReceived, nil)
 	assert.Empty(t, replies, "a START is no reply")
 
-	contact := env.DB.Contact.GetX(t.Context(), int64(fixtures.ContactTexterID))
+	contact := env.Unscoped.Contact.GetX(t.Context(), int64(fixtures.ContactTexterID))
 	id := testhelper.Key(sms.Integration.ID)
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: "sms:after-start", Destination: knownNumber, Contact: contact,
@@ -248,7 +248,7 @@ func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
-	contacts := env.DB.Contact.Query().IDsX(t.Context())
+	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
 		inbound(sms, "SM0109", "+14155550199", "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
@@ -263,6 +263,6 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	require.NotNil(t, consent)
 	assert.Equal(t, confirmation.ProvenanceKeyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
-	contactsAfter := env.DB.Contact.Query().IDsX(t.Context())
+	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, contacts, contactsAfter)
 }

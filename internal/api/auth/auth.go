@@ -101,7 +101,7 @@ func TokenScoped(ctx context.Context) *ent.Scoped {
 
 // ExternalSecurityHandler implements externalapi.SecurityHandler (Bearer token auth).
 type ExternalSecurityHandler struct {
-	ent   *ent.Client
+	ent   *ent.Unscoped
 	bus   *events.Bus
 	admit *admission.Module
 	now   func() time.Time
@@ -110,7 +110,7 @@ type ExternalSecurityHandler struct {
 // ExternalSecurityDeps is what the Bearer-token handler is built from.
 type ExternalSecurityDeps struct {
 	// Ent looks the token up.
-	Ent *ent.Client
+	Ent *ent.Unscoped
 	// Bus opens the transactions of audited writes made under the token (ADR 0022).
 	Bus *events.Bus
 	// Admission admits an Agent connection's User as it admits their own session (AdmitMembership).

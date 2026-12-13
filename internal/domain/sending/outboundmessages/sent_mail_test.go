@@ -38,7 +38,7 @@ func textSIDs(msgs []twiliotest.Message) []string {
 // providerIDsOf is the provider's id of each of the Outbound messages ids, in the order given.
 func providerIDsOf(t *testing.T, env *testhelper.TestEnv, ids ...int64) []string {
 	t.Helper()
-	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.IDIn(ids...)).AllX(t.Context())
+	rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IDIn(ids...)).AllX(t.Context())
 	byID := lo.KeyBy(rows, func(row *ent.OutboundMessage) int64 { return row.ID })
 	return lo.Map(ids, func(id int64, _ int) string { return lo.FromPtr(byID[id].ProviderMessageID) })
 }

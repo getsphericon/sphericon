@@ -52,15 +52,15 @@ var (
 
 // Module reads and writes Invitations.
 type Module struct {
-	client *ent.Client
-	bus    *events.Bus
-	now    func() time.Time
+	unscoped *ent.Unscoped
+	bus      *events.Bus
+	now      func() time.Time
 }
 
 // New builds the module over the ent client; the bus opens the transactions of an issue and a
 // revocation, which record their Audit entries. now is the Instance clock a link expires by.
-func New(client *ent.Client, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, now: now}
+func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, bus: bus, now: now}
 }
 
 // PendingInvitations lists the unaccepted Invitations of the Workspace s with their inviters,
@@ -78,7 +78,7 @@ func (m *Module) PendingInvitations(ctx context.Context, s *ent.Scoped) ([]*ent.
 // front. ErrInvitationLinkNotFound when there is none. The module that accepts the Invitation
 // (users.Module.AcceptInvitationLink) looks it up here too.
 func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invitation, error) {
-	inv, err := m.client.Invitation.Query().
+	inv, err := m.unscoped.Invitation.Query().
 		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).
 		WithWorkspace().
 		Only(ctx)

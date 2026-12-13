@@ -73,7 +73,7 @@ func TestAScannerOpenIsAMachineEventAndLeavesHumanOpensAtZero(t *testing.T) {
 	e := onlyEngagement(t, env, systemevent.EmailOpened)
 	assert.True(t, e.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt, "a machine open stamps nothing")
+	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt, "a machine open stamps nothing")
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Zero(t, stats.Opened)
 }
@@ -89,7 +89,7 @@ func TestAScannerClickRedirectsAndCountsNowhere(t *testing.T) {
 	e := onlyEngagement(t, env, systemevent.EmailClicked)
 	assert.True(t, e.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.Nil(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt, "a machine click stamps nothing")
+	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).ClickedAt, "a machine click stamps nothing")
 	stats := figures(t, env, fixtures.BroadcastSentUntrackedID)
 	assert.Zero(t, stats.Clicked)
 
@@ -123,7 +123,7 @@ func TestAPersonsHitIsUnaffected(t *testing.T) {
 	click := onlyEngagement(t, env, systemevent.EmailClicked)
 	assert.False(t, click.Machine)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
 	assert.NotNil(t, msg.OpenedAt)
 	assert.NotNil(t, msg.ClickedAt)
 	got := figures(t, env, fixtures.BroadcastSentUntrackedID)
@@ -153,7 +153,7 @@ func TestADisplayProxyOpenIsThePersonsAndItsClickIsMachine(t *testing.T) {
 			assert.True(t, click.Machine, "the proxy also fetches the URLs a message carries")
 
 			env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-			msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
+			msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID)
 			assert.NotNil(t, msg.OpenedAt, "an open through a display proxy is the person's")
 			assert.Nil(t, msg.ClickedAt, "a click through one is not")
 			got := figures(t, env, fixtures.BroadcastSentUntrackedID)
@@ -252,7 +252,7 @@ func TestNeitherTheAddressNorTheUserAgentIsStored(t *testing.T) {
 		assert.NotContains(t, string(e.Data), relayAddr)
 		assert.NotContains(t, string(e.Data), "Googlebot")
 	}
-	rows := env.DB.Event.Query().AllX(t.Context())
+	rows := env.Unscoped.Event.Query().AllX(t.Context())
 	for _, row := range rows {
 		props, err := json.Marshal(row.Properties)
 		require.NoError(t, err)

@@ -26,7 +26,7 @@ func TestTheDateTickEnrollsTheContactsWhoseOccurrenceCame(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	_, err = testhelper.Module[*contacts.Module](env).Update(ctx, acme, alice.ID, contacts.UpdateInput{
 		Revision: new(alice.Revision), Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
@@ -47,7 +47,7 @@ func TestTheDateTickEnrollsTheContactsWhoseOccurrenceCame(t *testing.T) {
 	env.EnqueueJob(t, jobs.DateTickArgs{})
 	env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
 
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err, "Alice has one Enrollment")

@@ -55,12 +55,12 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
 	require.NoError(t, err)
 
-	acme, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
+	acme, err := env.Unscoped.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
 	require.NoError(t, err)
 	want := lo.Map(acme, func(id int64, _ int) externalapi.EntityId { return entityIDString(id) })
 	listed := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) externalapi.EntityId { return it.ID })
 	assert.ElementsMatch(t, want, listed, "exactly the caller's workspace tokens")
-	globex, err := env.DB.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
+	globex, err := env.Unscoped.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, globex)
 	for _, it := range list.Items {
@@ -81,7 +81,7 @@ func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
 	require.NoError(t, err)
 	got := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
 
-	want, err := env.DB.ApiToken.Query().
+	want, err := env.Unscoped.ApiToken.Query().
 		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
 		Order(ent.Desc(apitoken.FieldCreatedAt), ent.Desc(apitoken.FieldID)).
 		IDs(ctx)
@@ -103,7 +103,7 @@ func TestExternalAuthTokensCreate(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotEmpty(t, created.Response.Token)
 
-	row, err := env.DB.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
+	row, err := env.Unscoped.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID)
 	assert.Equal(t, []string{"contacts:read"}, row.Scopes)
@@ -130,7 +130,7 @@ func TestExternalAuthTokensDelete(t *testing.T) {
 	err := c.AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: victim})
 	require.NoError(t, err)
 
-	revoked, err := env.DB.ApiToken.Get(ctx, fixtures.ContractTokenID)
+	revoked, err := env.Unscoped.ApiToken.Get(ctx, fixtures.ContractTokenID)
 	require.NoError(t, err)
 	assert.NotNil(t, revoked.RevokedAt, "delete revokes rather than removes")
 	bearer := credentials.APIToken.Value(fixtures.ContractTokenPrefix, fixtures.ContractTokenSecret)
@@ -151,7 +151,7 @@ func TestExternalAuthTokensDeleteCannotTouchAnotherWorkspace(t *testing.T) {
 	err := env.ExternalAnchor(t).AuthTokensDelete(ctx, externalapi.AuthTokensDeleteParams{ID: entityIDString(fixtures.TokenGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	still, err := env.DB.ApiToken.Get(ctx, fixtures.TokenGlobexID)
+	still, err := env.Unscoped.ApiToken.Get(ctx, fixtures.TokenGlobexID)
 	require.NoError(t, err)
 	assert.Nil(t, still.RevokedAt)
 }
@@ -169,7 +169,7 @@ func TestExternalAuthTokensBootstrap(t *testing.T) {
 
 	created, err := c.AuthTokensBootstrap(ctx, in, externalapi.AuthTokensBootstrapParams{XBootstrapToken: "bootstrap-secret"})
 	require.NoError(t, err)
-	row, err := env.DB.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
+	row, err := env.Unscoped.ApiToken.Get(ctx, testhelper.Key(created.Response.TokenInfo.ID))
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
@@ -196,7 +196,7 @@ func TestExternalAuthTokensCreateCannotGrantAScopeTheCallerLacks(t *testing.T) {
 	}, externalapi.AuthTokensCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	minted, err := env.DB.ApiToken.Query().Where(apitoken.Name("escalate")).All(ctx)
+	minted, err := env.Unscoped.ApiToken.Query().Where(apitoken.Name("escalate")).All(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, minted, "a refused mint creates no token")
 }

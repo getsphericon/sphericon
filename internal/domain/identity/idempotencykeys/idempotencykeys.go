@@ -62,16 +62,16 @@ type Answer struct {
 
 // Module keeps the keys.
 type Module struct {
-	ent *ent.Client
+	ent *ent.Unscoped
 	now func() time.Time
 }
 
 // New builds the module over the Instance clock.
-func New(client *ent.Client, now func() time.Time) *Module {
+func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
 	if now == nil {
 		panic("idempotencykeys: the Instance clock is required")
 	}
-	return &Module{ent: client, now: now}
+	return &Module{ent: unscoped, now: now}
 }
 
 // Outcome is how a request with a key ended: the answer it gets and whether it is the first

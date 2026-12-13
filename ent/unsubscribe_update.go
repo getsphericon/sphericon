@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
@@ -37,20 +36,6 @@ func (_u *UnsubscribeUpdate) Where(ps ...predicate.Unsubscribe) *UnsubscribeUpda
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UnsubscribeUpdate) SetUpdatedAt(v time.Time) *UnsubscribeUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *UnsubscribeUpdate) SetWorkspaceID(v int64) *UnsubscribeUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdate) SetNillableWorkspaceID(v *int64) *UnsubscribeUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -156,11 +141,6 @@ func (_u *UnsubscribeUpdate) ClearContactID() *UnsubscribeUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *UnsubscribeUpdate) SetWorkspace(v *Workspace) *UnsubscribeUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdate) SetContact(v *Contact) *UnsubscribeUpdate {
 	return _u.SetContactID(v.ID)
@@ -174,12 +154,6 @@ func (_u *UnsubscribeUpdate) SetAutomation(v *Automation) *UnsubscribeUpdate {
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdate) Mutation() *UnsubscribeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *UnsubscribeUpdate) ClearWorkspace() *UnsubscribeUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -294,35 +268,6 @@ func (_u *UnsubscribeUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.ViaCleared() {
 		_spec.ClearField(unsubscribe.FieldVia, field.TypeEnum)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   unsubscribe.WorkspaceTable,
-			Columns: []string{unsubscribe.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   unsubscribe.WorkspaceTable,
-			Columns: []string{unsubscribe.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -406,20 +351,6 @@ type UnsubscribeUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UnsubscribeUpdateOne) SetUpdatedAt(v time.Time) *UnsubscribeUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *UnsubscribeUpdateOne) SetWorkspaceID(v int64) *UnsubscribeUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *UnsubscribeUpdateOne) SetNillableWorkspaceID(v *int64) *UnsubscribeUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -525,11 +456,6 @@ func (_u *UnsubscribeUpdateOne) ClearContactID() *UnsubscribeUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *UnsubscribeUpdateOne) SetWorkspace(v *Workspace) *UnsubscribeUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *UnsubscribeUpdateOne) SetContact(v *Contact) *UnsubscribeUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -543,12 +469,6 @@ func (_u *UnsubscribeUpdateOne) SetAutomation(v *Automation) *UnsubscribeUpdateO
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdateOne) Mutation() *UnsubscribeMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *UnsubscribeUpdateOne) ClearWorkspace() *UnsubscribeUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -692,35 +612,6 @@ func (_u *UnsubscribeUpdateOne) sqlSave(ctx context.Context) (_node *Unsubscribe
 	}
 	if _u.mutation.ViaCleared() {
 		_spec.ClearField(unsubscribe.FieldVia, field.TypeEnum)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   unsubscribe.WorkspaceTable,
-			Columns: []string{unsubscribe.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   unsubscribe.WorkspaceTable,
-			Columns: []string{unsubscribe.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

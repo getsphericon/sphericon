@@ -120,7 +120,7 @@ func (w waiting) timeout(t *testing.T, runID int64) {
 // standsOn is the Step the Enrollment stands on.
 func (w waiting) standsOn(t *testing.T, runID int64) automationstep.ID {
 	t.Helper()
-	run, err := w.env.DB.AutomationRun.Get(t.Context(), runID)
+	run, err := w.env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
 	return lo.FromPtr(run.CurrentStepID)
 }
@@ -137,7 +137,7 @@ func (w waiting) waitRecords(t *testing.T, runID int64) []*ent.AutomationStepRec
 // one is stored.
 func (w waiting) waitRecord(t *testing.T, runID int64) *ent.AutomationStepRecord {
 	t.Helper()
-	record, err := w.env.DB.AutomationStepRecord.Query().
+	record, err := w.env.Unscoped.AutomationStepRecord.Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(w.wait)).
 		Only(t.Context())
 	require.NoError(t, err, "one record of the Wait for event")
@@ -177,7 +177,7 @@ func TestReachingAWaitForEventRecordsItsDeadline(t *testing.T) {
 
 	_, runID := w.enroll(t, "trial.started")
 
-	run, err := w.env.DB.AutomationRun.Get(t.Context(), runID)
+	run, err := w.env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
 	record := w.waitRecord(t, runID)
 	require.NotNil(t, run.ResumeAt)
@@ -219,7 +219,7 @@ func TestWithNoEventTheWaitTimesOutAtTheDeadlineAndNotBefore(t *testing.T) {
 
 	w.clock.Advance(waitTimeout / 2)
 	w.timeout(t, runID)
-	early, err := w.env.DB.AutomationRun.Get(t.Context(), runID)
+	early, err := w.env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
 	w.clock.Set(deadline)
 	w.timeout(t, runID)

@@ -465,18 +465,6 @@ func (u *EmailTemplateUpsert) UpdateUpdatedAt() *EmailTemplateUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateUpsert) SetWorkspaceID(v int64) *EmailTemplateUpsert {
-	u.Set(emailtemplate.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateUpsert) UpdateWorkspaceID() *EmailTemplateUpsert {
-	u.SetExcluded(emailtemplate.FieldWorkspaceID)
-	return u
-}
-
 // SetRevision sets the "revision" field.
 func (u *EmailTemplateUpsert) SetRevision(v int64) *EmailTemplateUpsert {
 	u.Set(emailtemplate.FieldRevision, v)
@@ -593,6 +581,9 @@ func (u *EmailTemplateUpsertOne) UpdateNewValues() *EmailTemplateUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(emailtemplate.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(emailtemplate.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -635,20 +626,6 @@ func (u *EmailTemplateUpsertOne) SetUpdatedAt(v time.Time) *EmailTemplateUpsertO
 func (u *EmailTemplateUpsertOne) UpdateUpdatedAt() *EmailTemplateUpsertOne {
 	return u.Update(func(s *EmailTemplateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateUpsertOne) SetWorkspaceID(v int64) *EmailTemplateUpsertOne {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateUpsertOne) UpdateWorkspaceID() *EmailTemplateUpsertOne {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -949,6 +926,9 @@ func (u *EmailTemplateUpsertBulk) UpdateNewValues() *EmailTemplateUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(emailtemplate.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(emailtemplate.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -992,20 +972,6 @@ func (u *EmailTemplateUpsertBulk) SetUpdatedAt(v time.Time) *EmailTemplateUpsert
 func (u *EmailTemplateUpsertBulk) UpdateUpdatedAt() *EmailTemplateUpsertBulk {
 	return u.Update(func(s *EmailTemplateUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateUpsertBulk) SetWorkspaceID(v int64) *EmailTemplateUpsertBulk {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateUpsertBulk) UpdateWorkspaceID() *EmailTemplateUpsertBulk {
-	return u.Update(func(s *EmailTemplateUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

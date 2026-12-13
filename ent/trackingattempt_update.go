@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // TrackingAttemptUpdate is the builder for updating TrackingAttempt entities.
@@ -35,20 +34,6 @@ func (_u *TrackingAttemptUpdate) Where(ps ...predicate.TrackingAttempt) *Trackin
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *TrackingAttemptUpdate) SetUpdatedAt(v time.Time) *TrackingAttemptUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TrackingAttemptUpdate) SetWorkspaceID(v int64) *TrackingAttemptUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableWorkspaceID(v *int64) *TrackingAttemptUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -292,11 +277,6 @@ func (_u *TrackingAttemptUpdate) ClearIdentityVerification() *TrackingAttemptUpd
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TrackingAttemptUpdate) SetWorkspace(v *Workspace) *TrackingAttemptUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *TrackingAttemptUpdate) SetContact(v *Contact) *TrackingAttemptUpdate {
 	return _u.SetContactID(v.ID)
@@ -310,12 +290,6 @@ func (_u *TrackingAttemptUpdate) SetEventSource(v *EventSource) *TrackingAttempt
 // Mutation returns the TrackingAttemptMutation object of the builder.
 func (_u *TrackingAttemptUpdate) Mutation() *TrackingAttemptMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TrackingAttemptUpdate) ClearWorkspace() *TrackingAttemptUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -455,35 +429,6 @@ func (_u *TrackingAttemptUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.IdentityVerificationCleared() {
 		_spec.ClearField(trackingattempt.FieldIdentityVerification, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackingattempt.WorkspaceTable,
-			Columns: []string{trackingattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackingattempt.WorkspaceTable,
-			Columns: []string{trackingattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -567,20 +512,6 @@ type TrackingAttemptUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *TrackingAttemptUpdateOne) SetUpdatedAt(v time.Time) *TrackingAttemptUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *TrackingAttemptUpdateOne) SetWorkspaceID(v int64) *TrackingAttemptUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableWorkspaceID(v *int64) *TrackingAttemptUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -824,11 +755,6 @@ func (_u *TrackingAttemptUpdateOne) ClearIdentityVerification() *TrackingAttempt
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *TrackingAttemptUpdateOne) SetWorkspace(v *Workspace) *TrackingAttemptUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *TrackingAttemptUpdateOne) SetContact(v *Contact) *TrackingAttemptUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -842,12 +768,6 @@ func (_u *TrackingAttemptUpdateOne) SetEventSource(v *EventSource) *TrackingAtte
 // Mutation returns the TrackingAttemptMutation object of the builder.
 func (_u *TrackingAttemptUpdateOne) Mutation() *TrackingAttemptMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *TrackingAttemptUpdateOne) ClearWorkspace() *TrackingAttemptUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -1016,35 +936,6 @@ func (_u *TrackingAttemptUpdateOne) sqlSave(ctx context.Context) (_node *Trackin
 	}
 	if _u.mutation.IdentityVerificationCleared() {
 		_spec.ClearField(trackingattempt.FieldIdentityVerification, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackingattempt.WorkspaceTable,
-			Columns: []string{trackingattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trackingattempt.WorkspaceTable,
-			Columns: []string{trackingattempt.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

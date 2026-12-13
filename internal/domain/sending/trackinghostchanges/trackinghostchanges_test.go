@@ -100,11 +100,11 @@ func TestPlainClientRefusesAChangeToAVerifiedHost(t *testing.T) {
 	// env.DB is the plain client, as production builds it: it carries the Guards.
 	client := testhelper.Setup(t).DB
 
-	err := client.TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).
+	err := testhelper.UnscopedOf(client).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).
 		SetState(trackingdomain.StatePending).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 
-	err = client.TrackingDomain.DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
+	err = testhelper.UnscopedOf(client).TrackingDomain.DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 }
 
@@ -113,7 +113,7 @@ func TestPlainClientRefusesAChangeToAVerifiedHost(t *testing.T) {
 func TestServingSelectsVerifiedHostsInAnyRole(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ids, err := env.DB.TrackingDomain.Query().Where(trackinghostchanges.Serving()).IDs(t.Context())
+	ids, err := env.Unscoped.TrackingDomain.Query().Where(trackinghostchanges.Serving()).IDs(t.Context())
 	require.NoError(t, err)
 
 	assert.Contains(t, ids, int64(fixtures.TrackingDomainServingID))
@@ -128,7 +128,7 @@ func TestServingSelectsVerifiedHostsInAnyRole(t *testing.T) {
 func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	client := testhelper.Setup(t).DB
 	ctx := t.Context()
-	host := client.TrackingDomain.GetX(ctx, fixtures.TrackingDomainServingID).Host
+	host := testhelper.UnscopedOf(client).TrackingDomain.GetX(ctx, fixtures.TrackingDomainServingID).Host
 	logged := func() int {
 		return client.TrackingHostChange.Query().Where(trackinghostchange.Host(host)).CountX(ctx)
 	}
@@ -136,7 +136,7 @@ func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
-	err = tx.TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx)
+	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()
 	require.NoError(t, err)

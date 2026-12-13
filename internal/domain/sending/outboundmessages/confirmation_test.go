@@ -29,7 +29,7 @@ var acmeConfirmation = workspaces.ConfirmationEmail{
 
 func confirmationTo(t *testing.T, env *testhelper.TestEnv, key string, contactID int64, by outboundmessages.ConfirmationAsker) outboundmessages.Request {
 	t.Helper()
-	c := env.DB.Contact.GetX(t.Context(), contactID)
+	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	return outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{Request: key, Contact: c, AskedBy: by, Email: acmeConfirmation})
 }
 

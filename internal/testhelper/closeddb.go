@@ -25,3 +25,9 @@ func ClosedClient(tb testing.TB) *ent.Client {
 	tb.Helper()
 	return entclient.Core.New(ClosedDB(tb))
 }
+
+// ClosedUnscoped is the access across Workspaces over ClosedDB.
+func ClosedUnscoped(tb testing.TB) *ent.Unscoped {
+	tb.Helper()
+	return ent.NewUnscoped(ClosedClient(tb))
+}

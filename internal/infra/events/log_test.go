@@ -29,7 +29,7 @@ func TestListLogFiltersByActionAndOrdersNewestFirst(t *testing.T) {
 
 	p, err := events.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.LogFilter{Action: "purchase"}, firstPage)
 	require.NoError(t, err)
-	expected := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action("purchase")).Order(event.ByCreatedAt(sql.OrderDesc()), event.ByID(sql.OrderDesc())).IDsX(t.Context())
+	expected := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action("purchase")).Order(event.ByCreatedAt(sql.OrderDesc()), event.ByID(sql.OrderDesc())).IDsX(t.Context())
 	ids := logIDs(p.Items)
 	require.NotEmpty(t, expected)
 	assert.Equal(t, expected, ids)

@@ -262,18 +262,6 @@ func (u *IdentitySecretUpsert) UpdateUpdatedAt() *IdentitySecretUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdentitySecretUpsert) SetWorkspaceID(v int64) *IdentitySecretUpsert {
-	u.Set(identitysecret.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdentitySecretUpsert) UpdateWorkspaceID() *IdentitySecretUpsert {
-	u.SetExcluded(identitysecret.FieldWorkspaceID)
-	return u
-}
-
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (u *IdentitySecretUpsert) SetSecretEncrypted(v string) *IdentitySecretUpsert {
 	u.Set(identitysecret.FieldSecretEncrypted, v)
@@ -305,6 +293,9 @@ func (u *IdentitySecretUpsertOne) UpdateNewValues() *IdentitySecretUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(identitysecret.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(identitysecret.FieldWorkspaceID)
 		}
 	}))
 	return u
@@ -348,20 +339,6 @@ func (u *IdentitySecretUpsertOne) SetUpdatedAt(v time.Time) *IdentitySecretUpser
 func (u *IdentitySecretUpsertOne) UpdateUpdatedAt() *IdentitySecretUpsertOne {
 	return u.Update(func(s *IdentitySecretUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdentitySecretUpsertOne) SetWorkspaceID(v int64) *IdentitySecretUpsertOne {
-	return u.Update(func(s *IdentitySecretUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdentitySecretUpsertOne) UpdateWorkspaceID() *IdentitySecretUpsertOne {
-	return u.Update(func(s *IdentitySecretUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -564,6 +541,9 @@ func (u *IdentitySecretUpsertBulk) UpdateNewValues() *IdentitySecretUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(identitysecret.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(identitysecret.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -607,20 +587,6 @@ func (u *IdentitySecretUpsertBulk) SetUpdatedAt(v time.Time) *IdentitySecretUpse
 func (u *IdentitySecretUpsertBulk) UpdateUpdatedAt() *IdentitySecretUpsertBulk {
 	return u.Update(func(s *IdentitySecretUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *IdentitySecretUpsertBulk) SetWorkspaceID(v int64) *IdentitySecretUpsertBulk {
-	return u.Update(func(s *IdentitySecretUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *IdentitySecretUpsertBulk) UpdateWorkspaceID() *IdentitySecretUpsertBulk {
-	return u.Update(func(s *IdentitySecretUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

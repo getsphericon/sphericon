@@ -341,18 +341,6 @@ func (u *UsageUpsert) UpdateUpdatedAt() *UsageUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UsageUpsert) SetWorkspaceID(v int64) *UsageUpsert {
-	u.Set(usage.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UsageUpsert) UpdateWorkspaceID() *UsageUpsert {
-	u.SetExcluded(usage.FieldWorkspaceID)
-	return u
-}
-
 // SetValue sets the "value" field.
 func (u *UsageUpsert) SetValue(v int64) *UsageUpsert {
 	u.Set(usage.FieldValue, v)
@@ -421,6 +409,9 @@ func (u *UsageUpsertOne) UpdateNewValues() *UsageUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(usage.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(usage.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.PeriodStart(); exists {
 			s.SetIgnore(usage.FieldPeriodStart)
 		}
@@ -469,20 +460,6 @@ func (u *UsageUpsertOne) SetUpdatedAt(v time.Time) *UsageUpsertOne {
 func (u *UsageUpsertOne) UpdateUpdatedAt() *UsageUpsertOne {
 	return u.Update(func(s *UsageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UsageUpsertOne) SetWorkspaceID(v int64) *UsageUpsertOne {
-	return u.Update(func(s *UsageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UsageUpsertOne) UpdateWorkspaceID() *UsageUpsertOne {
-	return u.Update(func(s *UsageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -727,6 +704,9 @@ func (u *UsageUpsertBulk) UpdateNewValues() *UsageUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(usage.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(usage.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.PeriodStart(); exists {
 				s.SetIgnore(usage.FieldPeriodStart)
 			}
@@ -776,20 +756,6 @@ func (u *UsageUpsertBulk) SetUpdatedAt(v time.Time) *UsageUpsertBulk {
 func (u *UsageUpsertBulk) UpdateUpdatedAt() *UsageUpsertBulk {
 	return u.Update(func(s *UsageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UsageUpsertBulk) SetWorkspaceID(v int64) *UsageUpsertBulk {
-	return u.Update(func(s *UsageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UsageUpsertBulk) UpdateWorkspaceID() *UsageUpsertBulk {
-	return u.Update(func(s *UsageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

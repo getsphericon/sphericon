@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
 
@@ -36,20 +35,6 @@ func (_u *RuleFiringUpdate) Where(ps ...predicate.RuleFiring) *RuleFiringUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RuleFiringUpdate) SetUpdatedAt(v time.Time) *RuleFiringUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleFiringUpdate) SetWorkspaceID(v int64) *RuleFiringUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableWorkspaceID(v *int64) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -139,11 +124,6 @@ func (_u *RuleFiringUpdate) ClearCompletedAt() *RuleFiringUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleFiringUpdate) SetWorkspace(v *Workspace) *RuleFiringUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdate) SetContact(v *Contact) *RuleFiringUpdate {
 	return _u.SetContactID(v.ID)
@@ -152,12 +132,6 @@ func (_u *RuleFiringUpdate) SetContact(v *Contact) *RuleFiringUpdate {
 // Mutation returns the RuleFiringMutation object of the builder.
 func (_u *RuleFiringUpdate) Mutation() *RuleFiringMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleFiringUpdate) ClearWorkspace() *RuleFiringUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -276,35 +250,6 @@ func (_u *RuleFiringUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.CompletedAtCleared() {
 		_spec.ClearField(rulefiring.FieldCompletedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.WorkspaceTable,
-			Columns: []string{rulefiring.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.WorkspaceTable,
-			Columns: []string{rulefiring.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -359,20 +304,6 @@ type RuleFiringUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RuleFiringUpdateOne) SetUpdatedAt(v time.Time) *RuleFiringUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleFiringUpdateOne) SetWorkspaceID(v int64) *RuleFiringUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableWorkspaceID(v *int64) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -462,11 +393,6 @@ func (_u *RuleFiringUpdateOne) ClearCompletedAt() *RuleFiringUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleFiringUpdateOne) SetWorkspace(v *Workspace) *RuleFiringUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdateOne) SetContact(v *Contact) *RuleFiringUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -475,12 +401,6 @@ func (_u *RuleFiringUpdateOne) SetContact(v *Contact) *RuleFiringUpdateOne {
 // Mutation returns the RuleFiringMutation object of the builder.
 func (_u *RuleFiringUpdateOne) Mutation() *RuleFiringMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleFiringUpdateOne) ClearWorkspace() *RuleFiringUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -628,35 +548,6 @@ func (_u *RuleFiringUpdateOne) sqlSave(ctx context.Context) (_node *RuleFiring, 
 	}
 	if _u.mutation.CompletedAtCleared() {
 		_spec.ClearField(rulefiring.FieldCompletedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.WorkspaceTable,
-			Columns: []string{rulefiring.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.WorkspaceTable,
-			Columns: []string{rulefiring.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

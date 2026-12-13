@@ -33,7 +33,7 @@ const edgeHeader = "X-Edge-Host"
 func TestTrackingHostGateLooksUpOnlyNamesThatCanBeATrackingDomain(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.TrackerURL = "https://t.sphericon.example" }))
 	lookups := 0
-	env.DB.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.Unscoped.TrackingDomain.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			lookups++
 			return next.Query(ctx, q)
@@ -87,7 +87,7 @@ func TestTrackingHostScopesLinkPathsToItsWorkspace(t *testing.T) {
 	// The one-click POST opts the destination out in the host's Workspace.
 	resp = hostReq(env, http.MethodPost, host, own)
 	assert.Equal(t, http.StatusNoContent, resp.Code)
-	ok, err := env.DB.Unsubscribe.Query().Where(
+	ok, err := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.UmbrellaID), unsubscribe.DestinationEQ("pat@umbrella.test"),
 		unsubscribes.FromSource(sendingsource.Broadcasts()),
 	).Exist(ctx)
@@ -238,7 +238,7 @@ func TestTrackingHostHeaderIsTrustedFromTheConfiguredRanges(t *testing.T) {
 // link that is not there is.
 func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 	env := testhelper.Setup(t)
-	path := "/c/" + env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	path := "/c/" + env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
 
 	own := hostReq(env, http.MethodGet, "", path)
 	assert.Equal(t, http.StatusFound, own.Code)
@@ -256,7 +256,7 @@ func TestAShortLinkIsServedOnlyToItsOwnWorkspacesHosts(t *testing.T) {
 func TestAShortLinkOfAnOldMessageRedirects(t *testing.T) {
 	later := time.Now().Add(1000 * 24 * time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
-	path := "/c/" + env.DB.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
+	path := "/c/" + env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkAcmeID).Token
 
 	resp := hostReq(env, http.MethodGet, "", path)
 

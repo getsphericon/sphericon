@@ -38,7 +38,7 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
-	recipients := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
+	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
 	frozen := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.Equal(t, []int64{fixtures.ContactLacunaBeaID}, frozen, "a phone without a Confirmation, or a suppressed one, is not frozen")
 	sent := env.Twilio.Messages()
@@ -46,9 +46,9 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, texted)
 	assert.Equal(t, "Hi Bea & co, <sale> today", sent[0].Body)
 	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback)
-	b := env.DB.Broadcast.GetX(ctx, id)
+	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	assert.Equal(t, broadcast.StatusSent, b.Status)
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID))
 	smsSent := env.QueuedOne(t, systemevent.SmsSent, map[string]any{"broadcastId": id, "contactId": fixtures.ContactLacunaBeaID})
@@ -70,20 +70,20 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 
 	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
-	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).ClearPhone().ExecX(ctx)
-	env.DB.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaBeaPhone).ExecX(ctx)
-	env.DB.Suppression.UpdateOneID(fixtures.SuppressionLacunaCydLiftedID).ClearLiftedAt().ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).ClearPhone().ExecX(ctx)
+	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaBeaPhone).ExecX(ctx)
+	env.Unscoped.Suppression.UpdateOneID(fixtures.SuppressionLacunaCydLiftedID).ClearLiftedAt().ExecX(ctx)
 	for _, rid := range ids {
 		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
 
-	frozen := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).AllX(ctx)
+	frozen := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).AllX(ctx)
 	frozenContacts := lo.Map(frozen, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID}, frozenContacts)
 	sent := env.Twilio.Messages()
 	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactLacunaDotPhone}, texted)
-	skipped := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).AllX(ctx)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).AllX(ctx)
 	reasons := lo.Associate(skipped, func(m *ent.OutboundMessage) (int64, skipreason.Reason) {
 		return lo.FromPtr(m.ContactID), lo.FromPtr(m.SkippedReason)
 	})
@@ -104,7 +104,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
-	bea := env.DB.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
+	bea := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
 	integrationID := testhelper.Key(account.Integration.ID)
 	for i := range 3 {
 		res, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
@@ -124,7 +124,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	sent := env.Twilio.Messages()
 	bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
 	assert.Equal(t, []string{"Earlier news", "Earlier news", "Earlier news"}, bodies, "only the earlier texts went out")
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))
 	figures := figuresOf(t, env, id)
@@ -136,7 +136,7 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
-	env.DB.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerSecond(4).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerSecond(4).ExecX(ctx)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.LacunaID)

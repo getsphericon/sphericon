@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // EventSourceUpdate is the builder for updating EventSource entities.
@@ -34,20 +33,6 @@ func (_u *EventSourceUpdate) Where(ps ...predicate.EventSource) *EventSourceUpda
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EventSourceUpdate) SetUpdatedAt(v time.Time) *EventSourceUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EventSourceUpdate) SetWorkspaceID(v int64) *EventSourceUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EventSourceUpdate) SetNillableWorkspaceID(v *int64) *EventSourceUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -125,11 +110,6 @@ func (_u *EventSourceUpdate) ClearKeyIssuedAt() *EventSourceUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EventSourceUpdate) SetWorkspace(v *Workspace) *EventSourceUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (_u *EventSourceUpdate) AddVisitorIDs(ids ...int64) *EventSourceUpdate {
 	_u.mutation.AddVisitorIDs(ids...)
@@ -148,12 +128,6 @@ func (_u *EventSourceUpdate) AddVisitors(v ...*Visitor) *EventSourceUpdate {
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdate) Mutation() *EventSourceMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EventSourceUpdate) ClearWorkspace() *EventSourceUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -273,35 +247,6 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.KeyIssuedAtCleared() {
 		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   eventsource.WorkspaceTable,
-			Columns: []string{eventsource.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   eventsource.WorkspaceTable,
-			Columns: []string{eventsource.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -372,20 +317,6 @@ type EventSourceUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EventSourceUpdateOne) SetUpdatedAt(v time.Time) *EventSourceUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EventSourceUpdateOne) SetWorkspaceID(v int64) *EventSourceUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EventSourceUpdateOne) SetNillableWorkspaceID(v *int64) *EventSourceUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -463,11 +394,6 @@ func (_u *EventSourceUpdateOne) ClearKeyIssuedAt() *EventSourceUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EventSourceUpdateOne) SetWorkspace(v *Workspace) *EventSourceUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (_u *EventSourceUpdateOne) AddVisitorIDs(ids ...int64) *EventSourceUpdateOne {
 	_u.mutation.AddVisitorIDs(ids...)
@@ -486,12 +412,6 @@ func (_u *EventSourceUpdateOne) AddVisitors(v ...*Visitor) *EventSourceUpdateOne
 // Mutation returns the EventSourceMutation object of the builder.
 func (_u *EventSourceUpdateOne) Mutation() *EventSourceMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EventSourceUpdateOne) ClearWorkspace() *EventSourceUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearVisitors clears all "visitors" edges to the Visitor entity.
@@ -640,35 +560,6 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 	}
 	if _u.mutation.KeyIssuedAtCleared() {
 		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   eventsource.WorkspaceTable,
-			Columns: []string{eventsource.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   eventsource.WorkspaceTable,
-			Columns: []string{eventsource.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{

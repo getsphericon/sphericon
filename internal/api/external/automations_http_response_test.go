@@ -158,7 +158,7 @@ func couponing(t *testing.T, env *testhelper.TestEnv, body string) (automationID
 	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
 	require.NoError(t, err)
 	recordFor(t, env, "trial.started", nil)
-	runID, err = env.DB.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
+	runID, err = env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
 	require.NoError(t, err)
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // RuleAuthorUpdate is the builder for updating RuleAuthor entities.
@@ -35,20 +34,6 @@ func (_u *RuleAuthorUpdate) Where(ps ...predicate.RuleAuthor) *RuleAuthorUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RuleAuthorUpdate) SetUpdatedAt(v time.Time) *RuleAuthorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleAuthorUpdate) SetWorkspaceID(v int64) *RuleAuthorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdate) SetNillableWorkspaceID(v *int64) *RuleAuthorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -192,11 +177,6 @@ func (_u *RuleAuthorUpdate) ClearApprovedAt() *RuleAuthorUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleAuthorUpdate) SetWorkspace(v *Workspace) *RuleAuthorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *RuleAuthorUpdate) SetUser(v *User) *RuleAuthorUpdate {
 	return _u.SetUserID(v.ID)
@@ -210,12 +190,6 @@ func (_u *RuleAuthorUpdate) SetToken(v *ApiToken) *RuleAuthorUpdate {
 // Mutation returns the RuleAuthorMutation object of the builder.
 func (_u *RuleAuthorUpdate) Mutation() *RuleAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleAuthorUpdate) ClearWorkspace() *RuleAuthorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -328,35 +302,6 @@ func (_u *RuleAuthorUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(ruleauthor.FieldApprovedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleauthor.WorkspaceTable,
-			Columns: []string{ruleauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleauthor.WorkspaceTable,
-			Columns: []string{ruleauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -440,20 +385,6 @@ type RuleAuthorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *RuleAuthorUpdateOne) SetUpdatedAt(v time.Time) *RuleAuthorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *RuleAuthorUpdateOne) SetWorkspaceID(v int64) *RuleAuthorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *RuleAuthorUpdateOne) SetNillableWorkspaceID(v *int64) *RuleAuthorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -597,11 +528,6 @@ func (_u *RuleAuthorUpdateOne) ClearApprovedAt() *RuleAuthorUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *RuleAuthorUpdateOne) SetWorkspace(v *Workspace) *RuleAuthorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *RuleAuthorUpdateOne) SetUser(v *User) *RuleAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -615,12 +541,6 @@ func (_u *RuleAuthorUpdateOne) SetToken(v *ApiToken) *RuleAuthorUpdateOne {
 // Mutation returns the RuleAuthorMutation object of the builder.
 func (_u *RuleAuthorUpdateOne) Mutation() *RuleAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *RuleAuthorUpdateOne) ClearWorkspace() *RuleAuthorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -762,35 +682,6 @@ func (_u *RuleAuthorUpdateOne) sqlSave(ctx context.Context) (_node *RuleAuthor, 
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(ruleauthor.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleauthor.WorkspaceTable,
-			Columns: []string{ruleauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ruleauthor.WorkspaceTable,
-			Columns: []string{ruleauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

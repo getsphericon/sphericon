@@ -66,7 +66,7 @@ func runSteps(t *testing.T, env *testhelper.TestEnv) {
 func TestATelegramStepSendsTheRenderedAndEscapedTextToTheBoundChat(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.DB.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName("<i>Bob</i> & co").ExecX(t.Context())
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName("<i>Bob</i> & co").ExecX(t.Context())
 	automationID := int64(fixtures.AutomationJobsTelegramEscapedID)
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555001, 555001)
 	runID := int64(fixtures.AutomationRunJobsTelegramEscapedBobID)
@@ -80,8 +80,8 @@ func TestATelegramStepSendsTheRenderedAndEscapedTextToTheBoundChat(t *testing.T)
 	assert.Equal(t, bot.Token, sends[0].Token)
 	assert.Equal(t, "HTML", sends[0].String("parse_mode"))
 	assert.Equal(t, "Hi &lt;i&gt;Bob&lt;/i&gt; &amp; co, <b>welcome</b>", sends[0].String("text"))
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 	assert.Equal(t, channels.Telegram, msg.Channel)
 	assert.Equal(t, "555001", msg.Destination)
@@ -102,7 +102,7 @@ func TestAContactWithTwoBindingsGetsTwoCallsAndOneOutboundMessage(t *testing.T) 
 
 	chats := lo.Map(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
 	assert.Equal(t, []string{"555011", "555012"}, chats)
-	destinations := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).Select(outboundmessage.FieldDestination).StringsX(t.Context())
+	destinations := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).Select(outboundmessage.FieldDestination).StringsX(t.Context())
 	assert.Equal(t, []string{"555011"}, destinations, "the first Binding that accepted it")
 	sent := env.QueuedOne(t, systemevent.TelegramSent, nil)
 	assert.Equal(t, "555011", sent.Data["destination"])
@@ -119,8 +119,8 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 	subjects := lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	assert.Equal(t, []string{"First", "Last"}, subjects)
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
-	skipped := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	telegramStepID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, telegramStepID, *skipped.AutomationStepID)
@@ -131,7 +131,7 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 func TestARenderedTextOverTheLimitFailsThatMessageAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.DB.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName(strings.Repeat("x", 300)).ExecX(t.Context())
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName(strings.Repeat("x", 300)).ExecX(t.Context())
 	automationID := telegramAutomation(t, env, telegramStep(bot, strings.Repeat("a", 4000)+"{{ first_name }}"))
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555021, 555021)
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
@@ -139,10 +139,10 @@ func TestARenderedTextOverTheLimitFailsThatMessageAlone(t *testing.T) {
 	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "content_too_long", "the Enrollment fails with the message's reason")
-	assert.Equal(t, automationrun.StatusFailed, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
+	assert.Equal(t, automationrun.StatusFailed, env.Unscoped.AutomationRun.GetX(t.Context(), runID).Status)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 	assert.Equal(t, "content_too_long", *msg.Failure)
 }
@@ -185,7 +185,7 @@ func TestTurningTheLinkPreviewOffSetsTheOption(t *testing.T) {
 func TestARenderedCaptionOverTheCaptionLimitFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.DB.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName(strings.Repeat("x", 100)).ExecX(t.Context())
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactBobID).SetFirstName(strings.Repeat("x", 100)).ExecX(t.Context())
 	id := testhelper.Key(bot.Integration.ID)
 	step := automationstep.New(automationstep.Telegram{
 		IntegrationID: &id, Text: strings.Repeat("a", 950) + "{{ first_name }}", ImageURL: "https://cdn.example.com/a.png",
@@ -205,7 +205,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	ctx := t.Context()
 	bot := env.AcmeTelegram(t)
 	emailOptOuts := func() []int64 {
-		return env.DB.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.ContactID(fixtures.ContactBobID)).IDsX(ctx)
+		return env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.ContactID(fixtures.ContactBobID)).IDsX(ctx)
 	}
 	emailBefore := emailOptOuts()
 	automationID := int64(fixtures.AutomationJobsTelegramUnsubscribeLinkID)
@@ -222,7 +222,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)
-	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555061")).OnlyX(ctx)
+	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555061")).OnlyX(ctx)
 	assert.Equal(t, channels.Telegram, optOut.Channel)
 	optedOutOf, err := unsubscribes.SourceOf(optOut)
 	require.NoError(t, err)

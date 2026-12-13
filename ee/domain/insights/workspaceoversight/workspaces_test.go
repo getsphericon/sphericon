@@ -396,7 +396,7 @@ func TestTheWorkspaceDetailListsItsActiveHolds(t *testing.T) {
 	assert.Equal(t, "Sending is paused for now.", holds[0].Message)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, holds[0].SetBy)
 	assert.WithinDuration(t, h.clock.Now().Add(time.Hour), time.Time(holds[0].ExpiresAt), time.Second)
-	stored := h.env.DB.Hold.GetX(t.Context(), fixtures.HoldAcmeLapsedID)
+	stored := h.env.Unscoped.Hold.GetX(t.Context(), fixtures.HoldAcmeLapsedID)
 	assert.WithinDuration(t, stored.CreatedAt, time.Time(holds[0].CreatedAt), time.Second)
 }
 

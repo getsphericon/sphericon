@@ -333,18 +333,6 @@ func (u *ProviderLimiterUpsert) UpdateUpdatedAt() *ProviderLimiterUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ProviderLimiterUpsert) SetWorkspaceID(v int64) *ProviderLimiterUpsert {
-	u.Set(providerlimiter.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ProviderLimiterUpsert) UpdateWorkspaceID() *ProviderLimiterUpsert {
-	u.SetExcluded(providerlimiter.FieldWorkspaceID)
-	return u
-}
-
 // SetSecondTokens sets the "second_tokens" field.
 func (u *ProviderLimiterUpsert) SetSecondTokens(v float64) *ProviderLimiterUpsert {
 	u.Set(providerlimiter.FieldSecondTokens, v)
@@ -425,6 +413,9 @@ func (u *ProviderLimiterUpsertOne) UpdateNewValues() *ProviderLimiterUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(providerlimiter.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(providerlimiter.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(providerlimiter.FieldIntegrationID)
 		}
@@ -470,20 +461,6 @@ func (u *ProviderLimiterUpsertOne) SetUpdatedAt(v time.Time) *ProviderLimiterUps
 func (u *ProviderLimiterUpsertOne) UpdateUpdatedAt() *ProviderLimiterUpsertOne {
 	return u.Update(func(s *ProviderLimiterUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ProviderLimiterUpsertOne) SetWorkspaceID(v int64) *ProviderLimiterUpsertOne {
-	return u.Update(func(s *ProviderLimiterUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ProviderLimiterUpsertOne) UpdateWorkspaceID() *ProviderLimiterUpsertOne {
-	return u.Update(func(s *ProviderLimiterUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -742,6 +719,9 @@ func (u *ProviderLimiterUpsertBulk) UpdateNewValues() *ProviderLimiterUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(providerlimiter.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(providerlimiter.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(providerlimiter.FieldIntegrationID)
 			}
@@ -788,20 +768,6 @@ func (u *ProviderLimiterUpsertBulk) SetUpdatedAt(v time.Time) *ProviderLimiterUp
 func (u *ProviderLimiterUpsertBulk) UpdateUpdatedAt() *ProviderLimiterUpsertBulk {
 	return u.Update(func(s *ProviderLimiterUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ProviderLimiterUpsertBulk) SetWorkspaceID(v int64) *ProviderLimiterUpsertBulk {
-	return u.Update(func(s *ProviderLimiterUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ProviderLimiterUpsertBulk) UpdateWorkspaceID() *ProviderLimiterUpsertBulk {
-	return u.Update(func(s *ProviderLimiterUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

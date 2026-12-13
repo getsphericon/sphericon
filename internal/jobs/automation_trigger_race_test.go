@@ -61,7 +61,7 @@ func raceThePick(t *testing.T, meanwhile func(ctx context.Context, mod *automati
 	handledErr := testhelper.Receive(t, handled, "the trigger is handled")
 	require.NoError(t, handledErr)
 
-	runs, err := e.client.AutomationRun.Query().
+	runs, err := e.env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactAliceID)).
 		IDs(ctx)
 	require.NoError(t, err)

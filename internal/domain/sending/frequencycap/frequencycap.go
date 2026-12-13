@@ -337,7 +337,7 @@ func (m *Module) Counted(ctx context.Context, s *ent.Scoped, in CountedInput) (i
 // Prune deletes the count rows of every Workspace counted more than Retention before the Instance
 // clock's now, in batches of batchSize, and returns how many it removed: no cap counts them any
 // more. It spans every Workspace, so it takes the raw client.
-func (m *Module) Prune(ctx context.Context, client *ent.Client, batchSize int) (int64, error) {
+func (m *Module) Prune(ctx context.Context, client *ent.Unscoped, batchSize int) (int64, error) {
 	cutoff := m.now().Add(-Retention)
 	// No order: no index leads with counted_at, and which expired rows go first does not matter.
 	batch := db.Batch(batchSize, frequencycount.CountedAtLT(cutoff))

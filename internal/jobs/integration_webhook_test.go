@@ -21,9 +21,9 @@ var release = integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, Inte
 func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
 
-	err := jobs.NewReleaseWebhookWorker(env.DB, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
+	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
 
 	require.NoError(t, err)
 	deleted, ok := env.Telegram.Last(telegramtest.DeleteWebhook)
@@ -36,10 +36,10 @@ func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *
 func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
 	env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
 
-	err := jobs.NewReleaseWebhookWorker(env.DB, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
+	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
 
 	require.NoError(t, err)
 	tried := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
@@ -52,7 +52,7 @@ func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 func TestReleaseWebhookOfAnIntegrationNotDeletedTouchesNoBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.AcmeTelegram(t)
-	worker := jobs.NewReleaseWebhookWorker(env.DB, testhelper.Module[*integrations.Module](env))
+	worker := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 
 	kept := worker.Work(t.Context(), job(release))
 	gone := worker.Work(t.Context(), job(integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: 999999}))

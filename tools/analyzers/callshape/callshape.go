@@ -232,10 +232,11 @@ func isConstructor(name string) bool {
 }
 
 // isScope holds for *ent.Scoped, *ent.WorkspaceLocked (the scope that stands for the Workspace lock),
-// *ent.DestinationLocked (the one that stands for the Destination locks) and *ent.Client.
+// *ent.DestinationLocked (the one that stands for the Destination locks), *ent.Unscoped (access
+// across Workspaces, ADR 0242) and *ent.Client.
 func isScope(t types.Type) bool {
 	ptr, ok := t.(*types.Pointer)
-	return ok && slices.ContainsFunc([]string{"Scoped", "WorkspaceLocked", "DestinationLocked", "Client"},
+	return ok && slices.ContainsFunc([]string{"Scoped", "WorkspaceLocked", "DestinationLocked", "Unscoped", "Client"},
 		func(name string) bool { return analysisx.IsNamed(ptr.Elem(), entx.Path, name) })
 }
 

@@ -104,10 +104,10 @@ func TestTheDatabaseRefusesASecondLiveVersionOrDraft(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			live := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
+			live := env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
 
 			// test writes: the insert of a second live version or draft is what the index refuses.
-			err := env.DB.AutomationVersion.Create().
+			err := env.Unscoped.AutomationVersion.Create().
 				SetWorkspaceID(live.WorkspaceID).
 				SetAutomationID(live.AutomationID).
 				SetVersion(99).
@@ -126,11 +126,11 @@ func TestTheDatabaseRefusesASecondLiveVersionOrDraft(t *testing.T) {
 func TestTheDatabaseKeepsAnyNumberOfSupersededVersions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	live := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
+	live := env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
 
 	for _, number := range []int{97, 98} {
 		// test writes: the inserts of superseded versions are what the indexes must let through.
-		require.NoError(t, env.DB.AutomationVersion.Create().
+		require.NoError(t, env.Unscoped.AutomationVersion.Create().
 			SetWorkspaceID(live.WorkspaceID).
 			SetAutomationID(live.AutomationID).
 			SetVersion(number).

@@ -44,7 +44,7 @@ func TestATelegramStepDoesNotReachAContactThroughAClaimedVisitorsChat(t *testing
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 }
 
@@ -54,14 +54,14 @@ func TestAVisitorBindingWithNoContactReachesNobody(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	env.MakeDefaultTelegram(t, bot)
 	visitorChat(t, env, bot, "dev-nobody", 555032)
-	require.Nil(t, env.DB.Binding.Query().Where(binding.Destination("555032")).OnlyX(t.Context()).ContactID)
+	require.Nil(t, env.Unscoped.Binding.Query().Where(binding.Destination("555032")).OnlyX(t.Context()).ContactID)
 	runID := int64(fixtures.AutomationRunJobsTelegramHelloBobID)
 	queueStep(t, env, runID)
 
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 }
@@ -85,13 +85,13 @@ func TestTheStartTagInATelegramTextIsAPersonalLinkOfTheDefaultBot(t *testing.T) 
 	u, err := url.Parse(link)
 	require.NoError(t, err)
 	assert.Equal(t, "/"+testhelper.AcmeTelegramUsername, u.Path)
-	issued, err := env.DB.StartToken.Query().
+	issued, err := env.Unscoped.StartToken.Query().
 		Where(starttoken.ContactID(fixtures.ContactBobID), starttoken.IntegrationID(testhelper.Key(bot.Integration.ID)), starttoken.UsedAtIsNil()).
 		Only(t.Context())
 	require.NoError(t, err, "one token is issued to the recipient on the default bot")
 	assert.Equal(t, credentials.HashSecret(u.Query().Get("start")), issued.TokenHash, "the link carries it")
 	env.StartTelegram(t, bot, 90, 555034, link)
-	bound := env.DB.Binding.Query().Where(binding.Destination("555034")).OnlyX(t.Context())
+	bound := env.Unscoped.Binding.Query().Where(binding.Destination("555034")).OnlyX(t.Context())
 	require.NotNil(t, bound.ContactID)
 	assert.Equal(t, int64(fixtures.ContactBobID), *bound.ContactID)
 }
@@ -102,7 +102,7 @@ func TestTheStartTagInATelegramTextIsEmptyWithoutADefaultBotAndUntaggedTextIssue
 	bot := env.AcmeTelegram(t)
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555035, 555035)
 	queueStep(t, env, fixtures.AutomationRunJobsTelegramStartTagJoinBobID)
-	before := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
+	before := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
 
 	runSteps(t, env)
 
@@ -110,7 +110,7 @@ func TestTheStartTagInATelegramTextIsEmptyWithoutADefaultBotAndUntaggedTextIssue
 	chats := chatsSentTo(env)
 	require.Equal(t, []string{"555035"}, chats)
 	assert.Equal(t, "Join: []", sends[0].String("text"))
-	afterEmpty := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
+	afterEmpty := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
 	assert.Equal(t, before, afterEmpty, "an empty tag issues no token")
 
 	env.MakeDefaultTelegram(t, bot)
@@ -118,6 +118,6 @@ func TestTheStartTagInATelegramTextIsEmptyWithoutADefaultBotAndUntaggedTextIssue
 
 	runSteps(t, env)
 
-	afterUntagged := env.DB.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
+	afterUntagged := env.Unscoped.StartToken.Query().Order(starttoken.ByID()).IDsX(t.Context())
 	assert.Equal(t, before, afterUntagged, "an untagged text issues no token")
 }

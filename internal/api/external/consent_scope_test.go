@@ -26,7 +26,7 @@ func TestExternalUnsubscribesCreateRejectsForeignAutomation(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	written, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
+	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, written)
 }

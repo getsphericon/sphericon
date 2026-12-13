@@ -46,13 +46,13 @@ func (w *work) Run(ctx context.Context) error {
 		w.next()
 	}
 	// test writes: the Event is what the work did
-	return w.tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID(w.subject).SetAction("x").Exec(ctx)
+	return testhelper.UnscopedOf(w.tx.Client()).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID(w.subject).SetAction("x").Exec(ctx)
 }
 
 // written is the subjects, among subjects, of the Events c sees, in order, one per Event.
 func written(t *testing.T, c *ent.Client, subjects ...string) []string {
 	t.Helper()
-	got, err := c.Event.Query().Where(event.SubjectIDIn(subjects...)).Order(ent.Asc(event.FieldSubjectID)).
+	got, err := testhelper.UnscopedOf(c).Event.Query().Where(event.SubjectIDIn(subjects...)).Order(ent.Asc(event.FieldSubjectID)).
 		Select(event.FieldSubjectID).Strings(t.Context())
 	require.NoError(t, err)
 	return got
@@ -106,7 +106,7 @@ func TestWorkThatFailsRollsTheTransactionBack(t *testing.T) {
 	require.NoError(t, err)
 	boom := errors.New("work failed")
 	// test writes: the rollback of this write is the subject
-	tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
+	testhelper.UnscopedOf(tx.Client()).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
 	appTx(t, tx).BeforeCommit("key", func() db.PreCommit { return &work{err: boom} })
 
 	err = tx.Commit()

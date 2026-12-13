@@ -61,7 +61,7 @@ func TestAuthContextsRoundTrip(t *testing.T) {
 
 func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.DB, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
+	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.Unscoped, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
 
 	ctx, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
 		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
@@ -82,7 +82,7 @@ func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 
 func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.DB, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
+	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.Unscoped, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
 	ctx := t.Context()
 	valid := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 
@@ -90,8 +90,8 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	parsed := credentials.APIToken.Parse(revoked)
 	require.NotNil(t, parsed)
 	revokedAt := time.Now()
-	require.NoError(t, env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(revokedAt).Exec(ctx))
-	revokedToken, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
+	require.NoError(t, env.Unscoped.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(revokedAt).Exec(ctx))
+	revokedToken, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, revokedToken.RevokedAt)
 	require.WithinDuration(t, revokedAt, *revokedToken.RevokedAt, time.Millisecond)
@@ -100,8 +100,8 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	parsed = credentials.APIToken.Parse(expired)
 	require.NotNil(t, parsed)
 	expiresAt := time.Now().Add(-time.Minute)
-	require.NoError(t, env.DB.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(expiresAt).Exec(ctx))
-	expiredToken, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
+	require.NoError(t, env.Unscoped.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(expiresAt).Exec(ctx))
+	expiredToken, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, expiredToken.ExpiresAt)
 	require.WithinDuration(t, expiresAt, *expiredToken.ExpiresAt, time.Millisecond)
@@ -127,7 +127,7 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 // unauthorized credential.
 func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.DB, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
+	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: env.Unscoped, Bus: env.Bus, Admission: testhelper.Module[*admission.Module](env)})
 	reader := externalapi.BearerAuth{Token: env.ScopedBearer(t, apitokens.ScopeContactsRead)}
 
 	ctx, err := h.HandleBearerAuth(t.Context(), externalapi.ContactsListOperation, reader)
@@ -147,7 +147,7 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 }
 
 func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: testhelper.ClosedClient(t)})
+	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Clock: time.Now, Ent: testhelper.UnscopedOf(testhelper.ClosedClient(t))})
 	_, err := h.Authenticate(t.Context(), externalapi.BearerAuth{
 		Token: credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret),
 	})

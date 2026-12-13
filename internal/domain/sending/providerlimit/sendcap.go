@@ -73,7 +73,7 @@ func (m *Module) SentLast24hOf(ctx context.Context, workspaceIDs []int64) (map[i
 		WorkspaceID int64 `json:"workspace_id"`
 		Count       int   `json:"count"`
 	}
-	err := m.client.OutboundMessage.Query().
+	err := m.unscoped.OutboundMessage.Query().
 		Where(
 			outboundmessage.WorkspaceIDIn(workspaceIDs...),
 			outboundmessage.StatusEQ(outboundmessage.StatusSent),

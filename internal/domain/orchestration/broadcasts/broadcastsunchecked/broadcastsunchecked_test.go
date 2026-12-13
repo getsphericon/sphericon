@@ -25,7 +25,7 @@ func cancelFor(t *testing.T, env *testhelper.TestEnv, contactID int64) error {
 }
 
 func recipientGone(env *testhelper.TestEnv, id int64) bool {
-	_, err := env.DB.BroadcastRecipient.Get(context.Background(), id)
+	_, err := env.Unscoped.BroadcastRecipient.Get(context.Background(), id)
 	return ent.IsNotFound(err)
 }
 
@@ -66,8 +66,8 @@ func TestCancelPendingSettlesABroadcastLeftWithNothingPending(t *testing.T) {
 	err := cancelFor(t, env, fixtures.ContactErasableID)
 	require.NoError(t, err)
 
-	solo := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
+	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
 	assert.Equal(t, broadcast.StatusSent, solo.Status)
-	shared := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
+	shared := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
 	assert.Equal(t, broadcast.StatusSending, shared.Status, "a pending recipient keeps the Broadcast sending")
 }

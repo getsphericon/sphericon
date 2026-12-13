@@ -99,7 +99,7 @@ func TestReplayReappliesOnlyTheSelectedReportWithItsOriginalObservation(t *testi
 		assert.Equal(t, events.ReplayResult{Matched: 2, Enqueued: 2}, result)
 		env.PerformEnqueuedJobsNewestFirst(t, jobs.MessageObservationArgs{})
 	}
-	msg := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	require.NotNil(t, msg.OpenedAt)
 	assert.True(t, at.Add(-2*time.Minute).Equal(*msg.OpenedAt))
 	assert.Nil(t, msg.ClickedAt, "the later recording was not replayed")
@@ -176,12 +176,12 @@ func TestReplayMeasurementsSurviveContactErasureAndNeverRestoreIdentity(t *testi
 				}
 			}
 			apply(erase, replay)
-			msg := env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageErasableBroadcastID)
+			msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageErasableBroadcastID)
 			assert.Nil(t, msg.ContactID)
 			assert.Empty(t, msg.Destination)
 			require.NotNil(t, msg.OpenedAt)
 			assert.True(t, at.Equal(*msg.OpenedAt))
-			recipient := env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
+			recipient := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Zero(t, recipient.ContactID)
 			require.NotNil(t, recipient.UnsubscribedAt)
 			assert.True(t, at.Equal(*recipient.UnsubscribedAt))
@@ -244,7 +244,7 @@ func TestReplayBroadcastAttributionConvergesAcrossDistinctFactsInEitherOrder(t *
 				require.NoError(t, err)
 				assert.Equal(t, 2, result.Enqueued)
 				perform(t, env)
-				recipient := env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
+				recipient := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 				require.NotNil(t, recipient.UnsubscribedAt)
 				assert.True(t, at.Add(-time.Minute).Equal(*recipient.UnsubscribedAt), "attribution keeps the earliest accepted observation")
 			}

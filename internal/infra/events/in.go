@@ -103,6 +103,19 @@ func (b *Bus) PurgingIn(in InTx) (PurgingPublisher, error) {
 	return pub, nil
 }
 
+// UnscopedIn is the access across Workspaces in the bus transaction tx is bound to, for an operation
+// that runs in a bus transaction a caller opened and reaches Workspace-owned rows of no Workspace
+// up front (ADR 0242): a lookup of a User's Memberships, of the Invitation a pending sign-up names.
+// Only the bus builds the Unscoped of a transaction, so a module asks it here and builds none
+// itself; the client of a pool, of a plain ent.Tx or of another bus's transaction finds none
+// (ErrNotInBusTx), as PublishIn's does.
+func (b *Bus) UnscopedIn(tx *ent.Client) (*ent.Unscoped, error) {
+	if _, err := b.publisherOf(tx); err != nil {
+		return nil, err
+	}
+	return ent.NewUnscoped(tx), nil
+}
+
 // publisherOf recovers the publisher Bus.within bound to the transaction in runs in, under the bus
 // itself: a client on the pool, in a plain ent.Tx or in another bus's transaction finds none.
 func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {

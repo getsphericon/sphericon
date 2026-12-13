@@ -79,9 +79,9 @@ func TestATagStepAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			errs := queuedOnTheContact(t, e, fixtures.ContactAliceID, tc.queue(step, exit)...)
 			require.Equal(t, map[string]error{"step": nil, "exit": nil}, errs, "neither side is aborted")
 
-			run, err := e.client.AutomationRun.Get(ctx, runID)
+			run, err := e.env.Unscoped.AutomationRun.Get(ctx, runID)
 			require.NoError(t, err)
-			tagged, err := e.client.Contact.Query().
+			tagged, err := e.env.Unscoped.Contact.Query().
 				Where(contact.ID(fixtures.ContactAliceID)).
 				QueryTags().Where(tag.Name("tag-race")).
 				Exist(ctx)
@@ -119,9 +119,9 @@ func TestAnErasureAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			errs := queuedOnTheContact(t, e, fixtures.ContactAliceID, tc.queue(erase, exit)...)
 			require.Equal(t, map[string]error{"erase": nil, "exit": nil}, errs, "neither side is aborted")
 
-			contactLeft, err := e.client.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
+			contactLeft, err := e.env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).Exist(ctx)
 			require.NoError(t, err)
-			runLeft, err := e.client.AutomationRun.Query().Where(automationrun.ID(runID)).Exist(ctx)
+			runLeft, err := e.env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).Exist(ctx)
 			require.NoError(t, err)
 
 			assert.False(t, contactLeft, "the Contact is erased")

@@ -27,7 +27,7 @@ func TestSiteTemplateUpdateOnAnOldRevisionIsWritten(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, first.Revision)
-	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	stored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	assert.Equal(t, "Second", stored.Subject)
 	assert.EqualValues(t, second.Revision, stored.Revision)
 }
@@ -45,7 +45,7 @@ func TestSiteTemplateUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	second, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Second")}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	stored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 	assert.Equal(t, "Second", stored.Subject)
 	assert.Equal(t, first.Revision+1, second.Revision)
 	assert.EqualValues(t, second.Revision, stored.Revision)

@@ -343,18 +343,6 @@ func (u *ImageUpsert) UpdateUpdatedAt() *ImageUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ImageUpsert) SetWorkspaceID(v int64) *ImageUpsert {
-	u.Set(image.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ImageUpsert) UpdateWorkspaceID() *ImageUpsert {
-	u.SetExcluded(image.FieldWorkspaceID)
-	return u
-}
-
 // SetMembershipID sets the "membership_id" field.
 func (u *ImageUpsert) SetMembershipID(v int64) *ImageUpsert {
 	u.Set(image.FieldMembershipID, v)
@@ -392,6 +380,9 @@ func (u *ImageUpsertOne) UpdateNewValues() *ImageUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(image.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(image.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.GetType(); exists {
 			s.SetIgnore(image.FieldType)
@@ -447,20 +438,6 @@ func (u *ImageUpsertOne) SetUpdatedAt(v time.Time) *ImageUpsertOne {
 func (u *ImageUpsertOne) UpdateUpdatedAt() *ImageUpsertOne {
 	return u.Update(func(s *ImageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ImageUpsertOne) SetWorkspaceID(v int64) *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ImageUpsertOne) UpdateWorkspaceID() *ImageUpsertOne {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -670,6 +647,9 @@ func (u *ImageUpsertBulk) UpdateNewValues() *ImageUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(image.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(image.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.GetType(); exists {
 				s.SetIgnore(image.FieldType)
 			}
@@ -725,20 +705,6 @@ func (u *ImageUpsertBulk) SetUpdatedAt(v time.Time) *ImageUpsertBulk {
 func (u *ImageUpsertBulk) UpdateUpdatedAt() *ImageUpsertBulk {
 	return u.Update(func(s *ImageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ImageUpsertBulk) SetWorkspaceID(v int64) *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ImageUpsertBulk) UpdateWorkspaceID() *ImageUpsertBulk {
-	return u.Update(func(s *ImageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

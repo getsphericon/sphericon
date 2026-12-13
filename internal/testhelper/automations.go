@@ -13,7 +13,7 @@ import (
 )
 
 // LatestSteps are the stored steps of the Automation's newest version.
-func LatestSteps(ctx context.Context, t *testing.T, db *ent.Client, automationID int64) automationstep.Path {
+func LatestSteps(ctx context.Context, t *testing.T, db *ent.Unscoped, automationID int64) automationstep.Path {
 	t.Helper()
 	v, err := db.AutomationVersion.Query().
 		Where(automationversion.AutomationID(automationID)).
@@ -27,9 +27,9 @@ func LatestSteps(ctx context.Context, t *testing.T, db *ent.Client, automationID
 // first; "" past its last Step.
 func (env *TestEnv) StepIDAt(t *testing.T, runID int64, pos int) automationstep.ID {
 	t.Helper()
-	run, err := env.DB.AutomationRun.Get(t.Context(), runID)
+	run, err := env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
-	v, err := env.DB.AutomationVersion.Get(t.Context(), run.VersionID)
+	v, err := env.Unscoped.AutomationVersion.Get(t.Context(), run.VersionID)
 	require.NoError(t, err)
 	for i, st := range automationstep.All(v.Steps) {
 		if i == pos {
@@ -43,7 +43,7 @@ func (env *TestEnv) StepIDAt(t *testing.T, runID int64, pos int) automationstep.
 // Steps).
 func (env *TestEnv) CurrentStepID(t *testing.T, runID int64) automationstep.ID {
 	t.Helper()
-	run, err := env.DB.AutomationRun.Get(t.Context(), runID)
+	run, err := env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
 	return lo.FromPtr(run.CurrentStepID)
 }

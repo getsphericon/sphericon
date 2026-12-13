@@ -152,7 +152,7 @@ func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	}, workspaceID)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	stored := env.DB.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(ctx)
+	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(ctx)
 	assert.Empty(t, stored, "a refused create stores nothing")
 }
 
@@ -161,7 +161,7 @@ func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(idStr(fixtures.SegmentGlobexID))
@@ -173,7 +173,7 @@ func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 	}), params)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, before.SegmentID, after.SegmentID, "a refused update changes nothing")
 	assert.Equal(t, before.IntegrationID, after.IntegrationID)
 }

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 )
@@ -37,20 +36,6 @@ func (_u *AutomationRunUpdate) Where(ps ...predicate.AutomationRun) *AutomationR
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationRunUpdate) SetUpdatedAt(v time.Time) *AutomationRunUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationRunUpdate) SetWorkspaceID(v int64) *AutomationRunUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationRunUpdate) SetNillableWorkspaceID(v *int64) *AutomationRunUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -249,11 +234,6 @@ func (_u *AutomationRunUpdate) ClearFailureExcerpt() *AutomationRunUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationRunUpdate) SetWorkspace(v *Workspace) *AutomationRunUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *AutomationRunUpdate) SetContact(v *Contact) *AutomationRunUpdate {
 	return _u.SetContactID(v.ID)
@@ -277,12 +257,6 @@ func (_u *AutomationRunUpdate) AddStepRecords(v ...*AutomationStepRecord) *Autom
 // Mutation returns the AutomationRunMutation object of the builder.
 func (_u *AutomationRunUpdate) Mutation() *AutomationRunMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationRunUpdate) ClearWorkspace() *AutomationRunUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -470,35 +444,6 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.FailureExcerptCleared() {
 		_spec.ClearField(automationrun.FieldFailureExcerpt, field.TypeString)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationrun.WorkspaceTable,
-			Columns: []string{automationrun.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationrun.WorkspaceTable,
-			Columns: []string{automationrun.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -598,20 +543,6 @@ type AutomationRunUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationRunUpdateOne) SetUpdatedAt(v time.Time) *AutomationRunUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationRunUpdateOne) SetWorkspaceID(v int64) *AutomationRunUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationRunUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationRunUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -810,11 +741,6 @@ func (_u *AutomationRunUpdateOne) ClearFailureExcerpt() *AutomationRunUpdateOne 
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationRunUpdateOne) SetWorkspace(v *Workspace) *AutomationRunUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *AutomationRunUpdateOne) SetContact(v *Contact) *AutomationRunUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -838,12 +764,6 @@ func (_u *AutomationRunUpdateOne) AddStepRecords(v ...*AutomationStepRecord) *Au
 // Mutation returns the AutomationRunMutation object of the builder.
 func (_u *AutomationRunUpdateOne) Mutation() *AutomationRunMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationRunUpdateOne) ClearWorkspace() *AutomationRunUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearContact clears the "contact" edge to the Contact entity.
@@ -1060,35 +980,6 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if _u.mutation.FailureExcerptCleared() {
 		_spec.ClearField(automationrun.FieldFailureExcerpt, field.TypeString)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationrun.WorkspaceTable,
-			Columns: []string{automationrun.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationrun.WorkspaceTable,
-			Columns: []string{automationrun.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

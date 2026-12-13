@@ -57,7 +57,7 @@ func sameDayAt(t time.Time, hour int) time.Time {
 // text sends Lacuna's Broadcast text under key to the Contact's number now, and requires no error.
 func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundmessages.Result {
 	t.Helper()
-	c := wt.env.DB.Contact.GetX(t.Context(), contactID)
+	c := wt.env.Unscoped.Contact.GetX(t.Context(), contactID)
 	id := testhelper.Key(wt.account.Integration.ID)
 	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), lacuna(wt.env), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID}, Key: key,
@@ -70,7 +70,7 @@ func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundme
 // message is Lacuna's Outbound message under key, nil when none is recorded.
 func (wt *windowTest) message(t *testing.T, key string) *ent.OutboundMessage {
 	t.Helper()
-	msg, err := wt.env.DB.OutboundMessage.Query().
+	msg, err := wt.env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.LacunaID), outboundmessage.IdempotencyKey(key)).Only(t.Context())
 	if ent.IsNotFound(err) {
 		return nil
@@ -135,7 +135,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	waits := wt.text(t, fixtures.ContactLacunaAdaID, "window:stop")
 	require.Equal(t, outboundmessages.Deferral, waits.Outcome)
-	wt.env.DB.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaAdaPhone).ExecX(t.Context())
+	wt.env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaAdaPhone).ExecX(t.Context())
 
 	wt.clock.Set(waits.Until)
 	res := wt.text(t, fixtures.ContactLacunaAdaID, "window:stop")
@@ -150,8 +150,8 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 func (wt *windowTest) tollFreeAda(t *testing.T) {
 	t.Helper()
 	const tollFree = "+18005550100"
-	wt.env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetPhone(tollFree).ExecX(t.Context())
-	wt.env.DB.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaAdaID).SetDestination(tollFree).ExecX(t.Context())
+	wt.env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetPhone(tollFree).ExecX(t.Context())
+	wt.env.Unscoped.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaAdaID).SetDestination(tollFree).ExecX(t.Context())
 }
 
 var honolulu = lo.Must(time.LoadLocation("Pacific/Honolulu"))
@@ -192,8 +192,8 @@ func TestATextToANumberWhoseZonesNeverShareAnOpenMomentIsSkippedWithNoLocalTime(
 func (wt *windowTest) globalAda(t *testing.T) {
 	t.Helper()
 	const global = "+80012345678"
-	wt.env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetPhone(global).ExecX(t.Context())
-	wt.env.DB.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaAdaID).SetDestination(global).ExecX(t.Context())
+	wt.env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetPhone(global).ExecX(t.Context())
+	wt.env.Unscoped.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaAdaID).SetDestination(global).ExecX(t.Context())
 }
 
 // Ada's global service number is in no zone, and her time zone says New York: the window is judged
@@ -203,7 +203,7 @@ func TestATextToANumberInNoZoneIsJudgedByTheContactsZone(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 22))
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	wt.globalAda(t)
-	wt.env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/New_York").ExecX(t.Context())
+	wt.env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/New_York").ExecX(t.Context())
 
 	waits := wt.text(t, fixtures.ContactLacunaAdaID, "window:global")
 	wt.clock.Set(waits.Until)
@@ -238,7 +238,7 @@ func TestATextToANumberInNoZoneOfAContactWithoutOneIsSkippedWithNoLocalTime(t *t
 func TestAContactsTimeZoneThatIsOpenWhereHerNumberIsClosedDoesNotSendThen(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 22))
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	wt.env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Tokyo").ExecX(t.Context())
+	wt.env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Tokyo").ExecX(t.Context())
 
 	res := wt.text(t, fixtures.ContactLacunaAdaID, "window:tokyo")
 
@@ -253,7 +253,7 @@ func TestAContactsTimeZoneThatIsOpenWhereHerNumberIsClosedDoesNotSendThen(t *tes
 func TestAContactsTimeZoneThatIsNoZoneIsIgnored(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 10))
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	wt.env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Mars/Olympus_Mons").ExecX(t.Context())
+	wt.env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Mars/Olympus_Mons").ExecX(t.Context())
 
 	res := wt.text(t, fixtures.ContactLacunaAdaID, "window:mars")
 
@@ -264,7 +264,7 @@ func TestAContactsTimeZoneThatIsNoZoneIsIgnored(t *testing.T) {
 func TestATestSendAtNightGoesOut(t *testing.T) {
 	wt := newWindowTest(t, tomorrowAt(newYork, 3))
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	b := wt.env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastLacunaSmsHelloID)
+	b := wt.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastLacunaSmsHelloID)
 
 	err := testhelper.Module[*outboundmessages.Module](wt.env).SendSMSBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactLacunaAdaPhone})
 

@@ -33,7 +33,7 @@ func TestSiteSegmentSavesOnOneRevisionAreBothWritten(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, first.Revision)
-	stored := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
+	stored := env.Unscoped.Segment.GetX(ctx, fixtures.SegmentProPlanID)
 	storedCondition := testhelper.Document(t, stored.Condition)
 	assert.JSONEq(t, secondCondition, storedCondition)
 	assert.EqualValues(t, second.Revision, stored.Revision)
@@ -52,7 +52,7 @@ func TestSiteSegmentUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	second, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Second")}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
+	stored := env.Unscoped.Segment.GetX(ctx, fixtures.SegmentProPlanID)
 	assert.Equal(t, "Second", stored.Name)
 	assert.Equal(t, first.Revision+1, second.Revision)
 	assert.EqualValues(t, second.Revision, stored.Revision)

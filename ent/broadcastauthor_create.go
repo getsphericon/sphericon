@@ -467,18 +467,6 @@ func (u *BroadcastAuthorUpsert) UpdateUpdatedAt() *BroadcastAuthorUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastAuthorUpsert) SetWorkspaceID(v int64) *BroadcastAuthorUpsert {
-	u.Set(broadcastauthor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastAuthorUpsert) UpdateWorkspaceID() *BroadcastAuthorUpsert {
-	u.SetExcluded(broadcastauthor.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *BroadcastAuthorUpsert) SetUserID(v int64) *BroadcastAuthorUpsert {
 	u.Set(broadcastauthor.FieldUserID, v)
@@ -625,6 +613,9 @@ func (u *BroadcastAuthorUpsertOne) UpdateNewValues() *BroadcastAuthorUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(broadcastauthor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(broadcastauthor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.BroadcastID(); exists {
 			s.SetIgnore(broadcastauthor.FieldBroadcastID)
 		}
@@ -673,20 +664,6 @@ func (u *BroadcastAuthorUpsertOne) SetUpdatedAt(v time.Time) *BroadcastAuthorUps
 func (u *BroadcastAuthorUpsertOne) UpdateUpdatedAt() *BroadcastAuthorUpsertOne {
 	return u.Update(func(s *BroadcastAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastAuthorUpsertOne) SetWorkspaceID(v int64) *BroadcastAuthorUpsertOne {
-	return u.Update(func(s *BroadcastAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastAuthorUpsertOne) UpdateWorkspaceID() *BroadcastAuthorUpsertOne {
-	return u.Update(func(s *BroadcastAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *BroadcastAuthorUpsertBulk) UpdateNewValues() *BroadcastAuthorUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(broadcastauthor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(broadcastauthor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.BroadcastID(); exists {
 				s.SetIgnore(broadcastauthor.FieldBroadcastID)
 			}
@@ -1071,20 +1051,6 @@ func (u *BroadcastAuthorUpsertBulk) SetUpdatedAt(v time.Time) *BroadcastAuthorUp
 func (u *BroadcastAuthorUpsertBulk) UpdateUpdatedAt() *BroadcastAuthorUpsertBulk {
 	return u.Update(func(s *BroadcastAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BroadcastAuthorUpsertBulk) SetWorkspaceID(v int64) *BroadcastAuthorUpsertBulk {
-	return u.Update(func(s *BroadcastAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BroadcastAuthorUpsertBulk) UpdateWorkspaceID() *BroadcastAuthorUpsertBulk {
-	return u.Update(func(s *BroadcastAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

@@ -104,7 +104,7 @@ func TestVerifyAcceptsEachRecoveryCodeOnceAndRecordsItsUse(t *testing.T) {
 	assert.Equal(t, 0, st.RecoveryCodesRemaining)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	entry, err := env.DB.AuditEntry.Query().Where(
+	entry, err := env.Unscoped.AuditEntry.Query().Where(
 		auditentry.WorkspaceID(fixtures.GlobexID),
 		auditentry.Action(events.ActionUserRecoveryCodeUse),
 	).Only(ctx)

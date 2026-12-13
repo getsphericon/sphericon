@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // AutomationSkippedEntryUpdate is the builder for updating AutomationSkippedEntry entities.
@@ -36,34 +35,9 @@ func (_u *AutomationSkippedEntryUpdate) SetUpdatedAt(v time.Time) *AutomationSki
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationSkippedEntryUpdate) SetWorkspaceID(v int64) *AutomationSkippedEntryUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdate) SetNillableWorkspaceID(v *int64) *AutomationSkippedEntryUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationSkippedEntryUpdate) SetWorkspace(v *Workspace) *AutomationSkippedEntryUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationSkippedEntryMutation object of the builder.
 func (_u *AutomationSkippedEntryUpdate) Mutation() *AutomationSkippedEntryMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationSkippedEntryUpdate) ClearWorkspace() *AutomationSkippedEntryUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -143,35 +117,6 @@ func (_u *AutomationSkippedEntryUpdate) sqlSave(ctx context.Context) (_node int,
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationskippedentry.WorkspaceTable,
-			Columns: []string{automationskippedentry.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationskippedentry.WorkspaceTable,
-			Columns: []string{automationskippedentry.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -200,34 +145,9 @@ func (_u *AutomationSkippedEntryUpdateOne) SetUpdatedAt(v time.Time) *Automation
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationSkippedEntryUpdateOne) SetWorkspaceID(v int64) *AutomationSkippedEntryUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationSkippedEntryUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationSkippedEntryUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationSkippedEntryUpdateOne) SetWorkspace(v *Workspace) *AutomationSkippedEntryUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationSkippedEntryMutation object of the builder.
 func (_u *AutomationSkippedEntryUpdateOne) Mutation() *AutomationSkippedEntryMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationSkippedEntryUpdateOne) ClearWorkspace() *AutomationSkippedEntryUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the AutomationSkippedEntryUpdate builder.
@@ -336,35 +256,6 @@ func (_u *AutomationSkippedEntryUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationskippedentry.WorkspaceTable,
-			Columns: []string{automationskippedentry.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationskippedentry.WorkspaceTable,
-			Columns: []string{automationskippedentry.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AutomationSkippedEntry{config: _u.config}

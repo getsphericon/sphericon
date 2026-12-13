@@ -108,7 +108,7 @@ func mailgunEventFor(event, id, severity, email, messageID string) string {
 
 func messageOf(t *testing.T, env *testhelper.TestEnv, id int64) *ent.OutboundMessage {
 	t.Helper()
-	m, err := env.DB.OutboundMessage.Get(t.Context(), id)
+	m, err := env.Unscoped.OutboundMessage.Get(t.Context(), id)
 	require.NoError(t, err)
 	return m
 }
@@ -387,7 +387,7 @@ func TestMailgunDelayAndDropAreEventsAndStampNothing(t *testing.T) {
 
 func TestPostmarkRecognizesTheMetadataOfATestSend(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmePostmarkID).ExecX(t.Context())
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmePostmarkID).ExecX(t.Context())
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})

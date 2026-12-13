@@ -19,7 +19,7 @@ func TestMCPEnrollmentsShowTheWaitOfTheirSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
 	since := time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
-	env.DB.AutomationRun.UpdateOneID(fixtures.AutomationRunOrderSeriesAID).
+	env.Unscoped.AutomationRun.UpdateOneID(fixtures.AutomationRunOrderSeriesAID).
 		SetDeferredSince(since).SetDeferralCause(deferralcause.SendCap).SetResumeAt(since.Add(10 * time.Minute)).
 		ExecX(t.Context())
 

@@ -42,7 +42,7 @@ func (Trace) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("workspace_id").Annotations(
 			schema.NotWorkspaceOwned{},
-			schema.ScopedRef{Unchecked: true, Reason: "a tombstone of the Workspace"},
+			schema.NoKey{Reason: "a tombstone of the Workspace"},
 		),
 	}
 }
@@ -54,7 +54,7 @@ func (Tombstone) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("workspace_id").Annotations(
 			schema.NotWorkspaceOwned{Reason: "the entry outlives its Workspace"},
-			schema.ScopedRef{Unchecked: true, Reason: "a tombstone of the Workspace"},
+			schema.NoKey{Reason: "a tombstone of the Workspace"},
 		),
 	}
 }

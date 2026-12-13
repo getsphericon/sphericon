@@ -124,7 +124,7 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	err := stop(left.Add(time.Hour))
 
 	require.True(t, ent.IsNotFound(err), "no opt-out stands: %v", err)
-	history := env.DB.Event.Query().Where(
+	history := env.Unscoped.Event.Query().Where(
 		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(ctx)
 	observations := lo.Map(history, eventProperties)

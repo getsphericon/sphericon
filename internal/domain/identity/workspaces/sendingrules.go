@@ -249,18 +249,18 @@ func startingWindow(ch channels.Channel) *SendingWindow {
 }
 
 // writeStartingRulesIn writes the sending rules a new Workspace starts with (startingCap,
-// startingWindow) in tx, the transaction that creates it.
-func writeStartingRulesIn(ctx context.Context, tx *ent.Client, workspaceID int64) error {
+// startingWindow) through ts, the scope of the transaction that creates it.
+func writeStartingRulesIn(ctx context.Context, ts *ent.Scoped) error {
 	for _, ch := range channels.All() {
 		if c := startingCap(ch); c != nil {
-			err := tx.FrequencyCap.Create().SetWorkspaceID(workspaceID).SetChannel(c.Channel).
+			err := ts.FrequencyCap().Create().SetChannel(c.Channel).
 				SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
 			if err != nil {
 				return fmt.Errorf("write the starting frequency cap: %w", err)
 			}
 		}
 		if w := startingWindow(ch); w != nil {
-			err := withHours(tx.SendingWindow.Create().SetWorkspaceID(workspaceID).SetChannel(w.Channel), w.Hours).Exec(ctx)
+			err := withHours(ts.SendingWindow().Create().SetChannel(w.Channel), w.Hours).Exec(ctx)
 			if err != nil {
 				return fmt.Errorf("write the starting sending window: %w", err)
 			}

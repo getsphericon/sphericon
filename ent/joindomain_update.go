@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // JoinDomainUpdate is the builder for updating JoinDomain entities.
@@ -33,20 +32,6 @@ func (_u *JoinDomainUpdate) Where(ps ...predicate.JoinDomain) *JoinDomainUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *JoinDomainUpdate) SetUpdatedAt(v time.Time) *JoinDomainUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *JoinDomainUpdate) SetWorkspaceID(v int64) *JoinDomainUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *JoinDomainUpdate) SetNillableWorkspaceID(v *int64) *JoinDomainUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -118,20 +103,9 @@ func (_u *JoinDomainUpdate) ClearLastCheckedAt() *JoinDomainUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *JoinDomainUpdate) SetWorkspace(v *Workspace) *JoinDomainUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the JoinDomainMutation object of the builder.
 func (_u *JoinDomainUpdate) Mutation() *JoinDomainMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *JoinDomainUpdate) ClearWorkspace() *JoinDomainUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -227,35 +201,6 @@ func (_u *JoinDomainUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.LastCheckedAtCleared() {
 		_spec.ClearField(joindomain.FieldLastCheckedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   joindomain.WorkspaceTable,
-			Columns: []string{joindomain.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   joindomain.WorkspaceTable,
-			Columns: []string{joindomain.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -281,20 +226,6 @@ type JoinDomainUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *JoinDomainUpdateOne) SetUpdatedAt(v time.Time) *JoinDomainUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *JoinDomainUpdateOne) SetWorkspaceID(v int64) *JoinDomainUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *JoinDomainUpdateOne) SetNillableWorkspaceID(v *int64) *JoinDomainUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -366,20 +297,9 @@ func (_u *JoinDomainUpdateOne) ClearLastCheckedAt() *JoinDomainUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *JoinDomainUpdateOne) SetWorkspace(v *Workspace) *JoinDomainUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the JoinDomainMutation object of the builder.
 func (_u *JoinDomainUpdateOne) Mutation() *JoinDomainMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *JoinDomainUpdateOne) ClearWorkspace() *JoinDomainUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the JoinDomainUpdate builder.
@@ -504,35 +424,6 @@ func (_u *JoinDomainUpdateOne) sqlSave(ctx context.Context) (_node *JoinDomain, 
 	}
 	if _u.mutation.LastCheckedAtCleared() {
 		_spec.ClearField(joindomain.FieldLastCheckedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   joindomain.WorkspaceTable,
-			Columns: []string{joindomain.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   joindomain.WorkspaceTable,
-			Columns: []string{joindomain.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &JoinDomain{config: _u.config}

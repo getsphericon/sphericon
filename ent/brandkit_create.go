@@ -445,18 +445,6 @@ func (u *BrandKitUpsert) UpdateUpdatedAt() *BrandKitUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BrandKitUpsert) SetWorkspaceID(v int64) *BrandKitUpsert {
-	u.Set(brandkit.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BrandKitUpsert) UpdateWorkspaceID() *BrandKitUpsert {
-	u.SetExcluded(brandkit.FieldWorkspaceID)
-	return u
-}
-
 // SetRevision sets the "revision" field.
 func (u *BrandKitUpsert) SetRevision(v int64) *BrandKitUpsert {
 	u.Set(brandkit.FieldRevision, v)
@@ -621,6 +609,9 @@ func (u *BrandKitUpsertOne) UpdateNewValues() *BrandKitUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(brandkit.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(brandkit.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -663,20 +654,6 @@ func (u *BrandKitUpsertOne) SetUpdatedAt(v time.Time) *BrandKitUpsertOne {
 func (u *BrandKitUpsertOne) UpdateUpdatedAt() *BrandKitUpsertOne {
 	return u.Update(func(s *BrandKitUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BrandKitUpsertOne) SetWorkspaceID(v int64) *BrandKitUpsertOne {
-	return u.Update(func(s *BrandKitUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BrandKitUpsertOne) UpdateWorkspaceID() *BrandKitUpsertOne {
-	return u.Update(func(s *BrandKitUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1033,6 +1010,9 @@ func (u *BrandKitUpsertBulk) UpdateNewValues() *BrandKitUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(brandkit.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(brandkit.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -1076,20 +1056,6 @@ func (u *BrandKitUpsertBulk) SetUpdatedAt(v time.Time) *BrandKitUpsertBulk {
 func (u *BrandKitUpsertBulk) UpdateUpdatedAt() *BrandKitUpsertBulk {
 	return u.Update(func(s *BrandKitUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BrandKitUpsertBulk) SetWorkspaceID(v int64) *BrandKitUpsertBulk {
-	return u.Update(func(s *BrandKitUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BrandKitUpsertBulk) UpdateWorkspaceID() *BrandKitUpsertBulk {
-	return u.Update(func(s *BrandKitUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

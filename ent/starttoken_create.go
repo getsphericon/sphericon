@@ -407,18 +407,6 @@ func (u *StartTokenUpsert) UpdateUpdatedAt() *StartTokenUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *StartTokenUpsert) SetWorkspaceID(v int64) *StartTokenUpsert {
-	u.Set(starttoken.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *StartTokenUpsert) UpdateWorkspaceID() *StartTokenUpsert {
-	u.SetExcluded(starttoken.FieldWorkspaceID)
-	return u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (u *StartTokenUpsert) SetUsedAt(v time.Time) *StartTokenUpsert {
 	u.Set(starttoken.FieldUsedAt, v)
@@ -456,6 +444,9 @@ func (u *StartTokenUpsertOne) UpdateNewValues() *StartTokenUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(starttoken.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(starttoken.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(starttoken.FieldIntegrationID)
@@ -514,20 +505,6 @@ func (u *StartTokenUpsertOne) SetUpdatedAt(v time.Time) *StartTokenUpsertOne {
 func (u *StartTokenUpsertOne) UpdateUpdatedAt() *StartTokenUpsertOne {
 	return u.Update(func(s *StartTokenUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *StartTokenUpsertOne) SetWorkspaceID(v int64) *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *StartTokenUpsertOne) UpdateWorkspaceID() *StartTokenUpsertOne {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -737,6 +714,9 @@ func (u *StartTokenUpsertBulk) UpdateNewValues() *StartTokenUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(starttoken.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(starttoken.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(starttoken.FieldIntegrationID)
 			}
@@ -795,20 +775,6 @@ func (u *StartTokenUpsertBulk) SetUpdatedAt(v time.Time) *StartTokenUpsertBulk {
 func (u *StartTokenUpsertBulk) UpdateUpdatedAt() *StartTokenUpsertBulk {
 	return u.Update(func(s *StartTokenUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *StartTokenUpsertBulk) SetWorkspaceID(v int64) *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *StartTokenUpsertBulk) UpdateWorkspaceID() *StartTokenUpsertBulk {
-	return u.Update(func(s *StartTokenUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

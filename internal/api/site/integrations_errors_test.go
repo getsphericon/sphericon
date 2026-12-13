@@ -74,7 +74,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an invalid config is rejected")
 
-		stored, err := env.DB.Integration.Get(ctx, testhelper.Key(id))
+		stored, err := env.Unscoped.Integration.Get(ctx, testhelper.Key(id))
 		require.NoError(t, err)
 		assert.Equal(t, fixtures.IntegrationAcmeGenericAName, stored.Name, "rejected updates changed nothing")
 
@@ -94,7 +94,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 
 		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: acme, ID: id})
 		require.NoError(t, err)
-		archived, err := env.DB.Integration.Query().Where(integration.ID(testhelper.Key(id)), integration.DiscardedAtNotNil()).Exist(ctx)
+		archived, err := env.Unscoped.Integration.Query().Where(integration.ID(testhelper.Key(id)), integration.DiscardedAtNotNil()).Exist(ctx)
 		require.NoError(t, err)
 		assert.True(t, archived, "archived, not removed")
 	})

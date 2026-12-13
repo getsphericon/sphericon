@@ -31,7 +31,7 @@ func TestAClearingOfThePostalAddressQueuedFirstRefusesTheSchedule(t *testing.T) 
 
 	require.NoError(t, errs["clear"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrPostalAddressRequired)
-	status := r.env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
+	status := r.env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).Status
 	assert.Equal(t, broadcast.StatusDraft, status)
 }
 
@@ -65,8 +65,8 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	// Its From is on a verified Sending domain of Globex: a send from another is refused (ADR 0233).
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainGlobexID).SetVerifiedAt(time.Now()).ExecX(ctx)
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetFromEmail("hello@" + fixtures.SendingDomainGlobexDomain).ExecX(ctx)
+	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainGlobexID).SetVerifiedAt(time.Now()).ExecX(ctx)
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetFromEmail("hello@" + fixtures.SendingDomainGlobexDomain).ExecX(ctx)
 	sends := testhelper.Module[*broadcasts.Module](env)
 	view := testhelper.Module[*workspaceview.UseCase](env)
 	_, err = sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastGlobexID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID)), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})

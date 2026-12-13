@@ -43,7 +43,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 		}})
 
 	require.NoError(t, errs["second click"])
-	client := env.DB
+	client := env.Unscoped
 	optOut, err := client.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(dest),
 		unsubscribes.FromSource(sendingsource.Everything()),

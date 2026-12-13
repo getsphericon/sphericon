@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // OrderMovementUpdate is the builder for updating OrderMovement entities.
@@ -36,34 +35,9 @@ func (_u *OrderMovementUpdate) SetUpdatedAt(v time.Time) *OrderMovementUpdate {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderMovementUpdate) SetWorkspaceID(v int64) *OrderMovementUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderMovementUpdate) SetNillableWorkspaceID(v *int64) *OrderMovementUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderMovementUpdate) SetWorkspace(v *Workspace) *OrderMovementUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the OrderMovementMutation object of the builder.
 func (_u *OrderMovementUpdate) Mutation() *OrderMovementMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderMovementUpdate) ClearWorkspace() *OrderMovementUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -134,35 +108,6 @@ func (_u *OrderMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ordermovement.WorkspaceTable,
-			Columns: []string{ordermovement.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ordermovement.WorkspaceTable,
-			Columns: []string{ordermovement.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -191,34 +136,9 @@ func (_u *OrderMovementUpdateOne) SetUpdatedAt(v time.Time) *OrderMovementUpdate
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *OrderMovementUpdateOne) SetWorkspaceID(v int64) *OrderMovementUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *OrderMovementUpdateOne) SetNillableWorkspaceID(v *int64) *OrderMovementUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *OrderMovementUpdateOne) SetWorkspace(v *Workspace) *OrderMovementUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the OrderMovementMutation object of the builder.
 func (_u *OrderMovementUpdateOne) Mutation() *OrderMovementMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *OrderMovementUpdateOne) ClearWorkspace() *OrderMovementUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the OrderMovementUpdate builder.
@@ -318,35 +238,6 @@ func (_u *OrderMovementUpdateOne) sqlSave(ctx context.Context) (_node *OrderMove
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ordermovement.WorkspaceTable,
-			Columns: []string{ordermovement.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   ordermovement.WorkspaceTable,
-			Columns: []string{ordermovement.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OrderMovement{config: _u.config}

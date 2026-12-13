@@ -30,7 +30,7 @@ func remindedUsers(t *testing.T, env *testhelper.TestEnv) []int64 {
 	reminders := testhelper.Queued[*events.SecondFactorReminderDue](t, env, events.NameMembershipSecondFactorReminderDue)
 	ids := make([]int64, 0, len(reminders))
 	for _, due := range reminders {
-		m, err := env.DB.Membership.Get(t.Context(), due.MembershipID)
+		m, err := env.Unscoped.Membership.Get(t.Context(), due.MembershipID)
 		require.NoError(t, err)
 		ids = append(ids, m.UserID)
 	}
@@ -41,8 +41,8 @@ func remindedUsers(t *testing.T, env *testhelper.TestEnv) []int64 {
 func remindAt(t *testing.T, env *testhelper.TestEnv, at time.Time) error {
 	t.Helper()
 	keys := testhelper.Module[*passkeys.Module](env)
-	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.DB, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return at }), func() time.Time { return at })
-	return factors.RemindDeadlines(t.Context())
+	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return at }), func() time.Time { return at })
+	return factors.RemindDeadlines(t.Context(), env.Unscoped)
 }
 
 func TestRemindDeadlinesClaimsEachGraceOnce(t *testing.T) {

@@ -74,7 +74,7 @@ func TestSiteCustomFieldUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	stored := env.DB.CustomField.GetX(t.Context(), testhelper.Key(field.ID))
+	stored := env.Unscoped.CustomField.GetX(t.Context(), testhelper.Key(field.ID))
 	assert.Equal(t, "Second", stored.Name)
 	assert.Equal(t, first.Revision+1, second.Revision)
 	assert.EqualValues(t, second.Revision, stored.Revision)
@@ -96,7 +96,7 @@ func TestSiteWebhookUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
+	stored := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 	assert.Equal(t, "https://hooks.example.com/second", stored.URL)
 	assert.NotNil(t, stored.DisabledAt, "the endpoint is off")
 }
@@ -115,7 +115,7 @@ func TestSiteIntegrationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Second")}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID)
+	stored := env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, "Second", stored.Name)
 }
 
@@ -137,7 +137,7 @@ func TestSiteContactUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	_, err = c.SiteContactsUpdate(ctx, stale, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	stored := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	assert.Equal(t, "Second City", *stored.City)
 }
 
@@ -159,7 +159,7 @@ func TestSiteBroadcastUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	_, err = c.SiteEmailBroadcastsUpdate(ctx, stale, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, "Second", stored.Name)
 }
 
@@ -180,14 +180,14 @@ func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t 
 
 	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", []string{"rule_click", "rule_tap"}
 	_, edited := c.SiteRulesUpdate(ctx, &second, params)
-	drafted := env.DB.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
+	drafted := env.Unscoped.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
 	_, reverted := c.SiteRulesRevert(ctx, siteapi.SiteRulesRevertParams(params))
 
 	require.NoError(t, edited)
 	require.NoError(t, reverted)
 	assert.Equal(t, "Second", drafted.Name)
 	assert.NotNil(t, drafted.DraftVersion(), "the edit wrote a draft")
-	stored := env.DB.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
+	stored := env.Unscoped.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
 	assert.Nil(t, stored.DraftVersion(), "the Revert dropped it")
 }
 
@@ -205,7 +205,7 @@ func TestSiteAutomationUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: asRead(read), Name: siteapi.NewOptName("Second")}, params)
 
 	require.NoError(t, err)
-	stored := env.DB.Automation.GetX(ctx, id)
+	stored := env.Unscoped.Automation.GetX(ctx, id)
 	assert.Equal(t, "Second", stored.Name)
 }
 
@@ -238,12 +238,12 @@ func TestSiteRulePublishWithoutARevisionIsRefused(t *testing.T) {
 	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.DropField("revision"))
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	before := env.DB.Rule.GetX(ctx, id)
+	before := env.Unscoped.Rule.GetX(ctx, id)
 
 	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(before.Revision)},
 		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	after := env.DB.Rule.GetX(ctx, id)
+	after := env.Unscoped.Rule.GetX(ctx, id)
 	assert.Equal(t, before.Revision, after.Revision)
 }

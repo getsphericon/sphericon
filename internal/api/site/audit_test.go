@@ -80,11 +80,11 @@ func TestAuditRoleChangeIsRecordedAndListed(t *testing.T) {
 
 func TestAuditIsNotAnEventAndHasNoSideEffectsOnProjection(t *testing.T) {
 	env := testhelper.Setup(t)
-	before, err := env.DB.Event.Query().IDs(t.Context())
+	before, err := env.Unscoped.Event.Query().IDs(t.Context())
 	require.NoError(t, err)
 	promoteMary(t, env)
 
-	after, err := env.DB.Event.Query().IDs(t.Context())
+	after, err := env.Unscoped.Event.Query().IDs(t.Context())
 	require.NoError(t, err)
 	assert.ElementsMatch(t, before, after, "an Audit entry never becomes an Event")
 }
@@ -147,7 +147,7 @@ func TestAuditWithoutLicenseStoresNothingAndChangesNoBehaviour(t *testing.T) {
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, updated.Role)
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	stored, err := env.DB.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
+	stored, err := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, stored, "nothing was stored for the change")
 
@@ -172,7 +172,7 @@ func TestAuditCursorPaginates(t *testing.T) {
 		fixtures.AcmeAuditEntryAction,
 	}, allActions, "three new entries and the fixture entry")
 	// The log lists Acme's entries newest first, which is by id.
-	stored, err := env.DB.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).Order(ent.Desc(auditentry.FieldID)).IDs(ctx)
+	stored, err := env.Unscoped.AuditEntry.Query().Where(auditentry.WorkspaceID(fixtures.AcmeID)).Order(ent.Desc(auditentry.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
 	first, err := owner.SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Limit: siteapi.NewOptInt32(2)})

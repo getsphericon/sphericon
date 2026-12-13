@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // SegmentAuthorUpdate is the builder for updating SegmentAuthor entities.
@@ -35,20 +34,6 @@ func (_u *SegmentAuthorUpdate) Where(ps ...predicate.SegmentAuthor) *SegmentAuth
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SegmentAuthorUpdate) SetUpdatedAt(v time.Time) *SegmentAuthorUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SegmentAuthorUpdate) SetWorkspaceID(v int64) *SegmentAuthorUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdate) SetNillableWorkspaceID(v *int64) *SegmentAuthorUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -192,11 +177,6 @@ func (_u *SegmentAuthorUpdate) ClearApprovedAt() *SegmentAuthorUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SegmentAuthorUpdate) SetWorkspace(v *Workspace) *SegmentAuthorUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *SegmentAuthorUpdate) SetUser(v *User) *SegmentAuthorUpdate {
 	return _u.SetUserID(v.ID)
@@ -210,12 +190,6 @@ func (_u *SegmentAuthorUpdate) SetToken(v *ApiToken) *SegmentAuthorUpdate {
 // Mutation returns the SegmentAuthorMutation object of the builder.
 func (_u *SegmentAuthorUpdate) Mutation() *SegmentAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SegmentAuthorUpdate) ClearWorkspace() *SegmentAuthorUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -328,35 +302,6 @@ func (_u *SegmentAuthorUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(segmentauthor.FieldApprovedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   segmentauthor.WorkspaceTable,
-			Columns: []string{segmentauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   segmentauthor.WorkspaceTable,
-			Columns: []string{segmentauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -440,20 +385,6 @@ type SegmentAuthorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SegmentAuthorUpdateOne) SetUpdatedAt(v time.Time) *SegmentAuthorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SegmentAuthorUpdateOne) SetWorkspaceID(v int64) *SegmentAuthorUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SegmentAuthorUpdateOne) SetNillableWorkspaceID(v *int64) *SegmentAuthorUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -597,11 +528,6 @@ func (_u *SegmentAuthorUpdateOne) ClearApprovedAt() *SegmentAuthorUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SegmentAuthorUpdateOne) SetWorkspace(v *Workspace) *SegmentAuthorUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetUser sets the "user" edge to the User entity.
 func (_u *SegmentAuthorUpdateOne) SetUser(v *User) *SegmentAuthorUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -615,12 +541,6 @@ func (_u *SegmentAuthorUpdateOne) SetToken(v *ApiToken) *SegmentAuthorUpdateOne 
 // Mutation returns the SegmentAuthorMutation object of the builder.
 func (_u *SegmentAuthorUpdateOne) Mutation() *SegmentAuthorMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SegmentAuthorUpdateOne) ClearWorkspace() *SegmentAuthorUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearUser clears the "user" edge to the User entity.
@@ -762,35 +682,6 @@ func (_u *SegmentAuthorUpdateOne) sqlSave(ctx context.Context) (_node *SegmentAu
 	}
 	if _u.mutation.ApprovedAtCleared() {
 		_spec.ClearField(segmentauthor.FieldApprovedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   segmentauthor.WorkspaceTable,
-			Columns: []string{segmentauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   segmentauthor.WorkspaceTable,
-			Columns: []string{segmentauthor.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

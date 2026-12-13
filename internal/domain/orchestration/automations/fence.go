@@ -32,7 +32,7 @@ type Fencer func(ctx context.Context, s *ent.Scoped, runID int64, effect func(co
 // nothing to commit.
 //
 // The lock needs one pool connection beyond the effect's own for the effect's duration.
-func FenceOn(client *ent.Client) Fencer {
+func FenceOn(client *ent.Unscoped) Fencer {
 	return func(ctx context.Context, s *ent.Scoped, runID int64, effect func(context.Context) error) error {
 		tx, err := client.Tx(ctx)
 		if err != nil {

@@ -18,6 +18,7 @@ func pruneCaptured(t *testing.T, env *testhelper.TestEnv, retention time.Duratio
 	t.Helper()
 	w := jobs.NewPruneWorker[jobs.PruneCapturedMessagesArgs](jobs.Deps{
 		CapturedMessages: testhelper.Module[*capturedmessages.Module](env),
+		Unscoped:         env.Unscoped,
 		Retention:        jobs.Retention{CapturedMessages: retention},
 	})
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneCapturedMessagesArgs{})))
@@ -25,7 +26,7 @@ func pruneCaptured(t *testing.T, env *testhelper.TestEnv, retention time.Duratio
 
 func capturedExists(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	return env.DB.CapturedMessage.Query().Where(capturedmessage.ID(id)).ExistX(t.Context())
+	return env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(id)).ExistX(t.Context())
 }
 
 func TestPruneCapturedMessagesDeletesTheExpiredAndKeepsTheRest(t *testing.T) {

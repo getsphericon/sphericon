@@ -72,7 +72,7 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Equal(t, got.Kind, attempt.ErrorKind)
 	assert.Contains(t, attempt.DeliveryId, "evt_test_")
 
-	row, err := env.DB.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
+	row, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.DisabledAt, "a 410 on a test does not disable the endpoint")
 	assert.Nil(t, row.Edges.Health.ConsecutiveFailures)

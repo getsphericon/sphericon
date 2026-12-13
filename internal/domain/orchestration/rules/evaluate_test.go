@@ -42,7 +42,7 @@ func ruleIDsOf(t *testing.T, env *testhelper.TestEnv, firingIDs []int64) []int64
 	t.Helper()
 	ruleIDs := make([]int64, 0, len(firingIDs))
 	for _, id := range firingIDs {
-		f := env.DB.RuleFiring.GetX(t.Context(), id)
+		f := env.Unscoped.RuleFiring.GetX(t.Context(), id)
 		ruleIDs = append(ruleIDs, f.RuleID)
 	}
 	return ruleIDs
@@ -55,7 +55,7 @@ func TestEvaluateFiresTheActiveRuleOfTheTriggerEvent(t *testing.T) {
 
 	// Globex's Rule has the same Trigger event and is not Acme's.
 	assert.Equal(t, []int64{fixtures.RuleTagClickedID}, fired)
-	firing := env.DB.RuleFiring.Query().
+	firing := env.Unscoped.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-1")).
 		OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactAliceID, firing.ContactID)
@@ -75,7 +75,7 @@ func TestEvaluateQueuesTheActionsJobOfEachFiring(t *testing.T) {
 	fired := evaluate(t, env, fixtures.ContactAliceID, "rule_click", "evt-queue")
 
 	require.Equal(t, []int64{fixtures.RuleTagClickedID}, fired)
-	firing, err := env.DB.RuleFiring.Query().
+	firing, err := env.Unscoped.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-queue")).
 		Only(t.Context())
 	require.NoError(t, err)
@@ -101,7 +101,7 @@ func TestEvaluateFiresAnEventDeliveredTwiceOnce(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.RuleTagClickedID}, first)
 	assert.Empty(t, again)
-	firing, err := env.DB.RuleFiring.Query().
+	firing, err := env.Unscoped.RuleFiring.Query().
 		Where(rulefiring.RuleID(fixtures.RuleTagClickedID), rulefiring.SourceID("evt-twice")).
 		Only(t.Context())
 	require.NoError(t, err, "one Firing of the Event")
@@ -128,7 +128,7 @@ func TestEvaluateLeavesNothingWhenTheConditionIsFalse(t *testing.T) {
 
 	assert.Equal(t, []int64{fixtures.RuleVipOnlyID}, forAlice)
 	assert.Empty(t, forBob)
-	bobs := env.DB.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactBobID), rulefiring.SourceID("evt-vip-bob")).AllX(t.Context())
+	bobs := env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactBobID), rulefiring.SourceID("evt-vip-bob")).AllX(t.Context())
 	assert.Empty(t, bobs)
 }
 
@@ -257,7 +257,7 @@ func TestEvaluateCountsTheEventThatFiredTheRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	firedFor := func(contactID int64) bool {
-		ok, err := env.DB.RuleFiring.Query().
+		ok, err := env.Unscoped.RuleFiring.Query().
 			Where(rulefiring.RuleID(fixtures.RuleSecondRevisitID), rulefiring.ContactID(contactID)).
 			Exist(ctx)
 		require.NoError(t, err)

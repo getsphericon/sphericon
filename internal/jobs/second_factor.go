@@ -6,6 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 )
 
@@ -25,13 +26,14 @@ type RemindSecondFactorWorker struct {
 	river.WorkerDefaults[RemindSecondFactorArgs]
 
 	factors *secondfactors.Module
+	ent     *ent.Unscoped
 }
 
 // NewRemindSecondFactorWorker builds the reminder sweep of the Second factors module, on its clock.
-func NewRemindSecondFactorWorker(factors *secondfactors.Module) *RemindSecondFactorWorker {
-	return &RemindSecondFactorWorker{factors: factors}
+func NewRemindSecondFactorWorker(factors *secondfactors.Module, unscoped *ent.Unscoped) *RemindSecondFactorWorker {
+	return &RemindSecondFactorWorker{factors: factors, ent: unscoped}
 }
 
 func (w *RemindSecondFactorWorker) Work(ctx context.Context, _ *river.Job[RemindSecondFactorArgs]) error {
-	return w.factors.RemindDeadlines(ctx)
+	return w.factors.RemindDeadlines(ctx, w.ent)
 }

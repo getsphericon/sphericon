@@ -66,9 +66,8 @@ func (ConsentStamp) Fields() []ent.Field {
 		field.Int64("opt_out_integration_id").
 			Optional().
 			Nillable().
-			Annotations(ScopedRef{
-				Unchecked: true,
-				Reason:    "a snapshot of the bot whose sequence numbered the observation; it outlives the Integration, whose ids are never reused",
+			Annotations(NoKey{
+				Reason: "a snapshot of the bot whose sequence numbered the observation; it outlives the Integration, whose ids are never reused",
 			}),
 		field.Int64("opt_out_sequence").
 			Optional().

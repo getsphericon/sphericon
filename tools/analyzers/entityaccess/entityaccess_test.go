@@ -20,6 +20,8 @@ func TestEntityAccess(t *testing.T) {
 		"github.com/getsphericon/sphericon/internal/mcpserver",
 		"github.com/getsphericon/sphericon/internal/api/site",
 		"github.com/getsphericon/sphericon/internal/domain/contacts/tags",
+		"github.com/getsphericon/sphericon/internal/domain/contacts/widgets",
+		"github.com/getsphericon/sphericon/internal/domain/contacts/noimport",
 		"github.com/getsphericon/sphericon/internal/domain/contacts/contacts",
 		"github.com/getsphericon/sphericon/internal/usecase/tagdeletion",
 		"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion",

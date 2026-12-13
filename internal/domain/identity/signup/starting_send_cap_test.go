@@ -25,7 +25,7 @@ func firstWorkspace(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 		Name: "Grace Hopper", Email: "grace@example.com", PasswordHash: "signed-up-hash",
 	})
 	require.NoError(t, err)
-	owned, err := env.DB.Membership.Query().Where(membership.UserID(usr.ID)).WithWorkspace().Only(t.Context())
+	owned, err := env.Unscoped.Membership.Query().Where(membership.UserID(usr.ID)).WithWorkspace().Only(t.Context())
 	require.NoError(t, err)
 	return owned.Edges.Workspace
 }

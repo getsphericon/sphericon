@@ -56,10 +56,10 @@ func TestProgressETAFallsBackToTheEffectiveRate(t *testing.T) {
 			env := setupAt(t, now)
 			ctx := t.Context()
 			f := sendingWithPending(t, env, 3)
-			env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.manual).ExecX(ctx)
-			env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
+			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.manual).ExecX(ctx)
+			env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 				SetNillableProviderMaxPerSecond(c.prov).ExecX(ctx)
-			b := env.DB.Broadcast.GetX(ctx, f.id)
+			b := env.Unscoped.Broadcast.GetX(ctx, f.id)
 
 			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), b)
 			require.NoError(t, err)
@@ -75,7 +75,7 @@ func TestProgressHasNoETAWithoutALimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	f := sendingWithPending(t, env, 3)
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.DB.Broadcast.GetX(ctx, f.id))
+	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
 	require.NoError(t, err)
 	p := detail.Progress
 	require.NotNil(t, p)
@@ -105,7 +105,7 @@ func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondItsTokens(t *test
 			f := sendingWithPending(t, env, 3)
 			env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(c.sendCap).ExecX(ctx)
 
-			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.DB.Broadcast.GetX(ctx, f.id))
+			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
 			require.NoError(t, err)
 			p := detail.Progress
 			assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
@@ -139,10 +139,10 @@ func TestProgressReportsTheLaterOfTheProviderLimitAndTheSendCap(t *testing.T) {
 			ctx := t.Context()
 			f := sendingWithPending(t, env, 3)
 			env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(c.sendCap).ExecX(ctx)
-			env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.perSecond).ExecX(ctx)
-			env.DB.Broadcast.UpdateOneID(f.id).SetLastScheduledAt(now.Add(c.lastScheduled)).ExecX(ctx)
+			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.perSecond).ExecX(ctx)
+			env.Unscoped.Broadcast.UpdateOneID(f.id).SetLastScheduledAt(now.Add(c.lastScheduled)).ExecX(ctx)
 
-			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.DB.Broadcast.GetX(ctx, f.id))
+			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
 			require.NoError(t, err)
 			p := detail.Progress
 			assert.Equal(t, c.wantLimit, p.LimitedBy)
@@ -161,9 +161,9 @@ func TestProgressCountsTheSendCapAlreadySpent(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	f := sendingWithPending(t, env, 3)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(2).ExecX(ctx)
-	env.DB.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(now).ExecX(ctx)
+	env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(now).ExecX(ctx)
 
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.DB.Broadcast.GetX(ctx, f.id))
+	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, f.id))
 	require.NoError(t, err)
 	p := detail.Progress
 	assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
@@ -179,7 +179,7 @@ func TestProgressIgnoresAStoredSendCapOnSelfhosted(t *testing.T) {
 	f := sendingWithPending(t, env, 3)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
 
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.DB.Broadcast.GetX(ctx, f.id))
+	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
 	require.NoError(t, err)
 	p := detail.Progress
 	assert.Empty(t, p.LimitedBy)
@@ -193,13 +193,13 @@ func TestDetailHasProgressOnlyWhileSending(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
+	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
 	require.NoError(t, err)
 	assert.Nil(t, sent.Progress)
 	assert.Equal(t, 11, sent.Stats.Sent)
 
 	f := sendingWithPending(t, env, 2)
-	sending, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.DB.Broadcast.GetX(ctx, f.id))
+	sending, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, f.id))
 	require.NoError(t, err)
 	require.NotNil(t, sending.Progress)
 	assert.Equal(t, sending.Stats.Pending, sending.Progress.Remaining)

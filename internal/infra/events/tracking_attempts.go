@@ -34,9 +34,11 @@ func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFi
 	return pagination.List(ctx, p, q)
 }
 
-func PruneAttempts(ctx context.Context, client *ent.Client, now time.Time, batchSize int) error {
+func PruneAttempts(ctx context.Context, unscoped *ent.Unscoped, now time.Time, batchSize int) error {
 	batch := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-attemptRetention)))
-	_, err := pruneBatches(ctx, "tracking attempts", batchSize, func(ctx context.Context) (int, error) { return client.TrackingAttempt.Delete().Where(batch).Exec(ctx) })
+	_, err := pruneBatches(ctx, "tracking attempts", batchSize, func(ctx context.Context) (int, error) {
+		return unscoped.TrackingAttempt.Delete().Where(batch).Exec(ctx)
+	})
 	return err
 }
 

@@ -146,7 +146,16 @@ func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email stri
 	if domain == "" {
 		return false, nil
 	}
-	holder, err := a.mods.JoinDomains.HolderIn(ctx, c, domain)
+	// In a bus transaction the holder is read in it; on the pool (a decision made before any
+	// transaction) the Join domains module reads it with its own access.
+	var holder *ent.JoinDomain
+	u, err := a.bus.UnscopedIn(c)
+	switch {
+	case err == nil:
+		holder, err = a.mods.JoinDomains.HolderIn(ctx, u, domain)
+	case errors.Is(err, events.ErrNotInBusTx):
+		holder, err = a.mods.JoinDomains.Holder(ctx, domain)
+	}
 	if err != nil || holder == nil {
 		return false, err
 	}

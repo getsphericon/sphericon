@@ -43,7 +43,7 @@ func TestExternalContactsCreatePersistsCustomFields(t *testing.T) {
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	stored, err := env.DB.Contact.Get(ctx, testhelper.Key(created.Response.ID))
+	stored, err := env.Unscoped.Contact.Get(ctx, testhelper.Key(created.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 }

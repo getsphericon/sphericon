@@ -90,7 +90,7 @@ func (f respondedFlow) run(t *testing.T) {
 // record is the Enrollment's record of the Step step.
 func (f respondedFlow) record(t *testing.T, runID int64, step automationstep.ID) *ent.AutomationStepRecord {
 	t.Helper()
-	found, err := f.env.DB.AutomationStepRecord.Query().
+	found, err := f.env.Unscoped.AutomationStepRecord.Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(step)).
 		Only(t.Context())
 	require.NoError(t, err, "one record of the Step")

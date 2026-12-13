@@ -113,8 +113,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		field.Int64("awaited_event_id").
 			Optional().
 			Nillable().
-			Annotations(ScopedRef{
-				Unchecked: true,
+			Annotations(NoKey{
 				Reason: "a snapshot of the Event the copy was taken from, as the Enrollment's own triggering " +
 					"Event's source id is: an Erasure may delete the Event during the wait while the copy stays",
 			}),

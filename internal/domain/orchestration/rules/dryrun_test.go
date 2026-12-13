@@ -40,10 +40,10 @@ func TestDryRunWritesAndRunsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	firingsOf := func() []int64 {
-		return env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDsX(ctx)
+		return env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDsX(ctx)
 	}
 	liamsTags := func() []int {
-		return env.DB.ContactTag.Query().Where(contacttag.ContactID(fixtures.ContactLiamID)).Select(contacttag.FieldTagID).IntsX(ctx)
+		return env.Unscoped.ContactTag.Query().Where(contacttag.ContactID(fixtures.ContactLiamID)).Select(contacttag.FieldTagID).IntsX(ctx)
 	}
 	firingsBefore := firingsOf()
 	tagsBefore := liamsTags()

@@ -35,7 +35,7 @@ func newContact(email string) *externalapi.CreateContactInput {
 // contactsWith is the addresses of the Acme Contacts that have email: the address once for each.
 func contactsWith(t *testing.T, env *testhelper.TestEnv, email string) []string {
 	t.Helper()
-	got, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(email)).Select(contact.FieldEmail).Strings(t.Context())
+	got, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(email)).Select(contact.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
 	return got
 }
@@ -43,7 +43,7 @@ func contactsWith(t *testing.T, env *testhelper.TestEnv, email string) []string 
 // keysNamed is the stored Idempotency-Keys with key as their value.
 func keysNamed(t *testing.T, env *testhelper.TestEnv, key string) []string {
 	t.Helper()
-	got, err := env.DB.IdempotencyKey.Query().Where(idempotencykey.Key(key)).Select(idempotencykey.FieldKey).Strings(t.Context())
+	got, err := env.Unscoped.IdempotencyKey.Query().Where(idempotencykey.Key(key)).Select(idempotencykey.FieldKey).Strings(t.Context())
 	require.NoError(t, err)
 	return got
 }
@@ -143,7 +143,7 @@ func TestARepeatWhileTheFirstRequestHoldsTheKeyAnswers409(t *testing.T) {
 	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
 	body := `{"email":"busy@example.com"}`
 	keys := testhelper.Module[*idempotencykeys.Module](env)
-	tokenID, err := env.DB.ApiToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
+	tokenID, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(credentials.APIToken.Parse(bearer).Prefix)).OnlyID(t.Context())
 	require.NoError(t, err)
 	address := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/contacts", strings.NewReader(body))
 	held := idempotencykeys.Request{TokenID: tokenID, Key: "busy-1", Hash: external.RequestHash(externalapi.ContactsCreateOperation, address, []byte(body))}

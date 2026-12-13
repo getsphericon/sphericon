@@ -39,7 +39,7 @@ func TestPublishingOneClientEventIdConcurrentlyStoresAndPublishesItOnce(t *testi
 	for _, err := range errs {
 		require.NoError(t, err)
 	}
-	stored, err := client.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action(action)).Only(t.Context())
+	stored, err := testhelper.UnscopedOf(client).Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action(action)).Only(t.Context())
 	require.NoError(t, err)
 	require.NotNil(t, stored.SourceID)
 	assert.Equal(t, events.NameCollected+":collect:race:evt-1", *stored.SourceID)

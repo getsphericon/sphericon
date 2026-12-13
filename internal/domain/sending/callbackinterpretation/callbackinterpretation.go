@@ -96,7 +96,7 @@ const answerTimeout = 5 * time.Second
 type Module struct {
 	// client finds the Integration an ingest key names and scopes to its Workspace, before any
 	// scope exists (docs/architecture/workspace-scoping.md, Workspace scoping).
-	client *ent.Client
+	client *ent.Unscoped
 	bus    *events.Bus
 	// integ is what the hook reads of an Integration besides its row: its Preset with the Preset's
 	// params, its hook URL, the confirmation of a subscription its provider asks for, and the bot
@@ -115,7 +115,7 @@ type Module struct {
 // System events are published through, the Integrations module, Outbound send, whose messages
 // the facts land on, the Preset engine a request runs through, the chats of the Telegram bots
 // and the Instance clock the hook reads.
-func New(client *ent.Client, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, engine *preset.Engine, chats *bindings.Chats, now func() time.Time) *Module {
+func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, engine *preset.Engine, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
 		client: client, bus: bus, integ: integ, out: out,
 		engine: engine, chats: chats, now: now,

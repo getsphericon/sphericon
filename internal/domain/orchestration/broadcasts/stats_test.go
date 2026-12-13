@@ -81,7 +81,7 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, first))
 	assert.Equal(t, broadcast.StatusSending, d.broadcastRow().Status, "a claimed send is still pending")
 
-	d.env.DB.OutboundMessage.Update().Where(outboundmessage.BroadcastRecipientID(second)).SetStatus(outboundmessage.StatusSent).ExecX(d.t.Context()) // the claimed send ends
+	d.env.Unscoped.OutboundMessage.Update().Where(outboundmessage.BroadcastRecipientID(second)).SetStatus(outboundmessage.StatusSent).ExecX(d.t.Context()) // the claimed send ends
 	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, fixtures.BroadcastSendingID))
 	assert.Equal(t, broadcast.StatusSent, d.broadcastRow().Status)
 	assert.NotNil(t, d.broadcastRow().SentAt)

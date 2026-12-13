@@ -253,8 +253,8 @@ func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *te
 
 		// Create a row by planting a copy of Globex's (no unique clash with Acme's rows),
 		// pointing its references at Acme rows.
-		remap := func(entity string, _ int64) int64 { return firstID(ctx, t, env.DB, entities, entity, acme) }
-		_, err = e.Replant(ctx, s, foreign[0], remap)
+		remap := remapInto(ctx, t, env.DB, entities, acme)
+		_, err = e.Replant(ctx, s, foreign[0], ent.ReplantCreate, remap)
 		require.NoError(t, err, e.Name)
 		// The planted row has the newest id; a fixture row may have rows that stand on it.
 		ids, err = e.IDs(ctx, env.DB, acme)

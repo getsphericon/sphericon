@@ -467,18 +467,6 @@ func (u *RuleAuthorUpsert) UpdateUpdatedAt() *RuleAuthorUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleAuthorUpsert) SetWorkspaceID(v int64) *RuleAuthorUpsert {
-	u.Set(ruleauthor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleAuthorUpsert) UpdateWorkspaceID() *RuleAuthorUpsert {
-	u.SetExcluded(ruleauthor.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *RuleAuthorUpsert) SetUserID(v int64) *RuleAuthorUpsert {
 	u.Set(ruleauthor.FieldUserID, v)
@@ -625,6 +613,9 @@ func (u *RuleAuthorUpsertOne) UpdateNewValues() *RuleAuthorUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(ruleauthor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(ruleauthor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.RuleID(); exists {
 			s.SetIgnore(ruleauthor.FieldRuleID)
 		}
@@ -673,20 +664,6 @@ func (u *RuleAuthorUpsertOne) SetUpdatedAt(v time.Time) *RuleAuthorUpsertOne {
 func (u *RuleAuthorUpsertOne) UpdateUpdatedAt() *RuleAuthorUpsertOne {
 	return u.Update(func(s *RuleAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleAuthorUpsertOne) SetWorkspaceID(v int64) *RuleAuthorUpsertOne {
-	return u.Update(func(s *RuleAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleAuthorUpsertOne) UpdateWorkspaceID() *RuleAuthorUpsertOne {
-	return u.Update(func(s *RuleAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *RuleAuthorUpsertBulk) UpdateNewValues() *RuleAuthorUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(ruleauthor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(ruleauthor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.RuleID(); exists {
 				s.SetIgnore(ruleauthor.FieldRuleID)
 			}
@@ -1071,20 +1051,6 @@ func (u *RuleAuthorUpsertBulk) SetUpdatedAt(v time.Time) *RuleAuthorUpsertBulk {
 func (u *RuleAuthorUpsertBulk) UpdateUpdatedAt() *RuleAuthorUpsertBulk {
 	return u.Update(func(s *RuleAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleAuthorUpsertBulk) SetWorkspaceID(v int64) *RuleAuthorUpsertBulk {
-	return u.Update(func(s *RuleAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleAuthorUpsertBulk) UpdateWorkspaceID() *RuleAuthorUpsertBulk {
-	return u.Update(func(s *RuleAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

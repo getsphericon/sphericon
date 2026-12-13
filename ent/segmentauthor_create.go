@@ -467,18 +467,6 @@ func (u *SegmentAuthorUpsert) UpdateUpdatedAt() *SegmentAuthorUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentAuthorUpsert) SetWorkspaceID(v int64) *SegmentAuthorUpsert {
-	u.Set(segmentauthor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentAuthorUpsert) UpdateWorkspaceID() *SegmentAuthorUpsert {
-	u.SetExcluded(segmentauthor.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *SegmentAuthorUpsert) SetUserID(v int64) *SegmentAuthorUpsert {
 	u.Set(segmentauthor.FieldUserID, v)
@@ -625,6 +613,9 @@ func (u *SegmentAuthorUpsertOne) UpdateNewValues() *SegmentAuthorUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(segmentauthor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(segmentauthor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.SegmentID(); exists {
 			s.SetIgnore(segmentauthor.FieldSegmentID)
 		}
@@ -673,20 +664,6 @@ func (u *SegmentAuthorUpsertOne) SetUpdatedAt(v time.Time) *SegmentAuthorUpsertO
 func (u *SegmentAuthorUpsertOne) UpdateUpdatedAt() *SegmentAuthorUpsertOne {
 	return u.Update(func(s *SegmentAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentAuthorUpsertOne) SetWorkspaceID(v int64) *SegmentAuthorUpsertOne {
-	return u.Update(func(s *SegmentAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentAuthorUpsertOne) UpdateWorkspaceID() *SegmentAuthorUpsertOne {
-	return u.Update(func(s *SegmentAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *SegmentAuthorUpsertBulk) UpdateNewValues() *SegmentAuthorUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(segmentauthor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(segmentauthor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.SegmentID(); exists {
 				s.SetIgnore(segmentauthor.FieldSegmentID)
 			}
@@ -1071,20 +1051,6 @@ func (u *SegmentAuthorUpsertBulk) SetUpdatedAt(v time.Time) *SegmentAuthorUpsert
 func (u *SegmentAuthorUpsertBulk) UpdateUpdatedAt() *SegmentAuthorUpsertBulk {
 	return u.Update(func(s *SegmentAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SegmentAuthorUpsertBulk) SetWorkspaceID(v int64) *SegmentAuthorUpsertBulk {
-	return u.Update(func(s *SegmentAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SegmentAuthorUpsertBulk) UpdateWorkspaceID() *SegmentAuthorUpsertBulk {
-	return u.Update(func(s *SegmentAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

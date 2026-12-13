@@ -63,7 +63,7 @@ func reasonsBySource(t *testing.T, env *testhelper.TestEnv, automationID, contac
 // byOrdinal is the Contact's Enrollments in the Automation, the first first.
 func byOrdinal(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
 	t.Helper()
-	runs, err := env.DB.AutomationRun.Query().
+	runs, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		Order(ent.Asc(automationrun.FieldOrdinal)).
 		All(t.Context())

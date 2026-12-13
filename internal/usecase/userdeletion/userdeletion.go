@@ -130,7 +130,11 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 	if err != nil {
 		return err
 	}
-	owned, err := uc.memberships.SoleOwnershipIn(ctx, tx, userID)
+	unscoped, err := uc.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	owned, err := uc.memberships.SoleOwnershipIn(ctx, unscoped, userID)
 	if err != nil {
 		return err
 	}

@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // IdentitySecretUpdate is the builder for updating IdentitySecret entities.
@@ -36,20 +35,6 @@ func (_u *IdentitySecretUpdate) SetUpdatedAt(v time.Time) *IdentitySecretUpdate 
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IdentitySecretUpdate) SetWorkspaceID(v int64) *IdentitySecretUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IdentitySecretUpdate) SetNillableWorkspaceID(v *int64) *IdentitySecretUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_u *IdentitySecretUpdate) SetSecretEncrypted(v string) *IdentitySecretUpdate {
 	_u.mutation.SetSecretEncrypted(v)
@@ -64,20 +49,9 @@ func (_u *IdentitySecretUpdate) SetNillableSecretEncrypted(v *string) *IdentityS
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IdentitySecretUpdate) SetWorkspace(v *Workspace) *IdentitySecretUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the IdentitySecretMutation object of the builder.
 func (_u *IdentitySecretUpdate) Mutation() *IdentitySecretMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IdentitySecretUpdate) ClearWorkspace() *IdentitySecretUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -148,35 +122,6 @@ func (_u *IdentitySecretUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.SecretEncrypted(); ok {
 		_spec.SetField(identitysecret.FieldSecretEncrypted, field.TypeString, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   identitysecret.WorkspaceTable,
-			Columns: []string{identitysecret.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   identitysecret.WorkspaceTable,
-			Columns: []string{identitysecret.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -205,20 +150,6 @@ func (_u *IdentitySecretUpdateOne) SetUpdatedAt(v time.Time) *IdentitySecretUpda
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *IdentitySecretUpdateOne) SetWorkspaceID(v int64) *IdentitySecretUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *IdentitySecretUpdateOne) SetNillableWorkspaceID(v *int64) *IdentitySecretUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_u *IdentitySecretUpdateOne) SetSecretEncrypted(v string) *IdentitySecretUpdateOne {
 	_u.mutation.SetSecretEncrypted(v)
@@ -233,20 +164,9 @@ func (_u *IdentitySecretUpdateOne) SetNillableSecretEncrypted(v *string) *Identi
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *IdentitySecretUpdateOne) SetWorkspace(v *Workspace) *IdentitySecretUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the IdentitySecretMutation object of the builder.
 func (_u *IdentitySecretUpdateOne) Mutation() *IdentitySecretMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *IdentitySecretUpdateOne) ClearWorkspace() *IdentitySecretUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the IdentitySecretUpdate builder.
@@ -346,35 +266,6 @@ func (_u *IdentitySecretUpdateOne) sqlSave(ctx context.Context) (_node *Identity
 	}
 	if value, ok := _u.mutation.SecretEncrypted(); ok {
 		_spec.SetField(identitysecret.FieldSecretEncrypted, field.TypeString, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   identitysecret.WorkspaceTable,
-			Columns: []string{identitysecret.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   identitysecret.WorkspaceTable,
-			Columns: []string{identitysecret.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &IdentitySecret{config: _u.config}

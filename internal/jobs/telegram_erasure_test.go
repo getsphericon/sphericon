@@ -45,7 +45,7 @@ func TestErasingABoundContactRemovesTheStampOfItsReturn(t *testing.T) {
 
 	eraseContact(t, env, fixtures.ContactTelegramErasableID)
 
-	stamps := env.DB.ConsentStamp.Query().Where(consentstamp.Destination("801002")).IDsX(ctx)
+	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination("801002")).IDsX(ctx)
 	assert.Empty(t, stamps, "no consent stamp keeps the user id")
 }
 
@@ -68,7 +68,7 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	require.Equal(t, []string{textLink}, trackedURLs)
 	clicked := follow(t, env, text[0], browserUA)
 	require.Equal(t, http.StatusFound, clicked.Code)
-	tokens := env.DB.StartToken.Query().Where(starttoken.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
+	tokens := env.Unscoped.StartToken.Query().Where(starttoken.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
 	require.NotEmpty(t, tokens)
 
 	sent, clickedEvent, bound := int64(fixtures.EventTelegramErasableSentID), int64(fixtures.EventTelegramErasableClickedID), int64(fixtures.EventTelegramErasableBoundID)
@@ -78,25 +78,25 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 
 	eraseContact(t, env, fixtures.ContactTelegramErasableID)
 
-	bindingsLeft := env.DB.Binding.Query().Where(binding.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
+	bindingsLeft := env.Unscoped.Binding.Query().Where(binding.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
 	assert.Empty(t, bindingsLeft, "no Binding")
-	tokensLeft := env.DB.StartToken.Query().Where(starttoken.Or(
+	tokensLeft := env.Unscoped.StartToken.Query().Where(starttoken.Or(
 		starttoken.ContactID(fixtures.ContactTelegramErasableID), starttoken.IDIn(tokens...))).IDsX(ctx)
 	assert.Empty(t, tokensLeft, "no Start token")
 	followed := follow(t, env, text[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
-	linksLeft := env.DB.TrackedLink.Query().Where(trackedlink.URL(textLink)).IDsX(ctx)
+	linksLeft := env.Unscoped.TrackedLink.Query().Where(trackedlink.URL(textLink)).IDsX(ctx)
 	assert.Empty(t, linksLeft)
-	assert.False(t, env.DB.Event.Query().Where(event.ID(received)).ExistX(ctx), "the person's words are gone")
-	assert.True(t, env.DB.Event.Query().Where(event.ID(otherReceived)).ExistX(ctx), "another Contact's stay")
+	assert.False(t, env.Unscoped.Event.Query().Where(event.ID(received)).ExistX(ctx), "the person's words are gone")
+	assert.True(t, env.Unscoped.Event.Query().Where(event.ID(otherReceived)).ExistX(ctx), "another Contact's stay")
 	for _, id := range []int64{sent, clickedEvent, bound} {
-		e := env.DB.Event.GetX(ctx, id)
+		e := env.Unscoped.Event.GetX(ctx, id)
 		assert.Nilf(t, e.ContactID, "%s keeps no Contact", e.Action)
 		assert.Nilf(t, e.Email, "%s keeps no email", e.Action)
 		assert.Nilf(t, e.URL, "%s keeps no url", e.Action)
 		assert.Emptyf(t, e.Properties, "%s keeps no Destination or url", e.Action)
 	}
-	kept, err := env.DB.Unsubscribe.Query().Where(unsubscribe.Destination("801001"), unsubscribe.ChannelEQ(channels.Telegram)).Only(ctx)
+	kept, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination("801001"), unsubscribe.ChannelEQ(channels.Telegram)).Only(ctx)
 	require.NoError(t, err, "the opt-out stays")
 	assert.Nil(t, kept.ContactID, "detached from the Contact")
 
@@ -115,17 +115,17 @@ func TestErasingAContactRemovesTheBindingsAndStartTokensOfItsVisitors(t *testing
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	const emmaID, emmaPhone = 101, 101
-	visitorBindings := env.DB.Binding.Query().Where(binding.VisitorID(emmaPhone)).IDsX(ctx)
+	visitorBindings := env.Unscoped.Binding.Query().Where(binding.VisitorID(emmaPhone)).IDsX(ctx)
 	require.NotEmpty(t, visitorBindings)
-	require.True(t, env.DB.StartToken.Query().Where(starttoken.ID(fixtures.StartTokenEmmaPhoneOpenID)).ExistX(ctx))
+	require.True(t, env.Unscoped.StartToken.Query().Where(starttoken.ID(fixtures.StartTokenEmmaPhoneOpenID)).ExistX(ctx))
 
 	eraseContact(t, env, emmaID)
 
-	bindingsLeft := env.DB.Binding.Query().Where(binding.Or(binding.VisitorID(emmaPhone), binding.IDIn(visitorBindings...))).IDsX(ctx)
+	bindingsLeft := env.Unscoped.Binding.Query().Where(binding.Or(binding.VisitorID(emmaPhone), binding.IDIn(visitorBindings...))).IDsX(ctx)
 	assert.Empty(t, bindingsLeft, "the Visitor's Binding")
-	tokensLeft := env.DB.StartToken.Query().Where(starttoken.Or(
+	tokensLeft := env.Unscoped.StartToken.Query().Where(starttoken.Or(
 		starttoken.VisitorID(emmaPhone), starttoken.ID(fixtures.StartTokenEmmaPhoneOpenID))).IDsX(ctx)
 	assert.Empty(t, tokensLeft, "the Visitor's Start token")
-	liamBound := env.DB.Binding.Query().Where(binding.ID(fixtures.BindingLiamID)).ExistX(ctx)
+	liamBound := env.Unscoped.Binding.Query().Where(binding.ID(fixtures.BindingLiamID)).ExistX(ctx)
 	assert.True(t, liamBound, "another Contact's Binding stays")
 }

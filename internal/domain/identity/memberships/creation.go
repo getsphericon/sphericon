@@ -45,9 +45,8 @@ func (ms *Module) CreateWorkspaceIn(ctx context.Context, tx *ent.Client, in Crea
 	if err != nil {
 		return nil, err
 	}
-	err = tx.Membership.Create().
+	err = tx.Scoped(ws.ID).Membership().Create().
 		SetUserID(creator.ID).
-		SetWorkspaceID(ws.ID).
 		SetRole(membership.RoleOwner).
 		SetSource(membership.SourceCreator).
 		Exec(ctx)

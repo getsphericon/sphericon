@@ -18,7 +18,7 @@ import (
 func TestCreateRefusesADomainTheWorkspaceKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := sendingdomains.New(env.DB, env.Bus, env.Cipher, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).
+	_, err := sendingdomains.New(env.Unscoped, env.Bus, env.Cipher, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now).
 		Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), sendingdomains.CreateInput{Domain: fixtures.SendingDomainLaunchDomain})
 
 	require.ErrorIs(t, err, sendingdomains.ErrAlreadyExists)

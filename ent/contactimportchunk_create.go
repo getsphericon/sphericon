@@ -310,18 +310,6 @@ func (u *ContactImportChunkUpsert) UpdateUpdatedAt() *ContactImportChunkUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportChunkUpsert) SetWorkspaceID(v int64) *ContactImportChunkUpsert {
-	u.Set(contactimportchunk.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportChunkUpsert) UpdateWorkspaceID() *ContactImportChunkUpsert {
-	u.SetExcluded(contactimportchunk.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -341,6 +329,9 @@ func (u *ContactImportChunkUpsertOne) UpdateNewValues() *ContactImportChunkUpser
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contactimportchunk.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(contactimportchunk.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.ContactImportID(); exists {
 			s.SetIgnore(contactimportchunk.FieldContactImportID)
@@ -393,20 +384,6 @@ func (u *ContactImportChunkUpsertOne) SetUpdatedAt(v time.Time) *ContactImportCh
 func (u *ContactImportChunkUpsertOne) UpdateUpdatedAt() *ContactImportChunkUpsertOne {
 	return u.Update(func(s *ContactImportChunkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportChunkUpsertOne) SetWorkspaceID(v int64) *ContactImportChunkUpsertOne {
-	return u.Update(func(s *ContactImportChunkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportChunkUpsertOne) UpdateWorkspaceID() *ContactImportChunkUpsertOne {
-	return u.Update(func(s *ContactImportChunkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -595,6 +572,9 @@ func (u *ContactImportChunkUpsertBulk) UpdateNewValues() *ContactImportChunkUpse
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contactimportchunk.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(contactimportchunk.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.ContactImportID(); exists {
 				s.SetIgnore(contactimportchunk.FieldContactImportID)
 			}
@@ -647,20 +627,6 @@ func (u *ContactImportChunkUpsertBulk) SetUpdatedAt(v time.Time) *ContactImportC
 func (u *ContactImportChunkUpsertBulk) UpdateUpdatedAt() *ContactImportChunkUpsertBulk {
 	return u.Update(func(s *ContactImportChunkUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportChunkUpsertBulk) SetWorkspaceID(v int64) *ContactImportChunkUpsertBulk {
-	return u.Update(func(s *ContactImportChunkUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportChunkUpsertBulk) UpdateWorkspaceID() *ContactImportChunkUpsertBulk {
-	return u.Update(func(s *ContactImportChunkUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

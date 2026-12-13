@@ -144,7 +144,7 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{"qa@test.dev"}, recipients)
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status, "a test send does not touch the lifecycle")
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status, "a test send does not touch the lifecycle")
 }
 
 // An email Test send through a Test inbox answers that the preview was captured there, not sent to
@@ -244,8 +244,8 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = author.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
-	assert.Equal(t, broadcast.StatusScheduled, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusScheduled, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Status)
 
 	// emails:send is a different lock.
 	emailer := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
@@ -264,7 +264,7 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	b, err = sender.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastStatusDraft, b.Response.Status)
-	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).ScheduledAt)
+	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).ScheduledAt)
 }
 
 func TestExternalBroadcastScheduleRefusesWhatCannotBeScheduled(t *testing.T) {
@@ -319,7 +319,7 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	assert.Equal(t, fixtures.BroadcastGlobexName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastGlobexID).Name, "the foreign broadcast is untouched")
+	assert.Equal(t, fixtures.BroadcastGlobexName, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexID).Name, "the foreign broadcast is untouched")
 }
 
 // An archived Segment leaves new work: a draft cannot be pointed at it, and a refused call
@@ -328,7 +328,7 @@ func TestExternalBroadcastSegmentRefusesAnArchivedSegment(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 
 	_, err := c.BroadcastsSetSegment(ctx,
 		&externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentArchivedID)},
@@ -336,7 +336,7 @@ func TestExternalBroadcastSegmentRefusesAnArchivedSegment(t *testing.T) {
 	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, problem.Detail.Value, fixtures.SegmentArchivedName, "the refusal names the archived Segment")
 
-	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, before.SegmentID, after.SegmentID)
 }
 
@@ -357,12 +357,12 @@ func TestExternalBroadcastSegmentRefusesAForeignSegment(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID
+	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID
 
 	_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentGlobexID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, before, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID)
+	assert.Equal(t, before, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SegmentID)
 }
 
 // Cancel ends a sending Broadcast with the write scope alone (ADR 0150): it only narrows reach. The
@@ -403,5 +403,5 @@ func TestExternalBroadcastCancelRefusesWhatIsNotSending(t *testing.T) {
 	}
 	_, err = c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
 }

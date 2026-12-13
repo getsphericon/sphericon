@@ -34,20 +34,20 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: inbox.ID})
 	require.NoError(t, err)
 
-	liam := env.DB.Contact.GetX(ctx, fixtures.ContactLiamID)
+	liam := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
 	runID := int64(fixtures.AutomationRunJobsSingleEmailLiamID)
 	queueStep(t, env, runID)
 
 	env.RunQueuedSteps(t, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)))
 
-	assert.Equal(t, automationrun.StatusCompleted, env.DB.AutomationRun.GetX(ctx, runID).Status)
-	kept := env.DB.CapturedMessage.Query().
+	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
+	kept := env.Unscoped.CapturedMessage.Query().
 		Where(capturedmessage.Recipient(*liam.Email), capturedmessage.SurfaceEQ(capturedmessage.SurfaceAutomation)).
 		OnlyX(ctx)
 	assert.True(t, kept.FromUnverified, "the From is not on a verified Sending domain, and it was sent all the same")
 	assert.Equal(t, "Hi "+*liam.FirstName, kept.Subject)
 	require.NotNil(t, kept.OutboundMessageID)
-	sent := env.DB.OutboundMessage.GetX(ctx, *kept.OutboundMessageID)
+	sent := env.Unscoped.OutboundMessage.GetX(ctx, *kept.OutboundMessageID)
 	assert.Equal(t, outboundmessage.StatusSent, sent.Status)
 	assert.True(t, sent.Captured)
 }

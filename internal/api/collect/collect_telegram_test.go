@@ -30,7 +30,7 @@ func startLink(t *testing.T, env *testhelper.TestEnv, visitorID string) *collect
 // lists them.
 func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi.SiteBindingResource {
 	t.Helper()
-	contact := env.DB.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(email)).OnlyX(t.Context())
+	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(email)).OnlyX(t.Context())
 	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contact.ID),
 	})
@@ -51,8 +51,8 @@ func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThe
 	env.IdentifyVisitor(t, "dev-tg", "tracker.person@example.com")
 
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
-	vis := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-tg")).OnlyX(t.Context())
-	owned := env.DB.Binding.Query().Where(binding.Destination("6001")).OnlyX(t.Context())
+	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-tg")).OnlyX(t.Context())
+	owned := env.Unscoped.Binding.Query().Where(binding.Destination("6001")).OnlyX(t.Context())
 	require.NotNil(t, owned.VisitorID)
 	assert.Equal(t, vis.ID, *owned.VisitorID, "the chat is the Visitor's")
 	assert.Nil(t, owned.ContactID)
@@ -71,7 +71,7 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 	env.IdentifyVisitor(t, "dev-after", "after.person@example.com")
 	env.StartTelegram(t, bot, 2, 6002, startLink(t, env, "dev-after").URL)
 
-	owned := env.DB.Binding.Query().Where(binding.Destination("6002")).OnlyX(t.Context())
+	owned := env.Unscoped.Binding.Query().Where(binding.Destination("6002")).OnlyX(t.Context())
 	assert.Nil(t, owned.ContactID)
 	chats := contactChats(t, env, "after.person@example.com")
 	assert.Empty(t, chats)
@@ -82,12 +82,12 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	before := env.DB.StartToken.Query().IDsX(t.Context())
+	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
 
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	issued := env.DB.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
+	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued, "no token is issued")
 }
 
@@ -115,14 +115,14 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 	env.MakeDefaultTelegram(t, bot)
 	env.StartTelegram(t, bot, 8, 6005, startLink(t, env, "dev-same").URL)
 	env.IdentifyVisitor(t, "dev-same", "same.person@example.com")
-	contact := env.DB.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email("same.person@example.com")).OnlyX(t.Context())
+	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email("same.person@example.com")).OnlyX(t.Context())
 
 	env.BindTelegram(t, bot, contact.ID, 6005, 9)
 
 	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 	assert.Empty(t, unbound)
 	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": contact.ID})
-	chat := env.DB.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
 	assert.Equal(t, contact.ID, lo.FromPtr(chat.ContactID))
 	chats := contactChats(t, env, "same.person@example.com")
 	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return testhelper.Key(c.ID) })

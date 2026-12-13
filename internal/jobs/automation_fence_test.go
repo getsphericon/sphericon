@@ -84,7 +84,7 @@ type realEnv struct {
 func newRealEnv(t *testing.T) *realEnv {
 	t.Helper()
 	env := testhelper.Setup(t, testhelper.Committed())
-	return &realEnv{env: env, client: env.DB, scoped: env.DB.Scoped(fixtures.AcmeID), fence: automations.FenceOn(env.DB)}
+	return &realEnv{env: env, client: env.DB, scoped: env.DB.Scoped(fixtures.AcmeID), fence: automations.FenceOn(env.Unscoped)}
 }
 
 // bus is the env's bus.
@@ -122,7 +122,7 @@ func (e *realEnv) enrolledNow(t *testing.T, automationID, contactID int64) int64
 	made, err := e.enrollments().EnrollOnRule(ctx, e.scoped, in)
 	require.NoError(t, err)
 	require.True(t, made.Enrolled)
-	run, err := e.client.AutomationRun.Query().
+	run, err := e.env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(automationID), automationrun.ContactID(contactID)).
 		Only(ctx)
 	require.NoError(t, err)
@@ -137,7 +137,7 @@ func (e *realEnv) runRowIsLocked(t *testing.T, runID int64) bool {
 	tx, err := e.client.Tx(ctx)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.AutomationRun.Query().Where(automationrun.ID(runID)).
+	_, err = testhelper.UnscopedOf(tx.Client()).AutomationRun.Query().Where(automationrun.ID(runID)).
 		ForUpdate(entsql.WithLockAction(entsql.NoWait)).IDs(ctx)
 	return err != nil
 }
@@ -181,7 +181,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	require.NoError(t, got.err)
 	assert.True(t, got.afterTheSend, "the exit returned only after the send had finished")
 	assert.True(t, got.ended)
-	assert.Equal(t, automationrun.StatusExited, e.client.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	recipients := bs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "exactly one mail for the step")
 
@@ -206,7 +206,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 		close(started)
 		<-gate
 	}
-	slack := testhelper.LatestSteps(ctx, t, e.env.DB, fixtures.AutomationNotifySlackID)
+	slack := testhelper.LatestSteps(ctx, t, e.env.Unscoped, fixtures.AutomationNotifySlackID)
 	// A wait after the call keeps the Enrollment active once the call moves it on, for the exit.
 	steps := automationstep.Root(automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{
 		Name: "notify",
@@ -220,7 +220,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	_, err = mod.Publish(ctx, e.scoped, fixtures.AutomationNotifySlackID, testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID))
 	require.NoError(t, err)
 	runID := e.enrolledNow(t, fixtures.AutomationNotifySlackID, fixtures.ContactAliceID)
-	w := jobs.NewRunHTTPStepWorker(e.client, automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now), lowestDraw)
+	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)
 	workDone := make(chan error, 1)
@@ -245,7 +245,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	require.NoError(t, workErr)
 	exitErr := testhelper.Receive(t, exited, "the exit finishes")
 	require.NoError(t, exitErr)
-	assert.Equal(t, automationrun.StatusExited, e.client.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.StatusExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
 	bodies := callBodies(rcv.received())
 	assert.Equal(t, []string{`{"ok":true}`}, bodies, "exactly one call for the step")
 }

@@ -33,7 +33,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	require.True(t, validation.IsRefusal(out.Err), "the refusal ends the job")
-	msg := env.DB.OutboundMessage.Query().
+	msg := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.Destination(fixtures.ContactAliceEmail), outboundmessage.KindEQ(outboundmessage.KindConfirmation)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
 }
@@ -53,7 +53,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 
 	assert.Positive(t, out.Wait, "the job waits on the hold")
 	require.NoError(t, out.Err)
-	failed := env.DB.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactAliceEmail),
+	failed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactAliceEmail),
 		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.StatusEQ(outboundmessage.StatusFailed)).ExistX(ctx)
 	assert.False(t, failed)
 }

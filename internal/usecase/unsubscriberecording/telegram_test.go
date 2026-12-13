@@ -36,7 +36,7 @@ func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t 
 	err := testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), link)
 
 	require.NoError(t, err)
-	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
+	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
 	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(optOut.ContactID), "the opt-out holds the link's Contact, though Alice was Bound first")
 	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
 	byContact := lo.KeyBy(unsubscribed, func(e *events.TelegramUnsubscribed) int64 { return e.ContactID })

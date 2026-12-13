@@ -67,7 +67,7 @@ func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	ctx := t.Context()
-	env.DB.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).
 		SetBody(`<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`).ExecX(ctx)
 
 	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID})

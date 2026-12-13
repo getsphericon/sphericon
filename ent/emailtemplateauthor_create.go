@@ -467,18 +467,6 @@ func (u *EmailTemplateAuthorUpsert) UpdateUpdatedAt() *EmailTemplateAuthorUpsert
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateAuthorUpsert) SetWorkspaceID(v int64) *EmailTemplateAuthorUpsert {
-	u.Set(emailtemplateauthor.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateAuthorUpsert) UpdateWorkspaceID() *EmailTemplateAuthorUpsert {
-	u.SetExcluded(emailtemplateauthor.FieldWorkspaceID)
-	return u
-}
-
 // SetUserID sets the "user_id" field.
 func (u *EmailTemplateAuthorUpsert) SetUserID(v int64) *EmailTemplateAuthorUpsert {
 	u.Set(emailtemplateauthor.FieldUserID, v)
@@ -625,6 +613,9 @@ func (u *EmailTemplateAuthorUpsertOne) UpdateNewValues() *EmailTemplateAuthorUps
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(emailtemplateauthor.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(emailtemplateauthor.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.EmailTemplateID(); exists {
 			s.SetIgnore(emailtemplateauthor.FieldEmailTemplateID)
 		}
@@ -673,20 +664,6 @@ func (u *EmailTemplateAuthorUpsertOne) SetUpdatedAt(v time.Time) *EmailTemplateA
 func (u *EmailTemplateAuthorUpsertOne) UpdateUpdatedAt() *EmailTemplateAuthorUpsertOne {
 	return u.Update(func(s *EmailTemplateAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateAuthorUpsertOne) SetWorkspaceID(v int64) *EmailTemplateAuthorUpsertOne {
-	return u.Update(func(s *EmailTemplateAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateAuthorUpsertOne) UpdateWorkspaceID() *EmailTemplateAuthorUpsertOne {
-	return u.Update(func(s *EmailTemplateAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1022,6 +999,9 @@ func (u *EmailTemplateAuthorUpsertBulk) UpdateNewValues() *EmailTemplateAuthorUp
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(emailtemplateauthor.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(emailtemplateauthor.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.EmailTemplateID(); exists {
 				s.SetIgnore(emailtemplateauthor.FieldEmailTemplateID)
 			}
@@ -1071,20 +1051,6 @@ func (u *EmailTemplateAuthorUpsertBulk) SetUpdatedAt(v time.Time) *EmailTemplate
 func (u *EmailTemplateAuthorUpsertBulk) UpdateUpdatedAt() *EmailTemplateAuthorUpsertBulk {
 	return u.Update(func(s *EmailTemplateAuthorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *EmailTemplateAuthorUpsertBulk) SetWorkspaceID(v int64) *EmailTemplateAuthorUpsertBulk {
-	return u.Update(func(s *EmailTemplateAuthorUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *EmailTemplateAuthorUpsertBulk) UpdateWorkspaceID() *EmailTemplateAuthorUpsertBulk {
-	return u.Update(func(s *EmailTemplateAuthorUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

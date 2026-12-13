@@ -33,7 +33,7 @@ func TestAnOlderUpdateOfTheSameBotChangesNothing(t *testing.T) {
 	// Within one bot the update_id orders, whatever the dates say.
 	post(t, env, bot, testhelper.TelegramMessageAt(100, user, date+60, "/start"))
 	stopped := optedOut(t, env, user)
-	superseded := env.DB.Event.Query().Where(
+	superseded := env.Unscoped.Event.Query().Where(
 		event.ContactID(fixtures.ContactLiamID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(t.Context())
 	assert.True(t, stopped, "update 100 came before the stop in 101")

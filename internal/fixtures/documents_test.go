@@ -33,7 +33,7 @@ func TestFixtureTemplateBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	rows := env.DB.EmailTemplate.Query().AllX(ctx)
+	rows := env.Unscoped.EmailTemplate.Query().AllX(ctx)
 	require.NotEmpty(t, rows)
 
 	messages := make([]authored, 0, len(rows))
@@ -49,7 +49,7 @@ func TestFixtureBroadcastBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	rows := env.DB.Broadcast.Query().Where(broadcast.ChannelEQ(channels.Email)).AllX(ctx)
+	rows := env.Unscoped.Broadcast.Query().Where(broadcast.ChannelEQ(channels.Email)).AllX(ctx)
 	require.NotEmpty(t, rows)
 
 	messages := make([]authored, 0, len(rows))
@@ -69,7 +69,7 @@ func TestFixtureAutomationStepBodiesAreTheRenderOfTheirDocuments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	messages := emailSteps(env.DB.AutomationVersion.Query().AllX(ctx))
+	messages := emailSteps(env.Unscoped.AutomationVersion.Query().AllX(ctx))
 	require.NotEmpty(t, messages)
 	rewriteStepBodies(t, requireBodiesAreRenders(t, "automation_versions.yml", messages))
 }

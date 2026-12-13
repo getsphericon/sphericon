@@ -47,10 +47,10 @@ func TestAHistoricEventPassingTheTriggerFilterEnrollsNoOne(t *testing.T) {
 	live := triggersOn(t, env, "order.completed")
 	liveContacts := lo.Map(live, func(args jobs.EvaluateTriggerArgs, _ int) int64 { return args.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, liveContacts)
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(live[0])))
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(live[0])))
 
 	assert.Empty(t, historyTriggers, "a backfilled Event queues no evaluation")
-	run, err := env.DB.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).Only(ctx)
+	run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).Only(ctx)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, run.ContactID)
 }

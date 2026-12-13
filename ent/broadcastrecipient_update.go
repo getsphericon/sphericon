@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 )
 
@@ -36,20 +35,6 @@ func (_u *BroadcastRecipientUpdate) Where(ps ...predicate.BroadcastRecipient) *B
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastRecipientUpdate) SetUpdatedAt(v time.Time) *BroadcastRecipientUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BroadcastRecipientUpdate) SetWorkspaceID(v int64) *BroadcastRecipientUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdate) SetNillableWorkspaceID(v *int64) *BroadcastRecipientUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -167,11 +152,6 @@ func (_u *BroadcastRecipientUpdate) ClearUnsubscribedAt() *BroadcastRecipientUpd
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BroadcastRecipientUpdate) SetWorkspace(v *Workspace) *BroadcastRecipientUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *BroadcastRecipientUpdate) SetBroadcast(v *Broadcast) *BroadcastRecipientUpdate {
 	return _u.SetBroadcastID(v.ID)
@@ -185,12 +165,6 @@ func (_u *BroadcastRecipientUpdate) SetContact(v *Contact) *BroadcastRecipientUp
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdate) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BroadcastRecipientUpdate) ClearWorkspace() *BroadcastRecipientUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -302,35 +276,6 @@ func (_u *BroadcastRecipientUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastrecipient.WorkspaceTable,
-			Columns: []string{broadcastrecipient.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastrecipient.WorkspaceTable,
-			Columns: []string{broadcastrecipient.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.BroadcastCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -414,20 +359,6 @@ type BroadcastRecipientUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BroadcastRecipientUpdateOne) SetUpdatedAt(v time.Time) *BroadcastRecipientUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BroadcastRecipientUpdateOne) SetWorkspaceID(v int64) *BroadcastRecipientUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BroadcastRecipientUpdateOne) SetNillableWorkspaceID(v *int64) *BroadcastRecipientUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -545,11 +476,6 @@ func (_u *BroadcastRecipientUpdateOne) ClearUnsubscribedAt() *BroadcastRecipient
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BroadcastRecipientUpdateOne) SetWorkspace(v *Workspace) *BroadcastRecipientUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *BroadcastRecipientUpdateOne) SetBroadcast(v *Broadcast) *BroadcastRecipientUpdateOne {
 	return _u.SetBroadcastID(v.ID)
@@ -563,12 +489,6 @@ func (_u *BroadcastRecipientUpdateOne) SetContact(v *Contact) *BroadcastRecipien
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdateOne) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BroadcastRecipientUpdateOne) ClearWorkspace() *BroadcastRecipientUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -709,35 +629,6 @@ func (_u *BroadcastRecipientUpdateOne) sqlSave(ctx context.Context) (_node *Broa
 	}
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastrecipient.WorkspaceTable,
-			Columns: []string{broadcastrecipient.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   broadcastrecipient.WorkspaceTable,
-			Columns: []string{broadcastrecipient.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BroadcastCleared() {
 		edge := &sqlgraph.EdgeSpec{

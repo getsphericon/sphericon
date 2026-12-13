@@ -904,18 +904,6 @@ func (u *ContactImportUpsert) UpdateUpdatedAt() *ContactImportUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportUpsert) SetWorkspaceID(v int64) *ContactImportUpsert {
-	u.Set(contactimport.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportUpsert) UpdateWorkspaceID() *ContactImportUpsert {
-	u.SetExcluded(contactimport.FieldWorkspaceID)
-	return u
-}
-
 // SetMembershipID sets the "membership_id" field.
 func (u *ContactImportUpsert) SetMembershipID(v int64) *ContactImportUpsert {
 	u.Set(contactimport.FieldMembershipID, v)
@@ -1296,6 +1284,9 @@ func (u *ContactImportUpsertOne) UpdateNewValues() *ContactImportUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(contactimport.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(contactimport.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.MemberName(); exists {
 			s.SetIgnore(contactimport.FieldMemberName)
 		}
@@ -1356,20 +1347,6 @@ func (u *ContactImportUpsertOne) SetUpdatedAt(v time.Time) *ContactImportUpsertO
 func (u *ContactImportUpsertOne) UpdateUpdatedAt() *ContactImportUpsertOne {
 	return u.Update(func(s *ContactImportUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportUpsertOne) SetWorkspaceID(v int64) *ContactImportUpsertOne {
-	return u.Update(func(s *ContactImportUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportUpsertOne) UpdateWorkspaceID() *ContactImportUpsertOne {
-	return u.Update(func(s *ContactImportUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1978,6 +1955,9 @@ func (u *ContactImportUpsertBulk) UpdateNewValues() *ContactImportUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(contactimport.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(contactimport.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.MemberName(); exists {
 				s.SetIgnore(contactimport.FieldMemberName)
 			}
@@ -2039,20 +2019,6 @@ func (u *ContactImportUpsertBulk) SetUpdatedAt(v time.Time) *ContactImportUpsert
 func (u *ContactImportUpsertBulk) UpdateUpdatedAt() *ContactImportUpsertBulk {
 	return u.Update(func(s *ContactImportUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *ContactImportUpsertBulk) SetWorkspaceID(v int64) *ContactImportUpsertBulk {
-	return u.Update(func(s *ContactImportUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *ContactImportUpsertBulk) UpdateWorkspaceID() *ContactImportUpsertBulk {
-	return u.Update(func(s *ContactImportUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

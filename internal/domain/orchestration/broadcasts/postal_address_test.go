@@ -26,7 +26,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) 
 	_, err := m.Schedule(t.Context(), s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	got := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcast.StatusDraft, got.Status)
 	assert.Nil(t, got.ScheduledAt)
 	queued := env.JobsOf(t, sendKind)
@@ -44,7 +44,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 	_, err := m.Send(t.Context(), s, fixtures.BroadcastDraftID, revision)
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	status := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
 	assert.Equal(t, broadcast.StatusDraft, status)
 	queued := env.JobsOf(t, sendKind)
 	assert.Empty(t, queued, "no send job is queued")

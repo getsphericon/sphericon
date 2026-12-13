@@ -38,6 +38,6 @@ func TestAnErasureByAnAddressThatIsNotOnePlainAddressIsRefused(t *testing.T) {
 		contacterasure.Identifier{Email: new("Alice <" + fixtures.ContactAliceEmail + ">")}, apiRequester)
 
 	require.ErrorIs(t, err, contacterasure.ErrInvalidEmail)
-	_, err = env.DB.Contact.Get(t.Context(), fixtures.ContactAliceID)
+	_, err = env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
 	require.NoError(t, err, "nothing is erased")
 }

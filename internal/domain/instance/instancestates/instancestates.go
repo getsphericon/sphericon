@@ -151,7 +151,7 @@ type DefaultSendCapChange struct {
 
 // Module is the Instance state and the rules around it.
 type Module struct {
-	ent *ent.Client
+	ent *ent.Unscoped
 	env Environment
 	now func() time.Time
 	// defaultSendCap is suspension's default Send cap, which a Staff member sets here (ADR 0146);
@@ -179,7 +179,7 @@ type Module struct {
 // (read by the wiring) and is sent through receiver, the client of the Telemetry contract's
 // receiver (built by the wiring from config.TelemetryReceiverURL; nil builds the report for the
 // preview and never sends it). log takes the lines of both. now and log are required.
-func New(client *ent.Client, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap, signUp *signupswitch.Module,
+func New(unscoped *ent.Unscoped, env Environment, now func() time.Time, defaultSendCap *suspension.DefaultSendCap, signUp *signupswitch.Module,
 	audit *instanceauditentries.Log, releases ReleaseSource, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger,
 ) *Module {
 	if now == nil {
@@ -189,7 +189,7 @@ func New(client *ent.Client, env Environment, now func() time.Time, defaultSendC
 		panic("instancestates: the module needs a logger")
 	}
 	return &Module{
-		ent: client, env: env, now: now, defaultSendCap: defaultSendCap, signUp: signUp,
+		ent: unscoped, env: env, now: now, defaultSendCap: defaultSendCap, signUp: signUp,
 		releases: releases, host: host, receiver: receiver, log: log, audit: audit,
 	}
 }
@@ -200,13 +200,13 @@ func (m *Module) Ensure(ctx context.Context) (*ent.InstanceState, error) {
 	return ensureRow(ctx, m.ent)
 }
 
-func ensureRow(ctx context.Context, client *ent.Client) (*ent.InstanceState, error) {
-	err := client.InstanceState.Create().SetID(stateID).OnConflictColumns(instancestate.FieldID).DoNothing().Exec(ctx)
+func ensureRow(ctx context.Context, unscoped *ent.Unscoped) (*ent.InstanceState, error) {
+	err := unscoped.InstanceState.Create().SetID(stateID).OnConflictColumns(instancestate.FieldID).DoNothing().Exec(ctx)
 	_, err = db.Inserted(err)
 	if err != nil {
 		return nil, err
 	}
-	return client.InstanceState.Get(ctx, stateID)
+	return unscoped.InstanceState.Get(ctx, stateID)
 }
 
 // Environment is what the deployment says about the Instance, as the module was built with it.

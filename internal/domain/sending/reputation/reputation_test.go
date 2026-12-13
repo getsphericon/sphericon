@@ -183,7 +183,7 @@ func TestRatesReportsCountErrors(t *testing.T) {
 	for _, n := range []int{1, 2, 3, 4, 5} {
 		queries := 0
 		client := env.DB
-		client.Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+		testhelper.UnscopedOf(client).Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 			return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 				queries++
 				if queries == n {

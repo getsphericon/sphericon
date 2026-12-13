@@ -102,7 +102,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	endErr := testhelper.Receive(t, ended, "the ending finishes")
 	require.NoError(t, endErr)
 
-	run, err := e.client.AutomationRun.Query().
+	run, err := e.env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationPaymentRecoveryID), automationrun.ContactID(fixtures.ContactAliceID)).
 		Only(ctx)
 	require.NoError(t, err)
@@ -110,7 +110,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	stepper := e.stepper(t, fs)
 	firstStep := e.env.StepIDAt(t, run.ID, 0)
 	require.NoError(t, stepper.Step(ctx, e.scoped, run.ID, firstStep))
-	after, err := e.client.AutomationRun.Get(ctx, run.ID)
+	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)
 
 	assert.Equal(t, automationrun.StatusGoalReached, after.Status)

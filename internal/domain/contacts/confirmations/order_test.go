@@ -65,7 +65,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	}, "")
 
 	require.NoError(t, err)
-	history := env.DB.Event.Query().Where(
+	history := env.Unscoped.Event.Query().Where(
 		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(t.Context())
 	confirmed := s.Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactAliceEmail)).ExistX(t.Context())

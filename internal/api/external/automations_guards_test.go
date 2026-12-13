@@ -23,7 +23,7 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 
-	foreign := env.DB.Automation.GetX(ctx, fixtures.AutomationGlobexID)
+	foreign := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationGlobexID)
 
 	for name, id := range map[string]externalapi.EntityId{
 		"missing": missingAutomation,
@@ -47,7 +47,7 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 		})
 	}
 
-	stored, err := env.DB.Automation.Get(ctx, foreign.ID)
+	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err, "the foreign automation survives")
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
 	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState, "never published across tenants")

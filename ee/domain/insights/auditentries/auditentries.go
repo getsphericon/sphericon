@@ -50,7 +50,7 @@ func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, d events.Webhook
 	return f.next.Dispatch(ctx, s, d)
 }
 
-func persist(ctx context.Context, client *ent.Client, env events.Envelope, e *events.AuditEntry) error {
+func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *events.AuditEntry) error {
 	create := client.Scoped(env.WorkspaceID).AuditEntry().Create().
 		SetEntryKey(env.ID).
 		SetOccurredAt(env.OccurredAt).
@@ -100,14 +100,14 @@ func persist(ctx context.Context, client *ent.Client, env events.Envelope, e *ev
 // Log is the Audit log: the consumer that stores an entry, the read side, the export, which
 // records itself through the bus, and the Retention's prune. Its zero value is unlicensed.
 type Log struct {
-	client *ent.Client
+	client *ent.Unscoped
 	lic    *licensekey.License
 	bus    *events.Bus
 }
 
 // NewLog builds the log under a license over the raw client its consumer stores an entry with,
 // recording an export through bus.
-func NewLog(client *ent.Client, lic *licensekey.License, bus *events.Bus) *Log {
+func NewLog(client *ent.Unscoped, lic *licensekey.License, bus *events.Bus) *Log {
 	return &Log{client: client, lic: lic, bus: bus}
 }
 

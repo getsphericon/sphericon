@@ -78,9 +78,9 @@ func TestOverTheTrackingGuardAClickStillRedirectsButIsNotRecorded(t *testing.T) 
 	assert.Equal(t, http.StatusFound, rec.Code)
 	assert.Equal(t, clickDest, rec.Header().Get("Location"))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).ClickedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).ClickedAt)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.Nil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
+	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
 }
 
 func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testing.T) {
@@ -96,9 +96,9 @@ func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testi
 	assert.Equal(t, "image/gif", rec.Header().Get("Content-Type"))
 	assert.NotEmpty(t, rec.Body.Bytes())
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.Nil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).OpenedAt)
+	assert.Nil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).OpenedAt)
 }
 
 func TestBelowTheTrackingGuardEngagementsAreRecorded(t *testing.T) {
@@ -111,9 +111,9 @@ func TestBelowTheTrackingGuardEngagementsAreRecorded(t *testing.T) {
 	require.Equal(t, http.StatusFound, clicked.Code)
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedFirstID).OpenedAt)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
+	assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageUnengagedSecondID).ClickedAt)
 }
 
 func TestTheTrackingGuardSendsNoRateLimitHeaders(t *testing.T) {
@@ -173,6 +173,6 @@ func TestAZeroTrackingLimitRecordsEverything(t *testing.T) {
 		rec := trackingGet(t, env, "/e/o/"+trackingToken(t, env, message))
 		require.Equal(t, http.StatusOK, rec.Code)
 		env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-		assert.NotNil(t, env.DB.OutboundMessage.GetX(t.Context(), message).OpenedAt)
+		assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), message).OpenedAt)
 	}
 }

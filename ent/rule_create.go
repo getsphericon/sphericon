@@ -427,18 +427,6 @@ func (u *RuleUpsert) UpdateUpdatedAt() *RuleUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleUpsert) SetWorkspaceID(v int64) *RuleUpsert {
-	u.Set(rule.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleUpsert) UpdateWorkspaceID() *RuleUpsert {
-	u.SetExcluded(rule.FieldWorkspaceID)
-	return u
-}
-
 // SetDiscardedAt sets the "discarded_at" field.
 func (u *RuleUpsert) SetDiscardedAt(v time.Time) *RuleUpsert {
 	u.Set(rule.FieldDiscardedAt, v)
@@ -537,6 +525,9 @@ func (u *RuleUpsertOne) UpdateNewValues() *RuleUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(rule.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(rule.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -579,20 +570,6 @@ func (u *RuleUpsertOne) SetUpdatedAt(v time.Time) *RuleUpsertOne {
 func (u *RuleUpsertOne) UpdateUpdatedAt() *RuleUpsertOne {
 	return u.Update(func(s *RuleUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleUpsertOne) SetWorkspaceID(v int64) *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleUpsertOne) UpdateWorkspaceID() *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -872,6 +849,9 @@ func (u *RuleUpsertBulk) UpdateNewValues() *RuleUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(rule.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(rule.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -915,20 +895,6 @@ func (u *RuleUpsertBulk) SetUpdatedAt(v time.Time) *RuleUpsertBulk {
 func (u *RuleUpsertBulk) UpdateUpdatedAt() *RuleUpsertBulk {
 	return u.Update(func(s *RuleUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *RuleUpsertBulk) SetWorkspaceID(v int64) *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *RuleUpsertBulk) UpdateWorkspaceID() *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

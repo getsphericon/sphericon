@@ -45,7 +45,7 @@ func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
 	require.NoError(t, err)
-	m, err := env.DB.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
+	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
 	require.NoError(t, err)
 	return string(m.Role)
 }
@@ -53,7 +53,7 @@ func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 // pendingInvitationIDs are the ids of the Invitations of email that are not accepted yet.
 func pendingInvitationIDs(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	ids, err := env.DB.Invitation.Query().Where(invitation.Email(email), invitation.AcceptedAtIsNil()).IDs(t.Context())
+	ids, err := env.Unscoped.Invitation.Query().Where(invitation.Email(email), invitation.AcceptedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -139,7 +139,7 @@ func TestSigninAnInvitationIsRefusedForALinkedIdentityOfAnotherAccount(t *testin
 	assert.Contains(t, resp.Header.Get("Location"), "error="+string(signinprovider.ReasonInvitationEmailMismatch))
 	status := meStatus(t, b)
 	assert.NotEqual(t, http.StatusOK, status, "Mary's account is not Oscar's")
-	joined, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
+	joined, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, joined, "Oscar did not join Acme")
 	pending := pendingInvitationIDs(t, env, fixtures.OutsiderOscarEmail)

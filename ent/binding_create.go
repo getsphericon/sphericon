@@ -430,18 +430,6 @@ func (u *BindingUpsert) UpdateUpdatedAt() *BindingUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BindingUpsert) SetWorkspaceID(v int64) *BindingUpsert {
-	u.Set(binding.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BindingUpsert) UpdateWorkspaceID() *BindingUpsert {
-	u.SetExcluded(binding.FieldWorkspaceID)
-	return u
-}
-
 // SetChatID sets the "chat_id" field.
 func (u *BindingUpsert) SetChatID(v string) *BindingUpsert {
 	u.Set(binding.FieldChatID, v)
@@ -528,6 +516,9 @@ func (u *BindingUpsertOne) UpdateNewValues() *BindingUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(binding.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(binding.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(binding.FieldIntegrationID)
 		}
@@ -579,20 +570,6 @@ func (u *BindingUpsertOne) SetUpdatedAt(v time.Time) *BindingUpsertOne {
 func (u *BindingUpsertOne) UpdateUpdatedAt() *BindingUpsertOne {
 	return u.Update(func(s *BindingUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BindingUpsertOne) SetWorkspaceID(v int64) *BindingUpsertOne {
-	return u.Update(func(s *BindingUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BindingUpsertOne) UpdateWorkspaceID() *BindingUpsertOne {
-	return u.Update(func(s *BindingUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -858,6 +835,9 @@ func (u *BindingUpsertBulk) UpdateNewValues() *BindingUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(binding.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(binding.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(binding.FieldIntegrationID)
 			}
@@ -910,20 +890,6 @@ func (u *BindingUpsertBulk) SetUpdatedAt(v time.Time) *BindingUpsertBulk {
 func (u *BindingUpsertBulk) UpdateUpdatedAt() *BindingUpsertBulk {
 	return u.Update(func(s *BindingUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *BindingUpsertBulk) SetWorkspaceID(v int64) *BindingUpsertBulk {
-	return u.Update(func(s *BindingUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *BindingUpsertBulk) UpdateWorkspaceID() *BindingUpsertBulk {
-	return u.Update(func(s *BindingUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

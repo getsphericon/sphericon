@@ -83,7 +83,7 @@ func TestExternalContactsEraseRemovesEnrollmentsOfAnArchivedAutomation(t *testin
 
 	eraseErasable(t, env)
 
-	exists, err := env.DB.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunArchivedErasableID)).Exist(ctx)
+	exists, err := env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunArchivedErasableID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }

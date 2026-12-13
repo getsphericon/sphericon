@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // StartTokenUpdate is the builder for updating StartToken entities.
@@ -33,20 +32,6 @@ func (_u *StartTokenUpdate) Where(ps ...predicate.StartToken) *StartTokenUpdate 
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *StartTokenUpdate) SetUpdatedAt(v time.Time) *StartTokenUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *StartTokenUpdate) SetWorkspaceID(v int64) *StartTokenUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *StartTokenUpdate) SetNillableWorkspaceID(v *int64) *StartTokenUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -70,20 +55,9 @@ func (_u *StartTokenUpdate) ClearUsedAt() *StartTokenUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *StartTokenUpdate) SetWorkspace(v *Workspace) *StartTokenUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the StartTokenMutation object of the builder.
 func (_u *StartTokenUpdate) Mutation() *StartTokenMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *StartTokenUpdate) ClearWorkspace() *StartTokenUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -160,35 +134,6 @@ func (_u *StartTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(starttoken.FieldUsedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   starttoken.WorkspaceTable,
-			Columns: []string{starttoken.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   starttoken.WorkspaceTable,
-			Columns: []string{starttoken.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -217,20 +162,6 @@ func (_u *StartTokenUpdateOne) SetUpdatedAt(v time.Time) *StartTokenUpdateOne {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *StartTokenUpdateOne) SetWorkspaceID(v int64) *StartTokenUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *StartTokenUpdateOne) SetNillableWorkspaceID(v *int64) *StartTokenUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetUsedAt sets the "used_at" field.
 func (_u *StartTokenUpdateOne) SetUsedAt(v time.Time) *StartTokenUpdateOne {
 	_u.mutation.SetUsedAt(v)
@@ -251,20 +182,9 @@ func (_u *StartTokenUpdateOne) ClearUsedAt() *StartTokenUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *StartTokenUpdateOne) SetWorkspace(v *Workspace) *StartTokenUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the StartTokenMutation object of the builder.
 func (_u *StartTokenUpdateOne) Mutation() *StartTokenMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *StartTokenUpdateOne) ClearWorkspace() *StartTokenUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the StartTokenUpdate builder.
@@ -370,35 +290,6 @@ func (_u *StartTokenUpdateOne) sqlSave(ctx context.Context) (_node *StartToken, 
 	}
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(starttoken.FieldUsedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   starttoken.WorkspaceTable,
-			Columns: []string{starttoken.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   starttoken.WorkspaceTable,
-			Columns: []string{starttoken.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &StartToken{config: _u.config}

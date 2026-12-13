@@ -27,19 +27,16 @@ import (
 )
 
 // Module holds the one setting a capture needs, how many Captured messages a Workspace keeps, and
-// what the Instance-wide Purge needs: the raw client and the clock. The Workspace comes with each
-// other call.
+// the clock the Instance-wide Purge counts back from. The Workspace comes with each other call.
 type Module struct {
-	client *ent.Client
-	kept   int
-	now    func() time.Time
+	kept int
+	now  func() time.Time
 }
 
-// New builds the module over the raw client, which only Purge uses; a Workspace keeps its newest
-// `kept` Captured messages (at least one); now is the Instance clock (app.Clock) a retention is
-// counted back from.
-func New(client *ent.Client, kept int, now func() time.Time) *Module {
-	return &Module{client: client, kept: max(kept, 1), now: now}
+// New builds the module: a Workspace keeps its newest `kept` Captured messages (at least one); now
+// is the Instance clock (app.Clock) a retention is counted back from.
+func New(kept int, now func() time.Time) *Module {
+	return &Module{kept: max(kept, 1), now: now}
 }
 
 // Capturer is the messaging.Capturer of one Workspace's Test inbox: what it is sent is kept as
@@ -123,16 +120,16 @@ func (c capturer) trim(ctx context.Context) error {
 
 // Purge deletes the Captured messages of every Workspace that are older than retention, in batches
 // of batch rows so a large backlog never holds a long lock, and returns how many went. It is
-// Instance-wide, so it reads through the module's raw client; a retention of zero or less deletes
-// nothing.
-func (m *Module) Purge(ctx context.Context, retention time.Duration, batch int) (int64, error) {
+// Instance-wide, so it takes the access across Workspaces as its scope; a retention of zero or less
+// deletes nothing.
+func (m *Module) Purge(ctx context.Context, u *ent.Unscoped, retention time.Duration, batch int) (int64, error) {
 	if retention <= 0 {
 		return 0, nil
 	}
 	cutoff := m.now().Add(-retention)
 	expired := db.BatchBy(batch, capturedmessage.FieldID, capturedmessage.CreatedAtLT(cutoff))
 	total, err := drain.Batches(batch, func() (int, error) {
-		n, err := m.client.CapturedMessage.Delete().Where(expired).Exec(ctx)
+		n, err := u.CapturedMessage.Delete().Where(expired).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("capturedmessages: purge expired: %w", err)
 		}

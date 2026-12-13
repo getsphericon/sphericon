@@ -70,7 +70,7 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	textham := env.DB.Segment.GetX(t.Context(), fixtures.SegmentLacunaTexthamID)
+	textham := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentLacunaTexthamID)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
 		Condition: textham.Condition, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
@@ -83,7 +83,7 @@ func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/Los_Angeles").ExecX(t.Context())
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/Los_Angeles").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
@@ -99,7 +99,7 @@ func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 func TestARecipientWithNoLocalTimeIsNotHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Bangkok").ExecX(t.Context())
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Bangkok").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,

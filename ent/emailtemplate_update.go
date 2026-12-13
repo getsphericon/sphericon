@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 )
 
@@ -38,20 +37,6 @@ func (_u *EmailTemplateUpdate) Where(ps ...predicate.EmailTemplate) *EmailTempla
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EmailTemplateUpdate) SetUpdatedAt(v time.Time) *EmailTemplateUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EmailTemplateUpdate) SetWorkspaceID(v int64) *EmailTemplateUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EmailTemplateUpdate) SetNillableWorkspaceID(v *int64) *EmailTemplateUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -164,11 +149,6 @@ func (_u *EmailTemplateUpdate) ClearDoc() *EmailTemplateUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateUpdate) SetWorkspace(v *Workspace) *EmailTemplateUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (_u *EmailTemplateUpdate) SetTransactionalUseID(id int64) *EmailTemplateUpdate {
 	_u.mutation.SetTransactionalUseID(id)
@@ -206,12 +186,6 @@ func (_u *EmailTemplateUpdate) AddAuthors(v ...*EmailTemplateAuthor) *EmailTempl
 // Mutation returns the EmailTemplateMutation object of the builder.
 func (_u *EmailTemplateUpdate) Mutation() *EmailTemplateMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateUpdate) ClearWorkspace() *EmailTemplateUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
@@ -348,35 +322,6 @@ func (_u *EmailTemplateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(emailtemplate.FieldDoc, field.TypeJSON)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplate.WorkspaceTable,
-			Columns: []string{emailtemplate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplate.WorkspaceTable,
-			Columns: []string{emailtemplate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.TransactionalUseCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -476,20 +421,6 @@ type EmailTemplateUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EmailTemplateUpdateOne) SetUpdatedAt(v time.Time) *EmailTemplateUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *EmailTemplateUpdateOne) SetWorkspaceID(v int64) *EmailTemplateUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *EmailTemplateUpdateOne) SetNillableWorkspaceID(v *int64) *EmailTemplateUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -602,11 +533,6 @@ func (_u *EmailTemplateUpdateOne) ClearDoc() *EmailTemplateUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateUpdateOne) SetWorkspace(v *Workspace) *EmailTemplateUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // SetTransactionalUseID sets the "transactional_use" edge to the EmailTemplateTransactionalUse entity by ID.
 func (_u *EmailTemplateUpdateOne) SetTransactionalUseID(id int64) *EmailTemplateUpdateOne {
 	_u.mutation.SetTransactionalUseID(id)
@@ -644,12 +570,6 @@ func (_u *EmailTemplateUpdateOne) AddAuthors(v ...*EmailTemplateAuthor) *EmailTe
 // Mutation returns the EmailTemplateMutation object of the builder.
 func (_u *EmailTemplateUpdateOne) Mutation() *EmailTemplateMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *EmailTemplateUpdateOne) ClearWorkspace() *EmailTemplateUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // ClearTransactionalUse clears the "transactional_use" edge to the EmailTemplateTransactionalUse entity.
@@ -815,35 +735,6 @@ func (_u *EmailTemplateUpdateOne) sqlSave(ctx context.Context) (_node *EmailTemp
 	}
 	if _u.mutation.DocCleared() {
 		_spec.ClearField(emailtemplate.FieldDoc, field.TypeJSON)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplate.WorkspaceTable,
-			Columns: []string{emailtemplate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailtemplate.WorkspaceTable,
-			Columns: []string{emailtemplate.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.TransactionalUseCleared() {
 		edge := &sqlgraph.EdgeSpec{

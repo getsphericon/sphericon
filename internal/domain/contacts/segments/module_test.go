@@ -82,7 +82,7 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	// An invalid definition is rejected and leaves the row untouched.
 	_, err = save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
-	s, err := env.DB.Segment.Get(ctx, fixtures.SegmentProPlanID)
+	s, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
 	bad := testhelper.SegmentCondition(t, badCondition)
 	assert.NotEqual(t, bad, s.Condition)
@@ -105,11 +105,11 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
 
-	stored, err := env.DB.Segment.Get(ctx, fixtures.SegmentProPlanID)
+	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
 	pred, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), stored.Condition)
 	require.NoError(t, err)
-	matched, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), pred).IDs(ctx)
+	matched, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), pred).IDs(ctx)
 	require.NoError(t, err)
 	require.Contains(t, matched, int64(fixtures.ContactLiamID), "fixture segment should match someone")
 

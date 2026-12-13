@@ -214,7 +214,7 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	byAgent := decode(t, res.Text)
 
-	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Body
+	stored := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Body
 	assert.Contains(t, stored, text, "the body is the render of the document")
 	assert.Equal(t, subject, inApp.Subject)
 	assert.Equal(t, stored, inApp.Body)

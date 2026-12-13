@@ -456,18 +456,6 @@ func (u *SendingDomainUpsert) UpdateUpdatedAt() *SendingDomainUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainUpsert) SetWorkspaceID(v int64) *SendingDomainUpsert {
-	u.Set(sendingdomain.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainUpsert) UpdateWorkspaceID() *SendingDomainUpsert {
-	u.SetExcluded(sendingdomain.FieldWorkspaceID)
-	return u
-}
-
 // SetDiscardedAt sets the "discarded_at" field.
 func (u *SendingDomainUpsert) SetDiscardedAt(v time.Time) *SendingDomainUpsert {
 	u.Set(sendingdomain.FieldDiscardedAt, v)
@@ -644,6 +632,9 @@ func (u *SendingDomainUpsertOne) UpdateNewValues() *SendingDomainUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(sendingdomain.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(sendingdomain.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -686,20 +677,6 @@ func (u *SendingDomainUpsertOne) SetUpdatedAt(v time.Time) *SendingDomainUpsertO
 func (u *SendingDomainUpsertOne) UpdateUpdatedAt() *SendingDomainUpsertOne {
 	return u.Update(func(s *SendingDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainUpsertOne) SetWorkspaceID(v int64) *SendingDomainUpsertOne {
-	return u.Update(func(s *SendingDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainUpsertOne) UpdateWorkspaceID() *SendingDomainUpsertOne {
-	return u.Update(func(s *SendingDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1070,6 +1047,9 @@ func (u *SendingDomainUpsertBulk) UpdateNewValues() *SendingDomainUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(sendingdomain.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(sendingdomain.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -1113,20 +1093,6 @@ func (u *SendingDomainUpsertBulk) SetUpdatedAt(v time.Time) *SendingDomainUpsert
 func (u *SendingDomainUpsertBulk) UpdateUpdatedAt() *SendingDomainUpsertBulk {
 	return u.Update(func(s *SendingDomainUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainUpsertBulk) SetWorkspaceID(v int64) *SendingDomainUpsertBulk {
-	return u.Update(func(s *SendingDomainUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainUpsertBulk) UpdateWorkspaceID() *SendingDomainUpsertBulk {
-	return u.Update(func(s *SendingDomainUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

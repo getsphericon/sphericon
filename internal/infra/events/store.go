@@ -29,8 +29,8 @@ var _ = db.Declare(
 // again. The row stays as it was and the caller publishes nothing more. The insert skips the
 // conflict rather than failing on it, because a failed statement would abort the producer's
 // whole transaction.
-func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Projection) (int64, error) {
-	create := client.Event.Create().
+func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Projection) (int64, error) {
+	create := unscoped.Event.Create().
 		SetWorkspaceID(env.WorkspaceID).
 		SetSubjectID(p.Subject).
 		SetNillableContactID(lo.EmptyableToPtr(p.ContactID)).

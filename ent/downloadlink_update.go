@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // DownloadLinkUpdate is the builder for updating DownloadLink entities.
@@ -36,34 +35,9 @@ func (_u *DownloadLinkUpdate) SetUpdatedAt(v time.Time) *DownloadLinkUpdate {
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *DownloadLinkUpdate) SetWorkspaceID(v int64) *DownloadLinkUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *DownloadLinkUpdate) SetNillableWorkspaceID(v *int64) *DownloadLinkUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *DownloadLinkUpdate) SetWorkspace(v *Workspace) *DownloadLinkUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the DownloadLinkMutation object of the builder.
 func (_u *DownloadLinkUpdate) Mutation() *DownloadLinkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *DownloadLinkUpdate) ClearWorkspace() *DownloadLinkUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -131,35 +105,6 @@ func (_u *DownloadLinkUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(downloadlink.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   downloadlink.WorkspaceTable,
-			Columns: []string{downloadlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   downloadlink.WorkspaceTable,
-			Columns: []string{downloadlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -188,34 +133,9 @@ func (_u *DownloadLinkUpdateOne) SetUpdatedAt(v time.Time) *DownloadLinkUpdateOn
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *DownloadLinkUpdateOne) SetWorkspaceID(v int64) *DownloadLinkUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *DownloadLinkUpdateOne) SetNillableWorkspaceID(v *int64) *DownloadLinkUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *DownloadLinkUpdateOne) SetWorkspace(v *Workspace) *DownloadLinkUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the DownloadLinkMutation object of the builder.
 func (_u *DownloadLinkUpdateOne) Mutation() *DownloadLinkMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *DownloadLinkUpdateOne) ClearWorkspace() *DownloadLinkUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the DownloadLinkUpdate builder.
@@ -312,35 +232,6 @@ func (_u *DownloadLinkUpdateOne) sqlSave(ctx context.Context) (_node *DownloadLi
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(downloadlink.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   downloadlink.WorkspaceTable,
-			Columns: []string{downloadlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   downloadlink.WorkspaceTable,
-			Columns: []string{downloadlink.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &DownloadLink{config: _u.config}

@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // SendingWindowUpdate is the builder for updating SendingWindow entities.
@@ -33,20 +32,6 @@ func (_u *SendingWindowUpdate) Where(ps ...predicate.SendingWindow) *SendingWind
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendingWindowUpdate) SetUpdatedAt(v time.Time) *SendingWindowUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendingWindowUpdate) SetWorkspaceID(v int64) *SendingWindowUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendingWindowUpdate) SetNillableWorkspaceID(v *int64) *SendingWindowUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -428,20 +413,9 @@ func (_u *SendingWindowUpdate) ClearSundayCloses() *SendingWindowUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendingWindowUpdate) SetWorkspace(v *Workspace) *SendingWindowUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendingWindowMutation object of the builder.
 func (_u *SendingWindowUpdate) Mutation() *SendingWindowMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendingWindowUpdate) ClearWorkspace() *SendingWindowUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -638,35 +612,6 @@ func (_u *SendingWindowUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.SundayClosesCleared() {
 		_spec.ClearField(sendingwindow.FieldSundayCloses, field.TypeInt)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingwindow.WorkspaceTable,
-			Columns: []string{sendingwindow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingwindow.WorkspaceTable,
-			Columns: []string{sendingwindow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -692,20 +637,6 @@ type SendingWindowUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendingWindowUpdateOne) SetUpdatedAt(v time.Time) *SendingWindowUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendingWindowUpdateOne) SetWorkspaceID(v int64) *SendingWindowUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendingWindowUpdateOne) SetNillableWorkspaceID(v *int64) *SendingWindowUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -1087,20 +1018,9 @@ func (_u *SendingWindowUpdateOne) ClearSundayCloses() *SendingWindowUpdateOne {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendingWindowUpdateOne) SetWorkspace(v *Workspace) *SendingWindowUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendingWindowMutation object of the builder.
 func (_u *SendingWindowUpdateOne) Mutation() *SendingWindowMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendingWindowUpdateOne) ClearWorkspace() *SendingWindowUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the SendingWindowUpdate builder.
@@ -1326,35 +1246,6 @@ func (_u *SendingWindowUpdateOne) sqlSave(ctx context.Context) (_node *SendingWi
 	}
 	if _u.mutation.SundayClosesCleared() {
 		_spec.ClearField(sendingwindow.FieldSundayCloses, field.TypeInt)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingwindow.WorkspaceTable,
-			Columns: []string{sendingwindow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendingwindow.WorkspaceTable,
-			Columns: []string{sendingwindow.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SendingWindow{config: _u.config}

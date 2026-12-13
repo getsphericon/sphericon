@@ -90,7 +90,7 @@ func failingWorkspace(ws int64) ent.Hook {
 func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	now := time.Now().Truncate(time.Second)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	env.DB.Usage.Use(failingWorkspace(fixtures.AcmeID))
+	env.Unscoped.Usage.Use(failingWorkspace(fixtures.AcmeID))
 	kind := jobs.WorkspaceUsageRefreshArgs{}.Kind()
 
 	tick(t, env, jobs.UsageRefreshArgs{})
@@ -147,7 +147,7 @@ func entries(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
 	env.DB.Workspace.Update().SetRetentionDays(7).ExecX(t.Context())
-	env.DB.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
+	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 
 	tick(t, env, jobs.RetentionPruneArgs{})
@@ -165,15 +165,15 @@ func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 // fails and stays to retry, Globex's entries lose theirs.
 func TestTheRetentionTickForgetsTheClientsOfEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
-	env.DB.AuditEntry.UpdateOneID(fixtures.AcmeAuditEntryID).SetIP("10.0.0.9").ExecX(t.Context())
-	env.DB.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
+	env.Unscoped.AuditEntry.UpdateOneID(fixtures.AcmeAuditEntryID).SetIP("10.0.0.9").ExecX(t.Context())
+	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 
 	tick(t, env, jobs.RetentionPruneArgs{})
 	env.TryPerformEnqueuedJobs(t, jobs.WorkspaceRetentionPruneArgs{})
 
 	ip := func(id int64) *string {
-		return env.DB.AuditEntry.Query().Where(auditentry.ID(id)).OnlyX(t.Context()).IP
+		return env.Unscoped.AuditEntry.Query().Where(auditentry.ID(id)).OnlyX(t.Context()).IP
 	}
 	acme, acmeIP := stateOf(t, env, kind, fixtures.AcmeID), ip(fixtures.AcmeAuditEntryID)
 	globex, globexIP := stateOf(t, env, kind, fixtures.GlobexID), ip(fixtures.GlobexAuditIntegrationUpdateID)

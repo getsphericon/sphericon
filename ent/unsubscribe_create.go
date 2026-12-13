@@ -414,18 +414,6 @@ func (u *UnsubscribeUpsert) UpdateUpdatedAt() *UnsubscribeUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UnsubscribeUpsert) SetWorkspaceID(v int64) *UnsubscribeUpsert {
-	u.Set(unsubscribe.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UnsubscribeUpsert) UpdateWorkspaceID() *UnsubscribeUpsert {
-	u.SetExcluded(unsubscribe.FieldWorkspaceID)
-	return u
-}
-
 // SetChannel sets the "channel" field.
 func (u *UnsubscribeUpsert) SetChannel(v channels.Channel) *UnsubscribeUpsert {
 	u.Set(unsubscribe.FieldChannel, v)
@@ -536,6 +524,9 @@ func (u *UnsubscribeUpsertOne) UpdateNewValues() *UnsubscribeUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(unsubscribe.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(unsubscribe.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -578,20 +569,6 @@ func (u *UnsubscribeUpsertOne) SetUpdatedAt(v time.Time) *UnsubscribeUpsertOne {
 func (u *UnsubscribeUpsertOne) UpdateUpdatedAt() *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UnsubscribeUpsertOne) SetWorkspaceID(v int64) *UnsubscribeUpsertOne {
-	return u.Update(func(s *UnsubscribeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UnsubscribeUpsertOne) UpdateWorkspaceID() *UnsubscribeUpsertOne {
-	return u.Update(func(s *UnsubscribeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -885,6 +862,9 @@ func (u *UnsubscribeUpsertBulk) UpdateNewValues() *UnsubscribeUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(unsubscribe.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(unsubscribe.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -928,20 +908,6 @@ func (u *UnsubscribeUpsertBulk) SetUpdatedAt(v time.Time) *UnsubscribeUpsertBulk
 func (u *UnsubscribeUpsertBulk) UpdateUpdatedAt() *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *UnsubscribeUpsertBulk) SetWorkspaceID(v int64) *UnsubscribeUpsertBulk {
-	return u.Update(func(s *UnsubscribeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *UnsubscribeUpsertBulk) UpdateWorkspaceID() *UnsubscribeUpsertBulk {
-	return u.Update(func(s *UnsubscribeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

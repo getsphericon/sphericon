@@ -49,7 +49,7 @@ func TestAMessageRenderedWhileARefusalIsInFlightIsWithdrawnByItsReachBack(t *tes
 	sent := env.CustomerMail.Messages()
 	require.Equal(t, []int64{res.MessageID}, outboundIDs(sent))
 	assert.Contains(t, sent[0].HTML, "/e/o/", "the render read the consent before the refusal committed")
-	msg := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	assert.False(t, outboundmessages.IsTracked(msg), "the reach-back withdrew the message")
 	opens := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailOpened)
 	assert.Empty(t, opens, "an open of the withdrawn message records nothing")

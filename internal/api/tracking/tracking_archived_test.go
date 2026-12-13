@@ -21,7 +21,7 @@ func TestTrackingKeepsRecordingForAnArchivedBroadcast(t *testing.T) {
 	ctx := t.Context()
 	tr := env.Tracker
 
-	b := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastSentUntrackedID)
+	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentUntrackedID)
 	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Broadcast().Archive(ctx, b.ID, time.Now()))
 	token, err := tr.Token(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID))
 	require.NoError(t, err)
@@ -31,7 +31,7 @@ func TestTrackingKeepsRecordingForAnArchivedBroadcast(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	opened := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt
+	opened := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageTrackingSampleID).OpenedAt
 	assert.NotNil(t, opened)
 	stats := figures(t, env, b.ID)
 	assert.Equal(t, 1, stats.Opened)

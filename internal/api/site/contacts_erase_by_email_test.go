@@ -30,7 +30,7 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	err := eraseByEmail(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), " Export.Subject@Example.com ")
 	require.NoError(t, err)
 
-	still, err := env.DB.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
+	still, err := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, still)
 
@@ -83,7 +83,7 @@ func TestSiteContactsEraseByEmailIsRefusedForMembers(t *testing.T) {
 	refused := eraseByEmail(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
 	testhelper.SiteRefusal(t, refused, http.StatusForbidden)
 
-	still, err := env.DB.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
+	still, err := env.Unscoped.Contact.Query().Where(contact.Email(fixtures.ContactExportSubjectEmail)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, still)
 }

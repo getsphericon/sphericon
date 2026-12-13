@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // CustomFieldUpdate is the builder for updating CustomField entities.
@@ -33,20 +32,6 @@ func (_u *CustomFieldUpdate) Where(ps ...predicate.CustomField) *CustomFieldUpda
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *CustomFieldUpdate) SetUpdatedAt(v time.Time) *CustomFieldUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *CustomFieldUpdate) SetWorkspaceID(v int64) *CustomFieldUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *CustomFieldUpdate) SetNillableWorkspaceID(v *int64) *CustomFieldUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -99,20 +84,9 @@ func (_u *CustomFieldUpdate) SetNillableType(v *customfield.Type) *CustomFieldUp
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *CustomFieldUpdate) SetWorkspace(v *Workspace) *CustomFieldUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the CustomFieldMutation object of the builder.
 func (_u *CustomFieldUpdate) Mutation() *CustomFieldMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *CustomFieldUpdate) ClearWorkspace() *CustomFieldUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -207,35 +181,6 @@ func (_u *CustomFieldUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.GetType(); ok {
 		_spec.SetField(customfield.FieldType, field.TypeEnum, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customfield.WorkspaceTable,
-			Columns: []string{customfield.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customfield.WorkspaceTable,
-			Columns: []string{customfield.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -261,20 +206,6 @@ type CustomFieldUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *CustomFieldUpdateOne) SetUpdatedAt(v time.Time) *CustomFieldUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *CustomFieldUpdateOne) SetWorkspaceID(v int64) *CustomFieldUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *CustomFieldUpdateOne) SetNillableWorkspaceID(v *int64) *CustomFieldUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -327,20 +258,9 @@ func (_u *CustomFieldUpdateOne) SetNillableType(v *customfield.Type) *CustomFiel
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *CustomFieldUpdateOne) SetWorkspace(v *Workspace) *CustomFieldUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the CustomFieldMutation object of the builder.
 func (_u *CustomFieldUpdateOne) Mutation() *CustomFieldMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *CustomFieldUpdateOne) ClearWorkspace() *CustomFieldUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the CustomFieldUpdate builder.
@@ -464,35 +384,6 @@ func (_u *CustomFieldUpdateOne) sqlSave(ctx context.Context) (_node *CustomField
 	}
 	if value, ok := _u.mutation.GetType(); ok {
 		_spec.SetField(customfield.FieldType, field.TypeEnum, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customfield.WorkspaceTable,
-			Columns: []string{customfield.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customfield.WorkspaceTable,
-			Columns: []string{customfield.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &CustomField{config: _u.config}

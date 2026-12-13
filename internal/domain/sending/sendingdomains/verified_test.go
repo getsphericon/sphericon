@@ -92,14 +92,14 @@ func TestDKIMKeysBrokenKeyMaterial(t *testing.T) {
 	cipher := env.Cipher
 
 	// Ciphertext that does not decrypt under the workspace cipher.
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted("not-a-ciphertext").ExecX(ctx)
+	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted("not-a-ciphertext").ExecX(ctx)
 	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@"+fixtures.SendingDomainVerifiedDomain)
 	require.ErrorContains(t, err, "decrypt dkim key")
 
 	// Decrypts fine but is not a PEM private key.
 	sealed, err := cipher.Encrypt([]byte("definitely not PEM"))
 	require.NoError(t, err)
-	env.DB.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted(sealed).ExecX(ctx)
+	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted(sealed).ExecX(ctx)
 	_, err = testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@"+fixtures.SendingDomainVerifiedDomain)
 	assert.ErrorContains(t, err, "parse dkim key")
 }

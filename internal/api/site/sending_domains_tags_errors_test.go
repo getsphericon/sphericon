@@ -38,7 +38,7 @@ func TestSiteSendingDomainsErrorBranches(t *testing.T) {
 		Domain: " Mail.Example.COM. ", DkimSelector: siteapi.NewOptString(" sel1 "),
 	}, siteapi.SiteSendingDomainsCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)
-	stored, err := env.DB.SendingDomain.Get(ctx, testhelper.Key(created.ID))
+	stored, err := env.Unscoped.SendingDomain.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "mail.example.com", stored.Domain)
 	assert.Equal(t, "sel1", stored.DkimSelector)
@@ -66,10 +66,10 @@ func TestSiteSendingDomainsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteSendingDomainsDelete(ctx, siteapi.SiteSendingDomainsDeleteParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
-	archived, err := env.DB.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainUnverifiedID), sendingdomain.DiscardedAtNotNil()).Exist(ctx)
+	archived, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainUnverifiedID), sendingdomain.DiscardedAtNotNil()).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, archived)
-	untouched, err := env.DB.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainGlobexID), sendingdomain.DiscardedAtIsNil()).Exist(ctx)
+	untouched, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.ID(fixtures.SendingDomainGlobexID), sendingdomain.DiscardedAtIsNil()).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, untouched)
 }

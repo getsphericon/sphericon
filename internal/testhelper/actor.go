@@ -110,7 +110,7 @@ func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...a
 	issued := credentials.APIToken.Generate()
 	// test writes: a token of exactly the scopes the caller names, through the production hash
 	// (internal/AGENTS.md, Actors): no fixture can hold every scope set a test asks for.
-	_, err := env.DB.ApiToken.Create().
+	_, err := env.Unscoped.ApiToken.Create().
 		SetName("actor-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
 		SetWorkspaceID(workspaceID).
 		Save(t.Context())
@@ -129,7 +129,7 @@ func (env *TestEnv) PinnedBearer(t *testing.T, version apiversion.Version) strin
 	issued := credentials.APIToken.Generate()
 	// test writes: the pin is set when a token is made and never moves, and no fixture token pins
 	// another version than the current one.
-	_, err := env.DB.ApiToken.Create().
+	_, err := env.Unscoped.ApiToken.Create().
 		SetName("pinned-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).
 		SetAPIVersion(version).SetWorkspaceID(fixtures.AcmeID).
 		Save(t.Context())
@@ -188,13 +188,13 @@ func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitoke
 // the OAuth client (an Agent connection) or to none (a Personal token).
 func (env *TestEnv) membershipBearer(t *testing.T, workspaceID int64, email, name string, client *int64, scopes []apitokens.Scope) string {
 	t.Helper()
-	m, err := env.DB.Membership.Query().
+	m, err := env.Unscoped.Membership.Query().
 		Where(membership.WorkspaceID(workspaceID), membership.HasUserWith(user.EmailEqualFold(email))).
 		Only(t.Context())
 	require.NoError(t, err)
 	issued := credentials.APIToken.Generate()
 	// test writes: as ScopedBearerFor, a User's token of exactly the scopes the caller names.
-	_, err = env.DB.ApiToken.Create().
+	_, err = env.Unscoped.ApiToken.Create().
 		SetName(name).SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
 		SetWorkspaceID(workspaceID).SetMembershipID(m.ID).SetNillableOauthClientID(client).
 		Save(t.Context())
@@ -370,7 +370,7 @@ func revisionOr1(tb testing.TB, err error, rev func() int64) int64 {
 // read it now names in an edit, Publish or Revert.
 func (env *TestEnv) AutomationRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	a, err := env.DB.Automation.Get(ctx, id)
+	a, err := env.Unscoped.Automation.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return a.Revision })
 }
 
@@ -378,7 +378,7 @@ func (env *TestEnv) AutomationRevision(ctx context.Context, tb testing.TB, id in
 // names in an edit, Publish or Revert.
 func (env *TestEnv) RuleRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	r, err := env.DB.Rule.Get(ctx, id)
+	r, err := env.Unscoped.Rule.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return r.Revision })
 }
 
@@ -386,7 +386,7 @@ func (env *TestEnv) RuleRevision(ctx context.Context, tb testing.TB, id int64) i
 // now names in an edit.
 func (env *TestEnv) SegmentRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	sg, err := env.DB.Segment.Get(ctx, id)
+	sg, err := env.Unscoped.Segment.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return sg.Revision })
 }
 
@@ -394,7 +394,7 @@ func (env *TestEnv) SegmentRevision(ctx context.Context, tb testing.TB, id int64
 // now names in an edit, a Send or a Schedule.
 func (env *TestEnv) BroadcastRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	v, err := env.DB.Broadcast.Get(ctx, id)
+	v, err := env.Unscoped.Broadcast.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
@@ -402,7 +402,7 @@ func (env *TestEnv) BroadcastRevision(ctx context.Context, tb testing.TB, id int
 // now names in an edit.
 func (env *TestEnv) ContactRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	v, err := env.DB.Contact.Get(ctx, id)
+	v, err := env.Unscoped.Contact.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
@@ -416,7 +416,7 @@ func ETag(revision int64) string {
 // now names in an edit.
 func (env *TestEnv) WebhookRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	v, err := env.DB.WebhookEndpoint.Get(ctx, id)
+	v, err := env.Unscoped.WebhookEndpoint.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
@@ -424,7 +424,7 @@ func (env *TestEnv) WebhookRevision(ctx context.Context, tb testing.TB, id int64
 // read it now names in an edit.
 func (env *TestEnv) IntegrationRevision(ctx context.Context, tb testing.TB, id int64) int64 {
 	tb.Helper()
-	v, err := env.DB.Integration.Get(ctx, id)
+	v, err := env.Unscoped.Integration.Get(ctx, id)
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 

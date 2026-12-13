@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -37,20 +36,6 @@ func (_u *AutomationStepRecordUpdate) Where(ps ...predicate.AutomationStepRecord
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationStepRecordUpdate) SetUpdatedAt(v time.Time) *AutomationStepRecordUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationStepRecordUpdate) SetWorkspaceID(v int64) *AutomationStepRecordUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdate) SetNillableWorkspaceID(v *int64) *AutomationStepRecordUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -282,20 +267,9 @@ func (_u *AutomationStepRecordUpdate) ClearHTTPDropped() *AutomationStepRecordUp
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationStepRecordUpdate) SetWorkspace(v *Workspace) *AutomationStepRecordUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationStepRecordMutation object of the builder.
 func (_u *AutomationStepRecordUpdate) Mutation() *AutomationStepRecordMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationStepRecordUpdate) ClearWorkspace() *AutomationStepRecordUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -473,35 +447,6 @@ func (_u *AutomationStepRecordUpdate) sqlSave(ctx context.Context) (_node int, e
 	if _u.mutation.HTTPDroppedCleared() {
 		_spec.ClearField(automationsteprecord.FieldHTTPDropped, field.TypeEnum)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationsteprecord.WorkspaceTable,
-			Columns: []string{automationsteprecord.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationsteprecord.WorkspaceTable,
-			Columns: []string{automationsteprecord.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -527,20 +472,6 @@ type AutomationStepRecordUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationStepRecordUpdateOne) SetUpdatedAt(v time.Time) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AutomationStepRecordUpdateOne) SetWorkspaceID(v int64) *AutomationStepRecordUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AutomationStepRecordUpdateOne) SetNillableWorkspaceID(v *int64) *AutomationStepRecordUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -772,20 +703,9 @@ func (_u *AutomationStepRecordUpdateOne) ClearHTTPDropped() *AutomationStepRecor
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AutomationStepRecordUpdateOne) SetWorkspace(v *Workspace) *AutomationStepRecordUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AutomationStepRecordMutation object of the builder.
 func (_u *AutomationStepRecordUpdateOne) Mutation() *AutomationStepRecordMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AutomationStepRecordUpdateOne) ClearWorkspace() *AutomationStepRecordUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the AutomationStepRecordUpdate builder.
@@ -992,35 +912,6 @@ func (_u *AutomationStepRecordUpdateOne) sqlSave(ctx context.Context) (_node *Au
 	}
 	if _u.mutation.HTTPDroppedCleared() {
 		_spec.ClearField(automationsteprecord.FieldHTTPDropped, field.TypeEnum)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationsteprecord.WorkspaceTable,
-			Columns: []string{automationsteprecord.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   automationsteprecord.WorkspaceTable,
-			Columns: []string{automationsteprecord.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AutomationStepRecord{config: _u.config}

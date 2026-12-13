@@ -84,7 +84,7 @@ func onlyEnrollment(t *testing.T, env *testhelper.TestEnv, automationID, contact
 // sentBy is the subjects of the email the Enrollment sent.
 func sentBy(t *testing.T, env *testhelper.TestEnv, runID int64) []string {
 	t.Helper()
-	msgs := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(t.Context())
+	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(t.Context())
 	return lo.Map(msgs, func(m *ent.OutboundMessage, _ int) string { return lo.FromPtr(m.Subject) })
 }
 
@@ -116,7 +116,7 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	assert.NotNil(t, aliceAfter.LeftAt)
 	bobAfter := recordOf(t, env, bob, after.ID)
 	assert.NotNil(t, bobAfter.LeftAt, "the holdout goes on to the Step after the Split")
-	bobRun := env.DB.AutomationRun.GetX(t.Context(), bob)
+	bobRun := env.Unscoped.AutomationRun.GetX(t.Context(), bob)
 	assert.Equal(t, automationrun.StatusCompleted, bobRun.Status)
 }
 
@@ -171,7 +171,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	_, err = testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
 		Revision: new(alice.Revision), Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
@@ -248,7 +248,7 @@ var onceSplitID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-0000000000
 // one Enrollment, on her `trial_ends_at`, takes the ordinal 1 and draws the variant.
 func TestASplitInAOnceDateTriggeredAutomationDrawsOnTheOrdinal(t *testing.T) {
 	c := newDatedSplit(t, time.Date(2030, time.March, 1, 12, 0, 0, 0, time.UTC))
-	alice, err := c.env.DB.Contact.Get(t.Context(), fixtures.ContactAliceID)
+	alice, err := c.env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
 	require.NoError(t, err)
 	_, err = testhelper.Module[*contacts.Module](c.env).Update(t.Context(), c.env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
 		Revision: new(alice.Revision), CustomFields: patch.Set(map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2030-03-14T00:00:00Z"}),

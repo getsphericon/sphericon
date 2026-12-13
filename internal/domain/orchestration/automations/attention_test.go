@@ -41,7 +41,7 @@ func TestAnActiveAutomationWhoseFromDomainIsNotVerifiedCannotSend(t *testing.T) 
 
 func TestAnActiveAutomationWhoseProviderStoppedTheAccountCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
+	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 		SetProviderEnforcement(providers.EnforcementShutdown).Exec(t.Context()))
 
 	held := cannotSend(t, env, fixtures.AcmeID)
@@ -76,7 +76,7 @@ func TestAnEmailStepOnlyInTheDraftDoesNotKeepAnAutomationFromSending(t *testing.
 // Workspace-level hold is no hold of an Automation's own source.
 func TestNoAutomationOfASuspendedWorkspaceCannotSendForItsOwnSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
+	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
 		SetProviderEnforcement(providers.EnforcementShutdown).Exec(t.Context()))
 	suspended, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "abuse"})
 	require.NoError(t, err)

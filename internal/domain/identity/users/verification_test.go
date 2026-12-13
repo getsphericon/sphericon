@@ -51,7 +51,7 @@ func firstInsertMember(next ent.Mutator) ent.Mutator {
 		userID, _ := m.UserID()
 		workspaceID, _ := m.WorkspaceID()
 		// test writes: a concurrent write simulated inside a hook is the race under test
-		err := m.Client().Membership.Create().
+		err := testhelper.UnscopedOf(m.Client()).Membership.Create().
 			SetUserID(userID).
 			SetWorkspaceID(workspaceID).
 			SetRole(membership.RoleMember).
@@ -99,7 +99,7 @@ func TestAnInvitationLinkIsAcceptedByItsToken(t *testing.T) {
 	require.True(t, ok, "got %v", short)
 	assert.Contains(t, fields.Messages(), "password")
 	require.NoError(t, accepted)
-	joined, err := env.DB.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
+	joined, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, joined)
 }
@@ -116,7 +116,7 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 
 	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{SessionEmail: fixtures.OutsiderOscarEmail}))
 
-	accepted := env.DB.Invitation.GetX(t.Context(), inv.ID)
+	accepted := env.Unscoped.Invitation.GetX(t.Context(), inv.ID)
 	assert.NotNil(t, accepted.AcceptedAt)
 	assert.Nil(t, accepted.Email)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

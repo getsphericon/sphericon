@@ -39,12 +39,10 @@ const (
 	// RuleGivenUpWithoutDiscard: schema.GivenUpOnDiscard is on a Workspace-owned discardable entity,
 	// whose generated Discard gives it up.
 	RuleGivenUpWithoutDiscard Rule = "given-up-without-discard"
-	// RuleUncheckedRefReason: an unchecked schema.ScopedRef says why it has no key (rule 8).
-	RuleUncheckedRefReason Rule = "unchecked-ref-reason"
-	// RuleRefWithoutKey: an int64 id column is an edge field or carries schema.ScopedRef (rule 8).
+	// RuleNoKeyReason: a schema.NoKey says why the column has no key (rule 8).
+	RuleNoKeyReason Rule = "no-key-reason"
+	// RuleRefWithoutKey: an int64 id column is an edge field or carries a schema.NoKey (rule 8).
 	RuleRefWithoutKey Rule = "ref-without-key"
-	// RuleRefUnknownEntity: schema.ScopedRef names a Workspace-owned entity of the schema.
-	RuleRefUnknownEntity Rule = "ref-unknown-entity"
 	// RuleAuditAction: schema.Audited has an Action (ADR 0022).
 	RuleAuditAction Rule = "audit-action"
 	// RuleAuditNameField: schema.Audited.NameField names a field of the entity.
@@ -236,19 +234,19 @@ func stateShaped(f *gen.Field) bool {
 }
 
 // checkRef checks that a reference column has a foreign key or a written reason (rule 8, ADR 0033):
-// every int64 id column is an edge field (a key) or carries schema.ScopedRef, Entity (a scoped client
-// check) or Unchecked with a Reason (a tombstone or a snapshot that outlives its target).
+// every int64 id column is an edge field (a key) or carries schema.NoKey with a Reason
+// (a tombstone or a snapshot that outlives its target): the database alone checks a reference (ADR 0242).
 func (c *checker) checkRef(f *gen.Field, a *fieldAnnotations, problem func(Rule, string)) {
-	if a.ref != nil && a.ref.Unchecked {
-		if strings.TrimSpace(a.ref.Reason) == "" {
-			problem(RuleUncheckedRefReason, "an unchecked reference with no foreign key needs a Reason in schema.ScopedRef "+
+	if a.noKey != nil {
+		if strings.TrimSpace(a.noKey.Reason) == "" {
+			problem(RuleNoKeyReason, "a reference with no foreign key needs a Reason in schema.NoKey "+
 				"(a tombstone or a snapshot)")
 		}
 		return
 	}
-	if f.IsEdgeField() || f.Type.Type != field.TypeInt64 || !strings.HasSuffix(f.Name, "_id") || a.ref != nil && a.ref.Entity != "" {
+	if f.IsEdgeField() || f.Type.Type != field.TypeInt64 || !strings.HasSuffix(f.Name, "_id") {
 		return
 	}
-	problem(RuleRefWithoutKey, "a reference with no foreign key: add an edge, or annotate it with schema.ScopedRef{Entity: ...} "+
-		"(scoped check) or {Unchecked: true, Reason: ...} (tombstone or snapshot)")
+	problem(RuleRefWithoutKey, "a reference with no foreign key: add an edge, or annotate it with "+
+		"schema.NoKey{Reason: ...} (tombstone or snapshot)")
 }

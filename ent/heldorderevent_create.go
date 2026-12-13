@@ -354,18 +354,6 @@ func (u *HeldOrderEventUpsert) UpdateUpdatedAt() *HeldOrderEventUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HeldOrderEventUpsert) SetWorkspaceID(v int64) *HeldOrderEventUpsert {
-	u.Set(heldorderevent.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HeldOrderEventUpsert) UpdateWorkspaceID() *HeldOrderEventUpsert {
-	u.SetExcluded(heldorderevent.FieldWorkspaceID)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -385,6 +373,9 @@ func (u *HeldOrderEventUpsertOne) UpdateNewValues() *HeldOrderEventUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(heldorderevent.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(heldorderevent.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.OrderID(); exists {
 			s.SetIgnore(heldorderevent.FieldOrderID)
@@ -446,20 +437,6 @@ func (u *HeldOrderEventUpsertOne) SetUpdatedAt(v time.Time) *HeldOrderEventUpser
 func (u *HeldOrderEventUpsertOne) UpdateUpdatedAt() *HeldOrderEventUpsertOne {
 	return u.Update(func(s *HeldOrderEventUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HeldOrderEventUpsertOne) SetWorkspaceID(v int64) *HeldOrderEventUpsertOne {
-	return u.Update(func(s *HeldOrderEventUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HeldOrderEventUpsertOne) UpdateWorkspaceID() *HeldOrderEventUpsertOne {
-	return u.Update(func(s *HeldOrderEventUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -648,6 +625,9 @@ func (u *HeldOrderEventUpsertBulk) UpdateNewValues() *HeldOrderEventUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(heldorderevent.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(heldorderevent.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.OrderID(); exists {
 				s.SetIgnore(heldorderevent.FieldOrderID)
 			}
@@ -709,20 +689,6 @@ func (u *HeldOrderEventUpsertBulk) SetUpdatedAt(v time.Time) *HeldOrderEventUpse
 func (u *HeldOrderEventUpsertBulk) UpdateUpdatedAt() *HeldOrderEventUpsertBulk {
 	return u.Update(func(s *HeldOrderEventUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *HeldOrderEventUpsertBulk) SetWorkspaceID(v int64) *HeldOrderEventUpsertBulk {
-	return u.Update(func(s *HeldOrderEventUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *HeldOrderEventUpsertBulk) UpdateWorkspaceID() *HeldOrderEventUpsertBulk {
-	return u.Update(func(s *HeldOrderEventUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

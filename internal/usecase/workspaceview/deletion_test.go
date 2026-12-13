@@ -42,7 +42,7 @@ func TestDeletingTwiceKeepsTheFirstDeletionTime(t *testing.T) {
 func deleteEntries(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	ids, err := env.DB.AuditEntry.Query().
+	ids, err := env.Unscoped.AuditEntry.Query().
 		Where(auditentry.WorkspaceID(fixtures.InitechID), auditentry.Action(events.ActionWorkspaceDelete)).
 		IDs(t.Context())
 	require.NoError(t, err)

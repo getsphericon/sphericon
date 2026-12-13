@@ -26,7 +26,7 @@ func TestExternalAutomationsRead(t *testing.T) {
 
 	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	kept, err := env.DB.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
+	kept, err := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
 		Order(ent.Desc(automation.FieldCreatedAt), ent.Desc(automation.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	listedIDs := lo.Map(listed.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })

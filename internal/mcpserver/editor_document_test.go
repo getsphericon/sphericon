@@ -118,7 +118,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	assert.NotContains(t, body, "Welcome")
 	assert.Equal(t, got["style"], made["style"])
 
-	assert.Contains(t, env.DB.EmailTemplate.GetX(ctx, starter.ID).Body, "Welcome", "the starter is untouched")
+	assert.Contains(t, env.Unscoped.EmailTemplate.GetX(ctx, starter.ID).Body, "Welcome", "the starter is untouched")
 }
 
 // A document an agent writes under a prompt injection from contact data is refused with the

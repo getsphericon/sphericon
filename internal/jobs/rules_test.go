@@ -25,7 +25,7 @@ func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleF
 	t.Helper()
 	ctx := t.Context()
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
-	return env.DB.RuleFiring.GetX(ctx, firingID)
+	return env.Unscoped.RuleFiring.GetX(ctx, firingID)
 }
 
 // fireAndRun hands the Event to the Rule module, then runs the Actions of the one Firing it wrote,
@@ -37,11 +37,11 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
-	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
+	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
 	require.NoError(t, err, "the Event fired one Rule")
 	require.Equal(t, []int64{firing}, fired)
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
-	return env.DB.RuleFiring.GetX(ctx, fired[0])
+	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }
 
 // resultOutcomes is the outcome of each Result, in the order of the Actions.
@@ -94,21 +94,21 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	f := runFiring(t, env, fixtures.RuleFiringPendingID)
-	env.DB.Tag.Delete().Where(tag.Name("rule-clicked")).ExecX(ctx)
+	env.Unscoped.Tag.Delete().Where(tag.Name("rule-clicked")).ExecX(ctx)
 
 	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, f.ID)
 
 	require.NoError(t, err)
 	tags := tagNames(t, env, fixtures.ContactBobID)
 	assert.Empty(t, tags, "the Action did not run a second time")
-	results := env.DB.RuleFiring.GetX(ctx, f.ID).Results
+	results := env.Unscoped.RuleFiring.GetX(ctx, f.ID).Results
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 }
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	env.DB.RuleFiring.Delete().Where(rulefiring.ID(fixtures.RuleFiringPendingID)).ExecX(t.Context())
+	env.Unscoped.RuleFiring.Delete().Where(rulefiring.ID(fixtures.RuleFiringPendingID)).ExecX(t.Context())
 
 	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, fixtures.RuleFiringPendingID)
 

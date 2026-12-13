@@ -29,7 +29,7 @@ func TestExternalRulesDryRunNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) 
 	assert.Equal(t, externalapi.RuleDryRunOutcomeWouldFire, res.Outcome)
 	actions := lo.Map(res.Actions, func(a externalapi.RuleDryRunAction, _ int) string { return a.Type })
 	assert.Equal(t, []string{"apply_tag"}, actions)
-	firings, err := env.DB.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDs(ctx)
+	firings, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{fixtures.RuleFiringDoneID, fixtures.RuleFiringPendingID}, firings, "the Rule's fixture Firings only")
 

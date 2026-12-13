@@ -512,18 +512,6 @@ func (u *SendingDomainEnvelopeUpsert) UpdateUpdatedAt() *SendingDomainEnvelopeUp
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainEnvelopeUpsert) SetWorkspaceID(v int64) *SendingDomainEnvelopeUpsert {
-	u.Set(sendingdomainenvelope.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsert) UpdateWorkspaceID() *SendingDomainEnvelopeUpsert {
-	u.SetExcluded(sendingdomainenvelope.FieldWorkspaceID)
-	return u
-}
-
 // SetState sets the "state" field.
 func (u *SendingDomainEnvelopeUpsert) SetState(v sendingdomainenvelope.State) *SendingDomainEnvelopeUpsert {
 	u.Set(sendingdomainenvelope.FieldState, v)
@@ -682,6 +670,9 @@ func (u *SendingDomainEnvelopeUpsertOne) UpdateNewValues() *SendingDomainEnvelop
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(sendingdomainenvelope.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(sendingdomainenvelope.FieldWorkspaceID)
+		}
 		if _, exists := u.create.mutation.SendingDomainID(); exists {
 			s.SetIgnore(sendingdomainenvelope.FieldSendingDomainID)
 		}
@@ -730,20 +721,6 @@ func (u *SendingDomainEnvelopeUpsertOne) SetUpdatedAt(v time.Time) *SendingDomai
 func (u *SendingDomainEnvelopeUpsertOne) UpdateUpdatedAt() *SendingDomainEnvelopeUpsertOne {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainEnvelopeUpsertOne) SetWorkspaceID(v int64) *SendingDomainEnvelopeUpsertOne {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsertOne) UpdateWorkspaceID() *SendingDomainEnvelopeUpsertOne {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -1093,6 +1070,9 @@ func (u *SendingDomainEnvelopeUpsertBulk) UpdateNewValues() *SendingDomainEnvelo
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(sendingdomainenvelope.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(sendingdomainenvelope.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.SendingDomainID(); exists {
 				s.SetIgnore(sendingdomainenvelope.FieldSendingDomainID)
 			}
@@ -1142,20 +1122,6 @@ func (u *SendingDomainEnvelopeUpsertBulk) SetUpdatedAt(v time.Time) *SendingDoma
 func (u *SendingDomainEnvelopeUpsertBulk) UpdateUpdatedAt() *SendingDomainEnvelopeUpsertBulk {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendingDomainEnvelopeUpsertBulk) SetWorkspaceID(v int64) *SendingDomainEnvelopeUpsertBulk {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsertBulk) UpdateWorkspaceID() *SendingDomainEnvelopeUpsertBulk {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

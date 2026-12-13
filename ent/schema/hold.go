@@ -54,9 +54,8 @@ func (Hold) Fields() []ent.Field {
 		// The Staff member that owns the key. Service holds have no Staff owner and
 		// retain their shared key space across credentials.
 		field.Int64("staff_member_id").Optional().Nillable().Immutable().
-			Annotations(Sensitive{}, ScopedRef{
-				Unchecked: true,
-				Reason:    "snapshot of the authenticated Staff setter's id, kept without an edge so a Workspace-scoped Hold cannot resolve a Staff identity",
+			Annotations(Sensitive{}, NoKey{
+				Reason: "snapshot of the authenticated Staff setter's id, kept without an edge so a Workspace-scoped Hold cannot resolve a Staff identity",
 			}),
 		// The display label of the setter that last set it.
 		field.String("set_by").

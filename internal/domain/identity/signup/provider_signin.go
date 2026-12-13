@@ -329,7 +329,11 @@ func (m *Module) afterProofIn(ctx context.Context, tx *ent.Client, u *ent.User, 
 	if !firstProof {
 		return u, nil
 	}
-	held, err := m.memberships.OfUserIn(ctx, tx, u.ID)
+	unscoped, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return nil, err
+	}
+	held, err := m.memberships.OfUserIn(ctx, unscoped, u.ID)
 	if err != nil {
 		return nil, err
 	}

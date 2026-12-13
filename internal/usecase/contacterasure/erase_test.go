@@ -61,12 +61,12 @@ func eraseErasable(t *testing.T, env *testhelper.TestEnv) {
 
 func contactExists(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	return env.DB.Contact.Query().Where(contact.ID(id)).ExistX(t.Context())
+	return env.Unscoped.Contact.Query().Where(contact.ID(id)).ExistX(t.Context())
 }
 
 func eventExists(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	return env.DB.Event.Query().Where(event.ID(id)).ExistX(t.Context())
+	return env.Unscoped.Event.Query().Where(event.ID(id)).ExistX(t.Context())
 }
 
 // sha256Hex is how a consumer of the Erasures stream names an address or a number: the lowercase
@@ -80,7 +80,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	// An Enrollment's copy of the Event it began on (#752) is of the Contact's runs alone.
-	copies := env.DB.AutomationRun.Query().Where(automationrun.WorkspaceID(fixtures.InitechID), automationrun.EventPropertiesNotNil())
+	copies := env.Unscoped.AutomationRun.Query().Where(automationrun.WorkspaceID(fixtures.InitechID), automationrun.EventPropertiesNotNil())
 	require.True(t, copies.Clone().ExistX(ctx), "the erasable run holds a copy of its triggering Event")
 	// The Enrollment's Step records, read as the automations module shows them (ADR 0124).
 	stepRecords := func() ([]*ent.AutomationStepRecord, error) {
@@ -90,10 +90,10 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, kept, "the erasable run keeps a record of the Step it stands on")
 	// A Wait for event's copy of the Event it arrived on (ADR 0136) is of the Contact's runs alone.
-	awaited := env.DB.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(fixtures.InitechID), automationsteprecord.AwaitedEventIDNotNil())
+	awaited := env.Unscoped.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(fixtures.InitechID), automationsteprecord.AwaitedEventIDNotNil())
 	require.True(t, awaited.Clone().ExistX(ctx), "the erasable run keeps a copy of the Event a Wait for event arrived on")
 	// An HTTP step's kept response (ADR 0161) is of the Contact's runs alone.
-	responses := env.DB.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(fixtures.InitechID), automationsteprecord.HTTPStatusNotNil())
+	responses := env.Unscoped.AutomationStepRecord.Query().Where(automationsteprecord.WorkspaceID(fixtures.InitechID), automationsteprecord.HTTPStatusNotNil())
 	require.True(t, responses.Clone().ExistX(ctx), "the erasable run keeps the response an HTTP step received")
 
 	eraseErasable(t, env)
@@ -102,11 +102,11 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 	assert.False(t, erasedExists)
 	assert.False(t, copies.Clone().ExistX(ctx), "no copy of the triggering Event's properties is left")
 	// Removed outright: its Visitors, Tag links, Confirmation and runs.
-	assert.False(t, env.DB.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx), "visitors")
-	linked := env.DB.Tag.Query().Where(tag.ID(fixtures.TagInitechID)).QueryContacts().IDsX(ctx)
+	assert.False(t, env.Unscoped.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx), "visitors")
+	linked := env.Unscoped.Tag.Query().Where(tag.ID(fixtures.TagInitechID)).QueryContacts().IDsX(ctx)
 	assert.Equal(t, []int64{fixtures.ContactBystanderID}, linked, "the tag stays, only the bystander keeps it")
-	assert.False(t, env.DB.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx), "confirmation")
-	assert.False(t, env.DB.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "automation runs")
+	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx), "confirmation")
+	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "automation runs")
 	_, err = stepRecords()
 	require.ErrorIs(t, err, automations.ErrEnrollmentNotFound, "the run goes, and its Step records with it")
 	assert.False(t, awaited.Clone().ExistX(ctx), "no copy of an awaited Event is left")
@@ -126,7 +126,7 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		fixtures.EventErasableCreatedID, fixtures.EventErasableDeliveredID, fixtures.EventErasableDelayedID,
 		fixtures.EventErasableDroppedID,
 	} {
-		e := env.DB.Event.GetX(ctx, id)
+		e := env.Unscoped.Event.GetX(ctx, id)
 		assert.Nilf(t, e.ContactID, "event %d contact_id", id)
 		assert.Nilf(t, e.VisitorID, "event %d visitor_id", id)
 		assert.Nilf(t, e.Email, "event %d email", id)
@@ -135,37 +135,37 @@ func TestAnErasureRemovesThePersonsDataAndKeepsTheFactsAnonymous(t *testing.T) {
 		assert.NotNilf(t, e.OccurredAt, "event %d keeps its time", id)
 	}
 	// Only the non-personal delivery facts the rates are computed from survive.
-	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain}, env.DB.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
-	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain, "bounceKind": "hard"}, env.DB.Event.GetX(ctx, fixtures.EventErasableBouncedID).Properties)
-	clicked := env.DB.Event.GetX(ctx, fixtures.EventErasableClickedID)
+	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Properties)
+	assert.Equal(t, map[string]any{"sendingDomain": fixtures.SendingDomainInitechDomain, "bounceKind": "hard"}, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableBouncedID).Properties)
+	clicked := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableClickedID)
 	assert.Empty(t, clicked.Properties, "the clicked url is gone")
 	assert.Nil(t, clicked.URL, "and so is its column")
 	assert.Nil(t, clicked.BroadcastID, "the provenance goes with the properties")
-	assert.Nil(t, env.DB.Event.GetX(ctx, fixtures.EventErasableOpenedID).BroadcastID)
-	assert.Empty(t, env.DB.Event.GetX(ctx, fixtures.EventErasableCreatedID).Properties)
+	assert.Nil(t, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableOpenedID).BroadcastID)
+	assert.Empty(t, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableCreatedID).Properties)
 
 	// The refusal survives by Destination, detached from the Contact.
-	unsub := env.DB.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID)
+	unsub := env.Unscoped.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID)
 	assert.Equal(t, fixtures.ContactErasableEmail, unsub.Destination)
 	assert.Nil(t, unsub.ContactID)
-	supp := env.DB.Suppression.GetX(ctx, fixtures.SuppressionErasableID)
+	supp := env.Unscoped.Suppression.GetX(ctx, fixtures.SuppressionErasableID)
 	assert.Equal(t, fixtures.ContactErasableEmail, supp.Destination)
 	assert.Nil(t, supp.ContactID)
 	// A lifted Suppression is no refusal to honour any more: Erasure deletes it.
-	lifted := env.DB.Suppression.Query().Where(suppression.ID(fixtures.SuppressionErasableLiftedID)).ExistX(ctx)
+	lifted := env.Unscoped.Suppression.Query().Where(suppression.ID(fixtures.SuppressionErasableLiftedID)).ExistX(ctx)
 	assert.False(t, lifted, "the lifted Suppression of the Contact is deleted")
 
 	// Delivery records stay as rows that no longer name anyone.
 	for _, id := range []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageErasableTransactionalID} {
-		m := env.DB.OutboundMessage.GetX(ctx, id)
+		m := env.Unscoped.OutboundMessage.GetX(ctx, id)
 		assert.Emptyf(t, m.Destination, "message %d destination", id)
 		assert.Nilf(t, m.ContactID, "message %d contact_id", id)
 		assert.Nilf(t, m.Subject, "message %d subject: what the Contact received goes with the Contact", id)
 		assert.Equal(t, outboundmessage.StatusSent, m.Status)
 	}
-	assert.Zero(t, env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID).ContactID)
+	assert.Zero(t, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID).ContactID)
 	// The Enrollment is deleted; the message it sent keeps its Automation and loses the run.
-	sent := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableAutomationID)
+	sent := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableAutomationID)
 	assert.Nil(t, sent.AutomationRunID)
 	assert.EqualValues(t, fixtures.AutomationInitechID, *sent.AutomationID)
 }
@@ -176,15 +176,15 @@ func TestAnErasureLeavesOtherContactsAlone(t *testing.T) {
 
 	eraseErasable(t, env)
 
-	b := env.DB.Contact.GetX(ctx, fixtures.ContactBystanderID)
+	b := env.Unscoped.Contact.GetX(ctx, fixtures.ContactBystanderID)
 	assert.Equal(t, fixtures.ContactBystanderEmail, *b.Email)
 	for _, id := range []int64{fixtures.EventBystanderCustomID, fixtures.EventBystanderSentID} {
-		e := env.DB.Event.GetX(ctx, id)
+		e := env.Unscoped.Event.GetX(ctx, id)
 		assert.EqualValues(t, fixtures.ContactBystanderID, *e.ContactID)
 		assert.Equal(t, fixtures.ContactBystanderEmail, *e.Email)
 	}
-	assert.Equal(t, fixtures.ContactBystanderEmail, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
-	assert.EqualValues(t, fixtures.ContactBystanderID, env.DB.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientBystanderID).ContactID)
+	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
+	assert.EqualValues(t, fixtures.ContactBystanderID, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientBystanderID).ContactID)
 }
 
 // A failure of the last step, deleting the Contact, comes after every other step wrote: the whole
@@ -205,24 +205,24 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	require.ErrorIs(t, err, errDown)
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, erasableExists)
-	sent := env.DB.Event.GetX(ctx, fixtures.EventErasableSentID)
+	sent := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID)
 	assert.EqualValues(t, fixtures.ContactErasableID, *sent.ContactID)
 	assert.Equal(t, fixtures.ContactErasableEmail, *sent.Email)
 	customExists := eventExists(t, env, fixtures.EventErasableCustomID)
 	assert.True(t, customExists)
 	confirmedExists := eventExists(t, env, fixtures.EventErasableConfirmedID)
 	assert.True(t, confirmedExists)
-	assert.Equal(t, fixtures.ContactErasableEmail, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableBroadcastID).Destination)
-	assert.NotNil(t, env.DB.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID).ContactID)
-	assert.True(t, env.DB.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx))
-	assert.True(t, env.DB.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx))
-	suppressionIDs := env.DB.Suppression.Query().Where(suppression.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
+	assert.Equal(t, fixtures.ContactErasableEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableBroadcastID).Destination)
+	assert.NotNil(t, env.Unscoped.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID).ContactID)
+	assert.True(t, env.Unscoped.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx))
+	assert.True(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx))
+	suppressionIDs := env.Unscoped.Suppression.Query().Where(suppression.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.SuppressionErasableID, fixtures.SuppressionErasableLiftedID}, suppressionIDs, "the active and the lifted Suppression")
-	assert.True(t, env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasablePendingID)).ExistX(ctx), "the unsent recipient")
-	assert.Equal(t, broadcast.StatusSending, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).Status, "the Broadcast is not settled")
-	assert.True(t, env.DB.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "the Enrollment")
-	assert.True(t, env.DB.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx), "the Rule firing")
-	unsubscribeIDs := env.DB.Unsubscribe.Query().Where(unsubscribe.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
+	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasablePendingID)).ExistX(ctx), "the unsent recipient")
+	assert.Equal(t, broadcast.StatusSending, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID).Status, "the Broadcast is not settled")
+	assert.True(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(fixtures.AutomationRunErasableID)).ExistX(ctx), "the Enrollment")
+	assert.True(t, env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(fixtures.ContactErasableID)).ExistX(ctx), "the Rule firing")
+	unsubscribeIDs := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ContactID(fixtures.ContactErasableID)).IDsX(ctx)
 	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, unsubscribeIDs)
 	triggers := argIDs(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), "contact_id")
 	assert.Equal(t, []int64{fixtures.ContactErasableID}, triggers, "the queued trigger evaluation")
@@ -259,7 +259,7 @@ func TestAnErasureOfWhatTheWorkspaceDoesNotHoldIsRefused(t *testing.T) {
 	require.ErrorIs(t, foreignAnonymous, contacterasure.ErrNothingFound)
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, erasableExists)
-	assert.Equal(t, fixtures.ContactErasableEmail, *env.DB.Event.GetX(ctx, fixtures.EventErasableSentID).Email)
+	assert.Equal(t, fixtures.ContactErasableEmail, *env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Email)
 	anonymousExists := eventExists(t, env, fixtures.EventAnonymousVisitorID)
 	assert.True(t, anonymousExists)
 	signals := env.QueuedEnvelopes(t, systemevent.ContactErased)
@@ -279,14 +279,14 @@ func TestAnErasureByAnAddressErasesItsContact(t *testing.T) {
 	assert.False(t, erasableExists)
 	customExists := eventExists(t, env, fixtures.EventErasableCustomID)
 	assert.False(t, customExists)
-	sent := env.DB.Event.GetX(ctx, fixtures.EventErasableSentID)
+	sent := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID)
 	assert.Nil(t, sent.ContactID)
 	assert.Nil(t, sent.Email)
-	unsub := env.DB.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID)
+	unsub := env.Unscoped.Unsubscribe.GetX(ctx, fixtures.UnsubscribeErasableID)
 	assert.Equal(t, fixtures.ContactErasableEmail, unsub.Destination)
 	assert.Nil(t, unsub.ContactID)
-	assert.Empty(t, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableTransactionalID).Destination)
-	assert.Equal(t, fixtures.ContactBystanderEmail, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
+	assert.Empty(t, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableTransactionalID).Destination)
+	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
 }
 
 // An address with delivery records and no Contact is a subject of its own: its records stay for the
@@ -299,10 +299,10 @@ func TestAnErasureByAnAddressWithoutAContactAnonymizesItsDeliveryRecords(t *test
 	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: &address})
 	require.NoError(t, err)
 
-	m := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageStrangerID)
+	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageStrangerID)
 	assert.Empty(t, m.Destination)
 	assert.Equal(t, outboundmessage.StatusSent, m.Status, "the row stays for the totals")
-	assert.Equal(t, fixtures.ContactBystanderEmail, env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
+	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
 }
 
 // An address held only by a Captured message is a subject, and its Erasure takes that message and
@@ -315,8 +315,8 @@ func TestAnErasureByAnAddressHeldOnlyByACapturedMessageDeletesIt(t *testing.T) {
 	err := erase(t, env, fixtures.GlobexID, contacterasure.Identifier{Email: &address})
 	require.NoError(t, err)
 
-	assert.False(t, env.DB.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexWelcomeID)).ExistX(ctx))
-	assert.True(t, env.DB.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexNewsletterID)).ExistX(ctx), "another address's message stays")
+	assert.False(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexWelcomeID)).ExistX(ctx))
+	assert.True(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexNewsletterID)).ExistX(ctx), "another address's message stays")
 }
 
 // The Captured messages addressed to a Contact go with it, also those kept by an archived Test inbox,
@@ -324,15 +324,15 @@ func TestAnErasureByAnAddressHeldOnlyByACapturedMessageDeletesIt(t *testing.T) {
 func TestAnErasureOfAContactDeletesTheCapturedMessagesToItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acmeBefore := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
+	acmeBefore := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
 	require.Equal(t, []int64{fixtures.CapturedMessageAcmeArchivedInboxID}, acmeBefore, "the archived Test inbox holds a message to the Contact")
 
 	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactExportSubjectID})
 	require.NoError(t, err)
 
-	acme := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
+	acme := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
 	assert.Empty(t, acme, "the archived Test inbox's message to the Contact goes")
-	globex := env.DB.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)
+	globex := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)
 	assert.ElementsMatch(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, globex)
 }
 
@@ -345,10 +345,10 @@ func TestAnErasureByAnAnonymousVisitorDeletesItAndItsEvents(t *testing.T) {
 	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{VisitorID: &id})
 	require.NoError(t, err)
 
-	assert.False(t, env.DB.Visitor.Query().Where(visitor.ID(fixtures.VisitorAnonymousID)).ExistX(ctx))
+	assert.False(t, env.Unscoped.Visitor.Query().Where(visitor.ID(fixtures.VisitorAnonymousID)).ExistX(ctx))
 	anonymousExists := eventExists(t, env, fixtures.EventAnonymousVisitorID)
 	assert.False(t, anonymousExists)
-	assert.True(t, env.DB.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx), "a Contact's device is untouched")
+	assert.True(t, env.Unscoped.Visitor.Query().Where(visitor.VisitorID(fixtures.VisitorErasableVisitorID)).ExistX(ctx), "a Contact's device is untouched")
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, erasableExists)
 }
@@ -376,9 +376,9 @@ func TestAnErasureDeletesTheShortLinksOfTheContactsMessages(t *testing.T) {
 	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactLiamID})
 	require.NoError(t, err)
 
-	assert.False(t, env.DB.TrackedLink.Query().Where(trackedlink.ID(fixtures.TrackedLinkAcmeID)).ExistX(ctx))
-	assert.True(t, env.DB.TrackedLink.Query().Where(trackedlink.ID(fixtures.TrackedLinkGlobexID)).ExistX(ctx), "another Workspace's link stays")
-	m := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
+	assert.False(t, env.Unscoped.TrackedLink.Query().Where(trackedlink.ID(fixtures.TrackedLinkAcmeID)).ExistX(ctx))
+	assert.True(t, env.Unscoped.TrackedLink.Query().Where(trackedlink.ID(fixtures.TrackedLinkGlobexID)).ExistX(ctx), "another Workspace's link stays")
+	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
 	assert.Empty(t, m.Destination, "the message stays as an anonymous row")
 	assert.Nil(t, m.ContactID)
 }
@@ -415,7 +415,7 @@ func TestAnErasureDeletesTheCountOfTheContactsNumber(t *testing.T) {
 // however old.
 func frequencyCountRows(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) []int64 {
 	t.Helper()
-	ids, err := env.DB.FrequencyCount.Query().
+	ids, err := env.Unscoped.FrequencyCount.Query().
 		Where(frequencycount.WorkspaceID(ws), frequencycount.ChannelEQ(ch), frequencycount.Destination(dest)).
 		IDs(t.Context())
 	require.NoError(t, err)
@@ -431,12 +431,12 @@ func TestAnErasureKeepsTheOptOutOfANumberByItsHash(t *testing.T) {
 	err := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactTexterOptedOutID})
 	require.NoError(t, err)
 
-	optOut := env.DB.Unsubscribe.GetX(ctx, fixtures.UnsubscribeTexterOptedOutID)
+	optOut := env.Unscoped.Unsubscribe.GetX(ctx, fixtures.UnsubscribeTexterOptedOutID)
 	assert.Equal(t, sha256Hex(fixtures.ContactTexterOptedOutPhone), optOut.Destination)
 	assert.Nil(t, optOut.ContactID)
-	named := env.DB.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactTexterOptedOutPhone)).ExistX(ctx)
+	named := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactTexterOptedOutPhone)).ExistX(ctx)
 	assert.False(t, named, "no opt-out names the number")
-	assert.False(t, env.DB.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationTexterOptedOutID)).ExistX(ctx), "its Confirmation goes")
+	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationTexterOptedOutID)).ExistX(ctx), "its Confirmation goes")
 }
 
 // An Erasure leaves one contact.erased signal (ADR 0021): the message names the Workspace, the
@@ -463,7 +463,7 @@ func TestAnErasureEmitsOneContactErasedThatNamesNobody(t *testing.T) {
 	assert.Contains(t, body, sha256Hex(fixtures.ContactErasableEmail))
 	assert.Contains(t, body, sha256Hex(fixtures.ContactErasablePhone))
 
-	stored := env.DB.Event.Query().Where(event.Action(systemevent.ContactErased)).OnlyX(ctx)
+	stored := env.Unscoped.Event.Query().Where(event.Action(systemevent.ContactErased)).OnlyX(ctx)
 	assert.EqualValues(t, fixtures.InitechID, stored.WorkspaceID)
 	assert.Nil(t, stored.ContactID)
 	assert.Nil(t, stored.VisitorID)
@@ -515,11 +515,11 @@ func TestAnErasureKeepsTheSuppressionOfANumberByItsHash(t *testing.T) {
 	err := erase(t, env, fixtures.LacunaID, contacterasure.Identifier{ContactID: fixtures.ContactLacunaSuppressedID})
 	require.NoError(t, err)
 
-	kept := env.DB.Suppression.GetX(ctx, fixtures.SuppressionLacunaSalID)
+	kept := env.Unscoped.Suppression.GetX(ctx, fixtures.SuppressionLacunaSalID)
 	assert.Equal(t, sha256Hex(fixtures.ContactLacunaSuppressedPhone), kept.Destination)
 	assert.Nil(t, kept.ContactID)
 	assert.Nil(t, kept.LiftedAt, "it still refuses")
-	named := env.DB.Suppression.Query().Where(suppression.Destination(fixtures.ContactLacunaSuppressedPhone)).ExistX(ctx)
+	named := env.Unscoped.Suppression.Query().Where(suppression.Destination(fixtures.ContactLacunaSuppressedPhone)).ExistX(ctx)
 	assert.False(t, named, "no Suppression names the number")
 }
 

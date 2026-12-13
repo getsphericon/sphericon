@@ -46,7 +46,7 @@ func TestSiteMembershipsErrorBranches(t *testing.T) {
 	_, err = admin.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, ID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	stored, err := env.DB.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
+	stored, err := env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 	assert.Equal(t, membership.RoleMember, stored.Role)
 
@@ -63,7 +63,7 @@ func TestSiteMembershipsErrorBranches(t *testing.T) {
 	// The owner removes the plain member for real.
 	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, ID: memberID})
 	require.NoError(t, err)
-	exists, err := env.DB.Membership.Query().Where(membership.ID(fixtures.AcmeMemberMembershipID)).Exist(ctx)
+	exists, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.AcmeMemberMembershipID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 }
@@ -99,7 +99,7 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	r1, r2 := first, second
 	assert.Equal(t, r1.Resource.ID, r2.Resource.ID)
 	assert.NotEqual(t, r1.InviteUrl, r2.InviteUrl)
-	invited, err := env.DB.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
+	invited, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, invitation.RoleAdmin, invited.Role)
 
@@ -111,7 +111,7 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, ID: id})
 	require.NoError(t, err)
-	left, err := env.DB.Invitation.Query().Where(invitation.Email("twice@acme.test")).Exist(ctx)
+	left, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, left)
 }
@@ -127,7 +127,7 @@ func TestSitePublicInvitationsRejectBadInput(t *testing.T) {
 	// A brand-new invitee must supply a name and password.
 	err = c.SitePublicInvitationsAccept(ctx, &siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	pending, err := env.DB.Invitation.Query().Where(invitation.AcceptedAtIsNil(), invitation.Email("invited@acme.test")).Exist(ctx)
+	pending, err := env.Unscoped.Invitation.Query().Where(invitation.AcceptedAtIsNil(), invitation.Email("invited@acme.test")).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, pending, "the invitation was not consumed")
 }

@@ -127,6 +127,8 @@ func record(next ent.Mutator) ent.Mutator {
 
 func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.MembershipMutation) (ent.Value, error) {
 	c := m.Client()
+	// The mutation's own client is the transaction's: the hook reads across Workspaces on it.
+	u := entclient.NewUnscoped(c)
 	var affected []int64
 	switch {
 	case m.Op().Is(ent.OpCreate):
@@ -147,7 +149,7 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 		if err != nil {
 			return nil, err
 		}
-		affected, err = workspacesOf(ctx, c.Membership.Query().
+		affected, err = workspacesOf(ctx, u.Membership.Query().
 			Where(membership.IDIn(ids...), memberships.OwnerRole()))
 		if err != nil {
 			return nil, err
@@ -160,7 +162,7 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 		if err != nil {
 			return nil, err
 		}
-		affected, err = workspacesOf(ctx, c.Membership.Query().Where(membership.IDIn(ids...)))
+		affected, err = workspacesOf(ctx, u.Membership.Query().Where(membership.IDIn(ids...)))
 		if err != nil {
 			return nil, err
 		}
@@ -185,7 +187,7 @@ func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation
 	if err != nil {
 		return v, err
 	}
-	owned, err := workspacesOf(ctx, c.Membership.Query().
+	owned, err := workspacesOf(ctx, entclient.NewUnscoped(c).Membership.Query().
 		Where(membership.UserIDIn(ids...), memberships.OwnerRole()))
 	if err != nil || len(owned) == 0 {
 		return v, err

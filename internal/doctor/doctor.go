@@ -89,7 +89,7 @@ type Input struct {
 	ConfigErr error
 
 	DB    *sql.DB
-	Ent   *ent.Client
+	Ent   *ent.Unscoped
 	DBErr error
 
 	Build buildinfo.Info

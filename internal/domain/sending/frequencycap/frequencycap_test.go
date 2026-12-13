@@ -38,7 +38,7 @@ func lockOf(number string) int64 {
 // another country still waits for its own under the Channel's cap.
 func TestARowOfACountryWithNoMaximumRemovesTheCapForItsNumbers(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	env.DB.FrequencyCap.UpdateOneID(fixtures.FrequencyCapGlobexGermanyID).ClearMaxMessages().ClearPeriodMinutes().ExecX(t.Context())
+	env.Unscoped.FrequencyCap.UpdateOneID(fixtures.FrequencyCapGlobexGermanyID).ClearMaxMessages().ClearPeriodMinutes().ExecX(t.Context())
 
 	berlin := env.RunBesideKey(t, lockOf(berlinNumber), claimFor(t, env, berlinNumber))
 	boston := env.QueueBehindKey(t, lockOf(bostonNumber), testhelper.Writer{Name: "boston", Run: claimFor(t, env, bostonNumber)})

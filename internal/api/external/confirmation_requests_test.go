@@ -77,7 +77,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
 	require.NoError(t, err)
 
-	got := env.DB.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.DestinationEQ(address)).OnlyX(ctx)
+	got := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.DestinationEQ(address)).OnlyX(ctx)
 	after := audience()
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got.Provenance)
 	assert.Contains(t, after, contactID, "the next Broadcast reaches them")

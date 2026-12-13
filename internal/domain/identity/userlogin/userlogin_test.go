@@ -50,7 +50,7 @@ func newRig(t *testing.T) rig {
 func (r rig) logins(t *testing.T, userID int64) map[int64]any {
 	t.Helper()
 	r.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	entries := r.env.DB.AuditEntry.Query().
+	entries := r.env.Unscoped.AuditEntry.Query().
 		Where(auditentry.Action(events.ActionUserLogin), auditentry.TargetID(testhelper.ID(userID))).
 		AllX(t.Context())
 	out := map[int64]any{}

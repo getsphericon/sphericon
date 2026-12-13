@@ -18,7 +18,7 @@ import (
 // without either fails, as a job whose args do not decode does, and enrolls nobody.
 func TestATriggerJobWithoutItsEventFails(t *testing.T) {
 	env := testhelper.Setup(t)
-	worker := jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env))
+	worker := jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env))
 	contactID := int64(fixtures.ContactPaidBeforeEnrolledID)
 	withoutTime := jobs.EvaluateTriggerArgs{ContactID: contactID, Action: "payment_failed", SourceID: "evt-without-time"}
 	withoutSource := jobs.EvaluateTriggerArgs{ContactID: contactID, Action: "payment_failed", OccurredAt: time.Now()}

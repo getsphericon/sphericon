@@ -6,7 +6,7 @@
 // changes of a Role, removal and Leaving under the Owner invariant. It sits low in identity, above workspaces, so
 // every module can ask a Permission or tell the Owners something.
 //
-// The module takes the raw client: a User's Memberships span Workspaces (the lookup before any
+// The module takes an *ent.Unscoped: a User's Memberships span Workspaces (the lookup before any
 // scope exists, the list of a User's Workspaces, deleted ones included, the Owners of many
 // Workspaces), and the
 // notice to the Owners scopes to the Workspace it is given.
@@ -31,9 +31,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Module reads and writes Memberships over the raw client.
+// Module reads and writes Memberships through the access across Workspaces.
 type Module struct {
-	client     *ent.Client
+	unscoped   *ent.Unscoped
 	bus        *events.Bus
 	workspaces *workspaces.Module
 	now        func() time.Time
@@ -43,8 +43,8 @@ type Module struct {
 // a removal and Leaving, names the actor of a scope and publishes in the transaction of a client an
 // operation is given (events.Bus.PublishIn), and now is the Instance clock a Second factor reminder
 // is stamped by; ws writes the Workspace a creation with its Owner makes.
-func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, workspaces: ws, now: now}
+func New(unscoped *ent.Unscoped, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *Module {
+	return &Module{unscoped: unscoped, bus: bus, workspaces: ws, now: now}
 }
 
 // MemberScope is a User's Membership of a Workspace and the scoped client of that Workspace,
@@ -61,7 +61,7 @@ type MemberScope struct {
 // this Workspace?". workspaces.ErrNotFound means the Workspace id does not exist or the User is
 // not a member.
 func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (MemberScope, error) {
-	m, err := ms.client.Membership.Query().
+	m, err := ms.unscoped.Membership.Query().
 		Where(membership.UserID(u.ID), membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Live())).
 		WithWorkspace().
 		Only(ctx)
@@ -70,7 +70,7 @@ func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (Me
 	}
 	m.Edges.User = u
 	actor := events.SessionActor(u.ID, u.Name)
-	return MemberScope{Scope: ms.bus.Act(ms.client.Scoped(m.WorkspaceID), actor), Membership: m}, nil
+	return MemberScope{Scope: ms.bus.Act(ms.unscoped.Scoped(m.WorkspaceID), actor), Membership: m}, nil
 }
 
 // Restorable is the id of the deleted Workspace workspaceID whose User's Role holds workspace:delete
@@ -81,7 +81,7 @@ func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (Me
 // ask the deletion window: a Workspace past it is found, and its restore refused by the cycle
 // (a conflict, not not-found).
 func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (int64, error) {
-	m, err := ms.client.Membership.Query().
+	m, err := ms.unscoped.Membership.Query().
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
 			membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Deleted())).
 		Only(ctx)
@@ -103,7 +103,7 @@ type DeletedWorkspace struct {
 // User is its only Owner: the ones the screen offers to restore. Unlike Restorable it asks the
 // window, so a Workspace past it is not listed.
 func (ms *Module) Deleted(ctx context.Context, userID int64) ([]DeletedWorkspace, error) {
-	held, err := ms.client.Membership.Query().
+	held, err := ms.unscoped.Membership.Query().
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
 			membership.HasWorkspaceWith(workspaces.InsideDeletionWindow(ms.now()))).
 		WithWorkspace().
@@ -145,13 +145,13 @@ func (ms *Module) ScopeOf(m *ent.Membership) *ent.Scoped {
 	if u := m.Edges.User; u != nil {
 		actor.Name = u.Name
 	}
-	return ms.bus.Act(ms.client.Scoped(m.WorkspaceID), actor)
+	return ms.bus.Act(ms.unscoped.Scoped(m.WorkspaceID), actor)
 }
 
 // OfUser lists a User's Memberships with their User and Workspace loaded, oldest
 // Workspace first.
 func (ms *Module) OfUser(ctx context.Context, userID int64) ([]*ent.Membership, error) {
-	return ms.client.Membership.Query().
+	return ms.unscoped.Membership.Query().
 		Where(membership.UserID(userID), membership.HasWorkspaceWith(workspaces.Live())).
 		WithUser().
 		WithWorkspace().
@@ -161,8 +161,8 @@ func (ms *Module) OfUser(ctx context.Context, userID int64) ([]*ent.Membership, 
 
 // OfUserIn lists every Membership of the User on the transaction tx, a Workspace in its deletion
 // window included, oldest Workspace first: the Workspaces a step about the User scopes to in turn.
-func (ms *Module) OfUserIn(ctx context.Context, tx *ent.Client, userID int64) ([]*ent.Membership, error) {
-	return tx.Membership.Query().
+func (ms *Module) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) ([]*ent.Membership, error) {
+	return unscoped.Membership.Query().
 		Where(membership.UserID(userID)).
 		Order(ent.Asc(membership.FieldWorkspaceID)).
 		All(ctx)
@@ -233,14 +233,14 @@ type SecondFactorResetElsewhereInput struct {
 // transaction tx of the reset (ADR 0177): there the caller holds a Membership whose Role passes the
 // rule of one Workspace (resetRight). Otherwise ErrSecondFactorResetElsewhere, whichever Workspace
 // refused.
-func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, tx *ent.Client, in SecondFactorResetElsewhereInput) error {
-	held, err := tx.Membership.Query().
+func (ms *Module) SecondFactorResetElsewhereIn(ctx context.Context, unscoped *ent.Unscoped, in SecondFactorResetElsewhereInput) error {
+	held, err := unscoped.Membership.Query().
 		Where(membership.UserID(in.Target.UserID), membership.HasWorkspaceWith(workspaces.Live())).
 		All(ctx)
 	if err != nil {
 		return err
 	}
-	callers, err := ms.OfUserIn(ctx, tx, in.CallerID)
+	callers, err := ms.OfUserIn(ctx, unscoped, in.CallerID)
 	if err != nil {
 		return err
 	}

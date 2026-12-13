@@ -545,18 +545,6 @@ func (u *CapturedMessageUpsert) UpdateUpdatedAt() *CapturedMessageUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CapturedMessageUpsert) SetWorkspaceID(v int64) *CapturedMessageUpsert {
-	u.Set(capturedmessage.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CapturedMessageUpsert) UpdateWorkspaceID() *CapturedMessageUpsert {
-	u.SetExcluded(capturedmessage.FieldWorkspaceID)
-	return u
-}
-
 // SetOutboundMessageID sets the "outbound_message_id" field.
 func (u *CapturedMessageUpsert) SetOutboundMessageID(v int64) *CapturedMessageUpsert {
 	u.Set(capturedmessage.FieldOutboundMessageID, v)
@@ -594,6 +582,9 @@ func (u *CapturedMessageUpsertOne) UpdateNewValues() *CapturedMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(capturedmessage.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(capturedmessage.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.IntegrationID(); exists {
 			s.SetIgnore(capturedmessage.FieldIntegrationID)
@@ -676,20 +667,6 @@ func (u *CapturedMessageUpsertOne) SetUpdatedAt(v time.Time) *CapturedMessageUps
 func (u *CapturedMessageUpsertOne) UpdateUpdatedAt() *CapturedMessageUpsertOne {
 	return u.Update(func(s *CapturedMessageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CapturedMessageUpsertOne) SetWorkspaceID(v int64) *CapturedMessageUpsertOne {
-	return u.Update(func(s *CapturedMessageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CapturedMessageUpsertOne) UpdateWorkspaceID() *CapturedMessageUpsertOne {
-	return u.Update(func(s *CapturedMessageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -899,6 +876,9 @@ func (u *CapturedMessageUpsertBulk) UpdateNewValues() *CapturedMessageUpsertBulk
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(capturedmessage.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(capturedmessage.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.IntegrationID(); exists {
 				s.SetIgnore(capturedmessage.FieldIntegrationID)
 			}
@@ -981,20 +961,6 @@ func (u *CapturedMessageUpsertBulk) SetUpdatedAt(v time.Time) *CapturedMessageUp
 func (u *CapturedMessageUpsertBulk) UpdateUpdatedAt() *CapturedMessageUpsertBulk {
 	return u.Update(func(s *CapturedMessageUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *CapturedMessageUpsertBulk) SetWorkspaceID(v int64) *CapturedMessageUpsertBulk {
-	return u.Update(func(s *CapturedMessageUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *CapturedMessageUpsertBulk) UpdateWorkspaceID() *CapturedMessageUpsertBulk {
-	return u.Update(func(s *CapturedMessageUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

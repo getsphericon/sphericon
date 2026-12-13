@@ -39,7 +39,7 @@ func counted(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channe
 // telegramToTia is the Telegram Broadcast message of key to Tia, who has two chats on Lacuna's bot.
 func telegramToTia(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot, key string) outboundmessages.Request {
 	t.Helper()
-	tia := env.DB.Contact.GetX(t.Context(), fixtures.ContactLacunaTwoChatsID)
+	tia := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactLacunaTwoChatsID)
 	integrationID := testhelper.Key(bot.Integration.ID)
 	return outboundmessages.Request{
 		Ref:           outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaTelegramHelloID},
@@ -60,7 +60,7 @@ func sendToTia(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reque
 // Acme has no cap on email: the send counts all the same, and takes no lock of the address.
 func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	alice := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	alice := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), *alice.Email)
 	var res outboundmessages.Result
 

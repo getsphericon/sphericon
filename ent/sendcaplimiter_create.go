@@ -280,18 +280,6 @@ func (u *SendCapLimiterUpsert) UpdateUpdatedAt() *SendCapLimiterUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendCapLimiterUpsert) SetWorkspaceID(v int64) *SendCapLimiterUpsert {
-	u.Set(sendcaplimiter.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendCapLimiterUpsert) UpdateWorkspaceID() *SendCapLimiterUpsert {
-	u.SetExcluded(sendcaplimiter.FieldWorkspaceID)
-	return u
-}
-
 // SetDayTokens sets the "day_tokens" field.
 func (u *SendCapLimiterUpsert) SetDayTokens(v float64) *SendCapLimiterUpsert {
 	u.Set(sendcaplimiter.FieldDayTokens, v)
@@ -348,6 +336,9 @@ func (u *SendCapLimiterUpsertOne) UpdateNewValues() *SendCapLimiterUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(sendcaplimiter.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(sendcaplimiter.FieldWorkspaceID)
+		}
 	}))
 	return u
 }
@@ -390,20 +381,6 @@ func (u *SendCapLimiterUpsertOne) SetUpdatedAt(v time.Time) *SendCapLimiterUpser
 func (u *SendCapLimiterUpsertOne) UpdateUpdatedAt() *SendCapLimiterUpsertOne {
 	return u.Update(func(s *SendCapLimiterUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendCapLimiterUpsertOne) SetWorkspaceID(v int64) *SendCapLimiterUpsertOne {
-	return u.Update(func(s *SendCapLimiterUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendCapLimiterUpsertOne) UpdateWorkspaceID() *SendCapLimiterUpsertOne {
-	return u.Update(func(s *SendCapLimiterUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -634,6 +611,9 @@ func (u *SendCapLimiterUpsertBulk) UpdateNewValues() *SendCapLimiterUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(sendcaplimiter.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(sendcaplimiter.FieldWorkspaceID)
+			}
 		}
 	}))
 	return u
@@ -677,20 +657,6 @@ func (u *SendCapLimiterUpsertBulk) SetUpdatedAt(v time.Time) *SendCapLimiterUpse
 func (u *SendCapLimiterUpsertBulk) UpdateUpdatedAt() *SendCapLimiterUpsertBulk {
 	return u.Update(func(s *SendCapLimiterUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *SendCapLimiterUpsertBulk) SetWorkspaceID(v int64) *SendCapLimiterUpsertBulk {
-	return u.Update(func(s *SendCapLimiterUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *SendCapLimiterUpsertBulk) UpdateWorkspaceID() *SendCapLimiterUpsertBulk {
-	return u.Update(func(s *SendCapLimiterUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

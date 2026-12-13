@@ -24,7 +24,7 @@ var febFirst = time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 
 // retention is the use case under lic, on the clock now, over the env's Audit log.
 func retention(env *testhelper.TestEnv, lic *licensekey.License, now func() time.Time) *auditlogretention.UseCase {
-	return auditlogretention.New(env.DB, auditentries.NewLog(env.DB, lic, env.Bus), lic, now)
+	return auditlogretention.New(env.DB, auditentries.NewLog(env.Unscoped, lic, env.Bus), lic, now)
 }
 
 // pruneEach is what the job's fan-out does with Prune: one run per Workspace Due lists, summed.
@@ -147,7 +147,7 @@ func TestASweepWhosePruneFailsStillForgetsTheClients(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.GlobexID).SetRetentionDays(7).ExecX(t.Context())
 	boom := errors.New("boom")
-	env.DB.AuditEntry.Use(failing(ent.OpDelete|ent.OpDeleteOne, boom))
+	env.Unscoped.AuditEntry.Use(failing(ent.OpDelete|ent.OpDeleteOne, boom))
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
 	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return now }).Sweep(t.Context(), fixtures.GlobexID)
@@ -162,7 +162,7 @@ func TestASweepWhoseForgetClientsFailsStillPrunes(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(7).ExecX(t.Context())
 	boom := errors.New("boom")
-	env.DB.AuditEntry.Use(failing(ent.OpUpdate|ent.OpUpdateOne, boom))
+	env.Unscoped.AuditEntry.Use(failing(ent.OpUpdate|ent.OpUpdateOne, boom))
 
 	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.AcmeID)
 

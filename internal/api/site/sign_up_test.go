@@ -121,7 +121,7 @@ func TestSigningUpCreatesAnUnverifiedUserWithNothingElse(t *testing.T) {
 	assert.NotEmpty(t, u.PasswordHash, "the Sign-up password waits, hashed, on the Unverified User")
 	assert.NotContains(t, u.PasswordHash, formPassword)
 	assert.Nil(t, u.EmailVerifiedAt)
-	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).IDs(t.Context())
+	memberships, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(u.ID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, memberships, "no Workspace yet")
 }
@@ -705,7 +705,7 @@ func TestVerifyingAnEmailCreatesAWorkspaceNamedPersonalOwnedByTheUser(t *testing
 	for _, email := range []string{"grace@example.com", "ada@example.com"} {
 		u, err := env.DB.User.Query().Where(entuser.Email(email)).Only(t.Context())
 		require.NoError(t, err)
-		member, err := env.DB.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
+		member, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(u.ID)).WithWorkspace().Only(t.Context())
 		require.NoError(t, err)
 		assert.Equal(t, entmembership.RoleOwner, member.Role)
 		assert.Equal(t, "Personal", member.Edges.Workspace.Name)
@@ -882,7 +882,7 @@ func TestTheLinkInAnotherBrowserWithoutAPasswordNeedsOneAndChangesNothing(t *tes
 	assert.Equal(t, before.SessionEpoch, after.SessionEpoch)
 	afterMail := env.SystemMail.Messages()
 	assert.Equal(t, mails, afterMail, "no welcome yet")
-	memberships, err := env.DB.Membership.Query().Where(entmembership.UserID(after.ID)).IDs(t.Context())
+	memberships, err := env.Unscoped.Membership.Query().Where(entmembership.UserID(after.ID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, memberships)
 

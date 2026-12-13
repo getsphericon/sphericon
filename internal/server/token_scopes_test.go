@@ -29,7 +29,7 @@ func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, http.StatusForbidden, got.status)
 	assert.JSONEq(t, `{"code":"forbidden","status":403,"title":"Forbidden","detail":"the API token lacks a scope this operation needs: contacts:write"}`, got.body)
-	created := env.DB.Contact.Query().Where(contact.Email("scopeless@example.com")).ExistX(t.Context())
+	created := env.Unscoped.Contact.Query().Where(contact.Email("scopeless@example.com")).ExistX(t.Context())
 	assert.False(t, created, "the refused call created nothing")
 }
 

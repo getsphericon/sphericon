@@ -36,7 +36,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	var created *ent.Contact
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: transaction commit and rollback through the bus is the subject
-		c, err := tx.Contact.Create().SetSource(contact.SourceManual).
+		c, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contact.SourceManual).
 			SetWorkspaceID(fixtures.AcmeID).
 			SetEmail("bus-commit@example.com").
 			Save(ctx)
@@ -49,7 +49,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	require.NoError(t, err)
 
 	// State row committed (visible through the shared txdb connection)...
-	got, err := env.DB.Contact.Query().Where(contact.Email("bus-commit@example.com")).Only(ctx)
+	got, err := env.Unscoped.Contact.Query().Where(contact.Email("bus-commit@example.com")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, created.ID, got.ID)
 	// ...and exactly one event was published in the same transaction.
@@ -66,7 +66,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 	boom := errors.New("boom")
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		// test writes: transaction commit and rollback through the bus is the subject
-		if _, err := tx.Contact.Create().SetSource(contact.SourceManual).
+		if _, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contact.SourceManual).
 			SetWorkspaceID(fixtures.AcmeID).
 			SetEmail("bus-rollback@example.com").
 			Save(ctx); err != nil {
@@ -79,12 +79,12 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 	})
 	require.ErrorIs(t, err, boom)
 
-	exists, err := env.DB.Contact.Query().Where(contact.Email("bus-rollback@example.com")).Exist(ctx)
+	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("bus-rollback@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists, "contact must not be committed when the unit of work fails")
 	after := env.QueuedEnvelopes(t)
 	assert.Equal(t, before, after, "no event published on rollback")
-	stored, err := env.DB.Event.Query().Where(event.Email("bus-rollback@example.com")).Exist(ctx)
+	stored, err := env.Unscoped.Event.Query().Where(event.Email("bus-rollback@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, stored, "no Event stored on rollback")
 }
@@ -117,7 +117,7 @@ func TestPublishStoresTheEvent(t *testing.T) {
 		DedupID:     "store-projection",
 	})
 
-	row, err := env.DB.Event.Query().Where(event.SourceID(events.NameCollected + ":store-projection")).Only(t.Context())
+	row, err := env.Unscoped.Event.Query().Where(event.SourceID(events.NameCollected + ":store-projection")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "page_view", row.Action)
 	assert.Equal(t, "visitor:abc", row.SubjectID)
@@ -150,12 +150,14 @@ func TestDeletingAContactKeepsItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	ev, err := env.DB.Event.Query().Where(event.ContactID(fixtures.ContactAliceID)).First(ctx)
+	ev, err := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactAliceID)).First(ctx)
 	require.NoError(t, err, "the fixtures hold Events of Alice")
 
-	env.Feed(t, func(tx *ent.Client) error { return tx.Contact.DeleteOneID(fixtures.ContactAliceID).Exec(ctx) })
+	env.Feed(t, func(tx *ent.Client) error {
+		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactAliceID).Exec(ctx)
+	})
 
-	kept, err := env.DB.Event.Get(ctx, ev.ID)
+	kept, err := env.Unscoped.Event.Get(ctx, ev.ID)
 	require.NoError(t, err)
 	assert.Nil(t, kept.ContactID)
 }
@@ -172,7 +174,7 @@ func TestARepeatedEventIsStoredAndPublishedOnce(t *testing.T) {
 	publishAlone(t, env, bounce)
 	publishAlone(t, env, bounce)
 
-	stored, err := env.DB.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SourceID(systemevent.EmailBounced+":sns-1/repeat@example.com")).Only(t.Context())
+	stored, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.SourceID(systemevent.EmailBounced+":sns-1/repeat@example.com")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, bounce.Action, stored.Action)
 	published := testhelper.Queued[*events.EmailDelivery](t, env, systemevent.EmailBounced)

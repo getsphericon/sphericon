@@ -63,7 +63,7 @@ func TestExportErasuresNeverCarryTheAddressOrThePhone(t *testing.T) {
 	eraseErasable(t, env)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	rows, err := env.DB.Erasure.Query().All(t.Context())
+	rows, err := env.Unscoped.Erasure.Query().All(t.Context())
 	require.NoError(t, err)
 	stored, err := json.Marshal(rows)
 	require.NoError(t, err)
@@ -100,7 +100,7 @@ func TestExportErasuresRedeliveryWritesOneRow(t *testing.T) {
 	env.RetryJobs(t, testhelper.EditionJobs...)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	erased, err := env.DB.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).All(t.Context())
+	erased, err := env.Unscoped.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).All(t.Context())
 	require.NoError(t, err)
 	erasedContacts := lo.Map(erased, func(e *ent.Erasure, _ int) int64 { return lo.FromPtr(e.ContactID) })
 	assert.Equal(t, []int64{fixtures.ContactErasableID}, erasedContacts, "the redelivered Erasure writes one row")
@@ -112,7 +112,7 @@ func TestExportErasuresUnlicensedStoresNothing(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
-	erased, err := env.DB.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).IDs(t.Context())
+	erased, err := env.Unscoped.Erasure.Query().Where(erasure.WorkspaceID(fixtures.InitechID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, erased)
 }

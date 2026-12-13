@@ -29,7 +29,7 @@ func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmess
 	t.Helper()
 	s := env.DB.Scoped(fixtures.PinewoodID)
 	built, err := inbox.Descriptor().Build(nil, messaging.Deps{
-		Capturer: capturedmessages.New(env.DB, inbox.PerDay, time.Now).Capturer(s, fixtures.IntegrationPinewoodInboxID),
+		Capturer: capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, fixtures.IntegrationPinewoodInboxID),
 	})
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
@@ -93,7 +93,7 @@ func TestTestInboxHonoursALowerUserLimit(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
 	m := pinewoodInboxModule(t, env, outboundmessages.Config{})
-	env.DB.Integration.UpdateOneID(fixtures.IntegrationPinewoodInboxID).SetMaxPerDay(2).ExecX(ctx)
+	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationPinewoodInboxID).SetMaxPerDay(2).ExecX(ctx)
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 
 	require.Equal(t, outboundmessages.Sent, sendTo("lo:1").Outcome)

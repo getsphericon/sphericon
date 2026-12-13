@@ -81,7 +81,7 @@ func TestCreateRefusesABlankName(t *testing.T) {
 
 			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name})
 			require.ErrorIs(t, err, validation.ErrNameBlank)
-			blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
+			blank, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
 			require.NoError(t, err)
 			assert.Empty(t, blank, "nothing persisted")
 		})
@@ -97,7 +97,7 @@ func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {
 
 			_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set(name)})
 			require.ErrorIs(t, err, validation.ErrNameBlank)
-			assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
+			assert.Equal(t, fixtures.TemplateWelcomeName, env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
 		})
 	}
 }
@@ -123,7 +123,7 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	read := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	read := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("First")})
 	require.NoError(t, err)
@@ -131,7 +131,7 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 
 	require.ErrorIs(t, err, emailtemplates.ErrRevisionChanged)
 	assert.Equal(t, read.Revision+1, first.Revision)
-	stored := env.DB.EmailTemplate.GetX(ctx, read.ID)
+	stored := env.Unscoped.EmailTemplate.GetX(ctx, read.ID)
 	assert.Equal(t, "First", stored.Subject)
 	assert.Equal(t, first.Revision, stored.Revision)
 }
@@ -141,15 +141,15 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 func TestEveryWriteMovesTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	before := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	// test writes: a write outside the module, which the hook moves the revision of, is the subject
-	env.DB.EmailTemplate.UpdateOneID(before.ID).SetSubject("Elsewhere").ExecX(ctx)
+	env.Unscoped.EmailTemplate.UpdateOneID(before.ID).SetSubject("Elsewhere").ExecX(ctx)
 	// test writes: a bulk update moves it as well
 	_, err := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Update().Where(emailtemplate.ID(before.ID)).SetSubject("Again").Save(ctx)
 	require.NoError(t, err)
 
-	assert.Equal(t, before.Revision+2, env.DB.EmailTemplate.GetX(ctx, before.ID).Revision)
+	assert.Equal(t, before.Revision+2, env.Unscoped.EmailTemplate.GetX(ctx, before.ID).Revision)
 }
 
 // A sent message outlives its deleted Template: it stays, and no longer names the Template.
@@ -158,7 +158,7 @@ func TestDeleteLeavesTheSentMessageWithoutATemplate(t *testing.T) {
 	ctx := t.Context()
 	require.NoError(t, testhelper.Module[*emailtemplates.Module](env).Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID))
 
-	msg := env.DB.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
 	assert.Nil(t, msg.TemplateID)
 	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
 }
@@ -235,7 +235,7 @@ func TestLintWithoutAStyleTakesTheBrandKits(t *testing.T) {
 	ctx := t.Context()
 	m := testhelper.Module[*emailtemplates.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	env.DB.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetTextColor("#eeeeee").ExecX(ctx)
+	env.Unscoped.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetTextColor("#eeeeee").ExecX(ctx)
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Pale","styles":{}}]}]`)
 	dark := emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",

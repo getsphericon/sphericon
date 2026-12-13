@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // ControlGroupPeriodUpdate is the builder for updating ControlGroupPeriod entities.
@@ -33,20 +32,6 @@ func (_u *ControlGroupPeriodUpdate) Where(ps ...predicate.ControlGroupPeriod) *C
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ControlGroupPeriodUpdate) SetUpdatedAt(v time.Time) *ControlGroupPeriodUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ControlGroupPeriodUpdate) SetWorkspaceID(v int64) *ControlGroupPeriodUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ControlGroupPeriodUpdate) SetNillableWorkspaceID(v *int64) *ControlGroupPeriodUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -70,20 +55,9 @@ func (_u *ControlGroupPeriodUpdate) ClearEndedAt() *ControlGroupPeriodUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ControlGroupPeriodUpdate) SetWorkspace(v *Workspace) *ControlGroupPeriodUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ControlGroupPeriodMutation object of the builder.
 func (_u *ControlGroupPeriodUpdate) Mutation() *ControlGroupPeriodMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ControlGroupPeriodUpdate) ClearWorkspace() *ControlGroupPeriodUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -157,35 +131,6 @@ func (_u *ControlGroupPeriodUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.EndedAtCleared() {
 		_spec.ClearField(controlgroupperiod.FieldEndedAt, field.TypeTime)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   controlgroupperiod.WorkspaceTable,
-			Columns: []string{controlgroupperiod.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   controlgroupperiod.WorkspaceTable,
-			Columns: []string{controlgroupperiod.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -214,20 +159,6 @@ func (_u *ControlGroupPeriodUpdateOne) SetUpdatedAt(v time.Time) *ControlGroupPe
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *ControlGroupPeriodUpdateOne) SetWorkspaceID(v int64) *ControlGroupPeriodUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *ControlGroupPeriodUpdateOne) SetNillableWorkspaceID(v *int64) *ControlGroupPeriodUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
 // SetEndedAt sets the "ended_at" field.
 func (_u *ControlGroupPeriodUpdateOne) SetEndedAt(v time.Time) *ControlGroupPeriodUpdateOne {
 	_u.mutation.SetEndedAt(v)
@@ -248,20 +179,9 @@ func (_u *ControlGroupPeriodUpdateOne) ClearEndedAt() *ControlGroupPeriodUpdateO
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *ControlGroupPeriodUpdateOne) SetWorkspace(v *Workspace) *ControlGroupPeriodUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the ControlGroupPeriodMutation object of the builder.
 func (_u *ControlGroupPeriodUpdateOne) Mutation() *ControlGroupPeriodMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *ControlGroupPeriodUpdateOne) ClearWorkspace() *ControlGroupPeriodUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the ControlGroupPeriodUpdate builder.
@@ -364,35 +284,6 @@ func (_u *ControlGroupPeriodUpdateOne) sqlSave(ctx context.Context) (_node *Cont
 	}
 	if _u.mutation.EndedAtCleared() {
 		_spec.ClearField(controlgroupperiod.FieldEndedAt, field.TypeTime)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   controlgroupperiod.WorkspaceTable,
-			Columns: []string{controlgroupperiod.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   controlgroupperiod.WorkspaceTable,
-			Columns: []string{controlgroupperiod.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ControlGroupPeriod{config: _u.config}

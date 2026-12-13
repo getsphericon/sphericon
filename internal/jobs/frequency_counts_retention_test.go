@@ -18,7 +18,7 @@ import (
 // old.
 func acmeEmailCountRows(t *testing.T, env *testhelper.TestEnv, address string) []int64 {
 	t.Helper()
-	ids, err := env.DB.FrequencyCount.Query().
+	ids, err := env.Unscoped.FrequencyCount.Query().
 		Where(frequencycount.WorkspaceID(fixtures.AcmeID), frequencycount.ChannelEQ(channels.Email), frequencycount.Destination(address)).
 		IDs(t.Context())
 	require.NoError(t, err)
@@ -29,7 +29,7 @@ func acmeEmailCountRows(t *testing.T, env *testhelper.TestEnv, address string) [
 // FrequencyCountExpired was counted eight days ago, FrequencyCountRecent an hour ago.
 func TestPruneFrequencyCountsDeletesTheRowsOlderThanSevenDays(t *testing.T) {
 	env := testhelper.Setup(t)
-	w := jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{FrequencyCaps: testhelper.Module[*frequencycap.Module](env), Ent: env.DB})
+	w := jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{FrequencyCaps: testhelper.Module[*frequencycap.Module](env), Unscoped: env.Unscoped})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.PruneFrequencyCountsArgs{})))
 

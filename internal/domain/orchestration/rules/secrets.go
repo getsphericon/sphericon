@@ -19,9 +19,10 @@ import (
 // every version, the draft and those of a deleted Rule too, since a Firing reads its version; each
 // field is sealed on its own, as the Secret re-encryption sweeps them (secrets.Cipher.Reencrypt). A
 // version is rewritten whole on the revision of its Rule, which every edit of a version moves (ADR
-// 0169): a rewrite that loses to an edit reads the version again. They read and write on the raw
-// client, and use it for nothing else (docs/architecture/workspace-scoping.md, Workspace scoping).
-func SecretSweeps(c *ent.Client) []secrets.Sweep {
+// 0169): a rewrite that loses to an edit reads the version again. They read and write through
+// the access across Workspaces, and use it for nothing else (docs/architecture/workspace-scoping.md,
+// Workspace scoping).
+func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: ruleversion.Table + "." + ruleversion.FieldActions,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
@@ -35,7 +36,7 @@ func SecretSweeps(c *ent.Client) []secrets.Sweep {
 }
 
 // guardedActions is the Actions of the Rule version id, written on its Rule's revision.
-func guardedActions(c *ent.Client, id int64) secrets.Guarded[[]ruleaction.Action] {
+func guardedActions(c *ent.Unscoped, id int64) secrets.Guarded[[]ruleaction.Action] {
 	var owner, workspace int64
 	return secrets.Guarded[[]ruleaction.Action]{
 		// The Rule is read first: an edit between the two reads leaves an older revision with the
@@ -68,13 +69,14 @@ func guardedActions(c *ent.Client, id int64) secrets.Guarded[[]ruleaction.Action
 				return false, err
 			}
 			defer func() { _ = tx.Rollback() }()
-			if took, err := events.TryLockWorkspace(ctx, tx.Client(), workspace); err != nil || !took {
+			u := c.InTx(tx)
+			if took, err := events.TryLockWorkspace(ctx, u, workspace); err != nil || !took {
 				return false, err
 			}
-			if held, err := tx.Rule.Query().Where(rule.ID(owner), rule.Revision(revision)).Exist(ctx); err != nil || !held {
+			if held, err := u.Rule.Query().Where(rule.ID(owner), rule.Revision(revision)).Exist(ctx); err != nil || !held {
 				return false, err
 			}
-			if err := tx.RuleVersion.UpdateOneID(id).SetActions(actions).Exec(ctx); err != nil {
+			if err := u.RuleVersion.UpdateOneID(id).SetActions(actions).Exec(ctx); err != nil {
 				return false, err
 			}
 			return true, tx.Commit()

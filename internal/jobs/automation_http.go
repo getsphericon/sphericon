@@ -15,14 +15,14 @@ import (
 type RunHTTPStepWorker struct {
 	hookRetries[automations.RunHTTPStepArgs]
 
-	ent  *ent.Client
+	ent  *ent.Unscoped
 	step *automations.StepExecution
 }
 
 // NewRunHTTPStepWorker builds the queue adapter for the Step execution's HTTP execution, spreading
 // its retries by jitter.
-func NewRunHTTPStepWorker(client *ent.Client, step *automations.StepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
-	return &RunHTTPStepWorker{jitter: jitter, ent: client, step: step}
+func NewRunHTTPStepWorker(unscoped *ent.Unscoped, step *automations.StepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
+	return &RunHTTPStepWorker{jitter: jitter, ent: unscoped, step: step}
 }
 
 func (w *RunHTTPStepWorker) Work(ctx context.Context, job *river.Job[automations.RunHTTPStepArgs]) error {

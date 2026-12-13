@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // AttentionBaselineUpdate is the builder for updating AttentionBaseline entities.
@@ -36,34 +35,9 @@ func (_u *AttentionBaselineUpdate) SetUpdatedAt(v time.Time) *AttentionBaselineU
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AttentionBaselineUpdate) SetWorkspaceID(v int64) *AttentionBaselineUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AttentionBaselineUpdate) SetNillableWorkspaceID(v *int64) *AttentionBaselineUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AttentionBaselineUpdate) SetWorkspace(v *Workspace) *AttentionBaselineUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AttentionBaselineMutation object of the builder.
 func (_u *AttentionBaselineUpdate) Mutation() *AttentionBaselineMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AttentionBaselineUpdate) ClearWorkspace() *AttentionBaselineUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -131,35 +105,6 @@ func (_u *AttentionBaselineUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(attentionbaseline.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   attentionbaseline.WorkspaceTable,
-			Columns: []string{attentionbaseline.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   attentionbaseline.WorkspaceTable,
-			Columns: []string{attentionbaseline.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -188,34 +133,9 @@ func (_u *AttentionBaselineUpdateOne) SetUpdatedAt(v time.Time) *AttentionBaseli
 	return _u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *AttentionBaselineUpdateOne) SetWorkspaceID(v int64) *AttentionBaselineUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *AttentionBaselineUpdateOne) SetNillableWorkspaceID(v *int64) *AttentionBaselineUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *AttentionBaselineUpdateOne) SetWorkspace(v *Workspace) *AttentionBaselineUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the AttentionBaselineMutation object of the builder.
 func (_u *AttentionBaselineUpdateOne) Mutation() *AttentionBaselineMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *AttentionBaselineUpdateOne) ClearWorkspace() *AttentionBaselineUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the AttentionBaselineUpdate builder.
@@ -312,35 +232,6 @@ func (_u *AttentionBaselineUpdateOne) sqlSave(ctx context.Context) (_node *Atten
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(attentionbaseline.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   attentionbaseline.WorkspaceTable,
-			Columns: []string{attentionbaseline.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   attentionbaseline.WorkspaceTable,
-			Columns: []string{attentionbaseline.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AttentionBaseline{config: _u.config}

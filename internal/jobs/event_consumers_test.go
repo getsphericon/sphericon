@@ -231,11 +231,11 @@ func TestOrderJobsWorkedConcurrentlyLeaveTheOrderAsWorkedInTurn(t *testing.T) {
 	for _, err := range errs {
 		require.NoError(t, err)
 	}
-	o, err := client.Order.Query().Where(order.WorkspaceID(fixtures.AcmeID), order.OrderID("C-1")).Only(ctx)
+	o, err := env.Unscoped.Order.Query().Where(order.WorkspaceID(fixtures.AcmeID), order.OrderID("C-1")).Only(ctx)
 	require.NoError(t, err)
-	movements, err := client.OrderMovement.Query().Where(ordermovement.OrderID(o.ID)).All(ctx)
+	movements, err := env.Unscoped.OrderMovement.Query().Where(ordermovement.OrderID(o.ID)).All(ctx)
 	require.NoError(t, err)
-	held, err := client.HeldOrderEvent.Query().Where(heldorderevent.OrderID("C-1")).IDs(ctx)
+	held, err := env.Unscoped.HeldOrderEvent.Query().Where(heldorderevent.OrderID("C-1")).IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{10000, -1000}, lo.Map(movements, func(m *ent.OrderMovement, _ int) int64 { return m.Amount }))
 	assert.Empty(t, held, "nothing waits for an Order that exists")

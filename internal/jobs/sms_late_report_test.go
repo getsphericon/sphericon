@@ -40,7 +40,7 @@ func lateNotices(t *testing.T, env *testhelper.TestEnv) []callbackinterpretation
 // workLate reads the deferred notice again, as its job does.
 func workLate(t *testing.T, env *testhelper.TestEnv, args callbackinterpretation.LateNoticeArgs) {
 	t.Helper()
-	w := jobs.NewLateNoticeWorker(env.DB, callbackinterpretation.New(env.DB, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now))
+	w := jobs.NewLateNoticeWorker(env.Unscoped, callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now))
 	require.NoError(t, w.Work(t.Context(), &river.Job[callbackinterpretation.LateNoticeArgs]{Args: args}))
 }
 
@@ -52,15 +52,15 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	queueStep(t, env, runID)
 	runSteps(t, env)
 	text := textOf(t, env, fixtures.ContactTexterConfirmedPhone)
-	msg := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
+	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
 	// The send's transaction has not recorded the SID yet when the report comes.
-	env.DB.OutboundMessage.UpdateOneID(msg.ID).ClearProviderMessageID().ExecX(ctx)
+	env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).ClearProviderMessageID().ExecX(ctx)
 	reportStatus(t, env, account, text, "delivered", "")
-	early := env.DB.OutboundMessage.GetX(ctx, msg.ID)
+	early := env.Unscoped.OutboundMessage.GetX(ctx, msg.ID)
 	deferred := lateNotices(t, env)
 	deferredSIDs := lo.Map(deferred, func(a callbackinterpretation.LateNoticeArgs, _ int) string { return a.Notice.MessageID })
 	require.Equal(t, []string{text.SID}, deferredSIDs)
-	env.DB.OutboundMessage.UpdateOneID(msg.ID).SetProviderMessageID(text.SID).ExecX(ctx)
+	env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).SetProviderMessageID(text.SID).ExecX(ctx)
 
 	workLate(t, env, deferred[0])
 
@@ -68,7 +68,7 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	assert.Equal(t, 1, deferred[0].Attempt)
 	assert.Equal(t, text.SID, deferred[0].Notice.MessageID)
 	assert.Empty(t, deferred[0].Notice.Destination, "the job holds no number")
-	settled := env.DB.OutboundMessage.GetX(ctx, msg.ID)
+	settled := env.Unscoped.OutboundMessage.GetX(ctx, msg.ID)
 	assert.NotNil(t, settled.DeliveredAt, "the report stamps the text once it is there")
 	env.QueuedOne(t, systemevent.SmsDelivered, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
 }

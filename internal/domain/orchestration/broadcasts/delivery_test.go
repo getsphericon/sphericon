@@ -105,11 +105,11 @@ func (d *delivery) recipient(contactID int64) int64 {
 }
 
 func (d *delivery) recipientRow(id int64) *ent.BroadcastRecipient {
-	return d.env.DB.BroadcastRecipient.GetX(d.t.Context(), id)
+	return d.env.Unscoped.BroadcastRecipient.GetX(d.t.Context(), id)
 }
 
 func (d *delivery) broadcastRow() *ent.Broadcast {
-	return d.env.DB.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID)
+	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID)
 }
 
 // stats is the sending Broadcast's delivery figures, read from its rows.
@@ -129,13 +129,13 @@ func counts(st broadcasts.Stats) broadcasts.Stats {
 
 // pending reports whether the recipient's send has not ended.
 func (d *delivery) pending(recipientID int64) bool {
-	return d.env.DB.BroadcastRecipient.Query().
+	return d.env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.ID(recipientID), broadcasts.Pending()).ExistX(d.t.Context())
 }
 
 // messageOf is the one Outbound message of a recipient's send.
 func (d *delivery) messageOf(recipientID int64) *ent.OutboundMessage {
-	return d.env.DB.OutboundMessage.Query().
+	return d.env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.BroadcastRecipientID(recipientID)).OnlyX(d.t.Context())
 }
 
@@ -148,7 +148,7 @@ func (d *delivery) claim(recipientID int64, age time.Duration) {
 func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	id := d.recipient(fixtures.ContactAliceID)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(d.t.Context())
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -177,7 +177,7 @@ func TestSendRecipientIsIdempotent(t *testing.T) {
 func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	d.env.Feed(t, func(tx *ent.Client) error {
-		return tx.Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
+		return testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
 	})
 	id := d.recipient(fixtures.ContactAliceID)
 
@@ -195,7 +195,7 @@ func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	id := d.recipient(fixtures.ContactAliceID)
-	alice := d.env.DB.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
+	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
 	d.env.SuppressDestination(d.t.Context(), *alice.Email)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
@@ -224,7 +224,7 @@ func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
 func TestRecipientThatCannotRenderFails(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	id := d.recipient(fixtures.ContactAliceID)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetSubject("{% if %}broken").ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetSubject("{% if %}broken").ExecX(d.t.Context())
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -236,7 +236,7 @@ func TestRecipientThatCannotRenderFails(t *testing.T) {
 // The message goes out through the Integration the Broadcast names, not the default.
 func TestRecipientIsSentThroughTheBroadcastsOwnIntegration(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
 	id := d.recipient(fixtures.ContactAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
@@ -250,8 +250,8 @@ func TestRecipientIsSentThroughTheBroadcastsOwnIntegration(t *testing.T) {
 // A named Integration that cannot send holds the recipient: nothing falls back to the default.
 func TestRecipientIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(d.t.Context())
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
 	id := d.recipient(fixtures.ContactAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, id)
@@ -285,7 +285,7 @@ func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
 // refills between the sends.
 func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 	d := newDelivery(t, atFixedNow())
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
 	// Transactional traffic spends the Integration's capacity and is itself never slowed.
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
@@ -313,7 +313,7 @@ func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 // A deferred recipient that is decided waits no more: its release moment and its cause are cleared.
 func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	d := newDelivery(t, atFixedNow())
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
@@ -327,7 +327,7 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, id), &deferred)
 
 	// The limit is lifted.
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).ClearMaxPerSecond().ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).ClearMaxPerSecond().ExecX(d.t.Context())
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	assert.Equal(t, outboundmessage.StatusSent, d.messageOf(id).Status)
@@ -342,8 +342,8 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 func TestDeferralFollowsTheBroadcastsOwnIntegration(t *testing.T) {
 	d := newDelivery(t, atFixedNow())
 	mailgun := int64(fixtures.IntegrationAcmeMailgunID)
-	d.env.DB.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetMaxPerSecond(1).ExecX(d.t.Context())
-	d.env.DB.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",

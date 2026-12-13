@@ -25,7 +25,7 @@ type storedFile struct {
 
 func storedFileOf(t *testing.T, env *testhelper.TestEnv, id int64) storedFile {
 	t.Helper()
-	img := env.DB.Image.GetX(t.Context(), id)
+	img := env.Unscoped.Image.GetX(t.Context(), id)
 	file, err := testhelper.Module[*images.Module](env).Open(t.Context(), img.Key)
 	require.NoError(t, err, img.Key)
 	defer cleanup.Close(file.Body, "the fixture file")

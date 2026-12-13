@@ -32,7 +32,7 @@ import (
 func TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := env.AcmeTwilio(t)
-	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.SmsUnsubscribed}).ExecX(t.Context())
+	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.SmsUnsubscribed}).ExecX(t.Context())
 	textIn(t, env, account, "SM0401", fixtures.ContactTexterPhone, "STOP")
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
@@ -55,16 +55,16 @@ func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
-	env.DB.AutomationVersion.UpdateOneID(fixtures.AutomationOnSmsUndeliveredVersionID).SetTriggerAction(systemevent.SmsUnsubscribed).ExecX(ctx)
+	env.Unscoped.AutomationVersion.UpdateOneID(fixtures.AutomationOnSmsUndeliveredVersionID).SetTriggerAction(systemevent.SmsUnsubscribed).ExecX(ctx)
 	textIn(t, env, account, "SM0402", fixtures.ContactTexterPhone, "STOP")
 	onlyEnvelope(t, env, systemevent.SmsUnsubscribed)
 	triggers := triggersOn(t, env, systemevent.SmsUnsubscribed)
 	triggered := triggerContacts(triggers)
 	require.Equal(t, []int64{fixtures.ContactTexterID}, triggered)
 
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.DB, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
+	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
-	run, err := env.DB.AutomationRun.Query().
+	run, err := env.Unscoped.AutomationRun.Query().
 		Where(automationrun.AutomationID(fixtures.AutomationOnSmsUndeliveredID), automationrun.ContactID(fixtures.ContactTexterID)).
 		Only(ctx)
 	require.NoError(t, err)
@@ -108,12 +108,12 @@ func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 	assert.Equal(t, strconv.FormatInt(id, 10), fmt.Sprint(data["broadcastId"]))
 	assert.Equal(t, events.UnsubscribedByLink, data["via"])
 	assert.NotContains(t, data, "automationId")
-	text := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBeaID)).OnlyX(ctx)
+	text := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBeaID)).OnlyX(ctx)
 	attributions := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributed := lo.Map(attributions, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
 	require.Equal(t, []int64{text.ID}, attributed, "the public Event is no second attribution fact")
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-	counted := env.DB.BroadcastRecipient.Query().Where(
+	counted := env.Unscoped.BroadcastRecipient.Query().Where(
 		broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaBeaID),
 	).OnlyX(ctx)
 	assert.NotNil(t, counted.UnsubscribedAt, "the Broadcast counts the opt-out")
@@ -129,8 +129,8 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
 	token := unsubscribeLink(t, env, fixtures.ContactTexterConfirmedPhone)
-	env.DB.Contact.UpdateOneID(fixtures.ContactTexterConfirmedID).ClearPhone().ExecX(ctx)
-	env.DB.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone(fixtures.ContactTexterConfirmedPhone).ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterConfirmedID).ClearPhone().ExecX(ctx)
+	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone(fixtures.ContactTexterConfirmedPhone).ExecX(ctx)
 
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
@@ -142,7 +142,7 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	assert.Equal(t, events.UnsubscribedByLink, data["via"])
 	assert.NotContains(t, data, "automationId", "the holder received no text of the Automation")
 	assert.NotContains(t, data, "broadcastId")
-	text := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSStopLinkConfirmedID)).OnlyX(ctx)
+	text := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunJobsSMSStopLinkConfirmedID)).OnlyX(ctx)
 	attributions := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributed := lo.Map(attributions, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
 	assert.Equal(t, []int64{text.ID}, attributed)

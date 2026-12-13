@@ -95,7 +95,7 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 // can distinguish different facts and drop repeats; a repeat is not even published.
 func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailBounced}).ExecX(t.Context())
+	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailBounced}).ExecX(t.Context())
 	bounce := notice(systemevent.EmailBounced, systemevent.BounceKindHard, fixtures.ContactAliceEmail)
 	publishEvent(t, env, bounce)
 	publishEvent(t, env, bounce)
@@ -177,7 +177,7 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 // Only the opted-in endpoint receives either change.
 func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookInitechAuditID).
+	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookInitechAuditID).
 		SetEventTypes([]string{"needs_attention.opened", "needs_attention.resolved"}).ExecX(t.Context())
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	resolved := start.Add(time.Minute)

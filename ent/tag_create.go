@@ -317,18 +317,6 @@ func (u *TagUpsert) UpdateUpdatedAt() *TagUpsert {
 	return u
 }
 
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TagUpsert) SetWorkspaceID(v int64) *TagUpsert {
-	u.Set(tag.FieldWorkspaceID, v)
-	return u
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TagUpsert) UpdateWorkspaceID() *TagUpsert {
-	u.SetExcluded(tag.FieldWorkspaceID)
-	return u
-}
-
 // SetName sets the "name" field.
 func (u *TagUpsert) SetName(v string) *TagUpsert {
 	u.Set(tag.FieldName, v)
@@ -360,6 +348,9 @@ func (u *TagUpsertOne) UpdateNewValues() *TagUpsertOne {
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(tag.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.WorkspaceID(); exists {
+			s.SetIgnore(tag.FieldWorkspaceID)
 		}
 		if _, exists := u.create.mutation.NameKey(); exists {
 			s.SetIgnore(tag.FieldNameKey)
@@ -406,20 +397,6 @@ func (u *TagUpsertOne) SetUpdatedAt(v time.Time) *TagUpsertOne {
 func (u *TagUpsertOne) UpdateUpdatedAt() *TagUpsertOne {
 	return u.Update(func(s *TagUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TagUpsertOne) SetWorkspaceID(v int64) *TagUpsertOne {
-	return u.Update(func(s *TagUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TagUpsertOne) UpdateWorkspaceID() *TagUpsertOne {
-	return u.Update(func(s *TagUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 
@@ -622,6 +599,9 @@ func (u *TagUpsertBulk) UpdateNewValues() *TagUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(tag.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.WorkspaceID(); exists {
+				s.SetIgnore(tag.FieldWorkspaceID)
+			}
 			if _, exists := b.mutation.NameKey(); exists {
 				s.SetIgnore(tag.FieldNameKey)
 			}
@@ -668,20 +648,6 @@ func (u *TagUpsertBulk) SetUpdatedAt(v time.Time) *TagUpsertBulk {
 func (u *TagUpsertBulk) UpdateUpdatedAt() *TagUpsertBulk {
 	return u.Update(func(s *TagUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (u *TagUpsertBulk) SetWorkspaceID(v int64) *TagUpsertBulk {
-	return u.Update(func(s *TagUpsert) {
-		s.SetWorkspaceID(v)
-	})
-}
-
-// UpdateWorkspaceID sets the "workspace_id" field to the value that was provided on create.
-func (u *TagUpsertBulk) UpdateWorkspaceID() *TagUpsertBulk {
-	return u.Update(func(s *TagUpsert) {
-		s.UpdateWorkspaceID()
 	})
 }
 

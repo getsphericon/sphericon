@@ -47,6 +47,6 @@ func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 
 // OfUserIn lists the Internal Contacts of the User in every Workspace that holds one, in the
 // order of their ids, for the User's deletion to erase them first.
-func (*InternalContacts) OfUserIn(ctx context.Context, tx *ent.Client, userID int64) ([]*ent.Contact, error) {
-	return tx.Contact.Query().Where(contact.UserID(userID)).Order(contact.ByID()).All(ctx)
+func (*InternalContacts) OfUserIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) ([]*ent.Contact, error) {
+	return unscoped.Contact.Query().Where(contact.UserID(userID)).Order(contact.ByID()).All(ctx)
 }

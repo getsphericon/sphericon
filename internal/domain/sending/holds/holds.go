@@ -121,7 +121,7 @@ func standingOf(ws *ent.Workspace, staff []*ent.Hold, staffHonoured bool) Standi
 // clears a Staff hold. The one thing that varies between editions is whether Staff holds are
 // honoured (the `staff` license).
 type Holds struct {
-	client    *ent.Client
+	client    *ent.Unscoped
 	honoured  func() bool
 	maxExpiry time.Duration
 	now       func() time.Time
@@ -132,7 +132,7 @@ type Holds struct {
 // suspension always do); maxExpiry is how far ahead of the clock a set may put a hold's expiry
 // (SPHERICON_STAFF_HOLD_MAX_EXPIRY; zero is DefaultMaxExpiry); now is the clock a hold's expiry is
 // read and checked against.
-func New(client *ent.Client, honoured func() bool, maxExpiry time.Duration, now func() time.Time) *Holds {
+func New(client *ent.Unscoped, honoured func() bool, maxExpiry time.Duration, now func() time.Time) *Holds {
 	if maxExpiry <= 0 {
 		maxExpiry = DefaultMaxExpiry
 	}

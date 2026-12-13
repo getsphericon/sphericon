@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // SendCapLimiterUpdate is the builder for updating SendCapLimiter entities.
@@ -33,20 +32,6 @@ func (_u *SendCapLimiterUpdate) Where(ps ...predicate.SendCapLimiter) *SendCapLi
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendCapLimiterUpdate) SetUpdatedAt(v time.Time) *SendCapLimiterUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendCapLimiterUpdate) SetWorkspaceID(v int64) *SendCapLimiterUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendCapLimiterUpdate) SetNillableWorkspaceID(v *int64) *SendCapLimiterUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -91,20 +76,9 @@ func (_u *SendCapLimiterUpdate) SetNillableRefilledAt(v *time.Time) *SendCapLimi
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendCapLimiterUpdate) SetWorkspace(v *Workspace) *SendCapLimiterUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendCapLimiterMutation object of the builder.
 func (_u *SendCapLimiterUpdate) Mutation() *SendCapLimiterMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendCapLimiterUpdate) ClearWorkspace() *SendCapLimiterUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -184,35 +158,6 @@ func (_u *SendCapLimiterUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(sendcaplimiter.FieldRefilledAt, field.TypeTime, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendcaplimiter.WorkspaceTable,
-			Columns: []string{sendcaplimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendcaplimiter.WorkspaceTable,
-			Columns: []string{sendcaplimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -238,20 +183,6 @@ type SendCapLimiterUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *SendCapLimiterUpdateOne) SetUpdatedAt(v time.Time) *SendCapLimiterUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *SendCapLimiterUpdateOne) SetWorkspaceID(v int64) *SendCapLimiterUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *SendCapLimiterUpdateOne) SetNillableWorkspaceID(v *int64) *SendCapLimiterUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -296,20 +227,9 @@ func (_u *SendCapLimiterUpdateOne) SetNillableRefilledAt(v *time.Time) *SendCapL
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *SendCapLimiterUpdateOne) SetWorkspace(v *Workspace) *SendCapLimiterUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the SendCapLimiterMutation object of the builder.
 func (_u *SendCapLimiterUpdateOne) Mutation() *SendCapLimiterMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *SendCapLimiterUpdateOne) ClearWorkspace() *SendCapLimiterUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the SendCapLimiterUpdate builder.
@@ -418,35 +338,6 @@ func (_u *SendCapLimiterUpdateOne) sqlSave(ctx context.Context) (_node *SendCapL
 	}
 	if value, ok := _u.mutation.RefilledAt(); ok {
 		_spec.SetField(sendcaplimiter.FieldRefilledAt, field.TypeTime, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendcaplimiter.WorkspaceTable,
-			Columns: []string{sendcaplimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sendcaplimiter.WorkspaceTable,
-			Columns: []string{sendcaplimiter.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SendCapLimiter{config: _u.config}

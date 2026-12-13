@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // BrandKitUpdate is the builder for updating BrandKit entities.
@@ -33,20 +32,6 @@ func (_u *BrandKitUpdate) Where(ps ...predicate.BrandKit) *BrandKitUpdate {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BrandKitUpdate) SetUpdatedAt(v time.Time) *BrandKitUpdate {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BrandKitUpdate) SetWorkspaceID(v int64) *BrandKitUpdate {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BrandKitUpdate) SetNillableWorkspaceID(v *int64) *BrandKitUpdate {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -218,20 +203,9 @@ func (_u *BrandKitUpdate) SetNillableFooterText(v *string) *BrandKitUpdate {
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BrandKitUpdate) SetWorkspace(v *Workspace) *BrandKitUpdate {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the BrandKitMutation object of the builder.
 func (_u *BrandKitUpdate) Mutation() *BrandKitMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BrandKitUpdate) ClearWorkspace() *BrandKitUpdate {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -343,35 +317,6 @@ func (_u *BrandKitUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.FooterText(); ok {
 		_spec.SetField(brandkit.FieldFooterText, field.TypeString, value)
 	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   brandkit.WorkspaceTable,
-			Columns: []string{brandkit.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   brandkit.WorkspaceTable,
-			Columns: []string{brandkit.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -397,20 +342,6 @@ type BrandKitUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *BrandKitUpdateOne) SetUpdatedAt(v time.Time) *BrandKitUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (_u *BrandKitUpdateOne) SetWorkspaceID(v int64) *BrandKitUpdateOne {
-	_u.mutation.SetWorkspaceID(v)
-	return _u
-}
-
-// SetNillableWorkspaceID sets the "workspace_id" field if the given value is not nil.
-func (_u *BrandKitUpdateOne) SetNillableWorkspaceID(v *int64) *BrandKitUpdateOne {
-	if v != nil {
-		_u.SetWorkspaceID(*v)
-	}
 	return _u
 }
 
@@ -582,20 +513,9 @@ func (_u *BrandKitUpdateOne) SetNillableFooterText(v *string) *BrandKitUpdateOne
 	return _u
 }
 
-// SetWorkspace sets the "workspace" edge to the Workspace entity.
-func (_u *BrandKitUpdateOne) SetWorkspace(v *Workspace) *BrandKitUpdateOne {
-	return _u.SetWorkspaceID(v.ID)
-}
-
 // Mutation returns the BrandKitMutation object of the builder.
 func (_u *BrandKitUpdateOne) Mutation() *BrandKitMutation {
 	return _u.mutation
-}
-
-// ClearWorkspace clears the "workspace" edge to the Workspace entity.
-func (_u *BrandKitUpdateOne) ClearWorkspace() *BrandKitUpdateOne {
-	_u.mutation.ClearWorkspace()
-	return _u
 }
 
 // Where appends a list predicates to the BrandKitUpdate builder.
@@ -736,35 +656,6 @@ func (_u *BrandKitUpdateOne) sqlSave(ctx context.Context) (_node *BrandKit, err 
 	}
 	if value, ok := _u.mutation.FooterText(); ok {
 		_spec.SetField(brandkit.FieldFooterText, field.TypeString, value)
-	}
-	if _u.mutation.WorkspaceCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   brandkit.WorkspaceTable,
-			Columns: []string{brandkit.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.WorkspaceIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   brandkit.WorkspaceTable,
-			Columns: []string{brandkit.WorkspaceColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(workspace.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &BrandKit{config: _u.config}

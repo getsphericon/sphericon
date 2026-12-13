@@ -35,7 +35,7 @@ var skippedSends = map[string]struct {
 // toContact is a Broadcast message to the Contact's email address, none when it has none.
 func toContact(t *testing.T, env *testhelper.TestEnv, key string, contactID int64) outboundmessages.Request {
 	t.Helper()
-	c := env.DB.Contact.GetX(t.Context(), contactID)
+	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	return outboundmessages.Request{
 		Key:         key,
 		Destination: lo.FromPtr(c.Email),
@@ -61,7 +61,7 @@ func sendAgainAround(env *testhelper.TestEnv, m *outboundmessages.Module, s *ent
 		res, err := m.Send(ctx, s, req)
 		second <- answer{res, err}
 	}
-	env.DB.OutboundMessage.Use(func(next ent.Mutator) ent.Mutator {
+	env.Unscoped.OutboundMessage.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, mu ent.Mutation) (ent.Value, error) {
 			if done || !mu.Op().Is(ent.OpCreate) {
 				return next.Mutate(ctx, mu)
@@ -128,7 +128,7 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 			require.NoError(t, won.err)
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason}, []any{won.res.Outcome, won.res.SkippedReason})
 			assert.Equal(t, []any{outboundmessages.Skipped, tc.reason, won.res.MessageID}, []any{first.Outcome, first.SkippedReason, first.MessageID})
-			rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+			rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
 			assert.Equal(t, []int64{first.MessageID}, rows)
 		})
 	}
@@ -172,7 +172,7 @@ func TestASkippedDecisionOfAStoppedSourceWritesNoRow(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Withdrawn, res.Outcome)
-	rows := env.DB.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
+	rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(req.Key)).IDsX(t.Context())
 	assert.Empty(t, rows)
 }
 
@@ -183,9 +183,9 @@ func TestASendSkippedBeforeTheClaimKeepsItsWait(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	automation := env.DB.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
-	run := env.DB.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
-	c := env.DB.Contact.GetX(ctx, fixtures.ContactJobsNoEmailID)
+	automation := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationWelcomeSeriesID)
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunWelcomeCompletedID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJobsNoEmailID)
 	since := time.Date(2030, time.March, 4, 10, 0, 0, 0, time.UTC)
 	req := outboundmessages.AutomationStep(automation, run, 1, outboundmessages.Kept{}, automationstep.MustParseID("6f0e7a52-3d0e-5c3b-9d55-0a4f2f6c1b11"), nil, c,
 		outboundmessages.EmailContent{Subject: "Hi", Body: htmlBody}, outboundmessages.Waited{Since: since, Cause: deferralcause.SendCap})
@@ -194,7 +194,7 @@ func TestASendSkippedBeforeTheClaimKeepsItsWait(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.NoDestination, res.SkippedReason)
-	msg := env.DB.OutboundMessage.GetX(ctx, res.MessageID)
+	msg := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
 	require.NotNil(t, msg.DeferredSince)
 	assert.True(t, since.Equal(*msg.DeferredSince), "since when it waited")
 	assert.Equal(t, deferralcause.SendCap, lo.FromPtr(msg.DeferralCause), "why")

@@ -33,10 +33,10 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"country": jx.Raw(`"US"`)}),
 	})
 
-	withNumber, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550810")).IDs(ctx)
+	withNumber, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550810")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.ContactTexterID}, withNumber, "one number in two formats is one Contact")
-	v, err := env.DB.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone-2")).Only(ctx)
+	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-phone-2")).Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, v.ContactID)
 	assert.Equal(t, int64(fixtures.ContactTexterID), *v.ContactID)
@@ -48,7 +48,7 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	env := testhelper.Setup(t)
 	c := env.CollectAcme(t)
 	ctx := t.Context()
-	_, err := env.DB.Contact.UpdateOneID(fixtures.ContactAliceID).SetCountry("DE").Save(ctx)
+	_, err := env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).SetCountry("DE").Save(ctx)
 	require.NoError(t, err)
 
 	_, err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
@@ -58,7 +58,7 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	})
 	require.NoError(t, err)
 
-	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
+	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	assert.Nil(t, alice.Phone, "a claim fills no alias key of a Contact that exists")
 }
@@ -73,7 +73,7 @@ func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {
 	})
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 
-	withNumber, err := env.DB.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550107")).IDs(ctx)
+	withNumber, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550107")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, withNumber)
 }
