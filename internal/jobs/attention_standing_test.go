@@ -44,29 +44,21 @@ func deliveryFor(t *testing.T, deliveries []attentionDelivery, eventName, kind, 
 	return deliveries[0]
 }
 
-// Subscribe afresh and return the deliveries the receiver gets on each tick.
+// attentionReceiver subscribes the Acme endpoint afresh and returns the deliveries the receiver gets on each tick. An
+// item present when it subscribes is only the baseline, so beforeSubscribe makes what that baseline holds.
 func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []attentionDelivery {
 	t.Helper()
-	return attentionReceiverOf(t, env, fixtures.AcmeID, fixtures.WebhookCodebasicsID, beforeSubscribe)
-}
-
-// attentionReceiverOf is attentionReceiver for the fixture webhook endpoint of another Workspace.
-func attentionReceiverOf(t *testing.T, env *testhelper.TestEnv, workspaceID, endpointID int64, beforeSubscribe func()) func() []attentionDelivery {
-	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(workspaceID)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	endpointID := int64(fixtures.WebhookCodebasicsID)
 	mod := testhelper.Module[*webhookendpoints.Module](env)
-	// test writes: subscribing the fixture endpoint afresh is what each caller asserts (a hold already open at the subscription is not
-	// delivered as news; an item present when the endpoint subscribes is its baseline), and Acme's shared endpoint lists only `resolved`.
 	subscribe := func(names []string) {
-		// test writes: re-subscribing the endpoint to the given event types is what each caller asserts: an item present at subscription is only the baseline, and Acme's shared endpoint lists `resolved` alone
+		// test writes: re-subscribing the endpoint to the given event types is what the caller asserts: the verification made before it is the baseline, and the loss after it opens an item. Acme's shared endpoint lists `resolved` alone
 		_, err := mod.Update(ctx, s, endpointID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, endpointID)), EventTypes: patch.Set(names)})
 		require.NoError(t, err)
 	}
 	subscribe(nil)
-	if beforeSubscribe != nil {
-		beforeSubscribe()
-	}
+	beforeSubscribe()
 	subscribe([]string{events.NameAttentionOpened, events.NameAttentionResolved})
 	return attentionObserver(t, env, endpointID)
 }
@@ -141,8 +133,8 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	now := env.FixturesNow()
-	tick := attentionReceiverOf(t, env, fixtures.ThawingID, fixtures.WebhookThawingID, nil)
-	require.Empty(t, tick(), "subscription begins during suspension")
+	tick := attentionObserver(t, env, fixtures.WebhookThawingID)
+	require.Empty(t, tick(), "the suspension it observed is the baseline")
 
 	s := env.DB.Scoped(fixtures.ThawingID)
 	// The fixture holds apply inside their window: the clock moves there between two observations.
@@ -171,12 +163,12 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	tick := attentionReceiver(t, env, nil)
+	tick := attentionObserver(t, env, fixtures.WebhookRenewalID)
 	require.Empty(t, tick())
 	renew := func() {
 		// test writes: renewing a lapsed hold, and extending an active one, is the operation under test: it opens a new episode, or keeps the start.
-		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), env.DB.Scoped(fixtures.AcmeID), holds.SetInput{
-			Key: fixtures.HoldAcmeLapsedKey, SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: "Review pending", ExpiresAt: clock.Now().Add(time.Hour)},
+		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), env.DB.Scoped(fixtures.RenewalID), holds.SetInput{
+			Key: fixtures.HoldRenewalLapsedKey, SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: "Review pending", ExpiresAt: clock.Now().Add(time.Hour)},
 		})
 		require.NoError(t, err)
 	}
@@ -185,14 +177,14 @@ func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	clock.Advance(20 * time.Minute)
 	renew() // Extending the active hold before the observation preserves its start.
 	firstTick := tick()
-	first := deliveryFor(t, firstTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.AcmeID))
+	first := deliveryFor(t, firstTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
 	require.True(t, firstStart.Equal(first.Data.StartedAt))
 	clock.Advance(2 * time.Hour)
 	resolutionTick := tick()
-	deliveryFor(t, resolutionTick, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.AcmeID))
+	deliveryFor(t, resolutionTick, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.RenewalID))
 	renew()
 	secondTick := tick()
-	second := deliveryFor(t, secondTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.AcmeID))
+	second := deliveryFor(t, secondTick, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.RenewalID))
 	require.NotEqual(t, first.ID, second.ID)
 	require.True(t, clock.Now().Truncate(time.Microsecond).Equal(second.Data.StartedAt))
 }

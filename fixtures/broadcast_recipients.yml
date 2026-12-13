@@ -2883,3 +2883,82 @@
   workspace_id: 96
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+# Granting (see workspaces.yml)
+- id: 1050000
+  broadcast_id: 1050000
+  contact_id: 1052000
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050001
+  broadcast_id: 1050001
+  contact_id: 1052001
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050002
+  broadcast_id: 1050001
+  contact_id: 1052002
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050003
+  broadcast_id: 1050001
+  contact_id: 1052003
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050004
+  broadcast_id: 1050001
+  contact_id: 1052004
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050005
+  broadcast_id: 1050002
+  contact_id: 1052005
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050006
+  broadcast_id: 1050002
+  contact_id: 1052006
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050007
+  broadcast_id: 1050002
+  contact_id: 1052007
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050008
+  broadcast_id: 1050002
+  contact_id: 1052008
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050009
+  broadcast_id: 1050003
+  contact_id: 1052009
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050010
+  broadcast_id: 1050003
+  contact_id: 1052010
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050011
+  broadcast_id: 1050003
+  contact_id: 1052011
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050012
+  broadcast_id: 1050003
+  contact_id: 1052012
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

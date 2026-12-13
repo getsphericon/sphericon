@@ -3337,3 +3337,32 @@
   workspace_id: 1040002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Granting (see workspaces.yml)
+- id: 1050000 # fixture: IntegrationGrantingSms
+  revision: 1
+  ingest_key: 'omik_test_grantingsms'
+  name: 'Granting Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturegrantingtwilioauthtoken1050000\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050001 # fixture: IntegrationGrantingTelegram
+  revision: 1
+  ingest_key: 'omik_test_grantingtelegram'
+  name: 'Granting bot'
+  channel: 'telegram'
+  provider: 'telegram'
+  config_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot00000000000\",\"bot_id\":1050001,\"username\":\"granting_fixture_bot\"}" }}'
+  preset: 'telegram'
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-granting-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

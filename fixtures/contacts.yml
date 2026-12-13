@@ -6073,3 +6073,96 @@
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
 # {{end}}
+# Granting (see workspaces.yml)
+- id: 1052000
+  source: 'manual'
+  revision: 1
+  phone: '+16175551050'
+  first_name: 'Bea'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052001
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052002
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052003
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052004
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052005
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052006
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052007
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052008
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052009
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052010
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052011
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1052012
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

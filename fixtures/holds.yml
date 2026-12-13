@@ -172,3 +172,13 @@
   workspace_id: 998050
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Renewal: a lapsed hold, the one its test renews.
+- id: 1050100 # fixture: HoldRenewalLapsed
+  key: lapsed
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 1050100
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

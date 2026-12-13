@@ -33,3 +33,16 @@
   workspace_id: 919200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Thawing, Capped and Renewal observed their subscribed endpoints a day ago (internal/jobs: attention_standing_test.go, attention_test.go).
+- id: 1050000
+  workspace_id: 902700
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1050001
+  workspace_id: 910200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1050002
+  workspace_id: 1050100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

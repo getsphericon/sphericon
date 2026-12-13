@@ -4728,3 +4728,55 @@
   segment_id: 1040002
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
+# Granting (see workspaces.yml)
+- id: 1050000 # fixture: BroadcastGrantingFayOnlySms
+  revision: 3
+  name: 'Granting SMS links'
+  channel: 'sms'
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2 or your cart https://shop.test/cart. Stop: {{ unsubscribe_url }}`}}'
+  integration_id: 1050000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050001 # fixture: BroadcastGrantingFayOnlyTelegram
+  revision: 3
+  name: 'Granting Telegram FayOnly'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050002 # fixture: BroadcastGrantingAllButTiaOtherTelegram
+  revision: 3
+  name: 'Granting Telegram AllButTiaOther'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050003 # fixture: BroadcastGrantingAllTelegram
+  revision: 3
+  name: 'Granting Telegram All'
+  channel: 'telegram'
+  text: '<a href="https://shop.test/offer?a=1&b=2">offer</a>'
+  buttons: '[{"label":"Open","url":"https://shop.test/button"}]'
+  integration_id: 1050001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 1050000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
