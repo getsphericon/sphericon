@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -41,11 +42,14 @@ const Interval = 5 * time.Minute
 // Metric names one measured figure.
 type Metric string
 
-// EmailsSent is the number of emails sent: one per recipient across Broadcast,
-// Automation and Transactional, never a suppressed, held or failed message.
+// EmailsSent is the number of email Outbound messages a provider outside accepted (ADR 0248),
+// whatever their surface or Sending source (Broadcast, Automation, Transactional, a Confirmation
+// request). A Captured message, an SMS, a Telegram message and an Unconfirmed one are not counted,
+// nor is a suppressed, held or failed one.
 const EmailsSent Metric = "emails_sent"
 
-// InFlightSends is the number of sends claimed and not yet answered. It is Live usage
+// InFlightSends is the number of email sends pending, whatever their claim time: claimed and not
+// yet answered, or released and waiting for a retry. It is Live usage
 // only, kept apart from EmailsSent so an unanswered send is never billed as sent; it is 0
 // in a Usage snapshot.
 const InFlightSends Metric = "in_flight_sends"
@@ -75,19 +79,20 @@ var metrics = []struct {
 	{Contacts, measureContacts},
 }
 
-// measureEmailsSent counts the Outbound messages the provider accepted in the period,
+// measureEmailsSent counts the email Outbound messages a provider outside accepted in the period,
 // by the time they were accepted: a send accepted after the period ended belongs to the
 // next one, so the figure of a closed period is the same whenever it is computed. Sends
 // still in flight are never in it: they are the separate InFlightSends figure.
 func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *ent.Usage) (int64, error) {
 	n, err := s.OutboundMessage().Query().Where(
 		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.ChannelEQ(channels.Email), outboundmessage.Captured(false),
 		outboundmessage.SentAtGTE(p.Start), outboundmessage.SentAtLT(p.End),
 	).Count(ctx)
 	return int64(n), err
 }
 
-// measureInFlightSends counts the sends claimed in the open period and not yet answered.
+// measureInFlightSends counts the pending email sends of the Workspace, whatever their claim time.
 // A closed period has none: what was still in flight at the close is counted by
 // EmailsSent in the period it is accepted in.
 func measureInFlightSends(ctx context.Context, s *ent.Scoped, p Period, open bool, _ *ent.Usage) (int64, error) {
@@ -96,7 +101,7 @@ func measureInFlightSends(ctx context.Context, s *ent.Scoped, p Period, open boo
 	}
 	n, err := s.OutboundMessage().Query().Where(
 		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
-		outboundmessage.ClaimedAtGTE(p.Start), outboundmessage.ClaimedAtLT(p.End),
+		outboundmessage.ChannelEQ(channels.Email),
 	).Count(ctx)
 	return int64(n), err
 }
@@ -187,7 +192,7 @@ func refreshWorkspace(ctx context.Context, s *ent.Scoped, first, current, now ti
 
 // The unique constraint of the Usage table (ADR 0106): one row per period and metric.
 var _ = db.Declare(
-	db.Fault("usage_workspace_id_period_start_metric", "a row is inserted ON CONFLICT (workspace_id, period_start, metric): materialize updates it, raise does nothing"),
+	db.Fault("usage_workspace_id_period_start_metric", "a row is inserted ON CONFLICT (workspace_id, period_start, metric): materialize and raise do nothing and then update the row only while it is open, the peak only upward"),
 )
 
 // materialize measures one metric and stores it: Live usage while the period is open,
@@ -201,28 +206,46 @@ func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, me
 	if !open {
 		closed = &now
 	}
+	// The contacts peak is a high-water mark: a Contact write may have raised it since the refresh
+	// read it, so it only ever rises (ADR 0248). Raised first, in a statement of its own, the close
+	// then leaves its value alone.
+	peak := metric == Contacts
 	if prior == nil {
-		// The contacts peak (raise) may have inserted the row since it was read: the measure
-		// stored here replaces it.
-		return s.Usage().Create().
+		// The contacts peak (raise) may have inserted the row since it was read.
+		err = s.Usage().Create().
 			SetPeriodStart(p.Start).SetMetric(string(metric)).
 			SetValue(value).SetNillableFinalizedAt(closed).SetComputedAt(now).
 			OnConflictColumns(entusage.FieldWorkspaceID, entusage.FieldPeriodStart, entusage.FieldMetric).
-			UpdateNewValues().
+			DoNothing().
 			Exec(ctx)
+		inserted, err := db.Inserted(err)
+		if err != nil || inserted {
+			return err
+		}
+	}
+	row := func() *ent.UsageScopedUpdate {
+		return s.Usage().Update().Where(entusage.PeriodStart(p.Start), entusage.Metric(string(metric)), entusage.FinalizedAtIsNil())
+	}
+	if peak {
+		if _, err := row().Where(entusage.ValueLT(value)).SetValue(value).Save(ctx); err != nil {
+			return err
+		}
 	}
 	if closed == nil {
-		return s.Usage().UpdateOneID(prior.ID).
-			Where(entusage.FinalizedAtIsNil()).
-			SetValue(value).SetComputedAt(now).
-			Exec(ctx)
+		u := row().SetComputedAt(now)
+		if !peak {
+			u = u.SetValue(value)
+		}
+		_, err = u.Save(ctx)
+		return err
 	}
 	// The snapshot is a latch (ADR 0109): once final, a Usage is never rewritten.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.Usage().Update().
-			Where(entusage.ID(prior.ID), entusage.FinalizedAtIsNil()).
-			SetValue(value).SetFinalizedAt(*closed).SetComputedAt(now).
-			Save(ctx)
+		u := row().SetFinalizedAt(*closed).SetComputedAt(now)
+		if !peak {
+			u = u.SetValue(value)
+		}
+		n, err := u.Save(ctx)
 		return n > 0, err
 	})
 	// Another refresh stored the snapshot first.
