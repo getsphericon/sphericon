@@ -3283,16 +3283,6 @@ const (
 	BroadcastDomWindowLateSmsName = "DomWindowLate SMS news"
 	// BroadcastDomWindowLateSubject is from fixtures/broadcasts.
 	BroadcastDomWindowLateSubject = "Hello from Dispatch"
-	// BroadcastDomWindowOpenID is from fixtures/broadcasts.
-	BroadcastDomWindowOpenID = 950090
-	// BroadcastDomWindowOpenName is from fixtures/broadcasts.
-	BroadcastDomWindowOpenName = "DomWindowOpen news"
-	// BroadcastDomWindowOpenSmsID is from fixtures/broadcasts.
-	BroadcastDomWindowOpenSmsID = 950100
-	// BroadcastDomWindowOpenSmsName is from fixtures/broadcasts.
-	BroadcastDomWindowOpenSmsName = "DomWindowOpen SMS news"
-	// BroadcastDomWindowOpenSubject is from fixtures/broadcasts.
-	BroadcastDomWindowOpenSubject = "Hello from Dispatch"
 	// BroadcastDoomedDraftID is from fixtures/broadcasts.
 	BroadcastDoomedDraftID = 902100
 	// BroadcastDoomedDraftName is from fixtures/broadcasts.
@@ -3929,8 +3919,6 @@ const (
 	BroadcastRecipientLacunaSmsDeliveryDotID = 1010003
 	// BroadcastRecipientParkedAliceID is from fixtures/broadcast_recipients.
 	BroadcastRecipientParkedAliceID = 5710
-	// BroadcastRecipientParkedBobID is from fixtures/broadcast_recipients.
-	BroadcastRecipientParkedBobID = 5711
 	// BroadcastRecipientParkedCarolID is from fixtures/broadcast_recipients.
 	BroadcastRecipientParkedCarolID = 5712
 	// BroadcastRecipientRazedID is from fixtures/broadcast_recipients.
@@ -4407,10 +4395,6 @@ const (
 	ConfirmationDomWindowLateAdaTollFreeDestination = "+18005550100"
 	// ConfirmationDomWindowLateAdaTollFreeID is from fixtures/confirmations.
 	ConfirmationDomWindowLateAdaTollFreeID = 950117
-	// ConfirmationDomWindowOpenAdaBostonDestination is from fixtures/confirmations.
-	ConfirmationDomWindowOpenAdaBostonDestination = "+16175559101"
-	// ConfirmationDomWindowOpenAdaBostonID is from fixtures/confirmations.
-	ConfirmationDomWindowOpenAdaBostonID = 950110
 	// ConfirmationErasableDestination is from fixtures/confirmations.
 	ConfirmationErasableDestination = "erin@initech.test"
 	// ConfirmationErasableID is from fixtures/confirmations.
@@ -5013,14 +4997,6 @@ const (
 	ContactDomWindowLateEmail = "reader@domwindowlate.test"
 	// ContactDomWindowLateID is from fixtures/contacts.
 	ContactDomWindowLateID = 950092
-	// ContactDomWindowOpenAdaBostonID is from fixtures/contacts.
-	ContactDomWindowOpenAdaBostonID = 950110
-	// ContactDomWindowOpenAdaBostonPhone is from fixtures/contacts.
-	ContactDomWindowOpenAdaBostonPhone = "+16175559101"
-	// ContactDomWindowOpenEmail is from fixtures/contacts.
-	ContactDomWindowOpenEmail = "reader@domwindowopen.test"
-	// ContactDomWindowOpenID is from fixtures/contacts.
-	ContactDomWindowOpenID = 950090
 	// ContactDoomedEmail is from fixtures/contacts.
 	ContactDoomedEmail = "contact@doomed.example.com"
 	// ContactDoomedID is from fixtures/contacts.
@@ -6945,14 +6921,6 @@ const (
 	DomWindowLateName = "DomWindowLate"
 	// DomWindowLateOwnerMembershipID is from fixtures/memberships.
 	DomWindowLateOwnerMembershipID = 950102
-	// DomWindowOpenCollectKey is from fixtures/workspaces.
-	DomWindowOpenCollectKey = "omck_test_domwindowopen_collect_key"
-	// DomWindowOpenID is from fixtures/workspaces.
-	DomWindowOpenID = 950090
-	// DomWindowOpenName is from fixtures/workspaces.
-	DomWindowOpenName = "DomWindowOpen"
-	// DomWindowOpenOwnerMembershipID is from fixtures/memberships.
-	DomWindowOpenOwnerMembershipID = 950100
 	// DomWonkaTokyoCollectKey is from fixtures/workspaces.
 	DomWonkaTokyoCollectKey = "omck_test_wonkatokyo_collect_key"
 	// DomWonkaTokyoID is from fixtures/workspaces.
@@ -8165,8 +8133,6 @@ const (
 	FrequencyCapDomWindow820ID = 950091
 	// FrequencyCapDomWindowLateID is from fixtures/frequency_caps.
 	FrequencyCapDomWindowLateID = 950092
-	// FrequencyCapDomWindowOpenID is from fixtures/frequency_caps.
-	FrequencyCapDomWindowOpenID = 950090
 	// FrequencyCapGlobexGermanyID is from fixtures/frequency_caps.
 	FrequencyCapGlobexGermanyID = 900
 	// FrequencyCapJcCapSMSID is from fixtures/frequency_caps.
@@ -9527,22 +9493,6 @@ const (
 	IntegrationDomWindowLateSmsName = "Twilio"
 	// IntegrationDomWindowLateSmsProvider is from fixtures/integrations.
 	IntegrationDomWindowLateSmsProvider = "twilio"
-	// IntegrationDomWindowOpenID is from fixtures/integrations.
-	IntegrationDomWindowOpenID = 950090
-	// IntegrationDomWindowOpenIngestKey is from fixtures/integrations.
-	IntegrationDomWindowOpenIngestKey = "omik_test_integrationdomwindowopen"
-	// IntegrationDomWindowOpenName is from fixtures/integrations.
-	IntegrationDomWindowOpenName = "Relay"
-	// IntegrationDomWindowOpenProvider is from fixtures/integrations.
-	IntegrationDomWindowOpenProvider = "smtp"
-	// IntegrationDomWindowOpenSmsID is from fixtures/integrations.
-	IntegrationDomWindowOpenSmsID = 950100
-	// IntegrationDomWindowOpenSmsIngestKey is from fixtures/integrations.
-	IntegrationDomWindowOpenSmsIngestKey = "omik_test_integrationdomwindowopensms"
-	// IntegrationDomWindowOpenSmsName is from fixtures/integrations.
-	IntegrationDomWindowOpenSmsName = "Twilio"
-	// IntegrationDomWindowOpenSmsProvider is from fixtures/integrations.
-	IntegrationDomWindowOpenSmsProvider = "twilio"
 	// IntegrationDoomedDefaultID is from fixtures/integrations.
 	IntegrationDoomedDefaultID = 902100
 	// IntegrationDoomedDefaultIngestKey is from fixtures/integrations.
@@ -12101,10 +12051,6 @@ const (
 	OutboundMessageOrScenariosAdaDestination = "ada@orscenarios.example.com"
 	// OutboundMessageOrScenariosAdaID is from fixtures/outbound_messages.
 	OutboundMessageOrScenariosAdaID = 938210
-	// OutboundMessageParkedClaimDestination is from fixtures/outbound_messages.
-	OutboundMessageParkedClaimDestination = "bob@example.com"
-	// OutboundMessageParkedClaimID is from fixtures/outbound_messages.
-	OutboundMessageParkedClaimID = 5711
 	// OutboundMessagePatientSkippedDestination is from fixtures/outbound_messages.
 	OutboundMessagePatientSkippedDestination = "contact@patient.example.com"
 	// OutboundMessagePatientSkippedID is from fixtures/outbound_messages.
@@ -13569,10 +13515,6 @@ const (
 	SegmentDomWindowLateAllID = 950092
 	// SegmentDomWindowLateAllName is from fixtures/segments.
 	SegmentDomWindowLateAllName = "All contacts"
-	// SegmentDomWindowOpenAllID is from fixtures/segments.
-	SegmentDomWindowOpenAllID = 950090
-	// SegmentDomWindowOpenAllName is from fixtures/segments.
-	SegmentDomWindowOpenAllName = "All contacts"
 	// SegmentDoomedAllID is from fixtures/segments.
 	SegmentDoomedAllID = 902100
 	// SegmentDoomedAllName is from fixtures/segments.
@@ -13931,10 +13873,6 @@ const (
 	SendingDomainDomWindowLateDomain = "codebasics.dev"
 	// SendingDomainDomWindowLateID is from fixtures/sending_domains.
 	SendingDomainDomWindowLateID = 950092
-	// SendingDomainDomWindowOpenDomain is from fixtures/sending_domains.
-	SendingDomainDomWindowOpenDomain = "codebasics.dev"
-	// SendingDomainDomWindowOpenID is from fixtures/sending_domains.
-	SendingDomainDomWindowOpenID = 950090
 	// SendingDomainDoomedDomain is from fixtures/sending_domains.
 	SendingDomainDoomedDomain = "mail.doomed.test"
 	// SendingDomainDoomedID is from fixtures/sending_domains.
@@ -14217,8 +14155,6 @@ const (
 	SendingWindowDomWindow820ID = 950091
 	// SendingWindowDomWindowLateID is from fixtures/sending_windows.
 	SendingWindowDomWindowLateID = 950092
-	// SendingWindowDomWindowOpenID is from fixtures/sending_windows.
-	SendingWindowDomWindowOpenID = 950090
 	// SendingWindowJcSmsSMSID is from fixtures/sending_windows.
 	SendingWindowJcSmsSMSID = 928020
 	// SendingWindowJcWindowAutoID is from fixtures/sending_windows.

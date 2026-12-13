@@ -110,26 +110,26 @@
   outbound_message_id: 964000
   channel: sms
   destination: '+16175559111'
-  counted_at: '{{hoursAgo 1}}'
+  counted_at: '{{now}}'
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 - id: 964001 # fixture: FrequencyCountDomWindow820Earlier2
   outbound_message_id: 964001
   channel: sms
   destination: '+16175559111'
-  counted_at: '{{hoursAgo 1}}'
+  counted_at: '{{now}}'
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 - id: 964002 # fixture: FrequencyCountDomWindow820Earlier3
   outbound_message_id: 964002
   channel: sms
   destination: '+16175559111'
-  counted_at: '{{hoursAgo 1}}'
+  counted_at: '{{now}}'
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 # JcWindow: the places those three texts took, all counted at that moment (the Frequency cap, ADR 0178).
 - id: 919500 # fixture: FrequencyCountJcWindowBea1
   outbound_message_id: 919500

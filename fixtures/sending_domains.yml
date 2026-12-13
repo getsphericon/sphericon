@@ -824,18 +824,6 @@
   workspace_id: 950069
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 1}}'
-- id: 950090 # fixture: SendingDomainDomWindowOpen
-  domain: codebasics.dev
-  dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: *sealedDKIMKey
-  dkim_public_key: *publicDKIMKey
-  last_checked_at: '{{daysAgo 1}}'
-  verified_at: '{{daysAgo 20}}'
-  dmarc_checked_at: '{{daysAgo 1}}'
-  dmarc_found_at: '{{daysAgo 19}}'
-  workspace_id: 950090
-  created_at: '{{daysAgo 20}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 950091 # fixture: SendingDomainDomWindow820
   domain: codebasics.dev
   dkim_selector: 'sphericon'

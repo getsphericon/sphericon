@@ -4575,22 +4575,6 @@
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 120}}'
 
-# Bob's parked recipient (5711) on the archived Broadcast holds a pending message whose claim is a
-# day old: no live attempt.
-- id: 5711 # fixture: OutboundMessageParkedClaim
-  kind: broadcast
-  idempotency_key: 'broadcast:5711'
-  channel: email
-  destination: bob@example.com
-  delivery_state: pending
-  contact_id: 2
-  broadcast_id: 107
-  broadcast_recipient_id: 5711
-  claimed_at: '{{daysAgo 1}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
-
 # Meter (workspace 5800): the Workspace the usage tests (ee/domain/insights/usages) read. Its Outbound messages sit in
 # calendar months counted back from now (monthAgo), one scenario per month so no test sees
 # another's: emails 17 and 16 months ago, an in-flight send 14, a send that lands late 12, a closed
@@ -6999,7 +6983,7 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# DomWindow820: the three texts Ada Boston was sent earlier, which the cap of three a day counts (sendingwindow_test.go: a text at 22:00 is read against the window, not the cap).
+# DomWindow820: the three texts Ada Boston was sent as the run starts, which the cap of three a day counts until a day later (sendingwindow_test.go: a text at 22:00 is read against the window, not the cap).
 - id: 964000 # fixture: OutboundMessageDomWindow820Earlier1
   kind: broadcast
   broadcast_id: 950101
@@ -7012,12 +6996,12 @@
   window_zones: one_zone
   tracked: true
   provider_message_id: 'SM00000000000000000000000000964000'
-  sent_at: '{{hoursAgo 1}}'
-  claimed_at: '{{hoursAgo 1}}'
+  sent_at: '{{now}}'
+  claimed_at: '{{now}}'
   integration_id: 950101
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 - id: 964001 # fixture: OutboundMessageDomWindow820Earlier2
   kind: broadcast
   broadcast_id: 950101
@@ -7030,12 +7014,12 @@
   window_zones: one_zone
   tracked: true
   provider_message_id: 'SM00000000000000000000000000964001'
-  sent_at: '{{hoursAgo 1}}'
-  claimed_at: '{{hoursAgo 1}}'
+  sent_at: '{{now}}'
+  claimed_at: '{{now}}'
   integration_id: 950101
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 - id: 964002 # fixture: OutboundMessageDomWindow820Earlier3
   kind: broadcast
   broadcast_id: 950101
@@ -7048,12 +7032,12 @@
   window_zones: one_zone
   tracked: true
   provider_message_id: 'SM00000000000000000000000000964002'
-  sent_at: '{{hoursAgo 1}}'
-  claimed_at: '{{hoursAgo 1}}'
+  sent_at: '{{now}}'
+  claimed_at: '{{now}}'
   integration_id: 950101
   workspace_id: 950091
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
 # DomWindow820: a text a Broadcast claimed and the provider has not accepted yet, which a final delivery report
 # lands on in no state (outboundmessages delivery_test).
 - id: 964003 # fixture: OutboundMessageDomWindow820Pending
