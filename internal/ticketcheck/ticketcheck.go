@@ -12,6 +12,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -426,16 +427,24 @@ func Review(issue Issue, adrs []ADR, tickets Tickets) Report {
 			report.Unlinked = append(report.Unlinked, n)
 		}
 	}
-	for _, n := range handOffTargets(issue.Body) {
+	report.HandOffSpecs = handOffSpecs(issue.Body, tickets)
+	report.Unsliced = isSpec(issue.Body) && len(issue.SubIssues) == 0
+	return report
+}
+
+// handOffSpecs returns the sliced specs a body's hand-off lines name: a hand-off names the sub-issue
+// that builds the part.
+func handOffSpecs(body string, tickets Tickets) []int {
+	var specs []int
+	for _, n := range handOffTargets(body) {
 		children := tickets.SubIssues(n)
 		body := tickets.Body(n)
 		slicedSpec := len(children) > 0 && isSpec(body)
-		if slicedSpec && !slices.Contains(report.HandOffSpecs, n) {
-			report.HandOffSpecs = append(report.HandOffSpecs, n)
+		if slicedSpec && !slices.Contains(specs, n) {
+			specs = append(specs, n)
 		}
 	}
-	report.Unsliced = isSpec(issue.Body) && len(issue.SubIssues) == 0
-	return report
+	return specs
 }
 
 // Failed reports whether anything keeps the ticket from an agent.
@@ -459,6 +468,14 @@ func (r Report) Lines() []string {
 		lines = append(lines, fmt.Sprintf("the hand-off names sliced spec #%d: name the sub-issue that builds the part", n))
 	}
 	return lines
+}
+
+// Write writes a ticket that fails under its header, each finding indented on a line of its own.
+func (r Report) Write(w io.Writer, header string) {
+	fmt.Fprintln(w, header)
+	for _, line := range r.Lines() {
+		fmt.Fprintf(w, "  %s\n", line)
+	}
 }
 
 var specHeadings = []*regexp.Regexp{

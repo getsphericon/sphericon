@@ -1,6 +1,7 @@
 // Command ticketcheck runs the checks of internal/ticketcheck: that every ADR says whether it is
-// built (`adrs`, part of `mise run check:adr`), and that a ticket ready for an agent is ready
-// (`issues`, `mise run tickets:check`, and .github/workflows/tickets.yml with --apply).
+// built (`adrs`, part of `mise run check:adr`), that a ticket ready for an agent is ready
+// (`issues`, `mise run tickets:check`, and .github/workflows/tickets.yml with --apply), and that a
+// ticket or a spec written on disk is, before it is published (`draft`, `mise run tickets:draft`).
 package main
 
 import (
@@ -16,8 +17,10 @@ import (
 )
 
 const (
-	adrDir    = "docs/adr"
-	flagApply = "apply"
+	adrDir     = "docs/adr"
+	flagApply  = "apply"
+	flagParent = "parent"
+	argFile    = "file"
 )
 
 func main() {
@@ -59,6 +62,24 @@ func newRoot() *cli.Command {
 				}},
 				Action: func(ctx context.Context, cmd *cli.Command) error {
 					return checkIssues(ctx, cmd.Args().Slice(), cmd.Bool(flagApply))
+				},
+			},
+			{
+				Name: "draft",
+				Usage: "the named Markdown files, a ticket or a spec before it is published (a first `# ` line is its " +
+					"title), build on built ADRs and name the implementing sub-issue in hand-offs; the native edges " +
+					"and a spec's slices wait for `issues` once it is published",
+				Arguments: []cli.Argument{&cli.StringArgs{Name: argFile, Min: 1, Max: -1}},
+				Flags: []cli.Flag{&cli.IntFlag{
+					Name:  flagParent,
+					Usage: "the spec the drafts will be sub-issues of: the ADRs its `build:` lists are theirs, its native edges their waits",
+				}},
+				Action: func(ctx context.Context, cmd *cli.Command) error {
+					adrs, err := ticketcheck.LoadADRs(adrDir)
+					if err != nil {
+						return err
+					}
+					return ticketcheck.CheckDrafts(ctx, cmd.Root().Writer, adrs, cmd.Int(flagParent), cmd.StringArgs(argFile))
 				},
 			},
 			{
@@ -117,10 +138,7 @@ func checkIssues(ctx context.Context, args []string, apply bool) error {
 			continue
 		}
 		failed++
-		fmt.Printf("#%d %s\n", issue.Number, issue.Title)
-		for _, line := range report.Lines() {
-			fmt.Printf("  %s\n", line)
-		}
+		report.Write(os.Stdout, fmt.Sprintf("#%d %s", issue.Number, issue.Title))
 		if apply {
 			if err := tracker.TakeBack(ctx, issue.Number, report); err != nil {
 				return err
