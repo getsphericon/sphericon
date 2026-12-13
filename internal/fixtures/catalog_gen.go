@@ -213,6 +213,56 @@ const (
 	AutomationCappedStepName = "Step"
 	// AutomationCappedStepVersionID is from fixtures/automation_versions.
 	AutomationCappedStepVersionID = 910200
+	// AutomationCartwheelBareCartID is from fixtures/automations.
+	AutomationCartwheelBareCartID = 996107
+	// AutomationCartwheelBareCartName is from fixtures/automations.
+	AutomationCartwheelBareCartName = "Cartwheel bare cart"
+	// AutomationCartwheelBareCartVersionID is from fixtures/automation_versions.
+	AutomationCartwheelBareCartVersionID = 996108
+	// AutomationCartwheelCartID is from fixtures/automations.
+	AutomationCartwheelCartID = 996100
+	// AutomationCartwheelCartLastWeekID is from fixtures/automations.
+	AutomationCartwheelCartLastWeekID = 996105
+	// AutomationCartwheelCartLastWeekName is from fixtures/automations.
+	AutomationCartwheelCartLastWeekName = "Cartwheel cart, last week"
+	// AutomationCartwheelCartLastWeekVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartLastWeekVersionID = 996106
+	// AutomationCartwheelCartName is from fixtures/automations.
+	AutomationCartwheelCartName = "Cartwheel cart"
+	// AutomationCartwheelCartOneUntrackedID is from fixtures/automations.
+	AutomationCartwheelCartOneUntrackedID = 996101
+	// AutomationCartwheelCartOneUntrackedName is from fixtures/automations.
+	AutomationCartwheelCartOneUntrackedName = "Cartwheel cart, one untracked"
+	// AutomationCartwheelCartOneUntrackedVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartOneUntrackedVersionID = 996101
+	// AutomationCartwheelCartRevisedID is from fixtures/automations.
+	AutomationCartwheelCartRevisedID = 996104
+	// AutomationCartwheelCartRevisedName is from fixtures/automations.
+	AutomationCartwheelCartRevisedName = "Cartwheel cart, revised"
+	// AutomationCartwheelCartRevisedVersion1ID is from fixtures/automation_versions.
+	AutomationCartwheelCartRevisedVersion1ID = 996104
+	// AutomationCartwheelCartRevisedVersion2ID is from fixtures/automation_versions.
+	AutomationCartwheelCartRevisedVersion2ID = 996105
+	// AutomationCartwheelCartTodayID is from fixtures/automations.
+	AutomationCartwheelCartTodayID = 996106
+	// AutomationCartwheelCartTodayName is from fixtures/automations.
+	AutomationCartwheelCartTodayName = "Cartwheel cart, today"
+	// AutomationCartwheelCartTodayVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartTodayVersionID = 996107
+	// AutomationCartwheelCartTwoOrdersID is from fixtures/automations.
+	AutomationCartwheelCartTwoOrdersID = 996103
+	// AutomationCartwheelCartTwoOrdersName is from fixtures/automations.
+	AutomationCartwheelCartTwoOrdersName = "Cartwheel cart, two orders"
+	// AutomationCartwheelCartTwoOrdersVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartTwoOrdersVersionID = 996103
+	// AutomationCartwheelCartUntrackedID is from fixtures/automations.
+	AutomationCartwheelCartUntrackedID = 996102
+	// AutomationCartwheelCartUntrackedName is from fixtures/automations.
+	AutomationCartwheelCartUntrackedName = "Cartwheel cart, untracked"
+	// AutomationCartwheelCartUntrackedVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartUntrackedVersionID = 996102
+	// AutomationCartwheelCartVersionID is from fixtures/automation_versions.
+	AutomationCartwheelCartVersionID = 996100
 	// AutomationControlledEmailsThenTagID is from fixtures/automations.
 	AutomationControlledEmailsThenTagID = 904100
 	// AutomationControlledEmailsThenTagName is from fixtures/automations.
@@ -4031,6 +4081,30 @@ const (
 	CapturedMessageUmbrellaSubject = "Hello from Umbrella"
 	// CaraSurveyResponseID is from fixtures/signup_survey_responses.
 	CaraSurveyResponseID = 3
+	// CartwheelBareCleoMembershipID is from fixtures/memberships.
+	CartwheelBareCleoMembershipID = 996101
+	// CartwheelBareCollectKey is from fixtures/workspaces.
+	CartwheelBareCollectKey = "omck_test_cartwheelbare_collect_key"
+	// CartwheelBareID is from fixtures/workspaces.
+	CartwheelBareID = 996101
+	// CartwheelBareName is from fixtures/workspaces.
+	CartwheelBareName = "Cartwheel bare"
+	// CartwheelCleoMembershipID is from fixtures/memberships.
+	CartwheelCleoMembershipID = 996100
+	// CartwheelCollectKey is from fixtures/workspaces.
+	CartwheelCollectKey = "omck_test_cartwheel_collect_key"
+	// CartwheelID is from fixtures/workspaces.
+	CartwheelID = 996100
+	// CartwheelName is from fixtures/workspaces.
+	CartwheelName = "Cartwheel"
+	// CartwheelOwnerCleoEmail is from fixtures/users.
+	CartwheelOwnerCleoEmail = "cleo@cartwheel.test"
+	// CartwheelOwnerCleoID is from fixtures/users.
+	CartwheelOwnerCleoID = 996100
+	// CartwheelOwnerCleoName is from fixtures/users.
+	CartwheelOwnerCleoName = "Cleo"
+	// CartwheelOwnerCleoPassword is from fixtures/users.
+	CartwheelOwnerCleoPassword = "password"
 	// CeilingCollectKey is from fixtures/workspaces.
 	CeilingCollectKey = "omck_test_ceiling_collect_key"
 	// CeilingID is from fixtures/workspaces.
@@ -4457,6 +4531,38 @@ const (
 	ContactCarolEmail = "carol@example.com"
 	// ContactCarolID is from fixtures/contacts.
 	ContactCarolID = 3
+	// ContactCartwheelAdaID is from fixtures/contacts.
+	ContactCartwheelAdaID = 996100
+	// ContactCartwheelAdaPhone is from fixtures/contacts.
+	ContactCartwheelAdaPhone = "+16175559700"
+	// ContactCartwheelBareAdaID is from fixtures/contacts.
+	ContactCartwheelBareAdaID = 996104
+	// ContactCartwheelBareAdaPhone is from fixtures/contacts.
+	ContactCartwheelBareAdaPhone = "+16175559710"
+	// ContactCartwheelBareBeaID is from fixtures/contacts.
+	ContactCartwheelBareBeaID = 996105
+	// ContactCartwheelBareBeaPhone is from fixtures/contacts.
+	ContactCartwheelBareBeaPhone = "+16175559711"
+	// ContactCartwheelBareCydID is from fixtures/contacts.
+	ContactCartwheelBareCydID = 996106
+	// ContactCartwheelBareCydPhone is from fixtures/contacts.
+	ContactCartwheelBareCydPhone = "+16175559712"
+	// ContactCartwheelBareDotID is from fixtures/contacts.
+	ContactCartwheelBareDotID = 996107
+	// ContactCartwheelBareDotPhone is from fixtures/contacts.
+	ContactCartwheelBareDotPhone = "+16175559713"
+	// ContactCartwheelBeaID is from fixtures/contacts.
+	ContactCartwheelBeaID = 996101
+	// ContactCartwheelBeaPhone is from fixtures/contacts.
+	ContactCartwheelBeaPhone = "+16175559701"
+	// ContactCartwheelCydID is from fixtures/contacts.
+	ContactCartwheelCydID = 996102
+	// ContactCartwheelCydPhone is from fixtures/contacts.
+	ContactCartwheelCydPhone = "+16175559702"
+	// ContactCartwheelDotID is from fixtures/contacts.
+	ContactCartwheelDotID = 996103
+	// ContactCartwheelDotPhone is from fixtures/contacts.
+	ContactCartwheelDotPhone = "+16175559703"
 	// ContactCeilingAliceEmail is from fixtures/contacts.
 	ContactCeilingAliceEmail = "alice@capped.example.com"
 	// ContactCeilingAliceID is from fixtures/contacts.
@@ -8677,6 +8783,22 @@ const (
 	IntegrationCappedDefaultName = "Capped SMTP Default"
 	// IntegrationCappedDefaultProvider is from fixtures/integrations.
 	IntegrationCappedDefaultProvider = "smtp"
+	// IntegrationCartwheelBareSmsID is from fixtures/integrations.
+	IntegrationCartwheelBareSmsID = 996101
+	// IntegrationCartwheelBareSmsIngestKey is from fixtures/integrations.
+	IntegrationCartwheelBareSmsIngestKey = "omik_test_cartwheelbaresms"
+	// IntegrationCartwheelBareSmsName is from fixtures/integrations.
+	IntegrationCartwheelBareSmsName = "CartwheelBare Twilio"
+	// IntegrationCartwheelBareSmsProvider is from fixtures/integrations.
+	IntegrationCartwheelBareSmsProvider = "twilio"
+	// IntegrationCartwheelSmsID is from fixtures/integrations.
+	IntegrationCartwheelSmsID = 996100
+	// IntegrationCartwheelSmsIngestKey is from fixtures/integrations.
+	IntegrationCartwheelSmsIngestKey = "omik_test_cartwheelsms"
+	// IntegrationCartwheelSmsName is from fixtures/integrations.
+	IntegrationCartwheelSmsName = "Cartwheel Twilio"
+	// IntegrationCartwheelSmsProvider is from fixtures/integrations.
+	IntegrationCartwheelSmsProvider = "twilio"
 	// IntegrationCeilingDefaultID is from fixtures/integrations.
 	IntegrationCeilingDefaultID = 946100
 	// IntegrationCeilingDefaultIngestKey is from fixtures/integrations.

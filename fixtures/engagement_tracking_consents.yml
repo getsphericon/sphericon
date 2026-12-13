@@ -171,3 +171,20 @@
   workspace_id: 996000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Cartwheel: Ada and Dot granted the tracking of its texts (the withdrawal tests turn its default to dont_track).
+- id: 996100
+  channel: 'sms'
+  destination: '+16175559700'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 996101
+  channel: 'sms'
+  destination: '+16175559703'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -8067,3 +8067,132 @@
   occurred_at: '{{hoursAgo 5}}'
   created_at: '{{hoursAgo 5}}'
   updated_at: '{{hoursAgo 5}}'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100
+  source_id: 'fixture:cartwheel:click:996101'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996100,"integrationId":996100,"automationStepId":"000f3304-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996101}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996100
+  automation_version_id: 996100
+  automation_step_id: '000f3304-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996101
+  source_id: 'fixture:cartwheel:click:996105'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996101,"integrationId":996100,"automationStepId":"000f3305-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996105}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996101
+  automation_version_id: 996101
+  automation_step_id: '000f3305-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996102
+  source_id: 'fixture:cartwheel:click:996110'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996110}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996103
+  automation_version_id: 996103
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996103
+  source_id: 'fixture:cartwheel:click:996111'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996111}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996103
+  automation_version_id: 996103
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996104
+  source_id: 'fixture:cartwheel:click:996114'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996114}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996104
+  automation_version_id: 996104
+  automation_step_id: '000f3308-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996105
+  source_id: 'fixture:cartwheel:click:996116'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559702","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":2,"outboundMessageId":996116}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559702'
+  contact_id: 996102
+  automation_id: 996104
+  automation_version_id: 996105
+  automation_step_id: '000f3308-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996106
+  source_id: 'fixture:cartwheel:click:996119'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559703","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000002","automationVersion":2,"outboundMessageId":996119}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559703'
+  contact_id: 996103
+  automation_id: 996104
+  automation_version_id: 996105
+  automation_step_id: '000f3308-a000-4000-8000-000000000002'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996107
+  source_id: 'fixture:cartwheel:click:996121'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996105,"integrationId":996100,"automationStepId":"000f3309-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996121}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996105
+  automation_version_id: 996106
+  automation_step_id: '000f3309-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 996108
+  source_id: 'fixture:cartwheel:click:996124'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996106,"integrationId":996100,"automationStepId":"000f330a-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996124}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996106
+  automation_version_id: 996107
+  automation_step_id: '000f330a-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'

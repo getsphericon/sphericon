@@ -1096,3 +1096,12 @@
   workspace_id: 996001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel, CartwheelBare.
+- id: 996100
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

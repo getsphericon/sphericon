@@ -3093,3 +3093,32 @@
   workspace_id: 996001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the Twilio account their texts were sent through.
+- id: 996100 # fixture: IntegrationCartwheelSms
+  revision: 1
+  ingest_key: 'omik_test_cartwheelsms'
+  name: 'Cartwheel Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: IntegrationCartwheelBareSms
+  revision: 1
+  ingest_key: 'omik_test_cartwheelbaresms'
+  name: 'CartwheelBare Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1287,3 +1287,18 @@
   role: 'owner'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: Cleo owns both.
+- id: 996100 # fixture: CartwheelCleoMembership
+  source: 'creator'
+  user_id: 996100
+  workspace_id: 996100
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: CartwheelBareCleoMembership
+  source: 'creator'
+  user_id: 996100
+  workspace_id: 996101
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -265,3 +265,130 @@
   workspace_id: 996000
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 4}}'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100
+  order_id: 'CB-1'
+  contact_id: 996101
+  currency: 'USD'
+  automation_id: 996100
+  credited_version_id: 996100
+  credited_step_id: '000f3304-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996101
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996101
+  order_id: 'CB-2'
+  contact_id: 996101
+  currency: 'USD'
+  automation_id: 996101
+  credited_version_id: 996101
+  credited_step_id: '000f3305-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996105
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996102
+  order_id: 'CU-1'
+  contact_id: 996101
+  currency: 'USD'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996103
+  order_id: 'CA-3'
+  contact_id: 996100
+  currency: 'USD'
+  automation_id: 996103
+  credited_version_id: 996103
+  credited_step_id: '000f3307-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996110
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996104
+  order_id: 'CB-3'
+  contact_id: 996101
+  currency: 'USD'
+  automation_id: 996103
+  credited_version_id: 996103
+  credited_step_id: '000f3307-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996111
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996105
+  order_id: 'CA-4'
+  contact_id: 996100
+  currency: 'USD'
+  automation_id: 996104
+  credited_version_id: 996104
+  credited_step_id: '000f3308-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996114
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996106
+  order_id: 'CC-1'
+  contact_id: 996102
+  currency: 'USD'
+  automation_id: 996104
+  credited_version_id: 996105
+  credited_step_id: '000f3308-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996116
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996107
+  order_id: 'CD-1'
+  contact_id: 996103
+  currency: 'USD'
+  automation_id: 996104
+  credited_version_id: 996105
+  credited_step_id: '000f3308-a000-4000-8000-000000000002'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996119
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996108
+  order_id: 'CB-6'
+  contact_id: 996101
+  currency: 'USD'
+  automation_id: 996105
+  credited_version_id: 996106
+  credited_step_id: '000f3309-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 48}}'
+  credited_message_id: 996121
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 47}}'
+  updated_at: '{{hoursAgo 47}}'
+- id: 996109
+  order_id: 'CA-7'
+  contact_id: 996100
+  currency: 'USD'
+  automation_id: 996106
+  credited_version_id: 996107
+  credited_step_id: '000f330a-a000-4000-8000-000000000001'
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996124
+  credited_channel: 'sms'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'

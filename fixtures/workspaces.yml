@@ -3308,3 +3308,21 @@
   collect_key: 'omck_test_pennantbare_collect_key'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the revenue of cart Automations' texts already sent, read by the revenue per recipient tests
+# of internal/api/site (automation_revenue_per_recipient_test.go, automation_step_revenue_per_recipient_test.go,
+# automation_cohort_revenue_test.go), internal/api/external (automations_revenue_test.go, automations_cohort_revenue_test.go)
+# and internal/mcpserver (automation_revenue_test.go, automation_cohort_revenue_test.go).
+# Cartwheel has a Reporting currency (USD); CartwheelBare has no Order yet, so none.
+- id: 996100 # fixture: Cartwheel
+  revision: 1
+  name: 'Cartwheel'
+  collect_key: 'omck_test_cartwheel_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: CartwheelBare
+  revision: 1
+  name: 'Cartwheel bare'
+  collect_key: 'omck_test_cartwheelbare_collect_key'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

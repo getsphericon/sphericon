@@ -2391,3 +2391,28 @@
   workspace_id: 996000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel: the tokens that read its Automations' reports, report an Order and record a refusal of tracking.
+- id: 909010 # key: [996100, "", 0, "", ["automations:read"]]
+  name: 'scoped automations:read'
+  prefix: 'sc0000909010'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909010"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909011 # key: [996100, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000909011'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909011"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909012 # key: [996100, "", 0, "", ["events:write"]]
+  name: 'scoped events:write'
+  prefix: 'sc0000909012'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909012"}}'
+  scopes: '["events:write"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
