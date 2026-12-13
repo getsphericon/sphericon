@@ -4583,6 +4583,7 @@
   channel: email
   destination: bob@example.com
   status: pending
+  contact_id: 2
   broadcast_id: 107
   broadcast_recipient_id: 5711
   claimed_at: '{{daysAgo 1}}'

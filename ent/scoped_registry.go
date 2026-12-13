@@ -646,18 +646,6 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "automation", Target: "Automation",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.AutomationRun().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "version", Target: "AutomationVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.AutomationRun().UpdateOneID(id).SetVersionID(target).Exec(ctx)
-					},
-				},
-				{
 					Name: "contact", Target: "Contact",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationRun().UpdateOneID(id).SetContactID(target).Exec(ctx)
@@ -3446,24 +3434,6 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
-					Name: "broadcast", Target: "Broadcast",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.OutboundMessage().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "automation", Target: "Automation",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.OutboundMessage().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "automation_version", Target: "AutomationVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.OutboundMessage().UpdateOneID(id).SetAutomationVersionID(target).Exec(ctx)
-					},
-				},
-				{
 					Name: "integration", Target: "Integration",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
@@ -3733,21 +3703,9 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "rule", Target: "Rule",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.RuleFiring().UpdateOneID(id).SetRuleID(target).Exec(ctx)
-					},
-				},
-				{
 					Name: "contact", Target: "Contact",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.RuleFiring().UpdateOneID(id).SetContactID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "version", Target: "RuleVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.RuleFiring().UpdateOneID(id).SetVersionID(target).Exec(ctx)
 					},
 				},
 			},

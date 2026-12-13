@@ -12,10 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -548,26 +545,6 @@ func (_u *OutboundMessageUpdate) ClearTrackingWithdrawnAt() *OutboundMessageUpda
 	return _u
 }
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (_u *OutboundMessageUpdate) SetBroadcastID(v int64) *OutboundMessageUpdate {
-	_u.mutation.SetBroadcastID(v)
-	return _u
-}
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableBroadcastID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (_u *OutboundMessageUpdate) ClearBroadcastID() *OutboundMessageUpdate {
-	_u.mutation.ClearBroadcastID()
-	return _u
-}
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (_u *OutboundMessageUpdate) SetBroadcastRecipientID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetBroadcastRecipientID(v)
@@ -588,26 +565,6 @@ func (_u *OutboundMessageUpdate) ClearBroadcastRecipientID() *OutboundMessageUpd
 	return _u
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (_u *OutboundMessageUpdate) SetAutomationID(v int64) *OutboundMessageUpdate {
-	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAutomationID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
-	return _u
-}
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (_u *OutboundMessageUpdate) ClearAutomationID() *OutboundMessageUpdate {
-	_u.mutation.ClearAutomationID()
-	return _u
-}
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (_u *OutboundMessageUpdate) SetAutomationRunID(v int64) *OutboundMessageUpdate {
 	_u.mutation.SetAutomationRunID(v)
@@ -625,26 +582,6 @@ func (_u *OutboundMessageUpdate) SetNillableAutomationRunID(v *int64) *OutboundM
 // ClearAutomationRunID clears the value of the "automation_run_id" field.
 func (_u *OutboundMessageUpdate) ClearAutomationRunID() *OutboundMessageUpdate {
 	_u.mutation.ClearAutomationRunID()
-	return _u
-}
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (_u *OutboundMessageUpdate) SetAutomationVersionID(v int64) *OutboundMessageUpdate {
-	_u.mutation.SetAutomationVersionID(v)
-	return _u
-}
-
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableAutomationVersionID(v *int64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetAutomationVersionID(*v)
-	}
-	return _u
-}
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (_u *OutboundMessageUpdate) ClearAutomationVersionID() *OutboundMessageUpdate {
-	_u.mutation.ClearAutomationVersionID()
 	return _u
 }
 
@@ -763,21 +700,6 @@ func (_u *OutboundMessageUpdate) AddFrequencyCounts(v ...*FrequencyCount) *Outbo
 	return _u.AddFrequencyCountIDs(ids...)
 }
 
-// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
-func (_u *OutboundMessageUpdate) SetBroadcast(v *Broadcast) *OutboundMessageUpdate {
-	return _u.SetBroadcastID(v.ID)
-}
-
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (_u *OutboundMessageUpdate) SetAutomation(v *Automation) *OutboundMessageUpdate {
-	return _u.SetAutomationID(v.ID)
-}
-
-// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
-func (_u *OutboundMessageUpdate) SetAutomationVersion(v *AutomationVersion) *OutboundMessageUpdate {
-	return _u.SetAutomationVersionID(v.ID)
-}
-
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_u *OutboundMessageUpdate) SetIntegration(v *Integration) *OutboundMessageUpdate {
 	return _u.SetIntegrationID(v.ID)
@@ -854,24 +776,6 @@ func (_u *OutboundMessageUpdate) RemoveFrequencyCounts(v ...*FrequencyCount) *Ou
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCountIDs(ids...)
-}
-
-// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
-func (_u *OutboundMessageUpdate) ClearBroadcast() *OutboundMessageUpdate {
-	_u.mutation.ClearBroadcast()
-	return _u
-}
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (_u *OutboundMessageUpdate) ClearAutomation() *OutboundMessageUpdate {
-	_u.mutation.ClearAutomation()
-	return _u
-}
-
-// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
-func (_u *OutboundMessageUpdate) ClearAutomationVersion() *OutboundMessageUpdate {
-	_u.mutation.ClearAutomationVersion()
-	return _u
 }
 
 // ClearIntegration clears the "integration" edge to the Integration entity.
@@ -1266,93 +1170,6 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycount.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BroadcastCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.BroadcastTable,
-			Columns: []string{outboundmessage.BroadcastColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.BroadcastTable,
-			Columns: []string{outboundmessage.BroadcastColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationTable,
-			Columns: []string{outboundmessage.AutomationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationTable,
-			Columns: []string{outboundmessage.AutomationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationVersionTable,
-			Columns: []string{outboundmessage.AutomationVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationVersionTable,
-			Columns: []string{outboundmessage.AutomationVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -2029,26 +1846,6 @@ func (_u *OutboundMessageUpdateOne) ClearTrackingWithdrawnAt() *OutboundMessageU
 	return _u
 }
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (_u *OutboundMessageUpdateOne) SetBroadcastID(v int64) *OutboundMessageUpdateOne {
-	_u.mutation.SetBroadcastID(v)
-	return _u
-}
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableBroadcastID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetBroadcastID(*v)
-	}
-	return _u
-}
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (_u *OutboundMessageUpdateOne) ClearBroadcastID() *OutboundMessageUpdateOne {
-	_u.mutation.ClearBroadcastID()
-	return _u
-}
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (_u *OutboundMessageUpdateOne) SetBroadcastRecipientID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetBroadcastRecipientID(v)
@@ -2069,26 +1866,6 @@ func (_u *OutboundMessageUpdateOne) ClearBroadcastRecipientID() *OutboundMessage
 	return _u
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (_u *OutboundMessageUpdateOne) SetAutomationID(v int64) *OutboundMessageUpdateOne {
-	_u.mutation.SetAutomationID(v)
-	return _u
-}
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAutomationID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAutomationID(*v)
-	}
-	return _u
-}
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (_u *OutboundMessageUpdateOne) ClearAutomationID() *OutboundMessageUpdateOne {
-	_u.mutation.ClearAutomationID()
-	return _u
-}
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (_u *OutboundMessageUpdateOne) SetAutomationRunID(v int64) *OutboundMessageUpdateOne {
 	_u.mutation.SetAutomationRunID(v)
@@ -2106,26 +1883,6 @@ func (_u *OutboundMessageUpdateOne) SetNillableAutomationRunID(v *int64) *Outbou
 // ClearAutomationRunID clears the value of the "automation_run_id" field.
 func (_u *OutboundMessageUpdateOne) ClearAutomationRunID() *OutboundMessageUpdateOne {
 	_u.mutation.ClearAutomationRunID()
-	return _u
-}
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (_u *OutboundMessageUpdateOne) SetAutomationVersionID(v int64) *OutboundMessageUpdateOne {
-	_u.mutation.SetAutomationVersionID(v)
-	return _u
-}
-
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableAutomationVersionID(v *int64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetAutomationVersionID(*v)
-	}
-	return _u
-}
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (_u *OutboundMessageUpdateOne) ClearAutomationVersionID() *OutboundMessageUpdateOne {
-	_u.mutation.ClearAutomationVersionID()
 	return _u
 }
 
@@ -2244,21 +2001,6 @@ func (_u *OutboundMessageUpdateOne) AddFrequencyCounts(v ...*FrequencyCount) *Ou
 	return _u.AddFrequencyCountIDs(ids...)
 }
 
-// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
-func (_u *OutboundMessageUpdateOne) SetBroadcast(v *Broadcast) *OutboundMessageUpdateOne {
-	return _u.SetBroadcastID(v.ID)
-}
-
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (_u *OutboundMessageUpdateOne) SetAutomation(v *Automation) *OutboundMessageUpdateOne {
-	return _u.SetAutomationID(v.ID)
-}
-
-// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
-func (_u *OutboundMessageUpdateOne) SetAutomationVersion(v *AutomationVersion) *OutboundMessageUpdateOne {
-	return _u.SetAutomationVersionID(v.ID)
-}
-
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_u *OutboundMessageUpdateOne) SetIntegration(v *Integration) *OutboundMessageUpdateOne {
 	return _u.SetIntegrationID(v.ID)
@@ -2335,24 +2077,6 @@ func (_u *OutboundMessageUpdateOne) RemoveFrequencyCounts(v ...*FrequencyCount) 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCountIDs(ids...)
-}
-
-// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
-func (_u *OutboundMessageUpdateOne) ClearBroadcast() *OutboundMessageUpdateOne {
-	_u.mutation.ClearBroadcast()
-	return _u
-}
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (_u *OutboundMessageUpdateOne) ClearAutomation() *OutboundMessageUpdateOne {
-	_u.mutation.ClearAutomation()
-	return _u
-}
-
-// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
-func (_u *OutboundMessageUpdateOne) ClearAutomationVersion() *OutboundMessageUpdateOne {
-	_u.mutation.ClearAutomationVersion()
-	return _u
 }
 
 // ClearIntegration clears the "integration" edge to the Integration entity.
@@ -2777,93 +2501,6 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycount.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BroadcastCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.BroadcastTable,
-			Columns: []string{outboundmessage.BroadcastColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BroadcastIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.BroadcastTable,
-			Columns: []string{outboundmessage.BroadcastColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationTable,
-			Columns: []string{outboundmessage.AutomationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationTable,
-			Columns: []string{outboundmessage.AutomationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AutomationVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationVersionTable,
-			Columns: []string{outboundmessage.AutomationVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AutomationVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   outboundmessage.AutomationVersionTable,
-			Columns: []string{outboundmessage.AutomationVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

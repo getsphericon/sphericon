@@ -64,6 +64,9 @@ func (Order) Fields() []ent.Field {
 		field.Int64("broadcast_id").
 			Optional().
 			Nillable(),
+		// On an Automation's credit, a copy of the credited version's Automation, so the revenue
+		// filters and groups by it without a join through the version. Set and cleared with the rest
+		// of the credit, never alone, so it always agrees with credited_version_id.
 		field.Int64("automation_id").
 			Optional().
 			Nillable(),

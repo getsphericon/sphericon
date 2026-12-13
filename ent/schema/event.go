@@ -123,7 +123,10 @@ func (Event) Fields() []ent.Field {
 		field.Int64("broadcast_id").
 			Optional().
 			Nillable(),
-		// The Automation whose email the Event is about (the automation edge).
+		// The Automation whose email the Event is about (the automation edge). Not a copy of the
+		// version's: an Event about an Automation and no message (an enrollment, an unsubscribe) has
+		// no version. When the version is set it is the same message's pair, and an Erasure clears
+		// both together.
 		field.Int64("automation_id").
 			Optional().
 			Nillable(),

@@ -41,7 +41,10 @@ func (OAuthRefreshToken) Fields() []ent.Field {
 			Annotations(Latch()).
 			Optional().
 			Nillable(),
-		field.Int64("client_id"),
+		// The OAuth client the token was issued to, a copy of the grant's client: the refresh checks
+		// it against the client that presents the token. Written once when the token is issued, and
+		// a grant never changes its client, so the copy cannot drift.
+		field.Int64("client_id").Immutable(),
 		// The grant: the Agent connection (an ApiToken with a Membership) whose secret the refresh rotates.
 		field.Int64("api_token_id"),
 	}
@@ -61,7 +64,8 @@ func (OAuthRefreshToken) Edges() []ent.Edge {
 			Ref("refresh_tokens").
 			Field("client_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 		edge.To("api_token", ApiToken.Type).
 			Field("api_token_id").
 			Required().

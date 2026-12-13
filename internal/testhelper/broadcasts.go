@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -71,8 +72,9 @@ func SiteTelegramEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, wor
 }
 
 // PlaceRecipient moves the parked recipient of a Contact (Alice, Bob or Carol, parked on the archived
-// Broadcast in the fixtures) onto the Broadcast, with its message if it has one, and returns the
-// recipient's id. A test that needs a Broadcast with exactly the recipients it names places them.
+// Broadcast in the fixtures) onto the Broadcast and returns the recipient's id. A recipient's message
+// (only Bob's has one) is made again on the Broadcast, so it takes a new id. A test that needs a
+// Broadcast with exactly the recipients it names places them.
 func (env *TestEnv) PlaceRecipient(ctx context.Context, broadcastID, contactID int64) int64 {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := s.BroadcastRecipient().Query().
@@ -81,7 +83,33 @@ func (env *TestEnv) PlaceRecipient(ctx context.Context, broadcastID, contactID i
 	if err := s.BroadcastRecipient().UpdateOneID(id).SetBroadcastID(broadcastID).Exec(ctx); err != nil {
 		panic(err)
 	}
-	if err := s.OutboundMessage().Update().Where(outboundmessage.BroadcastRecipientID(id)).SetBroadcastID(broadcastID).Exec(ctx); err != nil {
+	parked, err := s.OutboundMessage().Query().Where(outboundmessage.BroadcastRecipientID(id)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return id
+	}
+	if err != nil {
+		panic(err)
+	}
+	// A message's Broadcast is written once, when the send makes the message, so the parked message
+	// is made again on the Broadcast the recipient now belongs to.
+	if err := s.OutboundMessage().DeleteOneID(parked.ID).Exec(ctx); err != nil {
+		panic(err)
+	}
+	// test writes: a message's Broadcast is written once, so a recipient placed on a Broadcast,
+	// a test's own among them, needs its message made there
+	err = s.OutboundMessage().Create().
+		SetKind(parked.Kind).
+		SetIdempotencyKey(parked.IdempotencyKey).
+		SetChannel(parked.Channel).
+		SetDestination(parked.Destination).
+		SetStatus(parked.Status).
+		SetNillableContactID(parked.ContactID).
+		SetClaimedAt(parked.ClaimedAt).
+		SetCreatedAt(parked.CreatedAt).
+		SetBroadcastRecipientID(id).
+		SetBroadcastID(broadcastID).
+		Exec(ctx)
+	if err != nil {
 		panic(err)
 	}
 	return id

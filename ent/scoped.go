@@ -8824,14 +8824,6 @@ func (u *AutomationRunScopedUpsert) UpdateUpdatedAt() *AutomationRunScopedUpsert
 
 const RoleOf_AutomationRunScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *AutomationRunScopedUpsert) UpdateAutomationID() *AutomationRunScopedUpsert {
-	u.u.SetExcluded(automationrun.FieldAutomationID)
-	return u
-}
-
-const RoleOf_AutomationRunScopedUpsert_UpdateAutomationID = RoleStep
-
 // UpdateContactID sets the "contact_id" field to the value that was provided on create.
 func (u *AutomationRunScopedUpsert) UpdateContactID() *AutomationRunScopedUpsert {
 	u.u.SetExcluded(automationrun.FieldContactID)
@@ -8839,14 +8831,6 @@ func (u *AutomationRunScopedUpsert) UpdateContactID() *AutomationRunScopedUpsert
 }
 
 const RoleOf_AutomationRunScopedUpsert_UpdateContactID = RoleStep
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *AutomationRunScopedUpsert) UpdateVersionID() *AutomationRunScopedUpsert {
-	u.u.SetExcluded(automationrun.FieldVersionID)
-	return u
-}
-
-const RoleOf_AutomationRunScopedUpsert_UpdateVersionID = RoleStep
 
 // SetStatus sets the "status" field.
 func (u *AutomationRunScopedUpsert) SetStatus(v automationrun.Status) *AutomationRunScopedUpsert {
@@ -9258,24 +9242,6 @@ func (x *AutomationRunScopedUpdateOne) SetUpdatedAt(v time.Time) *AutomationRunS
 
 const RoleOf_AutomationRunScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetAutomationID sets the "automation_id" field.
-func (x *AutomationRunScopedUpdateOne) SetAutomationID(v int64) *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetAutomationID(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetAutomationID = RoleStep
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableAutomationID(v *int64) *AutomationRunScopedUpdateOne {
-	if v != nil {
-		x.SetAutomationID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetNillableAutomationID = RoleStep
-
 // SetContactID sets the "contact_id" field.
 func (x *AutomationRunScopedUpdateOne) SetContactID(v int64) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetContactID(v) })
@@ -9293,24 +9259,6 @@ func (x *AutomationRunScopedUpdateOne) SetNillableContactID(v *int64) *Automatio
 }
 
 const RoleOf_AutomationRunScopedUpdateOne_SetNillableContactID = RoleStep
-
-// SetVersionID sets the "version_id" field.
-func (x *AutomationRunScopedUpdateOne) SetVersionID(v int64) *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetVersionID = RoleStep
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (x *AutomationRunScopedUpdateOne) SetNillableVersionID(v *int64) *AutomationRunScopedUpdateOne {
-	if v != nil {
-		x.SetVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetNillableVersionID = RoleStep
 
 // SetStatus sets the "status" field.
 func (x *AutomationRunScopedUpdateOne) SetStatus(v automationrun.Status) *AutomationRunScopedUpdateOne {
@@ -9550,38 +9498,6 @@ func (x *AutomationRunScopedUpdateOne) ClearFailureExcerpt() *AutomationRunScope
 
 const RoleOf_AutomationRunScopedUpdateOne_ClearFailureExcerpt = RoleStep
 
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (x *AutomationRunScopedUpdateOne) SetAutomation(v *Automation) *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetAutomation(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetAutomation = RoleStep
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (x *AutomationRunScopedUpdateOne) ClearAutomation() *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearAutomation() })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_ClearAutomation = RoleStep
-
-// SetVersion sets the "version" edge to the AutomationVersion entity.
-func (x *AutomationRunScopedUpdateOne) SetVersion(v *AutomationVersion) *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_SetVersion = RoleStep
-
-// ClearVersion clears the "version" edge to the AutomationVersion entity.
-func (x *AutomationRunScopedUpdateOne) ClearVersion() *AutomationRunScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearVersion() })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdateOne_ClearVersion = RoleStep
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *AutomationRunScopedUpdateOne) SetContact(v *Contact) *AutomationRunScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetContact(v) })
@@ -9729,24 +9645,6 @@ func (x *AutomationRunScopedUpdate) SetUpdatedAt(v time.Time) *AutomationRunScop
 
 const RoleOf_AutomationRunScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetAutomationID sets the "automation_id" field.
-func (x *AutomationRunScopedUpdate) SetAutomationID(v int64) *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetAutomationID(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetAutomationID = RoleStep
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableAutomationID(v *int64) *AutomationRunScopedUpdate {
-	if v != nil {
-		x.SetAutomationID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetNillableAutomationID = RoleStep
-
 // SetContactID sets the "contact_id" field.
 func (x *AutomationRunScopedUpdate) SetContactID(v int64) *AutomationRunScopedUpdate {
 	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetContactID(v) })
@@ -9764,24 +9662,6 @@ func (x *AutomationRunScopedUpdate) SetNillableContactID(v *int64) *AutomationRu
 }
 
 const RoleOf_AutomationRunScopedUpdate_SetNillableContactID = RoleStep
-
-// SetVersionID sets the "version_id" field.
-func (x *AutomationRunScopedUpdate) SetVersionID(v int64) *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetVersionID = RoleStep
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (x *AutomationRunScopedUpdate) SetNillableVersionID(v *int64) *AutomationRunScopedUpdate {
-	if v != nil {
-		x.SetVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetNillableVersionID = RoleStep
 
 // SetStatus sets the "status" field.
 func (x *AutomationRunScopedUpdate) SetStatus(v automationrun.Status) *AutomationRunScopedUpdate {
@@ -10020,38 +9900,6 @@ func (x *AutomationRunScopedUpdate) ClearFailureExcerpt() *AutomationRunScopedUp
 }
 
 const RoleOf_AutomationRunScopedUpdate_ClearFailureExcerpt = RoleStep
-
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (x *AutomationRunScopedUpdate) SetAutomation(v *Automation) *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetAutomation(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetAutomation = RoleStep
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (x *AutomationRunScopedUpdate) ClearAutomation() *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearAutomation() })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_ClearAutomation = RoleStep
-
-// SetVersion sets the "version" edge to the AutomationVersion entity.
-func (x *AutomationRunScopedUpdate) SetVersion(v *AutomationVersion) *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_SetVersion = RoleStep
-
-// ClearVersion clears the "version" edge to the AutomationVersion entity.
-func (x *AutomationRunScopedUpdate) ClearVersion() *AutomationRunScopedUpdate {
-	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearVersion() })
-	return x
-}
-
-const RoleOf_AutomationRunScopedUpdate_ClearVersion = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *AutomationRunScopedUpdate) SetContact(v *Contact) *AutomationRunScopedUpdate {
@@ -66474,22 +66322,6 @@ const RoleOf_OutboundMessageScopedUpsert_ClearTrackingWithdrawnAt = RoleStep
 
 const ClearsState_OutboundMessageScopedUpsert_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
-// UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateBroadcastID() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldBroadcastID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_UpdateBroadcastID = RoleStep
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (u *OutboundMessageScopedUpsert) ClearBroadcastID() *OutboundMessageScopedUpsert {
-	u.u.SetNull(outboundmessage.FieldBroadcastID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_ClearBroadcastID = RoleStep
-
 // UpdateBroadcastRecipientID sets the "broadcast_recipient_id" field to the value that was provided on create.
 func (u *OutboundMessageScopedUpsert) UpdateBroadcastRecipientID() *OutboundMessageScopedUpsert {
 	u.u.SetExcluded(outboundmessage.FieldBroadcastRecipientID)
@@ -66506,22 +66338,6 @@ func (u *OutboundMessageScopedUpsert) ClearBroadcastRecipientID() *OutboundMessa
 
 const RoleOf_OutboundMessageScopedUpsert_ClearBroadcastRecipientID = RoleStep
 
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateAutomationID() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldAutomationID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_UpdateAutomationID = RoleStep
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (u *OutboundMessageScopedUpsert) ClearAutomationID() *OutboundMessageScopedUpsert {
-	u.u.SetNull(outboundmessage.FieldAutomationID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_ClearAutomationID = RoleStep
-
 // UpdateAutomationRunID sets the "automation_run_id" field to the value that was provided on create.
 func (u *OutboundMessageScopedUpsert) UpdateAutomationRunID() *OutboundMessageScopedUpsert {
 	u.u.SetExcluded(outboundmessage.FieldAutomationRunID)
@@ -66537,22 +66353,6 @@ func (u *OutboundMessageScopedUpsert) ClearAutomationRunID() *OutboundMessageSco
 }
 
 const RoleOf_OutboundMessageScopedUpsert_ClearAutomationRunID = RoleStep
-
-// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
-func (u *OutboundMessageScopedUpsert) UpdateAutomationVersionID() *OutboundMessageScopedUpsert {
-	u.u.SetExcluded(outboundmessage.FieldAutomationVersionID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_UpdateAutomationVersionID = RoleStep
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (u *OutboundMessageScopedUpsert) ClearAutomationVersionID() *OutboundMessageScopedUpsert {
-	u.u.SetNull(outboundmessage.FieldAutomationVersionID)
-	return u
-}
-
-const RoleOf_OutboundMessageScopedUpsert_ClearAutomationVersionID = RoleStep
 
 // SetAutomationStepID sets the "automation_step_id" field.
 func (u *OutboundMessageScopedUpsert) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpsert {
@@ -67472,32 +67272,6 @@ const RoleOf_OutboundMessageScopedUpdateOne_ClearTrackingWithdrawnAt = RoleStep
 
 const ClearsState_OutboundMessageScopedUpdateOne_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (x *OutboundMessageScopedUpdateOne) SetBroadcastID(v int64) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetBroadcastID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetBroadcastID = RoleStep
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableBroadcastID(v *int64) *OutboundMessageScopedUpdateOne {
-	if v != nil {
-		x.SetBroadcastID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableBroadcastID = RoleStep
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (x *OutboundMessageScopedUpdateOne) ClearBroadcastID() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearBroadcastID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearBroadcastID = RoleStep
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (x *OutboundMessageScopedUpdateOne) SetBroadcastRecipientID(v int64) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetBroadcastRecipientID(v) })
@@ -67524,32 +67298,6 @@ func (x *OutboundMessageScopedUpdateOne) ClearBroadcastRecipientID() *OutboundMe
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearBroadcastRecipientID = RoleStep
 
-// SetAutomationID sets the "automation_id" field.
-func (x *OutboundMessageScopedUpdateOne) SetAutomationID(v int64) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomationID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetAutomationID = RoleStep
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableAutomationID(v *int64) *OutboundMessageScopedUpdateOne {
-	if v != nil {
-		x.SetAutomationID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableAutomationID = RoleStep
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (x *OutboundMessageScopedUpdateOne) ClearAutomationID() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearAutomationID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomationID = RoleStep
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (x *OutboundMessageScopedUpdateOne) SetAutomationRunID(v int64) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomationRunID(v) })
@@ -67575,32 +67323,6 @@ func (x *OutboundMessageScopedUpdateOne) ClearAutomationRunID() *OutboundMessage
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomationRunID = RoleStep
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (x *OutboundMessageScopedUpdateOne) SetAutomationVersionID(v int64) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomationVersionID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetAutomationVersionID = RoleStep
-
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableAutomationVersionID(v *int64) *OutboundMessageScopedUpdateOne {
-	if v != nil {
-		x.SetAutomationVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetNillableAutomationVersionID = RoleStep
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (x *OutboundMessageScopedUpdateOne) ClearAutomationVersionID() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearAutomationVersionID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomationVersionID = RoleStep
 
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedUpdateOne) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpdateOne {
@@ -67785,54 +67507,6 @@ func (x *OutboundMessageScopedUpdateOne) RemoveFrequencyCounts(v ...*FrequencyCo
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_RemoveFrequencyCounts = RoleStep
-
-// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
-func (x *OutboundMessageScopedUpdateOne) SetBroadcast(v *Broadcast) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetBroadcast(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetBroadcast = RoleStep
-
-// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
-func (x *OutboundMessageScopedUpdateOne) ClearBroadcast() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearBroadcast() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearBroadcast = RoleStep
-
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (x *OutboundMessageScopedUpdateOne) SetAutomation(v *Automation) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomation(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetAutomation = RoleStep
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (x *OutboundMessageScopedUpdateOne) ClearAutomation() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearAutomation() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomation = RoleStep
-
-// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
-func (x *OutboundMessageScopedUpdateOne) SetAutomationVersion(v *AutomationVersion) *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomationVersion(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_SetAutomationVersion = RoleStep
-
-// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
-func (x *OutboundMessageScopedUpdateOne) ClearAutomationVersion() *OutboundMessageScopedUpdateOne {
-	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearAutomationVersion() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomationVersion = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedUpdateOne) SetIntegration(v *Integration) *OutboundMessageScopedUpdateOne {
@@ -68653,32 +68327,6 @@ const RoleOf_OutboundMessageScopedUpdate_ClearTrackingWithdrawnAt = RoleStep
 
 const ClearsState_OutboundMessageScopedUpdate_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (x *OutboundMessageScopedUpdate) SetBroadcastID(v int64) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetBroadcastID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetBroadcastID = RoleStep
-
-// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableBroadcastID(v *int64) *OutboundMessageScopedUpdate {
-	if v != nil {
-		x.SetBroadcastID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetNillableBroadcastID = RoleStep
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (x *OutboundMessageScopedUpdate) ClearBroadcastID() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearBroadcastID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearBroadcastID = RoleStep
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (x *OutboundMessageScopedUpdate) SetBroadcastRecipientID(v int64) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetBroadcastRecipientID(v) })
@@ -68705,32 +68353,6 @@ func (x *OutboundMessageScopedUpdate) ClearBroadcastRecipientID() *OutboundMessa
 
 const RoleOf_OutboundMessageScopedUpdate_ClearBroadcastRecipientID = RoleStep
 
-// SetAutomationID sets the "automation_id" field.
-func (x *OutboundMessageScopedUpdate) SetAutomationID(v int64) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomationID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetAutomationID = RoleStep
-
-// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableAutomationID(v *int64) *OutboundMessageScopedUpdate {
-	if v != nil {
-		x.SetAutomationID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetNillableAutomationID = RoleStep
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (x *OutboundMessageScopedUpdate) ClearAutomationID() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearAutomationID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearAutomationID = RoleStep
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (x *OutboundMessageScopedUpdate) SetAutomationRunID(v int64) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomationRunID(v) })
@@ -68756,32 +68378,6 @@ func (x *OutboundMessageScopedUpdate) ClearAutomationRunID() *OutboundMessageSco
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearAutomationRunID = RoleStep
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (x *OutboundMessageScopedUpdate) SetAutomationVersionID(v int64) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomationVersionID(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetAutomationVersionID = RoleStep
-
-// SetNillableAutomationVersionID sets the "automation_version_id" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableAutomationVersionID(v *int64) *OutboundMessageScopedUpdate {
-	if v != nil {
-		x.SetAutomationVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetNillableAutomationVersionID = RoleStep
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (x *OutboundMessageScopedUpdate) ClearAutomationVersionID() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearAutomationVersionID() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearAutomationVersionID = RoleStep
 
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedUpdate) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpdate {
@@ -68966,54 +68562,6 @@ func (x *OutboundMessageScopedUpdate) RemoveFrequencyCounts(v ...*FrequencyCount
 }
 
 const RoleOf_OutboundMessageScopedUpdate_RemoveFrequencyCounts = RoleStep
-
-// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
-func (x *OutboundMessageScopedUpdate) SetBroadcast(v *Broadcast) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetBroadcast(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetBroadcast = RoleStep
-
-// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
-func (x *OutboundMessageScopedUpdate) ClearBroadcast() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearBroadcast() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearBroadcast = RoleStep
-
-// SetAutomation sets the "automation" edge to the Automation entity.
-func (x *OutboundMessageScopedUpdate) SetAutomation(v *Automation) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomation(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetAutomation = RoleStep
-
-// ClearAutomation clears the "automation" edge to the Automation entity.
-func (x *OutboundMessageScopedUpdate) ClearAutomation() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearAutomation() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearAutomation = RoleStep
-
-// SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
-func (x *OutboundMessageScopedUpdate) SetAutomationVersion(v *AutomationVersion) *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomationVersion(v) })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_SetAutomationVersion = RoleStep
-
-// ClearAutomationVersion clears the "automation_version" edge to the AutomationVersion entity.
-func (x *OutboundMessageScopedUpdate) ClearAutomationVersion() *OutboundMessageScopedUpdate {
-	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearAutomationVersion() })
-	return x
-}
-
-const RoleOf_OutboundMessageScopedUpdate_ClearAutomationVersion = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedUpdate) SetIntegration(v *Integration) *OutboundMessageScopedUpdate {
@@ -73508,14 +73056,6 @@ func (u *RuleFiringScopedUpsert) UpdateUpdatedAt() *RuleFiringScopedUpsert {
 
 const RoleOf_RuleFiringScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// UpdateRuleID sets the "rule_id" field to the value that was provided on create.
-func (u *RuleFiringScopedUpsert) UpdateRuleID() *RuleFiringScopedUpsert {
-	u.u.SetExcluded(rulefiring.FieldRuleID)
-	return u
-}
-
-const RoleOf_RuleFiringScopedUpsert_UpdateRuleID = RoleStep
-
 // UpdateContactID sets the "contact_id" field to the value that was provided on create.
 func (u *RuleFiringScopedUpsert) UpdateContactID() *RuleFiringScopedUpsert {
 	u.u.SetExcluded(rulefiring.FieldContactID)
@@ -73555,14 +73095,6 @@ func (u *RuleFiringScopedUpsert) UpdateSourceID() *RuleFiringScopedUpsert {
 }
 
 const RoleOf_RuleFiringScopedUpsert_UpdateSourceID = RoleStep
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *RuleFiringScopedUpsert) UpdateVersionID() *RuleFiringScopedUpsert {
-	u.u.SetExcluded(rulefiring.FieldVersionID)
-	return u
-}
-
-const RoleOf_RuleFiringScopedUpsert_UpdateVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
 func (u *RuleFiringScopedUpsert) SetProperties(v map[string]interface{}) *RuleFiringScopedUpsert {
@@ -73818,24 +73350,6 @@ func (x *RuleFiringScopedUpdateOne) SetUpdatedAt(v time.Time) *RuleFiringScopedU
 
 const RoleOf_RuleFiringScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetRuleID sets the "rule_id" field.
-func (x *RuleFiringScopedUpdateOne) SetRuleID(v int64) *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetRuleID(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetRuleID = RoleStep
-
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (x *RuleFiringScopedUpdateOne) SetNillableRuleID(v *int64) *RuleFiringScopedUpdateOne {
-	if v != nil {
-		x.SetRuleID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetNillableRuleID = RoleStep
-
 // SetContactID sets the "contact_id" field.
 func (x *RuleFiringScopedUpdateOne) SetContactID(v int64) *RuleFiringScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetContactID(v) })
@@ -73889,24 +73403,6 @@ func (x *RuleFiringScopedUpdateOne) SetNillableSourceID(v *string) *RuleFiringSc
 }
 
 const RoleOf_RuleFiringScopedUpdateOne_SetNillableSourceID = RoleStep
-
-// SetVersionID sets the "version_id" field.
-func (x *RuleFiringScopedUpdateOne) SetVersionID(v int64) *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetVersionID = RoleStep
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (x *RuleFiringScopedUpdateOne) SetNillableVersionID(v *int64) *RuleFiringScopedUpdateOne {
-	if v != nil {
-		x.SetVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetNillableVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
 func (x *RuleFiringScopedUpdateOne) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdateOne {
@@ -73966,22 +73462,6 @@ func (x *RuleFiringScopedUpdateOne) ClearCompletedAt() *RuleFiringScopedUpdateOn
 
 const RoleOf_RuleFiringScopedUpdateOne_ClearCompletedAt = RoleStep
 
-// SetRule sets the "rule" edge to the Rule entity.
-func (x *RuleFiringScopedUpdateOne) SetRule(v *Rule) *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetRule(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetRule = RoleStep
-
-// ClearRule clears the "rule" edge to the Rule entity.
-func (x *RuleFiringScopedUpdateOne) ClearRule() *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.ClearRule() })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_ClearRule = RoleStep
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *RuleFiringScopedUpdateOne) SetContact(v *Contact) *RuleFiringScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetContact(v) })
@@ -73997,22 +73477,6 @@ func (x *RuleFiringScopedUpdateOne) ClearContact() *RuleFiringScopedUpdateOne {
 }
 
 const RoleOf_RuleFiringScopedUpdateOne_ClearContact = RoleStep
-
-// SetVersion sets the "version" edge to the RuleVersion entity.
-func (x *RuleFiringScopedUpdateOne) SetVersion(v *RuleVersion) *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.SetVersion(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_SetVersion = RoleStep
-
-// ClearVersion clears the "version" edge to the RuleVersion entity.
-func (x *RuleFiringScopedUpdateOne) ClearVersion() *RuleFiringScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleFiringUpdateOne) { b.ClearVersion() })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdateOne_ClearVersion = RoleStep
 
 // Save verifies the references against the Workspace, then updates the RuleFiring.
 func (x *RuleFiringScopedUpdateOne) Save(ctx context.Context) (*RuleFiring, error) {
@@ -74105,24 +73569,6 @@ func (x *RuleFiringScopedUpdate) SetUpdatedAt(v time.Time) *RuleFiringScopedUpda
 
 const RoleOf_RuleFiringScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetRuleID sets the "rule_id" field.
-func (x *RuleFiringScopedUpdate) SetRuleID(v int64) *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetRuleID(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetRuleID = RoleStep
-
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (x *RuleFiringScopedUpdate) SetNillableRuleID(v *int64) *RuleFiringScopedUpdate {
-	if v != nil {
-		x.SetRuleID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetNillableRuleID = RoleStep
-
 // SetContactID sets the "contact_id" field.
 func (x *RuleFiringScopedUpdate) SetContactID(v int64) *RuleFiringScopedUpdate {
 	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetContactID(v) })
@@ -74176,24 +73622,6 @@ func (x *RuleFiringScopedUpdate) SetNillableSourceID(v *string) *RuleFiringScope
 }
 
 const RoleOf_RuleFiringScopedUpdate_SetNillableSourceID = RoleStep
-
-// SetVersionID sets the "version_id" field.
-func (x *RuleFiringScopedUpdate) SetVersionID(v int64) *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetVersionID = RoleStep
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (x *RuleFiringScopedUpdate) SetNillableVersionID(v *int64) *RuleFiringScopedUpdate {
-	if v != nil {
-		x.SetVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetNillableVersionID = RoleStep
 
 // SetProperties sets the "properties" field.
 func (x *RuleFiringScopedUpdate) SetProperties(v map[string]interface{}) *RuleFiringScopedUpdate {
@@ -74253,22 +73681,6 @@ func (x *RuleFiringScopedUpdate) ClearCompletedAt() *RuleFiringScopedUpdate {
 
 const RoleOf_RuleFiringScopedUpdate_ClearCompletedAt = RoleStep
 
-// SetRule sets the "rule" edge to the Rule entity.
-func (x *RuleFiringScopedUpdate) SetRule(v *Rule) *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetRule(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetRule = RoleStep
-
-// ClearRule clears the "rule" edge to the Rule entity.
-func (x *RuleFiringScopedUpdate) ClearRule() *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.ClearRule() })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_ClearRule = RoleStep
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *RuleFiringScopedUpdate) SetContact(v *Contact) *RuleFiringScopedUpdate {
 	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetContact(v) })
@@ -74284,22 +73696,6 @@ func (x *RuleFiringScopedUpdate) ClearContact() *RuleFiringScopedUpdate {
 }
 
 const RoleOf_RuleFiringScopedUpdate_ClearContact = RoleStep
-
-// SetVersion sets the "version" edge to the RuleVersion entity.
-func (x *RuleFiringScopedUpdate) SetVersion(v *RuleVersion) *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.SetVersion(v) })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_SetVersion = RoleStep
-
-// ClearVersion clears the "version" edge to the RuleVersion entity.
-func (x *RuleFiringScopedUpdate) ClearVersion() *RuleFiringScopedUpdate {
-	x.set = append(x.set, func(b *RuleFiringUpdate) { b.ClearVersion() })
-	return x
-}
-
-const RoleOf_RuleFiringScopedUpdate_ClearVersion = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *RuleFiringScopedUpdate) build(ctx context.Context, s *Scoped) (*RuleFiringUpdate, error) {

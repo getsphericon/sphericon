@@ -1,0 +1,129 @@
+package fixtures_test
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// Several rows copy the id of a relation that never changes by its meaning (a version's Automation
+// or Rule, a grant's client, the Contact of a run or a recipient), so queries filter and group by it
+// without a join. The database keeps no copy in step with the row it repeats (no CHECK constraints
+// or triggers, ent/schema/AGENTS.md): the copies written once are Immutable in ent, the others move
+// with their group, and the fixtures must agree with both, or tests would start from a state
+// production never writes.
+func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	t.Run("an Enrollment's Automation is its version's", func(t *testing.T) {
+		runs, err := env.DB.AutomationRun.Query().WithVersion().All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "automation run", runs, func(r *ent.AutomationRun) (int64, int64, int64) {
+			return r.ID, r.AutomationID, r.Edges.Version.AutomationID
+		})
+	})
+
+	t.Run("a Firing's Rule is its version's", func(t *testing.T) {
+		firings, err := env.DB.RuleFiring.Query().WithVersion().All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "rule firing", firings, func(f *ent.RuleFiring) (int64, int64, int64) {
+			return f.ID, f.RuleID, f.Edges.Version.RuleID
+		})
+	})
+
+	t.Run("a message's Automation is its version's", func(t *testing.T) {
+		messages, err := env.DB.OutboundMessage.Query().
+			Where(outboundmessage.Or(outboundmessage.AutomationIDNotNil(), outboundmessage.AutomationVersionIDNotNil())).
+			WithAutomationVersion().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "outbound message", messages, func(m *ent.OutboundMessage) (int64, int64, int64) {
+			return m.ID, lo.FromPtr(m.AutomationID), versionAutomation(m.Edges.AutomationVersion)
+		})
+	})
+
+	t.Run("a message's Contact is its Enrollment's", func(t *testing.T) {
+		messages, err := env.DB.OutboundMessage.Query().
+			Where(outboundmessage.AutomationRunIDNotNil()).
+			WithAutomationRun().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "outbound message", messages, func(m *ent.OutboundMessage) (int64, int64, int64) {
+			return m.ID, lo.FromPtr(m.ContactID), m.Edges.AutomationRun.ContactID
+		})
+	})
+
+	t.Run("a message's Contact is its recipient's", func(t *testing.T) {
+		messages, err := env.DB.OutboundMessage.Query().
+			Where(outboundmessage.BroadcastRecipientIDNotNil()).
+			WithBroadcastRecipient().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "outbound message", messages, func(m *ent.OutboundMessage) (int64, int64, int64) {
+			return m.ID, lo.FromPtr(m.ContactID), m.Edges.BroadcastRecipient.ContactID
+		})
+	})
+
+	t.Run("an Order's credited Automation is its credited version's", func(t *testing.T) {
+		orders, err := env.DB.Order.Query().
+			Where(order.Or(order.AutomationIDNotNil(), order.CreditedVersionIDNotNil())).
+			WithCreditedVersion().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "order", orders, func(o *ent.Order) (int64, int64, int64) {
+			return o.ID, lo.FromPtr(o.AutomationID), versionAutomation(o.Edges.CreditedVersion)
+		})
+	})
+
+	// An Event about an Automation and no message (an enrollment, an unsubscribe) has no version.
+	t.Run("an Event's Automation is its version's", func(t *testing.T) {
+		events, err := env.DB.Event.Query().
+			Where(event.AutomationVersionIDNotNil()).
+			WithAutomationVersion().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "event", events, func(e *ent.Event) (int64, int64, int64) {
+			return e.ID, lo.FromPtr(e.AutomationID), e.Edges.AutomationVersion.AutomationID
+		})
+	})
+
+	t.Run("a refresh token's client is its grant's", func(t *testing.T) {
+		tokens, err := env.DB.OAuthRefreshToken.Query().WithAPIToken().All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "refresh token", tokens, func(r *ent.OAuthRefreshToken) (int64, int64, int64) {
+			return r.ID, r.ClientID, lo.FromPtr(r.Edges.APIToken.OauthClientID)
+		})
+	})
+}
+
+// assertCopiesAgree fails on each row whose copy differs from the value of the row it repeats, and
+// on no rows at all, which would check nothing.
+func assertCopiesAgree[T any](t *testing.T, kind string, rows []T, sides func(T) (id, copied, repeated int64)) {
+	t.Helper()
+	require.NotEmpty(t, rows, "the fixtures hold a %s with the copy", kind)
+	var disagree []string
+	for _, row := range rows {
+		if id, copied, repeated := sides(row); copied != repeated {
+			disagree = append(disagree, fmt.Sprintf("%s %d copies %d, the row it repeats says %d", kind, id, copied, repeated))
+		}
+	}
+	assert.Empty(t, disagree)
+}
+
+// versionAutomation is the Automation of a version, or 0 for a row that names none.
+func versionAutomation(v *ent.AutomationVersion) int64 {
+	if v == nil {
+		return 0
+	}
+	return v.AutomationID
+}

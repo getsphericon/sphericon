@@ -448,18 +448,6 @@ func (u *RuleFiringUpsert) UpdateWorkspaceID() *RuleFiringUpsert {
 	return u
 }
 
-// SetRuleID sets the "rule_id" field.
-func (u *RuleFiringUpsert) SetRuleID(v int64) *RuleFiringUpsert {
-	u.Set(rulefiring.FieldRuleID, v)
-	return u
-}
-
-// UpdateRuleID sets the "rule_id" field to the value that was provided on create.
-func (u *RuleFiringUpsert) UpdateRuleID() *RuleFiringUpsert {
-	u.SetExcluded(rulefiring.FieldRuleID)
-	return u
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *RuleFiringUpsert) SetContactID(v int64) *RuleFiringUpsert {
 	u.Set(rulefiring.FieldContactID, v)
@@ -493,18 +481,6 @@ func (u *RuleFiringUpsert) SetSourceID(v string) *RuleFiringUpsert {
 // UpdateSourceID sets the "source_id" field to the value that was provided on create.
 func (u *RuleFiringUpsert) UpdateSourceID() *RuleFiringUpsert {
 	u.SetExcluded(rulefiring.FieldSourceID)
-	return u
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *RuleFiringUpsert) SetVersionID(v int64) *RuleFiringUpsert {
-	u.Set(rulefiring.FieldVersionID, v)
-	return u
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *RuleFiringUpsert) UpdateVersionID() *RuleFiringUpsert {
-	u.SetExcluded(rulefiring.FieldVersionID)
 	return u
 }
 
@@ -576,6 +552,12 @@ func (u *RuleFiringUpsertOne) UpdateNewValues() *RuleFiringUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(rulefiring.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.RuleID(); exists {
+			s.SetIgnore(rulefiring.FieldRuleID)
+		}
+		if _, exists := u.create.mutation.VersionID(); exists {
+			s.SetIgnore(rulefiring.FieldVersionID)
+		}
 	}))
 	return u
 }
@@ -635,20 +617,6 @@ func (u *RuleFiringUpsertOne) UpdateWorkspaceID() *RuleFiringUpsertOne {
 	})
 }
 
-// SetRuleID sets the "rule_id" field.
-func (u *RuleFiringUpsertOne) SetRuleID(v int64) *RuleFiringUpsertOne {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.SetRuleID(v)
-	})
-}
-
-// UpdateRuleID sets the "rule_id" field to the value that was provided on create.
-func (u *RuleFiringUpsertOne) UpdateRuleID() *RuleFiringUpsertOne {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.UpdateRuleID()
-	})
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *RuleFiringUpsertOne) SetContactID(v int64) *RuleFiringUpsertOne {
 	return u.Update(func(s *RuleFiringUpsert) {
@@ -688,20 +656,6 @@ func (u *RuleFiringUpsertOne) SetSourceID(v string) *RuleFiringUpsertOne {
 func (u *RuleFiringUpsertOne) UpdateSourceID() *RuleFiringUpsertOne {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.UpdateSourceID()
-	})
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *RuleFiringUpsertOne) SetVersionID(v int64) *RuleFiringUpsertOne {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.SetVersionID(v)
-	})
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *RuleFiringUpsertOne) UpdateVersionID() *RuleFiringUpsertOne {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.UpdateVersionID()
 	})
 }
 
@@ -946,6 +900,12 @@ func (u *RuleFiringUpsertBulk) UpdateNewValues() *RuleFiringUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(rulefiring.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.RuleID(); exists {
+				s.SetIgnore(rulefiring.FieldRuleID)
+			}
+			if _, exists := b.mutation.VersionID(); exists {
+				s.SetIgnore(rulefiring.FieldVersionID)
+			}
 		}
 	}))
 	return u
@@ -1006,20 +966,6 @@ func (u *RuleFiringUpsertBulk) UpdateWorkspaceID() *RuleFiringUpsertBulk {
 	})
 }
 
-// SetRuleID sets the "rule_id" field.
-func (u *RuleFiringUpsertBulk) SetRuleID(v int64) *RuleFiringUpsertBulk {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.SetRuleID(v)
-	})
-}
-
-// UpdateRuleID sets the "rule_id" field to the value that was provided on create.
-func (u *RuleFiringUpsertBulk) UpdateRuleID() *RuleFiringUpsertBulk {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.UpdateRuleID()
-	})
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *RuleFiringUpsertBulk) SetContactID(v int64) *RuleFiringUpsertBulk {
 	return u.Update(func(s *RuleFiringUpsert) {
@@ -1059,20 +1005,6 @@ func (u *RuleFiringUpsertBulk) SetSourceID(v string) *RuleFiringUpsertBulk {
 func (u *RuleFiringUpsertBulk) UpdateSourceID() *RuleFiringUpsertBulk {
 	return u.Update(func(s *RuleFiringUpsert) {
 		s.UpdateSourceID()
-	})
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *RuleFiringUpsertBulk) SetVersionID(v int64) *RuleFiringUpsertBulk {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.SetVersionID(v)
-	})
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *RuleFiringUpsertBulk) UpdateVersionID() *RuleFiringUpsertBulk {
-	return u.Update(func(s *RuleFiringUpsert) {
-		s.UpdateVersionID()
 	})
 }
 
