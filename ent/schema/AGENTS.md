@@ -19,7 +19,7 @@
 - **A content field that a person approves is `Authored`** (ADR 0132): an entity with `Authored`
   fields has an author table, an entity with `AuthorMixin{Of: <Entity>.Type}`, `TimeMixin` and
   `WorkspaceMixin` (`broadcast_author.go`), its unique index of unapproved
-  rows listed in `nullsNotDistinct`; the generation refuses one without the other. The scoped client
+  rows NULLS NOT DISTINCT (`entsql.IndexNullsNotDistinct()`); the generation refuses one without the other. The scoped client
   records the scope's Author there in the transaction of a write that creates the row or changes an
   `Authored` field (`ent/template/scoped_author.tmpl`); a lifecycle field is never `Authored`. A
   part of an object kept in rows of its own (a Versioned definition's version, a version's child

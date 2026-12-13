@@ -169,7 +169,7 @@ func (_u *RuleVersionTriggerUpdate) sqlSave(ctx context.Context) (_node int, err
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(ruleversiontrigger.Table, ruleversiontrigger.Columns, sqlgraph.NewFieldSpec(ruleversiontrigger.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -430,7 +430,7 @@ func (_u *RuleVersionTriggerUpdateOne) sqlSave(ctx context.Context) (_node *Rule
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

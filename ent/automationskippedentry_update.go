@@ -127,7 +127,7 @@ func (_u *AutomationSkippedEntryUpdate) sqlSave(ctx context.Context) (_node int,
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(automationskippedentry.Table, automationskippedentry.Columns, sqlgraph.NewFieldSpec(automationskippedentry.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -321,7 +321,7 @@ func (_u *AutomationSkippedEntryUpdateOne) sqlSave(ctx context.Context) (_node *
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

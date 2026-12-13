@@ -41,7 +41,7 @@ func (_d *BroadcastDelete) ExecX(ctx context.Context) int {
 
 func (_d *BroadcastDelete) sqlExec(ctx context.Context) (int, error) {
 	_spec := sqlgraph.NewDeleteSpec(broadcast.Table, sqlgraph.NewFieldSpec(broadcast.FieldID, field.TypeInt64))
-	if ps := _d.mutation.predicates; len(ps) > 0 {
+	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

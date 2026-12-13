@@ -41,7 +41,7 @@ func (_d *OrderFactDelete) ExecX(ctx context.Context) int {
 
 func (_d *OrderFactDelete) sqlExec(ctx context.Context) (int, error) {
 	_spec := sqlgraph.NewDeleteSpec(orderfact.Table, sqlgraph.NewFieldSpec(orderfact.FieldID, field.TypeInt64))
-	if ps := _d.mutation.predicates; len(ps) > 0 {
+	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

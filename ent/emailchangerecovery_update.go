@@ -115,7 +115,7 @@ func (_u *EmailChangeRecoveryUpdate) sqlSave(ctx context.Context) (_node int, er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(emailchangerecovery.Table, emailchangerecovery.Columns, sqlgraph.NewFieldSpec(emailchangerecovery.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -269,7 +269,7 @@ func (_u *EmailChangeRecoveryUpdateOne) sqlSave(ctx context.Context) (_node *Ema
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

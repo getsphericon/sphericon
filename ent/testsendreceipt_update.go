@@ -149,7 +149,7 @@ func (_u *TestSendReceiptUpdate) sqlSave(ctx context.Context) (_node int, err er
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(testsendreceipt.Table, testsendreceipt.Columns, sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -365,7 +365,7 @@ func (_u *TestSendReceiptUpdateOne) sqlSave(ctx context.Context) (_node *TestSen
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -90,10 +90,11 @@ func (ConsentStamp) Fields() []ent.Field {
 
 func (ConsentStamp) Indexes() []ent.Index {
 	return []ent.Index{
-		// Its NULLs count as one value (NullsNotDistinctIndexes): every source but an Automation's
+		// Its NULLs count as one value (NULLS NOT DISTINCT): every source but an Automation's
 		// has no automation_id.
 		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
 			Unique().
+			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(ConsentStampSourceIndex),
 		// The Automation foreign key's index.
 		index.Fields("workspace_id", "automation_id").

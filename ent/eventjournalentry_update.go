@@ -84,7 +84,7 @@ func (_u *EventJournalEntryUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder
 
 func (_u *EventJournalEntryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(eventjournalentry.Table, eventjournalentry.Columns, sqlgraph.NewFieldSpec(eventjournalentry.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -204,7 +204,7 @@ func (_u *EventJournalEntryUpdateOne) sqlSave(ctx context.Context) (_node *Event
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -242,7 +242,7 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(eventsource.Table, eventsource.Columns, sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -610,7 +610,7 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

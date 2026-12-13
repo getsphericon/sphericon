@@ -121,7 +121,7 @@ func (_u *TrackedLinkUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(trackedlink.Table, trackedlink.Columns, sqlgraph.NewFieldSpec(trackedlink.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -303,7 +303,7 @@ func (_u *TrackedLinkUpdateOne) sqlSave(ctx context.Context) (_node *TrackedLink
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

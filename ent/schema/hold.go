@@ -68,6 +68,11 @@ const HoldSetterKeyIndex = "holds_workspace_key_setter"
 
 func (Hold) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("workspace_id", "key", "staff_member_id").Unique().StorageKey(HoldSetterKeyIndex),
+		// One Hold per key and Staff owner per Workspace: the NULL owner of Service holds is one
+		// value (NULLS NOT DISTINCT), so they share one key space.
+		index.Fields("workspace_id", "key", "staff_member_id").
+			Unique().
+			Annotations(entsql.IndexNullsNotDistinct()).
+			StorageKey(HoldSetterKeyIndex),
 	}
 }

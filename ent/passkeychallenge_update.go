@@ -84,7 +84,7 @@ func (_u *PasskeyChallengeUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)
 
 func (_u *PasskeyChallengeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(passkeychallenge.Table, passkeychallenge.Columns, sqlgraph.NewFieldSpec(passkeychallenge.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -201,7 +201,7 @@ func (_u *PasskeyChallengeUpdateOne) sqlSave(ctx context.Context) (_node *Passke
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

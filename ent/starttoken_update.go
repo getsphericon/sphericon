@@ -144,7 +144,7 @@ func (_u *StartTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(starttoken.Table, starttoken.Columns, sqlgraph.NewFieldSpec(starttoken.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -355,7 +355,7 @@ func (_u *StartTokenUpdateOne) sqlSave(ctx context.Context) (_node *StartToken, 
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

@@ -109,7 +109,7 @@ func (_u *LegalDocumentDraftUpdate) sqlSave(ctx context.Context) (_node int, err
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(legaldocumentdraft.Table, legaldocumentdraft.Columns, sqlgraph.NewFieldSpec(legaldocumentdraft.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -254,7 +254,7 @@ func (_u *LegalDocumentDraftUpdateOne) sqlSave(ctx context.Context) (_node *Lega
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

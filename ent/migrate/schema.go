@@ -331,7 +331,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{AutomationAuthorsColumns[12], AutomationAuthorsColumns[9], AutomationAuthorsColumns[3], AutomationAuthorsColumns[10], AutomationAuthorsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -471,7 +472,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[21], AutomationRunsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "status = 'active'",
+					Where:            "status = 'active'",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -969,7 +971,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{BroadcastAuthorsColumns[12], BroadcastAuthorsColumns[9], BroadcastAuthorsColumns[3], BroadcastAuthorsColumns[10], BroadcastAuthorsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -1260,6 +1263,9 @@ var (
 				Name:    "consent_stamps_ws_channel_dest_source",
 				Unique:  true,
 				Columns: []*schema.Column{ConsentStampsColumns[12], ConsentStampsColumns[3], ConsentStampsColumns[4], ConsentStampsColumns[5], ConsentStampsColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 			{
 				Name:    "consent_stamps_workspace_id_automation_id",
@@ -1844,7 +1850,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{EmailTemplateAuthorsColumns[12], EmailTemplateAuthorsColumns[9], EmailTemplateAuthorsColumns[3], EmailTemplateAuthorsColumns[10], EmailTemplateAuthorsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -2249,6 +2256,9 @@ var (
 				Name:    "frequency_caps_workspace_channel_country",
 				Unique:  true,
 				Columns: []*schema.Column{FrequencyCapsColumns[7], FrequencyCapsColumns[3], FrequencyCapsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 		},
 	}
@@ -2367,6 +2377,9 @@ var (
 				Name:    "holds_workspace_key_setter",
 				Unique:  true,
 				Columns: []*schema.Column{HoldsColumns[11], HoldsColumns[3], HoldsColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 		},
 	}
@@ -3732,7 +3745,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{RuleAuthorsColumns[12], RuleAuthorsColumns[9], RuleAuthorsColumns[3], RuleAuthorsColumns[10], RuleAuthorsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -4029,7 +4043,8 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{SegmentAuthorsColumns[12], SegmentAuthorsColumns[9], SegmentAuthorsColumns[3], SegmentAuthorsColumns[10], SegmentAuthorsColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					Where:            "approved_at IS NULL AND (user_id IS NOT NULL OR user_name IS NULL) AND (token_id IS NOT NULL OR token_name IS NULL)",
+					NullsNotDistinct: true,
 				},
 			},
 			{
@@ -4232,6 +4247,9 @@ var (
 				Name:    "sending_windows_workspace_channel_country",
 				Unique:  true,
 				Columns: []*schema.Column{SendingWindowsColumns[19], SendingWindowsColumns[3], SendingWindowsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 		},
 	}
@@ -4796,6 +4814,9 @@ var (
 				Name:    "unsubscribes_ws_channel_dest_source",
 				Unique:  true,
 				Columns: []*schema.Column{UnsubscribesColumns[9], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5], UnsubscribesColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 			{
 				Name:    "unsubscribes_workspace_id_contact_id",
@@ -4973,6 +4994,9 @@ var (
 				Name:    "visitors_workspace_event_source_visitor_id",
 				Unique:  true,
 				Columns: []*schema.Column{VisitorsColumns[7], VisitorsColumns[6], VisitorsColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					NullsNotDistinct: true,
+				},
 			},
 			{
 				Name:    "visitor_workspace_id_contact_id",

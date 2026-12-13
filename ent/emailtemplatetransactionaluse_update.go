@@ -124,7 +124,7 @@ func (_u *EmailTemplateTransactionalUseUpdate) sqlSave(ctx context.Context) (_no
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(emailtemplatetransactionaluse.Table, emailtemplatetransactionaluse.Columns, sqlgraph.NewFieldSpec(emailtemplatetransactionaluse.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -309,7 +309,7 @@ func (_u *EmailTemplateTransactionalUseUpdateOne) sqlSave(ctx context.Context) (
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

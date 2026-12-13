@@ -288,7 +288,7 @@ func (_u *SegmentAuthorUpdate) sqlSave(ctx context.Context) (_node int, err erro
 		return _node, err
 	}
 	_spec := sqlgraph.NewUpdateSpec(segmentauthor.Table, segmentauthor.Columns, sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -723,7 +723,7 @@ func (_u *SegmentAuthorUpdateOne) sqlSave(ctx context.Context) (_node *SegmentAu
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

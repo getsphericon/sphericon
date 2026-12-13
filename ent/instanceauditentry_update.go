@@ -84,7 +84,7 @@ func (_u *InstanceAuditEntryUpdate) Modify(modifiers ...func(u *sql.UpdateBuilde
 
 func (_u *InstanceAuditEntryUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(instanceauditentry.Table, instanceauditentry.Columns, sqlgraph.NewFieldSpec(instanceauditentry.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -201,7 +201,7 @@ func (_u *InstanceAuditEntryUpdateOne) sqlSave(ctx context.Context) (_node *Inst
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)

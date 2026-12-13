@@ -84,7 +84,7 @@ func (_u *TrackingHostChangeUpdate) Modify(modifiers ...func(u *sql.UpdateBuilde
 
 func (_u *TrackingHostChangeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(trackinghostchange.Table, trackinghostchange.Columns, sqlgraph.NewFieldSpec(trackinghostchange.FieldID, field.TypeInt64))
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
@@ -201,7 +201,7 @@ func (_u *TrackingHostChangeUpdateOne) sqlSave(ctx context.Context) (_node *Trac
 			}
 		}
 	}
-	if ps := _u.mutation.predicates; len(ps) > 0 {
+	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
 				ps[i](selector)
