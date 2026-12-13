@@ -181,7 +181,7 @@ func TestIdentifyRepeatingTraitsOfEveryTypeLeavesTheRevision(t *testing.T) {
 		return c.Revision
 	}
 
-	// test writes: the declared traits are the state under test: repeating them must leave the revision
+	// test writes: declaring the five traits as Custom fields only prepares the Identify the test repeats; it stays a write because the visitor is Acme's and the fields would show in every Acme listing of Custom fields
 	_, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, env.DB.Scoped(fixtures.AcmeID), traits)
 	require.NoError(t, err, "a claim writes only defined Custom fields")
 	first := identify()
