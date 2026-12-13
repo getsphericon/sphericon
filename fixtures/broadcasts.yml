@@ -4690,3 +4690,16 @@
   segment_id: 1020002
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+# TextScheduled: an SMS to everyone, scheduled for three days ahead (internal/domain/orchestration/removalcheck).
+- id: 1020004 # fixture: BroadcastTextScheduledSms
+  revision: 1
+  name: Text scheduled SMS
+  channel: sms
+  text: 'Hello'
+  integration_id: 1020003
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 3}}'
+  workspace_id: 1020004
+  segment_id: 1020003
+  created_at: '2026-03-01 00:00:00'
+  updated_at: '2026-03-01 00:00:00'

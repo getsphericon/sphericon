@@ -3319,3 +3319,18 @@
   workspace_id: 1020001
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TextScheduled: its Twilio account (internal/domain/orchestration/removalcheck).
+- id: 1020003 # fixture: IntegrationTextScheduledSms
+  revision: 1
+  ingest_key: omik_test_integrationtextscheduledsms
+  name: Text scheduled Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020004\",\"secret\":\"fixturetextscheduledtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020004
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

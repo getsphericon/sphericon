@@ -4127,6 +4127,10 @@ const (
 	BroadcastTestSendFrozenDraftName = "TestSendFrozen draft"
 	// BroadcastTestSendFrozenDraftSubject is from fixtures/broadcasts.
 	BroadcastTestSendFrozenDraftSubject = "TestSendFrozen draft"
+	// BroadcastTextScheduledSmsID is from fixtures/broadcasts.
+	BroadcastTextScheduledSmsID = 1020004
+	// BroadcastTextScheduledSmsName is from fixtures/broadcasts.
+	BroadcastTextScheduledSmsName = "Text scheduled SMS"
 	// BroadcastThrottledBobSentID is from fixtures/broadcasts.
 	BroadcastThrottledBobSentID = 946201
 	// BroadcastThrottledBobSentName is from fixtures/broadcasts.
@@ -10529,6 +10533,14 @@ const (
 	IntegrationTestInboxDraftInboxName = "Test inbox"
 	// IntegrationTestInboxDraftInboxProvider is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxProvider = "inbox"
+	// IntegrationTextScheduledSmsID is from fixtures/integrations.
+	IntegrationTextScheduledSmsID = 1020003
+	// IntegrationTextScheduledSmsIngestKey is from fixtures/integrations.
+	IntegrationTextScheduledSmsIngestKey = "omik_test_integrationtextscheduledsms"
+	// IntegrationTextScheduledSmsName is from fixtures/integrations.
+	IntegrationTextScheduledSmsName = "Text scheduled Twilio"
+	// IntegrationTextScheduledSmsProvider is from fixtures/integrations.
+	IntegrationTextScheduledSmsProvider = "twilio"
 	// IntegrationTgBothGrantedID is from fixtures/integrations.
 	IntegrationTgBothGrantedID = 998210
 	// IntegrationTgBothGrantedIngestKey is from fixtures/integrations.
@@ -13727,6 +13739,10 @@ const (
 	SegmentTestSendFrozenAllID = 992010
 	// SegmentTestSendFrozenAllName is from fixtures/segments.
 	SegmentTestSendFrozenAllName = "All contacts"
+	// SegmentTextScheduledEveryoneID is from fixtures/segments.
+	SegmentTextScheduledEveryoneID = 1020003
+	// SegmentTextScheduledEveryoneName is from fixtures/segments.
+	SegmentTextScheduledEveryoneName = "Everyone"
 	// SegmentThrottledAllID is from fixtures/segments.
 	SegmentThrottledAllID = 946200
 	// SegmentThrottledAllName is from fixtures/segments.
@@ -15443,6 +15459,12 @@ const (
 	TestSendReceiptAcmeID = 1
 	// TestSendReceiptGlobexID is from fixtures/test_send_receipts.
 	TestSendReceiptGlobexID = 2
+	// TextScheduledCollectKey is from fixtures/workspaces.
+	TextScheduledCollectKey = "omck_test_textscheduled_collect_key"
+	// TextScheduledID is from fixtures/workspaces.
+	TextScheduledID = 1020004
+	// TextScheduledName is from fixtures/workspaces.
+	TextScheduledName = "Text scheduled"
 	// TgBothGrantedCollectKey is from fixtures/workspaces.
 	TgBothGrantedCollectKey = "omck_test_tgbothgranted_collect_key"
 	// TgBothGrantedID is from fixtures/workspaces.
@@ -15725,6 +15747,10 @@ const (
 	TrackingRefuserTessDestination = "tess@trackconsent.example"
 	// TrackingRefuserTessID is from fixtures/engagement_tracking_consents.
 	TrackingRefuserTessID = 1020000
+	// TrackingRefuserTessPhoneDestination is from fixtures/engagement_tracking_consents.
+	TrackingRefuserTessPhoneDestination = "+14155550810"
+	// TrackingRefuserTessPhoneID is from fixtures/engagement_tracking_consents.
+	TrackingRefuserTessPhoneID = 1020004
 	// TrailAuditEntryNewAction is from fixtures/audit_entries.
 	TrailAuditEntryNewAction = "membership.update"
 	// TrailAuditEntryNewID is from fixtures/audit_entries.

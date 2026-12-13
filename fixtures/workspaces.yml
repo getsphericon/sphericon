@@ -3879,3 +3879,16 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TextScheduled: a Workspace of its own for the check that a text still to send holds no postal address
+# (internal/domain/orchestration/removalcheck): its one Broadcast is an SMS scheduled for three days ahead.
+- id: 1020004 # fixture: TextScheduled
+  revision: 1
+  name: Text scheduled
+  collect_key: omck_test_textscheduled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
