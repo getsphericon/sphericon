@@ -615,7 +615,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 		// The outer attempt is "slow": its lease is expired, and a retry takes over.
 		// test writes: the slow attempt's lease lapsing while it sends is the race the fence guards against.
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:fence")).
-			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
+			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	}
 	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
@@ -670,4 +670,71 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	sent := env.Unscoped.Event.Query().Where(event.SourceID(queued.Envelope.SourceID())).OnlyX(ctx)
 	assert.Nil(t, sent.ContactID)
 	assert.Empty(t, sent.Email)
+}
+
+// A release clears the lease end and a takeover raises the attempt and sets a new lease end, but
+// claimed_at is the first claim's and never moves (ADR 0245).
+func TestClaimedAtIsTheFirstClaimAfterAReleaseAndATakeover(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	const key = "tx:first-claim"
+	req := transactional(key, "a@example.com")
+
+	env.CustomerMail.SetErr(errors.New("down"))
+	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	require.Error(t, err)
+	released := byKey(t, env, key)
+	require.Equal(t, outboundmessage.DeliveryStatePending, released.DeliveryState)
+	assert.Nil(t, released.LeaseEndsAt, "a release clears the lease end")
+	assert.Equal(t, 1, released.Attempt)
+
+	env.CustomerMail.SetErr(nil)
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	require.NoError(t, err)
+	assert.Equal(t, outboundmessages.Sent, res.Outcome)
+	taken := byKey(t, env, key)
+	assert.Equal(t, 2, taken.Attempt, "a takeover raises the attempt number")
+	assert.True(t, released.ClaimedAt.Equal(taken.ClaimedAt), "claimed_at is unchanged by a release and a takeover")
+}
+
+// A takeover of a lapsed claim raises the attempt and sets a new lease end; the attempt that held
+// the old number writes nothing.
+func TestATakeoverRaisesTheAttemptAndSetsANewLeaseEnd(t *testing.T) {
+	env, clock := setupAtStaleClaim(t)
+	ctx := t.Context()
+	const key = "transactional:fixture-stale-claim"
+	before := byKey(t, env, key)
+	clock.Advance(time.Hour)
+
+	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional(key, "lease.demo@codebasics.dev"))
+	require.NoError(t, err)
+
+	after := byKey(t, env, key)
+	assert.Equal(t, before.Attempt+1, after.Attempt)
+	assert.True(t, before.ClaimedAt.Equal(after.ClaimedAt))
+	require.NotNil(t, after.LeaseEndsAt)
+	assert.True(t, after.LeaseEndsAt.After(*before.LeaseEndsAt), "a new lease end")
+}
+
+// Failing a lapsed claim reads the lease end: a released claim (no lease end) is failed, a live one is not.
+func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	env.CustomerMail.SetErr(errors.New("down"))
+	_, err := newModule(env).Send(ctx, s, transactional("tx:lapse-live", "a@example.com"))
+	require.Error(t, err)
+	// test writes: another attempt's live lease on a released claim is the state under test
+	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).
+		SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
+
+	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
+	live := byKey(t, env, "tx:lapse-live")
+	assert.Equal(t, outboundmessage.DeliveryStatePending, live.DeliveryState, "a live lease is not failed")
+
+	// test writes: the lease ending (a release) is the state under test
+	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).ClearLeaseEndsAt().ExecX(ctx)
+	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
+	lapsed := byKey(t, env, "tx:lapse-live")
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, lapsed.DeliveryState)
 }

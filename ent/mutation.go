@@ -20993,6 +20993,40 @@ func (m *OutboundMessageMutation) OldClaimedAt(ctx context.Context) (v time.Time
 	return oldValue.ClaimedAt, nil
 }
 
+// OldAttempt returns the old "attempt" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldAttempt(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAttempt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAttempt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempt: %w", err)
+	}
+	return oldValue.Attempt, nil
+}
+
+// OldLeaseEndsAt returns the old "lease_ends_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldLeaseEndsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseEndsAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLeaseEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseEndsAt: %w", err)
+	}
+	return oldValue.LeaseEndsAt, nil
+}
+
 // OldSentAt returns the old "sent_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21427,6 +21461,10 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldWindowZones(ctx)
 	case outboundmessage.FieldClaimedAt:
 		return m.OldClaimedAt(ctx)
+	case outboundmessage.FieldAttempt:
+		return m.OldAttempt(ctx)
+	case outboundmessage.FieldLeaseEndsAt:
+		return m.OldLeaseEndsAt(ctx)
 	case outboundmessage.FieldSentAt:
 		return m.OldSentAt(ctx)
 	case outboundmessage.FieldDeliveredAt:

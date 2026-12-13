@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -87,16 +88,17 @@ func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *
 	return int64(n), err
 }
 
-// measureInFlightSends counts the sends claimed in the open period and not yet answered.
+// measureInFlightSends counts every pending email message of the Workspace, a released claim
+// included, whatever its claim time (ADR 0245).
 // A closed period has none: what was still in flight at the close is counted by
 // EmailsSent in the period it is accepted in.
-func measureInFlightSends(ctx context.Context, s *ent.Scoped, p Period, open bool, _ *ent.Usage) (int64, error) {
+func measureInFlightSends(ctx context.Context, s *ent.Scoped, _ Period, open bool, _ *ent.Usage) (int64, error) {
 	if !open {
 		return 0, nil
 	}
 	n, err := s.OutboundMessage().Query().Where(
 		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
-		outboundmessage.ClaimedAtGTE(p.Start), outboundmessage.ClaimedAtLT(p.End),
+		outboundmessage.ChannelEQ(channels.Email),
 	).Count(ctx)
 	return int64(n), err
 }

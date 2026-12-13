@@ -57,6 +57,10 @@ const (
 	FieldWindowZones = "window_zones"
 	// FieldClaimedAt holds the string denoting the claimed_at field in the database.
 	FieldClaimedAt = "claimed_at"
+	// FieldAttempt holds the string denoting the attempt field in the database.
+	FieldAttempt = "attempt"
+	// FieldLeaseEndsAt holds the string denoting the lease_ends_at field in the database.
+	FieldLeaseEndsAt = "lease_ends_at"
 	// FieldSentAt holds the string denoting the sent_at field in the database.
 	FieldSentAt = "sent_at"
 	// FieldDeliveredAt holds the string denoting the delivered_at field in the database.
@@ -228,6 +232,8 @@ var Columns = []string{
 	FieldDeferralCause,
 	FieldWindowZones,
 	FieldClaimedAt,
+	FieldAttempt,
+	FieldLeaseEndsAt,
 	FieldSentAt,
 	FieldDeliveredAt,
 	FieldBouncedAt,
@@ -274,6 +280,10 @@ var (
 	IdempotencyKeyValidator func(string) error
 	// DefaultClaimedAt holds the default value on creation for the "claimed_at" field.
 	DefaultClaimedAt func() time.Time
+	// DefaultAttempt holds the default value on creation for the "attempt" field.
+	DefaultAttempt int
+	// AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
+	AttemptValidator func(int) error
 	// DefaultCaptured holds the default value on creation for the "captured" field.
 	DefaultCaptured bool
 	// DefaultTracked holds the default value on creation for the "tracked" field.
@@ -499,6 +509,16 @@ func ByWindowZones(opts ...sql.OrderTermOption) OrderOption {
 // ByClaimedAt orders the results by the claimed_at field.
 func ByClaimedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClaimedAt, opts...).ToFunc()
+}
+
+// ByAttempt orders the results by the attempt field.
+func ByAttempt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAttempt, opts...).ToFunc()
+}
+
+// ByLeaseEndsAt orders the results by the lease_ends_at field.
+func ByLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaseEndsAt, opts...).ToFunc()
 }
 
 // BySentAt orders the results by the sent_at field.

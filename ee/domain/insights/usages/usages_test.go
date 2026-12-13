@@ -135,7 +135,12 @@ func TestLiveUsageReportsSendsStillInFlightApartFromEmailsSent(t *testing.T) {
 	assert.False(t, f.Final)
 	assert.True(t, f.ComputedAt.Equal(now), "computed_at is the time of the refresh")
 	inFlight := figureFor(t, env, fixtures.MeterID, month(14), usages.InFlightSends)
-	assert.EqualValues(t, 1, inFlight.Value)
+	pending := env.DB.Scoped(fixtures.MeterID).OutboundMessage().Query().
+		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending)).
+		Order(ent.Asc(outboundmessage.FieldID)).IDsX(t.Context())
+	assert.Equal(t, []int64{5807, 5808}, pending[:2], "the Workspace's pending messages are claimed in several periods")
+	want := int64(len(pending))
+	assert.Equal(t, want, inFlight.Value, "every pending email message is in flight, whatever its claim time")
 	assert.False(t, inFlight.Final)
 }
 
@@ -287,4 +292,24 @@ func TestRefreshSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	assert.Contains(t, due, int64(fixtures.AcmeID), "live Workspaces are still measured")
 	assert.NotContains(t, due, int64(fixtures.BluthID))
 	assert.Empty(t, stored, "Bluth's job stores nothing")
+}
+
+func TestLiveUsageCountsAReleasedPendingEmailMessageAsInFlight(t *testing.T) {
+	env := testhelper.Setup(t)
+	lic := testhelper.License(t, licensekey.FeatureStaff)
+	now := moment(14, 10, 12)
+	err := refresh(t, env, lic, now)
+	require.NoError(t, err)
+	before := figureFor(t, env, fixtures.MeterID, month(14), usages.InFlightSends).Value
+
+	// test writes: a claim released after a definite refusal (no lease end), claimed in an earlier period
+	err = env.DB.Scoped(fixtures.MeterID).OutboundMessage().Create().
+		SetKind(outboundmessage.KindTransactional).SetIdempotencyKey("meter:released").
+		SetDestination("a@example.com").SetClaimedAt(month(20)).Exec(t.Context())
+	require.NoError(t, err)
+	err = refresh(t, env, lic, now.Add(time.Minute))
+	require.NoError(t, err)
+
+	after := figureFor(t, env, fixtures.MeterID, month(14), usages.InFlightSends).Value
+	assert.Equal(t, before+1, after)
 }

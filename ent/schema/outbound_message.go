@@ -135,11 +135,25 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Enum("window_zones").
 			Values("unjudged", "no_zone", "one_zone", "several_zones").
 			Default("unjudged"),
-		// Lease: a pending claim may be taken over by a retry only when its
-		// claimed_at is older than the lease, so an in-flight send is never raced.
+		// When the message was first claimed (ADR 0245): set once, never moved by a takeover or a
+		// release. It is the Message's public createdAt.
 		field.Time("claimed_at").
 			Annotations(Attribute(reasonWithMachine)).
-			Default(time.Now),
+			Default(time.Now).
+			Immutable(),
+		// The attempt that holds the claim (ADR 0245): 1 for the first, raised by each takeover. It
+		// fences every write of the claim, so a stale attempt changes nothing.
+		field.Int("attempt").
+			Positive().
+			Default(1).
+			Annotations(Attribute(reasonWithMachine)),
+		// Lease: a pending claim may be taken over by a retry only when its lease has ended, so an
+		// in-flight send is never raced. A claim or a takeover sets it; a release clears it, and a
+		// claim with none is free to take over at once.
+		field.Time("lease_ends_at").
+			Annotations(Attribute(reasonWithMachine)).
+			Optional().
+			Nillable(),
 		field.Time("sent_at").
 			Annotations(Attribute(reasonWithMachine)).
 			Optional().

@@ -272,6 +272,34 @@ func (_c *OutboundMessageCreate) SetNillableClaimedAt(v *time.Time) *OutboundMes
 	return _c
 }
 
+// SetAttempt sets the "attempt" field.
+func (_c *OutboundMessageCreate) SetAttempt(v int) *OutboundMessageCreate {
+	_c.mutation.SetAttempt(v)
+	return _c
+}
+
+// SetNillableAttempt sets the "attempt" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableAttempt(v *int) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetAttempt(*v)
+	}
+	return _c
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_c *OutboundMessageCreate) SetLeaseEndsAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetLeaseEndsAt(v)
+	return _c
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableLeaseEndsAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetLeaseEndsAt(*v)
+	}
+	return _c
+}
+
 // SetSentAt sets the "sent_at" field.
 func (_c *OutboundMessageCreate) SetSentAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetSentAt(v)
@@ -734,6 +762,10 @@ func (_c *OutboundMessageCreate) defaults() {
 		v := outboundmessage.DefaultClaimedAt()
 		_c.mutation.SetClaimedAt(v)
 	}
+	if _, ok := _c.mutation.Attempt(); !ok {
+		v := outboundmessage.DefaultAttempt
+		_c.mutation.SetAttempt(v)
+	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		v := outboundmessage.DefaultCaptured
 		_c.mutation.SetCaptured(v)
@@ -812,6 +844,14 @@ func (_c *OutboundMessageCreate) check() error {
 	}
 	if _, ok := _c.mutation.ClaimedAt(); !ok {
 		return &ValidationError{Name: "claimed_at", err: errors.New(`ent: missing required field "OutboundMessage.claimed_at"`)}
+	}
+	if _, ok := _c.mutation.Attempt(); !ok {
+		return &ValidationError{Name: "attempt", err: errors.New(`ent: missing required field "OutboundMessage.attempt"`)}
+	}
+	if v, ok := _c.mutation.Attempt(); ok {
+		if err := outboundmessage.AttemptValidator(v); err != nil {
+			return &ValidationError{Name: "attempt", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.attempt": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Captured(); !ok {
 		return &ValidationError{Name: "captured", err: errors.New(`ent: missing required field "OutboundMessage.captured"`)}
@@ -922,6 +962,14 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.ClaimedAt(); ok {
 		_spec.SetField(outboundmessage.FieldClaimedAt, field.TypeTime, value)
 		_node.ClaimedAt = value
+	}
+	if value, ok := _c.mutation.Attempt(); ok {
+		_spec.SetField(outboundmessage.FieldAttempt, field.TypeInt, value)
+		_node.Attempt = value
+	}
+	if value, ok := _c.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(outboundmessage.FieldLeaseEndsAt, field.TypeTime, value)
+		_node.LeaseEndsAt = &value
 	}
 	if value, ok := _c.mutation.SentAt(); ok {
 		_spec.SetField(outboundmessage.FieldSentAt, field.TypeTime, value)
@@ -1452,15 +1500,39 @@ func (u *OutboundMessageUpsert) UpdateWindowZones() *OutboundMessageUpsert {
 	return u
 }
 
-// SetClaimedAt sets the "claimed_at" field.
-func (u *OutboundMessageUpsert) SetClaimedAt(v time.Time) *OutboundMessageUpsert {
-	u.Set(outboundmessage.FieldClaimedAt, v)
+// SetAttempt sets the "attempt" field.
+func (u *OutboundMessageUpsert) SetAttempt(v int) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldAttempt, v)
 	return u
 }
 
-// UpdateClaimedAt sets the "claimed_at" field to the value that was provided on create.
-func (u *OutboundMessageUpsert) UpdateClaimedAt() *OutboundMessageUpsert {
-	u.SetExcluded(outboundmessage.FieldClaimedAt)
+// UpdateAttempt sets the "attempt" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateAttempt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldAttempt)
+	return u
+}
+
+// AddAttempt adds v to the "attempt" field.
+func (u *OutboundMessageUpsert) AddAttempt(v int) *OutboundMessageUpsert {
+	u.Add(outboundmessage.FieldAttempt, v)
+	return u
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (u *OutboundMessageUpsert) SetLeaseEndsAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldLeaseEndsAt, v)
+	return u
+}
+
+// UpdateLeaseEndsAt sets the "lease_ends_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateLeaseEndsAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldLeaseEndsAt)
+	return u
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (u *OutboundMessageUpsert) ClearLeaseEndsAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldLeaseEndsAt)
 	return u
 }
 
@@ -1805,6 +1877,9 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		if _, exists := u.create.mutation.IdempotencyKey(); exists {
 			s.SetIgnore(outboundmessage.FieldIdempotencyKey)
 		}
+		if _, exists := u.create.mutation.ClaimedAt(); exists {
+			s.SetIgnore(outboundmessage.FieldClaimedAt)
+		}
 		if _, exists := u.create.mutation.BroadcastID(); exists {
 			s.SetIgnore(outboundmessage.FieldBroadcastID)
 		}
@@ -2117,17 +2192,45 @@ func (u *OutboundMessageUpsertOne) UpdateWindowZones() *OutboundMessageUpsertOne
 	})
 }
 
-// SetClaimedAt sets the "claimed_at" field.
-func (u *OutboundMessageUpsertOne) SetClaimedAt(v time.Time) *OutboundMessageUpsertOne {
+// SetAttempt sets the "attempt" field.
+func (u *OutboundMessageUpsertOne) SetAttempt(v int) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetClaimedAt(v)
+		s.SetAttempt(v)
 	})
 }
 
-// UpdateClaimedAt sets the "claimed_at" field to the value that was provided on create.
-func (u *OutboundMessageUpsertOne) UpdateClaimedAt() *OutboundMessageUpsertOne {
+// AddAttempt adds v to the "attempt" field.
+func (u *OutboundMessageUpsertOne) AddAttempt(v int) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateClaimedAt()
+		s.AddAttempt(v)
+	})
+}
+
+// UpdateAttempt sets the "attempt" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateAttempt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAttempt()
+	})
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (u *OutboundMessageUpsertOne) SetLeaseEndsAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetLeaseEndsAt(v)
+	})
+}
+
+// UpdateLeaseEndsAt sets the "lease_ends_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateLeaseEndsAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateLeaseEndsAt()
+	})
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (u *OutboundMessageUpsertOne) ClearLeaseEndsAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearLeaseEndsAt()
 	})
 }
 
@@ -2689,6 +2792,9 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			if _, exists := b.mutation.IdempotencyKey(); exists {
 				s.SetIgnore(outboundmessage.FieldIdempotencyKey)
 			}
+			if _, exists := b.mutation.ClaimedAt(); exists {
+				s.SetIgnore(outboundmessage.FieldClaimedAt)
+			}
 			if _, exists := b.mutation.BroadcastID(); exists {
 				s.SetIgnore(outboundmessage.FieldBroadcastID)
 			}
@@ -3002,17 +3108,45 @@ func (u *OutboundMessageUpsertBulk) UpdateWindowZones() *OutboundMessageUpsertBu
 	})
 }
 
-// SetClaimedAt sets the "claimed_at" field.
-func (u *OutboundMessageUpsertBulk) SetClaimedAt(v time.Time) *OutboundMessageUpsertBulk {
+// SetAttempt sets the "attempt" field.
+func (u *OutboundMessageUpsertBulk) SetAttempt(v int) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetClaimedAt(v)
+		s.SetAttempt(v)
 	})
 }
 
-// UpdateClaimedAt sets the "claimed_at" field to the value that was provided on create.
-func (u *OutboundMessageUpsertBulk) UpdateClaimedAt() *OutboundMessageUpsertBulk {
+// AddAttempt adds v to the "attempt" field.
+func (u *OutboundMessageUpsertBulk) AddAttempt(v int) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateClaimedAt()
+		s.AddAttempt(v)
+	})
+}
+
+// UpdateAttempt sets the "attempt" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateAttempt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateAttempt()
+	})
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (u *OutboundMessageUpsertBulk) SetLeaseEndsAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetLeaseEndsAt(v)
+	})
+}
+
+// UpdateLeaseEndsAt sets the "lease_ends_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateLeaseEndsAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateLeaseEndsAt()
+	})
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (u *OutboundMessageUpsertBulk) ClearLeaseEndsAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearLeaseEndsAt()
 	})
 }
 

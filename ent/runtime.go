@@ -1661,12 +1661,18 @@ func init() {
 	outboundmessageDescClaimedAt := outboundmessageFields[16].Descriptor()
 	// outboundmessage.DefaultClaimedAt holds the default value on creation for the claimed_at field.
 	outboundmessage.DefaultClaimedAt = outboundmessageDescClaimedAt.Default.(func() time.Time)
+	// outboundmessageDescAttempt is the schema descriptor for attempt field.
+	outboundmessageDescAttempt := outboundmessageFields[17].Descriptor()
+	// outboundmessage.DefaultAttempt holds the default value on creation for the attempt field.
+	outboundmessage.DefaultAttempt = outboundmessageDescAttempt.Default.(int)
+	// outboundmessage.AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
+	outboundmessage.AttemptValidator = outboundmessageDescAttempt.Validators[0].(func(int) error)
 	// outboundmessageDescCaptured is the schema descriptor for captured field.
-	outboundmessageDescCaptured := outboundmessageFields[25].Descriptor()
+	outboundmessageDescCaptured := outboundmessageFields[27].Descriptor()
 	// outboundmessage.DefaultCaptured holds the default value on creation for the captured field.
 	outboundmessage.DefaultCaptured = outboundmessageDescCaptured.Default.(bool)
 	// outboundmessageDescTracked is the schema descriptor for tracked field.
-	outboundmessageDescTracked := outboundmessageFields[26].Descriptor()
+	outboundmessageDescTracked := outboundmessageFields[28].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()
