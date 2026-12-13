@@ -116,9 +116,10 @@ reads what the other committed.
 _Avoid_: Mutex, advisory lock
 
 **Email case**:
-Every stored email address is lower-cased (a User's, an Invitation's and a Contact's, and the
-Destinations of Suppressions and Unsubscribes), so one address is one row whatever case it was typed
-in, and it matches the same address wherever it is stored.
+The one form every stored email address is in (a User's, an Invitation's, a Contact's, a From, and
+the Destinations of Suppressions and Unsubscribes): trimmed, lower-cased, and its domain in ASCII
+(IDN as punycode), so one address is one row whatever form it was typed in, and its domain matches a
+verified Sending domain. An `emailaddress.Address` is only made in it (ADR 0244).
 _Avoid_: Case folding, normalization (unqualified)
 
 **Link identity token**:
