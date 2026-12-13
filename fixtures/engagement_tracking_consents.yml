@@ -284,14 +284,6 @@
   workspace_id: 998120
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 998130
-  channel: sms
-  destination: '+14155550810'
-  state: denied
-  provenance: manual
-  workspace_id: 998130
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 998230
   channel: telegram
   destination: '70002'

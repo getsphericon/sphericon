@@ -3511,7 +3511,7 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone refused tracking, and Sam with a phone of its own (condition tracking_test).
+# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone the test records refused in another form of the number, and Sam with a phone of its own (condition tracking_test).
 - id: 998130 # fixture: TrackSms
   revision: 1
   name: TrackSms
