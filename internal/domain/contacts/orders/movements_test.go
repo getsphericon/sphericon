@@ -27,13 +27,25 @@ type soukShop struct {
 	env  *testhelper.TestEnv
 	noon time.Time
 	sent []events.OrderEvent
+	// ws is the Workspace the shop records in and reads, and buyer its Contact: Souk's, unless
+	// newSoukShopIn names others.
+	ws, buyer int64
 }
 
 func newSoukShop(t *testing.T) *soukShop {
 	t.Helper()
 	now := time.Now().UTC()
 	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, time.UTC)
-	return &soukShop{t: t, env: testhelper.Setup(t), noon: noon}
+	return &soukShop{t: t, env: testhelper.Setup(t), noon: noon, ws: fixtures.SoukID, buyer: fixtures.ContactSoukBuyerID}
+}
+
+// newSoukShopIn is newSoukShop over another Workspace and its buyer: a Souk of its own, whose
+// Reporting currency is already chosen.
+func newSoukShopIn(t *testing.T, ws, buyer int64) *soukShop {
+	t.Helper()
+	s := newSoukShop(t)
+	s.ws, s.buyer = ws, buyer
+	return s
 }
 
 // at is noon UTC, n Report days back: well inside a day, and inside the 7-day report.
@@ -46,7 +58,7 @@ func (s *soukShop) day(n int) string { return s.at(n).Format("2006-01-02") }
 func (s *soukShop) send(n int, action string, props map[string]any) {
 	s.t.Helper()
 	in := events.OrderEvent{
-		Action: action, Properties: props, ContactID: fixtures.ContactSoukBuyerID,
+		Action: action, Properties: props, ContactID: s.buyer,
 		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
 	}
 	s.sent = append(s.sent, in)
@@ -65,7 +77,7 @@ func (s *soukShop) redeliver() {
 func (s *soukShop) record(in events.OrderEvent, credit *orders.Credit) {
 	s.t.Helper()
 	m := testhelper.Module[*orders.Module](s.env)
-	scoped := s.env.DB.Scoped(fixtures.SoukID)
+	scoped := s.env.DB.Scoped(s.ws)
 	require.NoError(s.t, m.Prepare(s.t.Context(), scoped, in))
 	require.NoError(s.t, m.Record(s.t.Context(), scoped, in, credit))
 }
@@ -80,7 +92,7 @@ func (s *soukShop) week() *orders.WorkspaceRevenue {
 func (s *soukShop) over(n int) *orders.WorkspaceRevenue {
 	s.t.Helper()
 	got, err := testhelper.Module[*orders.Revenues](s.env).WorkspaceRevenueOver(s.t.Context(),
-		s.env.DB.Scoped(fixtures.SoukID), reportday.Trailing(s.noon, time.UTC, n))
+		s.env.DB.Scoped(s.ws), reportday.Trailing(s.noon, time.UTC, n))
 	require.NoError(s.t, err)
 	return got
 }

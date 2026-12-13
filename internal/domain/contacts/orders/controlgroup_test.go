@@ -34,7 +34,7 @@ func setControlGroup(t *testing.T, env *testhelper.TestEnv, in workspaces.SetCon
 	read, err := m.ControlGroup(t.Context(), holdout(env))
 	require.NoError(t, err)
 	in.Revision = new(read.Revision)
-	// test writes: the Control group setting is the operation under test of the callers
+	// test writes: the Control group setting is the operation under test of the callers: each turns the group on at a share, or resets it, and asserts the group that draw makes
 	_, err = m.SetControlGroup(t.Context(), holdout(env), in)
 	require.NoError(t, err)
 }

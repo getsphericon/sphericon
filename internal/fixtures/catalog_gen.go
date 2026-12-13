@@ -6225,6 +6225,10 @@ const (
 	ContactSoukBuyerEmail = "buyer@souk.test"
 	// ContactSoukBuyerID is from fixtures/contacts.
 	ContactSoukBuyerID = 7200
+	// ContactSoukEurBuyerEmail is from fixtures/contacts.
+	ContactSoukEurBuyerEmail = "buyer@soukeur.example"
+	// ContactSoukEurBuyerID is from fixtures/contacts.
+	ContactSoukEurBuyerID = 1020007
 	// ContactSqConfirmerAliceEmail is from fixtures/contacts.
 	ContactSqConfirmerAliceEmail = "alice@sqconfirmer.test"
 	// ContactSqConfirmerAliceID is from fixtures/contacts.
@@ -14405,10 +14409,22 @@ const (
 	SoleOwnerDoraPassword = "password"
 	// SoukCollectKey is from fixtures/workspaces.
 	SoukCollectKey = "omck_test_souk_collect_key"
+	// SoukEurCollectKey is from fixtures/workspaces.
+	SoukEurCollectKey = "omck_test_soukeur_collect_key"
+	// SoukEurID is from fixtures/workspaces.
+	SoukEurID = 1020005
+	// SoukEurName is from fixtures/workspaces.
+	SoukEurName = "Souk EUR"
 	// SoukID is from fixtures/workspaces.
 	SoukID = 78
 	// SoukName is from fixtures/workspaces.
 	SoukName = "Souk"
+	// SoukUsdCollectKey is from fixtures/workspaces.
+	SoukUsdCollectKey = "omck_test_soukusd_collect_key"
+	// SoukUsdID is from fixtures/workspaces.
+	SoukUsdID = 1020006
+	// SoukUsdName is from fixtures/workspaces.
+	SoukUsdName = "Souk USD"
 	// SoylentCollectKey is from fixtures/workspaces.
 	SoylentCollectKey = "omck_test_soylent_collect_key"
 	// SoylentID is from fixtures/workspaces.

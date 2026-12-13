@@ -3892,3 +3892,31 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SoukEur and SoukUsd: Workspaces of their own for the revenue reads that begin with a Reporting currency chosen
+# (internal/domain/contacts/orders/revenue_test.go): Souk with its currency set, and a buyer of its own (SoukEur only).
+- id: 1020005 # fixture: SoukEur
+  revision: 1
+  name: Souk EUR
+  collect_key: omck_test_soukeur_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: EUR
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020006 # fixture: SoukUsd
+  revision: 1
+  name: Souk USD
+  collect_key: omck_test_soukusd_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

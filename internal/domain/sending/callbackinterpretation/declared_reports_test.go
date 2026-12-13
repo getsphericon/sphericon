@@ -19,7 +19,7 @@ import (
 // and reads the Integration back as the Ingest hook would.
 func (r *bounceRun) declare(t *testing.T, kinds string) {
 	t.Helper()
-	// test writes: declaring the report kinds is the setting under test: the callback is interpreted against it
+	// test writes: declaring the report kinds is what each case varies: the complaint rate and the soft-bounce run count only the notices of the kinds the Integration declared, and one caller changes the declaration between two notices
 	_, err := r.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{"reports": jx.Raw(kinds)}),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](r.integration.ID)})
