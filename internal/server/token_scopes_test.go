@@ -22,6 +22,7 @@ func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 	var got answer
 	reader := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsRead), capture(&got))
 
+	// test writes: the call is the request the token scope refuses
 	_, err := reader.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress("scopeless@example.com"),
 	}, externalapi.ContactsCreateParams{})
@@ -39,6 +40,7 @@ func TestATokenWithoutEveryScopeOfItsOperationAnswers403NamingThem(t *testing.T)
 	var got answer
 	bare := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead), capture(&got))
 
+	// test writes: the call is the request the token scope refuses
 	_, err := bare.AutomationsDryRunHttpStep(t.Context(), &externalapi.DryRunHttpStepInput{
 		Body: `{}`, ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID),
 	})

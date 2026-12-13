@@ -87,6 +87,7 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the starter Templates are made from the Brand Kit by the production recreation the agent then copies, so the test starts from that step
 	starters, err := testhelper.Module[*brandkitsaving.UseCase](env).RecreateStarterTemplates(ctx, env.DB.Scoped(fixtures.InitechID))
 	require.NoError(t, err)
 	starter := starters[0]

@@ -64,6 +64,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			})
 			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))
+			// test writes: the occurrence decision is the clock-driven step whose enrollments the test checks
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).DecideOccurrences(ctx, acme, birthday))
 			enrollments, err := env.Unscoped.AutomationRun.Query().
 				Where(automationrun.AutomationID(birthday), automationrun.ContactID(fixtures.ContactAliceID), automationrun.Occurrence(2027)).Select(automationrun.FieldContactID).Ints(ctx)

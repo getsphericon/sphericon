@@ -113,6 +113,7 @@ func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ..
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	for _, phone := range phones {
+		// test writes: the helper is the consent import whose tracking callers assert on
 		_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 			Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateGranted,
 		}, externalapi.EngagementTrackingCreateParams{})
@@ -126,6 +127,7 @@ func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ..
 func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, workspaceID int64) {
 	t.Helper()
 	owner := env.SiteActor(t, ownerEmail)
+	// test writes: the helper is the Owner's default switch whose withdrawal callers assert
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: EID[siteapi.EntityId](workspaceID)})

@@ -199,12 +199,14 @@ func setUpStaffInvitationSecrets(t *testing.T, env *testhelper.TestEnv, now time
 	t.Helper()
 	ctx := t.Context()
 	// A pending Staff activation holds a sealed TOTP secret until the invitee confirms it.
+	// test writes: the sign-in seals a Staff session whose invitations the test then rotates the key under
 	session := env.StaffSignIn(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, func() string {
 		code, err := totp.GenerateCode(fixtures.StaffEnrolledTotpSecret, now)
 		require.NoError(t, err)
 		return code
 	})
 	actor := env.StaffWithToken(t, session.Value)
+	// test writes: the invitation seals a TOTP secret under the key the rotation re-encrypts, so the sealing is part of what the test checks
 	issued, err := actor.StaffInvitationsCreate(ctx, &staffapi.StaffInvitationInput{
 		Email: "rotation-invite@example.com", Permissions: []staffapi.StaffPermission{},
 	})
@@ -216,11 +218,13 @@ func setUpStaffInvitationSecrets(t *testing.T, env *testhelper.TestEnv, now time
 	activationURL, _, _ := strings.Cut(remainder, "\n\n")
 	link, err := url.Parse(activationURL)
 	require.NoError(t, err)
+	// test writes: the activation start seals the invitee's TOTP secret under the key the rotation re-encrypts
 	activation, err := env.StaffAnonymous(t).StaffActivationStart(ctx, &staffapi.StaffActivationStartInput{
 		Token: link.Fragment, Password: "a password for the rotation test",
 	})
 	require.NoError(t, err)
 
+	// test writes: the queued invitation seals its activation URL under the key the rotation re-encrypts
 	queued, err := actor.StaffInvitationsCreate(ctx, &staffapi.StaffInvitationInput{
 		Email: rotationDeliveryEmail, Permissions: []staffapi.StaffPermission{},
 	})
@@ -249,6 +253,7 @@ func assertStaffInvitationSecretsReadable(t *testing.T, env *testhelper.TestEnv,
 	require.NoError(t, err)
 	queuedLink, err := url.Parse(string(queuedURL))
 	require.NoError(t, err)
+	// test writes: the activation inspect is the request that proves the queued invitation's re-encrypted link still opens
 	recipient, err := env.StaffAnonymous(t).StaffActivationInspect(ctx, &staffapi.StaffInvitationLinkInput{Token: queuedLink.Fragment})
 	require.NoError(t, err)
 	assert.EqualValues(t, rotationDeliveryEmail, recipient.Email)

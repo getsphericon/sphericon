@@ -236,6 +236,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 func (env *TestEnv) BindTelegramIn(t *testing.T, workspaceID int64, bot TelegramBot, contactID, userID, updateID int64) {
 	t.Helper()
 	botID := externalapi.EntityId(bot.Integration.ID)
+	// test writes: the helper is the start link issue of the binding that callers assert
 	link, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite)).TelegramStartLinksIssue(t.Context(),
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
 		externalapi.TelegramStartLinksIssueParams{ContactId: EID[externalapi.EntityId](contactID)})

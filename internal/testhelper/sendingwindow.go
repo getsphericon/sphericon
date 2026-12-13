@@ -25,6 +25,7 @@ func (env *TestEnv) WindowSMS(tb testing.TB, workspaceID int64, opens, closes ti
 	week := workspaces.WindowWeek{
 		Monday: day, Tuesday: day, Wednesday: day, Thursday: day, Friday: day, Saturday: day, Sunday: day,
 	}
+	// test writes: the helper is the replacement of the sending rules that callers assert the window of
 	_, err = m.ReplaceSendingRules(tb.Context(), s, workspaces.ReplaceSendingRulesInput{
 		Revision:       &rules.Revision,
 		FrequencyCaps:  rules.FrequencyCaps,

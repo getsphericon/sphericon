@@ -21,6 +21,7 @@ func (env *TestEnv) RefreshUsage(t *testing.T, now time.Time) {
 	due, err := m.Due(t.Context())
 	require.NoError(t, err)
 	for _, ws := range due {
+		// test writes: the helper is the usage refresh that callers assert the counted numbers of
 		require.NoError(t, m.Refresh(t.Context(), ws))
 	}
 }

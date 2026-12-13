@@ -20,11 +20,14 @@ func TestAnAgentReadsAnAutomationsPeriodsBySendCohort(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	env.LacunaTwilio(t)
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	clock.Advance(8 * 24 * time.Hour)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	clock.Advance(time.Minute)
+	// test writes: the shop's order is the conversion whose attributed revenue the test reads
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))

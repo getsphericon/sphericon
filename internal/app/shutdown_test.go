@@ -56,10 +56,12 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 
 	client := externalClient(t, a)
 	// Acme's own endpoints get their delivery too; the test reads the one of the endpoint that never answers.
+	// test writes: the endpoint URL is the test server's own address, so the Webhook is created by the call the shutdown test holds a delivery of
 	created, err := client.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
 		URL: endpoint.URL, EventTypes: []string{systemevent.ContactCreated},
 	}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
+	// test writes: the Contact creation is the event whose in-flight delivery the shutdown test interrupts
 	_, err = client.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email: externalapi.NewOptNilEmailAddress("interrupted@example.com"),
 	}, externalapi.ContactsCreateParams{})
