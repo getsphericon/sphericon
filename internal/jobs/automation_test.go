@@ -203,7 +203,8 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsSingleEmailID, fixtures.ContactBobID)
+	runID := int64(fixtures.AutomationRunJobsSingleEmailBobID)
+	queueStep(t, env, runID)
 
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -322,7 +323,8 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsGreetingStepsAliceID)
+	queueStep(t, env, runID)
 	mod := stepperOf(env, resolvingTo(&fakeSender{}))
 
 	stepped := env.RunNextStep(t, mod) // the first email
@@ -474,7 +476,7 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 // Naming no Integration is the Workspace default, the one every Automation used before.
 func TestAnAutomationWithoutAnIntegrationSendsThroughTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 
 	var through []int64
 	resolver := &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
@@ -644,7 +646,8 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsEndsEarlyID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsEndsEarlyAliceID)
+	queueStep(t, env, runID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 

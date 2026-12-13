@@ -2711,3 +2711,19 @@
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Copies of Jobs greeting and Jobs single email with a trigger of their own, for the Enrollments of automation_runs.yml that
+# internal/jobs tests step.
+- id: 1010000 # fixture: AutomationJobsGreetingSteps
+  revision: 1
+  name: Jobs greeting steps
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1010001 # fixture: AutomationJobsSingleEmailBob
+  revision: 1
+  name: Jobs single email for Bob
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

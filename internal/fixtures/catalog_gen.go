@@ -1015,6 +1015,12 @@ const (
 	AutomationJobsGreetingInactiveName = "Jobs greeting inactive"
 	// AutomationJobsGreetingName is from fixtures/automations.
 	AutomationJobsGreetingName = "Jobs greeting"
+	// AutomationJobsGreetingStepsID is from fixtures/automations.
+	AutomationJobsGreetingStepsID = 1010000
+	// AutomationJobsGreetingStepsName is from fixtures/automations.
+	AutomationJobsGreetingStepsName = "Jobs greeting steps"
+	// AutomationJobsGreetingStepsVersionID is from fixtures/automation_versions.
+	AutomationJobsGreetingStepsVersionID = 1010000
 	// AutomationJobsGreetingVersionID is from fixtures/automation_versions.
 	AutomationJobsGreetingVersionID = 5560
 	// AutomationJobsSMSBetweenEmailsID is from fixtures/automations.
@@ -1077,6 +1083,12 @@ const (
 	AutomationJobsSMSStopLinkName = "Jobs sms stop link"
 	// AutomationJobsSMSStopLinkVersionID is from fixtures/automation_versions.
 	AutomationJobsSMSStopLinkVersionID = 7521
+	// AutomationJobsSingleEmailBobID is from fixtures/automations.
+	AutomationJobsSingleEmailBobID = 1010001
+	// AutomationJobsSingleEmailBobName is from fixtures/automations.
+	AutomationJobsSingleEmailBobName = "Jobs single email for Bob"
+	// AutomationJobsSingleEmailBobVersionID is from fixtures/automation_versions.
+	AutomationJobsSingleEmailBobVersionID = 1010001
 	// AutomationJobsSingleEmailID is from fixtures/automations.
 	AutomationJobsSingleEmailID = 5561
 	// AutomationJobsSingleEmailName is from fixtures/automations.
@@ -1937,12 +1949,16 @@ const (
 	AutomationRunJobsEmailsThenTagUnsubscribedEverythingID = 7803
 	// AutomationRunJobsEmptyStepsID is from fixtures/automation_runs.
 	AutomationRunJobsEmptyStepsID = 5567
+	// AutomationRunJobsEndsEarlyAliceID is from fixtures/automation_runs.
+	AutomationRunJobsEndsEarlyAliceID = 1010002
 	// AutomationRunJobsExitedOnEmailID is from fixtures/automation_runs.
 	AutomationRunJobsExitedOnEmailID = 5562
 	// AutomationRunJobsExitedOnTagID is from fixtures/automation_runs.
 	AutomationRunJobsExitedOnTagID = 5563
 	// AutomationRunJobsExitedOnWaitID is from fixtures/automation_runs.
 	AutomationRunJobsExitedOnWaitID = 5564
+	// AutomationRunJobsGreetingStepsAliceID is from fixtures/automation_runs.
+	AutomationRunJobsGreetingStepsAliceID = 1010000
 	// AutomationRunJobsNoEmailID is from fixtures/automation_runs.
 	AutomationRunJobsNoEmailID = 5560
 	// AutomationRunJobsPendingID is from fixtures/automation_runs.
@@ -1971,10 +1987,14 @@ const (
 	AutomationRunJobsSMSRenderedConfirmedID = 7519
 	// AutomationRunJobsSMSStopLinkConfirmedID is from fixtures/automation_runs.
 	AutomationRunJobsSMSStopLinkConfirmedID = 7524
+	// AutomationRunJobsSingleEmailBobID is from fixtures/automation_runs.
+	AutomationRunJobsSingleEmailBobID = 1010001
 	// AutomationRunJobsSingleEmailLiamID is from fixtures/automation_runs.
 	AutomationRunJobsSingleEmailLiamID = 7550
 	// AutomationRunJobsSystemTagAliceID is from fixtures/automation_runs.
 	AutomationRunJobsSystemTagAliceID = 7551
+	// AutomationRunJobsWelcomeLeoID is from fixtures/automation_runs.
+	AutomationRunJobsWelcomeLeoID = 1010003
 	// AutomationRunJtHeldID is from fixtures/automation_runs.
 	AutomationRunJtHeldID = 919000
 	// AutomationRunJtTelegramCaptionOverLimitCaptionNameID is from fixtures/automation_runs.

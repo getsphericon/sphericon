@@ -3949,3 +3949,49 @@
   ended_at: '{{hoursAgo 6}}'
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# Enrollments of the job tests (internal/jobs) not yet stepped: Alice in the greeting copy, Bob in the single email copy, Alice in
+# the Automation that ends early, Leo (opted out of the Welcome series) in the Welcome series.
+- id: 1010000 # fixture: AutomationRunJobsGreetingStepsAlice
+  automation_id: 1010000
+  version_id: 1010000
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '773dd70f-bb4b-585e-9b46-5d520730b648'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010001 # fixture: AutomationRunJobsSingleEmailBob
+  automation_id: 1010001
+  version_id: 1010001
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010002 # fixture: AutomationRunJobsEndsEarlyAlice
+  automation_id: 5590
+  version_id: 5590
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: 'c2398f66-473f-4905-9f1a-6cbc18844b90'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010003 # fixture: AutomationRunJobsWelcomeLeo
+  automation_id: 100
+  version_id: 100
+  contact_id: 128
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '8cdd0b49-43f8-527f-8de5-aa77c9a36138'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

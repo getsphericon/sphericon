@@ -86,7 +86,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 	onlyEnvelope(t, env, systemevent.AutomationCompleted)

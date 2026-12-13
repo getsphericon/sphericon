@@ -1799,3 +1799,32 @@
   workspace_id: 996100
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# The open Step records of the Enrollments added for the job tests (AutomationRunJobsGreetingStepsAlice and the three after it).
+- id: 1010000
+  run_id: 1010000
+  workspace_id: 1
+  step_id: '773dd70f-bb4b-585e-9b46-5d520730b648'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010001
+  run_id: 1010001
+  workspace_id: 1
+  step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010002
+  run_id: 1010002
+  workspace_id: 1
+  step_id: 'c2398f66-473f-4905-9f1a-6cbc18844b90'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010003
+  run_id: 1010003
+  workspace_id: 1
+  step_id: '8cdd0b49-43f8-527f-8de5-aa77c9a36138'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
