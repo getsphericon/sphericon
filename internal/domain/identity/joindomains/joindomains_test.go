@@ -55,7 +55,7 @@ func TestVerifyLosesToAWorkspaceThatVerifiedInBetween(t *testing.T) {
 	record := joindomains.RecordOf(claim)
 	// Only Globex publishes: Acme's hold is stale, so the domain moves to Globex.
 	zone.PublishTXT(t, record.Host, record.Value)
-	env.Bus.Use(hook.If(heldAgainJustBefore, globexVerifies))
+	env.DB.Use(hook.If(heldAgainJustBefore, globexVerifies))
 	s := acting(env, fixtures.GlobexID)
 
 	_, err = m.Verify(t.Context(), s, fixtures.JoinDomainGlobexHeldClaimID)
@@ -143,7 +143,7 @@ func TestVerifyWhoseWriteLosesToAConcurrentVerifyIsRefused(t *testing.T) {
 	require.NoError(t, err)
 	record := joindomains.RecordOf(pending)
 	zone.PublishTXT(t, record.Host, record.Value)
-	env.Bus.Use(hook.If(verifiedOnceJustBefore(), pendingVerifies))
+	env.DB.Use(hook.If(verifiedOnceJustBefore(), pendingVerifies))
 
 	_, err = m.Verify(t.Context(), acting(env, fixtures.AcmeID), pending.ID)
 

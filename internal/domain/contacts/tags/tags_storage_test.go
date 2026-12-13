@@ -24,7 +24,7 @@ import (
 func closedClient(t *testing.T) (*ent.Client, *events.Bus) {
 	t.Helper()
 	sqlDB := testhelper.ClosedDB(t)
-	return entclient.Core.New(sqlDB), events.New(sqlDB, entclient.Core.NewTx, time.Now)
+	return entclient.Core.New(sqlDB), events.New(entclient.Core.New(sqlDB), time.Now)
 }
 
 // A storage failure surfaces as the underlying error: it is never mistaken for a

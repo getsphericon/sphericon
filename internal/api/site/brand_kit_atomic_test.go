@@ -23,7 +23,7 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	s := env.DB.Scoped(fixtures.VandelayID)
 	before := s.EmailTemplate().Query().IDsX(ctx)
 	made := 0
-	env.Bus.Use(func(next entgo.Mutator) entgo.Mutator {
+	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
 			if m.Type() == ent.TypeEmailTemplate {
 				made++

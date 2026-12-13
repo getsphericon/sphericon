@@ -131,7 +131,7 @@ func TestPublishInRunsOnStoredAfterTheCommit(t *testing.T) {
 func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	other := events.New(env.SQLDB, entclient.Core.NewTx, time.Now)
+	other := events.New(entclient.Core.New(env.SQLDB), time.Now)
 
 	refused := func(t *testing.T, in events.InTx) {
 		t.Helper()
@@ -140,6 +140,13 @@ func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 	}
 	t.Run("the pool's client", func(t *testing.T) { refused(t, env.DB) })
 	t.Run("a scope over the pool", func(t *testing.T) { refused(t, env.DB.Scoped(fixtures.AcmeID)) })
+	t.Run("a plain ent.Tx", func(t *testing.T) {
+		tx, err := env.DB.Tx(ctx)
+		require.NoError(t, err)
+		t.Cleanup(func() { _ = tx.Rollback() })
+		refused(t, tx.Client())
+		refused(t, tx.Client().Scoped(fixtures.AcmeID))
+	})
 	t.Run("a transaction of another bus", func(t *testing.T) {
 		require.NoError(t, other.WithinScopedTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
 			refused(t, ts)

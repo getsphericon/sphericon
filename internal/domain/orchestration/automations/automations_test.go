@@ -372,7 +372,7 @@ func TestSavingAnAutomationReadsTheBrandKitOnlyForAStepWithoutStyle(t *testing.T
 	m := testhelper.Module[*automations.Module](env)
 	var mu sync.Mutex
 	kitReads := 0
-	env.Bus.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
+	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			if _, ok := q.(*ent.BrandKitQuery); ok {
 				mu.Lock()

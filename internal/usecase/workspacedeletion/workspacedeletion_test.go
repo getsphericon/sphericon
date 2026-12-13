@@ -76,7 +76,7 @@ func TestAnEraseThatLosesToARestoreIsFinishedWithoutATombstone(t *testing.T) {
 	env, m := setup(t)
 	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
 	name := initech(t, env).Name
-	env.Bus.Use(hook.If(restoredJustBefore, tombstoneWrite))
+	env.DB.Use(hook.If(restoredJustBefore, tombstoneWrite))
 
 	erased, err := m.EraseDue(t.Context())
 
@@ -95,7 +95,7 @@ func TestAWorkspaceWhoseEraseFailsDoesNotStopTheOthers(t *testing.T) {
 	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
 	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-testhelper.DeletionWindow-time.Hour))
 	down := errors.New("contacts down")
-	env.Bus.Use(failingDeleteOf(fixtures.ContactErasableID, down))
+	env.DB.Use(failingDeleteOf(fixtures.ContactErasableID, down))
 
 	erased, err := m.EraseDue(t.Context())
 
@@ -130,7 +130,7 @@ func TestAnEraseThatNeverSettlesWritesNoTombstone(t *testing.T) {
 	env, m := setup(t)
 	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
 	var written []int64
-	env.Bus.Use(writeEventAfterEventDelete(&written))
+	env.DB.Use(writeEventAfterEventDelete(&written))
 
 	erased, err := m.EraseDue(t.Context())
 

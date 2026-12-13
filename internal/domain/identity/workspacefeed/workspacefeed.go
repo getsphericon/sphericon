@@ -5,11 +5,10 @@
 // (ee/domain/insights/workspaceoversight), so what a caller saved as its cursor always names a place in the
 // order of changes.
 //
-// Two ent hooks keep it so no write path can forget it. Hook runs on every transaction
-// client (the event bus's): the change and its position commit together, in the order
-// the positions were taken. Guard runs on the plain client (internal/app/entclient) and refuses
-// a change to the feed outside a transaction, where the position would be a separate
-// statement that a crash loses and a concurrent change commits out of order. The hook
+// An ent hook keeps it so no write path can forget it (Hook, on the application's client:
+// internal/app/entclient). In a transaction, the change and its position commit together, in the
+// order the positions were taken. Outside one it refuses the change, where the position would be
+// a separate statement that a crash loses and a concurrent change commits out of order. The hook
 // reads Memberships of any Workspace to find the one a change belongs to, which is why
 // this package is on the closed list of raw-client packages in docs/architecture/workspace-scoping.md.
 package workspacefeed
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
@@ -35,21 +35,8 @@ import (
 // two locks taken in either order would deadlock.
 const LockKey = 7_204_001
 
-// ErrNeedsTransaction is what Guard returns for a change to the feed made on a client
-// that is not bound to a transaction.
+// ErrNeedsTransaction is what Hook returns for a change to the feed made outside a transaction.
 var ErrNeedsTransaction = errors.New("workspace feed change outside a transaction")
-
-// Guard is the ent hook for a client that is not bound to a transaction: it refuses
-// every mutation that Hook would give a position to. Such a change goes through the
-// event bus's transaction (events.Bus.WithinTx).
-func Guard(next ent.Mutator) ent.Mutator {
-	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if changesFeed(m) {
-			return nil, ErrNeedsTransaction
-		}
-		return next.Mutate(ctx, m)
-	})
-}
 
 // changesFeed reports whether m can change what the feed reports, before looking at
 // any row: Hook narrows it to the Workspaces an owner change actually touches.
@@ -95,9 +82,24 @@ func changesDeletion(m *entclient.WorkspaceMutation) bool {
 	return deleted || erased || m.DiscardedAtCleared() || m.ErasedAtCleared()
 }
 
-// Hook is the ent hook to install on a client bound to a transaction (Client.Use). It
-// is a no-op for every mutation that cannot change what the feed reports.
+// Hook is the ent hook of the application's client (Client.Use): it gives a position to a change
+// to the feed in the transaction the change runs in, and refuses the change outside a transaction.
+// It is a no-op for every mutation that cannot change what the feed reports.
 func Hook(next ent.Mutator) ent.Mutator {
+	position := record(next)
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		if !changesFeed(m) {
+			return next.Mutate(ctx, m)
+		}
+		if _, ok := db.Of(m); !ok {
+			return nil, ErrNeedsTransaction
+		}
+		return position.Mutate(ctx, m)
+	})
+}
+
+// record gives a position to a change to the feed, in the transaction the change runs in.
+func record(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		switch mu := m.(type) {
 		case *entclient.WorkspaceMutation:

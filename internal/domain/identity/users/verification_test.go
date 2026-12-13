@@ -73,7 +73,7 @@ func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 		invitations.InviteInput{Email: fixtures.OutsiderOscarEmail, Role: invitation.RoleAdmin, InvitedBy: fixtures.OwnerJohnID})
 	require.NoError(t, err)
 	inv := issued.Invitation
-	env.Bus.Use(hook.On(firstInsertMember, ent.OpCreate))
+	env.DB.Use(hook.On(firstInsertMember, ent.OpCreate))
 
 	err = acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{SessionEmail: fixtures.OutsiderOscarEmail})
 

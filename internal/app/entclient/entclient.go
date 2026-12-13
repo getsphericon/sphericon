@@ -1,9 +1,10 @@
-// Package entclient builds every ent client of the application, with every hook a client carries
-// (ADR 0107): the ones a write needs to move another module's log in its own transaction (the
-// Workspace and User feeds, the Tracking host log, and the Enterprise Edition's Usage peak). Each
-// such hook comes with a guard: a client bound to a transaction runs the hooks, any other client
-// runs the guards, which refuse the change the hook would record. It is the wiring's, so the
-// database package knows none of those modules, and the core none of the Edition's.
+// Package entclient builds the ent client of the application, with every hook it carries (ADR
+// 0107): the ones a write needs to move another module's log in its own transaction (the Workspace
+// and User feeds, the Tracking host log, and the Enterprise Edition's Usage peak). Each such hook
+// records the change in the transaction the write runs in, and refuses it outside a transaction.
+// The client runs over the application's driver (db.Driver), so each of its transactions is the
+// application's. It is the wiring's, so the database package knows none of those modules, and the
+// core none of the Edition's.
 package entclient
 
 import (
@@ -14,72 +15,49 @@ import (
 	"slices"
 
 	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
-// Clients builds the ent clients of one Instance: the core's recorded logs, then the Enterprise
-// Edition's it was made WithEdition. The application builds one (internal/app) and the test
-// harness builds its own clients through that one.
+// Clients builds the ent client of one Instance: with the core's recorded logs, then the
+// Enterprise Edition's it was made WithEdition. The application builds one (internal/app) and the
+// test harness builds its own clients through that one.
 type Clients struct {
-	logs []recordedLog
+	// logs are the hooks of the logs a write moves in its own transaction.
+	logs []ent.Hook
 }
 
-// recordedLog is a log a write moves in its own transaction: the hook a client bound to a
-// transaction runs, and the guard any other client runs in its place.
-type recordedLog struct{ hook, guard ent.Hook }
-
-// coreLogs are the core's recorded logs: the Workspace and User feeds and the Tracking host log.
-var coreLogs = []recordedLog{
-	{workspacefeed.Hook, workspacefeed.Guard},
-	{usertombstones.Hook, usertombstones.Guard},
-	{trackinghostchanges.Hook, trackinghostchanges.Guard},
-}
+// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds and the Tracking
+// host log.
+var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook}
 
 // Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
 var Core = Clients{logs: coreLogs}
 
 // WithEdition is the clients that carry the Enterprise Edition's recorded logs with the core's,
-// as ee.Hooks returns them: its hooks and their guards, the guard of each hook at the same index.
-func WithEdition(hooks, guards []ent.Hook) (Clients, error) {
-	if len(hooks) != len(guards) {
-		return Clients{}, fmt.Errorf("entclient: the Edition gives %d hooks and %d guards; each hook needs its guard", len(hooks), len(guards))
-	}
-	logs := slices.Clone(coreLogs)
-	for k := range hooks {
-		logs = append(logs, recordedLog{hooks[k], guards[k]})
-	}
-	return Clients{logs: logs}, nil
+// as ee.Hooks returns them.
+func WithEdition(hooks ...ent.Hook) Clients {
+	return Clients{logs: append(slices.Clone(coreLogs), hooks...)}
 }
 
-// New is the plain client: it refuses a change a hook would record (a Workspace or User feed
-// change, a Tracking host change, a change of the Usage peak), which is made only inside a
-// transaction (events.Bus.WithinTx).
+// New is the application's client over the pool. A change a hook records (a Workspace or User feed
+// change, a Tracking host change, a change of the Usage peak) is made only inside a transaction:
+// client.Tx, or a transaction of the bus (events.Bus.WithinTx).
 func (c Clients) New(sqlDB *sql.DB) *ent.Client {
-	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
-	client.Use(Revision)
-	for _, l := range c.logs {
-		client.Use(l.guard)
-	}
-	client.Use(unchanged)
-	return client
+	return c.over(db.NewDriver(sqlDB))
 }
 
-// NewTx is a client over a driver that runs inside one transaction (the events bus's, which
-// events.New is given it for): it carries the hooks where New only guards them. Every client
-// bound to a transaction is built here, so the two kinds of client keep the same hooks.
-func (c Clients) NewTx(drv dialect.Driver) *ent.Client {
+// over is the application's client over drv.
+func (c Clients) over(drv dialect.Driver) *ent.Client {
 	client := ent.NewClient(ent.Driver(drv))
 	client.Use(Revision)
-	for _, l := range c.logs {
-		client.Use(l.hook)
-	}
+	client.Use(c.logs...)
 	client.Use(unchanged)
 	return client
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -101,27 +102,8 @@ func (w *preCommit) Run(context.Context) error {
 	return w.err
 }
 
-// Work registered under one key runs once, right before the transaction commits, however many
-// writes registered it.
-func TestWithinTxRunsWorkRegisteredUnderAKeyOnceBeforeCommit(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	work := &preCommit{}
-
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		for range 3 {
-			_, ok := tx.BeforeCommit("key", func() ent.PreCommit { return work })
-			require.True(t, ok, "the bus's transaction runs work before it commits")
-		}
-		assert.Zero(t, work.runs, "nothing runs before the body returns")
-		return nil
-	})
-
-	require.NoError(t, err)
-	assert.Equal(t, 1, work.runs)
-}
-
-// Work that fails before the commit rolls the transaction back.
+// Work that fails before the commit rolls the bus's transaction back, and WithinTx returns its
+// error.
 func TestWithinTxRollsBackWhenWorkBeforeCommitFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -130,7 +112,9 @@ func TestWithinTxRollsBackWhenWorkBeforeCommitFails(t *testing.T) {
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		// test writes: the rollback of this write is the subject
 		tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
-		tx.BeforeCommit("key", func() ent.PreCommit { return &preCommit{err: boom} })
+		u, ok := tx.Underlying()
+		require.True(t, ok)
+		u.(*db.Tx).BeforeCommit("key", func() db.PreCommit { return &preCommit{err: boom} })
 		return nil
 	})
 

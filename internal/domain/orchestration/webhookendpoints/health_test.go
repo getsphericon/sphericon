@@ -139,14 +139,13 @@ func pauseFirstHealthWrites(ready chan<- struct{}, resume <-chan struct{}) ent.H
 func TestConcurrentCurrentGenerationResultsAreBothCounted(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	scope := env.DB.Scoped(fixtures.AcmeID)
-	bus := env.Bus
 	mod := testhelper.Module[*webhookendpoints.Module](env)
 	inFlight, err := scope.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(t.Context())
 	require.NoError(t, err)
 	ready, resume := make(chan struct{}, 2), make(chan struct{})
 	release := sync.OnceFunc(func() { close(resume) })
 	t.Cleanup(release)
-	bus.Use(pauseFirstHealthWrites(ready, resume))
+	env.DB.Use(pauseFirstHealthWrites(ready, resume))
 	results := make(chan error, 2)
 	for range 2 {
 		go func() {
@@ -185,7 +184,7 @@ func TestAnOwnerResetRollsBackItsGenerationWithItsHealthWrite(t *testing.T) {
 	r.record(status(http.StatusServiceUnavailable))
 	before := r.endpoint()
 	fault := errors.New("owner update unavailable")
-	r.env.Bus.Use(refuseEnable(fault))
+	r.env.DB.Use(refuseEnable(fault))
 
 	_, err := r.mod.Update(t.Context(), r.scope(), before.ID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(t.Context(), t, r.scope(), before.ID)), Enabled: patch.Set(true)})
 
@@ -229,7 +228,7 @@ func TestADeliveryThatMeetsAnOwnerDisableLeavesTheRun(t *testing.T) {
 	ready, resume := make(chan struct{}, 2), make(chan struct{})
 	release := sync.OnceFunc(func() { close(resume) })
 	t.Cleanup(release)
-	env.Bus.Use(pauseFirstHealthWrites(ready, resume))
+	env.DB.Use(pauseFirstHealthWrites(ready, resume))
 	result := make(chan error, 1)
 	go func() {
 		result <- mod.RecordDelivery(t.Context(), scope, inFlight, status(http.StatusServiceUnavailable))

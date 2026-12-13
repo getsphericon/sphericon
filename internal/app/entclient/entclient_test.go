@@ -202,7 +202,7 @@ func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
 	ctx := t.Context()
 	var statements []string
 	// A client with the application's hooks over a driver that logs each statement.
-	client := entclient.Core.NewTx(dialect.DebugWithContext(entsql.OpenDB(dialect.Postgres, env.SQLDB), func(_ context.Context, v ...any) {
+	client := entclient.Core.Over(dialect.DebugWithContext(entsql.OpenDB(dialect.Postgres, env.SQLDB), func(_ context.Context, v ...any) {
 		if _, query, ok := strings.Cut(fmt.Sprint(v...), "query="); ok {
 			statements = append(statements, query)
 		}

@@ -117,7 +117,7 @@ func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
 	env.DB.Workspace.UpdateOneID(fixtures.KramericaID).SetAbuseExempt(false).ExecX(t.Context())
 	// The suspension is written in a transaction of the bus, whose client runs the bus's hooks.
-	env.Bus.Use(failingRows(ent.TypeWorkspace, fixtures.KramericaID))
+	env.DB.Use(failingRows(ent.TypeWorkspace, fixtures.KramericaID))
 	kind := jobs.WorkspaceAbuseDetectionArgs{}.Kind()
 
 	tick(t, env, jobs.AbuseDetectionArgs{})

@@ -372,12 +372,12 @@ var infraPackage = do.Package(
 		}
 		return Database{DB: database}, nil
 	}),
-	// The one builder of the Instance's ent clients, with the core's hooks and the Edition's
-	// (ADR 0107): the long-lived client, the event bus's transaction client and the test
+	// The one builder of the Instance's ent client, with the core's hooks and the Edition's
+	// (ADR 0107): the long-lived client, whose transactions the event bus opens, and the test
 	// harness's clients are all built through it. It needs only the License and the clock, so
 	// the bus, which the Edition is built over, can take it.
 	do.Lazy(func(i do.Injector) (entclient.Clients, error) {
-		return entclient.WithEdition(ee.Hooks(do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i)))
+		return entclient.WithEdition(ee.Hooks(do.MustInvoke[*licensekey.License](i), do.MustInvoke[Clock](i))...), nil
 	}),
 	// Closing the long-lived client would close the pool under Database, which shuts down after
 	// it, so it needs no Shutdown of its own.
@@ -430,9 +430,8 @@ var infraPackage = do.Package(
 	// Channel stops react over this bus, so the consent modules their reaction runs in are built with
 	// it, here, and the container hands out these same ones.
 	do.Lazy(func(i do.Injector) (*consentBus, error) {
-		database := do.MustInvoke[Database](i)
 		clock := do.MustInvoke[Clock](i)
-		bus := events.New(database.DB, do.MustInvoke[entclient.Clients](i).NewTx, clock)
+		bus := events.New(do.MustInvoke[*ent.Client](i), clock)
 		bus.UseJobs(do.MustInvoke[*river.Client[*sql.Tx]](i))
 		unsubs := unsubscribes.New()
 		confs := confirmations.New(bus, unsubs, clock)

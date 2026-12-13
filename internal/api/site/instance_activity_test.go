@@ -216,7 +216,7 @@ func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testi
 	start := soleActivityEvent(t, env, reader, fixtures.AcmeID, startAction)
 
 	failProof := true
-	env.Bus.Use(hook.If(hook.FixedError(errors.New("failed to write proof Event")), func(_ context.Context, m ent.Mutation) bool {
+	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write proof Event")), func(_ context.Context, m ent.Mutation) bool {
 		action, _ := m.Field(event.FieldAction)
 		return failProof && m.Type() == ent.TypeEvent && action == proofAction
 	}))

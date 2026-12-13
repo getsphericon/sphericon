@@ -44,7 +44,7 @@ func onOutboundMutation(env *testhelper.TestEnv, fn func(ctx context.Context, m 
 		})
 	}
 	env.DB.OutboundMessage.Use(hook)
-	env.Bus.Use(hook)
+	env.DB.Use(hook)
 }
 
 // cancelingSenders resolves the sender but cancels the context on the way, so the
@@ -485,7 +485,7 @@ func TestClaimErrors(t *testing.T) {
 			})
 		})
 		env.DB.OutboundMessage.Intercept(lag)
-		env.Bus.Intercept(lag) // the claim's re-read runs in its transaction
+		env.DB.Intercept(lag) // the claim's re-read runs in its transaction
 		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:findfail", "a@example.com"))
 		assert.ErrorContains(t, err, "replica lag")
 	})

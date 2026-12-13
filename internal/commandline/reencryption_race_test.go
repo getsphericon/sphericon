@@ -149,7 +149,7 @@ func TestReencryptDuringAnEditLeavesTheDraftToTheNextRun(t *testing.T) {
 	var during []secrets.Count
 	// The edit has read the draft under the Workspace's lock and is about to write it.
 	raced := false
-	env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if v, ok := m.(*ent.RuleVersionMutation); ok && !raced {
 				if id, ok := v.ID(); ok && id == draft.ID {

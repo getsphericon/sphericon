@@ -5,11 +5,10 @@
 // both because its record stopped resolving or its row was deleted) is one row of
 // tracking_host_changes, so a removal is never silence.
 //
-// Two ent hooks keep it so no write path can forget it, the same pair as
-// internal/domain/identity/workspacefeed. Hook runs on every transaction client (the event bus's): the
-// change and its log row commit together, in the order the positions were taken. Guard
-// runs on the plain client (internal/app/entclient) and refuses a change to a host outside a
-// transaction, where the log row would be a separate statement that a crash loses.
+// An ent hook keeps it so no write path can forget it, as in internal/domain/identity/workspacefeed
+// (Hook, on the application's client: internal/app/entclient). In a transaction, the change and its
+// log row commit together, in the order the positions were taken. Outside one it refuses the change
+// to a host, where the log row would be a separate statement that a crash loses.
 // The hook reads the Tracking domains a change touches by id, across Workspaces for a bulk
 // write, which is why this package is on the closed list of raw-client packages in
 // docs/architecture/workspace-scoping.md.
@@ -27,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
@@ -35,21 +35,8 @@ import (
 // an entry committed below it.
 const lockKey = 7_204_002
 
-// ErrNeedsTransaction is what Guard returns for a change to a host made on a client
-// that is not bound to a transaction.
+// ErrNeedsTransaction is what Hook returns for a change to a host made outside a transaction.
 var ErrNeedsTransaction = errors.New("tracking host change outside a transaction")
-
-// Guard is the ent hook for a client that is not bound to a transaction: it refuses
-// every mutation that Hook would log. Such a change goes through the event bus's
-// transaction (events.Bus.WithinTx).
-func Guard(next ent.Mutator) ent.Mutator {
-	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if changesHosts(m) {
-			return nil, ErrNeedsTransaction
-		}
-		return next.Mutate(ctx, m)
-	})
-}
 
 // changesHosts reports whether m can change what the log reports, before looking at
 // any row: Hook narrows it to the rows whose host actually changes. The host and the
@@ -70,9 +57,24 @@ func changesHosts(m ent.Mutation) bool {
 	return mu.Op().Is(ent.OpDelete | ent.OpDeleteOne)
 }
 
-// Hook is the ent hook to install on a client bound to a transaction (Client.Use). It
-// is a no-op for every mutation that cannot change what the log reports.
+// Hook is the ent hook of the application's client (Client.Use): it logs a change to a host in the
+// transaction the change runs in, and refuses the change outside a transaction. It is a no-op for
+// every mutation that cannot change what the log reports.
 func Hook(next ent.Mutator) ent.Mutator {
+	log := logChange(next)
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		if !changesHosts(m) {
+			return next.Mutate(ctx, m)
+		}
+		if _, ok := db.Of(m); !ok {
+			return nil, ErrNeedsTransaction
+		}
+		return log.Mutate(ctx, m)
+	})
+}
+
+// logChange logs a change to a host, in the transaction the change runs in.
+func logChange(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		mu, ok := m.(*entclient.TrackingDomainMutation)
 		if !ok || !changesHosts(m) {

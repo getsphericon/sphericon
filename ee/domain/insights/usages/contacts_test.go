@@ -153,18 +153,37 @@ func TestAPlainClientRefusesAContactChangeThatCanMoveThePeak(t *testing.T) {
 	env, _, _ := contactsEnv(t, at(2027, time.February, 10, 12))
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
-	// test writes: the guard refuses this Contact write before it reaches the table
+	// test writes: the hook refuses this Contact write before it reaches the table
 	require.ErrorIs(t, acme.Contact().Create().SetSource(contact.SourceManual).SetEmail("plain@example.com").Exec(t.Context()), usages.ErrNeedsTransaction)
 	require.ErrorIs(t, acme.Contact().UpdateOneID(fixtures.ContactAliceID).SetEmail("alice-new@example.com").Exec(t.Context()), usages.ErrNeedsTransaction)
 	require.ErrorIs(t, acme.Contact().UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(t.Context()), usages.ErrNeedsTransaction)
 	require.ErrorIs(t, acme.Contact().DeleteOneID(fixtures.ContactBobID).Exec(t.Context()), usages.ErrNeedsTransaction)
 }
 
+// The peak moves in whatever transaction the Contact change runs in, not only the bus's: once per
+// Workspace, right before that transaction commits.
+func TestContactsPeakIsRaisedInAPlainTransaction(t *testing.T) {
+	now := at(2027, time.February, 10, 12)
+	env, _, base := contactsEnv(t, now)
+	tx, err := env.DB.Tx(t.Context())
+	require.NoError(t, err)
+
+	for _, email := range []string{"tx-a@example.com", "tx-b@example.com"} {
+		// test writes: the contacts-peak hook fires on this Contact write
+		require.NoError(t, tx.Client().Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context()))
+	}
+	require.NoError(t, tx.Commit())
+
+	refreshAt(t, env, now.Add(time.Hour))
+	f := figureOf(t, env, feb, usages.Contacts)
+	assert.Equal(t, base+2, f.Value)
+}
+
 func TestAPlainClientLetsAContactChangeThatCannotMoveThePeakThrough(t *testing.T) {
 	env, _, _ := contactsEnv(t, at(2027, time.February, 10, 12))
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
-	// test writes: an anonymous Contact and a name change, which the guard lets through
+	// test writes: an anonymous Contact and a name change, which the hook lets through
 	require.NoError(t, acme.Contact().Create().SetSource(contact.SourceManual).SetSubjectID("anonymous-"+t.Name()).Exec(t.Context()))
 	require.NoError(t, acme.Contact().UpdateOneID(fixtures.ContactAliceID).SetFirstName("Alicia").Exec(t.Context()))
 }
@@ -172,7 +191,7 @@ func TestAPlainClientLetsAContactChangeThatCannotMoveThePeakThrough(t *testing.T
 func TestAPlainClientRefusesNoContactChangeWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 
-	// test writes: without the license there is no peak, so the guard lets the write through
+	// test writes: without the license there is no peak, so the hook lets the write through
 	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("unlicensed@example.com").Exec(t.Context()))
 }
 

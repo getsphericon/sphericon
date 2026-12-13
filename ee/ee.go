@@ -150,13 +150,11 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 }
 
 // Hooks are the Edition's ent hooks for a license and a clock, which internal/app/entclient
-// installs with the core's (entclient.WithEdition): hooks on a client bound to a transaction,
-// and guards, which refuse the change a hook would record, on any other; the guard of each hook
-// is at the same index. The one pair keeps the
-// contacts peak of Usage as Contacts change (ADR 0009). Each hook is a no-op without the
-// `staff` license.
-func Hooks(lic *licensekey.License, now func() time.Time) (hooks, guards []entgo.Hook) {
-	return []entgo.Hook{usages.Hook(lic, now)}, []entgo.Hook{usages.Guard(lic)}
+// installs with the core's (entclient.WithEdition). The one hook keeps the contacts peak of Usage
+// as Contacts change (ADR 0009), and refuses such a change outside a transaction. It is a no-op
+// without the `staff` license.
+func Hooks(lic *licensekey.License, now func() time.Time) []entgo.Hook {
+	return []entgo.Hook{usages.Hook(lic, now)}
 }
 
 // SecretSweeps are the Edition's columns of stored secrets, which the Secret re-encryption sweeps

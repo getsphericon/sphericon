@@ -30,7 +30,7 @@ func TestCreateRefusesASecondTestInbox(t *testing.T) {
 // that clear breaks the index that keeps one default per channel.
 func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Bus.Use(defaultSavedJustBefore())
+	env.DB.Use(defaultSavedJustBefore())
 
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",

@@ -1,0 +1,143 @@
+package db
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"sync"
+
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
+
+	"github.com/getsphericon/sphericon/ent"
+)
+
+// Driver is the application's ent driver: ent's driver over the pool, whose transactions are the
+// application's (Tx). It is the decoration of dialect.Driver that ent points to for what a
+// transaction carries beyond ent's own (ent/ent#3583); ent's Tx, its savepoints and its commit
+// hooks run on it unchanged.
+type Driver struct {
+	*entsql.Driver
+}
+
+// NewDriver is the application's driver over the pool.
+func NewDriver(pool *sql.DB) *Driver {
+	return &Driver{Driver: entsql.OpenDB(dialect.Postgres, pool)}
+}
+
+// Tx begins the application's transaction: what ent's Client.Tx calls.
+func (d *Driver) Tx(ctx context.Context) (dialect.Tx, error) {
+	return d.BeginTx(ctx, nil)
+}
+
+// BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls.
+func (d *Driver) BeginTx(ctx context.Context, opts *sql.TxOptions) (dialect.Tx, error) {
+	tx, err := d.Driver.BeginTx(ctx, opts)
+	if err != nil {
+		return nil, err
+	}
+	return &Tx{Tx: tx.(*entsql.Tx), ctx: ctx}, nil
+}
+
+// PreCommit is work a transaction does once, right before it commits.
+type PreCommit interface {
+	Run(ctx context.Context) error
+}
+
+// Tx is the application's transaction, an ent.Tx's underlying one (ent.Tx.Underlying): ent's
+// transaction on the pool, which also runs work right before it commits (BeforeCommit) and holds
+// values bound to it (Bind).
+type Tx struct {
+	// Tx is ent's transaction, whose ExecContext and QueryContext ent's Client reaches through it.
+	*entsql.Tx
+	// ctx is the context the transaction began with, which the work before the commit runs in.
+	ctx context.Context
+
+	mu sync.Mutex
+	// work is the work registered by BeforeCommit, in order, and byKey the same work by key.
+	work  []PreCommit
+	byKey map[any]PreCommit
+	bound map[any]any
+}
+
+// Of is the application's transaction m runs in; ok is false for a mutation outside a transaction.
+func Of(m ent.Mutation) (_ *Tx, ok bool) {
+	txm, ok := m.(interface{ Tx() (*ent.Tx, error) })
+	if !ok {
+		return nil, false
+	}
+	tx, err := txm.Tx()
+	if err != nil {
+		return nil, false
+	}
+	t, ok := tx.Underlying().(*Tx)
+	return t, ok
+}
+
+// SQL is the *sql.Tx the transaction runs on, for a library that inserts in it (River's InsertTx).
+func (t *Tx) SQL() *sql.Tx {
+	return t.Tx.Tx.(*sql.Tx)
+}
+
+// BeforeCommit registers what mk makes to run right before the transaction commits, unless work is
+// registered under key already, and returns the work under key: a transaction that changes many
+// rows does the work once.
+func (t *Tx) BeforeCommit(key any, mk func() PreCommit) PreCommit {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if w, ok := t.byKey[key]; ok {
+		return w
+	}
+	if t.byKey == nil {
+		t.byKey = map[any]PreCommit{}
+	}
+	w := mk()
+	t.byKey[key] = w
+	t.work = append(t.work, w)
+	return w
+}
+
+// Bind binds v to the transaction under key.
+func (t *Tx) Bind(key, v any) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.bound == nil {
+		t.bound = map[any]any{}
+	}
+	t.bound[key] = v
+}
+
+// Bound is the value bound to the transaction under key; ok is false when none is.
+func (t *Tx) Bound(key any) (_ any, ok bool) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	v, ok := t.bound[key]
+	return v, ok
+}
+
+// Commit runs the work registered before the commit, then commits. A failure of the work rolls
+// the transaction back and is returned, as database/sql leaves a transaction whose commit failed.
+func (t *Tx) Commit() error {
+	if err := t.runBeforeCommit(); err != nil {
+		return errors.Join(err, t.Tx.Rollback())
+	}
+	return t.Tx.Commit()
+}
+
+// runBeforeCommit runs the registered work in order, including what the work itself registers; the
+// first error stops it.
+func (t *Tx) runBeforeCommit() error {
+	for i := 0; ; i++ {
+		t.mu.Lock()
+		if i >= len(t.work) {
+			t.mu.Unlock()
+			return nil
+		}
+		w := t.work[i]
+		t.mu.Unlock()
+		if err := w.Run(t.ctx); err != nil {
+			return fmt.Errorf("before commit: %w", err)
+		}
+	}
+}

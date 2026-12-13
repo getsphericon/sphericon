@@ -3,6 +3,7 @@ package usertombstones_test
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -39,4 +40,20 @@ func TestPlainClientRefusesAChangeToTheUserFeed(t *testing.T) {
 
 	err = client.SignupItem.UpdateOneID(fixtures.OperatorNewsID).SetMailingsConsent(true).Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
+}
+
+// A change to the feed takes its position in whatever transaction it runs in, not only the
+// bus's: the change and its position commit together.
+func TestAChangeInAnyTransactionTakesAUserFeedPosition(t *testing.T) {
+	client := testhelper.Setup(t).DB
+	ctx := t.Context()
+	before := client.User.GetX(ctx, fixtures.OutsiderOscarID).FeedPosition
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+
+	require.NoError(t, tx.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(ctx))
+	require.NoError(t, tx.Commit())
+
+	after := client.User.GetX(ctx, fixtures.OutsiderOscarID).FeedPosition
+	assert.Greater(t, after, before)
 }

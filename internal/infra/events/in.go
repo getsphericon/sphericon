@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 
+	"entgo.io/ent/dialect"
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
@@ -20,10 +22,10 @@ var ErrNotInBusTx = errors.New("events: the client is not bound to a transaction
 // not an Erasure's (WithinScopedPurgeTx): no other transaction purges the queues.
 var ErrNotPurging = errors.New("events: the scope is not bound to a purging transaction")
 
-// InTx is a client bound to a transaction: the *ent.Client a Within… method hands out, and the
-// *ent.Scoped, *ent.WorkspaceLocked and *ent.DestinationLocked bound to it.
+// InTx is a client that may run in a transaction: the *ent.Client a Within… method hands out, and
+// the *ent.Scoped, *ent.WorkspaceLocked and *ent.DestinationLocked bound to it.
 type InTx interface {
-	TxDriver() (ent.TxBound, bool)
+	Underlying() (dialect.Tx, bool)
 }
 
 // PublishIn publishes ev in the transaction in is bound to, through that transaction's own
@@ -46,7 +48,7 @@ func (b *Bus) LockIn(ctx context.Context, in InTx, key int64) error {
 	if err != nil {
 		return err
 	}
-	return postgres.LockTx(ctx, pub.tx, key)
+	return postgres.LockTx(ctx, pub.client, key)
 }
 
 // RecordAuditIn records the explicit Audit entry in the transaction in is bound to: RecordAudit
@@ -101,23 +103,20 @@ func (b *Bus) PurgingIn(in InTx) (PurgingPublisher, error) {
 	return pub, nil
 }
 
-// publisherOf recovers the publisher Bus.within built for the transaction in is bound to.
+// publisherOf recovers the publisher Bus.within bound to the transaction in runs in, under the bus
+// itself: a client on the pool, in a plain ent.Tx or in another bus's transaction finds none.
 func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {
-	p, err := transactionPublisher(in)
-	if err != nil || p.bus != b {
-		return nil, ErrNotInBusTx
-	}
-	return p, nil
-}
-
-func transactionPublisher(in InTx) (*txPublisher, error) {
-	d, ok := in.TxDriver()
+	u, ok := in.Underlying()
 	if !ok {
 		return nil, ErrNotInBusTx
 	}
-	drv, ok := d.(*txDriver)
-	if !ok || drv.pub == nil {
+	tx, ok := u.(*db.Tx)
+	if !ok {
 		return nil, ErrNotInBusTx
 	}
-	return drv.pub, nil
+	v, ok := tx.Bound(b)
+	if !ok {
+		return nil, ErrNotInBusTx
+	}
+	return v.(*txPublisher), nil
 }

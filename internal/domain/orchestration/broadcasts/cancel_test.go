@@ -172,7 +172,7 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 // over what Cancel answered.
 func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelled) {
 	claimed, done := false, false
-	d.env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	d.env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			v, err := next.Mutate(ctx, m)
 			claimed = claimed || (err == nil && m.Op().Is(ent.OpCreate) && m.Type() == ent.TypeOutboundMessage)

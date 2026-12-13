@@ -57,16 +57,17 @@ func measureContacts(ctx context.Context, s *ent.Scoped, p Period, open bool, pr
 	return n, nil
 }
 
-// ErrNeedsTransaction is what Guard returns for a Contact change that can move the contacts peak,
-// made on a client that is not bound to a transaction.
+// ErrNeedsTransaction is what Hook returns for a Contact change that can move the contacts peak,
+// made outside a transaction.
 var ErrNeedsTransaction = errors.New("contact change outside a transaction")
 
 // Hook is the ent hook that keeps the contacts peak as Contacts change, because a peak
-// cannot be rebuilt afterwards. internal/app/entclient installs it on every client bound to a
-// transaction (the event bus's), and Guard on every other one. Without the `staff` license
-// the returned hook hands every mutation straight on.
+// cannot be rebuilt afterwards. internal/app/entclient installs it on the application's client. It
+// refuses such a change outside a transaction, where the peak would move in a statement of its own
+// that a crash loses, or not at all. Without the `staff` license the returned hook hands every
+// mutation straight on.
 //
-// The peak is raised right before the transaction commits (ent.Client.BeforeCommit), once per
+// The peak is raised right before the transaction commits (db.Tx.BeforeCommit), once per
 // Workspace however many Contacts the transaction changed, to the count it then sees: after every
 // write of the transaction took its row locks, so the lock the count takes (PeakLock) never waits
 // behind them. A mutation that lowers the count (a delete, an email cleared) first counts the
@@ -82,6 +83,10 @@ func Hook(lic *licensekey.License, now func() time.Time) entgo.Hook {
 			if !ok || !movesPeak(mu) {
 				return next.Mutate(ctx, m)
 			}
+			tx, ok := db.Of(m)
+			if !ok {
+				return nil, ErrNeedsTransaction
+			}
 			before, after, err := affected(ctx, mu)
 			if err != nil {
 				return nil, err
@@ -92,7 +97,7 @@ func Hook(lic *licensekey.License, now func() time.Time) entgo.Hook {
 				if err != nil {
 					return nil, fmt.Errorf("count contacts: %w", err)
 				}
-				if err := track(c, now, id, n); err != nil {
+				if err := track(tx, c, now, id, n); err != nil {
 					return nil, err
 				}
 			}
@@ -101,29 +106,11 @@ func Hook(lic *licensekey.License, now func() time.Time) entgo.Hook {
 				return v, err
 			}
 			for _, id := range after {
-				if err := track(c, now, id, 0); err != nil {
+				if err := track(tx, c, now, id, 0); err != nil {
 					return v, err
 				}
 			}
 			return v, nil
-		})
-	}
-}
-
-// Guard is the ent hook for a client that is not bound to a transaction: it refuses every
-// Contact change Hook would record, where the peak would move in a statement of its own that a
-// crash loses, or not at all. Such a change goes through the event bus's transaction
-// (events.Bus.WithinTx). Without the `staff` license there is no peak, and it refuses nothing.
-func Guard(lic *licensekey.License) entgo.Hook {
-	return func(next entgo.Mutator) entgo.Mutator {
-		if !lic.Has(licensekey.FeatureStaff) {
-			return next
-		}
-		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
-			if mu, ok := m.(*ent.ContactMutation); ok && movesPeak(mu) {
-				return nil, ErrNeedsTransaction
-			}
-			return next.Mutate(ctx, m)
 		})
 	}
 }
@@ -188,7 +175,7 @@ func workspacesOf(ctx context.Context, mu *ent.ContactMutation, identifiedOnly b
 // counted and raised under.
 const PeakLock = "contacts-peak"
 
-// peakKey is the key a transaction registers a Workspace's peak under (ent.Client.BeforeCommit).
+// peakKey is the key a transaction registers a Workspace's peak under (db.Tx.BeforeCommit).
 type peakKey struct{ workspaceID int64 }
 
 // peak is the contacts peak a transaction raises for one Workspace right before it commits.
@@ -204,16 +191,12 @@ func (p *peak) Run(ctx context.Context) error {
 	return raise(ctx, p.client, p.now(), p.workspaceID, p.floor)
 }
 
-// track has the Workspace's peak raised, to at least floor, right before c's transaction commits.
-// Hook runs only on the bus's transaction client, which runs such work; any other client is a
-// wiring error.
-func track(c *ent.Client, now func() time.Time, workspaceID, floor int64) error {
-	w, ok := c.BeforeCommit(peakKey{workspaceID}, func() ent.PreCommit {
+// track has the Workspace's peak raised, to at least floor, right before tx commits; c is the
+// client of tx.
+func track(tx *db.Tx, c *ent.Client, now func() time.Time, workspaceID, floor int64) error {
+	w := tx.BeforeCommit(peakKey{workspaceID}, func() db.PreCommit {
 		return &peak{client: c, now: now, workspaceID: workspaceID}
 	})
-	if !ok {
-		return fmt.Errorf("contacts peak of workspace %d: the client's transaction runs no work before its commit", workspaceID)
-	}
 	p, ok := w.(*peak)
 	if !ok {
 		return fmt.Errorf("contacts peak of workspace %d: registered as %T", workspaceID, w)

@@ -4,6 +4,10 @@ status: accepted
 
 # A domain module checks every input to its writes
 
+> **Amended by [[0241-every-transaction-is-ents-and-carries-what-the-application-needs]]:** a hook that
+> moves another module's log has no guard; it records the change in any transaction and refuses it
+> outside one.
+
 > Refines [[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: it gave a
 > domain module "the rules of its own rows"; this says that no caller holds one of them for it.
 
@@ -100,7 +104,7 @@ caller remembered it:
   the Workspace and User feeds, the Tracking host log and the Usage peak.
   - `entclient` installs every one of them, the Enterprise Edition's included, which it takes as a
     parameter.
-  - Each hook has a guard that refuses the change on a client outside a transaction.
+  - Each hook refuses the change outside a transaction (ADR 0241).
 - **Two checks hold the rule:**
   - An analyzer refuses a reference to another package's refusal sentinel outside `errors.Is`, so a
     module cannot refuse on another's behalf with the owner's own words.

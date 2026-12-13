@@ -213,7 +213,7 @@ func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-testhelper.DeletionWindow-time.Hour))
 	// The erase deletes in transactions of the bus, whose client runs the bus's hooks only.
 	var written []int64
-	env.Bus.Use(writeEventAfterContactDelete(&written))
+	env.DB.Use(writeEventAfterContactDelete(&written))
 
 	runErase(t, env)
 

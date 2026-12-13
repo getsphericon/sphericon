@@ -21,6 +21,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -446,7 +447,9 @@ func rollbackDomainVerificationHook(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		if domain, ok := m.(*ent.SendingDomainMutation); ok {
 			if _, verified := domain.VerifiedAt(); verified {
-				domain.Client().BeforeCommit(rollbackDomainVerification{}, func() ent.PreCommit { return rollbackDomainVerification{} })
+				if tx, ok := db.Of(m); ok {
+					tx.BeforeCommit(rollbackDomainVerification{}, func() db.PreCommit { return rollbackDomainVerification{} })
+				}
 			}
 		}
 		return next.Mutate(ctx, m)
@@ -457,7 +460,7 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	zone := dnstest.NewZone(t)
 	h := newHarness(t, testhelper.WithTXTLookup(zone.LookupTXT))
 	testhelper.SetActivityDestination(t, h.console(t), fixtures.AcmeID)
-	h.env.Bus.Use(rollbackDomainVerificationHook)
+	h.env.DB.Use(rollbackDomainVerificationHook)
 	acme := h.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	dom, err := h.env.DB.Scoped(fixtures.AcmeID).SendingDomain().Get(t.Context(), fixtures.SendingDomainUnverifiedID)
 	require.NoError(t, err)
