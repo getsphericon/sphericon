@@ -1,9 +1,14 @@
 name: Scorecard
 
+# Weekly, and on a push to main that changes the workflows, which most of its checks read (pinned
+# actions, token permissions, dangerous triggers). The rest (branch protection, the repository's
+# activity, pinned images) are kept fresh by the weekly run.
 on:
   push:
     branches:
       - main
+    paths:
+      - '.github/**'
   schedule:
     - cron: '41 5 * * 1'
 
