@@ -41,7 +41,7 @@ func TestZZStartupProfile(t *testing.T) {
 	require.NoError(t, err)
 	step("find template " + tpl)
 
-	clone := "zz_startup_profile"
+	clone := "zz_startup_profile_test"
 	_, _ = conn.Exec(ctx, `DROP DATABASE IF EXISTS `+clone+` WITH (FORCE)`)
 	lap = time.Now()
 	_, err = conn.Exec(ctx, `CREATE DATABASE `+clone+` TEMPLATE `+pgx.Identifier{tpl}.Sanitize())
