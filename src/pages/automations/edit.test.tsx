@@ -849,6 +849,27 @@ test('a Publish refused for an unverified From links to Domains', async () => {
   await expect.element(screen.getByRole('button', { name: 'Open domains' })).toBeVisible()
 })
 
+// The review a Publish is confirmed on refuses what the Publish would (ADR 0203): the same From
+// refused there says so with the same link to Domains, and the confirmation does not open.
+test('a review refused for an unverified From links to Domains and opens nothing', async () => {
+  const { screen } = await renderEditor(
+    WARNED,
+    handleSiteAutomationsReview(() =>
+      problem(409, {
+        code: 'unverified_from',
+        detail: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
+      }),
+    ),
+  )
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Open domains' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Publish this automation?' }))
+    .not.toBeInTheDocument()
+})
+
 // Fills an Event field with a click, which warns of nothing, then with an open, which warns that
 // clicks are a stronger signal, and saves.
 async function fillOpenAndSave(screen: Screen, field: Locator) {

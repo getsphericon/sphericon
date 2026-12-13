@@ -146,6 +146,12 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 7320
+  version_id: 7320
+  action: rule_retired_greeting
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 
 # RuleEnrollmentCompleted reacts to a completed Enrollment.
 - id: 7400

@@ -9,6 +9,7 @@ import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import type { Flow } from './definition.ts'
 import { PublishReview } from './PublishReview.tsx'
+import { usePublishRefusal } from './usePublishRefusal.tsx'
 
 // What a Publish asks to confirm: the Automation, the lint's warnings of the email steps of the
 // version it arms with the flow that names them (where the page has them; a list row does not, and
@@ -22,8 +23,9 @@ interface PublishRequest {
 
 // usePublishReview is the last look before Publish arms an Automation's saved version: every
 // Publish asks first, with the review of its draft (ADR 0132) and the lint's warnings of its email
-// steps (ADR 0188), read afresh (useReviewModal). A draft changed since is refused, and the refusal
-// is the status error toast. Neither holds anything back: Publish runs once the person confirms,
+// steps (ADR 0188), read afresh (useReviewModal). The review refuses what the Publish would (ADR
+// 0203), so its refusal is handled as the Publish's is (usePublishRefusal: a link to the setting
+// that fixes it), else it is the status error toast. Neither holds anything back: Publish runs once the person confirms,
 // and Cancel runs nothing.
 export function usePublishReview() {
   const { t } = useTranslation()
@@ -38,6 +40,7 @@ export function usePublishReview() {
       }
     },
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
+    handleError: usePublishRefusal(workspaceId),
     render: (request, revision, close) => (
       <PublishReview
         automationId={request.automationId}

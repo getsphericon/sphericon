@@ -13,13 +13,11 @@ import (
 // Hosts are every host its messages reach and the host of every HTTP step URL its draft adds.
 type Review = versioneddefinition.Review
 
-// Review reads the review of the Automation id's draft; ErrNotFound for an unknown id.
+// Review reads the review of the Automation id's draft; ErrNotFound for an unknown id. It refuses what a
+// Publish of the Automation would refuse, with the same error and field (ADR 0203), so the confirmation of
+// the Publish never opens for a draft that cannot be published.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
-	a, err := m.Get(ctx, s, id)
-	if err != nil {
-		return Review{}, err
-	}
-	return m.life.Review(ctx, s, a)
+	return m.life.Review(ctx, s, id)
 }
 
 // approvalOf is how a Publish of the module's Automations approves what it makes live (ADR 0132).

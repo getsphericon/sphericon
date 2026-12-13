@@ -148,11 +148,15 @@ func TestAnEmailStepsLinkToANewHostIsListedNew(t *testing.T) {
 }
 
 // The SMS and Telegram Steps of a draft list their hosts: an SMS's links, a Telegram message's
-// links, buttons and image.
+// links, buttons and image. The SMS Step names Acme's Twilio account, which is not its Channel's
+// default: a draft with no route to send by has no review, as its Publish is refused.
 func TestTheSMSAndTelegramStepsOfADraftListTheirHosts(t *testing.T) {
 	env := testhelper.Setup(t)
 	editWelcomeSteps(t, env,
-		siteapi.SmsStepInput{Text: "Sale: https://shop.shopfront.io/sale"},
+		siteapi.SmsStepInput{
+			Text:          "Sale: https://shop.shopfront.io/sale",
+			IntegrationId: siteapi.NewOptNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeSmsID)),
+		},
 		siteapi.TelegramStepInput{
 			Text:     `The <a href="https://learn.shopfront.io/sql">course</a>`,
 			ImageUrl: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),

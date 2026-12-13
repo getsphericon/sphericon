@@ -41,6 +41,19 @@ func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 	assert.Equal(t, draft.ID, kept.ID, "the draft stays to be fixed")
 }
 
+// The review a Publish is confirmed on refuses what that Publish would (ADR 0203, the lifecycle every
+// Versioned definition shares): the draft of AutomationOrScenariosDisabledDraft names a disabled
+// Integration, so its review is refused as its Publish is, and the confirmation never opens.
+func TestTheReviewOfADraftPublishRefusesIsRefusedTheSameWay(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	m := testhelper.Module[*automations.Module](env)
+
+	_, err := m.Review(t.Context(), s, fixtures.AutomationOrScenariosDisabledDraftID)
+
+	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
+}
+
 // Fixtures: Resting's Automation, inactive and with no draft, sends through an Integration that was
 // disabled after it was published: making it active again arms it anew, and Publish is refused.
 func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T) {

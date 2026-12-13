@@ -18,7 +18,9 @@ type ReadAfresh = <TData, TError, TKey extends QueryKey>(
 // data, not a copy in state), with the revision the review was read on: the move
 // names it (ADR 0205), so a draft changed since is refused. The read stores nothing
 // (useResourceMutation's `invalidate`), `reading` is its pending state for the button that asked,
-// and its refusal is the `errorTitle` toast. The
+// and its refusal is the `errorTitle` toast, unless `handleError` takes it first: the review refuses
+// what the move would (ADR 0203), so a move whose refusals have a handler of their own hands it here
+// too. The
 // confirmation (`render`) is rendered for the request only while the modal is open, and gets the
 // callback that closes it.
 // `modal` is placed once in the page, outside the row of buttons and menus.
@@ -32,12 +34,14 @@ export function useReviewModal<
   review,
   also,
   errorTitle,
+  handleError,
   render,
 }: {
   title: string
   review: (request: T) => QueryExecuteOptions<TReview, TError, TReview, TReview, TKey>
   also?: (request: T, read: ReadAfresh) => Promise<unknown>
   errorTitle: string
+  handleError?: (error: TError) => boolean
   render: (request: T, revision: number, close: () => void) => ReactNode
 }) {
   const queryClient = useQueryClient()
@@ -55,6 +59,7 @@ export function useReviewModal<
     },
     invalidate: false,
     errorTitle,
+    ...(handleError && { handleError }),
   })
   const opened = read.isSuccess
   const close = read.reset

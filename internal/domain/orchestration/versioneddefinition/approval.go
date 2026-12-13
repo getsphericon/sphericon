@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
@@ -40,7 +42,8 @@ func NewApproval[O, V any](authors func(s *ent.Scoped) Authors, hostsOf func(liv
 
 // Review is what a Publish of an object would approve (ADR 0132): every author of a change to its
 // draft since it was last published, earliest first, the hosts its draft reaches, and the revision
-// that was read on. It warns and never blocks: Publish does not need it read.
+// that was read on. Publish does not need it read; Lifecycle.Review refuses it as Publish would
+// refuse the draft (ADR 0203).
 type Review struct {
 	Revision int64
 	Authors  []ent.AuthorRecord
@@ -48,16 +51,15 @@ type Review struct {
 	Hosts []knownhosts.Reviewed
 }
 
-// review reads the review of row's draft (Base: its live version when it has
-// none, which has no unapproved author). row is read before its authors, so a write that commits in
-// between can only add an author the revision does not hold yet, never hide one it does.
-func (a *Approval[O, V]) review(ctx context.Context, s *ent.Scoped, row Owner[O, V]) (Review, error) {
-	st := row.VersionState()
+// review reads the review of the draft st holds (its live version when it has none, which has no
+// unapproved author). st is read before its authors, so a write that commits in between can only
+// add an author the revision does not hold yet, never hide one it does.
+func (a *Approval[O, V]) review(ctx context.Context, s *ent.Scoped, st ent.VersionState[O, V]) (Review, error) {
 	authors, err := a.authors(s).Unapproved(ctx, st.ID)
 	if err != nil {
 		return Review{}, err
 	}
-	found, err := a.hostsOf(st.Live, Base(row))
+	found, err := a.hostsOf(st.Live, lo.CoalesceOrEmpty(st.Draft, st.Live))
 	if err != nil {
 		return Review{}, err
 	}

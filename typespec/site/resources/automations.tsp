@@ -159,8 +159,8 @@ interface SiteAutomations
   /**
    * What publishing the automation would approve (ADR 0132): every author of a change to its draft
    * since it was last published, every host its messages reach and the host of every HTTP step URL
-   * the draft adds, and the revision that was read on. It warns and never blocks: Publish does not
-   * need it read.
+   * the draft adds, and the revision that was read on. Publish does not need it read, but it is
+   * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
    */
   @action("review")
   @get

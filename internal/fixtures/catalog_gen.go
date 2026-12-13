@@ -1839,6 +1839,12 @@ const (
 	AutomationRestingWaitOnlyDraftName = "Resting wait only"
 	// AutomationRestingWaitOnlyDraftVersionID is from fixtures/automation_versions.
 	AutomationRestingWaitOnlyDraftVersionID = 938071
+	// AutomationRetiredGreetingID is from fixtures/automations.
+	AutomationRetiredGreetingID = 7320
+	// AutomationRetiredGreetingName is from fixtures/automations.
+	AutomationRetiredGreetingName = "Retired greeting"
+	// AutomationRetiredGreetingVersionID is from fixtures/automation_versions.
+	AutomationRetiredGreetingVersionID = 7320
 	// AutomationRetiredRelayID is from fixtures/automations.
 	AutomationRetiredRelayID = 980030
 	// AutomationRetiredRelayName is from fixtures/automations.
@@ -12793,6 +12799,12 @@ const (
 	RuleBabelHookName = "Call the partner"
 	// RuleBabelHookVersionID is from fixtures/rule_versions.
 	RuleBabelHookVersionID = 8410
+	// RuleEnrollArchivedDraftID is from fixtures/rules.
+	RuleEnrollArchivedDraftID = 7320
+	// RuleEnrollArchivedDraftName is from fixtures/rules.
+	RuleEnrollArchivedDraftName = "Enroll in a retired greeting"
+	// RuleEnrollArchivedDraftVersionID is from fixtures/rule_versions.
+	RuleEnrollArchivedDraftVersionID = 7320
 	// RuleEnrollGreetingID is from fixtures/rules.
 	RuleEnrollGreetingID = 106
 	// RuleEnrollGreetingName is from fixtures/rules.

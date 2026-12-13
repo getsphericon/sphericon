@@ -201,6 +201,16 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 
+# A Rule never published whose draft enrolls in an archived Automation (AutomationRetiredGreeting):
+# its review and its Publish are refused at the Action's Automation (ADR 0203).
+- id: 7320 # fixture: RuleEnrollArchivedDraft
+  revision: 1
+  name: Enroll in a retired greeting
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
 # Tags a Contact whose Enrollment completed (automation.completed).
 - id: 7400 # fixture: RuleEnrollmentCompleted
   revision: 1

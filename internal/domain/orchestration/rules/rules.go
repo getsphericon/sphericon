@@ -371,7 +371,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // whose Automation is gone.
 func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
 	if len(v.Actions) == 0 {
-		return ErrInvalid.With("a Rule needs at least one Action to be published")
+		return ErrInvalid.On("actions").With("a Rule needs at least one Action to be published")
 	}
 	return requireAutomations(ctx, l, v.Actions)
 }
