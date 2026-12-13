@@ -4515,3 +4515,78 @@
   integration_id: 1000000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200 # fixture: BroadcastPennantTwoOrdersWithdrawn
+  revision: 3
+  name: 'Pennant offer, two orders, withdrawn'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: BroadcastReaderMail
+  channel: email
+  revision: 1
+  name: ReaderMail news
+  subject: ReaderMail news
+  from_name: ReaderMail news
+  from_email: hello@readermailnews.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sent
+  sending_started_at: '{{hoursAgo 3}}'
+  sent_at: '{{hoursAgo 3}}'
+  workspace_id: 1000400
+  segment_id: 1000400
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 3}}'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: BroadcastMailMix
+  channel: email
+  revision: 1
+  name: MailMix news
+  subject: MailMix news
+  from_name: MailMix news
+  from_email: hello@mailmixnews.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sent
+  sending_started_at: '{{hoursAgo 3}}'
+  sent_at: '{{hoursAgo 3}}'
+  workspace_id: 1000410
+  segment_id: 1000410
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 3}}'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: BroadcastMailUntracked
+  channel: email
+  revision: 1
+  name: MailUntracked news
+  subject: MailUntracked news
+  from_name: MailUntracked news
+  from_email: hello@mailuntrackednews.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sent
+  sending_started_at: '{{hoursAgo 3}}'
+  sent_at: '{{hoursAgo 3}}'
+  workspace_id: 1000420
+  segment_id: 1000420
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 3}}'

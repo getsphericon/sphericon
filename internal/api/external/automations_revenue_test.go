@@ -37,11 +37,9 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 // Revenue per recipient counts neither her text nor its credit; its revenue keeps her Order.
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: turning the default off is the withdrawal whose effect on the report the test checks
-	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
-	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationCartwheelCartTwoOrdersID)})
+	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationCartwheelCartTwoOrdersWithdrawnID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 5000, report.Revenue.Amount, "the revenue keeps Bea's Order")

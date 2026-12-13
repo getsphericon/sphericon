@@ -5757,3 +5757,13 @@
   workspace_id: 998230
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ContactReaderMailReader
+  source: manual
+  revision: 1
+  email: reader@readermail.test
+  first_name: Reese
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

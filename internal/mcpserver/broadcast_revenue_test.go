@@ -36,11 +36,9 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 // did not.
 func TestAnAgentReadsAWithdrawnTextOutOfABroadcastsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the default switch withdraws the tracking of the sent messages, the transition whose revenue the test reads
-	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantTwoOrdersID)})
+	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantTwoOrdersWithdrawnID)})
 
 	require.False(t, res.IsError, res.Text)
 	report := decode(t, res.Text)

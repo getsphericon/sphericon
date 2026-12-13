@@ -271,6 +271,10 @@ const (
 	AutomationCartwheelCartTwoOrdersName = "Cartwheel cart, two orders"
 	// AutomationCartwheelCartTwoOrdersVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartTwoOrdersVersionID = 996103
+	// AutomationCartwheelCartTwoOrdersWithdrawnID is from fixtures/automations.
+	AutomationCartwheelCartTwoOrdersWithdrawnID = 1000300
+	// AutomationCartwheelCartTwoOrdersWithdrawnName is from fixtures/automations.
+	AutomationCartwheelCartTwoOrdersWithdrawnName = "Cartwheel cart, two orders, withdrawn"
 	// AutomationCartwheelCartUntrackedID is from fixtures/automations.
 	AutomationCartwheelCartUntrackedID = 996102
 	// AutomationCartwheelCartUntrackedName is from fixtures/automations.
@@ -3517,6 +3521,18 @@ const (
 	BroadcastLumenTelegramTiaID = 996203
 	// BroadcastLumenTelegramTiaName is from fixtures/broadcasts.
 	BroadcastLumenTelegramTiaName = "Lumen Telegram, Tia followed"
+	// BroadcastMailMixID is from fixtures/broadcasts.
+	BroadcastMailMixID = 1000410
+	// BroadcastMailMixName is from fixtures/broadcasts.
+	BroadcastMailMixName = "MailMix news"
+	// BroadcastMailMixSubject is from fixtures/broadcasts.
+	BroadcastMailMixSubject = "MailMix news"
+	// BroadcastMailUntrackedID is from fixtures/broadcasts.
+	BroadcastMailUntrackedID = 1000420
+	// BroadcastMailUntrackedName is from fixtures/broadcasts.
+	BroadcastMailUntrackedName = "MailUntracked news"
+	// BroadcastMailUntrackedSubject is from fixtures/broadcasts.
+	BroadcastMailUntrackedSubject = "MailUntracked news"
 	// BroadcastMailroomID is from fixtures/broadcasts.
 	BroadcastMailroomID = 970001
 	// BroadcastMailroomName is from fixtures/broadcasts.
@@ -3731,6 +3747,10 @@ const (
 	BroadcastPennantTwoOrdersID = 996004
 	// BroadcastPennantTwoOrdersName is from fixtures/broadcasts.
 	BroadcastPennantTwoOrdersName = "Pennant offer, two orders"
+	// BroadcastPennantTwoOrdersWithdrawnID is from fixtures/broadcasts.
+	BroadcastPennantTwoOrdersWithdrawnID = 1000200
+	// BroadcastPennantTwoOrdersWithdrawnName is from fixtures/broadcasts.
+	BroadcastPennantTwoOrdersWithdrawnName = "Pennant offer, two orders, withdrawn"
 	// BroadcastPennantUntrackedID is from fixtures/broadcasts.
 	BroadcastPennantUntrackedID = 996003
 	// BroadcastPennantUntrackedName is from fixtures/broadcasts.
@@ -3793,6 +3813,12 @@ const (
 	BroadcastReachProDraftName = "Pro plan perks"
 	// BroadcastReachProDraftSubject is from fixtures/broadcasts.
 	BroadcastReachProDraftSubject = "Your pro perks"
+	// BroadcastReaderMailID is from fixtures/broadcasts.
+	BroadcastReaderMailID = 1000400
+	// BroadcastReaderMailName is from fixtures/broadcasts.
+	BroadcastReaderMailName = "ReaderMail news"
+	// BroadcastReaderMailSubject is from fixtures/broadcasts.
+	BroadcastReaderMailSubject = "ReaderMail news"
 	// BroadcastRecentSendsID is from fixtures/broadcasts.
 	BroadcastRecentSendsID = 7343
 	// BroadcastRecentSendsName is from fixtures/broadcasts.
@@ -5981,6 +6007,10 @@ const (
 	ContactReachTeamOptedOutEmail = "team.optedout@reach.example.com"
 	// ContactReachTeamOptedOutID is from fixtures/contacts.
 	ContactReachTeamOptedOutID = 904003
+	// ContactReaderMailReaderEmail is from fixtures/contacts.
+	ContactReaderMailReaderEmail = "reader@readermail.test"
+	// ContactReaderMailReaderID is from fixtures/contacts.
+	ContactReaderMailReaderID = 1000400
 	// ContactRefuserEmail is from fixtures/contacts.
 	ContactRefuserEmail = "rita@initech.test"
 	// ContactRefuserID is from fixtures/contacts.
@@ -11079,6 +11109,38 @@ const (
 	LumonMatrixUnsubEverythingPhone = "+14155551522"
 	// LumonName is from fixtures/workspaces.
 	LumonName = "Lumon"
+	// MailMixCollectKey is from fixtures/workspaces.
+	MailMixCollectKey = "omck_test_mailmix_collect_key"
+	// MailMixID is from fixtures/workspaces.
+	MailMixID = 1000410
+	// MailMixName is from fixtures/workspaces.
+	MailMixName = "MailMix"
+	// MailMixOwnerEmail is from fixtures/users.
+	MailMixOwnerEmail = "mina@mailmix.test"
+	// MailMixOwnerID is from fixtures/users.
+	MailMixOwnerID = 1000410
+	// MailMixOwnerMembershipID is from fixtures/memberships.
+	MailMixOwnerMembershipID = 1000410
+	// MailMixOwnerName is from fixtures/users.
+	MailMixOwnerName = "Mina"
+	// MailMixOwnerPassword is from fixtures/users.
+	MailMixOwnerPassword = "password"
+	// MailUntrackedCollectKey is from fixtures/workspaces.
+	MailUntrackedCollectKey = "omck_test_mailuntracked_collect_key"
+	// MailUntrackedID is from fixtures/workspaces.
+	MailUntrackedID = 1000420
+	// MailUntrackedName is from fixtures/workspaces.
+	MailUntrackedName = "MailUntracked"
+	// MailUntrackedOwnerEmail is from fixtures/users.
+	MailUntrackedOwnerEmail = "una@mailuntracked.test"
+	// MailUntrackedOwnerID is from fixtures/users.
+	MailUntrackedOwnerID = 1000420
+	// MailUntrackedOwnerMembershipID is from fixtures/memberships.
+	MailUntrackedOwnerMembershipID = 1000420
+	// MailUntrackedOwnerName is from fixtures/users.
+	MailUntrackedOwnerName = "Una"
+	// MailUntrackedOwnerPassword is from fixtures/users.
+	MailUntrackedOwnerPassword = "password"
 	// MailedCollectKey is from fixtures/workspaces.
 	MailedCollectKey = "omck_test_mailed_collect_key"
 	// MailedID is from fixtures/workspaces.
@@ -11703,6 +11765,18 @@ const (
 	OutboundMessageLumonConfirmationDestination = "confirmed@lumon.test"
 	// OutboundMessageLumonConfirmationID is from fixtures/outbound_messages.
 	OutboundMessageLumonConfirmationID = 5530
+	// OutboundMessageMailMixTrackedDestination is from fixtures/outbound_messages.
+	OutboundMessageMailMixTrackedDestination = "tracked@mailmix.test"
+	// OutboundMessageMailMixTrackedID is from fixtures/outbound_messages.
+	OutboundMessageMailMixTrackedID = 1000410
+	// OutboundMessageMailMixUntrackedDestination is from fixtures/outbound_messages.
+	OutboundMessageMailMixUntrackedDestination = "reader@mailmix.test"
+	// OutboundMessageMailMixUntrackedID is from fixtures/outbound_messages.
+	OutboundMessageMailMixUntrackedID = 1000411
+	// OutboundMessageMailUntrackedReaderDestination is from fixtures/outbound_messages.
+	OutboundMessageMailUntrackedReaderDestination = "reader@mailuntracked.test"
+	// OutboundMessageMailUntrackedReaderID is from fixtures/outbound_messages.
+	OutboundMessageMailUntrackedReaderID = 1000420
 	// OutboundMessageMailedBouncedDestination is from fixtures/outbound_messages.
 	OutboundMessageMailedBouncedDestination = "reader947002@mailed.test"
 	// OutboundMessageMailedBouncedID is from fixtures/outbound_messages.
@@ -11763,6 +11837,10 @@ const (
 	OutboundMessageRazedBroadcastID = 902200
 	// OutboundMessageRazedBroadcastSubject is from fixtures/outbound_messages.
 	OutboundMessageRazedBroadcastSubject = "Razed launch news"
+	// OutboundMessageReaderMailReaderDestination is from fixtures/outbound_messages.
+	OutboundMessageReaderMailReaderDestination = "reader@readermail.test"
+	// OutboundMessageReaderMailReaderID is from fixtures/outbound_messages.
+	OutboundMessageReaderMailReaderID = 1000400
 	// OutboundMessageSesAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageSesAliceDestination = "alice@example.com"
 	// OutboundMessageSesAliceID is from fixtures/outbound_messages.
@@ -12327,6 +12405,22 @@ const (
 	ReachOwnerName = "Reach owner"
 	// ReachOwnerPassword is from fixtures/users.
 	ReachOwnerPassword = "password"
+	// ReaderMailCollectKey is from fixtures/workspaces.
+	ReaderMailCollectKey = "omck_test_readermail_collect_key"
+	// ReaderMailID is from fixtures/workspaces.
+	ReaderMailID = 1000400
+	// ReaderMailName is from fixtures/workspaces.
+	ReaderMailName = "ReaderMail"
+	// ReaderMailOwnerEmail is from fixtures/users.
+	ReaderMailOwnerEmail = "rhea@readermail.test"
+	// ReaderMailOwnerID is from fixtures/users.
+	ReaderMailOwnerID = 1000400
+	// ReaderMailOwnerMembershipID is from fixtures/memberships.
+	ReaderMailOwnerMembershipID = 1000400
+	// ReaderMailOwnerName is from fixtures/users.
+	ReaderMailOwnerName = "Rhea"
+	// ReaderMailOwnerPassword is from fixtures/users.
+	ReaderMailOwnerPassword = "password"
 	// RecipientDomainFreshDomain is from fixtures/recipient_domains.
 	RecipientDomainFreshDomain = "fresh.test"
 	// RecipientDomainFreshID is from fixtures/recipient_domains.
@@ -12969,6 +13063,14 @@ const (
 	SegmentLapsedAllID = 900400
 	// SegmentLapsedAllName is from fixtures/segments.
 	SegmentLapsedAllName = "All contacts"
+	// SegmentMailMixAllID is from fixtures/segments.
+	SegmentMailMixAllID = 1000410
+	// SegmentMailMixAllName is from fixtures/segments.
+	SegmentMailMixAllName = "All contacts"
+	// SegmentMailUntrackedAllID is from fixtures/segments.
+	SegmentMailUntrackedAllID = 1000420
+	// SegmentMailUntrackedAllName is from fixtures/segments.
+	SegmentMailUntrackedAllName = "All contacts"
 	// SegmentMassiveUnengagedID is from fixtures/segments.
 	SegmentMassiveUnengagedID = 5800
 	// SegmentMassiveUnengagedName is from fixtures/segments.
@@ -13057,6 +13159,10 @@ const (
 	SegmentReachProID = 904000
 	// SegmentReachProName is from fixtures/segments.
 	SegmentReachProName = "Pro members"
+	// SegmentReaderMailAllID is from fixtures/segments.
+	SegmentReaderMailAllID = 1000400
+	// SegmentReaderMailAllName is from fixtures/segments.
+	SegmentReaderMailAllName = "All contacts"
 	// SegmentRenewalAudienceID is from fixtures/segments.
 	SegmentRenewalAudienceID = 107
 	// SegmentRenewalAudienceName is from fixtures/segments.

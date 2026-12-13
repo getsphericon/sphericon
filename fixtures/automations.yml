@@ -2702,3 +2702,12 @@
   workspace_id: 947400
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300 # fixture: AutomationCartwheelCartTwoOrdersWithdrawn
+  revision: 1
+  name: 'Cartwheel cart, two orders, withdrawn'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

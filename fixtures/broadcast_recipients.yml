@@ -2865,3 +2865,29 @@
   workspace_id: 996200
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200
+  broadcast_id: 1000200
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000201
+  broadcast_id: 1000200
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000202
+  broadcast_id: 1000200
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000203
+  broadcast_id: 1000200
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
