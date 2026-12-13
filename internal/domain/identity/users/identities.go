@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -14,8 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -27,7 +25,7 @@ type ProviderLogin struct {
 	Provider string
 	Subject  string
 	// Email and Name are the Profile's; Email is used only when TrustFailure is empty.
-	Email string
+	Email emailaddress.Address
 	Name  string
 	// TrustFailure is why the provider's proof of Email is not accepted ("" when it is).
 	TrustFailure signinprovider.Reason
@@ -141,8 +139,8 @@ func (a *Module) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLo
 // Workspace by Domain join the moment its address is proven (ApplyDomainJoinIn): the domain is a
 // verified Join domain and the Workspace's switch is on and it is neither suspended nor in its
 // deletion window (DecideJoin). It reads the stored verification only, never DNS.
-func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email string) (bool, error) {
-	domain := addresscheck.Domain(email)
+func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email emailaddress.Address) (bool, error) {
+	domain := email.Domain()
 	if domain == "" {
 		return false, nil
 	}
@@ -198,13 +196,16 @@ func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in Pr
 
 // createProviderUserIn is CreateProviderUserIn at now.
 func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin, now time.Time) (*ent.User, error) {
-	email := emailcase.Of(in.Email)
+	email, err := emailaddress.Parse(in.Email.String())
+	if err != nil {
+		return nil, err
+	}
 	name := providerName(in)
 	if name == "" {
-		name, _, _ = strings.Cut(email, "@")
+		name = email.Local()
 	}
 	var u *ent.User
-	err := constraints.Write(ctx, tx, func() error {
+	err = constraints.Write(ctx, tx, func() error {
 		var err error
 		u, err = tx.User.Create().
 			SetName(name).
@@ -284,7 +285,7 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 		if err := a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
 			return err
 		}
-		return a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: saved.ID, Email: saved.Email, Provider: provider, IdentityID: identityID})
+		return a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: saved.ID, Email: saved.Email.String(), Provider: provider, IdentityID: identityID})
 	})
 	if err != nil {
 		return IdentityLink{}, err
@@ -395,7 +396,7 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		return HolderLink{}, err
 	}
 	// The owner is told, with the link that undoes it (ADR 0048, ADR 0176).
-	if err := a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: linked.ID, Email: linked.Email, Provider: in.Provider, IdentityID: identityID}); err != nil {
+	if err := a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: linked.ID, Email: linked.Email.String(), Provider: in.Provider, IdentityID: identityID}); err != nil {
 		return HolderLink{}, err
 	}
 	return HolderLink{User: linked, IdentityID: identityID, FirstProof: stamped}, nil

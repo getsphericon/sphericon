@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // WorkspaceUpdate is the builder for updating Workspace entities.
@@ -200,13 +201,13 @@ func (_u *WorkspaceUpdate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceU
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (_u *WorkspaceUpdate) SetConfirmationFromEmail(v string) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpdate {
 	_u.mutation.SetConfirmationFromEmail(v)
 	return _u
 }
 
 // SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableConfirmationFromEmail(v *string) *WorkspaceUpdate {
+func (_u *WorkspaceUpdate) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceUpdate {
 	if v != nil {
 		_u.SetConfirmationFromEmail(*v)
 	}
@@ -3685,7 +3686,7 @@ func (_u *WorkspaceUpdate) check() error {
 		}
 	}
 	if v, ok := _u.mutation.ConfirmationFromEmail(); ok {
-		if err := workspace.ConfirmationFromEmailValidator(v); err != nil {
+		if err := workspace.ConfirmationFromEmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "confirmation_from_email", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_from_email": %w`, err)}
 		}
 	}
@@ -7690,13 +7691,13 @@ func (_u *WorkspaceUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Workspa
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (_u *WorkspaceUpdateOne) SetConfirmationFromEmail(v string) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpdateOne {
 	_u.mutation.SetConfirmationFromEmail(v)
 	return _u
 }
 
 // SetNillableConfirmationFromEmail sets the "confirmation_from_email" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableConfirmationFromEmail(v *string) *WorkspaceUpdateOne {
+func (_u *WorkspaceUpdateOne) SetNillableConfirmationFromEmail(v *emailaddress.Address) *WorkspaceUpdateOne {
 	if v != nil {
 		_u.SetConfirmationFromEmail(*v)
 	}
@@ -11188,7 +11189,7 @@ func (_u *WorkspaceUpdateOne) check() error {
 		}
 	}
 	if v, ok := _u.mutation.ConfirmationFromEmail(); ok {
-		if err := workspace.ConfirmationFromEmailValidator(v); err != nil {
+		if err := workspace.ConfirmationFromEmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "confirmation_from_email", err: fmt.Errorf(`ent: validator failed for field "Workspace.confirmation_from_email": %w`, err)}
 		}
 	}

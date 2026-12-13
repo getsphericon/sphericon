@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 )
@@ -77,7 +76,7 @@ func (r *TrackingRequest) BeginAttempts(ctx context.Context, s *ent.Scoped, item
 		w := s.TrackingAttempt().Create().SetRequestID(r.ID).SetSource(r.Source).SetCreatedAt(r.Received).
 			SetAction(action).SetOutcome(status.Outcome).SetReason(r.clean(status.Reason)).
 			SetVisitorID(read("visitorId")).SetNillableEventSourceID(r.EventSourceID).SetSubjectID(read("subjectId")).SetClientEventID(read("clientEventId")).
-			SetPhone(number).SetEmail(emailcase.Of(read("email")))
+			SetPhone(number).SetNillableEmail(parsedEmail(read("email")))
 		if present {
 			w.SetIdentityTokenPresent(true).SetIdentityVerification("unverified")
 		}

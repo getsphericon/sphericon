@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 )
 
 // ApplyDomainJoinIn is the one place a Membership is created because an address was proven
@@ -23,7 +22,7 @@ import (
 // with the system as the actor and the joiner as target, in the bus transaction tx is bound to.
 // It returns the joined Workspace, nil when nothing was joined. Nothing is mailed.
 func (a *Module) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
-	domain := addresscheck.Domain(u.Email)
+	domain := u.Email.Domain()
 	if domain == "" {
 		return nil, nil
 	}

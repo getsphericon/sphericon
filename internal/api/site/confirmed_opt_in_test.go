@@ -171,7 +171,7 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 			Where(event.WorkspaceID(fixtures.OptinID), event.Action(systemevent.MarketingConfirmed), event.Not(events.Live())).
 			All(t.Context())
 		require.NoError(t, err)
-		return lo.Map(stored, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email) })
+		return lo.Map(stored, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email).String() })
 	}
 	grandfatheredBefore, historyBefore := grandfatheredOf(t, env, fixtures.OptinID), historyOf()
 

@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -61,7 +62,7 @@ func itemEmails(out batch.Result[contacts.Result]) []string {
 		if it.Err != nil {
 			return ""
 		}
-		return lo.FromPtr(it.Value.Contact.Email)
+		return lo.FromPtr(it.Value.Contact.Email).String()
 	})
 }
 
@@ -95,7 +96,7 @@ func TestUpsertBatchRefusesANewAddressAtADomainWithoutMail(t *testing.T) {
 	require.NoError(t, out.Items[2].Err)
 	assert.True(t, out.Items[2].Value.Created)
 	for _, address := range []string{"ann@nullmx.test", "bob@missing.test"} {
-		held, err := env.Unscoped.Contact.Query().Where(contact.EmailEQ(address)).Exist(t.Context())
+		held, err := env.Unscoped.Contact.Query().Where(contact.EmailEQ(emailaddress.Address(address))).Exist(t.Context())
 		require.NoError(t, err)
 		assert.False(t, held, "%s was not stored", address)
 	}

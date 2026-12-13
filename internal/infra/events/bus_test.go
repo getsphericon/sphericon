@@ -44,7 +44,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 			return err
 		}
 		created = c
-		return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: *c.Email})
+		return pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Email: c.Email.String()})
 	})
 	require.NoError(t, err)
 
@@ -122,7 +122,7 @@ func TestPublishStoresTheEvent(t *testing.T) {
 	assert.Equal(t, "page_view", row.Action)
 	assert.Equal(t, "visitor:abc", row.SubjectID)
 	require.NotNil(t, row.Email)
-	assert.Equal(t, "persist@example.com", *row.Email)
+	assert.Equal(t, "persist@example.com", row.Email.String())
 	require.NotNil(t, row.Phone)
 	assert.Equal(t, "+15550100", *row.Phone)
 	require.NotNil(t, row.ContactID)

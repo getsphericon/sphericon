@@ -136,7 +136,7 @@ func TestAnUnsubscribedContactsSendOverTheCapIsSkippedNotDeferred(t *testing.T) 
 
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedSource, res.SkippedReason)
-	n := counted(t, env, s.ws, channels.Email, *leo.Email)
+	n := counted(t, env, s.ws, channels.Email, leo.Email.String())
 	assert.Equal(t, 1, n, "the address is at its cap")
 }
 

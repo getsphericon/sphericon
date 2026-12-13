@@ -49,7 +49,7 @@ func (m *Module) StartAuthenticatorReplacement(op *ent.StaffMember) (*totp.Key, 
 	if !Enrolled(op) {
 		return nil, "", ErrUnauthorized
 	}
-	key, err := totp.New(Issuer, op.Email)
+	key, err := totp.New(Issuer, op.Email.String())
 	if err != nil {
 		return nil, "", err
 	}
@@ -93,7 +93,7 @@ func (m *Module) ReplaceAuthenticator(ctx context.Context, op *ent.StaffMember, 
 		return err
 	}
 	if !ok {
-		return m.rejectCode(ctx, op.Email, fieldname.NewCode)
+		return m.rejectCode(ctx, op.Email.String(), fieldname.NewCode)
 	}
 	return saveCredentials(ctx, m.credentialUpdate(op).SetTotpSecretEncrypted(sealed).SetTotpLastStep(step))
 }
@@ -103,7 +103,7 @@ func (m *Module) proveCredentials(ctx context.Context, op *ent.StaffMember, pass
 		return 0, ErrUnauthorized
 	}
 	if err := m.login.ProvePassword(ctx, login.ProvePasswordInput{
-		Address: op.Email, PasswordHash: op.PasswordHash, Password: password,
+		Address: op.Email.String(), PasswordHash: op.PasswordHash, Password: password,
 	}); err != nil {
 		if errors.Is(err, login.ErrPasswordIncorrect) {
 			return 0, validation.Fields(errCurrentPassword.On(fieldname.CurrentPassword))
@@ -119,7 +119,7 @@ func (m *Module) proveCredentials(ctx context.Context, op *ent.StaffMember, pass
 		return 0, err
 	}
 	if !ok {
-		return 0, m.rejectCode(ctx, op.Email, fieldname.Code)
+		return 0, m.rejectCode(ctx, op.Email.String(), fieldname.Code)
 	}
 	return step, nil
 }

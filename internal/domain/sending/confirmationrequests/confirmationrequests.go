@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -65,7 +65,7 @@ var (
 // TakeConfirmation reserves one and returns the zero Refusal when it was granted. *throttle.Attempts
 // satisfies it.
 type Budget interface {
-	TakeConfirmation(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error)
+	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 }
 
 // Module decides Confirmation requests and sends their emails.
@@ -99,7 +99,8 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	address := emailcase.Of(lo.FromPtr(c.Email))
+	typed := lo.FromPtr(c.Email)
+	address := typed.String()
 	if address == "" {
 		return "", ErrNoEmail
 	}
@@ -128,7 +129,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if confirmed {
 		return Confirmed, nil
 	}
-	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), address)
+	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), typed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}
@@ -148,7 +149,13 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
-	address := emailcase.Of(link.Destination)
+	// A link that names no address holds none: the empty address holds no Confirmation and is no
+	// Contact's, so the answer is Accepted.
+	parsed, _ := emailaddress.Parse(link.Destination) //nolint:errcheck // see above
+	address := parsed.String()
+	if address == "" {
+		return Accepted, nil
+	}
 	confirmed, err := holdsConfirmation(ctx, s, address)
 	if err != nil {
 		return "", err
@@ -163,8 +170,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	holds := emailcase.Of(lo.FromPtr(c.Email))
-	if holds != address {
+	if lo.FromPtr(c.Email).String() != address {
 		return Accepted, nil
 	}
 	dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: address, Mode: eligibility.ConfirmationByPerson()})
@@ -174,7 +180,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if !dec.Eligible {
 		return Accepted, nil
 	}
-	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), address)
+	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), parsed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}

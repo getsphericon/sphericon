@@ -26,7 +26,7 @@
 // and an opt-out of everything when the Workspace asked for it. Whether the workspace requires
 // confirmed opt-in is read inside the rule, so no caller can forget the confirmation gate.
 //
-// Stored destinations and contact.email are both in their Email case (internal/kernel/emailcase),
+// Stored destinations and contact.email are both in their Email case (internal/kernel/emailaddress),
 // so the Contact-side comparison is a plain equality,
 // while Check puts its input in its Email case too.
 package eligibility
@@ -34,6 +34,7 @@ package eligibility
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -48,7 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
@@ -94,7 +95,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 	if !mode.valid() {
 		return Decision{}, errNoMode
 	}
-	d := emailcase.Of(in.Destination)
+	d := destinationOf(channel, in.Destination)
 	if d == "" {
 		return Decision{Eligible: true}, nil
 	}
@@ -470,4 +471,19 @@ func requireConfirmed(r ref) *sql.Predicate {
 		}),
 		sql.EQ(sub.C(workspace.FieldRequireConfirmedOptIn), true),
 	)))
+}
+
+// destinationOf is raw as a stored Destination on the Channel is keyed: an email address in its
+// Email case whichever form it was given in (ADR 0244), another Channel's trimmed. An email string
+// that is no address is matched as typed, lower-cased, and "" is none.
+func destinationOf(channel channels.Channel, raw string) string {
+	switch channel {
+	case channels.Email:
+		if address, err := emailaddress.Parse(raw); err == nil {
+			return address.String()
+		}
+		return strings.ToLower(strings.TrimSpace(raw))
+	case channels.SMS, channels.Telegram:
+	}
+	return strings.TrimSpace(raw)
 }

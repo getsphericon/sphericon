@@ -11,6 +11,7 @@
 package workspacesunchecked
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 
@@ -297,32 +298,32 @@ func (m *Module) SwitchConfirmedOptInIn(ctx context.Context, s *ent.Scoped, in S
 }
 
 // ConfirmationEmail is a save of the confirmation email's settings, opened on its input with the
-// From held to the rule of an address (validation.Email: in its Email case, a single bare
+// From held to the rule of an address (validation.ParseEmail: in its Email case, a single bare
 // address). The use case checks that From against the Workspace's verified Sending domains, which
 // sending says and identity cannot ask, then SetConfirmationEmail writes it.
 type ConfirmationEmail struct {
-	in workspaces.SetConfirmationEmailInput
+	in   workspaces.SetConfirmationEmailInput
+	from emailaddress.Address
 }
 
 // OpenConfirmationEmail opens the save of in: a From that is blank or no address is refused on
 // fromEmail.
 func OpenConfirmationEmail(in workspaces.SetConfirmationEmailInput) (*ConfirmationEmail, error) {
-	from, err := validation.Email(fieldname.FromEmail, in.FromEmail)
+	from, err := validation.ParseEmail(fieldname.FromEmail, in.FromEmail)
 	if err != nil {
 		return nil, err
 	}
-	in.FromEmail = from
-	return &ConfirmationEmail{in: in}, nil
+	return &ConfirmationEmail{in: in, from: from}, nil
 }
 
 // From is the From address the save writes, as the address rule reads it.
-func (e *ConfirmationEmail) From() string { return e.in.FromEmail }
+func (e *ConfirmationEmail) From() emailaddress.Address { return e.from }
 
 // SetConfirmationEmail writes the save e once the use case has verified its From: a FromName,
 // Subject or Intro that is nil or blank goes back to the default.
 func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, e *ConfirmationEmail) (*ent.Workspace, error) {
 	in := e.in
-	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(in.FromEmail)
+	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(e.from)
 	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
 	setOrClear(in.Subject, upd.SetConfirmationSubject, upd.ClearConfirmationSubject)
 	setOrClear(in.Intro, upd.SetConfirmationIntro, upd.ClearConfirmationIntro)

@@ -61,7 +61,7 @@ func (m *Module) publishSMSUnsubscribed(ctx context.Context, s *ent.Scoped, stop
 		return fmt.Errorf("find the number's contact: %w", err)
 	}
 	e := &events.SmsUnsubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Phone: number,
+		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		Via: stop.Via, DedupID: fmt.Sprintf("opt-out:%d", optOutID),
 	}
 	if attributesSMSStop(stop) && stop.ContactID == c.ID {

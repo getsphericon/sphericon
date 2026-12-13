@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -49,7 +50,7 @@ func reactTo(t *testing.T, env *testhelper.TestEnv) {
 func checkReactions(t *testing.T, env *testhelper.TestEnv, email string, automationID int64, allowed bool) {
 	t.Helper()
 	ctx := t.Context()
-	written, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.HalcyonID), contact.Email(email)).Only(ctx)
+	written, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.HalcyonID), contact.Email(emailaddress.Address(email))).Only(ctx)
 	require.NoError(t, err)
 	enrollments, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(automationID), automationrun.ContactID(written.ID)).Select(automationrun.FieldAutomationID).Ints(ctx)
 	require.NoError(t, err)

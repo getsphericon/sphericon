@@ -7,6 +7,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 )
 
@@ -73,7 +74,7 @@ func (h *Handlers) SitePublicInvitationsLookup(ctx context.Context, params sitea
 func (h *Handlers) SitePublicInvitationsAccept(ctx context.Context, req *siteapi.SiteAcceptInvitationInput, params siteapi.SitePublicInvitationsAcceptParams) error {
 	// A Verified User's own session is the proof of the address (ADR 0030); the
 	// transaction decides whether the address is one, so the session is always passed.
-	sessionEmail := ""
+	var sessionEmail emailaddress.Address
 	if a := auth.GetSiteAuth(ctx); a != nil {
 		sessionEmail = a.User.Email
 	}

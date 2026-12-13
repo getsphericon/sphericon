@@ -14,6 +14,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 const staffBase = "http://local/staff"
@@ -81,7 +82,9 @@ func (env *TestEnv) StaffSession(t *testing.T, email, password, secret string, n
 // signed-in member; StaffSession is the sign-in itself, for a test that asserts it.
 func (env *TestEnv) StaffSessionFor(t *testing.T, email string) *http.Cookie {
 	t.Helper()
-	member, err := env.DB.StaffMember.Query().Where(staffmember.Email(email)).Only(t.Context())
+	address, err := emailaddress.Parse(email)
+	require.NoError(t, err)
+	member, err := env.DB.StaffMember.Query().Where(staffmember.Email(address)).Only(t.Context())
 	require.NoError(t, err)
 	cookie, err := Module[*staffmembers.Module](env).Sessions().Issue(member)
 	require.NoError(t, err)

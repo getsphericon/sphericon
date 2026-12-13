@@ -41,5 +41,5 @@ func (m *Module) RequireVerifiedFrom(ctx context.Context, s *ent.Scoped, content
 	if err != nil || g.hold != holdreason.UnverifiedDomain {
 		return err
 	}
-	return &UnverifiedFromError{Address: g.as.address, SendingDomain: g.as.sendingDomain, Integration: g.route.Integration.Name}
+	return &UnverifiedFromError{Address: g.as.address.String(), SendingDomain: g.as.sendingDomain, Integration: g.route.Integration.Name}
 }

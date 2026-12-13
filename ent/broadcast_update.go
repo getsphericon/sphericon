@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -172,13 +173,13 @@ func (_u *BroadcastUpdate) ClearFromName() *BroadcastUpdate {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (_u *BroadcastUpdate) SetFromEmail(v string) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetFromEmail(v emailaddress.Address) *BroadcastUpdate {
 	_u.mutation.SetFromEmail(v)
 	return _u
 }
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdate) SetNillableFromEmail(v *string) *BroadcastUpdate {
+func (_u *BroadcastUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdate {
 	if v != nil {
 		_u.SetFromEmail(*v)
 	}
@@ -1096,13 +1097,13 @@ func (_u *BroadcastUpdateOne) ClearFromName() *BroadcastUpdateOne {
 }
 
 // SetFromEmail sets the "from_email" field.
-func (_u *BroadcastUpdateOne) SetFromEmail(v string) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastUpdateOne {
 	_u.mutation.SetFromEmail(v)
 	return _u
 }
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (_u *BroadcastUpdateOne) SetNillableFromEmail(v *string) *BroadcastUpdateOne {
+func (_u *BroadcastUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastUpdateOne {
 	if v != nil {
 		_u.SetFromEmail(*v)
 	}

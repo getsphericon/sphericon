@@ -40,7 +40,7 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	assert.Equal(t, "Alicia", *stored.FirstName)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
 	assert.EqualValues(t, 4, stored.CustomFields["seats"])
-	assert.Equal(t, fixtures.ContactAliceEmail, *stored.Email, "an absent email is left alone")
+	assert.Equal(t, fixtures.ContactAliceEmail, stored.Email.String(), "an absent email is left alone")
 	field, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
 	require.NoError(t, err, "the field is declared by use")
 	assert.Equal(t, customfield.TypeNumber, field.Type, "the field is declared by use, typed")
@@ -167,5 +167,5 @@ func TestExternalContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, stored.FirstName, "the clear is persisted")
 	assert.Equal(t, "Smith", *stored.LastName, "an absent last name is kept")
-	assert.Equal(t, fixtures.ContactAliceEmail, *stored.Email, "an absent email is kept")
+	assert.Equal(t, fixtures.ContactAliceEmail, stored.Email.String(), "an absent email is kept")
 }

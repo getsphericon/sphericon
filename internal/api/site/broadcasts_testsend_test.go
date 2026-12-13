@@ -58,7 +58,7 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
-	assert.Equal(t, testhelper.SystemFrom, sent[0].From)
+	assert.Equal(t, testhelper.SystemFrom, sent[0].From.String())
 	assert.Empty(t, env.CustomerMail.Messages(), "no Integration is involved")
 	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, messagesBefore, messagesAfter, "a Test send leaves no Outbound message")

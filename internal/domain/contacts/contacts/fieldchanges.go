@@ -27,7 +27,7 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 			continue
 		}
 		if err := m.bus.PublishIn(ctx, s, &events.ContactFieldChanged{
-			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Key: key, Value: now,
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: now,
 		}); err != nil {
 			return err
 		}

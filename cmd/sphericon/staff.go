@@ -2,11 +2,13 @@ package main
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/urfave/cli/v3"
 
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // staffCommand bootstraps Staff access and recovers Staff credentials on every Instance (ADR 0226).
@@ -30,7 +32,11 @@ func staffCommand(env string) *cli.Command {
 			Arguments: []cli.Argument{&cli.StringArg{Name: flagEmail, Required: true}},
 			Action: withModule(env, core.StaffMembers, func(ctx context.Context, cmd *cli.Command, members *staffmembers.Module) error {
 				email := cmd.StringArg(flagEmail)
-				password, err := members.ResetPassword(ctx, email)
+				address, err := emailaddress.Parse(email)
+				if err != nil {
+					return fmt.Errorf("staff %q: %w", email, err)
+				}
+				password, err := members.ResetPassword(ctx, address)
 				return commandline.ReportStaffPasswordReset(out(cmd), email, password, err)
 			}),
 		},

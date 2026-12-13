@@ -56,7 +56,7 @@ func TestSenderThatDeliversNowhereIsSentThroughWithoutAVerifiedSendingDomain(t *
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	require.Equal(t, []string{"a@example.com"}, testhelper.MailRecipients(kept.sent))
-	assert.Equal(t, "noreply@news.acme.com", kept.sent[0].From, "the From is carried through as given")
+	assert.Equal(t, "noreply@news.acme.com", kept.sent[0].From.String(), "the From is carried through as given")
 }
 
 func TestSenderThatConfirmsOnAcceptanceIsStampedDeliveredOnce(t *testing.T) {

@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 
 	"github.com/samber/lo"
 
@@ -16,8 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -56,7 +59,7 @@ type LintInput struct {
 	// preview text (emailblocks.Render).
 	Doc json.RawMessage
 	// FromEmail is the address the message goes out with, checked as its sender; "" for none (a
-	// Template's).
+	// Template's). Text that is no address is refused on the field.
 	FromEmail string
 }
 
@@ -81,7 +84,15 @@ func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailre
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
+	// A From that is no address is no sender to read the checks on: it is refused, naming the field,
+	// not skipped as if the message had none.
+	var from emailaddress.Address
+	if strings.TrimSpace(in.FromEmail) != "" {
+		if from, err = validation.ParseEmail(fieldname.FromEmail, in.FromEmail); err != nil {
+			return emailrender.Report{}, err
+		}
+	}
+	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: from}), nil
 }
 
 // lint runs emailrender.Lint over a message with the Workspace's Brand kit.

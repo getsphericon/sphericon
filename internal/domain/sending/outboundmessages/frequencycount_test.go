@@ -72,7 +72,7 @@ func sendToTia(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reque
 func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	alice := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), *alice.Email)
+	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.Email), alice.Email.String())
 	var res outboundmessages.Result
 
 	err := env.RunBesideKey(t, key, func() error {
@@ -83,7 +83,7 @@ func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	places := counted(t, env, fixtures.AcmeID, channels.Email, *alice.Email)
+	places := counted(t, env, fixtures.AcmeID, channels.Email, alice.Email.String())
 	assert.Equal(t, 1, places)
 }
 

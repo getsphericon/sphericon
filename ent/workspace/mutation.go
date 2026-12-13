@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Mutation represents an operation that mutates the Workspace nodes in the graph.
@@ -24,7 +25,7 @@ type Mutation struct {
 	name                                     *string
 	collect_key                              *string
 	require_confirmed_opt_in                 *bool
-	confirmation_from_email                  *string
+	confirmation_from_email                  *emailaddress.Address
 	confirmation_from_name                   *string
 	confirmation_subject                     *string
 	confirmation_intro                       *string
@@ -481,12 +482,12 @@ func (m *Mutation) ResetRequireConfirmedOptIn() {
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
-func (m *Mutation) SetConfirmationFromEmail(s string) {
-	m.confirmation_from_email = &s
+func (m *Mutation) SetConfirmationFromEmail(e emailaddress.Address) {
+	m.confirmation_from_email = &e
 }
 
 // ConfirmationFromEmail returns the value of the "confirmation_from_email" field in the mutation.
-func (m *Mutation) ConfirmationFromEmail() (r string, exists bool) {
+func (m *Mutation) ConfirmationFromEmail() (r emailaddress.Address, exists bool) {
 	v := m.confirmation_from_email
 	if v == nil {
 		return
@@ -6001,7 +6002,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetRequireConfirmedOptIn(v)
 		return nil
 	case FieldConfirmationFromEmail:
-		v, ok := value.(string)
+		v, ok := value.(emailaddress.Address)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

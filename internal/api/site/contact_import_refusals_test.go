@@ -64,7 +64,7 @@ func emailStates(t *testing.T, env *testhelper.TestEnv, addresses ...string) map
 	states, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts)
 	require.NoError(t, err)
 	return lo.SliceToMap(contacts, func(c *ent.Contact) (string, eligibility.ChannelState) {
-		return lo.FromPtr(c.Email), states[c.ID][channels.Email]
+		return lo.FromPtr(c.Email).String(), states[c.ID][channels.Email]
 	})
 }
 
@@ -89,7 +89,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 	assert.Equal(t, eligibility.StateOptedOut, states["carl.moved@example.com"].State)
 	assert.Equal(t, eligibility.StateMayReceive, states["bob.moved@example.com"].State)
 	assert.Equal(t, eligibility.StateMayReceive, states["dora.moved@example.com"].State)
-	assert.ElementsMatch(t, []string{"ann.moved@example.com", "carl.moved@example.com"}, lo.Map(unsubscribed, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email) }))
+	assert.ElementsMatch(t, []string{"ann.moved@example.com", "carl.moved@example.com"}, lo.Map(unsubscribed, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Email).String() }))
 	for _, e := range unsubscribed {
 		assert.Equal(t, events.UnsubscribedByImported, e.Properties["via"])
 		assert.True(t, events.WasHistory(e), "the import's history mark holds it back as a trigger")

@@ -78,7 +78,7 @@ type ConfirmationMessage struct {
 func Confirmation(m ConfirmationMessage) Request {
 	return Request{
 		Key:         "confirmation:" + m.Request,
-		Destination: lo.FromPtr(m.Contact.Email),
+		Destination: lo.FromPtr(m.Contact.Email).String(),
 		Contact:     m.Contact,
 		Content: EmailContent{
 			Subject: m.Email.Subject, Body: m.Email.Intro,

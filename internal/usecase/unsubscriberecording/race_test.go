@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -51,7 +52,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 	require.NoError(t, err, "one opt-out")
 	assert.Equal(t, channels.Email, optOut.Channel)
 	logged, err := client.Event.Query().Where(
-		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.EmailUnsubscribed), event.Email(dest),
+		event.WorkspaceID(fixtures.AcmeID), event.Action(systemevent.EmailUnsubscribed), event.Email(emailaddress.Address(dest)),
 	).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, logged, "the click that found the opt-out written publishes nothing")

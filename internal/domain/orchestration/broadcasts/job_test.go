@@ -3,6 +3,7 @@ package broadcasts_test
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"testing"
 	"time"
@@ -205,7 +206,11 @@ func TestARecipientWithALiveClaimWaits(t *testing.T) {
 // lease would find: the failure cannot release a claim that is no longer its own.
 type takeover struct{ db *ent.Client }
 
-func (takeover) DefaultFrom() (address, name string) { return "hello@mail.dispatch.test", "Dispatch" }
+func (takeover) DefaultFrom() (address emailaddress.Address, name string) {
+	return "hello@mail.dispatch.test", "Dispatch"
+}
+
+var _ messaging.DefaultFromer = (*takeover)(nil)
 
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
 	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.

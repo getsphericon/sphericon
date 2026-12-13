@@ -15,6 +15,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -30,7 +31,7 @@ func startLink(t *testing.T, env *testhelper.TestEnv, visitorID string) *collect
 // lists them.
 func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi.SiteBindingResource {
 	t.Helper()
-	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(email)).OnlyX(t.Context())
+	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(emailaddress.Address(email))).OnlyX(t.Context())
 	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contact.ID),
 	})

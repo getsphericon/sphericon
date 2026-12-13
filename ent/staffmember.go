@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -24,7 +25,7 @@ type StaffMember struct {
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Email holds the value of the "email" field.
-	Email string `json:"email,omitempty"`
+	Email emailaddress.Address `json:"email,omitempty"`
 	// Permissions holds the value of the "permissions" field.
 	Permissions []staffpermission.Permission `json:"permissions,omitempty"`
 	// DisabledAt holds the value of the "disabled_at" field.
@@ -92,7 +93,7 @@ func (_m *StaffMember) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
-				_m.Email = value.String
+				_m.Email = emailaddress.Address(value.String)
 			}
 		case staffmember.FieldPermissions:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -183,7 +184,7 @@ func (_m *StaffMember) String() string {
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("email=")
-	builder.WriteString(_m.Email)
+	builder.WriteString(fmt.Sprintf("%v", _m.Email))
 	builder.WriteString(", ")
 	builder.WriteString("permissions=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Permissions))

@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // UserCreate is the builder for creating a User entity.
@@ -67,7 +68,7 @@ func (_c *UserCreate) SetName(v string) *UserCreate {
 }
 
 // SetEmail sets the "email" field.
-func (_c *UserCreate) SetEmail(v string) *UserCreate {
+func (_c *UserCreate) SetEmail(v emailaddress.Address) *UserCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
@@ -421,7 +422,7 @@ func (_c *UserCreate) check() error {
 		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "User.email"`)}
 	}
 	if v, ok := _c.mutation.Email(); ok {
-		if err := user.EmailValidator(v); err != nil {
+		if err := user.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "User.email": %w`, err)}
 		}
 	}
@@ -759,7 +760,7 @@ func (u *UserUpsert) UpdateName() *UserUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *UserUpsert) SetEmail(v string) *UserUpsert {
+func (u *UserUpsert) SetEmail(v emailaddress.Address) *UserUpsert {
 	u.Set(user.FieldEmail, v)
 	return u
 }
@@ -994,7 +995,7 @@ func (u *UserUpsertOne) UpdateName() *UserUpsertOne {
 }
 
 // SetEmail sets the "email" field.
-func (u *UserUpsertOne) SetEmail(v string) *UserUpsertOne {
+func (u *UserUpsertOne) SetEmail(v emailaddress.Address) *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.SetEmail(v)
 	})
@@ -1421,7 +1422,7 @@ func (u *UserUpsertBulk) UpdateName() *UserUpsertBulk {
 }
 
 // SetEmail sets the "email" field.
-func (u *UserUpsertBulk) SetEmail(v string) *UserUpsertBulk {
+func (u *UserUpsertBulk) SetEmail(v emailaddress.Address) *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.SetEmail(v)
 	})

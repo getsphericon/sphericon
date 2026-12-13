@@ -32,7 +32,7 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 	done, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted, newsUnticked})
 
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.PendingSignupOpenEmail, done.User.Email)
+	assert.Equal(t, fixtures.PendingSignupOpenEmail, done.User.Email.String())
 	assert.Equal(t, fixtures.PendingSignupOpenProvider, done.PendingSignup.Provider)
 	decided := r.decided(t, fixtures.PendingSignupOpenEmail)
 	assert.Equal(t, []string{

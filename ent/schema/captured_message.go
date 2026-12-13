@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -70,6 +71,7 @@ func (CapturedMessage) Fields() []ent.Field {
 			NotEmpty().
 			Immutable(),
 		field.String("from_email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Immutable(),
 		field.String("from_name").

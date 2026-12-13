@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Mutation represents an operation that mutates the PendingSignup nodes in the graph.
@@ -20,7 +21,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	provider          *string
 	subject           *string
-	email             *string
+	email             *emailaddress.Address
 	name              *string
 	expires_at        *time.Time
 	clearedFields     map[string]struct{}
@@ -120,12 +121,12 @@ func (m *Mutation) ResetSubject() {
 }
 
 // SetEmail sets the "email" field.
-func (m *Mutation) SetEmail(s string) {
-	m.email = &s
+func (m *Mutation) SetEmail(e emailaddress.Address) {
+	m.email = &e
 }
 
 // Email returns the value of the "email" field in the mutation.
-func (m *Mutation) Email() (r string, exists bool) {
+func (m *Mutation) Email() (r emailaddress.Address, exists bool) {
 	v := m.email
 	if v == nil {
 		return
@@ -363,7 +364,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetSubject(v)
 		return nil
 	case FieldEmail:
-		v, ok := value.(string)
+		v, ok := value.(emailaddress.Address)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -8,6 +8,8 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 type Workspace struct {
@@ -53,6 +55,7 @@ func (Workspace) Fields() []ent.Field {
 		// subject or intro reads as the Instance's default naming the Workspace, so a rename
 		// carries into it.
 		field.String("confirmation_from_email").
+			GoType(emailaddress.Address("")).
 			Optional().
 			Nillable().
 			NotEmpty(),

@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // The unique constraint of the Event log (ADR 0106): one Event per source id.
@@ -48,9 +48,10 @@ func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Pro
 		SetNillableURL(lo.EmptyableToPtr(p.URL)).
 		SetNillableVisitorID(lo.EmptyableToPtr(p.VisitorID)).
 		SetNillableEventSourceID(lo.EmptyableToPtr(p.EventSourceID)).
-		// The address is in its Email case, as every stored address is, so a lookup by address (an
-		// erasure) finds it whatever case it came in.
-		SetNillableEmail(lo.EmptyableToPtr(emailcase.Of(p.Email))).
+		// The address is parsed into its Email case, as every stored address is, so a lookup by
+		// address (an erasure) finds it however it was typed. One that does not parse is no
+		// Contact's address and is not stored.
+		SetNillableEmail(parsedEmail(p.Email)).
 		SetNillablePhone(lo.EmptyableToPtr(p.Phone)).
 		// Envelope.SourceID is never empty: the DedupKey, else the envelope's own id.
 		SetSourceID(env.SourceID())
@@ -67,4 +68,13 @@ func storeEvent(ctx context.Context, unscoped *ent.Unscoped, env Envelope, p Pro
 		return 0, nil
 	}
 	return id, nil
+}
+
+// parsedEmail is raw in its Email case, nil when it is blank or does not parse.
+func parsedEmail(raw string) *emailaddress.Address {
+	address, err := emailaddress.Parse(raw)
+	if err != nil {
+		return nil
+	}
+	return &address
 }

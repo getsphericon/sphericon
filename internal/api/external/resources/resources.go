@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"strconv"
 	"time"
@@ -342,7 +343,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilSuppressionResource
 // goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
-// goverter:extend nilEmailAddress
+// goverter:extend nilAddress
+// goverter:extend nilAddressString
+// goverter:extend addressPtrString
 // goverter:extend nilTimeZone
 // goverter:extend nilCountry
 // goverter:extend nilLocale
@@ -1488,8 +1491,21 @@ func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)
 }
 
-func nilEmailAddress(v *string) externalapi.NilEmailAddress {
+// nilAddress is a stored address that may be absent, null when it is.
+func nilAddress(v *emailaddress.Address) externalapi.NilEmailAddress {
 	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
+}
+
+// nilAddressString is an address as a nullable string.
+func nilAddressString(v *emailaddress.Address) externalapi.NilString {
+	return externalapi.NewNilStringFromPtr(addressPtrString(v))
+}
+
+func addressPtrString(a *emailaddress.Address) *string {
+	if a == nil {
+		return nil
+	}
+	return new(a.String())
 }
 
 // optStepID is a Step id absent when there is none.

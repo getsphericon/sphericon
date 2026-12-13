@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -41,7 +42,7 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 
 	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)
 	assert.Nil(t, optOut.ContactID)
-	logged := s.Event().Query().Where(event.Action(systemevent.EmailUnsubscribed), event.Email(target.Destination)).OnlyX(ctx)
+	logged := s.Event().Query().Where(event.Action(systemevent.EmailUnsubscribed), event.Email(emailaddress.Address(target.Destination))).OnlyX(ctx)
 	assert.Nil(t, logged.ContactID)
 }
 

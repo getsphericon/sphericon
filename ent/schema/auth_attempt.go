@@ -33,7 +33,10 @@ func (AuthAttempt) Mixin() []ent.Mixin {
 func (AuthAttempt) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		// Lower-cased, trimmed address, whether or not an account exists.
+		// The counter key: an address in its Email case, whether or not an account exists, or the
+		// key of a counter that is no address ("user:7", "confirmation:<workspace>:<hash>"). It is
+		// deliberately a plain string, not an emailaddress.Address (a deviation from ADR 0244's
+		// field list), because the column holds both.
 		field.String("email").
 			NotEmpty().
 			Immutable(),

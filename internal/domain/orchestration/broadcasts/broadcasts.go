@@ -39,8 +39,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -433,23 +433,25 @@ var textField = validation.Nested(fieldname.Content, fieldname.Text)
 // by the same check the send gate uses (ADR 0010); the refusal names the domain. The caller asks
 // only when a write sets or changes the From, so a Broadcast held for a domain that lost
 // verification stays editable. The Integration plays no part: the identity is independent of it.
-func checkFrom(ctx context.Context, s *ent.Scoped, from string) error {
-	if _, err := validation.Email(fromEmailField, from); err != nil {
-		return err
-	}
-	ok, err := sendingdomains.NewVerification().HasFrom(ctx, s, from)
+// It returns the From in its Email case, domain in ASCII (ADR 0244), which is what is stored.
+func checkFrom(ctx context.Context, s *ent.Scoped, from string) (emailaddress.Address, error) {
+	address, err := validation.ParseEmail(fromEmailField, from)
 	if err != nil {
-		return err
+		return "", err
+	}
+	ok, err := sendingdomains.NewVerification().HasFrom(ctx, s, address)
+	if err != nil {
+		return "", err
 	}
 	if !ok {
-		return ErrFromNotVerified.With(messaging.DomainOf(from))
+		return "", ErrFromNotVerified.With(address.Domain())
 	}
-	return nil
+	return address, nil
 }
 
 // setsFrom reports whether a write sets a non-empty From other than the stored one (nil on create).
-func setsFrom(from, stored *string) bool {
-	return from != nil && *from != "" && (stored == nil || *stored != *from)
+func setsFrom(from *string, stored *emailaddress.Address) bool {
+	return from != nil && *from != "" && (stored == nil || stored.String() != *from)
 }
 
 // Create makes a draft Broadcast on the Channel of its content. Nothing here schedules or sends.

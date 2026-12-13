@@ -171,7 +171,7 @@ func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
 	got := auth.GetSiteAuth(ctx)
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.OwnerJohnID, got.User.ID)
-	assert.Equal(t, fixtures.OwnerJohnEmail, got.User.Email)
+	assert.Equal(t, fixtures.OwnerJohnEmail, got.User.Email.String())
 }
 
 func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {

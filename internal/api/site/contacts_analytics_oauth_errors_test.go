@@ -59,7 +59,7 @@ func TestSiteContactsErrorBranches(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "bob cannot take alice's email")
 	bob, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactBobID)
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactBobEmail, *bob.Email)
+	assert.Equal(t, fixtures.ContactBobEmail, bob.Email.String())
 
 	// Delete.
 	err = c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: foreign, ID: alice})

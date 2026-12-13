@@ -38,7 +38,7 @@ func toContact(t *testing.T, env *testhelper.TestEnv, key string, contactID int6
 	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	return outboundmessages.Request{
 		Key:         key,
-		Destination: lo.FromPtr(c.Email),
+		Destination: lo.FromPtr(c.Email).String(),
 		Contact:     c,
 		Content:     outboundmessages.EmailContent{Subject: "News", Body: htmlBody},
 		Ref:         broadcastIn(t, c.WorkspaceID),

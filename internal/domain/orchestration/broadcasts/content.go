@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -70,17 +71,20 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 	if err != nil {
 		return err
 	}
+	var fromEmail *emailaddress.Address
 	if setsFrom(c.FromEmail, nil) {
-		if err := checkFrom(ctx, s, *c.FromEmail); err != nil {
+		from, err := checkFrom(ctx, s, *c.FromEmail)
+		if err != nil {
 			return err
 		}
+		fromEmail = &from
 	}
 	q.SetSubject(lo.FromPtr(c.Subject)).
 		SetPreviewText(c.PreviewText).
 		SetStyle(&style).
 		SetBody(body).
 		SetNillableFromName(c.FromName).
-		SetNillableFromEmail(c.FromEmail)
+		SetNillableFromEmail(fromEmail)
 	if len(c.Doc) > 0 {
 		q.SetDoc(c.Doc)
 	}
@@ -130,11 +134,23 @@ func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped,
 		}
 	}
 	fromName := blankToClear(c.FromName.Map(strings.TrimSpace))
-	fromEmail := blankToClear(c.FromEmail.Map(strings.TrimSpace))
-	if from, ok := fromEmail.Get(); ok && setsFrom(&from, cur.FromEmail) {
-		if err := checkFrom(ctx, s, from); err != nil {
+	typed := blankToClear(c.FromEmail.Map(strings.TrimSpace))
+	fromEmail := patch.Keep[emailaddress.Address]()
+	if typed.IsClear() {
+		fromEmail = patch.Clear[emailaddress.Address]()
+	}
+	if from, ok := typed.Get(); ok {
+		var err error
+		var checked emailaddress.Address
+		if setsFrom(&from, cur.FromEmail) {
+			checked, err = checkFrom(ctx, s, from)
+		} else {
+			checked, err = validation.ParseEmail(fromEmailField, from)
+		}
+		if err != nil {
 			return err
 		}
+		fromEmail = patch.Set(checked)
 	}
 	fromName.Apply(u.SetFromName, u.ClearFromName)
 	fromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)

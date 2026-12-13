@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/user"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // InvitationUpdate is the builder for updating Invitation entities.
@@ -38,13 +39,13 @@ func (_u *InvitationUpdate) SetUpdatedAt(v time.Time) *InvitationUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *InvitationUpdate) SetEmail(v string) *InvitationUpdate {
+func (_u *InvitationUpdate) SetEmail(v emailaddress.Address) *InvitationUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *InvitationUpdate) SetNillableEmail(v *string) *InvitationUpdate {
+func (_u *InvitationUpdate) SetNillableEmail(v *emailaddress.Address) *InvitationUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -244,7 +245,7 @@ func (_u *InvitationUpdate) defaults() {
 // check runs all checks and user-defined validators on the builder.
 func (_u *InvitationUpdate) check() error {
 	if v, ok := _u.mutation.Email(); ok {
-		if err := invitation.EmailValidator(v); err != nil {
+		if err := invitation.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
 		}
 	}
@@ -409,13 +410,13 @@ func (_u *InvitationUpdateOne) SetUpdatedAt(v time.Time) *InvitationUpdateOne {
 }
 
 // SetEmail sets the "email" field.
-func (_u *InvitationUpdateOne) SetEmail(v string) *InvitationUpdateOne {
+func (_u *InvitationUpdateOne) SetEmail(v emailaddress.Address) *InvitationUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *InvitationUpdateOne) SetNillableEmail(v *string) *InvitationUpdateOne {
+func (_u *InvitationUpdateOne) SetNillableEmail(v *emailaddress.Address) *InvitationUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -628,7 +629,7 @@ func (_u *InvitationUpdateOne) defaults() {
 // check runs all checks and user-defined validators on the builder.
 func (_u *InvitationUpdateOne) check() error {
 	if v, ok := _u.mutation.Email(); ok {
-		if err := invitation.EmailValidator(v); err != nil {
+		if err := invitation.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
 		}
 	}

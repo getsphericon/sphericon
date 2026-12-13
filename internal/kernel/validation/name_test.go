@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -52,17 +53,17 @@ func TestNameOptRefusesOnlyASetName(t *testing.T) {
 	require.ErrorIs(t, err, validation.ErrNameBlank)
 }
 
-func TestEmailKeepsTheEmailCaseAndRefusesWhatIsNoAddress(t *testing.T) {
-	email, err := validation.Email(fieldname.Email, "  Grace@Example.COM ")
+func TestParseEmailKeepsTheEmailCaseAndRefusesWhatIsNoAddress(t *testing.T) {
+	email, err := validation.ParseEmail(fieldname.Email, "  Grace@Example.COM ")
 	require.NoError(t, err)
-	assert.Equal(t, "grace@example.com", email)
+	assert.Equal(t, "grace@example.com", email.String())
 
 	for _, raw := range []string{"grace", "Grace <grace@example.com>", "a@" + strings.Repeat("b", 320) + ".com"} {
-		_, err = validation.Email(fieldname.Email, raw)
+		_, err = validation.ParseEmail(fieldname.Email, raw)
 		require.ErrorIs(t, err, validation.ErrEmailInvalid, "%q", raw)
 	}
 
-	_, err = validation.Email(fieldname.NewEmail, " ")
+	_, err = validation.ParseEmail(fieldname.NewEmail, " ")
 	require.ErrorIs(t, err, validation.ErrEmailRequired)
 	refusal, ok := errors.AsType[*validation.RefusalError](err)
 	require.True(t, ok)
@@ -70,7 +71,7 @@ func TestEmailKeepsTheEmailCaseAndRefusesWhatIsNoAddress(t *testing.T) {
 }
 
 func TestAccountEmailIsStricterThanAStoredAddress(t *testing.T) {
-	_, err := validation.Email(fieldname.Email, "fdsadsf@fdsa")
+	_, err := validation.ParseEmail(fieldname.Email, "fdsadsf@fdsa")
 	require.NoError(t, err)
 
 	_, err = validation.AccountEmail(fieldname.Email, "fdsadsf@fdsa")
@@ -78,7 +79,13 @@ func TestAccountEmailIsStricterThanAStoredAddress(t *testing.T) {
 
 	email, err := validation.AccountEmail(fieldname.Email, " Grace@Example.com")
 	require.NoError(t, err)
-	assert.Equal(t, "grace@example.com", email)
+	assert.Equal(t, emailaddress.Address("grace@example.com"), email)
+}
+
+func TestAccountEmailAcceptsAnInternationalizedDomainInItsASCIIForm(t *testing.T) {
+	email, err := validation.AccountEmail(fieldname.Email, "Ada@пример.рф")
+	require.NoError(t, err)
+	assert.Equal(t, emailaddress.Address("ada@xn--e1afmkfd.xn--p1ai"), email)
 }
 
 func TestArgsFillsTheMessageAndKeepsTheSentinel(t *testing.T) {

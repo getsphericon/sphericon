@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -68,8 +69,8 @@ type Holdings struct {
 // normalizeEmail returns the address in its Email case, the one form an address is matched in, and
 // refuses anything the rule of a stored address refuses (validation.Email: no display name, no
 // list) with ErrInvalidEmail. Erase reads an address through it.
-func normalizeEmail(raw string) (string, error) {
-	email, err := validation.Email(fieldname.Email, raw)
+func normalizeEmail(raw string) (emailaddress.Address, error) {
+	email, err := validation.ParseEmail(fieldname.Email, raw)
 	if err != nil {
 		return "", ErrInvalidEmail
 	}
@@ -87,7 +88,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 		}
 		return u.lookupNumber(ctx, s, number)
 	}
-	email, err := validation.Email(fieldname.Address, address)
+	email, err := validation.ParseEmail(fieldname.Address, address)
 	if err != nil {
 		return Holdings{}, ErrInvalidAddress
 	}
@@ -97,7 +98,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 // lookupEmail counts what the Workspace holds for an address: the Contact with it, that Contact's
 // Events and the Events carrying it, the delivery records to it, the Captured messages sent to it,
 // and the Unsubscribes and Suppressions on it; and lists the refusals that stand for it on email.
-func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address string) (Holdings, error) {
+func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (Holdings, error) {
 	h := Holdings{AddressKind: AddressEmail}
 	c, err := s.Contact().Query().Where(contact.Email(address)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
@@ -113,15 +114,15 @@ func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address string
 	if err != nil {
 		return h, err
 	}
-	h.DeliveryRecords, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(address)).Count(ctx)
+	h.DeliveryRecords, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(address.String())).Count(ctx)
 	if err != nil {
 		return h, err
 	}
-	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(address)).Count(ctx)
+	h.CapturedMessages, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(address.String())).Count(ctx)
 	if err != nil {
 		return h, err
 	}
-	return u.standing(ctx, s, h, channels.Email, address)
+	return u.standing(ctx, s, h, channels.Email, address.String())
 }
 
 // lookupNumber reads what stands for a phone number on sms, by the number and by its hash, the

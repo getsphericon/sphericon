@@ -83,6 +83,7 @@ import (
 	csvimport "github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	deferralcause "github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	emailaddress "github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	holdreason "github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -174,12 +175,12 @@ func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.Sit
 		if pString != nil {
 			siteapiSiteAgentConnectionResource.UserName = *pString
 		}
-		var pString2 *string
+		var pEmailaddressAddress *emailaddress.Address
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString2 = &(*source).Edges.Membership.Edges.User.Email
+			pEmailaddressAddress = &(*source).Edges.Membership.Edges.User.Email
 		}
-		if pString2 != nil {
-			siteapiSiteAgentConnectionResource.UserEmail = site.EmailAddress(*pString2)
+		if pEmailaddressAddress != nil {
+			siteapiSiteAgentConnectionResource.UserEmail = site.EmailAddress(*pEmailaddressAddress)
 		}
 		siteapiSiteAgentConnectionResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -1237,7 +1238,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		siteapiSiteCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageResource.Recipient = (*source).Recipient
-		siteapiSiteCapturedMessageResource.From = (*source).FromEmail
+		siteapiSiteCapturedMessageResource.From = addressString((*source).FromEmail)
 		siteapiSiteCapturedMessageResource.FromName = site.NewNilStringFromPtr((*source).FromName)
 		siteapiSiteCapturedMessageResource.Subject = (*source).Subject
 		siteapiSiteCapturedMessageResource.FromUnverified = (*source).FromUnverified
@@ -1268,7 +1269,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) si
 		siteapiSiteCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		siteapiSiteCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageSummary.Recipient = (*source).Recipient
-		siteapiSiteCapturedMessageSummary.From = (*source).FromEmail
+		siteapiSiteCapturedMessageSummary.From = addressString((*source).FromEmail)
 		siteapiSiteCapturedMessageSummary.FromName = site.NewNilStringFromPtr((*source).FromName)
 		siteapiSiteCapturedMessageSummary.Subject = (*source).Subject
 		siteapiSiteCapturedMessageSummary.FromUnverified = (*source).FromUnverified
@@ -1377,7 +1378,7 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.Cu
 }
 func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
 	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
-	siteapiSiteConfirmationEmailResource.FromEmail = textOf(source.FromEmail)
+	siteapiSiteConfirmationEmailResource.FromEmail = addressText(source.FromEmail)
 	siteapiSiteConfirmationEmailResource.FromName = textOf(source.FromName)
 	siteapiSiteConfirmationEmailResource.Subject = textOf(source.Subject)
 	siteapiSiteConfirmationEmailResource.Intro = textOf(source.Intro)
@@ -1841,69 +1842,69 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 		pString = source.Contact.SubjectID
 	}
 	siteapiSiteContactListItem.SubjectId = site.NewNilStringFromPtr(pString)
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Contact != nil {
+		pEmailaddressAddress = source.Contact.Email
+	}
+	if pEmailaddressAddress != nil {
+		siteapiSiteContactListItem.Email = addressString(*pEmailaddressAddress)
+	}
 	var pString2 *string
 	if source.Contact != nil {
-		pString2 = source.Contact.Email
+		pString2 = source.Contact.Phone
 	}
 	if pString2 != nil {
-		siteapiSiteContactListItem.Email = *pString2
+		siteapiSiteContactListItem.Phone = *pString2
 	}
 	var pString3 *string
 	if source.Contact != nil {
-		pString3 = source.Contact.Phone
+		pString3 = source.Contact.FirstName
 	}
 	if pString3 != nil {
-		siteapiSiteContactListItem.Phone = *pString3
+		siteapiSiteContactListItem.FirstName = *pString3
 	}
 	var pString4 *string
 	if source.Contact != nil {
-		pString4 = source.Contact.FirstName
+		pString4 = source.Contact.LastName
 	}
 	if pString4 != nil {
-		siteapiSiteContactListItem.FirstName = *pString4
+		siteapiSiteContactListItem.LastName = *pString4
 	}
 	var pString5 *string
 	if source.Contact != nil {
-		pString5 = source.Contact.LastName
+		pString5 = source.Contact.TimeZone
 	}
-	if pString5 != nil {
-		siteapiSiteContactListItem.LastName = *pString5
-	}
+	siteapiSiteContactListItem.TimeZone = nilTimeZone(pString5)
 	var pString6 *string
 	if source.Contact != nil {
-		pString6 = source.Contact.TimeZone
+		pString6 = source.Contact.Country
 	}
-	siteapiSiteContactListItem.TimeZone = nilTimeZone(pString6)
+	siteapiSiteContactListItem.Country = nilCountryCode(pString6)
 	var pString7 *string
 	if source.Contact != nil {
-		pString7 = source.Contact.Country
+		pString7 = source.Contact.Locale
 	}
-	siteapiSiteContactListItem.Country = nilCountryCode(pString7)
-	var pString8 *string
-	if source.Contact != nil {
-		pString8 = source.Contact.Locale
-	}
-	if pString8 != nil {
-		siteapiSiteContactListItem.Locale = *pString8
+	if pString7 != nil {
+		siteapiSiteContactListItem.Locale = *pString7
 	}
 	var pTimeTime *time.Time
 	if source.Contact != nil {
 		pTimeTime = source.Contact.Birthday
 	}
 	siteapiSiteContactListItem.Birthday = site.NewNilDateFromPtr(pTimeTime)
+	var pString8 *string
+	if source.Contact != nil {
+		pString8 = source.Contact.City
+	}
+	if pString8 != nil {
+		siteapiSiteContactListItem.City = *pString8
+	}
 	var pString9 *string
 	if source.Contact != nil {
-		pString9 = source.Contact.City
+		pString9 = source.Contact.Avatar
 	}
 	if pString9 != nil {
-		siteapiSiteContactListItem.City = *pString9
-	}
-	var pString10 *string
-	if source.Contact != nil {
-		pString10 = source.Contact.Avatar
-	}
-	if pString10 != nil {
-		siteapiSiteContactListItem.Avatar = *pString10
+		siteapiSiteContactListItem.Avatar = *pString9
 	}
 	var pPEntTagList *[]*ent.Tag
 	if source.Contact != nil {
@@ -1960,7 +1961,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 	if source != nil {
 		siteapiContactExportContact.ID = EntityID((*source).ID)
 		siteapiContactExportContact.SubjectId = site.NewNilStringFromPtr((*source).SubjectID)
-		siteapiContactExportContact.Email = site.NewNilStringFromPtr((*source).Email)
+		siteapiContactExportContact.Email = nilAddressString((*source).Email)
 		siteapiContactExportContact.Phone = site.NewNilStringFromPtr((*source).Phone)
 		siteapiContactExportContact.FirstName = site.NewNilStringFromPtr((*source).FirstName)
 		siteapiContactExportContact.LastName = site.NewNilStringFromPtr((*source).LastName)
@@ -1983,7 +1984,7 @@ func (c *ConverterImpl) ContactToResource(source *ent.Contact) site.SiteContactR
 		siteapiSiteContactResource.ID = EntityID((*source).ID)
 		siteapiSiteContactResource.SubjectId = site.NewNilStringFromPtr((*source).SubjectID)
 		if (*source).Email != nil {
-			siteapiSiteContactResource.Email = *(*source).Email
+			siteapiSiteContactResource.Email = addressString(*(*source).Email)
 		}
 		if (*source).Phone != nil {
 			siteapiSiteContactResource.Phone = *(*source).Phone
@@ -2334,7 +2335,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
 		}
 		if (*source).FromEmail != nil {
-			siteapiSiteEmailBroadcastContent.FromEmail = *(*source).FromEmail
+			siteapiSiteEmailBroadcastContent.FromEmail = addressString(*(*source).FromEmail)
 		}
 		if (*source).Body != nil {
 			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
@@ -2752,17 +2753,17 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	if pString != nil {
 		siteapiSiteEventResource.SubjectId = *pString
 	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Event != nil {
+		pEmailaddressAddress = source.Event.Email
+	}
+	siteapiSiteEventResource.Email = nilAddressString(pEmailaddressAddress)
 	var pString2 *string
 	if source.Event != nil {
-		pString2 = source.Event.Email
+		pString2 = &source.Event.Action
 	}
-	siteapiSiteEventResource.Email = site.NewNilStringFromPtr(pString2)
-	var pString3 *string
-	if source.Event != nil {
-		pString3 = &source.Event.Action
-	}
-	if pString3 != nil {
-		siteapiSiteEventResource.Action = *pString3
+	if pString2 != nil {
+		siteapiSiteEventResource.Action = *pString2
 	}
 	siteapiSiteEventResource.Properties = eventProperties(source.Event)
 	siteapiSiteEventResource.EmailSubject = site.NewNilStringFromPtr(source.EmailSubject)
@@ -2844,7 +2845,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) site.ContactExportEvent
 		siteapiContactExportEvent.VisitorId = site.NewNilStringFromPtr((*source).VisitorID)
 		siteapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		siteapiContactExportEvent.SubjectId = (*source).SubjectID
-		siteapiContactExportEvent.Email = site.NewNilStringFromPtr((*source).Email)
+		siteapiContactExportEvent.Email = nilAddressString((*source).Email)
 		siteapiContactExportEvent.Phone = site.NewNilStringFromPtr((*source).Phone)
 		siteapiContactExportEvent.Action = (*source).Action
 		siteapiContactExportEvent.Properties = eventProperties(source)
@@ -3529,19 +3530,19 @@ func (c *ConverterImpl) MembershipToResource(source *ent.Membership) site.SiteMe
 	if source != nil {
 		siteapiSiteMembershipResource.ID = EntityID((*source).ID)
 		siteapiSiteMembershipResource.UserId = EntityID((*source).UserID)
+		var pEmailaddressAddress *emailaddress.Address
+		if (*source).Edges.User != nil {
+			pEmailaddressAddress = &(*source).Edges.User.Email
+		}
+		if pEmailaddressAddress != nil {
+			siteapiSiteMembershipResource.Email = site.EmailAddress(*pEmailaddressAddress)
+		}
 		var pString *string
 		if (*source).Edges.User != nil {
-			pString = &(*source).Edges.User.Email
+			pString = &(*source).Edges.User.Name
 		}
 		if pString != nil {
-			siteapiSiteMembershipResource.Email = site.EmailAddress(*pString)
-		}
-		var pString2 *string
-		if (*source).Edges.User != nil {
-			pString2 = &(*source).Edges.User.Name
-		}
-		if pString2 != nil {
-			siteapiSiteMembershipResource.Name = *pString2
+			siteapiSiteMembershipResource.Name = *pString
 		}
 		siteapiSiteMembershipResource.Role = c.MembershipRoleToResource((*source).Role)
 		siteapiSiteMembershipResource.Source = c.MembershipSourceToResource((*source).Source)
@@ -4043,12 +4044,12 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SiteP
 		if pString != nil {
 			siteapiSitePersonalTokenResource.UserName = *pString
 		}
-		var pString2 *string
+		var pEmailaddressAddress *emailaddress.Address
 		if (*source).Edges.Membership != nil && (*source).Edges.Membership.Edges.User != nil {
-			pString2 = &(*source).Edges.Membership.Edges.User.Email
+			pEmailaddressAddress = &(*source).Edges.Membership.Edges.User.Email
 		}
-		if pString2 != nil {
-			siteapiSitePersonalTokenResource.UserEmail = site.EmailAddress(*pString2)
+		if pEmailaddressAddress != nil {
+			siteapiSitePersonalTokenResource.UserEmail = site.EmailAddress(*pEmailaddressAddress)
 		}
 		siteapiSitePersonalTokenResource.CreatedAt = timestamp((*source).CreatedAt)
 	}

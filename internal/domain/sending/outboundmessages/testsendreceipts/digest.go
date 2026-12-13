@@ -7,13 +7,21 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Destination is the Workspace-specific digest of a normalized mailbox.
 func Destination(workspaceID int64, address string) string {
-	sum := sha256.Sum256(fmt.Appendf(nil, "%d:%s", workspaceID, emailcase.Of(address)))
+	sum := sha256.Sum256(fmt.Appendf(nil, "%d:%s", workspaceID, mailbox(address)))
 	return hex.EncodeToString(sum[:])
+}
+
+// mailbox is address in its Email case, "" when it is no address.
+func mailbox(address string) emailaddress.Address {
+	if parsed, err := emailaddress.Parse(address); err == nil {
+		return parsed
+	}
+	return ""
 }
 
 // Message is the digest of the opaque message reference the provider returned on acceptance.

@@ -7,16 +7,16 @@ import (
 
 // checked refuses a Contact's address and the bounded core attributes a write sets, whoever made
 // the write (ADR 0107): the address must be one bare address of the contract's length
-// (validation.Email), the city, the locale and the avatar within the contract's lengths, and the
+// (validation.ParseEmail), the city, the locale and the avatar within the contract's lengths, and the
 // locale and the avatar of the contract's patterns. A nil value is not set by the write. The
 // address comes back in its Email case.
 func checked(email, city, country, locale, avatar *string) (*string, error) {
 	if email != nil {
-		address, err := validation.Email(FieldEmail, *email)
+		address, err := validation.ParseEmail(FieldEmail, *email)
 		if err != nil {
 			return nil, err
 		}
-		email = &address
+		email = new(address.String())
 	}
 	for _, f := range []struct {
 		field, pattern string

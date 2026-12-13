@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -102,7 +103,7 @@ func marketing(t *testing.T, env *testhelper.TestEnv, key string, contactID int6
 	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	return outboundmessages.Request{
 		Key:         key,
-		Destination: *c.Email,
+		Destination: c.Email.String(),
 		Contact:     c,
 		Content:     outboundmessages.EmailContent{Subject: "News", Body: htmlBody},
 		Ref:         broadcastIn(t, c.WorkspaceID),
@@ -149,7 +150,7 @@ func withEmail(req outboundmessages.Request, change func(*outboundmessages.Email
 
 // sentFrom is the email req sent from the address from instead of its Integration's.
 func sentFrom(req outboundmessages.Request, from string) outboundmessages.Request {
-	return withEmail(req, func(c *outboundmessages.EmailContent) { c.FromEmail = from })
+	return withEmail(req, func(c *outboundmessages.EmailContent) { c.FromEmail = addr(from) })
 }
 
 // withSubject is the email req with the subject subject.
@@ -205,7 +206,7 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	assert.Equal(t, fixtures.SendingDomainCodebasicsDomain, msgs[0].DKIMKey.Domain)
 	assert.Equal(t, "someone@example.com", msgs[0].To, "destination is normalized")
 	assert.Equal(t, "Receipt 42", msgs[0].Subject)
-	assert.Equal(t, "hello@codebasics.dev", msgs[0].From, "effective From is the integration's")
+	assert.Equal(t, "hello@codebasics.dev", msgs[0].From.String(), "effective From is the integration's")
 	assert.Empty(t, msgs[0].ListUnsubscribeURL, "transactional carries no unsubscribe header")
 	assert.NotContains(t, msgs[0].HTML, "unsubscribe")
 
@@ -583,9 +584,11 @@ type reentrantSender struct {
 	onSend func()
 }
 
-func (s *reentrantSender) DefaultFrom() (address, name string) {
+func (s *reentrantSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
+
+var _ messaging.DefaultFromer = (*reentrantSender)(nil)
 
 func (s *reentrantSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if s.onSend != nil {

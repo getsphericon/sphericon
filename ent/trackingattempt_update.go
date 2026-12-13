@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // TrackingAttemptUpdate is the builder for updating TrackingAttempt entities.
@@ -192,13 +193,13 @@ func (_u *TrackingAttemptUpdate) ClearClientEventID() *TrackingAttemptUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *TrackingAttemptUpdate) SetEmail(v string) *TrackingAttemptUpdate {
+func (_u *TrackingAttemptUpdate) SetEmail(v emailaddress.Address) *TrackingAttemptUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *TrackingAttemptUpdate) SetNillableEmail(v *string) *TrackingAttemptUpdate {
+func (_u *TrackingAttemptUpdate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -670,13 +671,13 @@ func (_u *TrackingAttemptUpdateOne) ClearClientEventID() *TrackingAttemptUpdateO
 }
 
 // SetEmail sets the "email" field.
-func (_u *TrackingAttemptUpdateOne) SetEmail(v string) *TrackingAttemptUpdateOne {
+func (_u *TrackingAttemptUpdateOne) SetEmail(v emailaddress.Address) *TrackingAttemptUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *TrackingAttemptUpdateOne) SetNillableEmail(v *string) *TrackingAttemptUpdateOne {
+func (_u *TrackingAttemptUpdateOne) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}

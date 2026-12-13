@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // An actor is a ready typed client for one API surface acting as one identity.
@@ -218,8 +219,10 @@ func (env *TestEnv) fixtureToken(t *testing.T, spec tokenSpec) *ent.ApiToken {
 	if spec.email == "" {
 		q = q.Where(apitoken.MembershipIDIsNil())
 	} else {
+		address, err := emailaddress.Parse(spec.email)
+		require.NoError(t, err)
 		m, err := env.Unscoped.Membership.Query().
-			Where(membership.WorkspaceID(spec.workspaceID), membership.HasUserWith(user.EmailEqualFold(spec.email))).
+			Where(membership.WorkspaceID(spec.workspaceID), membership.HasUserWith(user.EmailEqualFold(address))).
 			Only(t.Context())
 		require.NoError(t, err)
 		q = q.Where(apitoken.MembershipID(m.ID))
@@ -355,7 +358,11 @@ func (env *TestEnv) SiteToken(t *testing.T, email string, edit func(*apiauth.Ses
 
 func (env *TestEnv) mintSiteToken(ctx context.Context, email string, edit func(*apiauth.SessionClaims)) (string, error) {
 	// An unknown email mints the claims of no User: the site rejects the token.
-	u, err := env.DB.User.Query().Where(user.Email(email)).Only(ctx)
+	address, err := emailaddress.Parse(email)
+	if err != nil {
+		address = ""
+	}
+	u, err := env.DB.User.Query().Where(user.Email(address)).Only(ctx)
 	if ent.IsNotFound(err) {
 		u, err = &ent.User{}, nil
 	}

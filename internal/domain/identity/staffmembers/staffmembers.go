@@ -26,7 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -161,7 +161,7 @@ func (m *Module) Create(ctx context.Context, email string) (string, error) {
 	if m.sessions == nil {
 		return "", ErrSignInOff
 	}
-	email, err := validation.AccountEmail(fieldname.Email, email)
+	address, err := validation.AccountEmail(fieldname.Email, email)
 	if err != nil {
 		return "", err
 	}
@@ -185,7 +185,7 @@ func (m *Module) Create(ctx context.Context, email string) (string, error) {
 	if exists {
 		return "", ErrAlreadyBootstrapped
 	}
-	err = tx.StaffMember.Create().SetEmail(email).SetPasswordHash(hash).
+	err = tx.StaffMember.Create().SetEmail(address).SetPasswordHash(hash).
 		SetPermissions(staffpermission.Initial()).Exec(ctx)
 	if err != nil {
 		return "", err
@@ -204,14 +204,14 @@ func (m *Module) EndSessions(ctx context.Context, id int64) error {
 
 // ResetPassword replaces the password on the existing Staff member and ends their sessions and
 // login challenges in the same write. The CLI reports the generated password after the write.
-func (m *Module) ResetPassword(ctx context.Context, email string) (string, error) {
+func (m *Module) ResetPassword(ctx context.Context, address emailaddress.Address) (string, error) {
 	password := rand.Text()
 	hash, err := m.passwords.Hash(password)
 	if err != nil {
 		return "", err
 	}
 	n, err := m.ent.StaffMember.Update().
-		Where(entstaffmember.Email(emailcase.Of(email))).
+		Where(entstaffmember.Email(address)).
 		SetPasswordHash(hash).
 		AddSessionEpoch(1).
 		Save(ctx)
@@ -230,6 +230,10 @@ func (m *Module) ResetPassword(ctx context.Context, email string) (string, error
 // re-enrol at next login. The Staff access lock coordinates the change to confirmed enrolment
 // with console operations that count access managers. ErrNotFound for an unknown email.
 func (m *Module) ResetTOTP(ctx context.Context, email string) error {
+	address, err := emailaddress.Parse(email)
+	if err != nil {
+		return ErrNotFound
+	}
 	tx, err := m.ent.Tx(ctx)
 	if err != nil {
 		return err
@@ -238,7 +242,7 @@ func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 	if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
 		return fmt.Errorf("staff access lock: %w", err)
 	}
-	op, err := tx.StaffMember.Query().Where(entstaffmember.Email(emailcase.Of(email))).ForUpdate().Only(ctx)
+	op, err := tx.StaffMember.Query().Where(entstaffmember.Email(address)).ForUpdate().Only(ctx)
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}

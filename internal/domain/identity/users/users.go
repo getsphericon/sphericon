@@ -40,7 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -145,27 +145,29 @@ func (a *Module) User(ctx context.Context, id int64) (*ent.User, error) {
 	return a.ent.User.Get(ctx, id)
 }
 
-// UserByEmail loads a User by login email, whatever its case (an ent NotFound error when none):
-// the address is put in Email case, the case every stored email is in (ADR 0107).
-func (a *Module) UserByEmail(ctx context.Context, email string) (*ent.User, error) {
+// UserByEmail loads the User that holds the login email (an ent NotFound error when none). What
+// was typed is put in Email case by the caller (emailaddress.Parse), the case every stored email is
+// in (ADR 0107): text that is no address holds no User, which is the caller's to tell.
+func (a *Module) UserByEmail(ctx context.Context, email emailaddress.Address) (*ent.User, error) {
 	return a.UserByEmailIn(ctx, a.ent, email)
 }
 
 // UserByEmailIn is UserByEmail in the caller's transaction: a Staff member addresses a User by
 // email at the command line (the Second factor reset).
-func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email string) (*ent.User, error) {
-	return tx.User.Query().Where(user.Email(emailcase.Of(email))).Only(ctx)
+func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email emailaddress.Address) (*ent.User, error) {
+	return tx.User.Query().Where(user.Email(email)).Only(ctx)
 }
 
 // EmailTaken reports whether an account already uses the login email, whatever its case.
-func (a *Module) EmailTaken(ctx context.Context, email string) (bool, error) {
-	return a.ent.User.Query().Where(user.Email(emailcase.Of(email))).Exist(ctx)
+func (a *Module) EmailTaken(ctx context.Context, email emailaddress.Address) (bool, error) {
+	return a.ent.User.Query().Where(user.Email(email)).Exist(ctx)
 }
 
 // Form is a person's name, address and password by the rules of a User's: the name trimmed, the
 // address in its Email case, the password as typed.
 type Form struct {
-	Name, Email, Password string
+	Name, Password string
+	Email          emailaddress.Address
 }
 
 // formLabels words the fields of a User's forms (sign-up, an Invitation's acceptance, the
@@ -185,9 +187,9 @@ var formLabels = validation.Labels{
 // name and the address again.
 func CheckForm(name, email, password string) (Form, error) {
 	name, nameErr := validation.UserName(name)
-	email, emailErr := validation.AccountEmail(fieldname.Email, email)
+	address, emailErr := validation.AccountEmail(fieldname.Email, email)
 	err := formLabels.Fields(nameErr, emailErr, validation.Password(fieldname.Password, password))
-	return Form{Name: name, Email: email, Password: password}, err
+	return Form{Name: name, Email: address, Password: password}, err
 }
 
 // checked is n with its name and address checked by the rules of a User's and normalised.
@@ -196,7 +198,7 @@ func (n NewUser) checked() (NewUser, error) {
 	if n.Name, err = validation.UserName(n.Name); err != nil {
 		return n, err
 	}
-	n.Email, err = validation.AccountEmail(fieldname.Email, n.Email)
+	n.Email, err = validation.AccountEmail(fieldname.Email, n.Email.String())
 	return n, err
 }
 
@@ -280,7 +282,11 @@ type CreateUserInput struct {
 // CreateUser creates a User whose email is already proven, with a password hash: a
 // User made by the platform itself rather than by a Sign-up. A taken address is ErrEmailTaken.
 func (a *Module) CreateUser(ctx context.Context, in CreateUserInput) (*ent.User, error) {
-	n, err := NewUser{Name: in.Name, Email: in.Email}.checked()
+	name, err := validation.UserName(in.Name)
+	if err != nil {
+		return nil, err
+	}
+	email, err := validation.AccountEmail(fieldname.Email, in.Email)
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +294,7 @@ func (a *Module) CreateUser(ctx context.Context, in CreateUserInput) (*ent.User,
 	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		return constraints.Write(ctx, tx, func() error {
 			var err error
-			u, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(in.PasswordHash).SetEmailVerifiedAt(a.now()).Save(ctx)
+			u, err = tx.User.Create().SetName(name).SetEmail(email).SetPasswordHash(in.PasswordHash).SetEmailVerifiedAt(a.now()).Save(ctx)
 			return err
 		})
 	})
@@ -457,7 +463,7 @@ func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileW
 		if err != nil || w.PasswordHash == nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.PasswordChanged{UserID: saved.ID, Email: saved.Email})
+		return pub.Publish(ctx, &events.PasswordChanged{UserID: saved.ID, Email: saved.Email.String()})
 	})
 	return saved, err
 }
@@ -648,8 +654,8 @@ func (a *Module) recordActionOnUserIn(ctx context.Context, tx events.InTx, in Ac
 // change ends (ADR 0020). The new address is proven now, so it is a domain-join step
 // (ADR 0051) in the same transaction. It returns the saved User; an address taken meanwhile is
 // ErrEmailTaken.
-func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, newEmail string) (*ent.User, error) {
-	newEmail, err := NewEmailFor(before, newEmail)
+func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string) (*ent.User, error) {
+	newEmail, err := NewEmailFor(before, typed)
 	if err != nil {
 		return nil, err
 	}
@@ -688,7 +694,7 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, newEmail str
 		if _, err = a.ApplyDomainJoinIn(ctx, tx, u); err != nil {
 			return err
 		}
-		change := &events.EmailChanged{UserID: id, Email: held.Email, NewEmail: u.Email}
+		change := &events.EmailChanged{UserID: id, Email: held.Email.String(), NewEmail: u.Email.String()}
 		if held.EmailProvenAt != nil {
 			if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(id), emailchangerecovery.ExpiresAtLTE(now)).Exec(ctx); err != nil {
 				return err

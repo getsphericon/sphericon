@@ -22,6 +22,7 @@ import (
 	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
@@ -64,9 +65,10 @@ func Reasons() []Reason {
 type Profile struct {
 	Subject string
 	Name    string
-	// Email is the address the provider gives, in Email case (emailcase.Of): the case every
-	// owner of an address stores and looks it up in (ADR 0107).
-	Email string
+	// Email is the address the provider gives, in its Email case (ADR 0244): the form every owner
+	// of an address stores and looks it up in. It is empty when the provider gave none that is
+	// an address.
+	Email emailaddress.Address
 	// EmailVerified is the provider's own claim that the person controls Email.
 	EmailVerified bool
 	// HostedDomain is Google's `hd` claim: the Workspace domain that owns the account.
@@ -298,4 +300,14 @@ func DisplayName(name string) string {
 		return e.DisplayName
 	}
 	return name
+}
+
+// profileEmail is the address a provider gave in its Email case, empty when it is none: the
+// provider proves nothing about an address that is not one.
+func profileEmail(raw string) emailaddress.Address {
+	address, err := emailaddress.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return address
 }

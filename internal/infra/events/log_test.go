@@ -66,7 +66,7 @@ func TestListLogFiltersByEmailCaseInsensitively(t *testing.T) {
 	require.NotEmpty(t, p.Items)
 	for _, e := range p.Items {
 		require.NotNil(t, e.Email)
-		assert.Equal(t, fixtures.ContactAliceEmail, *e.Email)
+		assert.Equal(t, fixtures.ContactAliceEmail, e.Email.String())
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // The length of a password, in characters (NIST SP 800-63B counts characters, not bytes). Every
@@ -61,17 +62,15 @@ const (
 	maxLabelLength   = 63
 )
 
-// IsAccountEmail reports whether s is an address a person can receive the account's mail at: an
+// IsAccountEmail reports whether a is an address a person can receive the account's mail at: an
 // ASCII dot-atom local part and a domain of at least two labels of
 // letters, digits and inner hyphens (punycode included), whose top-level label is not all digits.
 // It is stricter than RFC 5322 on purpose: quoted local parts, address literals, IP addresses and
 // dotless domains are valid syntax that no public mailbox uses.
-func IsAccountEmail(s string) bool {
-	if len(s) > maxAddressLength {
-		return false
-	}
-	local, domain, ok := strings.Cut(s, "@")
-	return ok && dotAtom(local) && hostname(domain)
+func IsAccountEmail(a emailaddress.Address) bool {
+	// 254 is the longest path SMTP carries (RFC 5321); Parse's 320 is the contract's looser bound for
+	// any address, which an account's, to be mailed, may not reach.
+	return len(a) <= maxAddressLength && dotAtom(a.Local()) && hostname(a.Domain())
 }
 
 // dotAtom is RFC 5322's dot-atom: runs of atext joined by single dots.

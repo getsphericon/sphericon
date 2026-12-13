@@ -124,7 +124,7 @@ Contacts, above it, is one component (`domain-contacts`, the glob of
 import of Contacts, its file and its report, ADR 0138), with the Contact
 row lock (`contactlock`) and the order of Consent observations (`consentstamps`, ADR 0154), which
 `unsubscribes` and `confirmations` ask before they change a consent state; the Email case of every stored address is the kernel's
-(`internal/kernel/emailcase`), which each owner of an address applies. The Instance-wide Start token prune in
+(`internal/kernel/emailaddress`, `Address`), which each owner of an address holds. The Instance-wide Start token prune in
 `bindings` and the expiry in `contactimports` take the raw client. A contacts module imports no module of a
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.

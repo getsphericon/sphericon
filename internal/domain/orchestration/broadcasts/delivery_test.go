@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,7 +36,11 @@ type mailbox struct {
 	from string // the From the provider defaults to, on the Workspace's verified domain
 }
 
-func (m *mailbox) DefaultFrom() (address, name string) { return m.from, "Sender" }
+func (m *mailbox) DefaultFrom() (address emailaddress.Address, name string) {
+	return emailaddress.Address(m.from), "Sender"
+}
+
+var _ messaging.DefaultFromer = (*mailbox)(nil)
 
 func (m *mailbox) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if m.err != nil {

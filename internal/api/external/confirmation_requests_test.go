@@ -72,7 +72,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	mail := env.CustomerMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
 	require.Equal(t, []string{address}, recipients, "one confirmation email")
-	assert.Equal(t, confirmationFrom, mail[0].From)
+	assert.Equal(t, confirmationFrom, mail[0].From.String())
 	require.Regexp(t, confirmToken, mail[0].HTML, "the email carries its confirmation link")
 	link := confirmToken.FindStringSubmatch(mail[0].HTML)
 	// test writes: performing the confirmation through its link is the step whose audience effect the test checks

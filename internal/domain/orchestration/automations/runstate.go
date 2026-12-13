@@ -173,7 +173,7 @@ func publishEnrollment(ctx context.Context, s *ent.Scoped, pub events.Publisher,
 func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *events.EnrollmentChange {
 	var email string
 	if c := run.Edges.Contact; c != nil {
-		email = lo.FromPtr(c.Email)
+		email = lo.FromPtr(c.Email).String()
 	}
 	return &events.EnrollmentChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: run.ContactID, Email: email, AutomationID: run.AutomationID,

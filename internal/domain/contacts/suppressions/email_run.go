@@ -9,31 +9,37 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 func recordEmailSuppression(ctx context.Context, s *ent.Scoped, pub events.Publisher, observedAt time.Time, e *events.EmailDelivery) error {
+	// A recipient that is no address cannot be suppressed: nothing was sent to it.
+	address, err := emailaddress.Parse(e.Email)
+	if err != nil {
+		return nil //nolint:nilerr // nothing to suppress
+	}
 	reason, immediate := ForEvent(e.Action, e.BounceKind)
 	if !immediate {
 		if e.EmailRunAt.IsZero() {
 			return nil
 		}
-		qualifies, err := softBounceRun(ctx, s, e.Email)
+		qualifies, err := softBounceRun(ctx, s, address)
 		if err != nil || !qualifies {
 			return err
 		}
 		reason = entsuppression.ReasonSoftBounceRun
 	}
-	changed, err := add(ctx, s, Entry{Channel: channels.Email, Destination: e.Email, ContactID: e.ContactID, Reason: reason})
+	changed, err := add(ctx, s, Entry{Channel: channels.Email, Destination: address.String(), ContactID: e.ContactID, Reason: reason})
 	if err != nil || !changed {
 		return err
 	}
-	return pub.Publish(ctx, &events.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: e.Email, Reason: string(reason), ObservedAt: observedAt})
+	return pub.Publish(ctx, &events.EmailSuppressionRecorded{WorkspaceID: s.WorkspaceID(), Email: address.String(), Reason: string(reason), ObservedAt: observedAt})
 }
 
 // softBounceRun reads only the recipient's marked Events, ordered by the send time captured at
 // intake. A delivery or lift at the very same instant takes precedence over a bounce.
-func softBounceRun(ctx context.Context, s *ent.Scoped, address string) (bool, error) {
+func softBounceRun(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (bool, error) {
 	history := s.Event().Query().Where(event.EmailEQ(address), event.EmailRunAtNotNil())
 	latest, err := history.Clone().Where(event.ActionEQ(systemevent.EmailDelivered)).
 		Order(ent.Desc(event.FieldEmailRunAt)).Select(event.FieldEmailRunAt).First(ctx)
@@ -44,7 +50,7 @@ func softBounceRun(ctx context.Context, s *ent.Scoped, address string) (bool, er
 	if latest != nil {
 		bounces.Where(event.EmailRunAtGT(*latest.EmailRunAt))
 	}
-	lift, err := s.Suppression().Query().Where(entsuppression.ChannelEQ(channels.Email), entsuppression.DestinationEQ(address), entsuppression.LiftedAtNotNil()).
+	lift, err := s.Suppression().Query().Where(entsuppression.ChannelEQ(channels.Email), entsuppression.DestinationEQ(address.String()), entsuppression.LiftedAtNotNil()).
 		Order(ent.Desc(entsuppression.FieldLiftedAt)).Select(entsuppression.FieldLiftedAt).First(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return false, err

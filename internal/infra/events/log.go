@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -28,8 +29,8 @@ type LogFilter struct {
 	// ContactID selects a Contact's activity by the stable identity link, which includes
 	// anonymous Events stitched onto the Contact at Identify (ADR 0002).
 	ContactID *int64
-	// Email matches case-insensitively: Contact emails are stored as entered, but collect
-	// ingestion lowercases Event emails, so an exact match would miss tracked Events.
+	// Email selects the Events of an address, typed in any form: it is parsed into the Email case
+	// the log stores, and an address that does not parse matches no Event.
 	Email string
 	// BroadcastID and AutomationID select the Events that name the Broadcast or the Automation
 	// (their own columns, which an Erasure clears from an erased Contact's Events).
@@ -49,7 +50,11 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 		q = q.Where(event.ContactID(*f.ContactID))
 	}
 	if f.Email != "" {
-		q = q.Where(event.EmailEqualFold(f.Email))
+		if address, err := emailaddress.Parse(f.Email); err != nil {
+			q = q.Where(event.IDIn())
+		} else {
+			q = q.Where(event.Email(address))
+		}
 	}
 	if f.BroadcastID != nil {
 		q = q.Where(event.BroadcastID(*f.BroadcastID))

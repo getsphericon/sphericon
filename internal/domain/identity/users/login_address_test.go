@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,7 +19,9 @@ func TestUserByEmailIgnoresTheCaseOfTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
-	found, err := acc.UserByEmail(t.Context(), "Info@GetSphericon.com")
+	typed, err := emailaddress.Parse("Info@GetSphericon.com")
+	require.NoError(t, err)
+	found, err := acc.UserByEmail(t.Context(), typed)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.OwnerJohnID, found.ID)
 

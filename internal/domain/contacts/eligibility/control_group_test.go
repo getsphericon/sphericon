@@ -26,7 +26,7 @@ func checkContact(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, mo
 	t.Helper()
 	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(ws), eligibility.CheckInput{
-		Channel: channels.Email, Destination: lo.FromPtr(c.Email), ContactID: contactID, Mode: mode,
+		Channel: channels.Email, Destination: lo.FromPtr(c.Email).String(), ContactID: contactID, Mode: mode,
 	})
 	require.NoError(t, err)
 	return d

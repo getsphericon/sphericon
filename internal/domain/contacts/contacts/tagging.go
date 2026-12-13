@@ -214,6 +214,6 @@ func touch(ctx context.Context, s *ent.Scoped, contactID int64) error {
 // publishTagChange records the change of the Contact's Tags as the System event action.
 func (m *Module) publishTagChange(ctx context.Context, s *ent.Scoped, action string, c *ent.Contact, t *ent.Tag) error {
 	return m.bus.PublishIn(ctx, s, &events.ContactTagChange{
-		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Tag: t.Name,
+		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Tag: t.Name,
 	})
 }

@@ -268,7 +268,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 	// The person lifts the refusal on their own page.
 	// test writes: the person lifting the refusal is the change under test
 	_, err := testhelper.Module[*engagementtracking.Module](w.env).Record(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: lo.FromPtr(contact.Email), State: engagementtracking.Granted, Provenance: engagementtracking.Page,
+		Channel: channels.Email, Destination: lo.FromPtr(contact.Email).String(), State: engagementtracking.Granted, Provenance: engagementtracking.Page,
 	})
 	require.NoError(t, err)
 	w.clock.Set(deadline.Add(5 * time.Minute))

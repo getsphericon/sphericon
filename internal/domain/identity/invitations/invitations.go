@@ -179,7 +179,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 			return err
 		}
 		return pub.Publish(ctx, &events.InvitationCreated{
-			WorkspaceID: s.WorkspaceID(), InvitationID: inv.ID, Email: lo.FromPtr(inv.Email), Token: token, InvitedBy: in.InvitedBy,
+			WorkspaceID: s.WorkspaceID(), InvitationID: inv.ID, Email: lo.FromPtr(inv.Email).String(), Token: token, InvitedBy: in.InvitedBy,
 		})
 	})
 	if err != nil {

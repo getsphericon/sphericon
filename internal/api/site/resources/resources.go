@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"slices"
 	"strconv"
@@ -156,6 +157,9 @@ import (
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend nilTimeZone
+// goverter:extend nilAddressString
+// goverter:extend addressString
+// goverter:extend addressPtrString
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilDateFromPtr
 // goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
@@ -345,7 +349,7 @@ type Converter interface {
 	SendingWindowChannelToResource(source channels.Channel) siteapi.SendingWindowChannel
 	// The confirmation email's settings (ADR 0013): what the Workspace stores beside the defaults,
 	// '' where it keeps the default and before the From is set, as its form holds them (ADR 0206).
-	// goverter:map FromEmail | textOf
+	// goverter:map FromEmail | addressText
 	// goverter:map FromName | textOf
 	// goverter:map Subject | textOf
 	// goverter:map Intro | textOf
@@ -1441,6 +1445,9 @@ func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(
 // textOf is a text a form edits: ” for one not set (ADR 0206).
 func textOf(v *string) string { return lo.FromPtr(v) }
 
+// addressText is an address a form edits: ” for one not set.
+func addressText(v *emailaddress.Address) string { return lo.FromPtr(v).String() }
+
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
 	return siteapi.NewNilEntityIdFromPtr(convert.IDPtr[siteapi.EntityId](v))
@@ -2066,7 +2073,7 @@ func eraseAt(discardedAt *time.Time) siteapi.Timestamp {
 
 // pendingEmail is a pending Invitation's address; the API lists and looks up pending ones alone,
 // and only an accepted one has none.
-func pendingEmail(email *string) siteapi.EmailAddress {
+func pendingEmail(email *emailaddress.Address) siteapi.EmailAddress {
 	return siteapi.EmailAddress(lo.FromPtr(email))
 }
 
@@ -2075,7 +2082,7 @@ func inviterEmail(inv ent.Invitation) siteapi.NilString {
 	if inv.Edges.Inviter == nil {
 		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewNilString(inv.Edges.Inviter.Email)
+	return siteapi.NewNilString(inv.Edges.Inviter.Email.String())
 }
 
 // enrollmentOccurrence is the occurrence of a date Trigger the enrollment was made for (ADR 0126):
@@ -2793,3 +2800,17 @@ type EventActions struct {
 
 // EventPropertyKeys are the property keys of an action's most recent Events.
 type EventPropertyKeys struct{ Keys []string }
+
+// nilAddressString is an address as a nullable string.
+func nilAddressString(v *emailaddress.Address) siteapi.NilString {
+	return siteapi.NewNilStringFromPtr(addressPtrString(v))
+}
+
+func addressString(a emailaddress.Address) string { return a.String() }
+
+func addressPtrString(a *emailaddress.Address) *string {
+	if a == nil {
+		return nil
+	}
+	return new(a.String())
+}

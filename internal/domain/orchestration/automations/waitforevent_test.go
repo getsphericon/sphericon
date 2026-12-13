@@ -253,7 +253,7 @@ func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 			t.Helper()
 			// test writes: the machine open's arrival is the operation under test
 			handStored(t, w.env, contact.ID, systemevent.EmailOpened, &events.EmailEngagement{
-				Action: systemevent.EmailOpened, WorkspaceID: fixtures.OrScenariosID, ContactID: contact.ID, Email: lo.FromPtr(contact.Email),
+				Action: systemevent.EmailOpened, WorkspaceID: fixtures.OrScenariosID, ContactID: contact.ID, Email: lo.FromPtr(contact.Email).String(),
 				OutboundMessageID: fixtures.OutboundMessageOrScenariosAdaID, Machine: true,
 			})
 		}},

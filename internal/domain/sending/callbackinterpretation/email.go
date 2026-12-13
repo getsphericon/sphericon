@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -31,12 +31,13 @@ type email struct {
 // DedupID (the provider's event id plus the Destination), and a stamp is set only while it is
 // empty, so it never changes. The Suppressions subscriber decides whether the notice suppresses.
 func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice) error {
-	address := emailcase.Of(n.Destination)
-	if address == "" {
-		return nil
+	parsed, err := emailaddress.Parse(n.Destination)
+	if err != nil {
+		return nil //nolint:nilerr // a notice for what is no address has no Contact and nothing to suppress
 	}
+	address := parsed.String()
 	var contactID int64
-	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.EmailEQ(address))
+	c, err := contactlock.New().Reference(ctx, tx.Scoped, contact.EmailEQ(parsed))
 	switch {
 	case err == nil:
 		contactID = c.ID
@@ -72,7 +73,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		ev.Surface = string(messaging.SurfaceTest)
 		return tx.Pub.Publish(ctx, ev)
 	}
-	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: address, MessageID: n.MessageID}
+	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID}
 	msg, err := e.out.FindEmailMessage(ctx, tx.Scoped, ref)
 	if err != nil {
 		return err

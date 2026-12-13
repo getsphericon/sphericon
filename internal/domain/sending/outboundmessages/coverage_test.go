@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -257,9 +258,9 @@ func TestComposeBindsContactFieldsWithRequestVariablesWinning(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	first, last := "Ada", "Lovelace"
-	email := "ada@example.com"
+	email := emailaddress.Address("ada@example.com")
 
-	req := transactional("tx:bind", email)
+	req := transactional("tx:bind", email.String())
 	req = withSubject(req, "{{ nick }}|{{ first_name }}|{{ last_name }}|{{ email }}|{{ plan }}")
 	req.Contact = &ent.Contact{
 		Email: &email, FirstName: &first, LastName: &last,
@@ -593,9 +594,11 @@ type takeoverSender struct {
 	takeOver func(context.Context)
 }
 
-func (s takeoverSender) DefaultFrom() (address, name string) {
+func (s takeoverSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return s.EmailSender.(messaging.DefaultFromer).DefaultFrom()
 }
+
+var _ messaging.DefaultFromer = (*takeoverSender)(nil)
 
 func (s takeoverSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	s.takeOver(ctx)
@@ -684,7 +687,7 @@ func TestSendTestOutcomes(t *testing.T) {
 
 func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	ctx := t.Context()
-	from, fromName := "hello@codebasics.dev", "CodeBasics"
+	from, fromName := addr("hello@codebasics.dev"), "CodeBasics"
 	broadcast := func(subject, body string) *ent.Broadcast {
 		return &ent.Broadcast{WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Subject: &subject, Body: &body, FromEmail: &from, FromName: &fromName}
 	}
@@ -699,7 +702,7 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 		assert.Equal(t, "[Test] Launch Alex", msgs[0].Subject, "marked as a test, merged with sample data")
 		assert.Equal(t, "me@example.com", msgs[0].To)
 		assert.Contains(t, msgs[0].HTML, "Hi Alex")
-		assert.Equal(t, "hello@codebasics.dev", msgs[0].From)
+		assert.Equal(t, "hello@codebasics.dev", msgs[0].From.String())
 	})
 
 	t.Run("held", func(t *testing.T) {

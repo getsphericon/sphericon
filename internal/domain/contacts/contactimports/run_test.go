@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -119,7 +120,7 @@ func failContactWriteOnce(env *testhelper.TestEnv, address string) {
 	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
 			if cm, ok := m.(*ent.ContactMutation); ok && !failed {
-				if email, set := cm.Email(); set && email == address {
+				if email, set := cm.Email(); set && email.String() == address {
 					failed = true
 					return nil, errors.New("injected crash")
 				}
@@ -382,7 +383,7 @@ func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
 // contactEmails are the addresses of the Contacts of Acme that have address: one per Contact.
 func contactEmails(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	emails, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(address)).
+	emails, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).
 		Select(contact.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
 	return emails

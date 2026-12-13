@@ -44,7 +44,7 @@ func eventRow(e *ent.Event) EventRow {
 		VisitorID:        e.VisitorID,
 		VisitorNamespace: visitorNamespace(e),
 		SubjectID:        e.SubjectID,
-		Email:            e.Email,
+		Email:            addressString(e.Email),
 		Phone:            e.Phone,
 		OccurredAt:       e.OccurredAt.UTC(),
 		CreatedAt:        e.CreatedAt.UTC(),

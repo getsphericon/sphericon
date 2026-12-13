@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Workspace is the model entity for the Workspace schema.
@@ -34,7 +35,7 @@ type Workspace struct {
 	// RequireConfirmedOptIn holds the value of the "require_confirmed_opt_in" field.
 	RequireConfirmedOptIn bool `json:"require_confirmed_opt_in,omitempty"`
 	// ConfirmationFromEmail holds the value of the "confirmation_from_email" field.
-	ConfirmationFromEmail *string `json:"confirmation_from_email,omitempty"`
+	ConfirmationFromEmail *emailaddress.Address `json:"confirmation_from_email,omitempty"`
 	// ConfirmationFromName holds the value of the "confirmation_from_name" field.
 	ConfirmationFromName *string `json:"confirmation_from_name,omitempty"`
 	// ConfirmationSubject holds the value of the "confirmation_subject" field.
@@ -1080,8 +1081,8 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field confirmation_from_email", values[i])
 			} else if value.Valid {
-				_m.ConfirmationFromEmail = new(string)
-				*_m.ConfirmationFromEmail = value.String
+				_m.ConfirmationFromEmail = new(emailaddress.Address)
+				*_m.ConfirmationFromEmail = emailaddress.Address(value.String)
 			}
 		case workspace.FieldConfirmationFromName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1740,7 +1741,7 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	if v := _m.ConfirmationFromEmail; v != nil {
 		builder.WriteString("confirmation_from_email=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.ConfirmationFromName; v != nil {

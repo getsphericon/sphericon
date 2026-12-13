@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -42,7 +43,7 @@ func identitiesOf(t *testing.T, env *testhelper.TestEnv, u *ent.User) []*ent.Use
 
 func userIDsWithEmail(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	ids, err := env.DB.User.Query().Where(entuser.EmailEqualFold(email)).IDs(t.Context())
+	ids, err := env.DB.User.Query().Where(entuser.EmailEqualFold(emailaddress.Address(email))).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }

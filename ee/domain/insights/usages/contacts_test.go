@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
@@ -40,7 +41,7 @@ func addContact(t *testing.T, env *testhelper.TestEnv, email string) int64 {
 		// test writes: the contacts-peak hook fires on this Contact write
 		c := tx.Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual)
 		if email != "" {
-			c.SetEmail(email)
+			c.SetEmail(emailaddress.Address(email))
 		} else {
 			c.SetSubjectID("anonymous-" + t.Name())
 		}
@@ -174,7 +175,7 @@ func TestContactsPeakIsRaisedInAPlainTransaction(t *testing.T) {
 
 	for _, email := range []string{"tx-a@example.com", "tx-b@example.com"} {
 		// test writes: the contacts-peak hook fires on this Contact write
-		err = tx.Client().Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context())
+		err = tx.Client().Scoped(fixtures.InPeakID).Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
 		require.NoError(t, err)
 	}
 	err = tx.Commit()
@@ -253,7 +254,7 @@ func TestContactsPeakCountsContactsAddedAtOnce(t *testing.T) {
 		return testhelper.Writer{Name: email, Run: func() error {
 			return env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped, _ events.Publisher) error {
 				// test writes: the contacts-peak hook fires on this Contact write
-				return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context())
+				return ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context())
 			})
 		}}
 	}
@@ -301,7 +302,7 @@ func TestContactsPeakLockWaitsForNoRowLock(t *testing.T) {
 func addThenRename(t *testing.T, ts *ent.Scoped, email string, added chan<- struct{}, other <-chan struct{}) error {
 	t.Helper()
 	// test writes: the contacts-peak hook fires on this Contact write
-	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context()); err != nil {
+	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
 		return err
 	}
 	close(added)
@@ -323,7 +324,7 @@ func renameThenAdd(t *testing.T, ts *ent.Scoped, email string, other <-chan stru
 		return err
 	}
 	// test writes: the contacts-peak hook fires on this Contact write
-	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context()); err != nil {
+	if err := ts.Contact().Create().SetSource(contact.SourceManual).SetEmail(emailaddress.Address(email)).Exec(t.Context()); err != nil {
 		return err
 	}
 	close(added)

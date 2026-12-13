@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // TrackingAttempt records one sanitized tracking submission for the Live Events view.
@@ -30,7 +31,7 @@ func (TrackingAttempt) Fields() []ent.Field {
 		field.Int64("event_source_id").Optional().Nillable(),
 		field.String("subject_id").Optional(),
 		field.String("client_event_id").Optional(),
-		field.String("email").Optional(),
+		field.String("email").GoType(emailaddress.Address("")).Optional(),
 		field.String("phone").Optional(),
 		field.JSON("payload", map[string]any{}).Optional(),
 		field.Bool("identity_token_present").Default(false).Annotations(Attribute(reasonFact)),

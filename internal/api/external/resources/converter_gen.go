@@ -958,7 +958,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageResource.Recipient = (*source).Recipient
-		externalapiCapturedMessageResource.From = (*source).FromEmail
+		externalapiCapturedMessageResource.From = string((*source).FromEmail)
 		externalapiCapturedMessageResource.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiCapturedMessageResource.Subject = (*source).Subject
 		externalapiCapturedMessageResource.FromUnverified = (*source).FromUnverified
@@ -989,7 +989,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) ex
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageSummary.Recipient = (*source).Recipient
-		externalapiCapturedMessageSummary.From = (*source).FromEmail
+		externalapiCapturedMessageSummary.From = string((*source).FromEmail)
 		externalapiCapturedMessageSummary.FromName = external.NewNilStringFromPtr((*source).FromName)
 		externalapiCapturedMessageSummary.Subject = (*source).Subject
 		externalapiCapturedMessageSummary.FromUnverified = (*source).FromUnverified
@@ -1300,7 +1300,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 	if source != nil {
 		externalapiContactExportContact.ID = EntityID((*source).ID)
 		externalapiContactExportContact.SubjectId = external.NewNilStringFromPtr((*source).SubjectID)
-		externalapiContactExportContact.Email = external.NewNilStringFromPtr((*source).Email)
+		externalapiContactExportContact.Email = nilAddressString((*source).Email)
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportContact.FirstName = external.NewNilStringFromPtr((*source).FirstName)
 		externalapiContactExportContact.LastName = external.NewNilStringFromPtr((*source).LastName)
@@ -1551,7 +1551,7 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 		}
 		externalapiEmailBroadcastContent.Style = broadcastStyle(c, (*source).Style)
 		externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr((*source).FromName)
-		externalapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
+		externalapiEmailBroadcastContent.FromEmail = nilAddress((*source).FromEmail)
 		if (*source).Body != nil {
 			externalapiEmailBroadcastContent.Body = *(*source).Body
 		}
@@ -1867,7 +1867,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 		externalapiContactExportEvent.VisitorId = external.NewNilStringFromPtr((*source).VisitorID)
 		externalapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		externalapiContactExportEvent.SubjectId = (*source).SubjectID
-		externalapiContactExportEvent.Email = external.NewNilStringFromPtr((*source).Email)
+		externalapiContactExportEvent.Email = nilAddressString((*source).Email)
 		externalapiContactExportEvent.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportEvent.Action = (*source).Action
 		externalapiContactExportEvent.Properties = jsonObject((*source).Properties)
@@ -4067,7 +4067,7 @@ func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source en
 	}
 	externalapiEmailBroadcastContent.Style = broadcastStyle(c, source.Style)
 	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
-	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
+	externalapiEmailBroadcastContent.FromEmail = nilAddress(source.FromEmail)
 	if source.Body != nil {
 		externalapiEmailBroadcastContent.Body = *source.Body
 	}
@@ -4116,7 +4116,7 @@ func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contac
 	var externalapiContactResource external.ContactResource
 	externalapiContactResource.ID = EntityID(source.ID)
 	externalapiContactResource.SubjectId = external.NewNilStringFromPtr(source.SubjectID)
-	externalapiContactResource.Email = nilEmailAddress(source.Email)
+	externalapiContactResource.Email = nilAddress(source.Email)
 	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)
 	externalapiContactResource.FirstName = external.NewNilStringFromPtr(source.FirstName)
 	externalapiContactResource.LastName = external.NewNilStringFromPtr(source.LastName)

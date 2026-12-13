@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 // VerificationInterval is the wait before an address may ask for another verification email.
@@ -25,8 +24,12 @@ type VerificationSchedule struct {
 // verification mail again (ADR 0223). A zero configured budget disables the hour wait only.
 func (a *Attempts) TakeVerification(ctx context.Context, address string) (VerificationSchedule, error) {
 	rule := a.rules[KindSignUp]
-	key := emailcase.Of(address)
 	now := a.now().UTC().Truncate(time.Microsecond)
+	key, ok := addressKey(address)
+	if !ok {
+		// No mail goes to it and nothing is counted, but the answer keeps the shape of any other.
+		return VerificationSchedule{NextRequestAt: now.Add(VerificationInterval)}, nil
+	}
 	expired := now.Add(-rule.Window)
 	row := sql.Table(authattempt.Table)
 	last := row.C(authattempt.FieldLastAttemptAt)

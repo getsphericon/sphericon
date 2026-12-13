@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -177,6 +178,7 @@ type StaffConverter interface {
 // goverter:extend serviceNilTimestamp
 // goverter:extend serviceOptString
 // goverter:extend serviceOptEmail
+// goverter:extend serviceOptAddress
 // goverter:extend serviceOptTimestamp
 // goverter:extend serviceNilTimestampAt
 // goverter:extend userFeedItem
@@ -338,6 +340,10 @@ func tombstoneNull(*ent.UserTombstone) serviceapi.NilTimestamp {
 }
 
 func serviceOptString(v string) serviceapi.OptString { return serviceapi.NewOptString(v) }
+
+func serviceOptAddress(a emailaddress.Address) serviceapi.OptEmailAddress {
+	return serviceOptEmail(a.String())
+}
 
 func serviceOptEmail(v string) serviceapi.OptEmailAddress {
 	return serviceapi.NewOptEmailAddress(serviceapi.EmailAddress(v))

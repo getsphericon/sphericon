@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -69,7 +70,7 @@ func textFieldOf(a conditiontree.Attribute) (textField, error) {
 	case conditiontree.AttributeSubjectId:
 		return textField{contact.SubjectIDEQ, contact.SubjectIDNEQ, contact.SubjectIDContainsFold, contact.SubjectIDHasPrefix, contact.SubjectIDIsNil(), contact.SubjectIDNotNil()}, nil
 	case conditiontree.AttributeEmail:
-		return textField{contact.EmailEQ, contact.EmailNEQ, contact.EmailContainsFold, contact.EmailHasPrefix, contact.EmailIsNil(), contact.EmailNotNil()}, nil
+		return textField{emailIs(contact.EmailEQ, noContact()), emailIs(contact.EmailNEQ, contact.EmailNotNil()), emailPart(sql.FieldContainsFold), emailPart(sql.FieldHasPrefix), contact.EmailIsNil(), contact.EmailNotNil()}, nil
 	case conditiontree.AttributePhone:
 		return textField{contact.PhoneEQ, contact.PhoneNEQ, contact.PhoneContainsFold, contact.PhoneHasPrefix, contact.PhoneIsNil(), contact.PhoneNotNil()}, nil
 	case conditiontree.AttributeFirstName:
@@ -86,6 +87,33 @@ func textFieldOf(a conditiontree.Attribute) (textField, error) {
 		return textField{contact.CityEQ, contact.CityNEQ, contact.CityContainsFold, contact.CityHasPrefix, contact.CityIsNil(), contact.CityNotNil()}, nil
 	}
 	return textField{}, fmt.Errorf("unknown attribute %q", a)
+}
+
+// emailIs is the equality test of an address: the address a person typed is put in its Email case
+// first, whichever form it is in (ADR 0244). No Contact stores an input that is no address, so it
+// is equal to none: unparsable is the test's answer then (no Contact for equals, every Contact with
+// an address for not-equals).
+func emailIs(test func(emailaddress.Address) predicate.Contact, unparsable predicate.Contact) func(string) predicate.Contact {
+	return func(raw string) predicate.Contact {
+		address, err := emailaddress.Parse(raw)
+		if err != nil {
+			return unparsable
+		}
+		return test(address)
+	}
+}
+
+// noContact matches no Contact.
+func noContact() predicate.Contact {
+	return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) })
+}
+
+// emailPart is a test of a part of the stored address: a search term is raw text and no address by
+// itself, so it is compared as a string.
+func emailPart(test func(string, string) func(*sql.Selector)) func(string) predicate.Contact {
+	return func(term string) predicate.Contact {
+		return predicate.Contact(test(contact.FieldEmail, term))
+	}
 }
 
 // boundError is a leaf's refusal of a bound of the contract (package bounds), whose text is the

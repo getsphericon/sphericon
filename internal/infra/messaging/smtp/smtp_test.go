@@ -399,20 +399,12 @@ func TestSMTPWithCredentialsRequiresRelayAuthentication(t *testing.T) {
 	assert.NotErrorIs(t, err, messaging.ErrRefused)
 }
 
-func TestSMTPIdentifiesMalformedFromAsSenderConfiguration(t *testing.T) {
-	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: 25, From: "not an address"})
-	_, err := sender.Send(t.Context(), messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Text: "x"})
-	require.ErrorContains(t, err, "invalid from address")
-	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
-	assert.NotErrorIs(t, err, messaging.ErrRefused)
-}
-
 func TestDefaultFrom(t *testing.T) {
 	sender := build(t, smtp.Config{Host: "h", Port: 25, From: "noreply@acme.com", FromName: "Acme"})
 	df, ok := sender.(messaging.DefaultFromer)
 	require.True(t, ok)
 	addr, name := df.DefaultFrom()
-	assert.Equal(t, "noreply@acme.com", addr)
+	assert.Equal(t, "noreply@acme.com", addr.String())
 	assert.Equal(t, "Acme", name)
 }
 
@@ -430,6 +422,7 @@ func TestDescriptorValidate(t *testing.T) {
 		"missing host": {`{"port":25,"from":"a@b.com"}`, "host is required"},
 		"bad port":     {`{"host":"h","port":0,"from":"a@b.com"}`, "port must be positive"},
 		"missing from": {`{"host":"h","port":25}`, "from is required"},
+		"bad from":     {`{"host":"h","port":25,"from":"not an address"}`, "invalid config"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -440,8 +433,17 @@ func TestDescriptorValidate(t *testing.T) {
 }
 
 func TestBuildRejectsMalformedConfig(t *testing.T) {
-	_, err := smtp.Descriptor().Build([]byte(`{`), messaging.Deps{})
-	assert.ErrorContains(t, err, "invalid config")
+	for _, raw := range []string{`{`, `{"host":"h","port":25,"from":"not an address"}`} {
+		_, err := smtp.Descriptor().Build([]byte(raw), messaging.Deps{})
+		assert.ErrorContains(t, err, "invalid config", raw)
+	}
+}
+
+// A From a config holds on the Unicode form of its domain is read in its Email case.
+func TestADefaultFromInUnicodeIsReadAsASCII(t *testing.T) {
+	sender := build(t, smtp.Config{Host: "h", Port: 25, From: "Noreply@bücher.example"})
+	addr, _ := sender.(messaging.DefaultFromer).DefaultFrom()
+	assert.Equal(t, "noreply@xn--bcher-kva.example", addr.String())
 }
 
 func TestDescriptorRefusesNonMailPortsUnlessPrivateAllowed(t *testing.T) {

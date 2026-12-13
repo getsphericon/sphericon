@@ -115,7 +115,7 @@ func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 			c.order(t, f, contact)
 			f.run(t)
 
-			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
+			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email).String())
 			subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 			require.Equal(t, []string{"Thanks"}, subjects)
 			assert.Contains(t, sent[0].Text, c.prints)
@@ -220,7 +220,7 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 	}
 	f.run(t)
 
-	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
+	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email).String())
 	subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	require.Equal(t, []string{"Thanks"}, subjects)
 	assert.Contains(t, sent[0].Text, "Thanks for [First] of [order.created]")

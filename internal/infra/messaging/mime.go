@@ -23,10 +23,10 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	m := mail.NewMsg()
 
 	if msg.FromName != "" {
-		if err := m.FromFormat(msg.FromName, msg.From); err != nil {
+		if err := m.FromFormat(msg.FromName, msg.From.String()); err != nil {
 			return nil, fmt.Errorf("messaging: invalid from address: %w: %w", ErrSenderConfiguration, err)
 		}
-	} else if err := m.From(msg.From); err != nil {
+	} else if err := m.From(msg.From.String()); err != nil {
 		return nil, fmt.Errorf("messaging: invalid from address: %w: %w", ErrSenderConfiguration, err)
 	}
 
@@ -126,7 +126,7 @@ func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 		return wire, nil
 	}
 	key := msg.DKIMKey
-	if key == nil || key.Domain != DomainOf(msg.From) {
+	if key == nil || key.Domain != msg.From.Domain() {
 		return Wire{}, fmt.Errorf("%w: %s", ErrUnverifiedSendingDomain, msg.From)
 	}
 

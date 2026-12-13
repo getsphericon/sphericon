@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Superseded records the observations Admit did not admit (ADR 0154): each joins the consent
@@ -46,7 +47,7 @@ func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e events
 	}
 	for _, c := range holders {
 		one := e
-		one.WorkspaceID, one.ContactID, one.Email = s.WorkspaceID(), c.ID, lo.FromPtr(c.Email)
+		one.WorkspaceID, one.ContactID, one.Email = s.WorkspaceID(), c.ID, lo.FromPtr(c.Email).String()
 		one.On(k.Channel, k.Destination)
 		if e.DedupID != "" {
 			one.DedupID = fmt.Sprintf("%s/superseded/%d", e.DedupID, c.ID)
@@ -63,7 +64,11 @@ func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e events
 func (m *Superseded) holders(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) ([]*ent.Contact, error) {
 	switch channel {
 	case channels.Email:
-		return m.holder(ctx, s, contact.Email(destination))
+		address, err := emailaddress.Parse(destination)
+		if err != nil {
+			return nil, nil //nolint:nilerr // no Contact holds what is no address
+		}
+		return m.holder(ctx, s, contact.Email(address))
 	case channels.SMS:
 		return m.holder(ctx, s, contact.Phone(destination))
 	case channels.Telegram:

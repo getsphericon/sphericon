@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 const (
@@ -133,7 +134,11 @@ func (m *Module) Challenge(u *ent.User, binding, method string, providerLoginAt 
 type store struct{ m *Module }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.m.users.UserByEmail(ctx, address)
+	parsed, err := emailaddress.Parse(address)
+	if err != nil {
+		return login.Account[*ent.User]{}, false, nil //nolint:nilerr // what is no address holds no User
+	}
+	u, err := s.m.users.UserByEmail(ctx, parsed)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}
@@ -185,7 +190,7 @@ func (m *Module) parseChallenge(ctx context.Context, challenge string) (login.Pe
 	}
 	return login.Pending[*ent.User]{
 		Principal:       u,
-		Address:         u.Email,
+		Address:         u.Email.String(),
 		Binding:         binding,
 		Method:          cmp.Or(extra[methodClaim], users.LoginPassword),
 		ProviderLoginAt: providerLoginAt,
@@ -217,7 +222,7 @@ func (m *Module) findPasskey(ctx context.Context, a login.PasskeyAssertion) (log
 	if err != nil {
 		return login.Pending[*ent.User]{}, err
 	}
-	return login.Pending[*ent.User]{Principal: u, Address: u.Email, Method: users.LoginPasskey}, nil
+	return login.Pending[*ent.User]{Principal: u, Address: u.Email.String(), Method: users.LoginPasskey}, nil
 }
 
 // verifyPasskey is the login module's PasskeyVerify.

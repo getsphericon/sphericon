@@ -105,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -17490,7 +17491,7 @@ func (x *BroadcastScopedCreate) SetNillableFromName(v *string) *BroadcastScopedC
 const RoleOf_BroadcastScopedCreate_SetNillableFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedCreate) SetFromEmail(v string) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetFromEmail(v emailaddress.Address) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetFromEmail(v) })
 	return x
 }
@@ -17498,7 +17499,7 @@ func (x *BroadcastScopedCreate) SetFromEmail(v string) *BroadcastScopedCreate {
 const RoleOf_BroadcastScopedCreate_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedCreate) SetNillableFromEmail(v *string) *BroadcastScopedCreate {
+func (x *BroadcastScopedCreate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedCreate {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -18143,7 +18144,7 @@ func (u *BroadcastScopedUpsert) ClearFromName() *BroadcastScopedUpsert {
 const RoleOf_BroadcastScopedUpsert_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (u *BroadcastScopedUpsert) SetFromEmail(v string) *BroadcastScopedUpsert {
+func (u *BroadcastScopedUpsert) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpsert {
 	u.u.Set(broadcast.FieldFromEmail, v)
 	return u
 }
@@ -19028,7 +19029,7 @@ func (x *BroadcastScopedUpdateOne) ClearFromName() *BroadcastScopedUpdateOne {
 const RoleOf_BroadcastScopedUpdateOne_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdateOne) SetFromEmail(v string) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetFromEmail(v) })
 	return x
 }
@@ -19036,7 +19037,7 @@ func (x *BroadcastScopedUpdateOne) SetFromEmail(v string) *BroadcastScopedUpdate
 const RoleOf_BroadcastScopedUpdateOne_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *string) *BroadcastScopedUpdateOne {
+func (x *BroadcastScopedUpdateOne) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdateOne {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -19829,7 +19830,7 @@ func (x *BroadcastScopedUpdate) ClearFromName() *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_ClearFromName = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *BroadcastScopedUpdate) SetFromEmail(v string) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetFromEmail(v emailaddress.Address) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetFromEmail(v) })
 	return x
 }
@@ -19837,7 +19838,7 @@ func (x *BroadcastScopedUpdate) SetFromEmail(v string) *BroadcastScopedUpdate {
 const RoleOf_BroadcastScopedUpdate_SetFromEmail = RoleStep
 
 // SetNillableFromEmail sets the "from_email" field if the given value is not nil.
-func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *string) *BroadcastScopedUpdate {
+func (x *BroadcastScopedUpdate) SetNillableFromEmail(v *emailaddress.Address) *BroadcastScopedUpdate {
 	if v != nil {
 		x.SetFromEmail(*v)
 	}
@@ -23341,7 +23342,7 @@ func (x *CapturedMessageScopedCreate) SetRecipient(v string) *CapturedMessageSco
 const RoleOf_CapturedMessageScopedCreate_SetRecipient = RoleStep
 
 // SetFromEmail sets the "from_email" field.
-func (x *CapturedMessageScopedCreate) SetFromEmail(v string) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetFromEmail(v emailaddress.Address) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetFromEmail(v) })
 	return x
 }
@@ -26858,7 +26859,7 @@ func (x *ContactScopedCreate) SetNillableUserID(v *int64) *ContactScopedCreate {
 const RoleOf_ContactScopedCreate_SetNillableUserID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *ContactScopedCreate) SetEmail(v string) *ContactScopedCreate {
+func (x *ContactScopedCreate) SetEmail(v emailaddress.Address) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetEmail(v) })
 	return x
 }
@@ -26866,7 +26867,7 @@ func (x *ContactScopedCreate) SetEmail(v string) *ContactScopedCreate {
 const RoleOf_ContactScopedCreate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *ContactScopedCreate) SetNillableEmail(v *string) *ContactScopedCreate {
+func (x *ContactScopedCreate) SetNillableEmail(v *emailaddress.Address) *ContactScopedCreate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -27331,7 +27332,7 @@ func (u *ContactScopedUpsert) ClearSubjectID() *ContactScopedUpsert {
 const RoleOf_ContactScopedUpsert_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (u *ContactScopedUpsert) SetEmail(v string) *ContactScopedUpsert {
+func (u *ContactScopedUpsert) SetEmail(v emailaddress.Address) *ContactScopedUpsert {
 	u.u.Set(contact.FieldEmail, v)
 	return u
 }
@@ -27918,7 +27919,7 @@ func (x *ContactScopedUpdateOne) ClearSubjectID() *ContactScopedUpdateOne {
 const RoleOf_ContactScopedUpdateOne_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *ContactScopedUpdateOne) SetEmail(v string) *ContactScopedUpdateOne {
+func (x *ContactScopedUpdateOne) SetEmail(v emailaddress.Address) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetEmail(v) })
 	return x
 }
@@ -27926,7 +27927,7 @@ func (x *ContactScopedUpdateOne) SetEmail(v string) *ContactScopedUpdateOne {
 const RoleOf_ContactScopedUpdateOne_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *ContactScopedUpdateOne) SetNillableEmail(v *string) *ContactScopedUpdateOne {
+func (x *ContactScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *ContactScopedUpdateOne {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -28559,7 +28560,7 @@ func (x *ContactScopedUpdate) ClearSubjectID() *ContactScopedUpdate {
 const RoleOf_ContactScopedUpdate_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *ContactScopedUpdate) SetEmail(v string) *ContactScopedUpdate {
+func (x *ContactScopedUpdate) SetEmail(v emailaddress.Address) *ContactScopedUpdate {
 	x.set = append(x.set, func(b *ContactUpdate) { b.SetEmail(v) })
 	return x
 }
@@ -28567,7 +28568,7 @@ func (x *ContactScopedUpdate) SetEmail(v string) *ContactScopedUpdate {
 const RoleOf_ContactScopedUpdate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *ContactScopedUpdate) SetNillableEmail(v *string) *ContactScopedUpdate {
+func (x *ContactScopedUpdate) SetNillableEmail(v *emailaddress.Address) *ContactScopedUpdate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -42591,7 +42592,7 @@ func (x *EventScopedCreate) SetNillableSubjectID(v *string) *EventScopedCreate {
 const RoleOf_EventScopedCreate_SetNillableSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *EventScopedCreate) SetEmail(v string) *EventScopedCreate {
+func (x *EventScopedCreate) SetEmail(v emailaddress.Address) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetEmail(v) })
 	return x
 }
@@ -42599,7 +42600,7 @@ func (x *EventScopedCreate) SetEmail(v string) *EventScopedCreate {
 const RoleOf_EventScopedCreate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *EventScopedCreate) SetNillableEmail(v *string) *EventScopedCreate {
+func (x *EventScopedCreate) SetNillableEmail(v *emailaddress.Address) *EventScopedCreate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -43124,7 +43125,7 @@ func (u *EventScopedUpsert) ClearSubjectID() *EventScopedUpsert {
 const RoleOf_EventScopedUpsert_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (u *EventScopedUpsert) SetEmail(v string) *EventScopedUpsert {
+func (u *EventScopedUpsert) SetEmail(v emailaddress.Address) *EventScopedUpsert {
 	u.u.Set(event.FieldEmail, v)
 	return u
 }
@@ -43605,7 +43606,7 @@ func (x *EventScopedUpdateOne) ClearSubjectID() *EventScopedUpdateOne {
 const RoleOf_EventScopedUpdateOne_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *EventScopedUpdateOne) SetEmail(v string) *EventScopedUpdateOne {
+func (x *EventScopedUpdateOne) SetEmail(v emailaddress.Address) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetEmail(v) })
 	return x
 }
@@ -43613,7 +43614,7 @@ func (x *EventScopedUpdateOne) SetEmail(v string) *EventScopedUpdateOne {
 const RoleOf_EventScopedUpdateOne_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *EventScopedUpdateOne) SetNillableEmail(v *string) *EventScopedUpdateOne {
+func (x *EventScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *EventScopedUpdateOne {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -44103,7 +44104,7 @@ func (x *EventScopedUpdate) ClearSubjectID() *EventScopedUpdate {
 const RoleOf_EventScopedUpdate_ClearSubjectID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *EventScopedUpdate) SetEmail(v string) *EventScopedUpdate {
+func (x *EventScopedUpdate) SetEmail(v emailaddress.Address) *EventScopedUpdate {
 	x.set = append(x.set, func(b *EventUpdate) { b.SetEmail(v) })
 	return x
 }
@@ -44111,7 +44112,7 @@ func (x *EventScopedUpdate) SetEmail(v string) *EventScopedUpdate {
 const RoleOf_EventScopedUpdate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *EventScopedUpdate) SetNillableEmail(v *string) *EventScopedUpdate {
+func (x *EventScopedUpdate) SetNillableEmail(v *emailaddress.Address) *EventScopedUpdate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -55667,7 +55668,7 @@ func (x *InvitationScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationS
 const RoleOf_InvitationScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedCreate) SetEmail(v string) *InvitationScopedCreate {
+func (x *InvitationScopedCreate) SetEmail(v emailaddress.Address) *InvitationScopedCreate {
 	x.set = append(x.set, func(b *InvitationCreate) { b.SetEmail(v) })
 	return x
 }
@@ -55675,7 +55676,7 @@ func (x *InvitationScopedCreate) SetEmail(v string) *InvitationScopedCreate {
 const RoleOf_InvitationScopedCreate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableEmail(v *string) *InvitationScopedCreate {
+func (x *InvitationScopedCreate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedCreate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -55908,7 +55909,7 @@ func (u *InvitationScopedUpsert) UpdateUpdatedAt() *InvitationScopedUpsert {
 const RoleOf_InvitationScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (u *InvitationScopedUpsert) SetEmail(v string) *InvitationScopedUpsert {
+func (u *InvitationScopedUpsert) SetEmail(v emailaddress.Address) *InvitationScopedUpsert {
 	u.u.Set(invitation.FieldEmail, v)
 	return u
 }
@@ -56217,7 +56218,7 @@ func (x *InvitationScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationScopedU
 const RoleOf_InvitationScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedUpdateOne) SetEmail(v string) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetEmail(v emailaddress.Address) *InvitationScopedUpdateOne {
 	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetEmail(v) })
 	return x
 }
@@ -56225,7 +56226,7 @@ func (x *InvitationScopedUpdateOne) SetEmail(v string) *InvitationScopedUpdateOn
 const RoleOf_InvitationScopedUpdateOne_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableEmail(v *string) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdateOne {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -56519,7 +56520,7 @@ func (x *InvitationScopedUpdate) SetUpdatedAt(v time.Time) *InvitationScopedUpda
 const RoleOf_InvitationScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedUpdate) SetEmail(v string) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetEmail(v emailaddress.Address) *InvitationScopedUpdate {
 	x.set = append(x.set, func(b *InvitationUpdate) { b.SetEmail(v) })
 	return x
 }
@@ -56527,7 +56528,7 @@ func (x *InvitationScopedUpdate) SetEmail(v string) *InvitationScopedUpdate {
 const RoleOf_InvitationScopedUpdate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableEmail(v *string) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -89173,7 +89174,7 @@ func (x *TrackingAttemptScopedCreate) SetNillableClientEventID(v *string) *Track
 const RoleOf_TrackingAttemptScopedCreate_SetNillableClientEventID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *TrackingAttemptScopedCreate) SetEmail(v string) *TrackingAttemptScopedCreate {
+func (x *TrackingAttemptScopedCreate) SetEmail(v emailaddress.Address) *TrackingAttemptScopedCreate {
 	x.set = append(x.set, func(b *TrackingAttemptCreate) { b.SetEmail(v) })
 	return x
 }
@@ -89181,7 +89182,7 @@ func (x *TrackingAttemptScopedCreate) SetEmail(v string) *TrackingAttemptScopedC
 const RoleOf_TrackingAttemptScopedCreate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *TrackingAttemptScopedCreate) SetNillableEmail(v *string) *TrackingAttemptScopedCreate {
+func (x *TrackingAttemptScopedCreate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptScopedCreate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -89558,7 +89559,7 @@ func (u *TrackingAttemptScopedUpsert) ClearClientEventID() *TrackingAttemptScope
 const RoleOf_TrackingAttemptScopedUpsert_ClearClientEventID = RoleStep
 
 // SetEmail sets the "email" field.
-func (u *TrackingAttemptScopedUpsert) SetEmail(v string) *TrackingAttemptScopedUpsert {
+func (u *TrackingAttemptScopedUpsert) SetEmail(v emailaddress.Address) *TrackingAttemptScopedUpsert {
 	u.u.Set(trackingattempt.FieldEmail, v)
 	return u
 }
@@ -90053,7 +90054,7 @@ func (x *TrackingAttemptScopedUpdateOne) ClearClientEventID() *TrackingAttemptSc
 const RoleOf_TrackingAttemptScopedUpdateOne_ClearClientEventID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *TrackingAttemptScopedUpdateOne) SetEmail(v string) *TrackingAttemptScopedUpdateOne {
+func (x *TrackingAttemptScopedUpdateOne) SetEmail(v emailaddress.Address) *TrackingAttemptScopedUpdateOne {
 	x.set = append(x.set, func(b *TrackingAttemptUpdateOne) { b.SetEmail(v) })
 	return x
 }
@@ -90061,7 +90062,7 @@ func (x *TrackingAttemptScopedUpdateOne) SetEmail(v string) *TrackingAttemptScop
 const RoleOf_TrackingAttemptScopedUpdateOne_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *TrackingAttemptScopedUpdateOne) SetNillableEmail(v *string) *TrackingAttemptScopedUpdateOne {
+func (x *TrackingAttemptScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptScopedUpdateOne {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -90487,7 +90488,7 @@ func (x *TrackingAttemptScopedUpdate) ClearClientEventID() *TrackingAttemptScope
 const RoleOf_TrackingAttemptScopedUpdate_ClearClientEventID = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *TrackingAttemptScopedUpdate) SetEmail(v string) *TrackingAttemptScopedUpdate {
+func (x *TrackingAttemptScopedUpdate) SetEmail(v emailaddress.Address) *TrackingAttemptScopedUpdate {
 	x.set = append(x.set, func(b *TrackingAttemptUpdate) { b.SetEmail(v) })
 	return x
 }
@@ -90495,7 +90496,7 @@ func (x *TrackingAttemptScopedUpdate) SetEmail(v string) *TrackingAttemptScopedU
 const RoleOf_TrackingAttemptScopedUpdate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *TrackingAttemptScopedUpdate) SetNillableEmail(v *string) *TrackingAttemptScopedUpdate {
+func (x *TrackingAttemptScopedUpdate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptScopedUpdate {
 	if v != nil {
 		x.SetEmail(*v)
 	}

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -34,7 +35,11 @@ type fromOf struct {
 	address string
 }
 
-func (s fromOf) DefaultFrom() (address, name string) { return s.address, "" }
+func (s fromOf) DefaultFrom() (address emailaddress.Address, name string) {
+	return emailaddress.Address(s.address), ""
+}
+
+var _ messaging.DefaultFromer = (*fromOf)(nil)
 
 // fromByIntegration builds each Integration's sender with the From its id names.
 type fromByIntegration map[int64]string

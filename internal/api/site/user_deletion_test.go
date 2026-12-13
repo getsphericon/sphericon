@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -32,7 +33,7 @@ func deleteUser(t *testing.T, c *siteapi.Client, in *siteapi.SiteDeleteUserInput
 
 func userExists(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
-	exists, err := env.DB.User.Query().Where(entuser.Email(email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Exist(t.Context())
 	require.NoError(t, err)
 	return exists
 }
@@ -254,7 +255,7 @@ func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 	contactAfter, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
 	require.NoError(t, err)
 	assert.Equal(t, new("Dual"), contactAfter.FirstName)
-	assert.Equal(t, new(fixtures.DualingMemberEmail), contactAfter.Email)
+	assert.Equal(t, fixtures.DualingMemberEmail, lo.FromPtr(contactAfter.Email).String())
 	staffAfter := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
 	assert.Equal(t, staffBefore.Email, staffAfter.Email)
 	assert.Equal(t, staffBefore.PasswordHash, staffAfter.PasswordHash)

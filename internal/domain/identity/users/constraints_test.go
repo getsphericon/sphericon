@@ -35,7 +35,7 @@ func TestChangingTheEmailToATakenAddressIsRefused(t *testing.T) {
 	require.ErrorIs(t, err, users.ErrEmailTaken)
 	mary, err := env.DB.User.Get(t.Context(), fixtures.MemberMaryID)
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.MemberMaryEmail, mary.Email)
+	assert.Equal(t, fixtures.MemberMaryEmail, mary.Email.String())
 }
 
 // A provider account linked to another User is refused by useridentity_provider_subject, and the

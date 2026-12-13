@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Kind is what a user of a row is.
@@ -139,7 +140,7 @@ type Send struct {
 	Integration *ent.Integration
 	// From is the send's own From address on email, "" when it has none: it then goes out with the
 	// From of its Integration (messaging.EffectiveFrom). An Automation step carries none.
-	From string
+	From emailaddress.Address
 }
 
 // Uses reports whether the send goes through the Integration with the id.

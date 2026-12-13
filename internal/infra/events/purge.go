@@ -3,11 +3,13 @@ package events
 import (
 	"context"
 	"strconv"
+	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 
 	"github.com/riverqueue/river"
 
@@ -134,8 +136,14 @@ func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteMan
 	return err
 }
 
-// inEmailCase is a Destination in the Email case it is stored in (lo.Map's iteratee).
-func inEmailCase(d string, _ int) string { return emailcase.Of(d) }
+// inEmailCase is a Destination in the form it is stored in (lo.Map's iteratee): an address in its
+// Email case, a phone number as it is.
+func inEmailCase(d string, _ int) string {
+	if address, err := emailaddress.Parse(d); err == nil {
+		return address.String()
+	}
+	return strings.ToLower(strings.TrimSpace(d))
+}
 
 var _ QueuePurger = (*txPublisher)(nil)
 

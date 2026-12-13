@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ContactCreate is the builder for creating a Contact entity.
@@ -108,13 +109,13 @@ func (_c *ContactCreate) SetNillableUserID(v *int64) *ContactCreate {
 }
 
 // SetEmail sets the "email" field.
-func (_c *ContactCreate) SetEmail(v string) *ContactCreate {
+func (_c *ContactCreate) SetEmail(v emailaddress.Address) *ContactCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *ContactCreate) SetNillableEmail(v *string) *ContactCreate {
+func (_c *ContactCreate) SetNillableEmail(v *emailaddress.Address) *ContactCreate {
 	if v != nil {
 		_c.SetEmail(*v)
 	}
@@ -803,7 +804,7 @@ func (u *ContactUpsert) ClearSubjectID() *ContactUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *ContactUpsert) SetEmail(v string) *ContactUpsert {
+func (u *ContactUpsert) SetEmail(v emailaddress.Address) *ContactUpsert {
 	u.Set(contact.FieldEmail, v)
 	return u
 }
@@ -1117,7 +1118,7 @@ func (u *ContactUpsertOne) ClearSubjectID() *ContactUpsertOne {
 }
 
 // SetEmail sets the "email" field.
-func (u *ContactUpsertOne) SetEmail(v string) *ContactUpsertOne {
+func (u *ContactUpsertOne) SetEmail(v emailaddress.Address) *ContactUpsertOne {
 	return u.Update(func(s *ContactUpsert) {
 		s.SetEmail(v)
 	})
@@ -1630,7 +1631,7 @@ func (u *ContactUpsertBulk) ClearSubjectID() *ContactUpsertBulk {
 }
 
 // SetEmail sets the "email" field.
-func (u *ContactUpsertBulk) SetEmail(v string) *ContactUpsertBulk {
+func (u *ContactUpsertBulk) SetEmail(v emailaddress.Address) *ContactUpsertBulk {
 	return u.Update(func(s *ContactUpsert) {
 		s.SetEmail(v)
 	})

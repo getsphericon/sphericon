@@ -27,7 +27,7 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	kept := env.Unscoped.CapturedMessage.Query().
-		Where(capturedmessage.Recipient(*lena.Email), capturedmessage.SurfaceEQ(capturedmessage.SurfaceAutomation)).
+		Where(capturedmessage.Recipient(lena.Email.String()), capturedmessage.SurfaceEQ(capturedmessage.SurfaceAutomation)).
 		OnlyX(ctx)
 	assert.True(t, kept.FromUnverified, "the From is not on a verified Sending domain, and it was sent all the same")
 	assert.Equal(t, "Hi "+*lena.FirstName, kept.Subject)

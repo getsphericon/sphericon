@@ -7,6 +7,7 @@ package unsubscribes
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -21,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -64,14 +65,8 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 	case channels.SMS:
 		return SMSNumber(raw)
 	case channels.Email:
-		if emailcase.Of(raw) == "" {
-			return "", ErrDestinationEmpty
-		}
-		address, err := validation.Email(fieldname.Destination, raw)
-		if err != nil {
-			return "", ErrDestinationInvalid
-		}
-		return address, nil
+		address, err := EmailDestination(raw)
+		return address.String(), err
 	case channels.Telegram:
 	}
 	dest := strings.TrimSpace(raw)
@@ -82,6 +77,19 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 		return "", ErrDestinationInvalid
 	}
 	return dest, nil
+}
+
+// EmailDestination is a destination on email: the address in its Email case (ADR 0244), refused in the
+// opt-outs' own words (ErrDestinationEmpty, ErrDestinationInvalid), not validation.ParseEmail's.
+func EmailDestination(raw string) (emailaddress.Address, error) {
+	address, err := emailaddress.Parse(raw)
+	switch {
+	case errors.Is(err, emailaddress.ErrRequired):
+		return "", ErrDestinationEmpty
+	case err != nil:
+		return "", ErrDestinationInvalid
+	}
+	return address, nil
 }
 
 // SMSNumber is a destination on sms: the phone number in E.164, which must carry its country code

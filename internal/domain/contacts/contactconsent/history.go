@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
@@ -154,7 +155,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 	all, err := s.Event().Query().
 		Where(events.IsConsentFact(), event.Or(
 			event.ContactID(c.ID),
-			event.EmailIn(destinationsOf(r.destinations[channels.Email])...),
+			event.EmailIn(emailsOf(r.destinations[channels.Email])...),
 			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldEmail), ownEvents(event.FieldEmail))) },
 			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldPhone), ownEvents(event.FieldPhone))) },
@@ -399,6 +400,14 @@ func known[T ~string](v T, valid func(T) error) *T {
 func sorted(entries []HistoryEntry) []HistoryEntry {
 	slices.SortStableFunc(entries, func(a, b HistoryEntry) int { return a.OccurredAt.Compare(b.OccurredAt) })
 	return entries
+}
+
+// emailsOf is the email Destinations of hs; one that is no address names no Event.
+func emailsOf(hs []held) []emailaddress.Address {
+	return lo.FilterMap(hs, func(h held, _ int) (emailaddress.Address, bool) {
+		address, err := emailaddress.Parse(h.destination)
+		return address, err == nil
+	})
 }
 
 // destinationsOf is the Destinations of hs.

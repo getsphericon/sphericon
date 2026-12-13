@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Mutation represents an operation that mutates the User nodes in the graph.
@@ -19,7 +20,7 @@ type Mutation struct {
 	created_at                     *time.Time
 	updated_at                     *time.Time
 	name                           *string
-	email                          *string
+	email                          *emailaddress.Address
 	password_hash                  *string
 	email_verified_at              *time.Time
 	email_proven_at                *time.Time
@@ -134,12 +135,12 @@ func (m *Mutation) ResetName() {
 }
 
 // SetEmail sets the "email" field.
-func (m *Mutation) SetEmail(s string) {
-	m.email = &s
+func (m *Mutation) SetEmail(e emailaddress.Address) {
+	m.email = &e
 }
 
 // Email returns the value of the "email" field in the mutation.
-func (m *Mutation) Email() (r string, exists bool) {
+func (m *Mutation) Email() (r emailaddress.Address, exists bool) {
 	v := m.email
 	if v == nil {
 		return
@@ -1073,7 +1074,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetName(v)
 		return nil
 	case FieldEmail:
-		v, ok := value.(string)
+		v, ok := value.(emailaddress.Address)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

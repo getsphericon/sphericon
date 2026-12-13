@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -93,7 +94,7 @@ func newRacingRig(t *testing.T) rig {
 	env := testhelper.Setup(t, testhelper.Committed())
 	r := build(t, env, 5)
 	looked := false
-	r.module.SetLookup(func(ctx context.Context, email string) (*ent.User, bool, error) {
+	r.module.SetLookup(func(ctx context.Context, email emailaddress.Address) (*ent.User, bool, error) {
 		if !looked {
 			looked = true
 			return nil, false, nil
@@ -152,7 +153,7 @@ func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpRes
 
 func (r rig) user(t *testing.T, email string) *ent.User {
 	t.Helper()
-	u, err := r.db.User.Query().Where(user.Email(email)).Only(t.Context())
+	u, err := r.db.User.Query().Where(user.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	return u
 }

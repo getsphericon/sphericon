@@ -533,7 +533,7 @@ type destination struct {
 func DestinationsOf(c *ent.Contact, telegramUsers []string) map[channels.Channel][]string {
 	out := map[channels.Channel][]string{}
 	if c.Email != nil {
-		out[channels.Email] = []string{*c.Email}
+		out[channels.Email] = []string{c.Email.String()}
 	}
 	if c.Phone != nil {
 		out[channels.SMS] = []string{*c.Phone}

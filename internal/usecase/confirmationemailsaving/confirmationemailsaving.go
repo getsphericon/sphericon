@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
 // UseCase owns the verification required to save the confirmation email.
@@ -36,7 +35,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in workspaces.SetConf
 		return nil, err
 	}
 	if !verified {
-		return nil, workspaces.UnverifiedConfirmationFrom(messaging.DomainOf(save.From()))
+		return nil, workspaces.UnverifiedConfirmationFrom(save.From().Domain())
 	}
 	return u.workspaces.SetConfirmationEmail(ctx, s, save)
 }

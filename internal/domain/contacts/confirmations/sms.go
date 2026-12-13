@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -196,7 +197,11 @@ func holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, dest
 	var holds predicate.Contact
 	switch channel {
 	case channels.Email:
-		holds = contact.Email(destination)
+		address, err := emailaddress.Parse(destination)
+		if err != nil {
+			return 0, nil //nolint:nilerr // no Contact holds what is no address
+		}
+		holds = contact.Email(address)
 	case channels.SMS:
 		holds = contact.Phone(destination)
 	case channels.Telegram:

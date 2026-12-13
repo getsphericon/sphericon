@@ -463,7 +463,7 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactBcThrottleAliceID)
 	// test writes: the Suppression lands after the plan wrote Alice's Recipient and before her send, the race this test
 	// checks; a fixture Suppression would keep her out of the plan altogether.
-	err = d.s.Suppression().Create().SetChannel(channels.Email).SetDestination(*alice.Email).SetReason(suppression.ReasonManual).Exec(d.t.Context())
+	err = d.s.Suppression().Create().SetChannel(channels.Email).SetDestination(alice.Email.String()).SetReason(suppression.ReasonManual).Exec(d.t.Context())
 	require.NoError(t, err)
 	rec := d.env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBcThrottleDraftID), broadcastrecipient.ContactID(alice.ID)).OnlyX(d.t.Context())
@@ -472,7 +472,7 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(rec.ID).DeliveryState)
 	for _, m := range d.box.sent {
-		assert.NotEqual(t, *alice.Email, m.To)
+		assert.NotEqual(t, alice.Email.String(), m.To)
 	}
 }
 
@@ -499,7 +499,7 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 	}
 	first := d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(sched.sends[0].RecipientID).ContactID)
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{*first.Email}, sentTo, "one second's worth went out")
+	assert.Equal(t, []string{first.Email.String()}, sentTo, "one second's worth went out")
 	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).HoldReason
 	assert.Nil(t, hold, "busy is not a hold")
 }
