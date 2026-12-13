@@ -11,8 +11,8 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.49.1
 	github.com/aws/aws-sdk-go-v2/credentials v1.21.11
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.81.0
-	github.com/aws/smithy-go v1.29.0
-	github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.43
+	github.com/aws/smithy-go v1.30.0
+	github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.44
 	github.com/bojanz/address v1.4.2
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0
@@ -41,7 +41,7 @@ require (
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/jmattheis/goverter v1.11.1
 	github.com/jpillora/backoff v1.1.0
-	github.com/k3a/html2text v1.5.2
+	github.com/k3a/html2text v1.5.3
 	github.com/lmittmann/tint v1.2.1
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/mazznoer/csscolorparser v0.2.0
@@ -49,7 +49,7 @@ require (
 	github.com/mjl-/mox v0.0.17
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.89.0
+	github.com/monperrus/crawler-user-agents v1.94.0
 	github.com/mymmrac/telego v1.14.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers v1.8.1
@@ -81,7 +81,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0
 	github.com/tink-crypto/tink-go/v2 v2.9.0
 	github.com/twilio/twilio-go v1.34.0
-	github.com/urfave/cli/v3 v3.14.0
+	github.com/urfave/cli/v3 v3.15.1
 	github.com/veqryn/slog-context v0.9.0
 	github.com/wneessen/go-mail v0.8.2
 	go.opentelemetry.io/contrib/instrumentation/github.com/aws/aws-sdk-go-v2/otelaws v0.73.0
