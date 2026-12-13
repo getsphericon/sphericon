@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2584, 2585, 2586, 2587, 2588]
 ---
 
 # An email address is a typed value in its Email case, its domain in ASCII
