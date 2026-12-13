@@ -92,7 +92,7 @@ func TestAnSMSTrackingConsentConditionReadsTheContactsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := consentConditions{t: t, env: env, ws: fixtures.TrackSmsID}
 	// test writes: the refusal is recorded under the number typed in another form, which the condition must read as Tess's phone
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(context.Background(), env.DB.Scoped(fixtures.TrackSmsID), engagementtracking.RecordInput{
+	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.TrackSmsID), engagementtracking.RecordInput{
 		Channel: channels.SMS, Destination: "+1 415 555 0810", State: engagementtracking.Denied, Provenance: engagementtracking.Imported,
 	})
 	require.NoError(t, err)
