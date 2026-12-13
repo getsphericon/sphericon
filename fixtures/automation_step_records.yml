@@ -1762,43 +1762,6 @@
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
 
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300
-  run_id: 1000300
-  step_id: '000f3307-a000-4000-8000-000000000001'
-  reached_at: '{{hoursAgo 6}}'
-  left_at: '{{hoursAgo 6}}'
-  outcome: 'done'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000301
-  run_id: 1000301
-  step_id: '000f3307-a000-4000-8000-000000000001'
-  reached_at: '{{hoursAgo 6}}'
-  left_at: '{{hoursAgo 6}}'
-  outcome: 'done'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000302
-  run_id: 1000302
-  step_id: '000f3307-a000-4000-8000-000000000001'
-  reached_at: '{{hoursAgo 6}}'
-  left_at: '{{hoursAgo 6}}'
-  outcome: 'done'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000303
-  run_id: 1000303
-  step_id: '000f3307-a000-4000-8000-000000000001'
-  reached_at: '{{hoursAgo 6}}'
-  left_at: '{{hoursAgo 6}}'
-  outcome: 'done'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
 # The open Step records of the Enrollments added for the job tests (AutomationRunJobsGreetingStepsAlice and the three after it).
 - id: 1010000
   run_id: 1010000

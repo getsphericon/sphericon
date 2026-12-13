@@ -492,58 +492,6 @@
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 4}}'
 
-# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
-- id: 1000200
-  version: 1
-  order_key: 55b0fd40c623cb594c378d1e5a3300c21e8f9336b0c89d724abe97e1c3026f62
-  kind: 'completed'
-  amount: 3000
-  currency: 'USD'
-  event_key: f811ef62e07956ed36c223ba491d0f4fa7787271a0da8a00b6d95f712c873861
-  occurred_at: '{{hoursAgo 4}}'
-  submicro_nanos: 0
-  workspace_id: 996000
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-- id: 1000201
-  version: 1
-  order_key: 4f154ffc7951af2b419cf20deb0d9970e0789c4ec5af681ab99d3d4e644fc800
-  kind: 'completed'
-  amount: 2000
-  currency: 'USD'
-  event_key: 230b208b7c01685d1cb6b498663c5d9fae83c7b1b55875ebeccb786c7a7084f0
-  occurred_at: '{{hoursAgo 4}}'
-  submicro_nanos: 0
-  workspace_id: 996000
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300
-  version: 1
-  order_key: 342f182f7eff4e2db59720aba735acfa70affae755243bc09986a56fe03d1db1
-  kind: 'completed'
-  amount: 3000
-  currency: 'USD'
-  event_key: 735168eff23ac0a4fb374144fdd15fb8b700de98f1616503349a495c3b89795d
-  occurred_at: '{{hoursAgo 4}}'
-  submicro_nanos: 0
-  workspace_id: 996100
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-- id: 1000301
-  version: 1
-  order_key: cba70f3b3759dd5c90e9b8f8b3e03cb04d1974b00cf01c114789863add0f123f
-  kind: 'completed'
-  amount: 2000
-  currency: 'USD'
-  event_key: 73df7ab39e51fa21a7d7e9d7c5fdaae01ddf18373cb5e7f951660c521b2f5590
-  occurred_at: '{{hoursAgo 4}}'
-  submicro_nanos: 0
-  workspace_id: 996100
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400
   version: 1

@@ -271,10 +271,6 @@ const (
 	AutomationCartwheelCartTwoOrdersName = "Cartwheel cart, two orders"
 	// AutomationCartwheelCartTwoOrdersVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartTwoOrdersVersionID = 996103
-	// AutomationCartwheelCartTwoOrdersWithdrawnID is from fixtures/automations.
-	AutomationCartwheelCartTwoOrdersWithdrawnID = 1000300
-	// AutomationCartwheelCartTwoOrdersWithdrawnName is from fixtures/automations.
-	AutomationCartwheelCartTwoOrdersWithdrawnName = "Cartwheel cart, two orders, withdrawn"
 	// AutomationCartwheelCartUntrackedID is from fixtures/automations.
 	AutomationCartwheelCartUntrackedID = 996102
 	// AutomationCartwheelCartUntrackedName is from fixtures/automations.
@@ -3811,10 +3807,6 @@ const (
 	BroadcastPennantTwoOrdersID = 996004
 	// BroadcastPennantTwoOrdersName is from fixtures/broadcasts.
 	BroadcastPennantTwoOrdersName = "Pennant offer, two orders"
-	// BroadcastPennantTwoOrdersWithdrawnID is from fixtures/broadcasts.
-	BroadcastPennantTwoOrdersWithdrawnID = 1000200
-	// BroadcastPennantTwoOrdersWithdrawnName is from fixtures/broadcasts.
-	BroadcastPennantTwoOrdersWithdrawnName = "Pennant offer, two orders, withdrawn"
 	// BroadcastPennantUntrackedID is from fixtures/broadcasts.
 	BroadcastPennantUntrackedID = 996003
 	// BroadcastPennantUntrackedName is from fixtures/broadcasts.

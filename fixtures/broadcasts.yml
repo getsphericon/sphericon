@@ -4485,21 +4485,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
-- id: 1000200 # fixture: BroadcastPennantTwoOrdersWithdrawn
-  revision: 3
-  name: 'Pennant offer, two orders, withdrawn'
-  channel: 'sms'
-  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
-  link_tracking: true
-  integration_id: 996000
-  send_state: 'sent'
-  sending_started_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  workspace_id: 996000
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{hoursAgo 6}}'
-
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400 # fixture: BroadcastReaderMail
   channel: email
