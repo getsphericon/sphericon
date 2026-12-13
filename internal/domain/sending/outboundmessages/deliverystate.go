@@ -5,29 +5,29 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 )
 
-// DeliveryStatus is where a message is in its delivery: what the send decided, and for a sent one
-// what the provider reported since. The values are the contract's `MessageStatus`.
-type DeliveryStatus string
+// DeliveryState is where a message is in its delivery: what the send decided, and for a sent one
+// what the provider reported since. The values are the contract's `MessageDeliveryState`.
+type DeliveryState string
 
-// The members of DeliveryStatus.
+// The members of DeliveryState.
 const (
 	// DeliveryPending: claimed, the provider has not answered yet.
-	DeliveryPending DeliveryStatus = "pending"
+	DeliveryPending DeliveryState = "pending"
 	// DeliverySent: the provider accepted the message; no report of its delivery has come.
-	DeliverySent DeliveryStatus = "sent"
+	DeliverySent DeliveryState = "sent"
 	// DeliveryDelivered: the provider reported the message delivered.
-	DeliveryDelivered DeliveryStatus = "delivered"
+	DeliveryDelivered DeliveryState = "delivered"
 	// DeliveryBounced: the provider reported the message bounced.
-	DeliveryBounced DeliveryStatus = "bounced"
+	DeliveryBounced DeliveryState = "bounced"
 	// DeliverySkipped: not sent, for good.
-	DeliverySkipped DeliveryStatus = "skipped"
+	DeliverySkipped DeliveryState = "skipped"
 	// DeliveryFailed: failed for good.
-	DeliveryFailed DeliveryStatus = "failed"
+	DeliveryFailed DeliveryState = "failed"
 )
 
-// DeliveryStatusOf is where m is in its delivery. A bounce is final, so it wins over a delivery
+// DeliveryStateOf is where m is in its delivery. A bounce is final, so it wins over a delivery
 // report that came first.
-func DeliveryStatusOf(m *ent.OutboundMessage) DeliveryStatus {
+func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 	switch m.DeliveryState {
 	case outboundmessage.DeliveryStatePending:
 		return DeliveryPending

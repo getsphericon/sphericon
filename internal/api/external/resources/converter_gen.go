@@ -1467,7 +1467,7 @@ func (c *ConverterImpl) DeferralCauseToResource(source deferralcause.Cause) exte
 	}
 	return externalapiDeferralCause
 }
-func (c *ConverterImpl) DeliveryStatusToResource(source outboundmessages.DeliveryStatus) external.MessageDeliveryState {
+func (c *ConverterImpl) DeliveryStateToResource(source outboundmessages.DeliveryState) external.MessageDeliveryState {
 	var externalapiMessageDeliveryState external.MessageDeliveryState
 	switch source {
 	case outboundmessages.DeliveryBounced:

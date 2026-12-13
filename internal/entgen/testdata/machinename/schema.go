@@ -35,6 +35,7 @@ func (Thing) Fields() []ent.Field {
 		field.Bool("enabled").Annotations(schema.Machine()),
 		field.Enum("status").Values("on", "off").Annotations(schema.Machine()),
 		field.Enum("role").Values("current", "retired").Annotations(schema.Machine()),
+		field.Enum("state").Values("pending", "done").Annotations(schema.Machine()),
 		field.Time("span_start").Annotations(schema.Machine()),
 		field.Int("position").Annotations(schema.Machine()),
 	}

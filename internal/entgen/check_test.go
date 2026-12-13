@@ -61,7 +61,7 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		}},
 		{"stateunknownform", []string{"Thing.enabled state-unknown-form"}},
 		{"machinename", []string{
-			"Thing.enabled machine-name", "Thing.status machine-name", "Thing.role machine-name",
+			"Thing.enabled machine-name", "Thing.status machine-name", "Thing.role machine-name", "Thing.state machine-name",
 			"Thing.span_start machine-name", "Thing.position machine-name",
 		}},
 		{"attributereason", []string{"Thing.seen_at attribute-reason"}},

@@ -436,7 +436,7 @@ type Converter interface {
 	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
 	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
 	// goverter:enum:transform value
-	DeliveryStatusToResource(source outboundmessages.DeliveryStatus) externalapi.MessageDeliveryState
+	DeliveryStateToResource(source outboundmessages.DeliveryState) externalapi.MessageDeliveryState
 	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
 	// goverter:enum:transform value
@@ -1656,7 +1656,7 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.N
 
 // messageDeliveryState is where the message is in its delivery, which the Outbound messages module decides.
 func messageDeliveryState(c Converter, m *ent.OutboundMessage) externalapi.MessageDeliveryState {
-	return c.DeliveryStatusToResource(outboundmessages.DeliveryStatusOf(m))
+	return c.DeliveryStateToResource(outboundmessages.DeliveryStateOf(m))
 }
 
 // nilSkippedReason is absent on every message but a skipped one.
