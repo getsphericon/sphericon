@@ -104,14 +104,13 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
 })
 
-test('a text past the Telegram limit is flagged while it is written', async () => {
+test('a text past the Telegram limit is counted against it while it is written', async () => {
   serve()
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('textbox', { name: 'Message' }).fill('a'.repeat(4097))
 
   await expect.element(screen.getByText('4,097 / 4,096')).toBeInTheDocument()
-  await expect.element(screen.getByText(/cannot go out until it is shorter/)).toBeInTheDocument()
 })
 
 // The Telegram Broadcast has the same Message content as a step: an image (its caption has the

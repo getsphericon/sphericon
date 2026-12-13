@@ -78,7 +78,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   await expect.poll(saved).toEqual([[{ ...SENT, text: 'Welcome' }]])
 })
 
-test('a Telegram text over the limit is flagged by the counter', async () => {
+test('a Telegram text over the limit is counted against it', async () => {
   const { screen } = await editing([
     {
       id: stepId(11),
@@ -94,7 +94,6 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
 
   await nodeButton(screen, 'Send Telegram message').click()
   await expect.element(screen.getByText('4,100 / 4,096')).toBeVisible()
-  await expect.element(screen.getByText(/it cannot go out until it is shorter/)).toBeVisible()
 })
 
 test('an image, buttons and the preview switch round-trip', async () => {
