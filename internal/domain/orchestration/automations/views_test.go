@@ -39,6 +39,8 @@ func (s fromOf) DefaultFrom() (address emailaddress.Address, name string) {
 	return emailaddress.Address(s.address), ""
 }
 
+var _ messaging.DefaultFromer = (*fromOf)(nil)
+
 // fromByIntegration builds each Integration's sender with the From its id names.
 type fromByIntegration map[int64]string
 

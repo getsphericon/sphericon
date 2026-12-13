@@ -29,6 +29,8 @@ func (s configuredFrom) DefaultFrom() (address emailaddress.Address, name string
 	return emailaddress.Address(s.address), ""
 }
 
+var _ messaging.DefaultFromer = (*configuredFrom)(nil)
+
 // withSenders is newModule with the Integrations' senders built by ss.
 func withSenders(env *testhelper.TestEnv, ss senders) *outboundmessages.Module {
 	return outboundmessages.New(

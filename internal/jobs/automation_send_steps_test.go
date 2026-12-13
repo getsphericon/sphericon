@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -167,6 +168,8 @@ type controlledSender struct{ fakeSender }
 func (*controlledSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
 }
+
+var _ messaging.DefaultFromer = (*controlledSender)(nil)
 
 // An Enrollment of a Contact in the Control group (ADR 0163) skips its sends with control_group and
 // goes on to the Steps after them, as past any Skipped send. Controlled's open period draws its

@@ -46,6 +46,8 @@ func (f *fakeSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
+var _ messaging.DefaultFromer = (*fakeSender)(nil)
+
 func (f *fakeSender) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	f.sent = append(f.sent, msg)
 	return messaging.Receipt{}, nil
@@ -62,6 +64,8 @@ type erroringSender struct{}
 func (erroringSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
+
+var _ messaging.DefaultFromer = (*erroringSender)(nil)
 
 func (erroringSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
 	return messaging.Receipt{}, errors.New("smtp unavailable")
@@ -330,6 +334,8 @@ type refusingSender struct {
 func (*refusingSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@codebasics.dev", "CodeBasics"
 }
+
+var _ messaging.DefaultFromer = (*refusingSender)(nil)
 
 func (s *refusingSender) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	s.asked++

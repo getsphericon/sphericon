@@ -584,6 +584,8 @@ func (s *reentrantSender) DefaultFrom() (address emailaddress.Address, name stri
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
+var _ messaging.DefaultFromer = (*reentrantSender)(nil)
+
 func (s *reentrantSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if s.onSend != nil {
 		hook := s.onSend

@@ -51,6 +51,8 @@ func (*sender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "noreply@test-inbox.invalid", "Test inbox"
 }
 
+var _ messaging.DefaultFromer = (*sender)(nil)
+
 // DeliversOutside is false: nothing a Test inbox is sent leaves sphericon.
 func (*sender) DeliversOutside() bool { return false }
 

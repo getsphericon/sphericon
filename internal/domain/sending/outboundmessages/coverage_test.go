@@ -598,6 +598,8 @@ func (s takeoverSender) DefaultFrom() (address emailaddress.Address, name string
 	return s.EmailSender.(messaging.DefaultFromer).DefaultFrom()
 }
 
+var _ messaging.DefaultFromer = (*takeoverSender)(nil)
+
 func (s takeoverSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	s.takeOver(ctx)
 	return s.EmailSender.Send(ctx, msg)

@@ -25,6 +25,8 @@ func (outcomeSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "from@example.com", "From"
 }
 
+var _ messaging.DefaultFromer = (*outcomeSender)(nil)
+
 // Senders built through the catalog count accepted and error per provider, with
 // no other label.
 func TestCatalogSenderCountsSendOutcomes(t *testing.T) {

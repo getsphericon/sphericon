@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -26,6 +27,8 @@ type controlledSender struct{ *testhelper.CapturingSender }
 func (controlledSender) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
 }
+
+var _ messaging.DefaultFromer = (*controlledSender)(nil)
 
 // controlledModule is the module over the inbox sending as Controlled.
 func controlledModule(env *testhelper.TestEnv) *outboundmessages.Module {

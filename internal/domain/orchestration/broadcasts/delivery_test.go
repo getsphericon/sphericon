@@ -40,6 +40,8 @@ func (m *mailbox) DefaultFrom() (address emailaddress.Address, name string) {
 	return emailaddress.Address(m.from), "Sender"
 }
 
+var _ messaging.DefaultFromer = (*mailbox)(nil)
+
 func (m *mailbox) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if m.err != nil {
 		return messaging.Receipt{}, m.err

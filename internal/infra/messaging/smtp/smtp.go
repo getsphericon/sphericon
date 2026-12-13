@@ -99,6 +99,8 @@ func (s *sender) DefaultFrom() (address emailaddress.Address, name string) {
 	return s.cfg.From, s.cfg.FromName
 }
 
+var _ messaging.DefaultFromer = (*sender)(nil)
+
 func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = cmp.Or(msg.From, s.cfg.From)
 	msg.FromName = cmp.Or(msg.FromName, s.cfg.FromName)

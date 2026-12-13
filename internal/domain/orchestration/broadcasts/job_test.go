@@ -210,6 +210,8 @@ func (takeover) DefaultFrom() (address emailaddress.Address, name string) {
 	return "hello@mail.dispatch.test", "Dispatch"
 }
 
+var _ messaging.DefaultFromer = (*takeover)(nil)
+
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
 	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.
 	testhelper.UnscopedOf(s.db).OutboundMessage.Update().

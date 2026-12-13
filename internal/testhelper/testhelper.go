@@ -680,6 +680,8 @@ func (s *CapturingSender) DefaultFrom() (address emailaddress.Address, name stri
 	return "hello@codebasics.dev", "CodeBasics"
 }
 
+var _ messaging.DefaultFromer = (*CapturingSender)(nil)
+
 func (s *CapturingSender) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if s.duringSend != nil {
 		s.duringSend()
@@ -718,6 +720,8 @@ type systemMailFrom struct{ *CapturingSender }
 func (systemMailFrom) DefaultFrom() (address emailaddress.Address, name string) {
 	return SystemFrom, "sphericon"
 }
+
+var _ messaging.DefaultFromer = (*systemMailFrom)(nil)
 
 // fixedResolver returns the same capturing sender for any workspace, so inline
 // broadcast sends work without a configured integration.

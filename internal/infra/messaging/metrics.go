@@ -79,6 +79,8 @@ func (s instrumentedSender) DefaultFrom() (address emailaddress.Address, name st
 	return "", ""
 }
 
+var _ DefaultFromer = (*instrumentedSender)(nil)
+
 func (s instrumentedSender) Send(ctx context.Context, msg EmailMessage) (Receipt, error) {
 	receipt, err := s.EmailSender.Send(ctx, msg)
 	RecordSendOutcome(ctx, s.provider, sendStatusOf(err))
