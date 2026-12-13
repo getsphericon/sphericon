@@ -35,6 +35,41 @@ func (_u *IdempotencyKeyUpdate) SetUpdatedAt(v time.Time) *IdempotencyKeyUpdate 
 	return _u
 }
 
+// SetGeneration sets the "generation" field.
+func (_u *IdempotencyKeyUpdate) SetGeneration(v int) *IdempotencyKeyUpdate {
+	_u.mutation.ResetGeneration()
+	_u.mutation.SetGeneration(v)
+	return _u
+}
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (_u *IdempotencyKeyUpdate) SetNillableGeneration(v *int) *IdempotencyKeyUpdate {
+	if v != nil {
+		_u.SetGeneration(*v)
+	}
+	return _u
+}
+
+// AddGeneration adds value to the "generation" field.
+func (_u *IdempotencyKeyUpdate) AddGeneration(v int) *IdempotencyKeyUpdate {
+	_u.mutation.AddGeneration(v)
+	return _u
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (_u *IdempotencyKeyUpdate) SetLeasedAt(v time.Time) *IdempotencyKeyUpdate {
+	_u.mutation.SetLeasedAt(v)
+	return _u
+}
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (_u *IdempotencyKeyUpdate) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyUpdate {
+	if v != nil {
+		_u.SetLeasedAt(*v)
+	}
+	return _u
+}
+
 // SetCompletedAt sets the "completed_at" field.
 func (_u *IdempotencyKeyUpdate) SetCompletedAt(v time.Time) *IdempotencyKeyUpdate {
 	_u.mutation.SetCompletedAt(v)
@@ -149,6 +184,11 @@ func (_u *IdempotencyKeyUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *IdempotencyKeyUpdate) check() error {
+	if v, ok := _u.mutation.Generation(); ok {
+		if err := idempotencykey.GenerationValidator(v); err != nil {
+			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "IdempotencyKey.generation": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "IdempotencyKey.workspace"`)
 	}
@@ -178,6 +218,15 @@ func (_u *IdempotencyKeyUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(idempotencykey.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Generation(); ok {
+		_spec.SetField(idempotencykey.FieldGeneration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedGeneration(); ok {
+		_spec.AddField(idempotencykey.FieldGeneration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LeasedAt(); ok {
+		_spec.SetField(idempotencykey.FieldLeasedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CompletedAt(); ok {
 		_spec.SetField(idempotencykey.FieldCompletedAt, field.TypeTime, value)
@@ -231,6 +280,41 @@ type IdempotencyKeyUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *IdempotencyKeyUpdateOne) SetUpdatedAt(v time.Time) *IdempotencyKeyUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetGeneration sets the "generation" field.
+func (_u *IdempotencyKeyUpdateOne) SetGeneration(v int) *IdempotencyKeyUpdateOne {
+	_u.mutation.ResetGeneration()
+	_u.mutation.SetGeneration(v)
+	return _u
+}
+
+// SetNillableGeneration sets the "generation" field if the given value is not nil.
+func (_u *IdempotencyKeyUpdateOne) SetNillableGeneration(v *int) *IdempotencyKeyUpdateOne {
+	if v != nil {
+		_u.SetGeneration(*v)
+	}
+	return _u
+}
+
+// AddGeneration adds value to the "generation" field.
+func (_u *IdempotencyKeyUpdateOne) AddGeneration(v int) *IdempotencyKeyUpdateOne {
+	_u.mutation.AddGeneration(v)
+	return _u
+}
+
+// SetLeasedAt sets the "leased_at" field.
+func (_u *IdempotencyKeyUpdateOne) SetLeasedAt(v time.Time) *IdempotencyKeyUpdateOne {
+	_u.mutation.SetLeasedAt(v)
+	return _u
+}
+
+// SetNillableLeasedAt sets the "leased_at" field if the given value is not nil.
+func (_u *IdempotencyKeyUpdateOne) SetNillableLeasedAt(v *time.Time) *IdempotencyKeyUpdateOne {
+	if v != nil {
+		_u.SetLeasedAt(*v)
+	}
 	return _u
 }
 
@@ -361,6 +445,11 @@ func (_u *IdempotencyKeyUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *IdempotencyKeyUpdateOne) check() error {
+	if v, ok := _u.mutation.Generation(); ok {
+		if err := idempotencykey.GenerationValidator(v); err != nil {
+			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "IdempotencyKey.generation": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "IdempotencyKey.workspace"`)
 	}
@@ -407,6 +496,15 @@ func (_u *IdempotencyKeyUpdateOne) sqlSave(ctx context.Context) (_node *Idempote
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(idempotencykey.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Generation(); ok {
+		_spec.SetField(idempotencykey.FieldGeneration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedGeneration(); ok {
+		_spec.AddField(idempotencykey.FieldGeneration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LeasedAt(); ok {
+		_spec.SetField(idempotencykey.FieldLeasedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.CompletedAt(); ok {
 		_spec.SetField(idempotencykey.FieldCompletedAt, field.TypeTime, value)

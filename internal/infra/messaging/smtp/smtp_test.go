@@ -497,3 +497,28 @@ func TestSendPutsTheConfiguredReplyToOnTheMessage(t *testing.T) {
 	assert.Contains(t, got[1].data, "Reply-To: <other@acme.com>", "a message's own Reply-To wins")
 	assert.NotContains(t, got[1].data, "help@acme.com")
 }
+
+// The Message-ID is the Outbound message's: two attempts of one message carry the same one, and
+// two messages carry different ones, so a mailbox provider that receives one message twice can tell.
+func TestSendDerivesTheMessageIDFromTheOutboundMessage(t *testing.T) {
+	srv := newTestServer(t.Context(), t, false)
+	sender := build(t, smtp.Config{Host: "127.0.0.1", Port: srv.port, From: "noreply@acme.com"})
+	send := func(id int64) messaging.Receipt {
+		t.Helper()
+		receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
+			Unsigned: true, To: "rcpt@example.com", Subject: "Hello", Text: "x",
+			Origin: &messaging.Origin{OutboundMessageID: id, Surface: "broadcast"},
+		})
+		require.NoError(t, err)
+		return receipt
+	}
+
+	first, again, other := send(41), send(41), send(42)
+
+	assert.Equal(t, first.MessageID, again.MessageID)
+	assert.NotEqual(t, first.MessageID, other.MessageID)
+	assert.Contains(t, first.MessageID, "@acme.com>")
+	for _, c := range srv.captured() {
+		assert.Contains(t, c.data, "Message-ID: ")
+	}
+}

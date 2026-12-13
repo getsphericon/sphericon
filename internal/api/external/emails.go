@@ -2,10 +2,12 @@ package external
 
 import (
 	"context"
+	"errors"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
 
 // EmailsSend is the transactional send surface (ADR 0005). The whole operation is the Outbound send
@@ -15,6 +17,10 @@ import (
 func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResource, error) {
 	res, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), inputs.TransactionalRequest(req))
 	if err != nil {
+		if errors.Is(err, outboundmessages.ErrHeld) {
+			// A Hold is reversible: its answer frees the key, so a retry sends once it lifts (ADR 0245).
+			freeKey(ctx)
+		}
 		return nil, err
 	}
 	resource := mapper.MessageToResource(res.Message)
