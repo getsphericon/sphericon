@@ -65,7 +65,7 @@ var (
 // TakeConfirmation reserves one and returns the zero Refusal when it was granted. *throttle.Attempts
 // satisfies it.
 type Budget interface {
-	TakeConfirmation(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error)
+	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 }
 
 // Module decides Confirmation requests and sends their emails.
@@ -99,7 +99,8 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	address := lo.FromPtr(c.Email).String()
+	typed := lo.FromPtr(c.Email)
+	address := typed.String()
 	if address == "" {
 		return "", ErrNoEmail
 	}
@@ -128,7 +129,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if confirmed {
 		return Confirmed, nil
 	}
-	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), address)
+	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), typed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}
@@ -179,7 +180,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if !dec.Eligible {
 		return Accepted, nil
 	}
-	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), address)
+	refusal, err := m.budget.TakeConfirmation(ctx, s.WorkspaceID(), parsed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}

@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/authattempt"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // AuthAttempt is the model entity for the AuthAttempt schema.
@@ -23,7 +22,7 @@ type AuthAttempt struct {
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Email holds the value of the "email" field.
-	Email emailaddress.Address `json:"email,omitempty"`
+	Email string `json:"email,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind authattempt.Kind `json:"kind,omitempty"`
 	// Failures holds the value of the "failures" field.
@@ -81,7 +80,7 @@ func (_m *AuthAttempt) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
-				_m.Email = emailaddress.Address(value.String)
+				_m.Email = value.String
 			}
 		case authattempt.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -144,7 +143,7 @@ func (_m *AuthAttempt) String() string {
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("email=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Email))
+	builder.WriteString(_m.Email)
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Kind))

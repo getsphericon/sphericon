@@ -17,7 +17,6 @@ import (
 	"maps"
 	"slices"
 	"strconv"
-	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -180,7 +179,10 @@ func (a *Attempts) RecordFailure(ctx context.Context, kind Kind, email string) e
 	if !ok {
 		return nil
 	}
-	key := addressKey(email)
+	key, ok := addressKey(email)
+	if !ok {
+		return nil
+	}
 	now := a.now()
 	n, err := a.ent.AuthAttempt.Update().
 		Where(authattempt.Email(key), authattempt.KindEQ(kind), authattempt.LastAttemptAtGTE(now.Add(-rule.Window))).
@@ -204,11 +206,12 @@ func (a *Attempts) RecordFailure(ctx context.Context, kind Kind, email string) e
 
 // RecordSuccess resets the counter of the address.
 func (a *Attempts) RecordSuccess(ctx context.Context, kind Kind, email string) error {
-	if _, ok := a.rule(kind); !ok {
+	key, ok := addressKey(email)
+	if _, throttled := a.rule(kind); !throttled || !ok {
 		return nil
 	}
 	_, err := a.ent.AuthAttempt.Delete().
-		Where(authattempt.Email(addressKey(email)), authattempt.KindEQ(kind)).
+		Where(authattempt.Email(key), authattempt.KindEQ(kind)).
 		Exec(ctx)
 	return err
 }
@@ -216,12 +219,13 @@ func (a *Attempts) RecordSuccess(ctx context.Context, kind Kind, email string) e
 // Delay reports how long the address must still wait before the next attempt; 0
 // means it may proceed.
 func (a *Attempts) Delay(ctx context.Context, kind Kind, email string) (time.Duration, error) {
-	rule, ok := a.rule(kind)
-	if !ok {
+	rule, throttled := a.rule(kind)
+	key, ok := addressKey(email)
+	if !throttled || !ok {
 		return 0, nil
 	}
 	row, err := a.ent.AuthAttempt.Query().
-		Where(authattempt.Email(addressKey(email)), authattempt.KindEQ(kind)).
+		Where(authattempt.Email(key), authattempt.KindEQ(kind)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return 0, nil
@@ -245,24 +249,31 @@ func (a *Attempts) Delay(ctx context.Context, kind Kind, email string) (time.Dur
 // Take grants one slot of a budget Kind (password reset: at most Threshold slots per
 // Window) to an address and reports whether it was granted. See take.
 func (a *Attempts) Take(ctx context.Context, kind Kind, email string) (bool, error) {
-	refusal, err := a.take(ctx, kind, addressKey(email))
+	key, ok := addressKey(email)
+	if !ok {
+		// Mail goes to an address, so one that is none is granted no slot.
+		return false, nil
+	}
+	refusal, err := a.take(ctx, kind, key)
 	return refusal == ratelimit.Refusal{}, err
 }
 
 // counterKey is the counter key of a Kind that counts per User or per Workspace instead
-// of per address. It shares the column of an address, so the prefix keeps the two apart:
-// "user:7" is never a normalized email.
-func counterKey(owner string, id int64) emailaddress.Address {
-	return emailaddress.Address(owner + ":" + strconv.FormatInt(id, 10))
+// of per address. It shares the column of an address (a plain string key, see the AuthAttempt
+// schema), so the prefix keeps the two apart: "user:7" is never an Email case.
+func counterKey(owner string, id int64) string {
+	return owner + ":" + strconv.FormatInt(id, 10)
 }
 
-// addressKey is the key of an address as typed: its Email case when it is an address, else what was
-// typed, trimmed and lower-cased, since a counter is kept for an unknown or malformed address too.
-func addressKey(raw string) emailaddress.Address {
-	if parsed, err := emailaddress.Parse(raw); err == nil {
-		return parsed
+// addressKey is the counter key of an address as typed: its Email case. ok is false for input that
+// is no address: it belongs to no account and gets no counter, so nothing is written for it, no
+// wait is owed on it and no mail slot is granted to it.
+func addressKey(raw string) (key string, ok bool) {
+	parsed, err := emailaddress.Parse(raw)
+	if err != nil {
+		return "", false
 	}
-	return emailaddress.Address(strings.ToLower(strings.TrimSpace(raw)))
+	return parsed.String(), true
 }
 
 // take grants one slot of a budget Kind to key, or returns the Refusal: how long until
@@ -271,7 +282,7 @@ func addressKey(raw string) emailaddress.Address {
 // requests for one key cannot each see a free slot: exactly Threshold of them are
 // granted. A refused request changes nothing. A Kind that is not throttled always
 // grants; the Rule's Base and Cap are not involved.
-func (a *Attempts) take(ctx context.Context, kind Kind, key emailaddress.Address) (ratelimit.Refusal, error) {
+func (a *Attempts) take(ctx context.Context, kind Kind, key string) (ratelimit.Refusal, error) {
 	rule, ok := a.rule(kind)
 	if !ok {
 		return ratelimit.Refusal{}, nil
@@ -323,7 +334,7 @@ func (a *Attempts) take(ctx context.Context, kind Kind, key emailaddress.Address
 }
 
 // refund gives back a slot take granted, for a request that a second budget then refused.
-func (a *Attempts) refund(ctx context.Context, kind Kind, key emailaddress.Address) error {
+func (a *Attempts) refund(ctx context.Context, kind Kind, key string) error {
 	return a.ent.AuthAttempt.Update().
 		Where(authattempt.Email(key), authattempt.KindEQ(kind), authattempt.FailuresGT(0)).
 		AddFailures(-1).
@@ -349,16 +360,16 @@ func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) 
 
 // TakeConfirmation grants one confirmation email to destination from the Workspace workspaceID
 // (ADR 0013), or returns the Refusal: how long until the Destination's 24 hours free a slot.
-func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
-	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, addressKey(destination).String()))
+func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
+	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, destination.String()))
 }
 
 // confirmationKey is the counter key of a Destination's confirmation emails in a Workspace: the
 // Workspace and the SHA-256 of the address, so the counter keeps no address an Erasure would have
 // to reach while it lasts.
-func confirmationKey(workspaceID int64, destination string) emailaddress.Address {
+func confirmationKey(workspaceID int64, destination string) string {
 	sum := sha256.Sum256([]byte(destination))
-	return counterKey("confirmation", workspaceID) + ":" + emailaddress.Address(hex.EncodeToString(sum[:]))
+	return counterKey("confirmation", workspaceID) + ":" + hex.EncodeToString(sum[:])
 }
 
 // Purge deletes the rows whose last failure is past their Kind's window (a delay is

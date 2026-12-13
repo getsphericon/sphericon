@@ -7,7 +7,6 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ID filters vertices based on their ID field.
@@ -66,9 +65,8 @@ func UpdatedAt(v time.Time) predicate.AuthAttempt {
 }
 
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
-func Email(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldEQ(FieldEmail, vc))
+func Email(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldEQ(FieldEmail, v))
 }
 
 // Failures applies equality check predicate on the "failures" field. It's identical to FailuresEQ.
@@ -162,87 +160,68 @@ func UpdatedAtLTE(v time.Time) predicate.AuthAttempt {
 }
 
 // EmailEQ applies the EQ predicate on the "email" field.
-func EmailEQ(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldEQ(FieldEmail, vc))
+func EmailEQ(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldEQ(FieldEmail, v))
 }
 
 // EmailNEQ applies the NEQ predicate on the "email" field.
-func EmailNEQ(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldNEQ(FieldEmail, vc))
+func EmailNEQ(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldNEQ(FieldEmail, v))
 }
 
 // EmailIn applies the In predicate on the "email" field.
-func EmailIn(vs ...emailaddress.Address) predicate.AuthAttempt {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AuthAttempt(sql.FieldIn(FieldEmail, v...))
+func EmailIn(vs ...string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldIn(FieldEmail, vs...))
 }
 
 // EmailNotIn applies the NotIn predicate on the "email" field.
-func EmailNotIn(vs ...emailaddress.Address) predicate.AuthAttempt {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = string(vs[i])
-	}
-	return predicate.AuthAttempt(sql.FieldNotIn(FieldEmail, v...))
+func EmailNotIn(vs ...string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldNotIn(FieldEmail, vs...))
 }
 
 // EmailGT applies the GT predicate on the "email" field.
-func EmailGT(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldGT(FieldEmail, vc))
+func EmailGT(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldGT(FieldEmail, v))
 }
 
 // EmailGTE applies the GTE predicate on the "email" field.
-func EmailGTE(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldGTE(FieldEmail, vc))
+func EmailGTE(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldGTE(FieldEmail, v))
 }
 
 // EmailLT applies the LT predicate on the "email" field.
-func EmailLT(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldLT(FieldEmail, vc))
+func EmailLT(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldLT(FieldEmail, v))
 }
 
 // EmailLTE applies the LTE predicate on the "email" field.
-func EmailLTE(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldLTE(FieldEmail, vc))
+func EmailLTE(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldLTE(FieldEmail, v))
 }
 
 // EmailContains applies the Contains predicate on the "email" field.
-func EmailContains(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldContains(FieldEmail, vc))
+func EmailContains(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldContains(FieldEmail, v))
 }
 
 // EmailHasPrefix applies the HasPrefix predicate on the "email" field.
-func EmailHasPrefix(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldHasPrefix(FieldEmail, vc))
+func EmailHasPrefix(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldHasPrefix(FieldEmail, v))
 }
 
 // EmailHasSuffix applies the HasSuffix predicate on the "email" field.
-func EmailHasSuffix(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldHasSuffix(FieldEmail, vc))
+func EmailHasSuffix(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldHasSuffix(FieldEmail, v))
 }
 
 // EmailEqualFold applies the EqualFold predicate on the "email" field.
-func EmailEqualFold(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldEqualFold(FieldEmail, vc))
+func EmailEqualFold(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldEqualFold(FieldEmail, v))
 }
 
 // EmailContainsFold applies the ContainsFold predicate on the "email" field.
-func EmailContainsFold(v emailaddress.Address) predicate.AuthAttempt {
-	vc := string(v)
-	return predicate.AuthAttempt(sql.FieldContainsFold(FieldEmail, vc))
+func EmailContainsFold(v string) predicate.AuthAttempt {
+	return predicate.AuthAttempt(sql.FieldContainsFold(FieldEmail, v))
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.

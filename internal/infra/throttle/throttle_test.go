@@ -1,6 +1,7 @@
 package throttle_test
 
 import (
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -275,4 +276,40 @@ func TestTestSendRefusedByTheWorkspaceCapKeepsTheUsersSlot(t *testing.T) {
 		require.NoError(t, err)
 		require.Zero(t, got, "send %d: the refusals spent none of the User's slots", i+1)
 	}
+}
+
+func TestInputThatIsNoAddressBelongsToNoAccountAndGetsNoCounter(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := &clock{t: time.Now()}
+	a := throttle.NewAttempts(env.DB, c.now,
+		throttle.WithRule(throttle.KindLogin, throttle.LoginRule(1)),
+		throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(3)),
+		throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(3)))
+	for _, typed := range []string{"user:7", "not an address", "a@b@c", " "} {
+		for range 3 {
+			require.NoError(t, a.RecordFailure(t.Context(), throttle.KindLogin, typed))
+		}
+		wait := delay(t, a, typed)
+		assert.Zero(t, wait, "%q owes no wait", typed)
+		require.NoError(t, a.RecordSuccess(t.Context(), throttle.KindLogin, typed))
+		granted, err := a.Take(t.Context(), throttle.KindPasswordReset, typed)
+		require.NoError(t, err)
+		assert.False(t, granted, "%q is granted no mail slot", typed)
+		schedule, err := a.TakeVerification(t.Context(), typed)
+		require.NoError(t, err)
+		assert.Equal(t, c.now().UTC().Add(throttle.VerificationInterval), schedule.NextRequestAt)
+	}
+	exists, err := env.DB.AuthAttempt.Query().Where(authattempt.EmailIn("user:7", "not an address", "a@b@c", " ", "")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, exists, "nothing was written")
+}
+
+func TestOneAddressTypedInUnicodeAndAsciiSharesACounter(t *testing.T) {
+	a, _, env := newAttempts(t)
+	require.NoError(t, a.RecordFailure(t.Context(), throttle.KindLogin, "x@bücher.example"))
+	require.NoError(t, a.RecordFailure(t.Context(), throttle.KindLogin, "X@XN--BCHER-KVA.example"))
+	rows, err := env.DB.AuthAttempt.Query().Where(authattempt.EmailHasSuffix("@xn--bcher-kva.example")).All(t.Context())
+	require.NoError(t, err)
+	got := lo.Map(rows, func(row *ent.AuthAttempt, _ int) string { return fmt.Sprintf("%s:%d", row.Email, row.Failures) })
+	assert.Equal(t, []string{"x@xn--bcher-kva.example:2"}, got)
 }

@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Mutation represents an operation that mutates the AuthAttempt nodes in the graph.
@@ -19,7 +18,7 @@ type Mutation struct {
 	typ             string
 	created_at      *time.Time
 	updated_at      *time.Time
-	email           *emailaddress.Address
+	email           *string
 	kind            *Kind
 	failures        *int
 	addfailures     *int
@@ -81,12 +80,12 @@ func (m *Mutation) ResetUpdatedAt() {
 }
 
 // SetEmail sets the "email" field.
-func (m *Mutation) SetEmail(e emailaddress.Address) {
-	m.email = &e
+func (m *Mutation) SetEmail(s string) {
+	m.email = &s
 }
 
 // Email returns the value of the "email" field in the mutation.
-func (m *Mutation) Email() (r emailaddress.Address, exists bool) {
+func (m *Mutation) Email() (r string, exists bool) {
 	v := m.email
 	if v == nil {
 		return
@@ -280,7 +279,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetUpdatedAt(v)
 		return nil
 	case FieldEmail:
-		v, ok := value.(emailaddress.Address)
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
