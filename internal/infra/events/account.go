@@ -172,3 +172,5 @@ type UserEmailConfirmed struct {
 
 func (*UserEmailConfirmed) EventName() string { return NameUserEmailConfirmed }
 func (*UserEmailConfirmed) EventVersion() int { return 1 }
+
+// Diagnostic: a change that invalidates the analysis of every package importing this one.

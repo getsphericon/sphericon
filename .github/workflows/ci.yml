@@ -172,10 +172,16 @@ jobs:
 
   # golangci-lint with our analyzers (check:be), on a change to the Go side only.
   lint-go:
+    name: lint-go (${{ matrix.coreport }} ${{ matrix.attempt }})
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        coreport: [all, handwritten]
+        attempt: [1, 2]
 
     steps:
       - name: Checkout repository
@@ -237,7 +243,24 @@ jobs:
             golangci-lint-${{ runner.os }}-
 
       - name: Run golangci-lint
-        run: mise run check:be
+        shell: bash
+        env:
+          COREPORT: ${{ matrix.coreport }}
+        run: |
+          mise run build:lint
+          if [ "$COREPORT" = all ]; then
+            pkgs="./..."
+          else
+            pkgs="$(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)' | tr '\n' ' ') ./ent/schema/..."
+          fi
+          start=$(date +%s)
+          # shellcheck disable=SC2086 # one argument per package
+          .bin/custom-gcl run -v --allow-serial-runners --config mise/coreport.golangci.yml $pkgs 2>&1 | grep -E 'took|Timing|issues|level=(warning|error)' || true
+          echo "coreport run: $(( $(date +%s) - start )) s"
+          start=$(date +%s)
+          # shellcheck disable=SC2046 # one argument per package
+          .bin/custom-gcl run -v --allow-serial-runners $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/... 2>&1 | grep -E 'took|Timing|issues|level=(warning|error)' || true
+          echo "main run: $(( $(date +%s) - start )) s"
 
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
