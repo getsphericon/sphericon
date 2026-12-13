@@ -2082,18 +2082,6 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# DomWindowOpen: texts under an SMS window open all day and a cap of three a day; no test reads it now that the Sending window tests narrow nothing.
-- id: 950090 # fixture: DomWindowOpen
-  revision: 1
-  name: DomWindowOpen
-  collect_key: omck_test_domwindowopen_collect_key
-  postal_country: US
-  postal_line1: 100 Market Street
-  postal_locality: Springfield
-  postal_region: IL
-  postal_postal_code: '62701'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # DomWindow820: texts and mail under an SMS window of 8:00 to 20:00 (sendingwindow_test.go).
 - id: 950091 # fixture: DomWindow820
   revision: 1

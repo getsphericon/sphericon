@@ -1743,21 +1743,13 @@
     updated_at: '{{daysAgo 3}}',
   }
 
-# Parked recipients (Alice, Bob, Carol) on the archived Broadcast: tests of the contact's erasure and
+# Parked recipients (Alice, Carol) on the archived Broadcast: tests of the contact's erasure and
 # opt-out read them. A delivery test takes a sending Broadcast of the Dispatch or Muted Workspace,
 # whose recipients are placed already (testhelper RecipientOf).
 - {
     id: 5710, # fixture: BroadcastRecipientParkedAlice
     broadcast_id: 107,
     contact_id: 1,
-    workspace_id: 1,
-    created_at: '{{daysAgo 5}}',
-    updated_at: '{{daysAgo 5}}',
-  }
-- {
-    id: 5711, # fixture: BroadcastRecipientParkedBob
-    broadcast_id: 107,
-    contact_id: 2,
     workspace_id: 1,
     created_at: '{{daysAgo 5}}',
     updated_at: '{{daysAgo 5}}',

@@ -813,13 +813,6 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 950100 # fixture: DomWindowOpenOwnerMembership
-  source: creator
-  user_id: 950080
-  workspace_id: 950090
-  role: owner
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950101 # fixture: DomWindow820OwnerMembership
   source: creator
   user_id: 950080

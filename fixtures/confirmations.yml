@@ -612,17 +612,6 @@
   workspace_id: 955100
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
-- id: 950110 # fixture: ConfirmationDomWindowOpenAdaBoston
-  channel: sms
-  destination: '+16175559101'
-  provenance: imported
-  wording: Yes, text me offers from DomWindowOpen. Reply STOP to opt out.
-  source: checkout form
-  brand: DomWindowOpen
-  contact_id: 950110
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950111 # fixture: ConfirmationDomWindow820AdaBoston
   channel: sms
   destination: '+16175559111'
