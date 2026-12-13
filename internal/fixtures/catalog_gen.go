@@ -35,6 +35,22 @@ const (
 	AcmeRecentErasureID = 2
 	// AcmeUsageSnapshotID is from fixtures/usages.
 	AcmeUsageSnapshotID = 1
+	// ActivityDestinationCollectKey is from fixtures/workspaces.
+	ActivityDestinationCollectKey = "omck_test_activitydestination_collect_key"
+	// ActivityDestinationID is from fixtures/workspaces.
+	ActivityDestinationID = 922300
+	// ActivityDestinationName is from fixtures/workspaces.
+	ActivityDestinationName = "Activity destination"
+	// ActivityDestinationOwnerEmail is from fixtures/users.
+	ActivityDestinationOwnerEmail = "owner@activitydestination.test"
+	// ActivityDestinationOwnerID is from fixtures/users.
+	ActivityDestinationOwnerID = 922300
+	// ActivityDestinationOwnerMembershipID is from fixtures/memberships.
+	ActivityDestinationOwnerMembershipID = 922300
+	// ActivityDestinationOwnerName is from fixtures/users.
+	ActivityDestinationOwnerName = "Activity destination owner"
+	// ActivityDestinationOwnerPassword is from fixtures/users.
+	ActivityDestinationOwnerPassword = "password"
 	// AdminAliceEmail is from fixtures/users.
 	AdminAliceEmail = "alice@acme.test"
 	// AdminAliceID is from fixtures/users.

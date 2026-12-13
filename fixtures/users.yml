@@ -1186,3 +1186,13 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# ActivityDestination: the Owner of the Workspace that receives the Instance activity, who reads its
+# Events through the Site API.
+- id: 922300 # fixture: ActivityDestinationOwner
+  name: Activity destination owner
+  email: owner@activitydestination.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

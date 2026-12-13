@@ -21,9 +21,8 @@ import (
 
 func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	testhelper.SetActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.GlobexID)
 	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	const action = "instance_activity.automation_created"
 
 	input := &siteapi.CreateAutomationInput{Name: "First draft", Trigger: testhelper.SiteTrigger("order.placed")}
@@ -34,7 +33,7 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	}))
 	_, err := author.SiteAutomationsCreate(t.Context(), input, params)
 	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
-	afterRollback := env.ActivityEvents(t, reader, fixtures.GlobexID, action)
+	afterRollback := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, action)
 	assert.Empty(t, afterRollback)
 
 	failDraft = false
@@ -42,8 +41,8 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 	require.NoError(t, err)
 	require.True(t, draft.Live.IsNull())
 
-	record := soleActivityEvent(t, env, reader, fixtures.GlobexID, action)
-	requireInternalContact(t, reader, fixtures.GlobexID, record)
+	record := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
+	requireInternalContact(t, reader, fixtures.ActivityDestinationID, record)
 	assert.True(t, record.Email.IsNull())
 	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
 	assert.Equal(t, strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10)), string(record.Properties.Value["automationId"]))
@@ -57,9 +56,8 @@ func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testi
 func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	testhelper.SetActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
 	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	const action = "instance_activity.automation_published"
 
 	draft, err := author.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
@@ -104,7 +102,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 		at        time.Time
 		wasActive bool
 	}
-	records := env.ActivityEvents(t, reader, fixtures.GlobexID, action)
+	records := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, action)
 	occurrences := make([]occurrence, 0, len(records))
 	automationID := strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10))
 	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)

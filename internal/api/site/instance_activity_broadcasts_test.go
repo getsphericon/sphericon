@@ -25,9 +25,8 @@ const (
 func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	testhelper.SetActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
 	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 
 	b, err := author.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name: "Draft newsletter",
@@ -40,10 +39,10 @@ func TestInstanceActivityRecordsBroadcastDraftCreation(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, siteapi.BroadcastSendStateDraft, b.SendState)
 
-	created := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastCreatedAction)
+	created := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastCreatedAction)
 	assertBroadcastActivity(t, created, testhelper.Key(b.ID), time.Time(b.CreatedAt))
-	requireInternalContact(t, reader, fixtures.GlobexID, created)
-	starts := env.ActivityEvents(t, reader, fixtures.GlobexID, broadcastStartedAction)
+	requireInternalContact(t, reader, fixtures.ActivityDestinationID, created)
+	starts := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Empty(t, starts)
 }
 
@@ -60,9 +59,8 @@ func assertBroadcastActivity(t *testing.T, e siteapi.SiteEventResource, id int64
 func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	testhelper.SetActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
 	sender := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)
 	revision := siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))
 	params := siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id}
@@ -71,7 +69,7 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
 
-	started := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastStartedAction)
+	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assertBroadcastActivity(t, started, testhelper.Key(id), clock.Now())
 	assert.Empty(t, started.SubjectId)
 	assert.False(t, started.ContactId.IsNull())
@@ -80,16 +78,15 @@ func TestInstanceActivityRecordsBroadcastSendOnceForItsUser(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	env.DeliverQueuedBroadcasts(t)
 
-	after := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastStartedAction)
+	after := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Equal(t, started, after)
 }
 
 func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().Truncate(time.Minute))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	testhelper.SetActivityDestination(t, activityStaff(t, env, clock.Now()), fixtures.GlobexID)
 	sender := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 	id := int64(fixtures.BroadcastDraftID)
 
 	withdrawnAt := clock.Now().Add(time.Hour)
@@ -98,7 +95,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	unschedule(t, env, id)
 	clock.Set(withdrawnAt)
 	env.DeliverQueuedBroadcasts(t)
-	afterWithdrawal := env.ActivityEvents(t, reader, fixtures.GlobexID, broadcastStartedAction)
+	afterWithdrawal := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Empty(t, afterWithdrawal)
 
 	supersededAt := clock.Now().Add(time.Hour)
@@ -107,7 +104,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	require.NoError(t, err)
 	_, err = scheduleAcmeDraftAt(t, env, sender, testhelper.SiteLocal(currentAt))
 	require.NoError(t, err)
-	afterRescheduling := env.ActivityEvents(t, reader, fixtures.GlobexID, broadcastStartedAction)
+	afterRescheduling := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Empty(t, afterRescheduling)
 
 	clock.Set(supersededAt)
@@ -115,7 +112,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 		WorkspaceID: fixtures.AcmeID, BroadcastID: id, ScheduledAt: &supersededAt,
 	})
 	require.NoError(t, stale.Err)
-	afterStaleJob := env.ActivityEvents(t, reader, fixtures.GlobexID, broadcastStartedAction)
+	afterStaleJob := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assert.Empty(t, afterStaleJob)
 
 	clock.Set(currentAt)
@@ -123,7 +120,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: fixtures.AcmeID, BroadcastID: id, ScheduledAt: &currentAt})
 	env.DeliverQueuedBroadcasts(t)
 
-	started := soleActivityEvent(t, env, reader, fixtures.GlobexID, broadcastStartedAction)
+	started := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, broadcastStartedAction)
 	assertBroadcastActivity(t, started, id, currentAt)
 	assert.Empty(t, started.SubjectId)
 	assert.True(t, started.ContactId.IsNull())

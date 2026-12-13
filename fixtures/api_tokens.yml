@@ -2329,3 +2329,14 @@
   workspace_id: 922101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: the token of the Workspace that receives the Instance activity (contacts:write),
+# which writes an ordinary Contact beside an Internal one and changes an Internal Contact's fields
+# (internal/api/site instance_activity_test.go).
+- id: 909910 # key: [922300, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: sc0000909910
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909910"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
