@@ -29,6 +29,23 @@ type Unsubscribe struct {
 	OutboundMessageID int64
 }
 
+// UnsubscribeOf is the target of the unsubscribe link in a message sent on channel from source: the
+// one place that decides what the link opts out of. A text opts its number out of every SMS of the
+// Workspace (ADR 0077: on SMS every opt-out is Channel-wide), so its source is everything; any other
+// message opts its destination out of its own Sending source (ADR 0078). contactID and broadcastID
+// are 0 when the message has none.
+func UnsubscribeOf(channel channels.Channel, source sendingsource.Source, destination string, workspaceID, contactID, broadcastID, messageID int64) Unsubscribe {
+	switch channel {
+	case channels.SMS:
+		source = sendingsource.Everything()
+	case channels.Email, channels.Telegram: // The link keeps the message's own source.
+	}
+	return Unsubscribe{
+		Channel: channel, Source: source, Destination: destination, WorkspaceID: workspaceID,
+		ContactID: contactID, BroadcastID: broadcastID, OutboundMessageID: messageID,
+	}
+}
+
 // Confirmation is the payload a double-opt-in confirmation link carries (ADR
 // 0013). Like the opt-out, the confirmation is destination-keyed and not
 // source-scoped: confirming an address makes it mailable across sources, so the

@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -190,21 +189,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return err
 	}
-	source, onChannel := req.source(), req.Channel()
-	switch onChannel {
-	case channels.SMS:
-		source = sendingsource.Everything()
-	case channels.Email, channels.Telegram: // Keep the sending source for the link.
-	}
-	url, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel:           onChannel,
-		Source:            source,
-		Destination:       dest,
-		WorkspaceID:       ws.ID,
-		ContactID:         req.contactID(),
-		BroadcastID:       req.broadcastID(),
-		OutboundMessageID: messageID,
-	})
+	url, err := tr.UnsubscribeURL(linktarget.UnsubscribeOf(req.Channel(), req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID))
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}

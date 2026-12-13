@@ -40,7 +40,7 @@ func TestEveryGeneratedClientHasAServerOrIsOutside(t *testing.T) {
 		client := "gen/" + filepath.Base(filepath.Dir(file))
 		_, served := testwrites.Servers[client]
 		_, outside := testwrites.Outside[client]
-		assert.True(t, served != outside, "%s must be in exactly one of Servers (the handler that serves it) and Outside (a server outside this repository)", client)
+		assert.NotEqual(t, served, outside, "%s must be in exactly one of Servers (the handler that serves it) and Outside (a server outside this repository)", client)
 	}
 	for client := range testwrites.Outside {
 		assert.NotContains(t, testwrites.Servers, client)

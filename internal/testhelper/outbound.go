@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
@@ -31,23 +31,11 @@ func (env *TestEnv) UnsubscribeTokenOf(tb testing.TB, messageID int64) string {
 	msg, err := env.Unscoped.OutboundMessage.Get(tb.Context(), messageID)
 	require.NoError(tb, err)
 	var source sendingsource.Source
-	switch msg.Channel {
-	case channels.SMS:
-		source = sendingsource.Everything()
-	case channels.Email, channels.Telegram:
+	if msg.SendingSource != nil {
 		source, err = sendingsource.Of(*msg.SendingSource, msg.AutomationID)
 		require.NoError(tb, err)
 	}
-	target := linktarget.Unsubscribe{
-		Channel: msg.Channel, Source: source, Destination: msg.Destination, WorkspaceID: msg.WorkspaceID,
-		OutboundMessageID: msg.ID,
-	}
-	if msg.ContactID != nil {
-		target.ContactID = *msg.ContactID
-	}
-	if msg.BroadcastID != nil {
-		target.BroadcastID = *msg.BroadcastID
-	}
+	target := linktarget.UnsubscribeOf(msg.Channel, source, msg.Destination, msg.WorkspaceID, lo.FromPtr(msg.ContactID), lo.FromPtr(msg.BroadcastID), msg.ID)
 	url, err := env.Tracker.UnsubscribeURL(target)
 	require.NoError(tb, err)
 	_, token, ok := strings.Cut(url, "/e/u/")

@@ -207,16 +207,8 @@ func (m *Module) layerTracking(ctx context.Context, s *ent.Scoped, req Request, 
 		return out, nil
 	}
 
-	unsub := linktarget.Unsubscribe{
-		Channel:     channels.Email,
-		Source:      req.source(),
-		Destination: dest,
-		WorkspaceID: ws.ID,
-		ContactID:   req.contactID(),
-		BroadcastID: req.broadcastID(),
-		// The link names this message, so the unsubscribe Event is about it.
-		OutboundMessageID: messageID,
-	}
+	// The link names this message, so the unsubscribe Event is about it.
+	unsub := linktarget.UnsubscribeOf(channels.Email, req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID)
 	if tracked {
 		// Click/open tracking is layered on after rendering so re-parsing the HTML
 		// cannot mangle the pixel or links; Rewrite also appends the footer.
