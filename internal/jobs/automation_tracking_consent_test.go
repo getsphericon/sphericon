@@ -40,7 +40,7 @@ func TestAnAutomationEmailIsTrackedUnderTheDefault(t *testing.T) {
 // unsubscribe footer and List-Unsubscribe (ADR 0120).
 func TestAnAutomationEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the Destination's refusal through /api is the operation under test: the Automation email sent after it must carry no pixel but keep the unsubscribe footer
+	// test writes: the refusal of Liam's address precedes the send the test asserts and is not itself asserted; it is a write only because the sibling test sends to the same address and expects the default track, and a Workspace of its own for the Enrollment needs an email Integration with its provider state (not made)
 	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactLiamEmail, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})
