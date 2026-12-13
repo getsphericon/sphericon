@@ -187,7 +187,6 @@ export function BroadcastReportView({
               ) : null}
               {broadcast.sendState === 'sending' ? (
                 <Menu.Item
-                  color="red"
                   leftSection={<IconX size={16} />}
                   onClick={() => cancelBroadcast({ ...broadcast, stats })}
                 >

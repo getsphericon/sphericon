@@ -140,7 +140,7 @@ function RuleDetail() {
             <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
             {/* Deactivate asks first, as a stop that Publish does not undo (what arrives meanwhile
                 is not acted on later); it is in the menu like a Broadcast's Cancel, and Delete,
-                destructive, is last and red behind a divider (docs/standards/ui.md, "Page header"). */}
+                destructive, is last behind a divider (docs/standards/ui.md, "Page header"). */}
             <ResourceActionsChevron label={t(($) => $.rules.actions)}>
               {rule.activityState === 'active' ? (
                 <>
@@ -161,11 +161,7 @@ function RuleDetail() {
                   <Menu.Divider />
                 </>
               ) : null}
-              <Menu.Item
-                color="red"
-                leftSection={<IconTrash size={16} />}
-                onClick={() => deleteRule(ruleId)}
-              >
+              <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => deleteRule(ruleId)}>
                 {t(($) => $.actions.delete)}
               </Menu.Item>
             </ResourceActionsChevron>

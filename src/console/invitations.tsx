@@ -150,7 +150,6 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
       title: t(($) => $.console.invitations.cancelTitle),
       description: t(($) => $.console.invitations.cancelDescription, { email: invitation.email }),
       confirmLabel: t(($) => $.console.invitations.cancel),
-      destructive: true,
       onConfirm: () => cancel.mutate({ path: { id: invitation.id } }),
     })
   }
@@ -229,7 +228,6 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
                   )}
                   {canCancel && (
                     <Menu.Item
-                      color="red"
                       disabled={cancel.isPending}
                       onClick={() => cancelInvitation(invitation)}
                     >

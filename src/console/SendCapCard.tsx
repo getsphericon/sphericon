@@ -116,14 +116,12 @@ export function SendCapCard<
             {perDay === null ? null : (
               <Button
                 variant="subtle"
-                color="red"
                 loading={clearing.isPending}
                 onClick={() =>
                   ask({
                     title: copy.removeTitle,
                     description: copy.removeDescription,
                     confirmLabel: copy.remove,
-                    destructive: true,
                     onConfirm: () => clearing.mutate(clearVariables),
                   })
                 }

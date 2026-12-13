@@ -190,11 +190,7 @@ function MemberTable() {
             cell: ({ row: { original: item } }) =>
               !item.disabledAt && can(StaffPermission.STAFF_MEMBERS_DISABLE) ? (
                 <RowActionsMenu>
-                  <Menu.Item
-                    color="red"
-                    disabled={disable.isPending}
-                    onClick={() => disableAccount(item)}
-                  >
+                  <Menu.Item disabled={disable.isPending} onClick={() => disableAccount(item)}>
                     {t(($) => $.console.members.disable)}
                   </Menu.Item>
                 </RowActionsMenu>

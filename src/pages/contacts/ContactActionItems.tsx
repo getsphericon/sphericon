@@ -37,7 +37,6 @@ export function ContactActionItems({
       {actions.canErase && (afterOthers || actions.canExport) && <Menu.Divider />}
       {actions.canErase && (
         <Menu.Item
-          color="red"
           leftSection={<IconTrash size={16} />}
           onClick={() => actions.erase(contactId, name)}
         >

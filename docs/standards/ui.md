@@ -107,9 +107,9 @@ tables and controls use the width their layout provides.
   title and controls need more than one line, the controls wrap below the title with their labels
   visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
-  that asks first (Deactivate of a Rule or an Automation, not red: Publish resumes it) and every
+  that asks first (Deactivate of a Rule or an Automation: Publish resumes it) and every
   destructive action
-  (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
+  (Delete, Erase, Cancel of a send), the destructive ones last behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
@@ -181,10 +181,8 @@ words rather than the default text. How a row is removed (physically or archived
 `useConfirmation` and `useDeleteResource` take the consequence text as required input (there is no
 default) and `typedName` (the additional confirmation, the same `TypedConfirmation` component
 `DeleteWorkspaceControl` renders). A credential or endpoint something live depends on (an API key,
-a Webhook endpoint) takes the typed one. A confirmation is in the default color; one of a
-destructive action passes `destructive` and is red ("Lists and tables"). `useDeleteResource` is
-destructive unless told otherwise (a Suppression's lift is not), and the typed confirmation is
-always red.
+a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary primary button, labelled with the action's verb, as in
+Cloudscape's delete patterns; no action is colored red, a destructive one included.
 
 ## Forms and validation
 
@@ -308,10 +306,8 @@ the confirmation.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
-  that page enables it). Only a destructive action is red: one that deletes or loses what cannot
-  be restored (Delete, Erase, a secret regenerated, a draft reverted). Archive
-  (undone by Restore) is not, nor is an action that loses nothing (Lift, Send confirmation
-  request).
+  that page enables it). No action is colored red, as in Cloudscape, which has no danger variant: a destructive one is
+  last, behind a divider, and asks first.
 - Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
   left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
   pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,
@@ -353,7 +349,7 @@ the confirmation.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
 - A table's actions are icons with their name in a tooltip at the right of its toolbar
-  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one not red, behind its
+  (`TableToolbarAction`, `src/components/TableRefresh.tsx`), never a menu: what acts on the rows (Export CSV, Delete all, a destructive one behind its
   confirmation), then Refresh last. `DataTable` and `PagedTable` draw the one toolbar: search and filters at the left, a slot for the page's own switches (`switches`: Live, machine events), then `tableActions` and Refresh at the right. Pass the list’s `refreshQueryKey` for Refresh, which by default brings the grid's text search; `search` turns the search on or off apart from Refresh. A grid can supply a filter for its records in place of text search (`toolbarFilter`). A grid never builds its own toolbar. Every server-backed grid has Refresh, including embedded
   settings lists and console grids; it reloads the displayed query with its current filters and
   page. Creation and import belong to the add control of the page header. A visually hidden polite

@@ -74,7 +74,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
           <Button variant="default" onClick={onClose}>
             {t(($) => $.console.workspace.suspend.cancel)}
           </Button>
-          <Button type="submit" color="red" loading={mutation.isPending}>
+          <Button type="submit" loading={mutation.isPending}>
             {t(($) => $.console.workspace.suspend.confirm)}
           </Button>
         </Group>
@@ -150,12 +150,7 @@ export function SuspensionActions({
 
   return (
     <Group mt="md">
-      <Button
-        {...(!suspended && { color: 'red' })}
-        variant="light"
-        loading={pending}
-        onClick={onClick}
-      >
+      <Button variant="light" loading={pending} onClick={onClick}>
         {label}
       </Button>
       {dialog}

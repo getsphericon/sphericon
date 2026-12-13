@@ -68,7 +68,6 @@ function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
       <Group>
         <Button
           variant="light"
-          color="red"
           loading={mutation.isPending}
           onClick={() =>
             confirm({

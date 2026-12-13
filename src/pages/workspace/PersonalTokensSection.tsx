@@ -88,7 +88,6 @@ function PersonalTokensTable({
             <Button
               size="xs"
               variant="subtle"
-              color="red"
               onClick={() => onRevoke(record)}
               aria-label={t(($) => $.settings.personalTokens.revokeLabel, { name: record.name })}
             >

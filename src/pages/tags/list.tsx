@@ -84,7 +84,6 @@ export function TagsListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<IconTrash size={16} />}
-                  color="red"
                   onClick={() => deleteTag(record.id)}
                 >
                   {t(($) => $.actions.delete)}

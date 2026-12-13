@@ -178,15 +178,13 @@ function ControlGroupSettings({
               {t(($) => $.settings.controlGroup.reset)}
             </Button>
             <Button
-              variant="subtle"
-              color="red"
+              variant="default"
               loading={mutation.isPending}
               onClick={() =>
                 confirm({
                   title: t(($) => $.settings.controlGroup.turnOffConfirmTitle),
                   description: t(($) => $.settings.controlGroup.turnOffDescription),
                   confirmLabel: t(($) => $.settings.controlGroup.turnOff),
-                  destructive: true,
                   onConfirm: () => change({ enabled: false }),
                 })
               }

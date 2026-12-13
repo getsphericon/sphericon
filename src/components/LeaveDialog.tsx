@@ -23,9 +23,7 @@ export function LeaveDialog({ dirty, message }: { dirty: boolean; message: strin
         <Button variant="default" onClick={() => blocker.reset?.()}>
           {t(($) => $.leave.stay)}
         </Button>
-        <Button color="red" onClick={() => blocker.proceed?.()}>
-          {t(($) => $.leave.discard)}
-        </Button>
+        <Button onClick={() => blocker.proceed?.()}>{t(($) => $.leave.discard)}</Button>
       </Group>
     </Modal>
   )

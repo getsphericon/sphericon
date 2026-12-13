@@ -264,7 +264,6 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
           count: branch.unknown?.steps.length ?? 0,
         }),
         confirmLabel: t(($) => $.automations.removeConfirm),
-        destructive: true,
         onConfirm: () => edit((current) => setUnknownPath(current, branch.id, false)),
       }),
   })
@@ -283,7 +282,6 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
     confirm({
       ...texts,
       confirmLabel: t(($) => $.automations.removeConfirm),
-      destructive: true,
       onConfirm,
     })
   }

@@ -226,7 +226,6 @@ export const TelegramContentEditor = withFieldGroup({
                             <Grid.Col span="content">
                               <ActionIcon
                                 variant="subtle"
-                                color="red"
                                 aria-label={t(($) => $.telegramEditor.removeButton, { n: i + 1 })}
                                 onClick={() => buttons.removeValue(i)}
                               >

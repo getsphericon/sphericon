@@ -191,7 +191,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       title: t(($) => $.settings.trackingDomain.removeTitle),
       description: outcome + promotes,
       confirmLabel: t(($) => $.settings.trackingDomain.remove),
-      destructive: true,
       onConfirm: () => remove(domain.id),
     })
   }
@@ -200,7 +199,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       title: t(($) => $.settings.trackingDomain.forgetTitle),
       description: t(($) => $.settings.trackingDomain.forgetDescription, { host: domain.host }),
       confirmLabel: t(($) => $.settings.trackingDomain.forget),
-      destructive: true,
       onConfirm: () => remove(domain.id),
     })
   }
@@ -228,7 +226,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
                   <Button
                     size="compact-sm"
                     variant="light"
-                    color="red"
                     onClick={() => onRemoveCurrent(current)}
                   >
                     {t(($) => $.settings.trackingDomain.remove)}
@@ -272,7 +269,6 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
                   <Button
                     size="compact-sm"
                     variant="light"
-                    color="red"
                     loading={removeMutation.isPending}
                     onClick={() => remove(replacement.id)}
                   >
@@ -307,12 +303,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
             <Group key={domain.id} justify="space-between">
               <Text>{domain.host}</Text>
               {canManage ? (
-                <Button
-                  size="compact-sm"
-                  variant="subtle"
-                  color="red"
-                  onClick={() => onForget(domain)}
-                >
+                <Button size="compact-sm" variant="subtle" onClick={() => onForget(domain)}>
                   {t(($) => $.settings.trackingDomain.forget)}
                 </Button>
               ) : null}

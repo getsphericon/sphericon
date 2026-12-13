@@ -98,11 +98,7 @@ function ApiKeysTable({
                 <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => onRename(record)}>
                   {t(($) => $.settings.tokens.rename)}
                 </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconBan size={16} />}
-                  color="red"
-                  onClick={() => onRevoke(record)}
-                >
+                <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record)}>
                   {t(($) => $.settings.tokens.revoke)}
                 </Menu.Item>
               </RowActionsMenu>

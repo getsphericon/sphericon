@@ -258,7 +258,6 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
         </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.disableButton)}
-          destructive
           loading={disable.isPending}
           onCancel={onClose}
         />

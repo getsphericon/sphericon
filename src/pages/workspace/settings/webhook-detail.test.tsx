@@ -51,7 +51,7 @@ test('shows the latest delivery outcome and expands its earlier failed request',
   await expect.element(screen.getByText('Timed out')).toBeVisible()
 })
 
-// The page's menu holds the endpoint's row actions, the destructive ones last and red
+// The page's menu holds the endpoint's row actions, the destructive ones last
 // (docs/standards/ui.md, "Page header"); a deleted endpoint's page leaves for the list.
 test('the webhook actions menu offers the row actions and Delete leaves for the list', async () => {
   const id = testId(1)

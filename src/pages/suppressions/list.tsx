@@ -104,7 +104,6 @@ export function SuppressionsListPage() {
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
     // Suppressing the destination again undoes a lift: it loses nothing.
-    destructive: false,
   })
 
   return (

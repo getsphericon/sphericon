@@ -45,7 +45,7 @@ export function DeleteWorkspaceControl({
 
   return (
     <Stack gap={0} align="flex-start">
-      <Button color="red" variant="outline" onClick={open}>
+      <Button variant="default" onClick={open}>
         {label}
       </Button>
       {modal}

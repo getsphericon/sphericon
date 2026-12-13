@@ -127,7 +127,6 @@ export const RuleFields = withForm({
                       <ActionIcon
                         size="input-sm"
                         variant="subtle"
-                        color="red"
                         aria-label={t(($) => $.rules.actionRemove)}
                         onClick={() => actions.removeValue(index)}
                       >

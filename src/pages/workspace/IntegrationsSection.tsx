@@ -253,7 +253,6 @@ function IntegrationsList({
                           </Menu.Item>
                           <Menu.Item
                             leftSection={<IconTrash size={16} />}
-                            color="red"
                             onClick={() => onDelete(record)}
                           >
                             {t(($) => $.actions.delete)}

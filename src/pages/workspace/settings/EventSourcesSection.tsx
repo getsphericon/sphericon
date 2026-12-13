@@ -77,7 +77,6 @@ function EventSourceRow({
       title: t(($) => $.settings.eventSources.regenerateConfirmTitle, { platform: name }),
       description: t(($) => $.settings.eventSources.regenerateConfirmDescription),
       confirmLabel: t(($) => $.settings.eventSources.regenerate),
-      destructive: true,
       onConfirm: () => issue.mutate({ path: { workspaceId, platform } }),
     })
   // Disconnecting loses nothing: the Event source and its Visitors stay, and a new Key opens it
@@ -87,7 +86,6 @@ function EventSourceRow({
       title: t(($) => $.settings.eventSources.disconnectConfirmTitle, { platform: name }),
       description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
       confirmLabel: t(($) => $.settings.eventSources.disconnect),
-      destructive: false,
       onConfirm: () => revoke.mutate({ path: { workspaceId, platform } }),
     })
 

@@ -172,11 +172,7 @@ function InvitationsTable({
           cell: ({ row: { original: record } }) =>
             canManage ? (
               <RowActionsMenu>
-                <Menu.Item
-                  leftSection={<IconBan size={16} />}
-                  color="red"
-                  onClick={() => onRevoke(record.id)}
-                >
+                <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record.id)}>
                   {t(($) => $.settings.members.revoke)}
                 </Menu.Item>
               </RowActionsMenu>

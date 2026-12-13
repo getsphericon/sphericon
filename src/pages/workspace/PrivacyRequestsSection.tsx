@@ -86,7 +86,6 @@ function EraseAction({
 
   return (
     <Button
-      color="red"
       variant="light"
       w="fit-content"
       disabled={!canErase(held)}
@@ -96,7 +95,6 @@ function EraseAction({
           title: t(($) => $.settings.privacy.eraseConfirmTitle, { email }),
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
-          destructive: true,
           onConfirm: () => erase.mutate({ path: { workspaceId }, query: { email } }),
         })
       }

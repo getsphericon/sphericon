@@ -56,7 +56,7 @@ function FailedEnrollmentsButton({
 
   return (
     <>
-      <Button color="red" variant="light" onClick={open}>
+      <Button variant="light" onClick={open}>
         {title} ({formatNumber(total)})
       </Button>
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">

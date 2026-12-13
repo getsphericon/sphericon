@@ -55,7 +55,6 @@ export function CapturedMessagesListPage() {
                 title: t(($) => $.capturedMessages.deleteAllTitle),
                 description: t(($) => $.capturedMessages.deleteAllDescription),
                 confirmLabel: t(($) => $.capturedMessages.deleteAll),
-                destructive: true,
                 onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
               })
             }}

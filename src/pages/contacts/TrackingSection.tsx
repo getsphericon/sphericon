@@ -143,7 +143,6 @@ function TrackingActions({
         destination: consent.destination,
       }),
       confirmLabel: t(($) => $.contacts.trackingRefuse),
-      destructive: true,
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,
       onConfirm: () => refuse.mutate({ path, body: body('denied') }),
@@ -159,13 +158,7 @@ function TrackingActions({
         </Text>
       ) : null}
       {denied ? null : (
-        <Button
-          variant="default"
-          color="red"
-          size="xs"
-          loading={refuse.isPending}
-          onClick={onRefuse}
-        >
+        <Button variant="default" size="xs" loading={refuse.isPending} onClick={onRefuse}>
           {t(($) => $.contacts.trackingRefuse)}
         </Button>
       )}
