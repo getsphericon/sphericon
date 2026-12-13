@@ -218,7 +218,7 @@ func (m *Module) surveyDue() bool {
 }
 
 // lookupUser finds the User that holds an address, whatever its case; ok is false when none.
-func (m *Module) lookupUser(ctx context.Context, email string) (*ent.User, bool, error) {
+func (m *Module) lookupUser(ctx context.Context, email emailaddress.Address) (*ent.User, bool, error) {
 	usr, err := m.users.UserByEmail(ctx, email)
 	if ent.IsNotFound(err) {
 		return nil, false, nil
@@ -231,7 +231,7 @@ func (m *Module) lookupUser(ctx context.Context, email string) (*ent.User, bool,
 // writes once, so the work does not say which one it took.
 func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	email := n.Email
-	usr, found, err := m.lookup(ctx, email.String())
+	usr, found, err := m.lookup(ctx, email)
 	if err != nil {
 		return nil, err
 	}
@@ -242,7 +242,7 @@ func (m *Module) signUpUser(ctx context.Context, n users.NewUser) (*ent.User, er
 		}
 		// Two Sign-ups of one new address raced: the loser finds the winner's User and goes on
 		// as a repeated Sign-up, replacing the winner's password too (ADR 0030).
-		usr, found, err = m.lookup(ctx, email.String())
+		usr, found, err = m.lookup(ctx, email)
 		if err != nil {
 			return nil, err
 		}

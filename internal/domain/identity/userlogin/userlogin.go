@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 const (
@@ -133,7 +134,11 @@ func (m *Module) Challenge(u *ent.User, binding, method string, providerLoginAt 
 type store struct{ m *Module }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.m.users.UserByEmail(ctx, address)
+	parsed, err := emailaddress.Parse(address)
+	if err != nil {
+		return login.Account[*ent.User]{}, false, nil //nolint:nilerr // what is no address holds no User
+	}
+	u, err := s.m.users.UserByEmail(ctx, parsed)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}

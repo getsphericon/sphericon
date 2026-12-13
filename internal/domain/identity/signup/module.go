@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Module signs Users up and makes them Verified with their first Workspace.
@@ -59,7 +60,7 @@ type Module struct {
 	// lookup finds the User that holds an address, whatever its case; ok is false when none. New
 	// sets it to the users module's; the race test of two Sign-ups of one new address replaces it
 	// (export_test.go) to replay step 3 of SignUp.
-	lookup func(ctx context.Context, email string) (u *ent.User, ok bool, err error)
+	lookup func(ctx context.Context, email emailaddress.Address) (u *ent.User, ok bool, err error)
 }
 
 // New builds the module: the bus opens its transactions, the users module writes the User's part

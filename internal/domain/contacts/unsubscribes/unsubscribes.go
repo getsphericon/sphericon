@@ -65,7 +65,7 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 	case channels.SMS:
 		return SMSNumber(raw)
 	case channels.Email:
-		address, err := EmailAddress(raw)
+		address, err := EmailDestination(raw)
 		return address.String(), err
 	case channels.Telegram:
 	}
@@ -79,8 +79,9 @@ func Destination(channel channels.Channel, raw string) (string, error) {
 	return dest, nil
 }
 
-// EmailAddress is a destination on email: the address in its Email case (ADR 0244).
-func EmailAddress(raw string) (emailaddress.Address, error) {
+// EmailDestination is a destination on email: the address in its Email case (ADR 0244), refused in the
+// opt-outs' own words (ErrDestinationEmpty, ErrDestinationInvalid), not validation.ParseEmail's.
+func EmailDestination(raw string) (emailaddress.Address, error) {
 	address, err := emailaddress.Parse(raw)
 	switch {
 	case errors.Is(err, emailaddress.ErrRequired):

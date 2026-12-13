@@ -204,11 +204,7 @@ func (m *Module) EndSessions(ctx context.Context, id int64) error {
 
 // ResetPassword replaces the password on the existing Staff member and ends their sessions and
 // login challenges in the same write. The CLI reports the generated password after the write.
-func (m *Module) ResetPassword(ctx context.Context, email string) (string, error) {
-	address, err := emailaddress.Parse(email)
-	if err != nil {
-		return "", ErrNotFound
-	}
+func (m *Module) ResetPassword(ctx context.Context, address emailaddress.Address) (string, error) {
 	password := rand.Text()
 	hash, err := m.passwords.Hash(password)
 	if err != nil {

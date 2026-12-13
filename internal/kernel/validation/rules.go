@@ -68,6 +68,8 @@ const (
 // It is stricter than RFC 5322 on purpose: quoted local parts, address literals, IP addresses and
 // dotless domains are valid syntax that no public mailbox uses.
 func IsAccountEmail(a emailaddress.Address) bool {
+	// 254 is the longest path SMTP carries (RFC 5321); Parse's 320 is the contract's looser bound for
+	// any address, which an account's, to be mailed, may not reach.
 	return len(a) <= maxAddressLength && dotAtom(a.Local()) && hostname(a.Domain())
 }
 

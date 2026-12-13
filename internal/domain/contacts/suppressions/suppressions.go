@@ -180,11 +180,10 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	// Someone typed it: validate the address, or normalize the phone number with its country code.
 	switch channel {
 	case channels.Email:
-		address, err := validation.ParseEmail(fieldname.Destination, destination)
-		if err != nil {
-			return nil, ErrDestinationInvalid
+		var err error
+		if destination, err = destinationOf(channel, destination); err != nil {
+			return nil, err
 		}
-		destination = address.String()
 	case channels.SMS:
 		if strings.TrimSpace(destination) == "" {
 			return nil, ErrDestinationEmpty

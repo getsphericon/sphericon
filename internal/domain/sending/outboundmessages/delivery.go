@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -18,7 +19,7 @@ import (
 // from an email delivery notice.
 type EmailCallbackReference struct {
 	IntegrationID int64
-	Address       string
+	Address       emailaddress.Address
 	MessageID     string
 }
 
@@ -32,7 +33,7 @@ func (m *Module) FindEmailMessage(ctx context.Context, s *ent.Scoped, ref EmailC
 	}
 	return newestMessage(ctx, s.OutboundMessage().Query().
 		Where(outboundmessage.ProviderMessageID(ref.MessageID), outboundmessage.ChannelEQ(channels.Email),
-			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address)),
+			outboundmessage.IntegrationID(ref.IntegrationID), outboundmessage.DestinationEQ(ref.Address.String())),
 		"find message by provider id")
 }
 

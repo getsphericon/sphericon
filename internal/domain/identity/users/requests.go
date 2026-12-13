@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Requests are the account's requests for a mailed link (ADR 0030, ADR 0031, ADR 0050): a password
@@ -179,9 +180,14 @@ func (r *Requests) DeletionLink(ctx context.Context, userID int64, typed string)
 	return nil
 }
 
-// holder is the User that holds email; found is false when none does.
-func (r *Requests) holder(ctx context.Context, email string) (u *ent.User, found bool, err error) {
-	u, err = r.users.UserByEmail(ctx, email)
+// holder is the User that holds the address typed; found is false when none does, as for text that
+// is no address.
+func (r *Requests) holder(ctx context.Context, typed string) (u *ent.User, found bool, err error) {
+	address, err := emailaddress.Parse(typed)
+	if err != nil {
+		return nil, false, nil //nolint:nilerr // what is no address holds no User
+	}
+	u, err = r.users.UserByEmail(ctx, address)
 	if ent.IsNotFound(err) {
 		return nil, false, nil
 	}

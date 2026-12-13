@@ -252,6 +252,15 @@ func TestStaffResetOfAnUnknownEmailNamesIt(t *testing.T) {
 	require.True(t, ent.IsNotFound(err))
 }
 
+func TestStaffResetOfTextThatIsNoAddressFindsNoUser(t *testing.T) {
+	env, _ := setup(t)
+
+	err := testhelper.Module[*secondfactors.Module](env).ResetByStaff(t.Context(), "not an address")
+
+	require.ErrorIs(t, err, secondfactors.ErrNoSuchUser)
+	require.ErrorContains(t, err, `user "not an address"`)
+}
+
 func TestLifecycleResetCancelsPendingEnrollment(t *testing.T) {
 	env, _ := setup(t)
 	_, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), users.IdentityProof{Password: fixtures.OwnerJohnPassword})

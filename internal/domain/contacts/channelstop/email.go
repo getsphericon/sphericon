@@ -106,7 +106,7 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 // Contact whose address it is, if any, and to no message. The zero time is now. Run it inside the
 // bus transaction s is bound to, and PublishEmailStop after it.
 func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) (EmailStopped, error) {
-	dest, err := unsubscribes.EmailAddress(in.Destination)
+	dest, err := unsubscribes.EmailDestination(in.Destination)
 	if err != nil {
 		return EmailStopped{}, err
 	}
@@ -127,7 +127,7 @@ func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 // Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
 // older than the address's return changes nothing (ADR 0154). Idempotent.
 func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
-	dest, err := unsubscribes.EmailAddress(in.Destination)
+	dest, err := unsubscribes.EmailDestination(in.Destination)
 	if err != nil {
 		return nil, err
 	}

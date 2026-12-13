@@ -50,7 +50,7 @@ const (
 // different or missing id can rule out run evidence only.
 func (m *Module) MatchTestSend(ctx context.Context, s *ent.Scoped, ref EmailCallbackReference) (TestSendMatch, error) {
 	receipts := s.TestSendReceipt().Query().Where(testsendreceipt.IntegrationID(ref.IntegrationID),
-		testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), ref.Address)))
+		testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), ref.Address.String())))
 	now := m.now()
 	digest := testsendreceipts.Message(ref.MessageID)
 	if ref.MessageID != "" {

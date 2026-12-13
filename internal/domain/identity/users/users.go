@@ -145,20 +145,17 @@ func (a *Module) User(ctx context.Context, id int64) (*ent.User, error) {
 	return a.ent.User.Get(ctx, id)
 }
 
-// UserByEmail loads a User by login email, whatever its case (an ent NotFound error when none):
-// the address is put in Email case, the case every stored email is in (ADR 0107).
-func (a *Module) UserByEmail(ctx context.Context, email string) (*ent.User, error) {
+// UserByEmail loads the User that holds the login email (an ent NotFound error when none). What
+// was typed is put in Email case by the caller (emailaddress.Parse), the case every stored email is
+// in (ADR 0107): text that is no address holds no User, which is the caller's to tell.
+func (a *Module) UserByEmail(ctx context.Context, email emailaddress.Address) (*ent.User, error) {
 	return a.UserByEmailIn(ctx, a.ent, email)
 }
 
 // UserByEmailIn is UserByEmail in the caller's transaction: a Staff member addresses a User by
 // email at the command line (the Second factor reset).
-func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email string) (*ent.User, error) {
-	address, err := emailaddress.Parse(email)
-	if err != nil {
-		return nil, &ent.NotFoundError{}
-	}
-	return tx.User.Query().Where(user.Email(address)).Only(ctx)
+func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email emailaddress.Address) (*ent.User, error) {
+	return tx.User.Query().Where(user.Email(email)).Only(ctx)
 }
 
 // EmailTaken reports whether an account already uses the login email, whatever its case.

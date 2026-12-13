@@ -94,7 +94,7 @@ func newRacingRig(t *testing.T) rig {
 	env := testhelper.Setup(t, testhelper.Committed())
 	r := build(t, env, 5)
 	looked := false
-	r.module.SetLookup(func(ctx context.Context, email string) (*ent.User, bool, error) {
+	r.module.SetLookup(func(ctx context.Context, email emailaddress.Address) (*ent.User, bool, error) {
 		if !looked {
 			looked = true
 			return nil, false, nil
@@ -154,7 +154,7 @@ func (r rig) user(t *testing.T, email string) *ent.User {
 // budgetTaken reports whether a slot of the address's mail budget was taken.
 func (r rig) budgetTaken(t *testing.T, email string) bool {
 	t.Helper()
-	taken, err := r.db.AuthAttempt.Query().Where(authattempt.Email(emailaddress.Address(email)), authattempt.KindEQ(throttle.KindSignUp)).Exist(t.Context())
+	taken, err := r.db.AuthAttempt.Query().Where(authattempt.Email(email), authattempt.KindEQ(throttle.KindSignUp)).Exist(t.Context())
 	require.NoError(t, err)
 	return taken
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -17,6 +18,9 @@ import (
 // nor a Passkey, so it has nothing to clear: a refusal of the member's state (409), listed under the
 // `member` the reset names.
 var ErrNothingToReset = validation.ConflictField(memberships.FieldMember, "secondfactor: the member has no second factor or passkey", i18n.ErrorsSecondFactorResetNothing)
+
+// ErrNoSuchUser is what ResetByStaff fails with for text that is no address, which no User holds.
+var ErrNoSuchUser = errors.New("secondfactor: no user holds the address")
 
 // Reset is the Second factor reset (GLOSSARY, ADR 0020, ADR 0177): it clears the Second factor,
 // Recovery codes and Passkeys of the member whose Membership is membershipID in the Workspace
@@ -49,12 +53,17 @@ func (m *Module) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, c
 }
 
 // ResetByStaff is Reset from the staff member command, of the User with this login email
-// (whatever its case; an unknown one fails as `user "<email>"`), by platform staff at the command
+// (whatever its case; an unknown one fails as `user "<email>"`, ErrNoSuchUser for text that is no
+// address), by platform staff at the command
 // line (events.CLIStaff, shown to customers as "Sphericon staff"), told as resetAndTellIn tells it.
 func (m *Module) ResetByStaff(ctx context.Context, email string) error {
+	address, err := emailaddress.Parse(email)
+	if err != nil {
+		return fmt.Errorf("user %q: %w", email, ErrNoSuchUser)
+	}
 	actor := events.CLIStaff()
 	return m.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		target, err := m.users.UserByEmailIn(ctx, tx, email)
+		target, err := m.users.UserByEmailIn(ctx, tx, address)
 		if err != nil {
 			return fmt.Errorf("user %q: %w", email, err)
 		}

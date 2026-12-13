@@ -73,7 +73,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		ev.Surface = string(messaging.SurfaceTest)
 		return tx.Pub.Publish(ctx, ev)
 	}
-	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: address, MessageID: n.MessageID}
+	ref := outboundmessages.EmailCallbackReference{IntegrationID: tx.Integration.ID, Address: parsed, MessageID: n.MessageID}
 	msg, err := e.out.FindEmailMessage(ctx, tx.Scoped, ref)
 	if err != nil {
 		return err
