@@ -9,7 +9,6 @@ import (
 
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -262,16 +261,17 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 }
 
 func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
-	k := newKindSurfaces(t)
+	// Globex keeps its Test inbox (a fixture), so a second one is the conflict.
+	env := testhelper.Setup(t)
+	k := kindSurfaces{siteAnswer: &answer{}, extAnswer: &answer{}}
+	k.site = env.SiteActorVia(t, fixtures.OwnerJaneEmail, capture(k.siteAnswer))
+	k.ext = env.ExternalVia(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeIntegrationsWrite), capture(k.extAnswer))
 	inbox := siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(
 		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	// test writes: the first Integration is the one whose conflict the second create is refused with
-	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Kept inbox"), Config: inbox}, params)
-	require.NoError(t, err)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)}
 
 	// test writes: the refused request is the call whose refusal message the test checks
-	_, err = k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
+	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.CreateIntegrationConfigInput{

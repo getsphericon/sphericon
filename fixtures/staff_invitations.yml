@@ -1,0 +1,24 @@
+# Platform Staff invitations (ADR 0026) whose secrets are sealed at load time, for the key rotation
+# test (internal/commandline reencryption_test.go): rotation re-encrypts them under the new key and
+# they stay readable under it alone. The first is a pending activation holding the invitee's sealed
+# TOTP secret; the second is queued for delivery and holds its sealed activation link, whose token
+# (queued-rotation-token) opens the activation page.
+- id: 994000 # fixture: StaffInvitationRotationActivation
+  email: rotation-invite@example.com
+  permissions: []
+  token_hash: '{{secretHash "rotation-activation-token"}}'
+  delivery_state: copy
+  expires_at: '{{daysAhead 7}}'
+  password_hash: '{{argonHash "a password for the rotation test"}}'
+  totp_secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 994001 # fixture: StaffInvitationRotationQueued
+  email: rotation-queued@example.com
+  permissions: []
+  token_hash: '{{secretHash "queued-rotation-token"}}'
+  activation_url_encrypted: '{{encrypt "https://app.example.test/staff/activate#queued-rotation-token"}}'
+  delivery_state: queued
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

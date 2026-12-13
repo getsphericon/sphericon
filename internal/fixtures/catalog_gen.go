@@ -13161,6 +13161,22 @@ const (
 	StaffInstanceSettingsPassword = "password"
 	// StaffInstanceSettingsTotpSecret is from fixtures/staff_members.
 	StaffInstanceSettingsTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffInvitationRotationActivationEmail is from fixtures/staff_invitations.
+	StaffInvitationRotationActivationEmail = "rotation-invite@example.com"
+	// StaffInvitationRotationActivationID is from fixtures/staff_invitations.
+	StaffInvitationRotationActivationID = 994000
+	// StaffInvitationRotationActivationPassword is from fixtures/staff_invitations.
+	StaffInvitationRotationActivationPassword = "a password for the rotation test"
+	// StaffInvitationRotationActivationToken is from fixtures/staff_invitations.
+	StaffInvitationRotationActivationToken = "rotation-activation-token"
+	// StaffInvitationRotationActivationTotpSecret is from fixtures/staff_invitations.
+	StaffInvitationRotationActivationTotpSecret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
+	// StaffInvitationRotationQueuedEmail is from fixtures/staff_invitations.
+	StaffInvitationRotationQueuedEmail = "rotation-queued@example.com"
+	// StaffInvitationRotationQueuedID is from fixtures/staff_invitations.
+	StaffInvitationRotationQueuedID = 994001
+	// StaffInvitationRotationQueuedToken is from fixtures/staff_invitations.
+	StaffInvitationRotationQueuedToken = "queued-rotation-token"
 	// StaffJobsReaderEmail is from fixtures/staff_members.
 	StaffJobsReaderEmail = "staff-jobs-reader@sphericon.test"
 	// StaffJobsReaderID is from fixtures/staff_members.
