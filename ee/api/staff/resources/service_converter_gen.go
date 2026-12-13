@@ -11,6 +11,7 @@ import (
 	trackinghostchange "github.com/getsphericon/sphericon/ent/trackinghostchange"
 	service "github.com/getsphericon/sphericon/gen/service"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	emailaddress "github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"time"
 )
@@ -191,11 +192,11 @@ func (c *ServiceConverterImpl) UserToResource(source feedUser) service.ServiceUs
 		pString = &source.User.Name
 	}
 	serviceapiServiceUserResource.Name = c.pStringToServiceapiOptString(pString)
-	var pString2 *string
+	var pEmailaddressAddress *emailaddress.Address
 	if source.User != nil {
-		pString2 = &source.User.Email
+		pEmailaddressAddress = &source.User.Email
 	}
-	serviceapiServiceUserResource.Email = c.pStringToServiceapiOptEmailAddress(pString2)
+	serviceapiServiceUserResource.Email = c.pEmailaddressAddressToServiceapiOptEmailAddress(pEmailaddressAddress)
 	var pTimeTime *time.Time
 	if source.User != nil {
 		pTimeTime = source.User.EmailVerifiedAt
@@ -261,10 +262,10 @@ func (c *ServiceConverterImpl) WorkspaceToResource(source workspaceoversight.Fee
 	serviceapiServiceWorkspaceResource.Owners = c.OwnersToResources(source.Owners)
 	return serviceapiServiceWorkspaceResource
 }
-func (c *ServiceConverterImpl) pStringToServiceapiOptEmailAddress(source *string) service.OptEmailAddress {
+func (c *ServiceConverterImpl) pEmailaddressAddressToServiceapiOptEmailAddress(source *emailaddress.Address) service.OptEmailAddress {
 	var serviceapiOptEmailAddress service.OptEmailAddress
 	if source != nil {
-		serviceapiOptEmailAddress = serviceOptEmail(*source)
+		serviceapiOptEmailAddress = serviceOptAddress(*source)
 	}
 	return serviceapiOptEmailAddress
 }

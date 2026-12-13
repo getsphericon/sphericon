@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -38,13 +39,13 @@ func (_u *StaffMemberUpdate) SetUpdatedAt(v time.Time) *StaffMemberUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *StaffMemberUpdate) SetEmail(v string) *StaffMemberUpdate {
+func (_u *StaffMemberUpdate) SetEmail(v emailaddress.Address) *StaffMemberUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *StaffMemberUpdate) SetNillableEmail(v *string) *StaffMemberUpdate {
+func (_u *StaffMemberUpdate) SetNillableEmail(v *emailaddress.Address) *StaffMemberUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -229,7 +230,7 @@ func (_u *StaffMemberUpdate) defaults() {
 // check runs all checks and user-defined validators on the builder.
 func (_u *StaffMemberUpdate) check() error {
 	if v, ok := _u.mutation.Email(); ok {
-		if err := staffmember.EmailValidator(v); err != nil {
+		if err := staffmember.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "StaffMember.email": %w`, err)}
 		}
 	}
@@ -338,13 +339,13 @@ func (_u *StaffMemberUpdateOne) SetUpdatedAt(v time.Time) *StaffMemberUpdateOne 
 }
 
 // SetEmail sets the "email" field.
-func (_u *StaffMemberUpdateOne) SetEmail(v string) *StaffMemberUpdateOne {
+func (_u *StaffMemberUpdateOne) SetEmail(v emailaddress.Address) *StaffMemberUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *StaffMemberUpdateOne) SetNillableEmail(v *string) *StaffMemberUpdateOne {
+func (_u *StaffMemberUpdateOne) SetNillableEmail(v *emailaddress.Address) *StaffMemberUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -542,7 +543,7 @@ func (_u *StaffMemberUpdateOne) defaults() {
 // check runs all checks and user-defined validators on the builder.
 func (_u *StaffMemberUpdateOne) check() error {
 	if v, ok := _u.mutation.Email(); ok {
-		if err := staffmember.EmailValidator(v); err != nil {
+		if err := staffmember.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "StaffMember.email": %w`, err)}
 		}
 	}

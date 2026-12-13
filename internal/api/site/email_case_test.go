@@ -33,7 +33,7 @@ func TestAnAddressInAnotherCaseIsTheSameAccount(t *testing.T) {
 
 	existing, err := env.DB.User.Query().Where(entuser.EmailEqualFold("grace@example.com")).Only(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, "grace@example.com", existing.Email)
+	assert.Equal(t, "grace@example.com", existing.Email.String())
 	status := loginStatus(t, env, "GRACE@example.com", "grace-password-1")
 	assert.Equal(t, http.StatusOK, status)
 }

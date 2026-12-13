@@ -14,6 +14,7 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -42,7 +43,7 @@ func signUpWithToken(t *testing.T, env *testhelper.TestEnv, email, token string)
 
 func nobodyHolds(t *testing.T, env *testhelper.TestEnv, email string) {
 	t.Helper()
-	exists, err := env.DB.User.Query().Where(entuser.Email(email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "a refused bot check writes nothing")
 	assert.Empty(t, env.SystemMail.Messages(), "and mails nothing")

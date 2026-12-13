@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/staffmember"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -52,7 +53,7 @@ func (_c *StaffMemberCreate) SetNillableUpdatedAt(v *time.Time) *StaffMemberCrea
 }
 
 // SetEmail sets the "email" field.
-func (_c *StaffMemberCreate) SetEmail(v string) *StaffMemberCreate {
+func (_c *StaffMemberCreate) SetEmail(v emailaddress.Address) *StaffMemberCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
@@ -210,7 +211,7 @@ func (_c *StaffMemberCreate) check() error {
 		return &ValidationError{Name: "email", err: errors.New(`ent: missing required field "StaffMember.email"`)}
 	}
 	if v, ok := _c.mutation.Email(); ok {
-		if err := staffmember.EmailValidator(v); err != nil {
+		if err := staffmember.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "StaffMember.email": %w`, err)}
 		}
 	}
@@ -366,7 +367,7 @@ func (u *StaffMemberUpsert) UpdateUpdatedAt() *StaffMemberUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *StaffMemberUpsert) SetEmail(v string) *StaffMemberUpsert {
+func (u *StaffMemberUpsert) SetEmail(v emailaddress.Address) *StaffMemberUpsert {
 	u.Set(staffmember.FieldEmail, v)
 	return u
 }
@@ -563,7 +564,7 @@ func (u *StaffMemberUpsertOne) UpdateUpdatedAt() *StaffMemberUpsertOne {
 }
 
 // SetEmail sets the "email" field.
-func (u *StaffMemberUpsertOne) SetEmail(v string) *StaffMemberUpsertOne {
+func (u *StaffMemberUpsertOne) SetEmail(v emailaddress.Address) *StaffMemberUpsertOne {
 	return u.Update(func(s *StaffMemberUpsert) {
 		s.SetEmail(v)
 	})
@@ -948,7 +949,7 @@ func (u *StaffMemberUpsertBulk) UpdateUpdatedAt() *StaffMemberUpsertBulk {
 }
 
 // SetEmail sets the "email" field.
-func (u *StaffMemberUpsertBulk) SetEmail(v string) *StaffMemberUpsertBulk {
+func (u *StaffMemberUpsertBulk) SetEmail(v emailaddress.Address) *StaffMemberUpsertBulk {
 	return u.Update(func(s *StaffMemberUpsert) {
 		s.SetEmail(v)
 	})

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // InvitationCreate is the builder for creating a Invitation entity.
@@ -60,13 +61,13 @@ func (_c *InvitationCreate) SetWorkspaceID(v int64) *InvitationCreate {
 }
 
 // SetEmail sets the "email" field.
-func (_c *InvitationCreate) SetEmail(v string) *InvitationCreate {
+func (_c *InvitationCreate) SetEmail(v emailaddress.Address) *InvitationCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *InvitationCreate) SetNillableEmail(v *string) *InvitationCreate {
+func (_c *InvitationCreate) SetNillableEmail(v *emailaddress.Address) *InvitationCreate {
 	if v != nil {
 		_c.SetEmail(*v)
 	}
@@ -221,7 +222,7 @@ func (_c *InvitationCreate) check() error {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "Invitation.workspace_id"`)}
 	}
 	if v, ok := _c.mutation.Email(); ok {
-		if err := invitation.EmailValidator(v); err != nil {
+		if err := invitation.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "Invitation.email": %w`, err)}
 		}
 	}
@@ -423,7 +424,7 @@ func (u *InvitationUpsert) UpdateUpdatedAt() *InvitationUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *InvitationUpsert) SetEmail(v string) *InvitationUpsert {
+func (u *InvitationUpsert) SetEmail(v emailaddress.Address) *InvitationUpsert {
 	u.Set(invitation.FieldEmail, v)
 	return u
 }
@@ -581,7 +582,7 @@ func (u *InvitationUpsertOne) UpdateUpdatedAt() *InvitationUpsertOne {
 }
 
 // SetEmail sets the "email" field.
-func (u *InvitationUpsertOne) SetEmail(v string) *InvitationUpsertOne {
+func (u *InvitationUpsertOne) SetEmail(v emailaddress.Address) *InvitationUpsertOne {
 	return u.Update(func(s *InvitationUpsert) {
 		s.SetEmail(v)
 	})
@@ -920,7 +921,7 @@ func (u *InvitationUpsertBulk) UpdateUpdatedAt() *InvitationUpsertBulk {
 }
 
 // SetEmail sets the "email" field.
-func (u *InvitationUpsertBulk) SetEmail(v string) *InvitationUpsertBulk {
+func (u *InvitationUpsertBulk) SetEmail(v emailaddress.Address) *InvitationUpsertBulk {
 	return u.Update(func(s *InvitationUpsert) {
 		s.SetEmail(v)
 	})

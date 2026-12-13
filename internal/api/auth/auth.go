@@ -85,7 +85,7 @@ func SendLockedTo(auth *TokenAuth) string {
 	if !SendLocked(auth) {
 		return ""
 	}
-	return auth.Membership.Edges.User.Email
+	return auth.Membership.Edges.User.Email.String()
 }
 
 // TokenScoped returns the Workspace-scoped client of the authenticated api token.

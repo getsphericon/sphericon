@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -51,7 +52,7 @@ func TestSigninGitHubANewPersonIsSignedUpFromTheirPrimaryVerifiedEmail(t *testin
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	status := meStatus(t, b)
 	assert.Equal(t, http.StatusOK, status)
-	u, err := env.DB.User.Query().Where(entuser.Email(octo.Email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(octo.Email))).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, u.EmailVerifiedAt)
 	assert.Equal(t, "Octo Cat", u.Name)
@@ -70,7 +71,7 @@ func TestSigninGitHubAnAccountWithoutANameUsesItsLogin(t *testing.T) {
 
 	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), who)
 
-	u, err := env.DB.User.Query().Where(entuser.Email(octo.Email)).Only(t.Context())
+	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(octo.Email))).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "octo", u.Name)
 }
@@ -87,7 +88,7 @@ func TestSigninGitHubTheSamePersonSignsInAgainBySubject(t *testing.T) {
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	status := meStatus(t, again)
 	assert.Equal(t, http.StatusOK, status)
-	exists, err := env.DB.User.Query().Where(entuser.Email(moved.Email)).Exist(t.Context())
+	exists, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(moved.Email))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists, "no second account was made for the new address")
 }

@@ -18,7 +18,7 @@ func (m *Module) ReconfirmTOTP(ctx context.Context, session *AuthenticatedSessio
 	}
 	op := session.Member
 	pending := login.Pending[*ent.StaffMember]{
-		Principal: op, Address: op.Email, Binding: binding(op),
+		Principal: op, Address: op.Email.String(), Binding: binding(op),
 	}
 	if _, err := m.login.ConfirmSecondFactor(ctx, pending, code); err != nil {
 		return nil, err

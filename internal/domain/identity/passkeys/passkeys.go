@@ -268,7 +268,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 			return err
 		}
 		removal = Removal{User: saved, Passkey: row, NoneLeft: !others}
-		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email, Name: row.Name})
+		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return Removal{}, err
@@ -406,7 +406,7 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email, Name: row.Name})
+		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return nil, err
@@ -491,6 +491,6 @@ func (p *Module) open(raw string, purpose ceremonyPurpose) (*ceremonyClaims, *we
 type waUser struct{ u *ent.User }
 
 func (w waUser) WebAuthnID() []byte                         { return UserHandle(w.u.ID) }
-func (w waUser) WebAuthnName() string                       { return w.u.Email }
+func (w waUser) WebAuthnName() string                       { return w.u.Email.String() }
 func (w waUser) WebAuthnDisplayName() string                { return w.u.Name }
 func (w waUser) WebAuthnCredentials() []webauthn.Credential { return nil }

@@ -185,7 +185,7 @@ func (m *Module) StartEnrollment(ctx context.Context, u *ent.User, proof users.I
 		if err != nil {
 			return err
 		}
-		key, err := totp.New(users.Issuer, before.User.Email)
+		key, err := totp.New(users.Issuer, before.User.Email.String())
 		if err != nil {
 			return err
 		}

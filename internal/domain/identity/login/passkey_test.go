@@ -37,7 +37,7 @@ func (p *passkeyAdapter) Find(ctx context.Context, a login.PasskeyAssertion) (lo
 	if err != nil {
 		return login.Pending[*ent.User]{}, login.ErrPasskeyUnknown
 	}
-	return login.Pending[*ent.User]{Principal: u, Address: u.Email}, nil
+	return login.Pending[*ent.User]{Principal: u, Address: u.Email.String()}, nil
 }
 
 func (p *passkeyAdapter) Verify(_ context.Context, _ login.Pending[*ent.User], a login.PasskeyAssertion) error {

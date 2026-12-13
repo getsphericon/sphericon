@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -145,7 +146,7 @@ func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpRes
 
 func (r rig) user(t *testing.T, email string) *ent.User {
 	t.Helper()
-	u, err := r.db.User.Query().Where(user.Email(email)).Only(t.Context())
+	u, err := r.db.User.Query().Where(user.Email(emailaddress.Address(email))).Only(t.Context())
 	require.NoError(t, err)
 	return u
 }
@@ -153,7 +154,7 @@ func (r rig) user(t *testing.T, email string) *ent.User {
 // budgetTaken reports whether a slot of the address's mail budget was taken.
 func (r rig) budgetTaken(t *testing.T, email string) bool {
 	t.Helper()
-	taken, err := r.db.AuthAttempt.Query().Where(authattempt.Email(email), authattempt.KindEQ(throttle.KindSignUp)).Exist(t.Context())
+	taken, err := r.db.AuthAttempt.Query().Where(authattempt.Email(emailaddress.Address(email)), authattempt.KindEQ(throttle.KindSignUp)).Exist(t.Context())
 	require.NoError(t, err)
 	return taken
 }

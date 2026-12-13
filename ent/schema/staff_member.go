@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 )
 
@@ -31,6 +32,7 @@ func (StaffMember) Fields() []ent.Field {
 		// Lower-cased, trimmed login address. A Staff member who is also a customer keeps
 		// a User row under the same address: the two tables never meet.
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			NotEmpty().
 			Unique(),
 		field.JSON("permissions", []staffpermission.Permission{}).Optional(),

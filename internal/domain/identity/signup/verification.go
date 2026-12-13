@@ -9,6 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // verified is what makes a User Verified, shared by VerifyEmail, SignUpVerified and the
@@ -190,7 +192,7 @@ func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User
 
 // signUpCompleted is the event of usr's completed Sign-up.
 func signUpCompleted(usr *ent.User) *events.UserSignedUp {
-	return &events.UserSignedUp{UserID: usr.ID, Email: usr.Email, Name: usr.Name}
+	return &events.UserSignedUp{UserID: usr.ID, Email: usr.Email.String(), Name: usr.Name}
 }
 
 // CreateOwner is the Instance operator's way to make an Owner from a shell (ADR 0042): a
@@ -199,6 +201,10 @@ func signUpCompleted(usr *ent.User) *events.UserSignedUp {
 // The name and the address are checked by the rules of a User's (users.Module.CreateVerifiedIn), and a
 // taken address is users.ErrEmailTaken.
 func (m *Module) CreateOwner(ctx context.Context, email, name string) (string, error) {
+	address, err := validation.AccountEmail(fieldname.Email, email)
+	if err != nil {
+		return "", err
+	}
 	password := rand.Text()
 	hash, err := m.passwords.Hash(password)
 	if err != nil {
@@ -206,7 +212,7 @@ func (m *Module) CreateOwner(ctx context.Context, email, name string) (string, e
 	}
 	// The operator hands the User their password themself: no Sign-up was completed, so no welcome.
 	_, _, err = m.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *ent.Workspace, error) {
-		usr, err := m.users.CreateVerifiedIn(ctx, tx, users.NewUser{Name: name, Email: email, PasswordHash: hash})
+		usr, err := m.users.CreateVerifiedIn(ctx, tx, users.NewUser{Name: name, Email: address, PasswordHash: hash})
 		return usr, nil, err
 	})
 	if err != nil {

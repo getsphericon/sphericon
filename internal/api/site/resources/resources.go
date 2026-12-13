@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
@@ -2066,7 +2067,7 @@ func eraseAt(discardedAt *time.Time) siteapi.Timestamp {
 
 // pendingEmail is a pending Invitation's address; the API lists and looks up pending ones alone,
 // and only an accepted one has none.
-func pendingEmail(email *string) siteapi.EmailAddress {
+func pendingEmail(email *emailaddress.Address) siteapi.EmailAddress {
 	return siteapi.EmailAddress(lo.FromPtr(email))
 }
 
@@ -2075,7 +2076,7 @@ func inviterEmail(inv ent.Invitation) siteapi.NilString {
 	if inv.Edges.Inviter == nil {
 		return siteapi.NilString{Null: true}
 	}
-	return siteapi.NewNilString(inv.Edges.Inviter.Email)
+	return siteapi.NewNilString(inv.Edges.Inviter.Email.String())
 }
 
 // enrollmentOccurrence is the occurrence of a date Trigger the enrollment was made for (ADR 0126):

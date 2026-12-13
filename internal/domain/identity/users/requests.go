@@ -63,7 +63,7 @@ func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) er
 	}
 	request := &events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: email}
 	if found {
-		request.UserID, request.Email, request.Deliver = u.ID, u.Email, granted
+		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted
 	}
 	r.publish(ctx, request)
 	return nil
@@ -108,7 +108,7 @@ func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.V
 	}
 	request := &events.LinkRequested{Action: events.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
 	if found {
-		request.UserID, request.Email, request.Deliver = u.ID, u.Email, granted && u.EmailVerifiedAt == nil
+		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted && u.EmailVerifiedAt == nil
 		if request.Deliver {
 			request.SessionEpoch = u.SessionEpoch
 		}
@@ -143,7 +143,7 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 	if err := r.users.provePassword(ctx, u, in.CurrentPassword); err != nil {
 		return err
 	}
-	granted, err := r.attempts.Take(ctx, throttle.KindEmailChange, newEmail)
+	granted, err := r.attempts.Take(ctx, throttle.KindEmailChange, newEmail.String())
 	if err != nil {
 		return err
 	}
@@ -152,9 +152,9 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 		return err
 	}
 	if taken {
-		r.publish(ctx, &events.AddressClaimed{Email: newEmail, Deliver: granted})
+		r.publish(ctx, &events.AddressClaimed{Email: newEmail.String(), Deliver: granted})
 	} else {
-		r.publish(ctx, &events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail, SessionEpoch: u.SessionEpoch, Deliver: granted})
+		r.publish(ctx, &events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: u.ID, Email: newEmail.String(), SessionEpoch: u.SessionEpoch, Deliver: granted})
 	}
 	return nil
 }
@@ -171,11 +171,11 @@ func (r *Requests) DeletionLink(ctx context.Context, userID int64, typed string)
 	if err := ConfirmsDeletionByLink(u); err != nil {
 		return err
 	}
-	granted, err := r.attempts.Take(ctx, throttle.KindEmailChange, u.Email)
+	granted, err := r.attempts.Take(ctx, throttle.KindEmailChange, u.Email.String())
 	if err != nil {
 		return err
 	}
-	r.publish(ctx, &events.LinkRequested{Action: events.NameUserDeletionRequested, UserID: u.ID, Email: u.Email, Deliver: granted})
+	r.publish(ctx, &events.LinkRequested{Action: events.NameUserDeletionRequested, UserID: u.ID, Email: u.Email.String(), Deliver: granted})
 	return nil
 }
 

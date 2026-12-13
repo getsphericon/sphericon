@@ -105,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -55667,7 +55668,7 @@ func (x *InvitationScopedCreate) SetNillableUpdatedAt(v *time.Time) *InvitationS
 const RoleOf_InvitationScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedCreate) SetEmail(v string) *InvitationScopedCreate {
+func (x *InvitationScopedCreate) SetEmail(v emailaddress.Address) *InvitationScopedCreate {
 	x.set = append(x.set, func(b *InvitationCreate) { b.SetEmail(v) })
 	return x
 }
@@ -55675,7 +55676,7 @@ func (x *InvitationScopedCreate) SetEmail(v string) *InvitationScopedCreate {
 const RoleOf_InvitationScopedCreate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedCreate) SetNillableEmail(v *string) *InvitationScopedCreate {
+func (x *InvitationScopedCreate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedCreate {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -55908,7 +55909,7 @@ func (u *InvitationScopedUpsert) UpdateUpdatedAt() *InvitationScopedUpsert {
 const RoleOf_InvitationScopedUpsert_UpdateUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (u *InvitationScopedUpsert) SetEmail(v string) *InvitationScopedUpsert {
+func (u *InvitationScopedUpsert) SetEmail(v emailaddress.Address) *InvitationScopedUpsert {
 	u.u.Set(invitation.FieldEmail, v)
 	return u
 }
@@ -56217,7 +56218,7 @@ func (x *InvitationScopedUpdateOne) SetUpdatedAt(v time.Time) *InvitationScopedU
 const RoleOf_InvitationScopedUpdateOne_SetUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedUpdateOne) SetEmail(v string) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetEmail(v emailaddress.Address) *InvitationScopedUpdateOne {
 	x.set = append(x.set, func(b *InvitationUpdateOne) { b.SetEmail(v) })
 	return x
 }
@@ -56225,7 +56226,7 @@ func (x *InvitationScopedUpdateOne) SetEmail(v string) *InvitationScopedUpdateOn
 const RoleOf_InvitationScopedUpdateOne_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdateOne) SetNillableEmail(v *string) *InvitationScopedUpdateOne {
+func (x *InvitationScopedUpdateOne) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdateOne {
 	if v != nil {
 		x.SetEmail(*v)
 	}
@@ -56519,7 +56520,7 @@ func (x *InvitationScopedUpdate) SetUpdatedAt(v time.Time) *InvitationScopedUpda
 const RoleOf_InvitationScopedUpdate_SetUpdatedAt = RoleStep
 
 // SetEmail sets the "email" field.
-func (x *InvitationScopedUpdate) SetEmail(v string) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetEmail(v emailaddress.Address) *InvitationScopedUpdate {
 	x.set = append(x.set, func(b *InvitationUpdate) { b.SetEmail(v) })
 	return x
 }
@@ -56527,7 +56528,7 @@ func (x *InvitationScopedUpdate) SetEmail(v string) *InvitationScopedUpdate {
 const RoleOf_InvitationScopedUpdate_SetEmail = RoleStep
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (x *InvitationScopedUpdate) SetNillableEmail(v *string) *InvitationScopedUpdate {
+func (x *InvitationScopedUpdate) SetNillableEmail(v *emailaddress.Address) *InvitationScopedUpdate {
 	if v != nil {
 		x.SetEmail(*v)
 	}

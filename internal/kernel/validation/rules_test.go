@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -50,7 +51,7 @@ func TestAccountEmail(t *testing.T) {
 		"a@" + strings.Repeat("b.", 126) + "com": false, // longer than 254
 	}
 	for email, want := range cases {
-		assert.Equalf(t, want, validation.IsAccountEmail(email), "%q", email)
+		assert.Equalf(t, want, validation.IsAccountEmail(emailaddress.Address(email)), "%q", email)
 	}
 }
 
@@ -77,7 +78,7 @@ func FuzzAccountEmail(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, s string) {
-		ok := validation.IsAccountEmail(s)
+		ok := validation.IsAccountEmail(emailaddress.Address(s))
 		local, domain, _ := strings.Cut(s, "@")
 		require.Truef(t, !ok || len(s) <= 254, "%q: accepted past 254 octets", s)
 		require.Truef(t, !ok || strings.Count(s, "@") == 1, "%q: accepted without exactly one @", s)

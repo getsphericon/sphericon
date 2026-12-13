@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -132,7 +133,7 @@ func (l *Links) parse(token string, purpose authtoken.Purpose, binding func(int6
 }
 
 // resetBinding ties a reset to the mailbox and the password it is replacing.
-func resetBinding(u *ent.User) string { return u.Email + " " + u.PasswordHash }
+func resetBinding(u *ent.User) string { return u.Email.String() + " " + u.PasswordHash }
 
 // PasswordResetLink mints the token of the password reset link mailed to u, bound to the
 // current address and password hash: once either changes the link stops
@@ -190,7 +191,7 @@ func (l *Links) VerificationLink(u *ent.User, browserHash string) (string, error
 	var uid int64
 	var binding, email string
 	if u != nil {
-		uid, binding, email = u.ID, u.PasswordHash, u.Email
+		uid, binding, email = u.ID, u.PasswordHash, u.Email.String()
 	}
 	return l.tokens.Mint(authtoken.PurposeEmailVerify, uid, binding, VerificationLinkTTL,
 		map[string]string{claimEmail: email, claimBrowser: browserHash})
@@ -216,7 +217,7 @@ func (l *Links) CheckVerificationNotice(ctx context.Context, in VerificationNoti
 	if err != nil {
 		return err
 	}
-	if u.Email != in.Address {
+	if u.Email.String() != in.Address {
 		return ErrVerifyLinkStale
 	}
 	if u.EmailVerifiedAt != nil {
@@ -294,7 +295,7 @@ func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, 
 		return 0, nil, ErrVerifyLinkInvalid
 	case u.EmailVerifiedAt != nil:
 		return 0, nil, ErrVerifyLinkUsed
-	case claims[claimEmail] != u.Email:
+	case claims[claimEmail] != u.Email.String():
 		return 0, nil, ErrVerifyLinkStale
 	}
 	return userID, claims, nil
@@ -315,7 +316,7 @@ func (l *Links) EmailChangeLink(u *ent.User, newEmail string) (string, error) {
 
 // emailChangeBinding keys an email change link to the User's current email and session epoch.
 func emailChangeBinding(u *ent.User) string {
-	return u.Email + " " + strconv.FormatInt(u.SessionEpoch, 10)
+	return u.Email.String() + " " + strconv.FormatInt(u.SessionEpoch, 10)
 }
 
 // emailChange reads an email change link: ErrConfirmLinkInvalid when it does not stand,
@@ -512,6 +513,10 @@ func (l *Links) UndoEmailChange(ctx context.Context, token string) error {
 	if err != nil {
 		return ErrConfirmLinkInvalid
 	}
+	previous, err := emailaddress.Parse(extra[claimEmail])
+	if err != nil {
+		return ErrConfirmLinkInvalid
+	}
 	return l.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if _, err := l.users.LockIn(ctx, tx, uid); err != nil {
 			return db.NotFoundAs(err, ErrConfirmLinkInvalid)
@@ -527,7 +532,7 @@ func (l *Links) UndoEmailChange(ctx context.Context, token string) error {
 			return err
 		}
 		err = constraints.Write(ctx, tx, func() error {
-			return tx.User.UpdateOneID(uid).SetEmail(extra[claimEmail]).ClearPasswordHash().AddSessionEpoch(1).Exec(ctx)
+			return tx.User.UpdateOneID(uid).SetEmail(previous).ClearPasswordHash().AddSessionEpoch(1).Exec(ctx)
 		})
 		if errors.Is(err, ErrEmailTaken) {
 			return ErrConfirmLinkInvalid
