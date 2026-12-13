@@ -20,6 +20,7 @@ package contacts
 
 import (
 	"context"
+	"entgo.io/ent/dialect/sql"
 	"reflect"
 	"strings"
 	"time"
@@ -881,7 +882,7 @@ func (f Filter) Where() []predicate.Contact {
 	var out []predicate.Contact
 	if f.Search != "" {
 		out = append(out, contact.Or(
-			contact.EmailContainsFold(emailaddress.Address(f.Search)),
+			predicate.Contact(sql.FieldContainsFold(contact.FieldEmail, f.Search)),
 			contact.FirstNameContainsFold(f.Search),
 			contact.LastNameContainsFold(f.Search),
 		))

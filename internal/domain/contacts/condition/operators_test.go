@@ -2,6 +2,7 @@ package condition_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,16 +23,19 @@ func TestPlainColumnOperators(t *testing.T) {
 		leaf leaf
 		want []string
 	}{
-		"equals":      {attribute("first_name", text("eq", "Anna")), []string{anna}},
-		"not equals":  {attribute("first_name", text("neq", "Anna")), []string{andy, bella}},
-		"contains":    {attribute("first_name", text("contains", "ELL")), []string{bella}},
-		"begins with": {attribute("email", text("beginsWith", "an")), []string{andy, anna}},
-		"not set":     {attribute("phone", presence("notSet")), []string{andy}},
-		"set":         {attribute("phone", presence("set")), []string{anna, bella}},
-		"a country":   {attribute("country", text("eq", "DE")), []string{anna}},
-		"no country":  {attribute("country", presence("notSet")), []string{andy}},
-		"a city":      {attribute("city", text("eq", "Berlin")), []string{anna}},
-		"a locale":    {attribute("locale", text("beginsWith", "fr")), []string{bella}},
+		"equals":                     {attribute("first_name", text("eq", "Anna")), []string{anna}},
+		"not equals":                 {attribute("first_name", text("neq", "Anna")), []string{andy, bella}},
+		"contains":                   {attribute("first_name", text("contains", "ELL")), []string{bella}},
+		"begins with":                {attribute("email", text("beginsWith", "an")), []string{andy, anna}},
+		"email typed in capitals":    {attribute("email", text("eq", "  "+strings.ToUpper(anna))), []string{anna}},
+		"email that is no address":   {attribute("email", text("eq", "not an address")), nil},
+		"not that email, no address": {attribute("email", text("neq", "not an address")), []string{andy, anna, bella}},
+		"not set":                    {attribute("phone", presence("notSet")), []string{andy}},
+		"set":                        {attribute("phone", presence("set")), []string{anna, bella}},
+		"a country":                  {attribute("country", text("eq", "DE")), []string{anna}},
+		"no country":                 {attribute("country", presence("notSet")), []string{andy}},
+		"a city":                     {attribute("city", text("eq", "Berlin")), []string{anna}},
+		"a locale":                   {attribute("locale", text("beginsWith", "fr")), []string{bella}},
 	} {
 		got := emailsIn(t, env, fixtures.OscorpID, segmentOf(tc.leaf))
 		assert.Equal(t, tc.want, got, name)
