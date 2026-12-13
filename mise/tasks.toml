@@ -696,6 +696,10 @@ heavy -- go run ./tools/goverter gen "$@"
 
 ["generate:mocks"]
 description = "Go interfaces -> test mocks (moq, *_gen_test.go next to the tests that use them)"
+# The experiment is part of every compile's cache key, and goverter, just before, compiled every
+# package moq loads with it off: under Go's default moq compiled them all again, 90 s on CI after a
+# change that reaches ent. The mocks name no JSON type, so they come out the same either way.
+env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   "go tool moq -out internal/jobs/mocks_gen_test.go -pkg jobs_test ./internal/domain/sending/outboundmessages Senders",
   "go tool moq -out internal/infra/messaging/mocks_gen_test.go -pkg messaging_test ./internal/infra/messaging EmailSender",
