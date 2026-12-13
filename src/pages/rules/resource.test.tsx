@@ -353,29 +353,30 @@ test('an enroll action picks one of the automations and saves it', async () => {
     ])
 })
 
+// A recorded Event the try picks.
+const RECORDED_EVENT = {
+  id: testId(55),
+  subjectId: 's',
+  email: null,
+  properties: null,
+  contactId: null,
+  emailSubject: null,
+  tag: null,
+  customField: null,
+  automation: null,
+  broadcast: null,
+  action: 'signed_up',
+  occurredAt: '2026-01-02T00:00:00Z',
+  createdAt: '2026-01-02T00:00:00Z',
+}
+
 test('trying the rule on a recorded event shows whether it would fire and which actions would run', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
     handleSiteRulesGet({ body: STORED }),
     handleSiteEventsList({
-      body: page([
-        {
-          id: testId(55),
-          subjectId: 's',
-          email: null,
-          properties: null,
-          contactId: null,
-          emailSubject: null,
-          tag: null,
-          customField: null,
-          automation: null,
-          broadcast: null,
-          action: 'signed_up',
-          occurredAt: '2026-01-02T00:00:00Z',
-          createdAt: '2026-01-02T00:00:00Z',
-        },
-      ]),
+      body: page([RECORDED_EVENT]),
     }),
     handleSiteRulesDryRun(
       recording(bodies, {
@@ -394,6 +395,49 @@ test('trying the rule on a recorded event shows whether it would fire and which 
   await expect.poll(() => bodies).toEqual([{ eventId: testId(55) }])
   await expect.element(screen.getByText('Would fire. These actions would run:')).toBeInTheDocument()
   await expect.element(screen.getByText('Apply tag "new"')).toBeInTheDocument()
+})
+
+// The try's Event is a small form of its own: none picked is required, and nothing is tried or
+// saved; a refusal of the Event shows under it, and one that names no field above the outcome.
+test('trying the rule with no event picked says one is needed, and a refusal shows where it belongs', async () => {
+  const tried: unknown[] = []
+  const saved: unknown[] = []
+  let answer = problem(400, { errors: { eventId: ['the event is no longer stored'] } })
+  serveCatalogue()
+  worker.use(
+    handleSiteRulesGet({ body: STORED }),
+    handleSiteRulesUpdate(recording(saved, STORED)),
+    handleSiteEventsList({ body: page([RECORDED_EVENT]) }),
+    handleSiteRulesDryRun(async ({ request }) => {
+      tried.push(await request.json())
+      return answer
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Try on an event' }).click()
+  // The Popover focuses the Event's search, which opens its options over the button.
+  await screen.getByText('Try the saved rule on a recorded event', { exact: false }).click()
+  await screen.getByRole('button', { name: 'Try the rule' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Event' }))
+    .toHaveAccessibleDescription('This field is required')
+  expect(tried).toEqual([])
+  await screen.getByRole('combobox', { name: 'Event' }).click()
+  await screen.getByRole('option', { name: /signed_up/ }).click()
+  await screen.getByRole('button', { name: 'Try the rule' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Event' }))
+    .toHaveAccessibleDescription('the event is no longer stored')
+  answer = problem(404, { detail: 'the rule is gone' })
+  await screen.getByRole('button', { name: 'Try the rule' }).click()
+
+  await expect.element(screen.getByText('Failed to try the rule')).toBeVisible()
+  await expect.element(screen.getByText('the rule is gone')).toBeVisible()
+  expect(tried).toEqual([{ eventId: testId(55) }, { eventId: testId(55) }])
+  expect(saved).toEqual([])
 })
 
 test('the editor edits the draft of a live rule, and Publish waits for unsaved changes', async () => {

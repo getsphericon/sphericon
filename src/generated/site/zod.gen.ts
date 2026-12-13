@@ -3355,7 +3355,7 @@ export const zSiteConfirmationEmailResource = z.object({
  */
 export const zSiteContactCsvExportInput = z.strictObject({
   segmentId: zEntityId.exactOptional(),
-  columns: z.array(zContactCsvColumn)
+  columns: z.array(zContactCsvColumn).min(1)
 });
 
 /**
@@ -11711,7 +11711,7 @@ export const zSiteContactsLookupPath = z.object({
 });
 
 export const zSiteContactsLookupQuery = z.object({
-  address: z.string().max(320)
+  address: z.string().min(1).max(320)
 });
 
 /**

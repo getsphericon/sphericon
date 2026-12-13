@@ -13362,8 +13362,8 @@ func decodeSiteContactsLookupParams(args [1]string, argsEscaped bool, r *http.Re
 			}
 			if err := func() error {
 				if err := (validate.String{
-					MinLength:     0,
-					MinLengthSet:  false,
+					MinLength:     1,
+					MinLengthSet:  true,
 					MaxLength:     320,
 					MaxLengthSet:  true,
 					Email:         false,

@@ -10523,6 +10523,7 @@
             "description": "The email address or the phone number, as typed. The schema checks no format: the server\nreads a value with an `@` as an email address, trimmed and lowercased, and any other as a\nphone number with its country code, and refuses it (400) unless it is a single plain address\nor a valid number.",
             "schema": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 320
             },
             "explode": false
@@ -34365,6 +34366,7 @@
             "items": {
               "$ref": "#/components/schemas/ContactCsvColumn"
             },
+            "minItems": 1,
             "description": "The columns, in the order the file has them; a column named twice comes once. At least one."
           }
         },

@@ -356,6 +356,11 @@ var Bounds = []Bound{
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{
+		Name: "ContactCsvExportColumns", Doc: "are the columns a CSV export of Contacts writes.",
+		Spec: site, Schema: "SiteContactCsvExportInput", Property: "columns",
+		Owners: []string{"internal/domain/contacts/contactsexport"},
+	},
+	{
 		Name: "EntryCooldownHours", Doc: "is the least time in hours from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).",
 		Spec: site, Schema: "EntryCooldownHours", Owners: []string{automationVersion},
 	},

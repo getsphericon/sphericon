@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	ht "github.com/ogen-go/ogen/http"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -183,7 +184,9 @@ func TestContactCsvExportIsForOwnersAndAdmins(t *testing.T) {
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
 }
 
-// An export of a Segment the Workspace does not have is not found; one of no column is refused.
+// An export of a Segment the Workspace does not have is not found; one of no column is refused at
+// its columns, which the console's export form shows under them. The contract's minItems refuses
+// the empty list before the module does, as a 400 naming the field.
 func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -195,8 +198,13 @@ func TestContactCsvExportRefusesAnUnknownSegmentAndNoColumn(t *testing.T) {
 	}, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's Segment")
 
-	_, err = owner.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{}}, params)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	// The typed client refuses an empty list itself, so the body is sent as it is.
+	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, func(inner ht.Client) ht.Client {
+		return rawBody{inner: inner, body: `{"columns":[]}`}
+	})
+	_, err = raw.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}}, params)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/columns")
 }
 
 // Following the link records one contact.export entry naming the Segment, the columns and the

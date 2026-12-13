@@ -285,7 +285,10 @@ interface SiteContacts
      * phone number with its country code, and refuses it (400) unless it is a single plain address
      * or a valid number.
      */
-    @maxLength(320) @query address: string,
+    @minLength(1)
+    @maxLength(320)
+    @query
+    address: string,
   ): SiteContactHoldings | Problem;
 
   /**

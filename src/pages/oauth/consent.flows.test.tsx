@@ -65,7 +65,7 @@ test('the decision targets the workspace the user picked', async () => {
   await expect.poll(() => ids).toEqual(['102'])
 })
 
-test('without a workspace the user cannot approve or deny', async () => {
+test('without a workspace Deny says one is needed and decides nothing', async () => {
   let decided = false
   serve([], () => {
     decided = true
@@ -73,9 +73,11 @@ test('without a workspace the user cannot approve or deny', async () => {
   })
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 
-  await expect.element(screen.getByRole('button', { name: 'Allow access' })).toBeDisabled()
   await screen.getByRole('button', { name: 'Deny' }).click()
 
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Workspace' }))
+    .toHaveAccessibleDescription('This field is required')
   expect(decided).toBe(false)
 })
 

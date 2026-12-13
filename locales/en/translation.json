@@ -1819,7 +1819,6 @@
       "fields": "Custom fields and tags",
       "keys": "Keys"
     },
-    "noColumns": "Choose at least one column",
     "segmentDescription": "The contacts this segment matches now, one row each, with the columns you choose. The link to the file works once, for a minute.",
     "submit": "Export",
     "title": "Export contacts as CSV"
@@ -3433,7 +3432,6 @@
       "erased": "Address erased",
       "events": "Events: {{n, number}}",
       "howColumn": "How",
-      "invalidAddress": "This is not a valid email address or phone number with its country code",
       "lookup": "Look up",
       "lookupError": "Could not look up the address",
       "membersOnly": "Only owners and admins can handle privacy requests",

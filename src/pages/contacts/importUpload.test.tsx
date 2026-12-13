@@ -43,17 +43,24 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
     .toBe(routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }).initialPath)
 })
 
-// Nothing is sent before a file is chosen; a file the server refuses says why.
+// Upload with no file says under the input that one is needed, and sends nothing; a file the
+// server refuses says why above the button: the refusal names no field.
 test('uploads nothing without a file, and says why a file is refused', async () => {
+  const uploaded: string[] = []
   worker.use(
-    handleSiteContactImportsUpload(() => problem(400, { detail: 'The file is not UTF-8.' })),
+    handleSiteContactImportsUpload(async ({ request }) => {
+      uploaded.push(await request.text())
+      return problem(400, { detail: 'The file is not UTF-8.' })
+    }),
   )
   const { screen } = await renderWithRouter(
     <ContactImportUploadPage />,
     routeMount(importRoute, { workspaceId: '101' }),
   )
 
-  await expect.element(screen.getByRole('button', { name: 'Upload' })).toBeDisabled()
+  await screen.getByRole('button', { name: 'Upload' }).click()
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
+  expect(uploaded).toEqual([])
   await expectAccessible()
   const input = screen.container.querySelector('input[type="file"]')
   await userEvent.upload(
@@ -64,4 +71,5 @@ test('uploads nothing without a file, and says why a file is refused', async () 
 
   await expect.element(screen.getByText('Could not upload the file')).toBeVisible()
   await expect.element(screen.getByText('The file is not UTF-8.')).toBeVisible()
+  expect(uploaded).toEqual(['\xff'])
 })

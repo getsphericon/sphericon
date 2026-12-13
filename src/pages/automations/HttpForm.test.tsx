@@ -180,3 +180,31 @@ test('a contact without an email is offered by its id, and a dry run says why it
   await expect.element(screen.getByText('Dry run failed')).toBeInTheDocument()
   await expect.element(screen.getByText('renderer down')).toBeInTheDocument()
 })
+
+// The dry run's Contact is a small form of its own: none chosen is required, and nothing is sent;
+// a refusal of the Contact shows under it.
+test('a dry run with no contact chosen says one is needed, and a refusal of it shows under it', async () => {
+  const asked: unknown[] = []
+  worker.use(
+    handleSiteAutomationsDryRunHttpStep(async ({ request }) => {
+      asked.push(await request.json())
+      return problem(400, { errors: { contactId: ['the contact is no longer stored'] } })
+    }),
+  )
+  const { screen } = await renderWithRouter(<StepField data={NEW} />, AUTOMATION_EDIT)
+
+  await screen.getByRole('button', { name: 'Dry run' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Render for contact' }))
+    .toHaveAccessibleDescription('This field is required')
+  expect(asked).toEqual([])
+  await screen.getByRole('combobox', { name: 'Render for contact' }).click()
+  await screen.getByRole('option', { name: 'alice@example.com' }).click()
+  await screen.getByRole('button', { name: 'Dry run' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Render for contact' }))
+    .toHaveAccessibleDescription('the contact is no longer stored')
+  expect(asked).toEqual([{ body: '{}', contactId: testId(11) }])
+})
