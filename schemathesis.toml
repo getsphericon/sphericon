@@ -3,8 +3,9 @@
 
 [checks]
 # A request that satisfies the schema may still be refused for a reason the schema cannot state:
-# 400 for "exactly one of id or email", 402 for an Enterprise feature, 422 for a rule on values (an unknown
-# sending source). The contract documents them, so they are not a failure here.
+# 400 for "exactly one of id or email", 402 for an Enterprise feature, 412 for an `If-Match` the resource
+# has moved past (ADR 0222), 422 for a rule on values (an unknown sending source). The contract documents
+# them, so they are not a failure here.
 positive_data_acceptance.expected-statuses = [
   "2xx",
   "3xx",
@@ -14,6 +15,7 @@ positive_data_acceptance.expected-statuses = [
   403,
   404,
   409,
+  412,
   422,
   429,
   "5xx",
