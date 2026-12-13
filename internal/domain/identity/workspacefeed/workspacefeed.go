@@ -86,16 +86,7 @@ func changesDeletion(m *entclient.WorkspaceMutation) bool {
 // to the feed in the transaction the change runs in, and refuses the change outside a transaction.
 // It is a no-op for every mutation that cannot change what the feed reports.
 func Hook(next ent.Mutator) ent.Mutator {
-	position := record(next)
-	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if !changesFeed(m) {
-			return next.Mutate(ctx, m)
-		}
-		if _, ok := db.Of(m); !ok {
-			return nil, ErrNeedsTransaction
-		}
-		return position.Mutate(ctx, m)
-	})
+	return db.RecordInTx(changesFeed, ErrNeedsTransaction, record)(next)
 }
 
 // record gives a position to a change to the feed, in the transaction the change runs in.

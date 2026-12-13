@@ -38,8 +38,10 @@ func TestAChangeInAnyTransactionTakesAPosition(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
-	require.NoError(t, tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@tx.test").Exec(ctx))
-	require.NoError(t, tx.Commit())
+	err = tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@tx.test").Exec(ctx)
+	require.NoError(t, err)
+	err = tx.Commit()
+	require.NoError(t, err)
 
 	after, err := feed.TopPosition(ctx, client)
 	require.NoError(t, err)

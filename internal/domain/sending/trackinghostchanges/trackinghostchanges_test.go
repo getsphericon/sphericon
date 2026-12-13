@@ -136,8 +136,10 @@ func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
-	require.NoError(t, tx.TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx))
-	require.NoError(t, tx.Commit())
+	err = tx.TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx)
+	require.NoError(t, err)
+	err = tx.Commit()
+	require.NoError(t, err)
 
 	after := logged()
 	assert.Equal(t, before+1, after)

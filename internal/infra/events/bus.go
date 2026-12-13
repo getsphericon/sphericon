@@ -2,7 +2,6 @@ package events
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -92,7 +91,7 @@ func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublish
 		return errors.New("events: the bus's client runs over another driver than the application's (db.Driver)")
 	}
 	txClient := tx.Client()
-	pub := &txPublisher{bus: b, tx: appTx.SQL(), client: txClient}
+	pub := &txPublisher{bus: b, tx: appTx, client: txClient}
 	appTx.Bind(b, pub)
 	tx.OnCommit(pub.afterCommit)
 	err = fn(txClient, pub)
@@ -113,8 +112,8 @@ func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublish
 // transaction, with the consumers, subscribers, job queue and clock of its bus.
 type txPublisher struct {
 	bus *Bus
-	// tx is the transaction's *sql.Tx, which River inserts and deletes jobs on.
-	tx *sql.Tx
+	// tx is the application's transaction, on whose *sql.Tx River inserts and deletes jobs.
+	tx *db.Tx
 	// client is the ent client bound to tx, which the Event rows are written with.
 	client *ent.Client
 	failed error

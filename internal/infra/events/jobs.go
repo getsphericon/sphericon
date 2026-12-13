@@ -55,7 +55,7 @@ func (p *txPublisher) Enqueue(ctx context.Context, args river.JobArgs, opts *riv
 	if p.bus.jobs == nil {
 		return ErrNoJobQueue
 	}
-	_, err := p.bus.jobs.InsertTx(ctx, p.tx, args, opts)
+	_, err := p.bus.jobs.InsertTx(ctx, p.tx.SQL(), args, opts)
 	return err
 }
 
@@ -65,7 +65,7 @@ func (p *txPublisher) EnqueueNew(ctx context.Context, args river.JobArgs, opts *
 	if p.bus.jobs == nil {
 		return false, ErrNoJobQueue
 	}
-	res, err := p.bus.jobs.InsertTx(ctx, p.tx, args, opts)
+	res, err := p.bus.jobs.InsertTx(ctx, p.tx.SQL(), args, opts)
 	if err != nil {
 		return false, err
 	}
@@ -80,6 +80,6 @@ func (p *txPublisher) insertMany(ctx context.Context, params []river.InsertManyP
 	if p.bus.jobs == nil {
 		return ErrNoJobQueue
 	}
-	_, err := p.bus.jobs.InsertManyTx(ctx, p.tx, params)
+	_, err := p.bus.jobs.InsertManyTx(ctx, p.tx.SQL(), params)
 	return err
 }

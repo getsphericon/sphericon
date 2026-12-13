@@ -28,9 +28,9 @@ import (
 
 const staleClaimKey = "transactional:fixture-stale-claim"
 
-// onOutboundMutation installs a hook on the OutboundMessage client the module under
-// test shares, and on the client of every transaction of its bus (a claim is written in one, under
-// its Destination locks), letting a test observe or fail a specific write the module makes. A write
+// onOutboundMutation installs a hook on the client the module under test shares, whose
+// transactions inherit it (a claim is written in one, under its Destination locks), letting a test
+// observe or fail a specific write the module makes. A write
 // the hook makes itself goes through the mutation's own client (m.Client()), the transaction's when
 // there is one.
 func onOutboundMutation(env *testhelper.TestEnv, fn func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error)) {
@@ -43,7 +43,6 @@ func onOutboundMutation(env *testhelper.TestEnv, fn func(ctx context.Context, m 
 			return fn(ctx, om, next)
 		})
 	}
-	env.DB.OutboundMessage.Use(hook)
 	env.DB.Use(hook)
 }
 
@@ -484,8 +483,7 @@ func TestClaimErrors(t *testing.T) {
 				return next.Query(ctx, q)
 			})
 		})
-		env.DB.OutboundMessage.Intercept(lag)
-		env.DB.Intercept(lag) // the claim's re-read runs in its transaction
+		env.DB.Intercept(lag) // the claim's re-read runs in its transaction, which inherits it
 		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:findfail", "a@example.com"))
 		assert.ErrorContains(t, err, "replica lag")
 	})

@@ -114,9 +114,10 @@ func (b *Bus) publisherOf(in InTx) (*txPublisher, error) {
 	if !ok {
 		return nil, ErrNotInBusTx
 	}
-	v, ok := tx.Bound(b)
+	v, _ := tx.Bound(b)
+	p, ok := v.(*txPublisher)
 	if !ok {
 		return nil, ErrNotInBusTx
 	}
-	return v.(*txPublisher), nil
+	return p, nil
 }

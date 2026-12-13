@@ -14,8 +14,6 @@ import (
 	"fmt"
 	"slices"
 
-	"entgo.io/ent/dialect"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
@@ -50,12 +48,7 @@ func WithEdition(hooks ...ent.Hook) Clients {
 // change, a Tracking host change, a change of the Usage peak) is made only inside a transaction:
 // client.Tx, or a transaction of the bus (events.Bus.WithinTx).
 func (c Clients) New(sqlDB *sql.DB) *ent.Client {
-	return c.over(db.NewDriver(sqlDB))
-}
-
-// over is the application's client over drv.
-func (c Clients) over(drv dialect.Driver) *ent.Client {
-	client := ent.NewClient(ent.Driver(drv))
+	client := ent.NewClient(ent.Driver(db.NewDriver(sqlDB)))
 	client.Use(Revision)
 	client.Use(c.logs...)
 	client.Use(unchanged)

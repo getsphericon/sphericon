@@ -29,55 +29,72 @@ func appTx(t *testing.T, tx *ent.Tx) *db.Tx {
 	return got
 }
 
-// work is work before the commit that counts its runs, registers next when it first runs, and
+// work is work before the commit that writes an Event of subject in tx, after registering next, or
 // fails with err.
 type work struct {
-	runs int
-	next func()
-	err  error
+	tx      *ent.Tx
+	subject string
+	next    func()
+	err     error
 }
 
-func (w *work) Run(context.Context) error {
-	w.runs++
-	if w.next != nil && w.runs == 1 {
+func (w *work) Run(ctx context.Context) error {
+	if w.err != nil {
+		return w.err
+	}
+	if w.next != nil {
 		w.next()
 	}
-	return w.err
+	// test writes: the Event is what the work did
+	return w.tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID(w.subject).SetAction("x").Exec(ctx)
+}
+
+// written is the subjects, among subjects, of the Events c sees, in order, one per Event.
+func written(t *testing.T, c *ent.Client, subjects ...string) []string {
+	t.Helper()
+	got, err := c.Event.Query().Where(event.SubjectIDIn(subjects...)).Order(ent.Asc(event.FieldSubjectID)).
+		Select(event.FieldSubjectID).Strings(t.Context())
+	require.NoError(t, err)
+	return got
 }
 
 // Work registered under one key runs once, right before the transaction commits, however many
-// writes registered it.
+// writes registered it, and commits with the transaction.
 func TestWorkRegisteredUnderAKeyRunsOnceBeforeTheCommit(t *testing.T) {
 	ctx := t.Context()
-	tx, err := appClient(t).Tx(ctx)
+	client := appClient(t)
+	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
-	w := &work{}
-
 	for range 3 {
-		got := appTx(t, tx).BeforeCommit("key", func() db.PreCommit { return w })
-		assert.Same(t, w, got)
+		appTx(t, tx).BeforeCommit("key", func() db.PreCommit { return &work{tx: tx, subject: "once@example.com"} })
 	}
-	assert.Zero(t, w.runs, "nothing runs before the commit")
-	require.NoError(t, tx.Commit())
+	before := written(t, tx.Client(), "once@example.com")
+	assert.Empty(t, before, "nothing runs before the commit")
 
-	assert.Equal(t, 1, w.runs)
+	err = tx.Commit()
+
+	require.NoError(t, err)
+	after := written(t, client, "once@example.com")
+	assert.Equal(t, []string{"once@example.com"}, after)
 }
 
 // Work that work registers while it runs runs too, before the commit.
 func TestWorkThatWorkRegistersRunsBeforeTheCommit(t *testing.T) {
 	ctx := t.Context()
-	tx, err := appClient(t).Tx(ctx)
+	client := appClient(t)
+	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
-	second := &work{}
-	first := &work{next: func() {
+	second := &work{tx: tx, subject: "second@example.com"}
+	first := &work{tx: tx, subject: "first@example.com", next: func() {
 		appTx(t, tx).BeforeCommit("second", func() db.PreCommit { return second })
 	}}
 	appTx(t, tx).BeforeCommit("first", func() db.PreCommit { return first })
 
-	require.NoError(t, tx.Commit())
+	err = tx.Commit()
 
-	assert.Equal(t, 1, first.runs)
-	assert.Equal(t, 1, second.runs)
+	require.NoError(t, err)
+	got := written(t, client, "first@example.com", "second@example.com")
+	assert.Equal(t, []string{"first@example.com", "second@example.com"}, got)
 }
 
 // Work that fails rolls the transaction back: the commit returns its error and nothing the
@@ -92,11 +109,11 @@ func TestWorkThatFailsRollsTheTransactionBack(t *testing.T) {
 	tx.Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("before-commit@example.com").SetAction("x").ExecX(ctx)
 	appTx(t, tx).BeforeCommit("key", func() db.PreCommit { return &work{err: boom} })
 
-	require.ErrorIs(t, tx.Commit(), boom)
+	err = tx.Commit()
 
-	exists, err := client.Event.Query().Where(event.SubjectID("before-commit@example.com")).Exist(ctx)
-	require.NoError(t, err)
-	assert.False(t, exists)
+	require.ErrorIs(t, err, boom)
+	kept := written(t, client, "before-commit@example.com")
+	assert.Empty(t, kept)
 }
 
 // A value bound to a transaction is bound to that transaction alone.

@@ -37,7 +37,15 @@ func (d *Driver) BeginTx(ctx context.Context, opts *sql.TxOptions) (dialect.Tx, 
 	if err != nil {
 		return nil, err
 	}
-	return &Tx{Tx: tx.(*entsql.Tx), ctx: ctx}, nil
+	entTx, ok := tx.(*entsql.Tx)
+	if !ok {
+		return nil, errors.Join(fmt.Errorf("db: ent's driver began a %T, not its *sql.Tx", tx), tx.Rollback())
+	}
+	sqlTx, ok := entTx.Tx.(*sql.Tx)
+	if !ok {
+		return nil, errors.Join(fmt.Errorf("db: ent's transaction runs on a %T, not a *sql.Tx", entTx.Tx), tx.Rollback())
+	}
+	return &Tx{Tx: entTx, sql: sqlTx, ctx: ctx}, nil
 }
 
 // PreCommit is work a transaction does once, right before it commits.
@@ -51,8 +59,11 @@ type PreCommit interface {
 type Tx struct {
 	// Tx is ent's transaction, whose ExecContext and QueryContext ent's Client reaches through it.
 	*entsql.Tx
-	// ctx is the context the transaction began with, which the work before the commit runs in.
-	ctx context.Context
+	// sql is the *sql.Tx under Tx.
+	sql *sql.Tx
+	// ctx is the context the transaction began with, which the work before the commit runs in:
+	// Commit takes none (dialect.Tx), and database/sql binds the transaction to it too.
+	ctx context.Context //nolint:containedctx // Commit takes no context; ent's own Tx keeps the one it began with the same way.
 
 	mu sync.Mutex
 	// work is the work registered by BeforeCommit, in order, and byKey the same work by key.
@@ -61,23 +72,48 @@ type Tx struct {
 	bound map[any]any
 }
 
-// Of is the application's transaction m runs in; ok is false for a mutation outside a transaction.
-func Of(m ent.Mutation) (_ *Tx, ok bool) {
+// entTx is the ent.Tx m runs in; ok is false for a mutation outside a transaction.
+func entTx(m ent.Mutation) (_ *ent.Tx, ok bool) {
 	txm, ok := m.(interface{ Tx() (*ent.Tx, error) })
 	if !ok {
 		return nil, false
 	}
 	tx, err := txm.Tx()
-	if err != nil {
+	return tx, err == nil
+}
+
+// Of is the application's transaction m runs in; ok is false for a mutation outside a transaction,
+// or in one of a client over another driver.
+func Of(m ent.Mutation) (_ *Tx, ok bool) {
+	tx, ok := entTx(m)
+	if !ok {
 		return nil, false
 	}
 	t, ok := tx.Underlying().(*Tx)
 	return t, ok
 }
 
+// RecordInTx is the hook of a change that moves a log in its own transaction (ADR 0241): changes
+// tells such a mutation before it reads any row, record records it in the transaction it runs in,
+// and a change outside a transaction is refused with refusal.
+func RecordInTx(changes func(ent.Mutation) bool, refusal error, record ent.Hook) ent.Hook {
+	return func(next ent.Mutator) ent.Mutator {
+		recorded := record(next)
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if !changes(m) {
+				return next.Mutate(ctx, m)
+			}
+			if _, ok := entTx(m); !ok {
+				return nil, refusal
+			}
+			return recorded.Mutate(ctx, m)
+		})
+	}
+}
+
 // SQL is the *sql.Tx the transaction runs on, for a library that inserts in it (River's InsertTx).
 func (t *Tx) SQL() *sql.Tx {
-	return t.Tx.Tx.(*sql.Tx)
+	return t.sql
 }
 
 // BeforeCommit registers what mk makes to run right before the transaction commits, unless work is

@@ -170,9 +170,11 @@ func TestContactsPeakIsRaisedInAPlainTransaction(t *testing.T) {
 
 	for _, email := range []string{"tx-a@example.com", "tx-b@example.com"} {
 		// test writes: the contacts-peak hook fires on this Contact write
-		require.NoError(t, tx.Client().Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context()))
+		err = tx.Client().Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail(email).Exec(t.Context())
+		require.NoError(t, err)
 	}
-	require.NoError(t, tx.Commit())
+	err = tx.Commit()
+	require.NoError(t, err)
 
 	refreshAt(t, env, now.Add(time.Hour))
 	f := figureOf(t, env, feb, usages.Contacts)

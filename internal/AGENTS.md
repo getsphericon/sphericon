@@ -109,7 +109,7 @@ the `staff` license, `ee/domain/insights/usages` (`internal/app/entclient` build
 harness's through the application's own `entclient.Clients`), which record a change only inside a
 transaction, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
 record, the mailings mark, a Tracking host, or a Contact's creation with an email, its email or its
-removal outside `events.Bus.WithinTx` fails its tests. A test's own write of such a row (setup that
+removal outside a transaction fails its tests. A test's own write of such a row (setup that
 marks a Workspace deleted, changes a User's address or deletes a Contact, or the write a test of a
 Hook makes) goes through `env.Feed(t, func(tx *ent.Client) error)`, which makes it as production
 does, in a transaction of the bus whose Hooks run and whose work before the commit runs;

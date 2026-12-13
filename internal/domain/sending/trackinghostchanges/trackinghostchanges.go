@@ -61,16 +61,7 @@ func changesHosts(m ent.Mutation) bool {
 // transaction the change runs in, and refuses the change outside a transaction. It is a no-op for
 // every mutation that cannot change what the log reports.
 func Hook(next ent.Mutator) ent.Mutator {
-	log := logChange(next)
-	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if !changesHosts(m) {
-			return next.Mutate(ctx, m)
-		}
-		if _, ok := db.Of(m); !ok {
-			return nil, ErrNeedsTransaction
-		}
-		return log.Mutate(ctx, m)
-	})
+	return db.RecordInTx(changesHosts, ErrNeedsTransaction, logChange)(next)
 }
 
 // logChange logs a change to a host, in the transaction the change runs in.

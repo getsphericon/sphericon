@@ -51,8 +51,10 @@ func TestAChangeInAnyTransactionTakesAUserFeedPosition(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
-	require.NoError(t, tx.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(ctx))
-	require.NoError(t, tx.Commit())
+	err = tx.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(ctx)
+	require.NoError(t, err)
+	err = tx.Commit()
+	require.NoError(t, err)
 
 	after := client.User.GetX(ctx, fixtures.OutsiderOscarID).FeedPosition
 	assert.Greater(t, after, before)
