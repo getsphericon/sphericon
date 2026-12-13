@@ -49,7 +49,7 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
-// The API's list filters by Channel: email lists the email Broadcasts, telegram the Telegram one,
+// The API's list filters by Channel: email lists the email Broadcasts, telegram the Telegram ones,
 // sms the SMS ones, and together they are all of them.
 func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -69,7 +69,8 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []externalapi.BroadcastChannel{externalapi.BroadcastChannelEmail}, channels)
-	assert.Equal(t, []string{fixtures.BroadcastTelegramDraftName}, lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
+	assert.ElementsMatch(t, []string{fixtures.BroadcastTelegramDraftName, fixtures.BroadcastTelegramTooLongDraftName},
+		lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
 		lo.Map(smsList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityId {
