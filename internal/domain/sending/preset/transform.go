@@ -17,11 +17,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
+
 	"github.com/itchyny/gojq"
 	"github.com/samber/lo"
 
 	kernelchannels "github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 )
 
 const (
@@ -301,7 +302,11 @@ func noticeDestination(ch Channel, d string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("destination is not an address: %w", err)
 	}
-	return emailcase.Of(addr.Address), nil
+	address, err := emailaddress.Parse(addr.Address)
+	if err != nil {
+		return "", fmt.Errorf("destination is not an address: %w", err)
+	}
+	return address.String(), nil
 }
 
 // rawInbound is an Inbound message as the program returns it.

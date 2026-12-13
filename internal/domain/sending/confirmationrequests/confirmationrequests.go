@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -99,7 +99,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	address := emailcase.Of(lo.FromPtr(c.Email).String())
+	address := lo.FromPtr(c.Email).String()
 	if address == "" {
 		return "", ErrNoEmail
 	}
@@ -148,7 +148,8 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
-	address := emailcase.Of(link.Destination)
+	parsed, _ := emailaddress.Parse(link.Destination)
+	address := parsed.String()
 	confirmed, err := holdsConfirmation(ctx, s, address)
 	if err != nil {
 		return "", err
@@ -163,8 +164,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	holds := emailcase.Of(lo.FromPtr(c.Email).String())
-	if holds != address {
+	if lo.FromPtr(c.Email).String() != address {
 		return Accepted, nil
 	}
 	dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: address, Mode: eligibility.ConfirmationByPerson()})

@@ -177,11 +177,11 @@ func ReadPhone(cell, country string) (string, csvimport.Reason) {
 // ReadEmail is an email address as the Contact intake takes it: one bare address, in its Email
 // case.
 func ReadEmail(cell string) (string, csvimport.Reason) {
-	v, err := validation.Email(FieldEmail, cell)
+	v, err := validation.ParseEmail(FieldEmail, cell)
 	if err != nil {
 		return "", csvimport.ReasonNotEmail
 	}
-	return v, ""
+	return v.String(), ""
 }
 
 // ReadTags are the Tag names of a cell, written as one CSV record (comma-separated, a name holding

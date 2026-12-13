@@ -231,7 +231,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Descriptions say what happens, not which code does it.** `$onValidate` also refuses a
   description (a doc comment, `@doc`, `@summary`, `@returns`/`@returnsDoc`, `@errors`/`@errorsDoc`)
   that names the code behind the contract: the words module, package or use case, a Go identifier
-  such as `emailcase.Of`, a Go path or file (`internal/…`, `lookup.go`). Such a
+  such as `emailaddress.Parse`, a Go path or file (`internal/…`, `lookup.go`). Such a
   description goes stale when the code moves; it says what happens to the value instead, in the
   words of `GLOSSARY.md`. Its fixture is `typespec/lib/testdata/descriptions.tsp`.
 

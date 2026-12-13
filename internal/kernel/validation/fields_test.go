@@ -16,7 +16,7 @@ var errTooLong = validation.Refuse("test: too long", i18n.ErrorsNameRequired)
 
 func TestFieldsGathersTheRefusalOfEachFieldInTheOrderReported(t *testing.T) {
 	_, nameErr := validation.Name("")
-	_, emailErr := validation.Email(fieldname.Email, "not an address")
+	_, emailErr := validation.ParseEmail(fieldname.Email, "not an address")
 
 	form := fieldsOf(t, validation.Fields(emailErr, nil, nameErr))
 

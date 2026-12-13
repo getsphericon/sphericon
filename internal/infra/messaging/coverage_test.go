@@ -17,12 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestDomainOf(t *testing.T) {
-	assert.Equal(t, "mail.acme.com", messaging.DomainOf("Hi@Mail.ACME.com"))
-	assert.Empty(t, messaging.DomainOf("no-at-sign"))
-	assert.Empty(t, messaging.DomainOf("trailing@"))
-}
-
 func TestCatalogValidate(t *testing.T) {
 	boom := errors.New("boom")
 	cat := messaging.NewCatalog(

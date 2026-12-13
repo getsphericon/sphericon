@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -141,7 +140,7 @@ func testVariables(email string) map[string]any {
 
 // sendEmailBroadcastTest is the Test send of the email Broadcast b, whose content is content.
 func (m *Module) sendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, content EmailContent, addr EmailTestAddress) (Result, error) {
-	if addr.OnlyTo != "" && addr.Email != "" && emailcase.Of(addr.Email) != emailcase.Of(addr.OnlyTo) {
+	if addr.OnlyTo != "" && addr.Email != "" && destination(addr.Email) != destination(addr.OnlyTo) {
 		return Result{}, ErrTestOtherEmail
 	}
 	to := addr.Email
@@ -220,7 +219,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if g.hold != "" {
 		return Result{Outcome: Held, Hold: g.hold}, nil
 	}
-	to := emailcase.Of(req.To)
+	to := destination(req.To)
 	msg, err := m.renderTest(ctx, s, ws, req, to)
 	if err != nil {
 		return failedContent(err)
@@ -316,8 +315,8 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: the user who asks for a test send: %w", err)
 	}
-	to := emailcase.Of(req.To)
-	if to != emailcase.Of(asker.Email.String()) {
+	to := destination(req.To)
+	if to != destination(asker.Email.String()) {
 		return Result{Outcome: Refused, Refusal: RefuseOtherRecipient}, nil
 	}
 	if m.system == nil {

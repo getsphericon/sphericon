@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -59,6 +59,7 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 	if err != nil {
 		return fmt.Errorf("capturedmessages: check sending domain: %w", err)
 	}
+	recipient, _ := emailaddress.Parse(msg.To)
 	origin := lo.FromPtr(msg.Origin)
 	surface := capturedmessage.Surface(messaging.SurfaceTest)
 	if msg.Origin != nil {
@@ -67,7 +68,7 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 	create := c.s.CapturedMessage().Create().
 		SetIntegrationID(c.integrationID).
 		SetSurface(surface).
-		SetRecipient(emailcase.Of(msg.To)).
+		SetRecipient(recipient.String()).
 		SetFromEmail(msg.From).
 		SetSubject(msg.Subject).
 		SetHTML(msg.HTML).

@@ -2,6 +2,7 @@ package outboundmessages
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/oklog/ulid/v2"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // The Request constructors are the only code that derives a Ref (and with it the Kind and the mode
@@ -169,4 +171,13 @@ func Transactional(m TransactionalMessage) Request {
 		Track:       m.Track,
 		Ref:         TransactionalRef{TemplateID: m.TemplateID},
 	}
+}
+
+// destination is raw in the form a Destination is kept in: an address in its Email case, any other
+// Destination (a phone number) trimmed and lower-cased.
+func destination(raw string) string {
+	if address, err := emailaddress.Parse(raw); err == nil {
+		return address.String()
+	}
+	return strings.ToLower(strings.TrimSpace(raw))
 }

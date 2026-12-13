@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -30,7 +29,8 @@ import (
 type store struct{ db *ent.Client }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, err := s.db.User.Query().Where(user.Email(emailaddress.Address(emailcase.Of(address)))).Only(ctx)
+	parsed, _ := emailaddress.Parse(address)
+	u, err := s.db.User.Query().Where(user.Email(parsed)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil
 	}

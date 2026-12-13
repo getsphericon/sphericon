@@ -71,7 +71,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -508,7 +507,7 @@ func (r Request) validate() error {
 		return errors.New("outbound: content required")
 	case r.Ref == nil:
 		return errors.New("outbound: ref required")
-	case emailcase.Of(r.Destination) == "" && r.Contact == nil:
+	case destination(r.Destination) == "" && r.Contact == nil:
 		return errors.New("outbound: destination required")
 	}
 	return nil
@@ -529,7 +528,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if err != nil {
 		return Result{}, err
 	}
-	dest := emailcase.Of(req.Destination)
+	dest := destination(req.Destination)
 
 	// A recorded send replays its Outcome — even while the Workspace is frozen: the
 	// message already left (or was already decided), nothing new is being sent.
