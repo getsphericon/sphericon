@@ -383,7 +383,7 @@ export function SecurityPage() {
   const { error: linkError } = securityRoute.useSearch()
 
   return (
-    <Stack gap={0} maw={640}>
+    <Stack gap={0}>
       <PageHeader title={t(($) => $.security.title)} />
       <Stack gap="xl">
         <SecuritySection title={t(($) => $.security.twoFactorTitle)}>

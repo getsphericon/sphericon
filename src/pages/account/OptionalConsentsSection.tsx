@@ -31,7 +31,7 @@ export function OptionalConsentsSection() {
   }
 
   return (
-    <Stack maw={420}>
+    <Stack>
       <Divider label={t(($) => $.profile.consentsSectionTitle)} />
       <Text size="sm" c="dimmed">
         {t(($) => $.profile.consentsDescription)}
