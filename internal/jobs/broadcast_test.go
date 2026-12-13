@@ -28,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -157,28 +156,28 @@ func TestSuspensionMidBroadcastPausesRecipientsAndResumes(t *testing.T) {
 	mod := newMod(env, resolvingTo(fs))
 
 	ids := []int64{
-		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID),
-		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID),
+		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchAliceID),
+		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchCarolID),
 	}
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
+	suspendWorkspace(t, env, fixtures.DispatchID) // a suspension landing between two deliveries is what the test checks
 	err := deliverRecipient(ctx, env, mod, ids[1])
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
 	assert.True(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[1]), broadcasts.Pending()).ExistX(ctx))
-	require.NotNil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSendingID).HoldReason)
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, fs.recipients())
+	require.NotNil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDispatchACID).HoldReason)
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, fs.recipients())
 
-	env.UnsuspendWorkspace(ctx, fixtures.AcmeID)
+	unsuspendWorkspace(t, env, fixtures.DispatchID)
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[1]))
 	assert.False(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(ids[1]), broadcasts.Pending()).ExistX(ctx))
-	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSendingID).HoldReason, "the hold clears when a send goes through")
+	assert.Nil(t, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDispatchACID).HoldReason, "the hold clears when a send goes through")
 }
 
-// An unsubscribe that lands after planning but before the send still wins: the
-// recipient is skipped at send time (Send-eligibility is checked per message), and
+// A recipient planned for a Contact who has unsubscribed is skipped at send time
+// (Send-eligibility is checked per message, whenever the unsubscribe landed), and
 // the broadcast reports it as skipped, not sent and not failed.
 func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -186,9 +185,8 @@ func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	fs := &fakeSender{}
 	mod := newMod(env, resolvingTo(fs))
 
-	id := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
-	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
-	env.UnsubscribeFromBroadcasts(ctx, emailcase.Of(*c.Email))
+	id := env.RecipientOf(ctx, fixtures.BroadcastMutedUID, fixtures.ContactMutedUnaID)
+	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactMutedUnaID) // unsubscribed from broadcasts in the fixtures
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, id))
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
@@ -301,7 +299,6 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 	before := env.Unscoped.StartToken.Query().IDsX(ctx)
 
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTelegramInviteID)
@@ -372,6 +369,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// The Owner fixes the account at the provider and saves the Integration's settings again, no new
 	// credentials among them.
 	sender.err = nil
+	// test writes: the Owner saving the Integration again is the change under test: it lifts the Hold the provider refusal put on it.
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
 		OneOf: siteapi.NewSiteSmtpConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSmtpConfigInput{
 			Kind: siteapi.SiteSmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
@@ -499,20 +497,19 @@ func newMod(env *testhelper.TestEnv, resolver outboundmessages.Senders) *outboun
 func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(10000).ExecX(ctx)
 	fs := &fakeSender{}
 
-	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastDraftID)
+	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastPacedFastID)
 	require.NoError(t, err)
 
-	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedFastID)
 	assert.Equal(t, broadcast.SendStateSent, got.SendState)
 	assert.NotNil(t, got.LastScheduledAt, "paced like production")
 	recipients := fs.recipients()
-	published := sentEmailsOf(t, env, fixtures.BroadcastDraftID)
+	published := sentEmailsOf(t, env, fixtures.BroadcastPacedFastID)
 	assert.ElementsMatch(t, recipients, published)
-	const sent = 31 // Acme's Contacts with an address the Broadcast may reach
-	figures := figuresOf(t, env, fixtures.BroadcastDraftID)
+	const sent = 4 // Paced's Contacts, each with an address the Broadcast may reach
+	figures := figuresOf(t, env, fixtures.BroadcastPacedFastID)
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 }
 
@@ -522,13 +519,12 @@ func TestSendBroadcastPacesFromOutboundSendsClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	ctx := t.Context()
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(10000).ExecX(ctx)
 	mod := newMod(env, resolvingTo(&fakeSender{}))
 
-	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastDraftID)
+	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastPacedFastID)
 	require.NoError(t, err)
 
-	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedFastID)
 	require.NotNil(t, got.LastScheduledAt)
 	assert.WithinDuration(t, at, *got.LastScheduledAt, time.Second, "the last send is a fraction of a second after the clock's time")
 }

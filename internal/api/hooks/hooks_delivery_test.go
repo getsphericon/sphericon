@@ -71,11 +71,12 @@ func TestSESDeliveryNoticeLinksAndStampsTheMessage(t *testing.T) {
 // A redelivered notice persists one Event and changes nothing on the message; so does a
 // later notice of the same kind: the first stamp stays.
 func TestSESDeliveryStampIsSetOnce(t *testing.T) {
-	env := setupHooks(t)
-	first := hookClock.Add(-time.Hour)
-	require.NoError(t, env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageSesAliceID).SetDeliveredAt(first).Exec(t.Context()))
+	clock := testhelper.NewClock(hookClock)
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	first := hookClock
 
 	postNotice(t, env, "delivery")
+	clock.Advance(time.Hour)
 	postNotice(t, env, "delivery")
 
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

@@ -8,13 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -25,31 +20,18 @@ func TestTheDateTickEnrollsTheContactsWhoseOccurrenceCame(t *testing.T) {
 	clock := testhelper.NewClock(time.Date(2027, time.March, 13, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
-	require.NoError(t, err)
-	_, err = testhelper.Module[*contacts.Module](env).Update(ctx, acme, alice.ID, contacts.UpdateInput{
-		Revision: new(alice.Revision), Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
-	})
-	require.NoError(t, err)
-	m := testhelper.Module[*automations.Module](env)
-	created, err := m.Create(ctx, acme, automations.CreateInput{Name: "Birthday", Trigger: automations.DateTrigger{Date: datetrigger.Date{
-		Field: datetrigger.Field{Kind: datetrigger.Birthday}, Recurrence: localcalendar.Yearly, LocalTime: "10:00",
-	}}})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, acme, created.ID, testhelper.AutomationRevisionIn(ctx, t, acme, created.ID))
-	require.NoError(t, err)
-
-	clock.Set(time.Date(2027, time.March, 14, 10, 1, 0, 0, time.UTC))
+	// Liam's birthday is 14 March (1994) and the Birthday greeting Automation of Acme starts on it at 10:00 in
+	// his zone, America/New_York: 14:00 UTC once daylight saving began that day.
+	clock.Set(time.Date(2027, time.March, 14, 14, 1, 0, 0, time.UTC))
 	env.EnqueueJobs(t, jobs.DateTickArgs{}, jobs.DateTickArgs{})
 	env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
-	clock.Set(time.Date(2027, time.March, 14, 10, 2, 0, 0, time.UTC))
+	clock.Set(time.Date(2027, time.March, 14, 14, 2, 0, 0, time.UTC))
 	env.EnqueueJob(t, jobs.DateTickArgs{})
 	env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
 
 	run, err := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).
+		Where(automationrun.AutomationID(fixtures.AutomationBirthdayGreetingID), automationrun.ContactID(fixtures.ContactLiamID)).
 		Only(ctx)
-	require.NoError(t, err, "Alice has one Enrollment")
-	assert.Equal(t, time.Date(2027, time.March, 14, 10, 0, 0, 0, time.UTC), run.BeganAt.UTC())
+	require.NoError(t, err, "Liam has one Enrollment")
+	assert.Equal(t, time.Date(2027, time.March, 14, 14, 0, 0, 0, time.UTC), run.BeganAt.UTC())
 }

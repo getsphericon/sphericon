@@ -24,6 +24,7 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*broadcasts.Module](env)
+	// The module call is the thing checked first: a save that names a disabled Integration is accepted.
 	_, err := m.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), IntegrationID: patch.Set[int64](fixtures.IntegrationAcmeSesID)})
 	require.NoError(t, err, "a draft may name a disabled Integration")
 
@@ -40,18 +41,17 @@ func TestScheduleIsRefusedWhileTheBroadcastsIntegrationCannotSend(t *testing.T) 
 // A Broadcast whose Integration is disabled after it was scheduled is held by the plan, never sent
 // through the default in its place: the plan records the same reason a send would.
 func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftOffID)
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.NoIntegration, held.Reason)
-	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftOffID)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.NoIntegration, *b.HoldReason)
-	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	planned := d.recipientIDs(fixtures.BroadcastBcRelayDraftOffID)
 	assert.Empty(t, planned)
 	assert.Empty(t, d.box.sent)
 }
@@ -59,28 +59,26 @@ func TestPlanHoldsABroadcastWhoseNamedIntegrationCannotSend(t *testing.T) {
 // The pace and the hold agree: a Broadcast whose Send route cannot send is not paced at once (as
 // an unlimited one would be) but held with the reason a send through that route gets.
 func TestPaceHoldsABroadcastWhoseRouteCannotSend(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastDraftID, make([]int64, 3))
+	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftOffID, make([]int64, 3))
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Nil(t, times)
-	route, err := d.out.Route(d.t.Context(), d.s, channels.Email, new(int64(fixtures.IntegrationAcmeSesID)))
+	route, err := d.out.Route(d.t.Context(), d.s, channels.Email, new(int64(fixtures.IntegrationBcRelayOffID)))
 	require.NoError(t, err)
 	assert.Equal(t, route.Hold, held.Reason, "the pace holds for the reason the route gives")
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftOffID).HoldReason
 	require.NotNil(t, hold)
 	assert.Equal(t, holdreason.NoIntegration, *hold)
 }
 
 // A sending Broadcast whose route cannot send has no estimate: it is blocked, not busy.
 func TestProgressHasNoEstimateWhileTheRouteCannotSend(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(2).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(d.t.Context())
-	d.recipient(fixtures.ContactAliceID)
+	// Relay's Broadcast through the stopped Integration, which is limited to 2 per second.
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayOffID)
+	d.recipient(fixtures.ContactBcRelayAliceID)
 
 	detail, err := d.detail()
 

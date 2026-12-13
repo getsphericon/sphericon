@@ -217,3 +217,43 @@
 - workspace_id: 94
   contact_id: 7701
   tag_id: 7701
+# SxCursor: SxCursorContactA carries two of the three Tags, SxCursorTagA and SxCursorTagB (lists_cursor_test.go).
+- workspace_id: 944100
+  contact_id: 944101
+  tag_id: 944101
+- workspace_id: 944100
+  contact_id: 944101
+  tag_id: 944102
+# InRazedAll: its contact tags rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- contact_id: 985002
+  tag_id: 985000
+  workspace_id: 985000
+# JcFlow: the Tags of its Contacts.
+- workspace_id: 928110
+  contact_id: 928110
+  tag_id: 928110
+- workspace_id: 928110
+  contact_id: 928110
+  tag_id: 928111
+- workspace_id: 928110
+  contact_id: 928111
+  tag_id: 928111
+- workspace_id: 928110
+  contact_id: 928113
+  tag_id: 928112
+- workspace_id: 928110
+  contact_id: 928113
+  tag_id: 928113
+- workspace_id: 928110
+  contact_id: 928115
+  tag_id: 928114
+# JcTrack: ForkFirst has fork-first, ForkSecond fork-second, VipDenied VIP.
+- workspace_id: 928200
+  contact_id: 928204
+  tag_id: 928120
+- workspace_id: 928200
+  contact_id: 928205
+  tag_id: 928121
+- workspace_id: 928200
+  contact_id: 928206
+  tag_id: 928122

@@ -53,6 +53,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
+	// test writes: CreateRead is the operation under test: it returns the lint of the body it rendered.
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
@@ -62,18 +63,16 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 }
 
 // A draft's read lints its stored body (ADR 0040); a font outside the Brand kit is not warned of
-// (ADR 0218).
+// (ADR 0218). Relay's draft is set in Georgia and holds a hidden character in its text.
 func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	ctx := t.Context()
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).
-		SetBody(`<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`).ExecX(ctx)
 
-	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID})
+	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.BcRelayID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastBcRelayDraftLintID})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
-	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes)
+	assert.Equal(t, []emailrender.Code{emailrender.CodeHiddenCharacters}, codes)
 }
 
 // A save's lint reads the From the Broadcast goes out with (ADR 0188): its own, else its
@@ -85,6 +84,7 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 	senderFindings := func(t *testing.T, from *string) []string {
 		t.Helper()
 		name, subject := "Sender", "Hi"
+		// test writes: CreateRead is the operation under test: its lint reads the From the Broadcast goes out with.
 		got, err := v.CreateRead(t.Context(), s, broadcasts.CreateInput{
 			Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: from},
 		})
@@ -113,6 +113,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	name, subject := "Inbox", "Hi"
 	inbox := int64(fixtures.IntegrationGlobexInboxID)
 
+	// test writes: CreateRead is the operation under test: its lint reads the From of a Test inbox, which is no sender to warn about.
 	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.GlobexID), broadcasts.CreateInput{
 		Name: &name, IntegrationID: &inbox, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc},
 	})
@@ -126,8 +127,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
-	s := env.DB.Scoped(fixtures.AcmeID)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetReportingCurrency("EUR").ExecX(t.Context())
+	s := env.DB.Scoped(fixtures.BcRelayID)
 	var mu sync.Mutex
 	var read []string
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
@@ -138,8 +138,9 @@ func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 			return next.Query(ctx, q)
 		})
 	}))
-	name, subject, from := "Draft", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
+	name, subject, from := "Draft", "Hi", "a@"+fixtures.SendingDomainBcRelayDomain
 
+	// test writes: CreateRead is the operation under test: it reads no figures of the draft it creates.
 	created, err := v.CreateRead(t.Context(), s,
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: &from}})
 	require.NoError(t, err)
@@ -148,6 +149,7 @@ func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	assert.Equal(t, "EUR", *created.Earned.Revenue.Currency)
 	require.NotNil(t, created.Earned.RevenuePerRecipient.Currency)
 	assert.Equal(t, "EUR", *created.Earned.RevenuePerRecipient.Currency)
+	// test writes: UpdateOn is the operation under test: it reads no figures of the draft it saves.
 	_, err = v.UpdateOn(t.Context(), s, broadcasts.OnChannel{ID: created.Broadcast.ID, Channel: channels.Email},
 		broadcasts.UpdateInput{Revision: new(created.Broadcast.Revision), Content: broadcasts.EmailContentPatch{Subject: patch.Set("Hello again")}})
 	require.NoError(t, err)

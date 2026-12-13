@@ -66,7 +66,8 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 // stepOnce executes the step an Enrollment of Acme stands on, and returns what the step returned.
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()
-	return mod.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, env.CurrentStepID(t, runID))
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
 // queuedSteps are the args of the step jobs waiting in the queue.
@@ -347,14 +348,15 @@ func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testin
 func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	mod := testhelper.Module[*automations.Module](env)
-	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: new(automationstep.Root())})
-	require.NoError(t, err)
-	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
-	require.NoError(t, err)
+	auto := int64(fixtures.AutomationJeDatedEmptyID)
+	trigger := triggerOf(t, env, auto)
 
-	runID := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactCarolID)
+	// test writes: Cleo's entry is the operation under test: an Enrollment begun on a live version of no Steps completes as it begins.
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeDatedID), automations.OnEventInput{
+		ContactID: fixtures.ContactJeDatedCleoID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()},
+	})
+	require.NoError(t, err)
+	runID := enrollmentOf(t, env, auto, fixtures.ContactJeDatedCleoID)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
@@ -417,12 +419,13 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunJobsSingleEmailLiamID)
 	queueStep(t, env, runID)
-	env.Feed(t, func(tx *ent.Client) error {
-		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactLiamID).Exec(ctx)
-	})
+	stepID := env.CurrentStepID(t, runID)
+	// test writes: the Erasure of the Contact after its step was queued is the change under test: the step job finds the Enrollment gone
+	// with it and sends nothing.
+	eraseContact(t, env, fixtures.ContactLiamID)
 	fs := &fakeSender{}
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	require.NoError(t, stepperOf(env, resolvingTo(fs)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
 
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
 	assert.Empty(t, fs.sent)
@@ -436,11 +439,9 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	runID := enrollVia(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactHoldDemoID)
-
+	runID := standingOn(t, env, fixtures.AutomationJeHeldHelloID, fixtures.ContactJeHeldHanaID)
 	fs := &fakeSender{}
 	mod := stepperOf(env, resolvingTo(fs))
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
 
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
@@ -454,10 +455,11 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	assert.Equal(t, []map[string]any{heldJob}, queued, "the worker reschedules the same step")
 	assert.Empty(t, fs.sent)
 
-	env.UnsuspendWorkspace(ctx, fixtures.AcmeID)
+	// test writes: lifting the suspension of JeHeld is the operation under test: the held step sends once it is lifted.
+	unsuspendWorkspace(t, env, fixtures.JeHeldID)
 	env.RunQueuedSteps(t, mod)
 	recipients := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactHoldDemoEmail}, recipients, "after the unfreeze the step sends")
+	assert.Equal(t, []string{fixtures.ContactJeHeldHanaEmail}, recipients, "after the unfreeze the step sends")
 }
 
 // Naming no Integration is the Workspace default, the one every Automation used before.

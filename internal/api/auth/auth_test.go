@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -86,25 +85,8 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 	ctx := t.Context()
 	valid := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 
-	revoked := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	parsed := credentials.APIToken.Parse(revoked)
-	require.NotNil(t, parsed)
-	revokedAt := time.Now()
-	require.NoError(t, env.Unscoped.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetRevokedAt(revokedAt).Exec(ctx))
-	revokedToken, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
-	require.NoError(t, err)
-	require.NotNil(t, revokedToken.RevokedAt)
-	require.WithinDuration(t, revokedAt, *revokedToken.RevokedAt, time.Millisecond)
-
-	expired := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	parsed = credentials.APIToken.Parse(expired)
-	require.NotNil(t, parsed)
-	expiresAt := time.Now().Add(-time.Minute)
-	require.NoError(t, env.Unscoped.ApiToken.Update().Where(apitoken.Prefix(parsed.Prefix)).SetExpiresAt(expiresAt).Exec(ctx))
-	expiredToken, err := env.Unscoped.ApiToken.Query().Where(apitoken.Prefix(parsed.Prefix)).Only(ctx)
-	require.NoError(t, err)
-	require.NotNil(t, expiredToken.ExpiresAt)
-	require.WithinDuration(t, expiresAt, *expiredToken.ExpiresAt, time.Millisecond)
+	revoked := credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret)
+	expired := credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret)
 
 	for name, token := range map[string]string{
 		"empty":            "",

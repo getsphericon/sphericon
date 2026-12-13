@@ -186,3 +186,93 @@
   workspace_id: 20
   created_at: '{{hoursAgo 110}}'
   updated_at: '{{hoursAgo 110}}'
+# Inboxes' Test inbox holds two, a Transactional one (the newer) and a Broadcast one.
+- id: 975040 # fixture: CapturedMessageInboxesWelcome
+  integration_id: 975040
+  surface: transactional
+  recipient: ada@inboxes.test
+  from_email: hello@inboxes.test
+  from_name: Inboxes
+  subject: Welcome to Inboxes
+  html: '<p>Welcome.</p>'
+  text: 'Welcome.'
+  headers: '[{"name":"From","value":"Inboxes <hello@inboxes.test>"},{"name":"To","value":"ada@inboxes.test"},{"name":"Subject","value":"Welcome to Inboxes"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 975040
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 975041 # fixture: CapturedMessageInboxesNewsletter
+  integration_id: 975040
+  surface: broadcast
+  sending_source: broadcasts
+  recipient: grace@inboxes.test
+  from_email: news@inboxes.test
+  subject: This month at Inboxes
+  html: '<p>News.</p>'
+  text: 'News.'
+  headers: '[{"name":"From","value":"news@inboxes.test"},{"name":"To","value":"grace@inboxes.test"},{"name":"Subject","value":"This month at Inboxes"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 975040
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Razed: the captured messages.
+- id: 902200 # fixture: CapturedMessageRazed
+  integration_id: 902201
+  surface: transactional
+  recipient: sam@razed.test
+  from_email: hello@mail.razed.test
+  subject: Hello from Razed
+  html: '<p>Hello.</p>'
+  text: 'Hello.'
+  headers: '[]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 902200
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+# SxCursor: two Captured messages of its Test inbox (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorCapturedA
+  integration_id: 944101
+  surface: transactional
+  recipient: sxcursor-a@example.com
+  from_email: hello@example.com
+  subject: SxCursor message A
+  html: '<p>SxCursor A.</p>'
+  text: 'SxCursor A.'
+  headers: '[{"name":"From","value":"hello@example.com"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 944100
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 944102 # fixture: SxCursorCapturedB
+  integration_id: 944101
+  surface: transactional
+  recipient: sxcursor-b@example.com
+  from_email: hello@example.com
+  subject: SxCursor message B
+  html: '<p>SxCursor B.</p>'
+  text: 'SxCursor B.'
+  headers: '[{"name":"From","value":"hello@example.com"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 944100
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+# InRazedAll: its captured messages rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+  surface: 'transactional'
+  recipient: 'export.subject+inrazedall@example.com'
+  from_email: 'hello@codebasics.dev'
+  subject: 'Old test'
+  html: '<p>Old.</p>'
+  text: 'Old.'
+  headers: '[]'
+  links: '[]'
+  from_unverified: false
+  integration_id: 985002
+  workspace_id: 985000

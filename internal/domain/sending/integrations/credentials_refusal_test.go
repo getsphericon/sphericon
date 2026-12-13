@@ -64,9 +64,11 @@ func TestARefusalBehindASaveOfNewCredentialsHoldsNothing(t *testing.T) {
 	sentWith, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().Only(t.Context())
 	require.NoError(t, err)
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: a save of new credentials in flight is the concurrent writer the refusal is recorded against
 		if err := ts.Integration().UpdateOneID(id).SetConfigEncrypted(sealed(t, env, `{"host":"smtp.acme.test"}`)).Exec(t.Context()); err != nil {
 			return err
 		}
+		// test writes: the provider state that save writes in its transaction is part of that concurrent writer
 		return ts.IntegrationProviderState().Update().Where(integrationproviderstate.IntegrationID(id)).
 			ClearProviderEnforcement().SetProviderSandbox(false).Exec(t.Context())
 	})

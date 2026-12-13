@@ -40,26 +40,25 @@ func usedByIDs(p siteapi.ProblemDetails) []siteapi.EntityId {
 
 func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)}
+	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID), ID: idStr(fixtures.BroadcastPostlessDraftID)}
 	at := testhelper.SiteLocal(time.Now().Add(time.Hour))
 
-	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
-	_, err := setPostalAddress(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), &siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115")})
+	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), ScheduledAt: at}, params)
+	_, err := setPostalAddress(t, c, testhelper.EID[siteapi.EntityId](fixtures.PostlessID), &siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115")})
 	require.NoError(t, err)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), ScheduledAt: at}, params)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
-	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID)})
 	require.NoError(t, err)
 	// The console reads every field of the layout, a blank one as '' (ADR 0206); /api leaves it out.
 	storedJSON := testhelper.JSONOf(t, &stored.PostalAddress)
 	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, storedJSON)
-	external, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
+	external, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
 	require.NoError(t, err)
 	externalJSON := testhelper.JSONOf(t, &external.Response.PostalAddress)
 	assert.JSONEq(t, `{"country":"DE","line1":"Markt 1","locality":"Berlin","postalCode":"10115"}`, externalJSON)
@@ -67,11 +66,10 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 
 func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
+	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
 
-	_, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(t.Context(), t, int64(fixtures.AutomationWinBackID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWinBackID)})
+	_, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(t.Context(), t, int64(fixtures.AutomationPostlessWinBackID)))},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID), ID: idStr(fixtures.AutomationPostlessWinBackID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
@@ -113,26 +111,25 @@ func TestSiteThePostalAddressIsClearedWithNothingArmed(t *testing.T) {
 // A Test send goes to the sender, not to recipients (ADR 0132): it needs no address.
 func TestSiteTestSendGoesOutWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	env.ClearPostalAddress(t, fixtures.GlobexID)
+	c := env.SiteActor(t, fixtures.PostlessBareOwnerEmail)
 
-	_, err := testSendAsJane(env, c, fixtures.OwnerJaneEmail)
+	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.PostlessBareOwnerEmail},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessBareID), ID: idStr(fixtures.BroadcastPostlessBareDraftID)})
 
 	require.NoError(t, err)
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
+	assert.Equal(t, []string{fixtures.PostlessBareOwnerEmail}, recipients)
 }
 
 // A Test send through the Workspace's own Integration builds the marketing footer, and goes out
 // without the address all the same.
 func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
+	c := env.SiteActor(t, fixtures.PostlessOwnerEmail)
 
 	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID), ID: idStr(fixtures.BroadcastPostlessDraftID)})
 
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
@@ -199,12 +196,11 @@ func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 // A change to the accepted region codes must not disarm a Workspace that already saved its address.
 func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetPostalRegion("XX").ExecX(t.Context())
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "Acme Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	c := env.SiteActor(t, fixtures.OddregionOwnerEmail)
+	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "Oddregion Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OddregionID)})
 	require.NoError(t, err)
 	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastOddregionDraftID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.OddregionID), ID: idStr(fixtures.BroadcastOddregionDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }

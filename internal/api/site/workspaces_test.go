@@ -37,6 +37,9 @@ func TestSiteWorkspacesUpdateRenames(t *testing.T) {
 	assert.Equal(t, "Acme Inc", list[0].Name)
 }
 
+// fixtureHoldKeys are the keys of Acme's three fixture holds, in the list's order.
+var fixtureHoldKeys = []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondLapsedKey, fixtures.HoldAcmeThirdLapsedKey}
+
 // holdKeys are the keys of a Workspace's listed Staff holds, in order.
 func holdKeys(holds []siteapi.SiteWorkspaceHold) []string {
 	return lo.Map(holds, func(h siteapi.SiteWorkspaceHold, _ int) string { return h.Key })
@@ -49,9 +52,8 @@ func listedWorkspaceIDs(list []siteapi.SiteWorkspaceResource) []siteapi.EntityId
 
 // A single-Workspace response lists the active Staff holds like the list does.
 func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
 	ctx := t.Context()
-	env.ExtendHold(ctx, fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	updated, err := c.SiteWorkspacesUpdate(ctx,
@@ -60,7 +62,7 @@ func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
 	require.NoError(t, err)
 
 	keys := holdKeys(updated.Workspace.Holds)
-	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys)
+	assert.Equal(t, fixtureHoldKeys, keys)
 }
 
 func TestSiteWorkspacesUpdateNotOwned(t *testing.T) {
@@ -153,15 +155,13 @@ func TestSiteWorkspacesListExposesTrackerURL(t *testing.T) {
 // suspension: the resource lists the active holds with the setter's message as given, a
 // lapsed hold is not listed, and an unaffected Workspace lists none.
 func TestSiteWorkspacesListExposesActiveStaffHolds(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
 	const message = "Sending is paused for now."
-	env.ExtendHold(ctx, fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.MemberMaryEmail} {
 		acme := workspaceOf(t, env.SiteActor(t, email), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 		keys := holdKeys(acme.Holds)
-		require.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys, "only the Acme hold is listed")
+		require.Equal(t, fixtureHoldKeys, keys, "only the Acme holds are listed")
 		assert.Equal(t, "review", acme.Holds[0].ReasonCode)
 		assert.Equal(t, message, acme.Holds[0].Message)
 		assert.False(t, time.Time(acme.Holds[0].Since).IsZero())
@@ -171,21 +171,16 @@ func TestSiteWorkspacesListExposesActiveStaffHolds(t *testing.T) {
 }
 
 func TestSiteWorkspacesListShowsNoHoldsForAnUnaffectedWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := workspaceOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
-	assert.Empty(t, acme.Holds, "only a lapsed hold exists")
-
-	env.ExtendHold(t.Context(), fixtures.GlobexID, fixtures.HoldGlobexLapsedID, time.Now().Add(time.Hour))
-	acme = workspaceOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
-	assert.Empty(t, acme.Holds, "another Workspace's hold does not leak")
+	// Acme, Globex and others have holds active inside the window; Umbrella has none.
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
+	rita := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityId](fixtures.UmbrellaID))
+	assert.Empty(t, rita.Holds, "another Workspace's holds do not leak")
 }
 
 // Holds are honoured only with the `staff` license, on the send path and in what a
 // Workspace is shown alike: an unlicensed instance lists none.
 func TestSiteWorkspacesListShowsNoHoldsWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
-	env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
+	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
 	acme := workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	assert.Empty(t, acme.Holds)
 }

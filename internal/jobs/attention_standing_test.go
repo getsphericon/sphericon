@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -46,11 +47,19 @@ func deliveryFor(t *testing.T, deliveries []attentionDelivery, eventName, kind, 
 // Subscribe afresh and return the deliveries the receiver gets on each tick.
 func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe func()) func() []attentionDelivery {
 	t.Helper()
+	return attentionReceiverOf(t, env, fixtures.AcmeID, fixtures.WebhookCodebasicsID, beforeSubscribe)
+}
+
+// attentionReceiverOf is attentionReceiver for the fixture webhook endpoint of another Workspace.
+func attentionReceiverOf(t *testing.T, env *testhelper.TestEnv, workspaceID, endpointID int64, beforeSubscribe func()) func() []attentionDelivery {
+	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(workspaceID)
 	mod := testhelper.Module[*webhookendpoints.Module](env)
+	// test writes: subscribing the fixture endpoint afresh is what each caller asserts (a hold already open at the subscription is not
+	// delivered as news; an item present when the endpoint subscribes is its baseline), and Acme's shared endpoint lists only `resolved`.
 	subscribe := func(names []string) {
-		_, err := mod.Update(ctx, s, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(names)})
+		_, err := mod.Update(ctx, s, endpointID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, endpointID)), EventTypes: patch.Set(names)})
 		require.NoError(t, err)
 	}
 	subscribe(nil)
@@ -58,9 +67,15 @@ func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fu
 		beforeSubscribe()
 	}
 	subscribe([]string{events.NameAttentionOpened, events.NameAttentionResolved})
+	return attentionObserver(t, env, endpointID)
+}
+
+// attentionObserver returns the deliveries the receiver of a fixture endpoint that is already subscribed to the Needs attention
+// changes gets on each tick: nothing subscribes it afresh, so the observer's stored set stays as the fixtures left it.
+func attentionObserver(t *testing.T, env *testhelper.TestEnv, endpointID int64) func() []attentionDelivery {
+	t.Helper()
 	rcv := newWebhookReceiver(t)
-	require.NoError(t, s.WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(rcv.srv.URL).Exec(ctx))
-	worker := deliverWebhookWorker(env, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now)
+	worker := deliverWebhookWorker(env, toReceiver(rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now)
 	return func() []attentionDelivery {
 		t.Helper()
 		prior := len(env.QueuedDeliveries(t))
@@ -68,7 +83,7 @@ func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fu
 		env.EnqueueJob(t, jobs.AttentionTickArgs{})
 		env.PerformEnqueuedJobs(t, jobs.AttentionTickArgs{}, jobs.ObserveAttentionArgs{}, jobs.WebhookEventArgs{})
 		for _, d := range env.QueuedDeliveries(t)[prior:] {
-			if d.EndpointID == fixtures.WebhookCodebasicsID {
+			if d.EndpointID == endpointID {
 				require.NoError(t, worker.Work(t.Context(), job(d)))
 			}
 		}
@@ -83,51 +98,68 @@ func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fu
 	}
 }
 
+// suspendWorkspace and unsuspendWorkspace move a Workspace through the production suspension, as Staff do (ADR 0007).
+// A caller uses them only where the transition is what it asserts (a freeze landing between two steps of a send, an
+// episode opening and closing) and says so on the call; a test that only needs a Workspace to be suspended starts from a
+// suspended fixture Workspace (Thawing, DmSuspended, OrRelayFrozen, JtHeld) instead.
+func suspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
+	t.Helper()
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), id, suspension.SuspendInput{By: suspension.System, Reason: "test"})
+	require.NoError(t, err)
+}
+
+func unsuspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
+	t.Helper()
+	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), id, suspension.System)
+	require.NoError(t, err)
+}
+
 func TestSuspendedWorkspaceDeliversItsStanding(t *testing.T) {
-	env := testhelper.Setup(t)
-	tick := attentionReceiver(t, env, nil)
+	env := testhelper.SetupAtFixturesNow(t)
+	tick := attentionObserver(t, env, fixtures.WebhookJcAttentionID)
 	require.Empty(t, tick())
-	start := env.FixturesNow().UTC().Truncate(time.Second)
-	env.SuspendWorkspace(t.Context(), fixtures.AcmeID, start)
+	start := env.FixturesNow()
+	suspendWorkspace(t, env, fixtures.JcAttentionID) // the suspension opening and lifting an attention episode is what the test checks
 	deliveries := tick()
-	d := deliveryFor(t, deliveries, events.NameAttentionOpened, "workspaceSuspended", testhelper.ID(fixtures.AcmeID))
+	d := deliveryFor(t, deliveries, events.NameAttentionOpened, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
 	require.Equal(t, "workspace", d.Data.Object.Type)
-	require.Equal(t, testhelper.ID(fixtures.AcmeID), d.Data.Object.ID)
-	require.True(t, start.Equal(d.Data.StartedAt))
+	require.Equal(t, testhelper.ID(fixtures.JcAttentionID), d.Data.Object.ID)
+	require.True(t, start.UTC().Truncate(time.Microsecond).Equal(d.Data.StartedAt), "the episode began at the suspension")
 	require.Nil(t, d.Data.ResolvedAt)
-	env.UnsuspendWorkspace(t.Context(), fixtures.AcmeID)
+	unsuspendWorkspace(t, env, fixtures.JcAttentionID) // lifting it closes the episode: the transition is what the test checks
 	deliveries = tick()
-	d = deliveryFor(t, deliveries, events.NameAttentionResolved, "workspaceSuspended", testhelper.ID(fixtures.AcmeID))
-	require.True(t, start.Equal(d.Data.StartedAt))
+	d = deliveryFor(t, deliveries, events.NameAttentionResolved, "workspaceSuspended", testhelper.ID(fixtures.JcAttentionID))
+	require.True(t, start.UTC().Truncate(time.Microsecond).Equal(d.Data.StartedAt), "the episode keeps the moment it began")
 	require.NotNil(t, d.Data.ResolvedAt)
 }
 
 func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
 	now := env.FixturesNow()
-	tick := attentionReceiver(t, env, func() { env.SuspendWorkspace(ctx, fixtures.AcmeID, now) })
+	tick := attentionReceiverOf(t, env, fixtures.ThawingID, fixtures.WebhookThawingID, nil)
 	require.Empty(t, tick(), "subscription begins during suspension")
 
-	s := env.DB.Scoped(fixtures.AcmeID)
-	for _, id := range []int64{fixtures.HoldAcmeLapsedID, fixtures.HoldAcmeSecondLapsedID} {
-		env.ExtendHold(ctx, fixtures.AcmeID, id, now.Add(time.Hour))
-	}
+	s := env.DB.Scoped(fixtures.ThawingID)
+	// The fixture holds apply inside their window: the clock moves there between two observations.
+	clock.Set(now.Add(-testhelper.StaffHoldWindowAgo))
 	deliveries := tick()
-	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.AcmeID))
+	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "staffHold", testhelper.ID(fixtures.ThawingID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
-	require.Equal(t, testhelper.ID(fixtures.AcmeID), opened.Data.Object.ID)
+	require.Equal(t, testhelper.ID(fixtures.ThawingID), opened.Data.Object.ID)
 	require.True(t, now.UTC().Truncate(time.Second).AddDate(0, 0, -3).Equal(opened.Data.StartedAt), "the older hold began the episode")
 	require.Nil(t, opened.Data.ResolvedAt)
 
 	h := testhelper.Module[*holds.Holds](env)
-	_, err := h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldAcmeSecondLapsedKey})
+	// test writes: clearing the later hold, then the older one, and the episode staying open until the last is what the test asserts.
+	_, err := h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldThawingSecondKey})
 	require.NoError(t, err)
 	require.Empty(t, tick(), "the later hold still applies")
-	_, err = h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey})
+	_, err = h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldThawingFirstKey})
 	require.NoError(t, err)
 	deliveries = tick()
-	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.AcmeID))
+	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "staffHold", testhelper.ID(fixtures.ThawingID))
 	require.True(t, opened.Data.StartedAt.Equal(resolved.Data.StartedAt))
 	require.NotNil(t, resolved.Data.ResolvedAt)
 }
@@ -138,6 +170,7 @@ func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	tick := attentionReceiver(t, env, nil)
 	require.Empty(t, tick())
 	renew := func() {
+		// test writes: renewing a lapsed hold, and extending an active one, is the operation under test: it opens a new episode, or keeps the start.
 		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), env.DB.Scoped(fixtures.AcmeID), holds.SetInput{
 			Key: fixtures.HoldAcmeLapsedKey, SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: "Review pending", ExpiresAt: clock.Now().Add(time.Hour)},
 		})

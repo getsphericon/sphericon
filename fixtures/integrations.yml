@@ -307,8 +307,9 @@
   created_at: '{{daysAgo 15}}'
   updated_at: '{{daysAgo 15}}'
 
-# Telegram bots (ADR 0074): two kept ones of Acme and one of Globex, none the default of its
-# Channel. `env.AcmeTelegram` adds Acme's bot to the fake Bot API, and `env.AcmeSecondTelegram`
+# Telegram bots (ADR 0074): two kept ones of Acme and one of Globex. Acme's first is the default of
+# its Channel (a merge tag and the tracker issue start links for it); the others are not, and the
+# Workspace Nobot has a bot and no default. `env.AcmeTelegram` adds Acme's bot to the fake Bot API, and `env.AcmeSecondTelegram`
 # Acme's second one (no Binding), for a test that needs a bot besides the first; Globex's is not
 # in it, so only what never calls Telegram uses that one.
 - id: 7806 # fixture: IntegrationAcmeSecondTelegram
@@ -335,7 +336,7 @@
   preset: telegram
   params_encrypted: '{{ encrypt "{\"secret\":\"fixture-acme-webhook-secret\"}" }}'
   enabled: true
-  is_default: false
+  is_default: true
   workspace_id: 1
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
@@ -683,3 +684,2354 @@
   workspace_id: 20
   created_at: '{{daysAgo 80}}'
   updated_at: '{{hoursAgo 260}}'
+# Postless, PostlessSms and Lapsed: the Integrations.
+- id: 900100 # fixture: IntegrationPostlessDefault
+  revision: 1
+  ingest_key: omik_test_integrationpostlessdefault
+  name: Postless SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300 # fixture: IntegrationPostlessSmsTwilio
+  revision: 1
+  ingest_key: omik_test_integrationpostlesssmstwilio
+  name: Postless Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000900300\",\"secret\":\"fixturepostlesssmstwilioauthtoken900300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepostlesssmstwilioauthtoken900300\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 900300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400 # fixture: IntegrationLapsedDefault
+  revision: 1
+  ingest_key: omik_test_integrationlapseddefault
+  name: Lapsed SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Lapsed\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 900400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quiet: an email and a Telegram Integration (no SMS one), for the overview's channel rows.
+- id: 970002 # fixture: IntegrationQuietSMTP
+  revision: 1
+  ingest_key: omik_test_integrationquietsmtp
+  name: Quiet SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@quiet.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 970002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970003 # fixture: IntegrationQuietTelegram
+  revision: 1
+  ingest_key: omik_test_integrationquiettelegram
+  name: Quiet bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\",\"bot_id\":9700,\"username\":\"quiet_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-quiet-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 970002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quota's two Integrations: the default SMTP one and an SES one (outbound_messages.yml sends through both).
+- id: 975000 # fixture: IntegrationQuotaDefault
+  revision: 1
+  ingest_key: omik_test_integrationquotadefault
+  name: Quota SMTP relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@quota.test\",\"fromName\":\"Quota\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 975000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+- id: 975001 # fixture: IntegrationQuotaSes
+  revision: 1
+  ingest_key: omik_test_integrationquotases
+  name: Quota Amazon SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTA\",\"from\":\"hello@quota.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quota-ses-events\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 975000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Inboxes' Test inbox, the one its captured messages (captured_messages.yml) went to.
+- id: 975040 # fixture: IntegrationInboxesInbox
+  revision: 1
+  ingest_key: omik_test_integrationinboxesinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 975040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reach and Controlled: the Integrations.
+- id: 904000 # fixture: IntegrationReachDefault
+  revision: 1
+  ingest_key: omik_test_integrationreachdefault
+  name: Reach SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.reach.test\",\"fromName\":\"Reach\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100 # fixture: IntegrationControlledDefault
+  revision: 1
+  ingest_key: omik_test_integrationcontrolleddefault
+  name: Controlled SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.controlled.test\",\"fromName\":\"Controlled\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904101 # fixture: IntegrationControlledTelegram
+  revision: 1
+  ingest_key: omik_test_integrationcontrolledtelegram
+  name: Controlled bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000000000\",\"bot_id\":7904,\"username\":\"controlled_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-controlled-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: the Integrations.
+- id: 901000 # fixture: IntegrationNobotDefault
+  revision: 1
+  ingest_key: omik_test_integrationnobotdefault
+  name: Nobot SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Nobot\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 901001 # fixture: IntegrationNobotTelegram
+  revision: 1
+  ingest_key: omik_test_integrationnobottelegram
+  name: Nobot bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\",\"bot_id\":7901,\"username\":\"nobot_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-nobot-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen, Doomed and Razed: the Integrations.
+- id: 902000 # fixture: IntegrationFrozenDefault
+  revision: 1
+  ingest_key: omik_test_integrationfrozendefault
+  name: Frozen SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.frozen.test\",\"fromName\":\"Frozen\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100 # fixture: IntegrationDoomedDefault
+  revision: 1
+  ingest_key: omik_test_integrationdoomeddefault
+  name: Doomed SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.doomed.test\",\"fromName\":\"Doomed\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902101 # fixture: IntegrationDoomedGeneric
+  revision: 1
+  ingest_key: omik_test_integrationdoomedgeneric
+  name: Doomed relay (generic Preset)
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay-doomed.example.com\",\"port\":587,\"from\":\"hello@mail.doomed.test\"}" }}'
+  preset: generic
+  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200 # fixture: IntegrationRazedDefault
+  revision: 1
+  ingest_key: omik_test_integrationrazeddefault
+  name: Razed SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.razed.test\",\"fromName\":\"Razed\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902201 # fixture: IntegrationRazedInbox
+  revision: 1
+  ingest_key: omik_test_integrationrazedinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch, Muted, Patient and Inflight: the Integrations.
+- id: 903100 # fixture: IntegrationDispatchDefault
+  revision: 1
+  ingest_key: omik_test_integrationdispatchdefault
+  name: Dispatch SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.dispatch.test\",\"fromName\":\"Dispatch\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903101 # fixture: IntegrationDispatchMailgun
+  revision: 1
+  ingest_key: omik_test_integrationdispatchmailgun
+  name: Mailgun relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"smtp.mailgun.example\",\"port\":587,\"from\":\"hello@mail.dispatch.test\"}" }}'
+  preset: mailgun
+  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903102 # fixture: IntegrationDispatchSes
+  revision: 1
+  ingest_key: omik_test_integrationdispatchses
+  name: Amazon SES (disabled)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.dispatch.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:dispatch-ses-events\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903200 # fixture: IntegrationMutedDefault
+  revision: 1
+  ingest_key: omik_test_integrationmuteddefault
+  name: Muted SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.muted.test\",\"fromName\":\"Muted\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400 # fixture: IntegrationPatientDefault
+  revision: 1
+  ingest_key: omik_test_integrationpatientdefault
+  name: Patient SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.patient.test\",\"fromName\":\"Patient\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903300 # fixture: IntegrationInflightDefault
+  revision: 1
+  ingest_key: omik_test_integrationinflightdefault
+  name: Inflight SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.inflight.test\",\"fromName\":\"Inflight\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Silenced's Integration, stopped by its provider (integration_provider_state.yml).
+- id: 930301 # fixture: IntegrationSilencedStopped
+  revision: 1
+  ingest_key: omik_test_integrationsilencedstopped
+  name: IntegrationSilencedStopped
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@kept.integrationsilencedstopped.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 930300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Resting's Integration, disabled.
+- id: 930501 # fixture: IntegrationRestingDisabled
+  revision: 1
+  ingest_key: omik_test_integrationrestingdisabled
+  name: IntegrationRestingDisabled
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@kept.integrationrestingdisabled.test\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 930500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postmaster, Retired, Refused, Strained, Benched and Presetless: the Integrations.
+- id: 980020 # fixture: IntegrationPostmaster
+  revision: 1
+  ingest_key: omik_test_integrationpostmaster
+  name: Postmaster SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.postmaster.test\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 980020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980030 # fixture: IntegrationRetiredDefault
+  revision: 1
+  ingest_key: omik_test_integrationretireddefault
+  name: Retired SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.retired.test\"}" }}'
+  preset: generic
+  enabled: true
+  is_default: true
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980031 # fixture: IntegrationRetiredRelay
+  revision: 1
+  ingest_key: omik_test_integrationretiredrelay
+  name: Retired Mailgun relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.retired.test\"}" }}'
+  preset: mailgun
+  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  enabled: true
+  is_default: false
+  discarded_at: '{{daysAgo 5}}'
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980032 # fixture: IntegrationRetiredSms
+  revision: 1
+  ingest_key: omik_test_integrationretiredsms
+  name: Retired Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000002\",\"secret\":\"fixtureretiredtwilioauthtoken0001\",\"from\":\"+15017250605\",\"callbacks_set\":true}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980040 # fixture: IntegrationRefusedDefault
+  revision: 1
+  ingest_key: omik_test_integrationrefuseddefault
+  name: Refused SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.refused.test\"}" }}'
+  preset: generic
+  enabled: true
+  is_default: true
+  workspace_id: 980040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980041 # fixture: IntegrationRefusedRelay
+  revision: 1
+  ingest_key: omik_test_integrationrefusedrelay
+  name: Refused Mailgun relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.refused.test\"}" }}'
+  preset: mailgun
+  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 980040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980050 # fixture: IntegrationStrainedDefault
+  revision: 1
+  ingest_key: omik_test_integrationstraineddefault
+  name: Strained SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.strained.test\"}" }}'
+  preset: generic
+  enabled: true
+  is_default: true
+  max_per_day: 1
+  workspace_id: 980050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980080 # fixture: IntegrationBenchedDisabledBot
+  revision: 1
+  ingest_key: omik_test_integrationbencheddisabledbot
+  name: Benched disabled bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched980080000000000000\",\"bot_id\":980080,\"username\":\"benched_980080_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-benched-980080-webhook-secret\"}" }}'
+  enabled: false
+  is_default: true
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980081 # fixture: IntegrationBenchedBot
+  revision: 1
+  ingest_key: omik_test_integrationbenchedbot
+  name: Benched bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched980081000000000000\",\"bot_id\":980081,\"username\":\"benched_980081_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-benched-980081-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980100 # fixture: IntegrationPresetlessDefault
+  revision: 1
+  ingest_key: omik_test_integrationpresetlessdefault
+  name: Presetless SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.presetless.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 980100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay's Integrations: the default sends without a limit; each other is the one a Broadcast names, with the
+# limit, the provider ceiling or the stop its test needs (the Integration an unlimited default would hide).
+- id: 920000 # fixture: IntegrationBcRelayDefault
+  revision: 1
+  ingest_key: omik_test_integrationbcrelaydefault
+  name: BcRelay SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920001 # fixture: IntegrationBcRelayMailgun
+  revision: 1
+  ingest_key: omik_test_integrationbcrelaymailgun
+  name: Mailgun bcrelay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"smtp.mailgun.example\",\"port\":587,\"from\":\"hello@mail.bcrelay.test\"}" }}'
+  preset: mailgun
+  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920002 # fixture: IntegrationBcRelayOff
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayoff
+  name: Stopped bcrelay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: false
+  is_default: false
+  max_per_second: 2
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920003 # fixture: IntegrationBcRelaySlow1
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayslow1
+  name: BcRelay 1 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920004 # fixture: IntegrationBcRelaySlow2
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayslow2
+  name: BcRelay 2 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 2
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920005 # fixture: IntegrationBcRelaySlow40
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayslow40
+  name: BcRelay 40 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 40
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920006 # fixture: IntegrationBcRelayDaily
+  revision: 1
+  ingest_key: omik_test_integrationbcrelaydaily
+  name: BcRelay 86400 per day
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_day: 86400
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920007 # fixture: IntegrationBcRelayFast
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayfast
+  name: BcRelay 100 per second, 4 by the provider
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 100
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920008 # fixture: IntegrationBcRelayCeilProvider
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayceilprovider
+  name: BcRelay provider ceiling 4
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920009 # fixture: IntegrationBcRelayCeilBoth
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayceilboth
+  name: BcRelay 10 per second, 1 by the provider
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 10
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920200 # fixture: IntegrationBcThrottleDefault
+  revision: 1
+  ingest_key: omik_test_integrationbcthrottledefault
+  name: BcThrottle SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 1
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920300 # fixture: IntegrationBcPacerDefault
+  revision: 1
+  ingest_key: omik_test_integrationbcpacerdefault
+  name: BcPacer SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcpacer.test\",\"fromName\":\"BcPacer\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 2
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920400 # fixture: IntegrationBcCap1Default
+  revision: 1
+  ingest_key: omik_test_integrationcap1default
+  name: BcCap1 SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap1.test\",\"fromName\":\"BcCap1\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920420 # fixture: IntegrationBcCap2Default
+  revision: 1
+  ingest_key: omik_test_integrationcap2default
+  name: BcCap2 SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920421 # fixture: IntegrationBcCap2Slow1
+  revision: 1
+  ingest_key: omik_test_integrationcap2slow1
+  name: BcCap2 1 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap2.test\",\"fromName\":\"BcCap2\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920440 # fixture: IntegrationBcCap2SpentDefault
+  revision: 1
+  ingest_key: omik_test_integrationbccap2spentdefault
+  name: BcCap2Spent SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcbccap2spent.test\",\"fromName\":\"BcCap2Spent\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920460 # fixture: IntegrationBcCap3Default
+  revision: 1
+  ingest_key: omik_test_integrationcap3default
+  name: BcCap3 SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap3.test\",\"fromName\":\"BcCap3\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920480 # fixture: IntegrationBcCap100Default
+  revision: 1
+  ingest_key: omik_test_integrationcap100default
+  name: BcCap100 SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920481 # fixture: IntegrationBcCap100Slow1
+  revision: 1
+  ingest_key: omik_test_integrationcap100slow1
+  name: BcCap100 1 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bccap100.test\",\"fromName\":\"BcCap100\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced, Pacer, Capped and Gone: the Integrations.
+- id: 910100 # fixture: IntegrationPacedDefault
+  revision: 1
+  ingest_key: omik_test_integrationpaceddefault
+  name: Paced SMTP Default
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910101 # fixture: IntegrationPacedTwo
+  revision: 1
+  ingest_key: omik_test_integrationpacedtwo
+  name: Paced SMTP Two
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 2
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910102 # fixture: IntegrationPacedOne
+  revision: 1
+  ingest_key: omik_test_integrationpacedone
+  name: Paced SMTP One
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910103 # fixture: IntegrationPacedFast
+  revision: 1
+  ingest_key: omik_test_integrationpacedfast
+  name: Paced SMTP Fast
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Paced\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 10000
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300 # fixture: IntegrationPacerSms
+  revision: 1
+  ingest_key: omik_test_integrationpacersms
+  name: Pacer Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000910300\",\"secret\":\"fixturepacertwilioauthtoken910300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepacertwilioauthtoken910300\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 4
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910301 # fixture: IntegrationPacerTelegram
+  revision: 1
+  ingest_key: omik_test_integrationpacertelegram
+  name: Pacer bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\",\"bot_id\":910301,\"username\":\"pacer_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-pacer-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 2
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200 # fixture: IntegrationCappedDefault
+  revision: 1
+  ingest_key: omik_test_integrationcappeddefault
+  name: Capped SMTP Default
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Capped\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 1
+  workspace_id: 910200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910302 # fixture: IntegrationPacerFreeTelegram
+  revision: 1
+  ingest_key: omik_test_integrationpacerfreetelegram
+  name: Pacer free bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\",\"bot_id\":910302,\"username\":\"pacer_free_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-pacer-free-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400 # fixture: IntegrationGoneDefault
+  revision: 1
+  ingest_key: omik_test_integrationgonedefault
+  name: Gone Default
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910401 # fixture: IntegrationGoneRelayDisabled
+  revision: 1
+  ingest_key: omik_test_integrationgonerelaydisabled
+  name: Gone RelayDisabled
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910402 # fixture: IntegrationGoneRelayArchived
+  revision: 1
+  ingest_key: omik_test_integrationgonerelayarchived
+  name: Gone RelayArchived
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Gone\"}" }}'
+  enabled: true
+  is_default: false
+  discarded_at: '2026-01-02 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910403 # fixture: IntegrationGoneTelegram
+  revision: 1
+  ingest_key: omik_test_integrationgonetelegram
+  name: Gone bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\",\"bot_id\":910403,\"username\":\"gone_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-gone-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  discarded_at: '2026-01-02 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910404 # fixture: IntegrationGoneSes
+  revision: 1
+  ingest_key: omik_test_integrationgoneses
+  name: Gone SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:gone-ses-events\"}" }}'
+  enabled: true
+  is_default: false
+  discarded_at: '2026-01-02 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats (workspace 950012): its default Telegram bot, which the Contacts' chats are bound to.
+- id: 950012 # fixture: IntegrationChatsTelegram
+  revision: 1
+  ingest_key: omik_test_integrationchatstelegram
+  name: Chats bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot00000000000\",\"bot_id\":950012,\"username\":\"chats_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-chats-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Limits (workspace 950041): the Provider limit per day of its two Integrations.
+- id: 950041 # fixture: IntegrationLimitsRoomy
+  revision: 1
+  ingest_key: omik_test_integrationlimitsroomy
+  name: Roomy relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.limits.test\",\"port\":25,\"from\":\"hello@limits.test\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_day: 1000
+  workspace_id: 950041
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950042 # fixture: IntegrationLimitsSpent
+  revision: 1
+  ingest_key: omik_test_integrationlimitsspent
+  name: Spent relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay2.limits.test\",\"port\":25,\"from\":\"hello@limits.test\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_day: 1
+  workspace_id: 950041
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bygone (workspace 950042): an SES Integration deleted ten days ago.
+- id: 950043 # fixture: IntegrationBygoneSes
+  revision: 1
+  ingest_key: omik_test_integrationbygoneses
+  name: Amazon SES (deleted)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIABYGONE\",\"from\":\"hello@bygone.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:bygone-ses-events\"}" }}'
+  enabled: true
+  is_default: false
+  discarded_at: '{{daysAgo 10}}'
+  workspace_id: 950042
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 10}}'
+# Quotas (workspace 950043): SES Integrations whose own limit is below what the provider reports.
+- id: 950044 # fixture: IntegrationQuotasPerSecond
+  revision: 1
+  ingest_key: omik_test_integrationquotaspersecond
+  name: Amazon SES (5 per second)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAS\",\"from\":\"hello@quotas.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-ses-events\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 5
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950045 # fixture: IntegrationQuotasPerDay
+  revision: 1
+  ingest_key: omik_test_integrationquotasperday
+  name: Amazon SES (1000 per day)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAD\",\"from\":\"hello@quotas.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-day-ses-events\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_day: 1000
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Compat (workspace 950044): an SES-compatible service at https://email.example.com, with the limits it requires.
+- id: 950046 # fixture: IntegrationCompatSes
+  revision: 1
+  ingest_key: omik_test_integrationcompatses
+  name: SES-compatible service
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"stored\",\"endpoint\":\"https://email.example.com\",\"from\":\"a@acme.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:compat-ses-events\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 1
+  max_per_day: 200
+  workspace_id: 950044
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unplugged (workspace 950045): a disabled Telegram bot.
+- id: 950047 # fixture: IntegrationUnpluggedTelegram
+  revision: 1
+  ingest_key: omik_test_integrationunpluggedtelegram
+  name: Unplugged bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot00000000\",\"bot_id\":950047,\"username\":\"unplugged_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-unplugged-webhook-secret\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 950045
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quotas (workspace 950043): an SES Integration whose own limits are both manual.
+- id: 950048 # fixture: IntegrationQuotasBoth
+  revision: 1
+  ingest_key: omik_test_integrationquotasboth
+  name: Amazon SES (5 per second, 1000 per day)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAB\",\"from\":\"hello@quotas.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-both-ses-events\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 5
+  max_per_day: 1000
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomOptIn: the default email Integration its Contact is mailed through.
+- id: 950060 # fixture: IntegrationDomOptinDefault
+  revision: 1
+  ingest_key: omik_test_integrationdomoptin
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.domoptin.test\",\"port\":25,\"from\":\"hello@domoptin.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950062 # fixture: IntegrationDomCap1
+  revision: 1
+  ingest_key: omik_test_integrationdomcap1
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domcap1.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950063 # fixture: IntegrationDomCap2
+  revision: 1
+  ingest_key: omik_test_integrationdomcap2
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domcap2.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950063
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950064 # fixture: IntegrationDomCap1Day2
+  revision: 1
+  ingest_key: omik_test_integrationdomcap1day2
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domcap1day2.test\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_day: 2
+  workspace_id: 950064
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950065 # fixture: IntegrationDomCap2Sec1
+  revision: 1
+  ingest_key: omik_test_integrationdomcap2sec1
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domcap2sec1.test\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 1
+  workspace_id: 950065
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950066 # fixture: IntegrationDomNoCap
+  revision: 1
+  ingest_key: omik_test_integrationdomnocap
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domnocap.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950066
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950067 # fixture: IntegrationDomInboxCap
+  revision: 1
+  ingest_key: omik_test_integrationdominboxcap
+  name: Relay
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950067
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950068 # fixture: IntegrationDomInboxLimit
+  revision: 1
+  ingest_key: omik_test_integrationdominboxlimit
+  name: Relay
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  max_per_day: 2
+  workspace_id: 950068
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Acme: the limited relays the Provider limit tests send through by name (providerlimit_test.go, route_test.go, sendcap_test.go).
+- id: 950070 # fixture: IntegrationAcmeLimitS2
+  revision: 1
+  ingest_key: omik_test_integrationacmelimits2
+  name: Limited relay S2
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 2
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950071 # fixture: IntegrationAcmeLimitS1
+  revision: 1
+  ingest_key: omik_test_integrationacmelimits1
+  name: Limited relay S1
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950072 # fixture: IntegrationAcmeLimitD2
+  revision: 1
+  ingest_key: omik_test_integrationacmelimitd2
+  name: Limited relay D2
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_day: 2
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950073 # fixture: IntegrationAcmeLimitS1D2
+  revision: 1
+  ingest_key: omik_test_integrationacmelimits1d2
+  name: Limited relay S1D2
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  max_per_day: 2
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950074 # fixture: IntegrationAcmeLimitS10
+  revision: 1
+  ingest_key: omik_test_integrationacmelimits10
+  name: Limited relay S10
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 10
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950069 # fixture: IntegrationDomRoute
+  revision: 1
+  ingest_key: omik_test_integrationdomroute
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domroute.test\"}" }}'
+  enabled: true
+  is_default: true
+  max_per_second: 4
+  workspace_id: 950069
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap1: its SMS Integration (Twilio) (sms_test.go).
+- id: 950080 # fixture: IntegrationDomCap1Sms
+  revision: 1
+  ingest_key: omik_test_integrationdomcap1sms
+  name: Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950080\",\"secret\":\"fixturedomcap1twilioauthtoken950080\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomcap1twilioauthtoken950080\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950090 # fixture: IntegrationDomWindowOpen
+  revision: 1
+  ingest_key: omik_test_integrationdomwindowopen
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindowopen.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950100 # fixture: IntegrationDomWindowOpenSms
+  revision: 1
+  ingest_key: omik_test_integrationdomwindowopensms
+  name: Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950100\",\"secret\":\"fixturedomwindowopentwilioauthtoken950100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindowopentwilioauthtoken950100\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950091 # fixture: IntegrationDomWindow820
+  revision: 1
+  ingest_key: omik_test_integrationdomwindow820
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindow820.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950101 # fixture: IntegrationDomWindow820Sms
+  revision: 1
+  ingest_key: omik_test_integrationdomwindow820sms
+  name: Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950101\",\"secret\":\"fixturedomwindow820twilioauthtoken950101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindow820twilioauthtoken950101\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950092 # fixture: IntegrationDomWindowLate
+  revision: 1
+  ingest_key: omik_test_integrationdomwindowlate
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindowlate.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950102 # fixture: IntegrationDomWindowLateSms
+  revision: 1
+  ingest_key: omik_test_integrationdomwindowlatesms
+  name: Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950102\",\"secret\":\"fixturedomwindowlatetwilioauthtoken950102\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindowlatetwilioauthtoken950102\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950093 # fixture: IntegrationDomTelegram
+  revision: 1
+  ingest_key: omik_test_integrationdomtelegram
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domtelegram.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950103 # fixture: IntegrationDomTelegramBot
+  revision: 1
+  ingest_key: omik_test_integrationdomtelegrambot
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\",\"bot_id\":9503,\"username\":\"domtelegram_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-domtelegram-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ceiling, Throttled, Overcap, Allowance and Metered: the Integrations.
+- id: 946100 # fixture: IntegrationCeilingDefault
+  revision: 1
+  ingest_key: omik_test_integrationceilingdefault
+  name: Ceiling SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.ceiling.test\",\"fromName\":\"Ceiling\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 946100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946200 # fixture: IntegrationThrottledDefault
+  revision: 1
+  ingest_key: omik_test_integrationthrottleddefault
+  name: Throttled SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.throttled.test\",\"fromName\":\"Throttled\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946300 # fixture: IntegrationOvercapDefault
+  revision: 1
+  ingest_key: omik_test_integrationovercapdefault
+  name: Overcap SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.overcap.test\",\"fromName\":\"Overcap\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946401 # fixture: IntegrationAllowanceDefault
+  revision: 1
+  ingest_key: omik_test_integrationallowancedefault
+  name: Allowance SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.allowance.test\",\"fromName\":\"Allowance\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 946400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946402 # fixture: IntegrationAllowanceSes
+  revision: 1
+  ingest_key: omik_test_integrationallowanceses
+  name: Allowance SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.allowance.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:allowance-ses-events\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 946400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946501 # fixture: IntegrationMeteredDefault
+  revision: 1
+  ingest_key: omik_test_integrationmetereddefault
+  name: Metered SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.metered.test\",\"fromName\":\"Metered\"}" }}'
+  max_per_second: 14
+  max_per_day: 50000
+  enabled: true
+  is_default: true
+  workspace_id: 946500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946502 # fixture: IntegrationMeteredSes
+  revision: 1
+  ingest_key: omik_test_integrationmeteredses
+  name: Metered SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.metered.test\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:metered-ses-events\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 946500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Acme: an enabled SES Integration of its own (the fixture one is disabled), which the Test send of a draft Broadcast goes through; the hooks tests read its receipts.
+- id: 946601 # fixture: IntegrationAcmeSesLive
+  revision: 1
+  ingest_key: omik_test_integrationacmeseslive
+  name: Amazon SES (live)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
+  preset: ses
+  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 946900 # fixture: IntegrationOddregionDefault
+  revision: 1
+  ingest_key: omik_test_integrationoddregiondefault
+  name: Oddregion SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.oddregion.test\",\"fromName\":\"Oddregion\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 946900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946991 # fixture: IntegrationHollowInbox
+  revision: 1
+  ingest_key: omik_test_integrationhollowinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 946990
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946992 # fixture: IntegrationHollowArchived
+  revision: 1
+  ingest_key: omik_test_integrationhollowarchived
+  name: Hollow SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.hollow.test\",\"fromName\":\"Hollow\"}" }}'
+  discarded_at: '{{daysAgo 5}}'
+  enabled: true
+  is_default: false
+  workspace_id: 946990
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947100 # fixture: IntegrationCrackedDefault
+  revision: 1
+  ingest_key: omik_test_integrationcrackeddefault
+  name: Cracked SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.cracked.test\",\"fromName\":\"Cracked\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 947100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947801 # fixture: IntegrationHoldingDefault
+  revision: 1
+  ingest_key: omik_test_integrationholdingdefault
+  name: Holding SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.holding.test\",\"fromName\":\"Holding\"}" }}'
+  max_per_day: 1
+  enabled: true
+  is_default: true
+  workspace_id: 947800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947901 # fixture: IntegrationHistoricDefault
+  revision: 1
+  ingest_key: omik_test_integrationhistoricdefault
+  name: Historic SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947902 # fixture: IntegrationHistoricNamed
+  revision: 1
+  ingest_key: omik_test_integrationhistoricnamed
+  name: Historic SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.historic.test\",\"fromName\":\"Historic\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947951 # fixture: IntegrationArchivingDefault
+  revision: 1
+  ingest_key: omik_test_integrationarchivingdefault
+  name: Archiving SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.archiving.test\",\"fromName\":\"Archiving\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 947950
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: a Workspace that texts a confirmed Contact through a Twilio Integration, plain and limited to one text a day (outboundmessages sms and frequencycap tests).
+- id: 955100 # fixture: IntegrationDmTexterSms
+  revision: 1
+  ingest_key: omik_test_integrationdmtextersms
+  name: DmTexter Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955100\",\"secret\":\"fixturedmtextertwilioauthtoken955100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedmtextertwilioauthtoken955100\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 955100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950081 # fixture: IntegrationDmTexterSmsDay1
+  revision: 1
+  ingest_key: omik_test_integrationdmtexterday1
+  name: DmTexter Twilio, one text a day
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955101\",\"secret\":\"fixturedmtexterday1twilioauthtoken955101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedmtexterday1twilioauthtoken955101\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_day: 1
+  workspace_id: 955100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmSuspended: its email Integration (outboundmessages_test.go).
+- id: 955200 # fixture: IntegrationDmSuspended
+  revision: 1
+  ingest_key: omik_test_integrationdmsuspended
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@dmsuspended.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 955200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: its Test inbox (which holds the Captured messages) and an SMTP Integration (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorInbox
+  revision: 1
+  ingest_key: omik_test_sxcursorinbox
+  name: SxCursor test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 944100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 944102 # fixture: SxCursorSmtp
+  revision: 1
+  ingest_key: omik_test_sxcursorsmtp
+  name: SxCursor SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@example.com\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 944100
+  created_at: '{{daysAgo 11}}'
+  updated_at: '{{daysAgo 11}}'
+# InRazedAll: its integrations rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+  revision: 1
+  name: 'Mailpit (dev SMTP)'
+  channel: 'email'
+  provider: 'smtp'
+  config_encrypted: 'AZnMUwZyDSvkXGfGBnWEcnvxDiDc9dEdqWEOFB6F6Vl40dHGNaZOQ8a37eliVUjFE6TLxwtWOp1D3ECSZgLhX6SyBmFXpFhLUXZJB/Yw+lsJwcz+CiPqSDy/Dtay9KZLWNmv/JCOwZ6q5lf6Zse0zB3auqNv'
+  ingest_key: 'omik_test_integrationacmedefault-inrazedall'
+  enabled: true
+  is_default: true
+  workspace_id: 985000
+- id: 985001
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+  revision: 1
+  name: 'Amazon SES (disabled)'
+  channel: 'email'
+  provider: 'ses'
+  config_encrypted: 'AZnMUwaTkHTMuc+0u74iFG4fLUTpi+5jBH365c7qUgPsU7zSb/N95VgnwdeoefxNKdSCov0gM4pQulE4uJFbb2IqEqlHpUDg+WrSoJYM9wvVltQ5Nv4yjr907djlWhuoiH+aFdIwjxjeDP5nAO01FW8='
+  preset: 'ses'
+  params_encrypted: 'AZnMUwb7OdEisGXFF8RpHNji8NTydnF9zrBIAsZOMvl0x2kVAhIAY4xPCpO+VjAIrebvxWWV2S6NIru0h4RYyqK9dOhik3R3EwJC8JQyq/a6mp4Yq3P5VwJaSQFWmL2dureM'
+  ingest_key: 'omik_test_integrationacmeses-inrazedall'
+  enabled: false
+  is_default: false
+  workspace_id: 985000
+- id: 985002
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 5}}'
+  discarded_at: '{{daysAgo 5}}'
+  revision: 1
+  name: 'Test inbox (archived)'
+  channel: 'email'
+  provider: 'inbox'
+  config_encrypted: 'AZnMUwZ9leyvRdtuH/45WjLJJL/qLGA5Eb5JtT5gOzBSY2M='
+  ingest_key: 'omik_test_integrationacmeinboxarchived-inrazedall'
+  enabled: true
+  is_default: false
+  workspace_id: 985000
+- id: 985003
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+  revision: 1
+  name: 'Acme bot'
+  channel: 'telegram'
+  provider: 'telegram'
+  config_encrypted: 'AZnMUwY9FhSmvVBszVkCQ5hJg4/rLrvZZGnFjLuCRi/99Y/XaxGH/wceCkwpgc7Dvv4hDezlftA4lsB2w/c7C/+0v4c4fuKiofuNoKjfXj4X5l/vVKN3YV+0MGoqtithpExE33XmzabhSHXORboiS8Cd7l5InHG9pECrPtk6hSYw'
+  preset: 'telegram'
+  params_encrypted: 'AZnMUwZk8qqOlsaP5p6QkttDP40EJjQm5y8BF9o87Q1akINeyguqzDseiWFpt/rH2yj9Ii4xspxbHhy6Qo1L4dS3qogrA0DQOg=='
+  ingest_key: 'omik_test_integrationacmetelegram-inrazedall'
+  enabled: true
+  is_default: true
+  workspace_id: 985000
+# InQuietArchived: its integrations rows (copies of Quiet's, see its Workspace row).
+- id: 988100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  name: 'Quiet SMTP'
+  channel: 'email'
+  provider: 'smtp'
+  config_encrypted: 'AZnMUwZvRxTEL1yBrge0woUOi0hXXQlf/FicfJtkusHc43lxQz+Tqe6hUG2XCP+NhHm2aSTg6b5oOGmjnxpaGPp6f6QTLtiw/tn9D7cpkwWpyqVv6r17wdM='
+  ingest_key: 'omik_test_integrationquietsmtp-quiet'
+  enabled: true
+  is_default: false
+  workspace_id: 988100
+- id: 988101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  name: 'Quiet bot'
+  channel: 'telegram'
+  provider: 'telegram'
+  config_encrypted: 'AZnMUwbtpwIQMMcyOv7YvH96Wrp2Vk0TqZXnWqHDS2UBruW9YYQwGQPOiXfRBqBxYqFTNOZOw4tzUiF2zxziYegBRhIZft779XHfkGNfscFzwIBVohsysPzlofP0hgDMVsSd7z3nlxol1VxYl8o/XMn+qyryVX6neAhjGZrAWrkLUg=='
+  preset: 'telegram'
+  params_encrypted: 'AZnMUwadAgWpGXyZn5eT94cuXUd9Fs081v8YbCKw4XN5rIIjyA4n+5rDwTuaT2CQgMJ2y3s6IS6o9nsQio7VZzDPQwV4ZbqF6Pg='
+  ingest_key: 'omik_test_integrationquiettelegram-quiet'
+  enabled: true
+  is_default: false
+  workspace_id: 988100
+# JcPostlessObserved: the email Integration that makes the missing postal address an item to observe.
+- id: 928000 # fixture: IntegrationJcPostlessObservedDefault
+  revision: 1
+  ingest_key: omik_test_integrationjcpostlessobserveddefault
+  name: Jc postless observed SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.postless.test\",\"fromName\":\"Postless\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcDrained: the default email Integration.
+- id: 928010 # fixture: IntegrationJcDrainedDefault
+  revision: 1
+  ingest_key: omik_test_integrationjcdrained
+  name: Jc drained SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc drained\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: its Twilio Integrations (one account, three ways to send from it) and its email Integration.
+- id: 928020 # fixture: IntegrationJcSmsNumber
+  revision: 1
+  ingest_key: omik_test_integrationjcsmsnumber
+  name: Jc sms Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928021 # fixture: IntegrationJcSmsService
+  revision: 1
+  ingest_key: omik_test_integrationjcsmsservice
+  name: Jc sms Twilio service
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"MG00000000000000000000000000928021\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928022 # fixture: IntegrationJcSmsKey
+  revision: 1
+  ingest_key: omik_test_integrationjcsmskey
+  name: Jc sms Twilio key
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928022\",\"secret\":\"fixturejcsmskeysecret928022\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928023 # fixture: IntegrationJcSmsEmail
+  revision: 1
+  ingest_key: omik_test_integrationjcsmsemail
+  name: Jc sms SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jc sms\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindow: its Twilio Integration.
+- id: 928030 # fixture: IntegrationJcWindowSms
+  revision: 1
+  ingest_key: omik_test_integrationjcwindowsms
+  name: Jc window Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928030\",\"secret\":\"fixturejcwindowtwilioauthtoken928030\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcwindowtwilioauthtoken928030\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: its Twilio Integration.
+- id: 928040 # fixture: IntegrationJcWindowAutoSms
+  revision: 1
+  ingest_key: omik_test_integrationjcwindowautosms
+  name: Jc window auto Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928040\",\"secret\":\"fixturejcwindowautotwilioauthtoken928040\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcwindowautotwilioauthtoken928040\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRelayFrozen: the default Integration, sending without a limit.
+- id: 938060 # fixture: IntegrationOrRelayFrozenDefault
+  revision: 1
+  ingest_key: omik_test_integrationorrelayfrozendefault
+  name: OrRelayFrozen SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.orrelayfrozen.test\",\"fromName\":\"OrRelayFrozen\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay: the Integrations the Broadcasts that pace at rates which do not divide a second name (3, 7 and 1000 a second: the step is rounded).
+- id: 938101 # fixture: IntegrationBcRelayRate3
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate3
+  name: BcRelay 3 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 3
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938102 # fixture: IntegrationBcRelayRate7
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate7
+  name: BcRelay 7 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 7
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938103 # fixture: IntegrationBcRelayRate1000
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate1000
+  name: BcRelay 1000 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1000
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrSms: the Twilio Integration of its draft Automation's text Step, whose account env.OrSmsTwilio adds to the fake Twilio.
+- id: 938081 # fixture: IntegrationOrSmsTwilio
+  revision: 1
+  ingest_key: omik_test_integrationorsmstwilio
+  name: OrSms Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938081\",\"secret\":\"fixtureorsmstwilioauthtoken938081\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixtureorsmstwilioauthtoken938081\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 938080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcTrack: its default email Integration.
+- id: 928200 # fixture: IntegrationJcTrackDefault
+  revision: 1
+  ingest_key: omik_test_integrationjctrack
+  name: JcTrack SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcTrack\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcNoTrack: its default email Integration.
+- id: 928210 # fixture: IntegrationJcNoTrackDefault
+  revision: 1
+  ingest_key: omik_test_integrationjcnotrack
+  name: JcNoTrack SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcNoTrack\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcAttention: its default email Integration.
+- id: 928220 # fixture: IntegrationJcAttentionDefault
+  revision: 1
+  ingest_key: omik_test_integrationjcattention
+  name: JcAttention SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"JcAttention\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: an SMS Integration that texts from an alphanumeric sender ID through an API key (TestATwilioRefusalOfAnAlphanumericSenderFailsThatMessageOnly).
+- id: 928024 # fixture: IntegrationJcSmsAlpha
+  revision: 1
+  ingest_key: omik_test_integrationjcsmsalpha
+  name: Jc sms alphanumeric
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928024\",\"secret\":\"fixturejcsmskeysecret928024\",\"from\":\"Jc Shop\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcCap: its SMS Integration.
+- id: 928230 # fixture: IntegrationJcCapNumber
+  revision: 1
+  ingest_key: omik_test_integrationjccapnumber
+  name: Jc cap Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928230\",\"secret\":\"fixturejccaptwilioauthtoken928230\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejccaptwilioauthtoken928230\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 928230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the default email Integration, the Twilio one a text Step names (account AC00000000000000000000000000938202) and the Telegram one a
+# Telegram Step names (bot 9382, Liam's chat bound to it in bindings.yml); env.OrScenariosTwilio and env.OrScenariosTelegram add their accounts to the fakes.
+- id: 938201 # fixture: IntegrationOrScenariosDefault
+  revision: 1
+  ingest_key: omik_test_integrationorscenariosdefault
+  name: OrScenarios SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938202 # fixture: IntegrationOrScenariosSms
+  revision: 1
+  ingest_key: omik_test_integrationorscenariossms
+  name: OrScenarios Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938202\",\"secret\":\"fixtureorscenariostwilioauthtoken938202\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixtureorscenariostwilioauthtoken938202\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938203 # fixture: IntegrationOrScenariosTelegram
+  revision: 1
+  ingest_key: omik_test_integrationorscenariostelegram
+  name: OrScenarios bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\",\"bot_id\":9382,\"username\":\"orscenarios_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-orscenarios-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay: Integrations limited to 6, 13, 99, 250 and 999 per second, which with BcRelay's others (1, 2, 3, 7, 40, 1000) are the rates the pacing property rounds a step by (plan_test.go).
+- id: 933560 # fixture: IntegrationBcRelayRate6
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate6
+  name: BcRelay 6 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 6
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933561 # fixture: IntegrationBcRelayRate13
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate13
+  name: BcRelay 13 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 13
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933562 # fixture: IntegrationBcRelayRate99
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate99
+  name: BcRelay 99 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 99
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933563 # fixture: IntegrationBcRelayRate250
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate250
+  name: BcRelay 250 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 250
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933564 # fixture: IntegrationBcRelayRate999
+  revision: 1
+  ingest_key: omik_test_integrationbcrelayrate999
+  name: BcRelay 999 per second
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcrelay.test\",\"fromName\":\"BcRelay\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 999
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: a disabled email Integration, which the draft of AutomationOrScenariosDisabledDraft names in its last email step (route_test.go).
+- id: 933555 # fixture: IntegrationOrScenariosDisabled
+  revision: 1
+  ingest_key: omik_test_integrationorscenariosdisabled
+  name: OrScenarios SMTP (disabled)
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"OrScenarios\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtAttnHeld: its email Integration, disabled: nothing sends through it, so the Broadcast is held and the Automation cannot send.
+- id: 919100 # fixture: IntegrationJtAttnHeldRelay
+  revision: 1
+  ingest_key: omik_test_integrationjtattnheldrelay
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
+  enabled: false
+  is_default: true
+  workspace_id: 919100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram: its default bot (bot A) and a second bot (bot B), as the fake Bot API (env.JtTelegram, env.JtTelegramB) knows them.
+- id: 919400 # fixture: IntegrationJtTelegramBotA
+  revision: 1
+  ingest_key: omik_test_integrationjttelegrambota
+  name: JtTelegram bot A
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\",\"bot_id\":9194,\"username\":\"jttelegram_a_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jttelegram-a-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919401 # fixture: IntegrationJtTelegramBotB
+  revision: 1
+  ingest_key: omik_test_integrationjttelegrambotb
+  name: JtTelegram bot B
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\",\"bot_id\":9195,\"username\":\"jttelegram_b_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jttelegram-b-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: its default email Integration, for the Automations that send an email besides the Telegram text.
+- id: 919402 # fixture: IntegrationJtTelegramMail
+  revision: 1
+  ingest_key: omik_test_integrationjttelegrammail
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConfirmer: its default email Integration, which sends its confirmation emails. SqTwilio: its Twilio account reached by an API key.
+- id: 974030 # fixture: IntegrationSqConfirmerEmail
+  revision: 1
+  ingest_key: omik_test_integrationsqconfirmeremail
+  name: Sq confirmer SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Sq confirmer\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974010 # fixture: IntegrationSqTwilio
+  revision: 1
+  ingest_key: omik_test_integrationsqtwilio
+  name: Sq Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000974010\",\"api_key_sid\":\"SK00000000000000000000000000974011\",\"secret\":\"fixturesqtwilioapikeysecret974011\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturesqtwilioauthtoken974010\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 974010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je held: its default email Integration.
+- id: 913000 # fixture: IntegrationJeHeldDefault
+  revision: 1
+  ingest_key: omik_test_integrationjeheld
+  name: Je held SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je held\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 913000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913010 # fixture: IntegrationJeInboxDefault
+  revision: 1
+  ingest_key: omik_test_integrationjeinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 913010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je dated: its default email Integration.
+- id: 913020 # fixture: IntegrationJeDatedDefault
+  revision: 1
+  ingest_key: omik_test_integrationjedated
+  name: Je dated SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je dated\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je new york: its default email Integration.
+- id: 913030 # fixture: IntegrationJeNewYorkDefault
+  revision: 1
+  ingest_key: omik_test_integrationjenewyork
+  name: Je new york SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je new york\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je berlin: its default email Integration.
+- id: 913040 # fixture: IntegrationJeBerlinDefault
+  revision: 1
+  ingest_key: omik_test_integrationjeberlin
+  name: Je berlin SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Je berlin\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 913040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWaitUntil: its default email Integration.
+- id: 922000 # fixture: IntegrationJlWaitUntilDefault
+  revision: 1
+  ingest_key: omik_test_integrationjlwaituntil
+  name: Jl wait until SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"Jl wait until\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTg Workspaces: their Telegram bots, as env.JlTelegram adds them to the fake Bot API: the bot id is the Integration id, the username jl_fixture_bot_<id>,
+# the token <id>:AAfixturetokenjlbot0000000000000000, the webhook secret fixture-jl-webhook-secret-<id> and the ingest key omik_test_integrationjltelegram<id>.
+- id: 922101 # fixture: IntegrationJlTgBobBotA
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922101
+  name: Jl bot 922101
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922101,\"username\":\"jl_fixture_bot_922101\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922101\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922102 # fixture: IntegrationJlTgBobBotB
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922102
+  name: Jl bot 922102
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922102,\"username\":\"jl_fixture_bot_922102\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922102\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922110 # fixture: IntegrationJlTgBothBotsBotA
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922110
+  name: Jl bot 922110
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922110,\"username\":\"jl_fixture_bot_922110\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922110\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922111 # fixture: IntegrationJlTgBothBotsBotB
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922111
+  name: Jl bot 922111
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922111,\"username\":\"jl_fixture_bot_922111\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922111\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 922110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922120 # fixture: IntegrationJlTgCarolBotA
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922120
+  name: Jl bot 922120
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922120,\"username\":\"jl_fixture_bot_922120\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922120\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922121 # fixture: IntegrationJlTgCarolBotB
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922121
+  name: Jl bot 922121
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922121,\"username\":\"jl_fixture_bot_922121\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922121\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922130 # fixture: IntegrationJlTgTwoChatsBot
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922130
+  name: Jl bot 922130
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922130,\"username\":\"jl_fixture_bot_922130\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922130\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922140 # fixture: IntegrationJlTgVisitorBot
+  revision: 1
+  ingest_key: omik_test_integrationjltelegram922140
+  name: Jl bot 922140
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922140,\"username\":\"jl_fixture_bot_922140\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922140\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgBob: its default email Integration, for the Automation that sends an email besides the Telegram text.
+- id: 922103 # fixture: IntegrationJlTgBobMail
+  revision: 1
+  ingest_key: omik_test_integrationjltgbobmail
+  name: Relay
+  channel: email
+  provider: smtp
+  preset: generic
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

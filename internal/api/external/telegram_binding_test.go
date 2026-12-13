@@ -187,9 +187,10 @@ func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T)
 	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactCarolID)}, boundContacts)
 }
 
+// Nobot has a Telegram bot and no default one.
 func TestStartLinkRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.NobotID, apitokens.ScopeContactsWrite))
 	issueOn := func(contactID int64, integrationID *int64) error {
 		in := &externalapi.IssueTelegramStartLinkInput{}
 		if integrationID != nil {
@@ -198,10 +199,10 @@ func TestStartLinkRefusals(t *testing.T) {
 		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
 		return err
 	}
-	email := int64(fixtures.IntegrationAcmeDefaultID)
+	email := int64(fixtures.IntegrationNobotDefaultID)
 
-	noBot := issueOn(fixtures.ContactBobID, nil)
-	notABot := issueOn(fixtures.ContactBobID, &email)
+	noBot := issueOn(fixtures.ContactNobotID, nil)
+	notABot := issueOn(fixtures.ContactNobotID, &email)
 	noContact := issueOn(999999, nil)
 
 	testhelper.ExternalRefusal(t, noBot, http.StatusBadRequest, "no default Telegram integration")

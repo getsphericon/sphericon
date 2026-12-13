@@ -12,7 +12,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -32,7 +31,8 @@ func waitUntilEnv(t *testing.T, at time.Time) (*testhelper.TestEnv, *testhelper.
 }
 
 // enrollInWaitUntil enrolls the Contact in AutomationJobsWaitUntil on its Trigger, the Event
-// occurring at the clock's moment, and returns its one Enrollment.
+// occurring at the clock's moment, and returns its one Enrollment. Only the test whose subject is
+// the entry into the Wait until uses it; the others start from AutomationRunJlWaitUntilLiam.
 func enrollInWaitUntil(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) int64 {
 	t.Helper()
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
@@ -61,6 +61,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
 	fs := &fakeSender{}
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+	// test writes: the entry is the operation under test: the Wait until computes its due moment, records it and queues its job as the Enrollment reaches it.
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 
 	reached := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -97,18 +98,18 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
 }
 
-// A Contact with no time zone waits for 9:00 in the Workspace time zone.
+// A Contact with no time zone waits for 9:00 in the Workspace time zone (Bea of JeBerlin, a Workspace in Berlin).
 func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 	berlin := zoneOf(t, "Europe/Berlin")
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, berlin))
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	ws, err := acme.Workspace(ctx)
+	// test writes: the entry is the operation under test: the Wait until computes its due moment in the zone of the Workspace as the Enrollment reaches it.
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeBerlinID), automations.OnEventInput{
+		ContactID: fixtures.ContactJeBerlinBeaID,
+		Event:     automations.Event{Action: triggerOf(t, env, fixtures.AutomationJeBerlinWaitUntilID), OccurredAt: clock.Now()},
+	})
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetTimezone(ctx, acme, new(ws.Revision), "Europe/Berlin")
-	require.NoError(t, err)
-
-	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactAliceID)
+	runID := enrollmentOf(t, env, fixtures.AutomationJeBerlinWaitUntilID, fixtures.ContactJeBerlinBeaID)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	require.NotNil(t, run.ResumeAt)
@@ -116,24 +117,28 @@ func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 }
 
 // The due moment is computed once: a Contact's time zone changed during the wait does not move it,
-// and the Enrollment goes on at the moment it was due in the zone it had.
+// and the Enrollment goes on at the moment it was due in the zone it had. Liam of JlWaitUntil stands on
+// the Wait until since Friday 18:00 in New York, due Monday 09:00 there (AutomationRunJlWaitUntilLiam).
 func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
 	fs := &fakeSender{}
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
-	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
-	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
+	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
+	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
 
-	updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{TimeZone: patch.Set("Asia/Tokyo")})
-	clock.Set(time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork))
+	held := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJlWaitUntilLiamID)
+	// test writes: the change of the Contact's time zone during the wait is the operation under test: it must not move the due moment.
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
+	require.NoError(t, err)
+	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)
 
 	records := stepRecordsOf(t, env, runID)
 	require.NotEmpty(t, records)
-	assert.Equal(t, due, records[0].DueAt, "the due moment stayed as it was computed")
-	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "the Enrollment went on at Monday 9:00 in New York")
+	assert.WithinDuration(t, monday, *records[0].DueAt, 0, "the due moment stayed as it was computed")
+	assert.Equal(t, []string{fixtures.ContactJlWaitUntilLiamEmail}, fs.recipients(), "the Enrollment went on at Monday 9:00 in New York")
 }
 
 // An exit Event recorded during a Wait until ends the Enrollment there, as anywhere else.
@@ -141,11 +146,12 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
-	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
+	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
 	clock.Set(time.Date(2027, time.January, 16, 10, 0, 0, 0, newYork))
 
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{
-		ContactID: fixtures.ContactLiamID,
+	// test writes: the exit Event during the wait is the operation under test: it ends the Enrollment on the Wait until.
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), automations.OnEventInput{
+		ContactID: fixtures.ContactJlWaitUntilLiamID,
 		Event:     automations.Event{Action: "job_wait_until_left", OccurredAt: clock.Now()},
 	})
 	require.NoError(t, err)
@@ -162,13 +168,14 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 // Erasing the Contact during a Wait until removes its queued job with it.
 func TestErasingTheContactDuringAWaitUntilRemovesTheQueuedJob(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
-	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
-	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
+	env, _ := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
+	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
 	waitJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	require.Equal(t, []map[string]any{waitJob}, queued)
 
-	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLiamID)})
+	// test writes: the Erasure during the wait is the operation under test: it removes the Wait until's queued job with the Contact.
+	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWaitUntilID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactJlWaitUntilLiamID)})
 	require.NoError(t, err)
 
 	left := queuedSteps(t, env)

@@ -22,15 +22,24 @@ const (
 // claimFor runs an empty claim of an SMS to number under the Frequency cap's locks.
 func claimFor(t *testing.T, env *testhelper.TestEnv, number string) func() error {
 	t.Helper()
+	return claimIn(t, env, fixtures.GlobexID, number)
+}
+
+// claimIn is claimFor in the Workspace ws.
+func claimIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string) func() error {
+	t.Helper()
 	return func() error {
-		return testhelper.Module[*frequencycap.Module](env).Within(t.Context(), env.DB.Scoped(fixtures.GlobexID),
+		return testhelper.Module[*frequencycap.Module](env).Within(t.Context(), env.DB.Scoped(ws),
 			frequencycap.Claim{Channel: channels.SMS, Destinations: []string{number}},
 			func(*ent.DestinationLocked, frequencycap.Standings) error { return nil })
 	}
 }
 
-func lockOf(number string) int64 {
-	return postgres.DestinationKey(frequencycap.LockKind, fixtures.GlobexID, string(channels.SMS), number)
+func lockOf(number string) int64 { return lockIn(fixtures.GlobexID, number) }
+
+// lockIn is lockOf in the Workspace ws.
+func lockIn(ws int64, number string) int64 {
+	return postgres.DestinationKey(frequencycap.LockKind, ws, string(channels.SMS), number)
 }
 
 // A country's row outranks the Channel's for a number of that country, and a row with no maximum
@@ -38,10 +47,9 @@ func lockOf(number string) int64 {
 // another country still waits for its own under the Channel's cap.
 func TestARowOfACountryWithNoMaximumRemovesTheCapForItsNumbers(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	env.Unscoped.FrequencyCap.UpdateOneID(fixtures.FrequencyCapGlobexGermanyID).ClearMaxMessages().ClearPeriodMinutes().ExecX(t.Context())
 
-	berlin := env.RunBesideKey(t, lockOf(berlinNumber), claimFor(t, env, berlinNumber))
-	boston := env.QueueBehindKey(t, lockOf(bostonNumber), testhelper.Writer{Name: "boston", Run: claimFor(t, env, bostonNumber)})
+	berlin := env.RunBesideKey(t, lockIn(fixtures.DomUncappedID, berlinNumber), claimIn(t, env, fixtures.DomUncappedID, berlinNumber))
+	boston := env.QueueBehindKey(t, lockIn(fixtures.DomUncappedID, bostonNumber), testhelper.Writer{Name: "boston", Run: claimIn(t, env, fixtures.DomUncappedID, bostonNumber)})
 
 	require.NoError(t, berlin)
 	require.NoError(t, boston["boston"])

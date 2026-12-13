@@ -22,10 +22,12 @@ func TestAnAddressInAnotherCaseIsTheSameAccount(t *testing.T) {
 
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace", Email: "Grace@Example.com", Password: siteapi.NewOptString("grace-password-1"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	_, err = env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace", Email: "grace@EXAMPLE.com", Password: siteapi.NewOptString("grace-password-2"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 

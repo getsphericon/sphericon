@@ -81,3 +81,27 @@
   workspace_id: 20
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its join domains rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+  domain: 'inrazedall.acme.com'
+  token: 'sphericon-join=acme-verified-token-inrazedall'
+  verified_at: '{{daysAgo 30}}'
+  last_checked_at: '{{daysAgo 1}}'
+  workspace_id: 985000
+# JtJoin: jtjoin.test verified, eu.jtjoin.test pending (internal/jobs join_domain_test.go).
+- id: 919300 # fixture: JoinDomainJtJoinVerified
+  domain: jtjoin.test
+  token: 'sphericon-join=jtjoin-verified-token'
+  verified_at: '{{daysAgo 30}}'
+  last_checked_at: '{{daysAgo 1}}'
+  workspace_id: 919300
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 919301 # fixture: JoinDomainJtJoinPending
+  domain: eu.jtjoin.test
+  token: 'sphericon-join=jtjoin-pending-token'
+  workspace_id: 919300
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

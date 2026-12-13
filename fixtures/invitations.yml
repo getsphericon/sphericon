@@ -194,3 +194,13 @@
   expires_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# InRazedAll: its invitations rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  email: 'invited+inrazedall@acme.test'
+  role: 'member'
+  token_hash: '55303ef897b66ae618bfc3ea0fd63ae9566f03329dee9cce562307dadbc62458'
+  expires_at: '{{daysAhead 7}}'
+  invited_by: 1
+  workspace_id: 985000

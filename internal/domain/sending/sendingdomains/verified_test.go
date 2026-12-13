@@ -89,18 +89,16 @@ func TestDKIMKeysQueryError(t *testing.T) {
 func TestDKIMKeysBrokenKeyMaterial(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	cipher := env.Cipher
+	keyBreak := env.DB.Scoped(fixtures.DomKeyBreakID)
 
 	// Ciphertext that does not decrypt under the workspace cipher.
-	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted("not-a-ciphertext").ExecX(ctx)
-	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@"+fixtures.SendingDomainVerifiedDomain)
+	// test writes: a stored key that is no ciphertext is the input refused here, and the shared fixtures cannot hold one: the re-encryption tests sweep every sealed column and stop on it
+	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainKeyNotSealedID).SetDkimPrivateKeyEncrypted("not-a-ciphertext").ExecX(ctx)
+	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, keyBreak, "hi@"+fixtures.SendingDomainKeyNotSealedDomain)
 	require.ErrorContains(t, err, "decrypt dkim key")
 
 	// Decrypts fine but is not a PEM private key.
-	sealed, err := cipher.Encrypt([]byte("definitely not PEM"))
-	require.NoError(t, err)
-	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDkimPrivateKeyEncrypted(sealed).ExecX(ctx)
-	_, err = testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@"+fixtures.SendingDomainVerifiedDomain)
+	_, err = testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, keyBreak, "hi@"+fixtures.SendingDomainKeyNotPEMDomain)
 	assert.ErrorContains(t, err, "parse dkim key")
 }
 

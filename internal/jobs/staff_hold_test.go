@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -25,9 +24,9 @@ func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outbound
 	return outboundmessages.New(env.Bus, holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), resolver, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 }
 
-func setHold(t *testing.T, env *testhelper.TestEnv, expires time.Time) {
-	t.Helper()
-	env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, expires)
+// holdWindow is a moment inside the window of the fixture Staff holds, when Acme and Dispatch are frozen.
+func holdWindow(env *testhelper.TestEnv) time.Time {
+	return env.FixturesNow().Add(-testhelper.StaffHoldWindowAgo)
 }
 
 // A hold mid-Broadcast pauses it with its remaining recipients still pending, nobody is
@@ -40,12 +39,12 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	mod := heldMod(env, clock, resolvingTo(fs))
 
 	ids := []int64{
-		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID),
-		env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID),
+		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchAliceID),
+		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchCarolID),
 	}
 	require.NoError(t, deliverRecipient(ctx, env, mod, ids[0]))
 
-	setHold(t, env, clock.Now().Add(time.Hour))
+	clock.Set(holdWindow(env)) // inside the window of the fixture Staff holds: Acme is frozen
 	err := deliverRecipient(ctx, env, mod, ids[1])
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
@@ -53,28 +52,24 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	pending := stillPending(ctx, env.Unscoped, ids[1])
 	assert.True(t, pending, "the recipient is neither failed nor consumed")
 	sentBeforeTheHold := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentBeforeTheHold)
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentBeforeTheHold)
 
-	clock.Advance(2 * time.Hour)
+	clock.Set(env.FixturesNow()) // the fixture holds have lapsed
 	retryErr := deliverRecipient(ctx, env, mod, ids[1])
 	require.NoError(t, retryErr, "the retry goes through with no one clearing anything")
 	pending = stillPending(ctx, env.Unscoped, ids[1])
 	assert.False(t, pending)
 	sent := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail, fixtures.ContactCarolEmail}, sent)
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail, fixtures.ContactDispatchCarolEmail}, sent)
 }
 
 func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	clock := testhelper.NewClock(time.Now())
+	clock := testhelper.NewClock(holdWindow(env))
 	fs := &fakeSender{}
 
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	enrolled := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).
-		OnlyX(ctx)
-	setHold(t, env, clock.Now().Add(time.Hour))
+	enrolled := env.Unscoped.AutomationRun.GetX(ctx, standingOn(t, env, fixtures.AutomationHoldDemoEnrolledID, fixtures.ContactHoldDemoID))
 
 	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs)), clock.Now)
 	ran := env.RunNextStep(t, held)
@@ -88,7 +83,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	assert.Equal(t, []map[string]any{firstStepJob}, queued, "the same step is queued again")
 	assert.Empty(t, fs.sent)
 
-	clock.Advance(2 * time.Hour)
+	clock.Set(env.FixturesNow()) // the fixture holds have lapsed
 	env.RunQueuedSteps(t, held)
 	sent := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactHoldDemoEmail}, sent, "the step sends once the hold has lapsed")

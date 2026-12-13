@@ -49,6 +49,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.FooterText
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a BrandKit is the subject
 			_, err := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFooterText(value).Save(ctx)
 			return err
 		},
@@ -60,6 +61,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Broadcast is the subject
 			_, err := s.Broadcast().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
@@ -71,6 +73,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), lo.FromPtr(row.FirstName)
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Contact is the subject
 			_, err := s.Contact().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFirstName(value).Save(ctx)
 			return err
 		},
@@ -82,6 +85,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a CustomField is the subject
 			_, err := s.CustomField().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
@@ -93,6 +97,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a EmailTemplate is the subject
 			_, err := s.EmailTemplate().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
@@ -104,6 +109,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Integration is the subject
 			_, err := s.Integration().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
@@ -115,6 +121,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Segment is the subject
 			_, err := s.Segment().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
@@ -126,6 +133,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.URL
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a WebhookEndpoint is the subject
 			_, err := s.WebhookEndpoint().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableURL(value).Save(ctx)
 			return err
 		},
@@ -244,6 +252,7 @@ func TestTheTenantEditAtARevision(t *testing.T) {
 
 // renameWorkspace renames the Workspace of s at revision, its miss told as errGone or errStale.
 func renameWorkspace(ctx context.Context, s *ent.Scoped, revision int64, name string) error {
+	// test writes: the edit at a revision of the scope's own Workspace is the subject
 	_, err := s.EditWorkspaceAt(new(revision)).Refusing(errGone, errStale).SetName(name).Save(ctx)
 	return err
 }
@@ -278,7 +287,9 @@ func TestATenantEditThatSetsNothingWritesNothing(t *testing.T) {
 	s := env.DB.Scoped(acme)
 	before := lo.Must(s.Workspace(ctx))
 
+	// test writes: an edit of the scope's own Workspace that sets nothing is the subject
 	_, current := s.EditWorkspaceAt(new(before.Revision)).Refusing(errGone, errStale).Save(ctx)
+	// test writes: an edit of the scope's own Workspace over a stale revision is the subject
 	_, stale := s.EditWorkspaceAt(new(before.Revision-1)).Refusing(errGone, errStale).Save(ctx)
 	after := lo.Must(s.Workspace(ctx))
 

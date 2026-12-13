@@ -14,8 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -58,7 +60,13 @@ func (h *harness) clearHold(t *testing.T, key string) bool {
 
 func (h *harness) listHolds(t *testing.T) []serviceapi.HoldResource {
 	t.Helper()
-	list, err := h.holdClient(t).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: acme})
+	return h.listHoldsOf(t, acme)
+}
+
+// listHoldsOf is listHolds of another Workspace.
+func (h *harness) listHoldsOf(t *testing.T, workspace serviceapi.EntityId) []serviceapi.HoldResource {
+	t.Helper()
+	list, err := h.holdClient(t).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	return list.Items
 }
@@ -90,7 +98,7 @@ func TestAHoldFreezesSendingAndClearingItResumes(t *testing.T) {
 
 	h.clearHold(t, "k1")
 	remaining := h.listHolds(t)
-	assert.Empty(t, remaining)
+	assert.Empty(t, remaining, "the cleared hold is gone")
 	h.sendOnAPI(t, "after@example.com")
 }
 
@@ -106,7 +114,8 @@ func TestSettingTheSameHoldTwiceIsHarmlessAndRenewingMovesItsExpiry(t *testing.T
 	h.requireHeld(t, "renewed@example.com")
 	items := h.listHolds(t)
 	require.Equal(t, []string{"k1"}, holdKeys(items))
-	assert.WithinDuration(t, h.clock.Now().Add(time.Hour), time.Time(items[0].ExpiresAt), time.Second)
+	k1, _ := lo.Find(items, func(hold serviceapi.HoldResource) bool { return hold.Key == "k1" })
+	assert.WithinDuration(t, h.clock.Now().Add(time.Hour), time.Time(k1.ExpiresAt), time.Second)
 }
 
 func TestAHoldPastItsExpiryIsIgnoredAtOnceWithNoCleanup(t *testing.T) {
@@ -125,14 +134,14 @@ func TestAHoldPastItsExpiryIsIgnoredAtOnceWithNoCleanup(t *testing.T) {
 }
 
 func TestASecondHoldKeepsSendingFrozenAfterTheFirstIsCleared(t *testing.T) {
-	h := newHarness(t)
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeSecondLapsedID, h.clock.Now().Add(time.Hour))
+	h := newHarnessInHoldWindow(t)
 
 	h.clearHold(t, fixtures.HoldAcmeLapsedKey)
 	h.requireHeld(t, "still@example.com")
-
 	h.clearHold(t, fixtures.HoldAcmeSecondLapsedKey)
+	h.requireHeld(t, "still@example.com")
+
+	h.clearHold(t, fixtures.HoldAcmeThirdLapsedKey)
 	h.sendOnAPI(t, "free@example.com")
 }
 
@@ -176,19 +185,19 @@ func TestTheMaximumExpiryIsConfigurable(t *testing.T) {
 // beside the Staff holds while the Workspace is deleted, and restoring lifts it alone.
 func TestAHoldListReportsThePendingDeletionOfADeletedWorkspace(t *testing.T) {
 	h := newHarness(t)
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
-	discardedAt := h.clock.Now().Add(-time.Hour).UTC().Truncate(time.Second)
-	h.env.DeleteWorkspace(t, fixtures.AcmeID, discardedAt)
+	doomedHeld := testhelper.EID[serviceapi.EntityId](fixtures.DoomedHeldID)
 
-	items := h.listHolds(t)
-	require.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldAcmeLapsedKey}, holdKeys(items))
+	items := h.listHoldsOf(t, doomedHeld)
+	require.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldDoomedHeldReviewKey}, holdKeys(items))
 	assert.Equal(t, string(holdreason.WorkspacePendingDeletion), items[0].ReasonCode)
 
-	h.env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(t.Context())
-	})
-	items = h.listHolds(t)
-	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, holdKeys(items))
+	// the restore ending the pending-deletion hold is what the test checks
+	require.NoError(t, h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		_, err := workspacesunchecked.New(h.env.Bus, h.clock.Now).RestoreIn(t.Context(), tx, fixtures.DoomedHeldID, events.CLIStaff())
+		return err
+	}))
+	items = h.listHoldsOf(t, doomedHeld)
+	assert.Equal(t, []string{fixtures.HoldDoomedHeldReviewKey}, holdKeys(items))
 }
 
 func TestHoldsOfAnUnknownWorkspaceAreNotFound(t *testing.T) {
@@ -247,8 +256,7 @@ func TestEveryChangingSetRenewalAndClearIsRecordedUnderTheCredentialsName(t *tes
 }
 
 func TestWithoutALicenseHoldsFreezeNothing(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
-	env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
+	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
 	h := &harness{env: env}
 
 	h.sendOnAPI(t, "free@example.com")

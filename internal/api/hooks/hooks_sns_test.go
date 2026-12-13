@@ -294,11 +294,9 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 
 func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetEnabled(true).ExecX(t.Context())
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(t.Context())
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(address)},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
@@ -311,13 +309,13 @@ func TestSESRecognizesTheReceiptOfATestSendWithoutHeadersOrTags(t *testing.T) {
 	body := snsNotification(t, "test-receipt")
 	env, _ = setupPreviewHooks(t, testhelper.Committed(),
 		testhelper.DuringCustomerSend(func() {
-			earlyStatus = postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, body).Code
+			earlyStatus = postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body).Code
 		}))
 	sendSESPreview(t, env, "preview@example.com")
 	assert.GreaterOrEqual(t, earlyStatus, http.StatusInternalServerError)
 	// The receiver of this simulated Test send returns <test-1@sphericon.test>. SES then
 	// reports that assigned id alone in the signed identity notification.
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "test-receipt"))
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
 	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, "preview@example.com")
 	actions := deliveryActions(got)
@@ -346,7 +344,7 @@ func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 		Email: externalapi.NewOptEmailAddress("preview@example.com"),
 	}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "test-receipt"))
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
 	require.Equal(t, http.StatusOK, rec.Code)
 	got := failuresFor(t, env, "preview@example.com")
 	actions := deliveryActions(got)
@@ -361,7 +359,7 @@ func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 	sendSESPreview(t, env, "preview@example.com")
 	clock.Advance(1000 * 24 * time.Hour)
 
-	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, "test-receipt"))
+	rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, "test-receipt"))
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	got := failuresFor(t, env, "preview@example.com")
@@ -373,14 +371,15 @@ func TestSESRecognizesTheReceiptOfATestSendHoweverOld(t *testing.T) {
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
 	sendSESPreview(t, env, fixtures.ContactAliceEmail)
-	postNotice(t, env, "delivery")
-	postNotice(t, env, "delivery-unmatched")
-	postNotice(t, env, "hard-bounce")
+	for _, notice := range []string{"delivery", "delivery-unmatched", "hard-bounce"} {
+		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, snsNotification(t, notice))
+		require.Equal(t, http.StatusOK, rec.Code)
+	}
 	facts := failuresFor(t, env, fixtures.ContactAliceEmail)
 	actions := deliveryActions(facts)
 	require.Equal(t, []string{systemevent.EmailDelivered, systemevent.EmailDelivered, systemevent.EmailBounced}, actions)
 	assert.Equal(t, "ses-msg-unknown", facts[1].ProviderMessageID)
-	require.EqualValues(t, fixtures.OutboundMessageSesAliceID, facts[0].OutboundMessageID)
+	require.EqualValues(t, fixtures.OutboundMessageSesAliceLiveID, facts[0].OutboundMessageID)
 	require.False(t, facts[0].EmailRunAt.IsZero())
 	require.True(t, facts[1].EmailRunAt.IsZero())
 	require.Empty(t, facts[1].Surface)

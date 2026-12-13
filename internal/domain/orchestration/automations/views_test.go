@@ -57,6 +57,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), time.Now)
 	v := automations.NewViews(m)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
+	// test writes: the Create under test: its result warns of an email step whose Integration sends from a no-reply address
 	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
 		Name: "Senders", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(emailVia(&mailgun), emailVia(&smtp)),
 	})

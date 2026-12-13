@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"strings"
 	"testing"
-	"time"
 
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
@@ -334,17 +333,16 @@ func TestAConflictOnAFieldAnswers409UnderTheFieldAlikeOnBothSurfaces(t *testing.
 // on both surfaces: the outbound module refuses it and the error handler renders it.
 func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.SuspendWorkspace(t.Context(), fixtures.AcmeID, time.Now())
 	var site, ext answer
-	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
-	extClient := env.ExternalVia(t, env.ScopedBearer(t,
+	siteClient := env.SiteActorVia(t, fixtures.FrozenOwnerEmail, capture(&site))
+	extClient := env.ExternalVia(t, env.ScopedBearerFor(t, fixtures.FrozenID,
 		apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite), capture(&ext))
 
-	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
+	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
+		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	want := `{"code":"invalid_request","status":400,"title":"Bad Request","detail":"the message was not sent: sending is suspended for this workspace"}`

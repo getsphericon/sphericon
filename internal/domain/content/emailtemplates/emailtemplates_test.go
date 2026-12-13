@@ -64,6 +64,7 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
+	// test writes: Create is the operation under test
 	tpl, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "New", Subject: new("Hi")})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, tpl.WorkspaceID)
@@ -79,6 +80,7 @@ func TestCreateRefusesABlankName(t *testing.T) {
 			m := testhelper.Module[*emailtemplates.Module](env)
 			ctx := t.Context()
 
+			// test writes: the refused Create is the operation under test
 			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name})
 			require.ErrorIs(t, err, validation.ErrNameBlank)
 			blank, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
@@ -186,6 +188,7 @@ func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: Create is the save whose render the warnings come from
 	saved, err := testhelper.Module[*emailtemplates.Views](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID),
 		emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenBlocks})
 	require.NoError(t, err)
@@ -199,11 +202,9 @@ func TestUpdateOfTheSubjectAloneLintsTheStoredContent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	views := testhelper.Module[*emailtemplates.Views](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	created, err := views.Create(ctx, s, emailtemplates.CreateInput{Name: "Warned", Subject: new("Hi"), Doc: hiddenBlocks})
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.DomWarnedID)
 
-	saved, err := views.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
+	saved, err := views.Update(ctx, s, fixtures.TemplateWarnedID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
 	require.NoError(t, err)
 	assert.Equal(t, "Hello", saved.Template.Subject)
 	assert.Equal(t, []emailrender.Code{emailrender.CodeHiddenCharacters}, codes(saved.Warnings))
@@ -234,8 +235,7 @@ func TestLintWithoutAStyleTakesTheBrandKits(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := testhelper.Module[*emailtemplates.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	env.Unscoped.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetTextColor("#eeeeee").ExecX(ctx)
+	s := env.DB.Scoped(fixtures.DomPaleKitID)
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Pale","styles":{}}]}]`)
 	dark := emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",

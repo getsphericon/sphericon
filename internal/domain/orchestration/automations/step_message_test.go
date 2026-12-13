@@ -70,6 +70,7 @@ func version(t *testing.T, rest ...automationstep.Step) automationstep.Path {
 // saveVersion creates a draft Automation of Acme with the Steps.
 func saveVersion(t *testing.T, env *testhelper.TestEnv, steps automationstep.Path) error {
 	t.Helper()
+	// test writes: the Create under test: it checks the message tests of a Branch against the send Steps before it
 	_, err := testhelper.Module[*automations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		automations.CreateInput{Name: "Message tests", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
 	return err
@@ -136,6 +137,7 @@ func TestABranchTestingAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	b.Unknown = nil
 	branch.Payload = b
 	steps := automationstep.Root(emailStep(emailID), branch)
+	// test writes: the Create under test: a draft keeps a Branch without its unknown path
 	a, err := m.Create(ctx, s, automations.CreateInput{Name: "No unknown path", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
 	require.NoError(t, err, "a draft keeps a Branch without its unknown path")
 

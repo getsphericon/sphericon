@@ -181,12 +181,14 @@ func annotatedRows(raw []byte) (map[string]*yaml.Node, error) {
 // it was derived from. The plaintext is the literal argument of the hashing
 // template call (see credentialCall); a column holding a static hash yields nothing. A
 // column named with its table (file) is lifted from that table only: a Second factor's
-// secret_encrypted is a TOTP secret, a Webhook endpoint's is not.
+// secret_encrypted is a TOTP secret, an Identity secret's is the secret itself, a Webhook endpoint's
+// is neither.
 var credentialColumns = []struct{ column, suffix, table string }{
 	{"password_hash", "Password", ""},
 	{"secret_hash", "Secret", ""},
 	{"token_hash", "Token", ""},
 	{"secret_encrypted", "TotpSecret", "second_factors"},
+	{"secret_encrypted", "Secret", "identity_secrets"},
 	{"totp_secret_encrypted", "TotpSecret", ""},
 	{"code_hash", "Code", ""},
 	{"credential_id", "CredentialID", ""},

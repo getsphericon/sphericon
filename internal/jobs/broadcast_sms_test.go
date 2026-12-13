@@ -1,7 +1,6 @@
 package jobs_test
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
@@ -59,38 +58,31 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 
 // A Recipient frozen with a confirmed phone is checked again when its text is sent: one that lost
 // its phone, opted out or was suppressed since is Skipped with that reason, and the figures add up.
-// Lacuna's four confirmed phones are frozen: Ada's is cleared, the parked opt-out moves onto Bea's
-// and Cyd's lifted Suppression is re-opened before the sends.
+// JcSms's sending Broadcast holds four frozen recipients, each in the state its delivery must see: Ada
+// has no phone, Bea's phone is opted out of every text, Cyd's is suppressed and Dot's is clear.
 func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.LacunaTwilio(t)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	env.JcSmsTwilio(t)
+	id := int64(fixtures.BroadcastJcSmsNewsID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
-
-	ids, err := planAudience(ctx, env, mod, id)
-	require.NoError(t, err)
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).ClearPhone().ExecX(ctx)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaParkedID).SetDestination(fixtures.ContactLacunaBeaPhone).ExecX(ctx)
-	env.Unscoped.Suppression.UpdateOneID(fixtures.SuppressionLacunaCydLiftedID).ClearLiftedAt().ExecX(ctx)
+	ids := lo.Map([]int64{fixtures.ContactJcSmsAdaID, fixtures.ContactJcSmsBeaID, fixtures.ContactJcSmsCydID, fixtures.ContactJcSmsDotID},
+		func(contactID int64, _ int) int64 { return env.RecipientOf(ctx, id, contactID) })
 	for _, rid := range ids {
 		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
 
-	frozen := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).AllX(ctx)
-	frozenContacts := lo.Map(frozen, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
-	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID}, frozenContacts)
 	sent := env.Twilio.Messages()
 	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
-	assert.Equal(t, []string{fixtures.ContactLacunaDotPhone}, texted)
+	assert.Equal(t, []string{fixtures.ContactJcSmsDotPhone}, texted)
 	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).AllX(ctx)
 	reasons := lo.Associate(skipped, func(m *ent.OutboundMessage) (int64, skipreason.Reason) {
 		return lo.FromPtr(m.ContactID), lo.FromPtr(m.SkippedReason)
 	})
 	assert.Equal(t, map[int64]skipreason.Reason{
-		fixtures.ContactLacunaAdaID: skipreason.NoDestination,
-		fixtures.ContactLacunaBeaID: skipreason.UnsubscribedEverything,
-		fixtures.ContactLacunaCydID: skipreason.Suppressed,
+		fixtures.ContactJcSmsAdaID: skipreason.NoDestination,
+		fixtures.ContactJcSmsBeaID: skipreason.UnsubscribedEverything,
+		fixtures.ContactJcSmsCydID: skipreason.Suppressed,
 	}, reasons)
 	figures := figuresOf(t, env, id)
 	assert.Equal(t, broadcasts.Stats{Recipients: 4, Sent: 1, SingleZone: 1, Skipped: 3, SkippedBy: map[skipreason.Reason]int{
@@ -98,32 +90,18 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 	}}, figures)
 }
 
-// Bea's number got three Broadcast texts in the last day, at Lacuna's cap of three a day: the
+// Tess's number got three Broadcast texts three hours ago, at JcCap's cap of three a day: the
 // Greeting's Recipient for her is Skipped with frequency_cap, not texted (ADR 0137).
 func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.LacunaTwilio(t)
-	bea := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
-	integrationID := testhelper.Key(account.Integration.ID)
-	for i := range 3 {
-		res, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), outboundmessages.Request{
-			Ref:     outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsHelloID},
-			Key:     fmt.Sprintf("earlier:%d", i),
-			Contact: bea, Destination: *bea.Phone, IntegrationID: &integrationID,
-			Content: outboundmessages.SMSContent{Text: "Earlier news"},
-		})
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
-	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
+	env.JcCapTwilio(t)
+	id := int64(fixtures.BroadcastJcCapGreetingID)
 
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
-	sent := env.Twilio.Messages()
-	bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
-	assert.Equal(t, []string{"Earlier news", "Earlier news", "Earlier news"}, bodies, "only the earlier texts went out")
+	assert.Empty(t, env.Twilio.Messages(), "nothing is texted: the number is at its cap")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))
@@ -131,15 +109,13 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.FrequencyCap: 1}}, figures)
 }
 
-// Lacuna's four confirmed phones are paced.
+// Pacer's four confirmed phones are paced.
 func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.LacunaTwilio(t)
-	env.Unscoped.Integration.UpdateOneID(testhelper.Key(account.Integration.ID)).SetMaxPerSecond(4).ExecX(ctx)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	id := int64(fixtures.BroadcastPacerSmsHelloID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
-	s := env.DB.Scoped(fixtures.LacunaID)
+	s := env.DB.Scoped(fixtures.PacerID)
 
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)

@@ -9,9 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -29,11 +27,9 @@ func TestListLogFiltersByActionAndOrdersNewestFirst(t *testing.T) {
 
 	p, err := events.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.LogFilter{Action: "purchase"}, firstPage)
 	require.NoError(t, err)
-	expected := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.Action("purchase")).Order(event.ByCreatedAt(sql.OrderDesc()), event.ByID(sql.OrderDesc())).IDsX(t.Context())
 	ids := logIDs(p.Items)
-	require.NotEmpty(t, expected)
-	assert.Equal(t, expected, ids)
-	assert.Equal(t, 4, p.TotalItems, "purchases by Bob, Liam, Sophia and Matthew")
+	assert.Equal(t, []int64{fixtures.EventPurchaseLiamID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseBobID}, ids,
+		"Acme's four purchases, the newest first (Bob's anchor purchase is the oldest)")
 	for _, e := range p.Items {
 		assert.Equal(t, "purchase", e.Action)
 	}

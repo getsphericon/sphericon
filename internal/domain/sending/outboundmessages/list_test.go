@@ -1,7 +1,6 @@
 package outboundmessages_test
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -16,35 +15,42 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// listAllTransactional reads every page of the Workspace's Transactional messages.
+func listAllTransactional(t *testing.T, m *outboundmessages.Module, s *ent.Scoped) []*ent.OutboundMessage {
+	t.Helper()
+	var all []*ent.OutboundMessage
+	for number, pages := 1, 1; number <= pages; number++ {
+		page, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: number, PageSize: 100}, outboundmessages.TransactionalListFilter{})
+		require.NoError(t, err)
+		all = append(all, page.Items...)
+		pages = page.TotalPages
+	}
+	return all
+}
+
 func TestListTransactionalPagesOnlyTransactionalMessagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	// Every Transactional message of Acme, newest first; the fixtures hold more than two.
-	every := s.OutboundMessage().Query().AllX(t.Context())
-	transactional := lo.Filter(every, func(msg *ent.OutboundMessage, _ int) bool { return msg.Kind == outboundmessage.KindTransactional })
-	want := lo.Map(transactional, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
-	slices.Sort(want)
-	slices.Reverse(want)
-
-	all, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, outboundmessages.TransactionalListFilter{})
-	require.NoError(t, err)
-	kinds := lo.Map(all.Items, func(msg *ent.OutboundMessage, _ int) outboundmessage.Kind { return msg.Kind })
-	ids := lo.Map(all.Items, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
-	require.Equal(t, want, ids)
+	all := listAllTransactional(t, m, s)
+	kinds := lo.Map(all, func(msg *ent.OutboundMessage, _ int) outboundmessage.Kind { return msg.Kind })
+	ids := lo.Map(all, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
+	named := []int64{fixtures.OutboundMessageStaleClaimID, fixtures.OutboundMessageFailedID, fixtures.OutboundMessageSkippedID, fixtures.OutboundMessageWelcomeID}
+	listedNamed := lo.Filter(ids, func(id int64, _ int) bool { return lo.Contains(named, id) })
+	require.Equal(t, named, listedNamed, "the Transactional messages of Acme, newest first")
 	assert.Equal(t, []outboundmessage.Kind{outboundmessage.KindTransactional}, lo.Uniq(kinds))
+	assert.NotContains(t, ids, int64(fixtures.OutboundMessageGlobexID))
 	assert.IsDecreasing(t, ids)
 
-	// The total counts every message: the last one-message page is the oldest message.
-	last, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: all.TotalItems, PageSize: 1}, outboundmessages.TransactionalListFilter{})
+	// One message a page: the pages go newest to oldest, and the last holds the oldest message.
+	first, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: 1, PageSize: 1}, outboundmessages.TransactionalListFilter{})
 	require.NoError(t, err)
-	lastIDs := lo.Map(last.Items, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
-	assert.Equal(t, want[len(want)-1:], lastIDs)
-
 	second, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: 2, PageSize: 1}, outboundmessages.TransactionalListFilter{})
 	require.NoError(t, err)
-	secondIDs := lo.Map(second.Items, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
-	require.Equal(t, []int64{all.Items[1].ID}, secondIDs)
-	assert.Equal(t, all.TotalItems, second.TotalItems)
+	last, err := m.ListTransactional(t.Context(), s, pagination.Params{Page: first.TotalItems, PageSize: 1}, outboundmessages.TransactionalListFilter{})
+	require.NoError(t, err)
+	assert.Greater(t, first.Items[0].ID, second.Items[0].ID)
+	assert.Equal(t, first.TotalItems, second.TotalItems)
+	assert.LessOrEqual(t, last.Items[0].ID, int64(fixtures.OutboundMessageWelcomeID), "the oldest is no newer than the oldest named message")
 }

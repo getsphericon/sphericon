@@ -221,7 +221,9 @@ func TestTheBucketsFollowXTimeRate(t *testing.T) {
 
 	rapid.Check(t, func(t *rapid.T) {
 		// Each run starts from no limiter rows, so the first reservation creates them full.
+		// test writes: the property's runs share this one test database, so each run clears the limiter rows the run before it left
 		env.Unscoped.ProviderLimiter.Delete().Where(providerlimiter.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ExecX(t.Context())
+		// test writes: the same reset between runs, for the Send cap's limiter row
 		_, err := s.SendCapLimiter().Delete().Exec(t.Context())
 		require.NoError(t, err)
 		limits, sendCap := drawLimits(t)

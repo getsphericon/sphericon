@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
@@ -300,18 +299,23 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	assert.Equal(t, templateID(tmpl), read.TemplateId.Value)
 	assert.False(t, read.SentAt.Null, "the provider accepted it")
 	assert.True(t, read.DeliveredAt.Null)
+}
 
-	delivered := time.Now().UTC()
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.ID)).SetDeliveredAt(delivered).Exec(ctx))
-	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
-	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, read.DeliveryState, "its status moved with the delivery")
-	assert.False(t, read.DeliveredAt.Null)
+// A Message the provider confirmed delivered reads delivered, and one that bounced after the delivery
+// reads bounced: a bounce is final.
+func TestExternalMessagesGetFollowsTheDeliveryAndTheBounce(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailedID, apitokens.ScopeMessagesRead))
+	ctx := t.Context()
 
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.ID)).SetBouncedAt(delivered).Exec(ctx))
-	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
+	delivered, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: entityIDString(fixtures.OutboundMessageMailedDeliveredID)})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageDeliveryStateBounced, read.DeliveryState, "a bounce is final")
+	bounced, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: entityIDString(fixtures.OutboundMessageMailedBouncedID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, delivered.DeliveryState, "its status moved with the delivery")
+	assert.False(t, delivered.DeliveredAt.Null)
+	assert.Equal(t, externalapi.MessageDeliveryStateBounced, bounced.DeliveryState, "a bounce is final")
 }
 
 // A suppressed destination answers a skipped Message with the reason.

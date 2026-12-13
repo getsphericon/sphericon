@@ -1743,9 +1743,9 @@
     updated_at: '{{daysAgo 3}}',
   }
 
-# Parked recipients (Alice, Bob, Carol) on the archived Broadcast: delivery tests move one onto the
-# Broadcast they send (testhelper PlaceRecipient), so each starts from exactly the recipients it
-# names. Bob's has a stale pending message, the claim a test makes live (ClaimRecipient).
+# Parked recipients (Alice, Bob, Carol) on the archived Broadcast: tests of the contact's erasure and
+# opt-out read them. A delivery test takes a sending Broadcast of the Dispatch or Muted Workspace,
+# whose recipients are placed already (testhelper RecipientOf).
 - {
     id: 5710, # fixture: BroadcastRecipientParkedAlice
     broadcast_id: 107,
@@ -1903,3 +1903,726 @@
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'
+# Controlled: the Broadcast recipients.
+- {
+    id: 904100, # fixture: BroadcastRecipientControlledMember
+    broadcast_id: 904100,
+    contact_id: 904100,
+    workspace_id: 904100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+# Frozen and Razed: the Broadcast recipients.
+- {
+    id: 902000, # fixture: BroadcastRecipientFrozenPending
+    broadcast_id: 902001,
+    contact_id: 902000,
+    workspace_id: 902000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 902200, # fixture: BroadcastRecipientRazed
+    broadcast_id: 902201,
+    contact_id: 902201,
+    workspace_id: 902200,
+    created_at: '{{daysAgo 43}}',
+    updated_at: '{{daysAgo 43}}',
+  }
+# Dispatch, Muted and Patient: the Broadcast recipients.
+- {
+    id: 903121,
+    broadcast_id: 903101,
+    contact_id: 903114,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903122,
+    broadcast_id: 903102,
+    contact_id: 903111,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903123,
+    broadcast_id: 903103,
+    contact_id: 903112,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903124,
+    broadcast_id: 903104,
+    contact_id: 903113,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903125,
+    broadcast_id: 903105,
+    contact_id: 903111,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903126,
+    broadcast_id: 903105,
+    contact_id: 903112,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903127,
+    broadcast_id: 903106,
+    contact_id: 903111,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903128,
+    broadcast_id: 903106,
+    contact_id: 903113,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903129,
+    broadcast_id: 903107,
+    contact_id: 903111,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903130,
+    broadcast_id: 903107,
+    contact_id: 903112,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903131,
+    broadcast_id: 903107,
+    contact_id: 903113,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903132,
+    broadcast_id: 903108,
+    contact_id: 903112,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903133,
+    broadcast_id: 903108,
+    contact_id: 903111,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903134,
+    broadcast_id: 903108,
+    contact_id: 903113,
+    workspace_id: 903100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903221,
+    broadcast_id: 903201,
+    contact_id: 903211,
+    workspace_id: 903200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903222,
+    broadcast_id: 903202,
+    contact_id: 903211,
+    workspace_id: 903200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903223,
+    broadcast_id: 903202,
+    contact_id: 903212,
+    workspace_id: 903200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903224,
+    broadcast_id: 903203,
+    contact_id: 903213,
+    workspace_id: 903200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 903401,
+    broadcast_id: 903401,
+    contact_id: 903400,
+    workspace_id: 903400,
+    deferred_until: '{{hoursAhead 8}}',
+    deferral_cause: sending_window,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+# BcRelay through BcSendcapOpen: the Broadcast recipients.
+- {
+    id: 920001,
+    broadcast_id: 920101,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920002,
+    broadcast_id: 920103,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920003,
+    broadcast_id: 920104,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920004,
+    broadcast_id: 920105,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920005,
+    broadcast_id: 920106,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920006,
+    broadcast_id: 920102,
+    contact_id: 920004,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920007,
+    broadcast_id: 920107,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920008,
+    broadcast_id: 920107,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920009,
+    broadcast_id: 920110,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920010,
+    broadcast_id: 920110,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920011,
+    broadcast_id: 920110,
+    contact_id: 920003,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920012,
+    broadcast_id: 920111,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920013,
+    broadcast_id: 920111,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920014,
+    broadcast_id: 920111,
+    contact_id: 920003,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920015,
+    broadcast_id: 920112,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920016,
+    broadcast_id: 920112,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920017,
+    broadcast_id: 920112,
+    contact_id: 920003,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920018,
+    broadcast_id: 920113,
+    contact_id: 920001,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920019,
+    broadcast_id: 920113,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920020,
+    broadcast_id: 920113,
+    contact_id: 920003,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920021,
+    broadcast_id: 920202,
+    contact_id: 920201,
+    workspace_id: 920200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920022,
+    broadcast_id: 920302,
+    contact_id: 920301,
+    workspace_id: 920300,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920023,
+    broadcast_id: 920302,
+    contact_id: 920302,
+    workspace_id: 920300,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920024,
+    broadcast_id: 920401,
+    contact_id: 920411,
+    workspace_id: 920400,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920025,
+    broadcast_id: 920401,
+    contact_id: 920412,
+    workspace_id: 920400,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920026,
+    broadcast_id: 920401,
+    contact_id: 920413,
+    workspace_id: 920400,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920027,
+    broadcast_id: 920421,
+    contact_id: 920431,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920028,
+    broadcast_id: 920421,
+    contact_id: 920432,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920029,
+    broadcast_id: 920421,
+    contact_id: 920433,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920030,
+    broadcast_id: 920422,
+    contact_id: 920431,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920031,
+    broadcast_id: 920422,
+    contact_id: 920432,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920032,
+    broadcast_id: 920422,
+    contact_id: 920433,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920033,
+    broadcast_id: 920423,
+    contact_id: 920431,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920034,
+    broadcast_id: 920423,
+    contact_id: 920432,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920035,
+    broadcast_id: 920423,
+    contact_id: 920433,
+    workspace_id: 920420,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920036,
+    broadcast_id: 920441,
+    contact_id: 920451,
+    workspace_id: 920440,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920037,
+    broadcast_id: 920441,
+    contact_id: 920452,
+    workspace_id: 920440,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920038,
+    broadcast_id: 920441,
+    contact_id: 920453,
+    workspace_id: 920440,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920039,
+    broadcast_id: 920461,
+    contact_id: 920471,
+    workspace_id: 920460,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920040,
+    broadcast_id: 920461,
+    contact_id: 920472,
+    workspace_id: 920460,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920041,
+    broadcast_id: 920461,
+    contact_id: 920473,
+    workspace_id: 920460,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920042,
+    broadcast_id: 920482,
+    contact_id: 920491,
+    workspace_id: 920480,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920043,
+    broadcast_id: 920482,
+    contact_id: 920492,
+    workspace_id: 920480,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920044,
+    broadcast_id: 920482,
+    contact_id: 920493,
+    workspace_id: 920480,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920045,
+    broadcast_id: 920503,
+    contact_id: 920501,
+    workspace_id: 920500,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920046,
+    broadcast_id: 920503,
+    contact_id: 920502,
+    workspace_id: 920500,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 920047,
+    broadcast_id: 920503,
+    contact_id: 920503,
+    workspace_id: 920500,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+# BcRelay's sent Broadcast: Alice has unsubscribed through it, Carol and Liam have not.
+- {
+    id: 920900, # fixture: BroadcastRecipientBcRelayUnsubscribed
+    broadcast_id: 920016,
+    contact_id: 920001,
+    workspace_id: 920000,
+    unsubscribed_at: '{{daysAgo 2}}',
+    created_at: '{{daysAgo 3}}',
+    updated_at: '{{daysAgo 2}}',
+  }
+- {
+    id: 920901,
+    broadcast_id: 920016,
+    contact_id: 920002,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 3}}',
+    updated_at: '{{daysAgo 2}}',
+  }
+- {
+    id: 920902,
+    broadcast_id: 920016,
+    contact_id: 920003,
+    workspace_id: 920000,
+    created_at: '{{daysAgo 3}}',
+    updated_at: '{{daysAgo 2}}',
+  }
+# DomDeferred: the recipient that waited three hours on the provider limit before it was given up.
+- id: 950061 # fixture: BroadcastRecipientDomDeferred
+  broadcast_id: 950061
+  contact_id: 950061
+  workspace_id: 950061
+  deferred_since: '{{hoursAgo 3}}'
+  deferral_cause: provider_limit
+  deferred_until: '{{now}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Ceiling and Throttled: the Broadcast recipients. Ceiling's Carol waits on the Send cap, spent for the day, on both its Broadcasts (the report tests of the
+# sending rules); Alice's message on CeilingAC is skipped (outbound_messages.yml).
+- {
+    id: 946121,
+    broadcast_id: 946101,
+    contact_id: 946111,
+    workspace_id: 946100,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946122,
+    broadcast_id: 946101,
+    contact_id: 946112,
+    workspace_id: 946100,
+    deferred_until: '{{hoursAhead 1}}',
+    deferral_cause: send_cap,
+    deferred_since: '{{hoursAgo 1}}',
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946123,
+    broadcast_id: 946102,
+    contact_id: 946112,
+    workspace_id: 946100,
+    deferred_until: '{{hoursAhead 1}}',
+    deferral_cause: send_cap,
+    deferred_since: '{{hoursAgo 1}}',
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946221,
+    broadcast_id: 946201,
+    contact_id: 946211,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946222,
+    broadcast_id: 946201,
+    contact_id: 946212,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946223,
+    broadcast_id: 946201,
+    contact_id: 946213,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946231,
+    broadcast_id: 946202,
+    contact_id: 946211,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946232,
+    broadcast_id: 946202,
+    contact_id: 946212,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 946233,
+    broadcast_id: 946202,
+    contact_id: 946213,
+    workspace_id: 946200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+# InRazedAll: its broadcast recipients rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  broadcast_id: 985001
+  contact_id: 985004
+  workspace_id: 985000
+# JcSms: the recipients of BroadcastJcSmsNews.
+- {
+    id: 928020,
+    broadcast_id: 928020,
+    contact_id: 928021,
+    workspace_id: 928020,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 928021,
+    broadcast_id: 928020,
+    contact_id: 928022,
+    workspace_id: 928020,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 928022,
+    broadcast_id: 928020,
+    contact_id: 928023,
+    workspace_id: 928020,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+- {
+    id: 928023,
+    broadcast_id: 928020,
+    contact_id: 928024,
+    workspace_id: 928020,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }
+# JlTgBob: Bob's recipient on its archived Broadcast, whose message the stop tests of internal/jobs stop from.
+- {
+    id: 922101, # fixture: BroadcastRecipientJlTgBobBob
+    broadcast_id: 922101,
+    contact_id: 922101,
+    workspace_id: 922101,
+    created_at: '{{daysAgo 5}}',
+    updated_at: '{{daysAgo 5}}',
+  }

@@ -9,9 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -35,19 +37,23 @@ func (h *harness) setHoldWithURL(t *testing.T, key, actionURL string) *serviceap
 	return res
 }
 
-// A hold coexists with a suspension and lifts on its own: lifting it never lifts the suspension.
+// A hold coexists with a suspension and lifts on its own: lifting it never lifts the suspension. Frozen
+// is suspended and holds one hold, HoldFrozenReview.
 func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 	h := newHarness(t)
-	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmeID, "abuse report")
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
+	frozen := testhelper.EID[serviceapi.EntityId](fixtures.FrozenID)
 
-	cleared := h.clearHold(t, fixtures.HoldAcmeLapsedKey)
-	assert.True(t, cleared)
+	// test writes: the lift of the hold is the operation under test, and the suspension must outlive it
+	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: frozen, Key: fixtures.HoldFrozenReviewKey})
+	require.NoError(t, err)
+	assert.True(t, cleared.Changed)
 
-	held := h.refusedSendOnAPI(t, "still-held@example.com", "the suspension still refuses sends")
+	_, err = h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend)).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateFrozenReceiptID)), Destination: "still-held@example.com",
+	}, externalapi.EmailsSendParams{})
+	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "the suspension still refuses sends")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
-	assert.NotNil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).SuspendedAt)
+	assert.NotNil(t, h.env.DB.Workspace.GetX(t.Context(), fixtures.FrozenID).SuspendedAt)
 }
 
 func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t *testing.T) {
@@ -58,9 +64,11 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 
 	console := h.acmeHolds(t, c)
 	consoleKeys := lo.Map(console, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
-	require.Equal(t, []string{"a-with-link", "b-without-link"}, consoleKeys)
-	assert.Equal(t, resolveURL, console[0].ActionUrl.Value)
-	assert.True(t, console[1].ActionUrl.Null)
+	require.Equal(t, []string{"a-with-link", "b-without-link"}, consoleKeys, "Acme's fixture holds have lapsed")
+	withLink := holdOfKey(t, console, "a-with-link")
+	withoutLink := holdOfKey(t, console, "b-without-link")
+	assert.Equal(t, resolveURL, withLink.ActionUrl.Value)
+	assert.True(t, withoutLink.ActionUrl.Null)
 
 	list, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
@@ -70,12 +78,15 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 	require.True(t, found)
 	ownerKeys := lo.Map(acme.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
 	require.Equal(t, []string{"a-with-link", "b-without-link"}, ownerKeys)
-	assert.Equal(t, resolveURL, acme.Holds[0].ActionUrl.Value)
-	assert.True(t, acme.Holds[1].ActionUrl.Null)
+	ownerWithLink, _ := lo.Find(acme.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == "a-with-link" })
+	ownerWithoutLink, _ := lo.Find(acme.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == "b-without-link" })
+	assert.Equal(t, resolveURL, ownerWithLink.ActionUrl.Value)
+	assert.True(t, ownerWithoutLink.ActionUrl.Null)
 
 	h.setHold(t, "a-with-link", time.Hour)
 	renewed := h.acmeHolds(t, c)
-	assert.True(t, renewed[0].ActionUrl.Null, "setting the hold again without a URL removes the stored one")
+	renewedWithLink := holdOfKey(t, renewed, "a-with-link")
+	assert.True(t, renewedWithLink.ActionUrl.Null, "setting the hold again without a URL removes the stored one")
 }
 
 func TestSettingAHoldWithItsActionURLAgainChangesNothing(t *testing.T) {
@@ -92,5 +103,13 @@ func TestAnActionURLMustBeAnAbsoluteHTTPSURLWithoutCredentials(t *testing.T) {
 		testhelper.ServiceRefusal(t, err, http.StatusBadRequest, "%q is refused", bad)
 	}
 	stored := h.listHolds(t)
-	assert.Empty(t, stored)
+	assert.Empty(t, stored, "no hold was stored")
+}
+
+// holdOfKey is the console's hold of the key, failing when there is none.
+func holdOfKey(t *testing.T, items []staffeeapi.StaffHold, key string) staffeeapi.StaffHold {
+	t.Helper()
+	hold, ok := lo.Find(items, func(h staffeeapi.StaffHold) bool { return h.Key == key })
+	require.True(t, ok, key)
+	return hold
 }

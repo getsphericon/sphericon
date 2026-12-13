@@ -14,3 +14,11 @@
   expires_at: '{{daysAhead 30}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# An expired refresh token of Expiring.
+- id: 946700 # fixture: ExpiredRefresh
+  token_hash: '{{secretHash "expired-refresh-token"}}'
+  client_id: 1
+  api_token_id: 946700
+  expires_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

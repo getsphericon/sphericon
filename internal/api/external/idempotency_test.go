@@ -165,7 +165,7 @@ func TestARepeatWhileTheFirstRequestHoldsTheKeyAnswers409(t *testing.T) {
 func TestTwoTokensUseTheSameKeyIndependently(t *testing.T) {
 	env := testhelper.Setup(t)
 	a := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	b := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	b := env.ExternalAnchor(t)
 
 	first, err := a.ContactsCreate(t.Context(), newContact("a@example.com"), keyed("shared"))
 	require.NoError(t, err)

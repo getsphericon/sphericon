@@ -43,6 +43,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
 	require.NoError(t, err)
 
+	// test writes: a delivery that turns the endpoint off while the editor is open is the concurrent writer the save is tested against.
 	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
 		SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonPersistentFailure).ExecX(ctx)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), Enabled: siteapi.NewOptBool(true)}, params)

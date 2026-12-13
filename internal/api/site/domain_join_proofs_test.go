@@ -75,6 +75,7 @@ func TestAProviderLinkOfAnAddressNeverProvenJoinsTheUser(t *testing.T) {
 	env, fake := githubEnv(t, testhelper.WithConfig(verificationOff))
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(colleague.Email), Password: siteapi.NewOptString(joinerPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	enableAcmeJoin(t, env)
@@ -158,7 +159,7 @@ func TestARemovedMemberRejoinsByConfirmingAnotherAddressOnTheDomainButNotByLoggi
 func acceptAnonymously(t *testing.T, env *testhelper.TestEnv, token string) {
 	t.Helper()
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Colleague"), Password: siteapi.NewOptString(joinerPassword)},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Colleague"), Password: siteapi.NewOptString(joinerPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	require.NoError(t, err)
 }
@@ -251,6 +252,7 @@ func TestAResetLinkThatProvesAnAddressNeverProvenJoinsTheUser(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(verificationOff))
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Colleague", Email: siteapi.EmailAddress(colleague.Email), Password: siteapi.NewOptString(joinerPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	enableAcmeJoin(t, env)

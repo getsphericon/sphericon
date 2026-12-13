@@ -5,12 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 )
 
 // SiteSMSContent is the SMS content of a Broadcast create on the site API with the text given.
@@ -71,58 +68,13 @@ func SiteTelegramEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, wor
 	return &in
 }
 
-// PlaceRecipient moves the parked recipient of a Contact (Alice, Bob or Carol, parked on the archived
-// Broadcast in the fixtures) onto the Broadcast and returns the recipient's id. A recipient's message
-// (only Bob's has one) is made again on the Broadcast, so it takes a new id. A test that needs a
-// Broadcast with exactly the recipients it names places them.
-func (env *TestEnv) PlaceRecipient(ctx context.Context, broadcastID, contactID int64) int64 {
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastArchivedID), broadcastrecipient.ContactID(contactID)).
+// RecipientOf is the id of the recipient a Contact has on a Broadcast of the fixtures: the Dispatch and
+// Muted Workspaces hold sending Broadcasts whose recipients are already placed (BroadcastDispatchAC has
+// Alice and Carol), so a test that needs exactly the recipients it names takes the Broadcast that has them.
+func (env *TestEnv) RecipientOf(ctx context.Context, broadcastID, contactID int64) int64 {
+	return env.Unscoped.BroadcastRecipient.Query().
+		Where(broadcastrecipient.BroadcastID(broadcastID), broadcastrecipient.ContactID(contactID)).
 		OnlyX(ctx).ID
-	if err := s.BroadcastRecipient().UpdateOneID(id).SetBroadcastID(broadcastID).Exec(ctx); err != nil {
-		panic(err)
-	}
-	parked, err := s.OutboundMessage().Query().Where(outboundmessage.BroadcastRecipientID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return id
-	}
-	if err != nil {
-		panic(err)
-	}
-	// A message's Broadcast is written once, when the send makes the message, so the parked message
-	// is made again on the Broadcast the recipient now belongs to.
-	if err := s.OutboundMessage().DeleteOneID(parked.ID).Exec(ctx); err != nil {
-		panic(err)
-	}
-	// test writes: a message's Broadcast is written once, so a recipient placed on a Broadcast,
-	// a test's own among them, needs its message made there
-	err = s.OutboundMessage().Create().
-		SetKind(parked.Kind).
-		SetIdempotencyKey(parked.IdempotencyKey).
-		SetChannel(parked.Channel).
-		SetDestination(parked.Destination).
-		SetDeliveryState(parked.DeliveryState).
-		SetNillableContactID(parked.ContactID).
-		SetClaimedAt(parked.ClaimedAt).
-		SetCreatedAt(parked.CreatedAt).
-		SetBroadcastRecipientID(id).
-		SetBroadcastID(broadcastID).
-		Exec(ctx)
-	if err != nil {
-		panic(err)
-	}
-	return id
-}
-
-// ClaimRecipient moves the claim of a placed recipient's message (only Bob's has one) to `age` ago:
-// another attempt's claim, live while younger than the send lease.
-func (env *TestEnv) ClaimRecipient(ctx context.Context, recipientID int64, age time.Duration) {
-	err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Update().
-		Where(outboundmessage.BroadcastRecipientID(recipientID)).SetClaimedAt(time.Now().Add(-age)).Exec(ctx)
-	if err != nil {
-		panic(err)
-	}
 }
 
 // SiteLocal is the local date and time the console schedules at (ADR 0206) for the moment t, as the

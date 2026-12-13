@@ -53,13 +53,16 @@ func TestADeliveryReportThatComesBeforeItsTextIsCommittedIsReadAgainLater(t *tes
 	runSteps(t, env)
 	text := textOf(t, env, fixtures.ContactTexterConfirmedPhone)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	// The send's transaction has not recorded the SID yet when the report comes.
+	// test writes: the send's transaction not having recorded the SID yet when the report comes is the race
+	// the late notice exists for, simulated against the report's handling.
 	env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).ClearProviderMessageID().ExecX(ctx)
 	reportStatus(t, env, account, text, "delivered", "")
 	early := env.Unscoped.OutboundMessage.GetX(ctx, msg.ID)
 	deferred := lateNotices(t, env)
 	deferredSIDs := lo.Map(deferred, func(a callbackinterpretation.LateNoticeArgs, _ int) string { return a.Notice.MessageID })
 	require.Equal(t, []string{text.SID}, deferredSIDs)
+	// test writes: the send's transaction recording the SID after the report was deferred is the other half
+	// of that race, and what the late notice finds when it runs again.
 	env.Unscoped.OutboundMessage.UpdateOneID(msg.ID).SetProviderMessageID(text.SID).ExecX(ctx)
 
 	workLate(t, env, deferred[0])

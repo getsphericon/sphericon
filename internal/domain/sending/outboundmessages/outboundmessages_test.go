@@ -12,12 +12,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -114,10 +114,23 @@ func marketing(t *testing.T, env *testhelper.TestEnv, key string, contactID int6
 func broadcastIn(t *testing.T, ws int64) outboundmessages.BroadcastRef {
 	t.Helper()
 	ids := map[int64]int64{
-		fixtures.AcmeID:     fixtures.BroadcastRecentSendsID,
-		fixtures.InitechID:  fixtures.BroadcastInitechID,
-		fixtures.UmbrellaID: fixtures.BroadcastUmbrellaTestSendsID,
-		fixtures.PinewoodID: fixtures.BroadcastPinewoodTestSendsID,
+		fixtures.AcmeID:          fixtures.BroadcastRecentSendsID,
+		fixtures.DomOptInID:      fixtures.BroadcastDomOptInID,
+		fixtures.DomCap1ID:       fixtures.BroadcastDomCap1ID,
+		fixtures.DomCap2ID:       fixtures.BroadcastDomCap2ID,
+		fixtures.DomCap1Day2ID:   fixtures.BroadcastDomCap1Day2ID,
+		fixtures.DomCap2Sec1ID:   fixtures.BroadcastDomCap2Sec1ID,
+		fixtures.DomNoCapID:      fixtures.BroadcastDomNoCapID,
+		fixtures.DomRouteID:      fixtures.BroadcastDomRouteID,
+		fixtures.DomWindow820ID:  fixtures.BroadcastDomWindow820ID,
+		fixtures.DmSuspendedID:   fixtures.BroadcastDmSuspendedID,
+		fixtures.DomInboxCapID:   fixtures.BroadcastDomInboxCapID,
+		fixtures.DomInboxLimitID: fixtures.BroadcastDomInboxLimitID,
+		fixtures.NobotID:         fixtures.BroadcastNobotDraftID,
+		fixtures.DoomedID:        fixtures.BroadcastDoomedDraftID,
+		fixtures.InitechID:       fixtures.BroadcastInitechID,
+		fixtures.UmbrellaID:      fixtures.BroadcastUmbrellaTestSendsID,
+		fixtures.PinewoodID:      fixtures.BroadcastPinewoodTestSendsID,
 	}
 	id, ok := ids[ws]
 	require.True(t, ok, "no fixture Broadcast for workspace %d", ws)
@@ -151,8 +164,14 @@ func withBody(req outboundmessages.Request, body string) outboundmessages.Reques
 // other rows, so tests never assume an empty table).
 func byKey(t *testing.T, env *testhelper.TestEnv, key string) *ent.OutboundMessage {
 	t.Helper()
+	return byKeyIn(t, env, fixtures.AcmeID, key)
+}
+
+// byKeyIn is byKey in the Workspace ws.
+func byKeyIn(t *testing.T, env *testhelper.TestEnv, ws int64, key string) *ent.OutboundMessage {
+	t.Helper()
 	return env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).
+		Where(outboundmessage.WorkspaceID(ws), outboundmessage.IdempotencyKey(key)).
 		OnlyX(t.Context())
 }
 
@@ -292,13 +311,15 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveryState)
 }
 
+// DmSuspended is suspended by the system: its Request is held, and goes out once the production
+// suspension is lifted. (Frozen also carries a Staff hold that outlives the lift.)
 func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
+	suspended := env.DB.Scoped(fixtures.DmSuspendedID)
 
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:held", fixtures.ContactAliceID))
+	res, err := m.Send(ctx, suspended, marketing(t, env, "bc:held", fixtures.ContactDmSuspendedID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
@@ -306,8 +327,10 @@ func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
 	assert.Empty(t, env.CustomerMail.Messages())
 
 	// Reversible: after the unfreeze the same Request goes out.
-	env.UnsuspendWorkspace(ctx, fixtures.AcmeID)
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:held", fixtures.ContactAliceID))
+	// test writes: the lift is what the test checks: the same Request is held before it and goes out after it
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.DmSuspendedID, suspension.System)
+	require.NoError(t, err)
+	res, err = m.Send(ctx, suspended, marketing(t, env, "bc:held", fixtures.ContactDmSuspendedID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 }
@@ -319,8 +342,7 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	ctx := t.Context()
 	m := newModule(env)
 
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:deleted", fixtures.ContactAliceID))
+	res, err := m.Send(ctx, env.DB.Scoped(fixtures.DoomedID), marketing(t, env, "bc:deleted", fixtures.ContactDoomedID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
@@ -328,7 +350,7 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	assert.Empty(t, env.CustomerMail.Messages())
 
 	// The owner's Hold is the same rule: the send gate's reason and wording.
-	standing, err := testhelper.Module[*holds.Holds](env).Standing(ctx, env.DB.Scoped(fixtures.AcmeID))
+	standing, err := testhelper.Module[*holds.Holds](env).Standing(ctx, env.DB.Scoped(fixtures.DoomedID))
 	require.NoError(t, err)
 	owner := standing.Holds()
 	reasons := lo.Map(owner, func(h *ent.Hold, _ int) string { return h.ReasonCode })
@@ -336,14 +358,13 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	assert.Equal(t, string(res.Hold), owner[0].ReasonCode)
 	assert.Equal(t, outboundmessages.HoldDetail(res.Hold), owner[0].Message)
 
-	tx, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:deleted", "a@example.com"))
+	tx, err := m.Send(ctx, env.DB.Scoped(fixtures.DoomedID), transactional("tx:deleted", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, tx.Outcome, "transactional sends are refused too")
 
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(ctx)
-	})
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:deleted", fixtures.ContactAliceID))
+	env.RestoreDoomed(t) // the restore lifting the hold is what the test checks
+	req := sentFrom(marketing(t, env, "bc:deleted", fixtures.ContactDoomedID), "hello@"+fixtures.SendingDomainDoomedDomain)
+	res, err = m.Send(ctx, env.DB.Scoped(fixtures.DoomedID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 }
@@ -386,21 +407,30 @@ func TestNoIntegrationIsHeld(t *testing.T) {
 	assert.Equal(t, holdreason.NoIntegration, res.Hold)
 }
 
+// Fixtures: Meridian's stopped relay is shut down by its provider; the send is from the verified
+// domain it keeps. New credentials lift the provider's refusal of the old ones.
 func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
-		SetProviderEnforcement(providers.EnforcementShutdown).ExecX(ctx)
+	meridian := env.DB.Scoped(fixtures.MeridianID)
+	req := withEmail(transactional("tx:stopped", "a@example.com"), func(c *outboundmessages.EmailContent) {
+		c.FromEmail = "hello@" + fixtures.SendingDomainMeridianKeptDomain
+	})
+	req.IntegrationID = new(int64(fixtures.IntegrationMeridianStoppedID))
 
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:stopped", "a@example.com"))
+	res, err := m.Send(ctx, meridian, req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
 	assert.Equal(t, holdreason.ProviderStopped, res.Hold)
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is handed to a stopped account")
 
-	env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).ClearProviderEnforcement().ExecX(ctx)
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:stopped", "a@example.com"))
+	// The transition under test: new credentials lift the provider's refusal of the old ones.
+	_, err = testhelper.Module[*integrations.Module](env).Update(ctx, meridian, fixtures.IntegrationMeridianStoppedID, integrations.UpdateInput{
+		Config: patch.Set(integrations.ConfigInput{SMTP: &integrations.SMTPConfig{Host: "smtp.meridian.test", Port: 587, Username: "u", Password: "new", From: "hello@" + fixtures.SendingDomainMeridianKeptDomain}}),
+	})
+	require.NoError(t, err)
+	res, err = m.Send(ctx, meridian, req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome, "the same Request goes out once the account sends again")
 }
@@ -439,21 +469,30 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	assert.Equal(t, []int64{row.ID}, outboundIDs(sent))
 }
 
+// setupAtStaleClaim is Setup with the Instance's clock, returned, standing at the moment the
+// fixture OutboundMessageStaleClaim was claimed (a day before FixturesNow): its claim is live
+// there, and lapses as the clock moves on past the lease.
+func setupAtStaleClaim(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -1))
+	return env, clock
+}
+
 func TestLiveClaimBlocksAndStaleClaimIsTakenOver(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupAtStaleClaim(t)
 	ctx := t.Context()
-	// The fixture stale claim: a pending claim abandoned a day ago (a crashed attempt).
 	const key = "transactional:fixture-stale-claim"
 	req := transactional(key, "lease.demo@codebasics.dev")
 
-	// The same claim, just taken by another attempt (within the lease), blocks us.
-	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now())
+	// The fixture claim, just taken by another attempt (within the lease), blocks us.
 	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	assert.Empty(t, env.CustomerMail.Messages(), "never two concurrent sends")
 
-	// Abandoned long ago, it is adopted.
-	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now().Add(-time.Hour))
+	// Abandoned long ago (an hour on, past the lease), it is adopted.
+	clock.Advance(time.Hour)
 	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -464,9 +503,8 @@ func TestLiveClaimBlocksAndStaleClaimIsTakenOver(t *testing.T) {
 func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRequireConfirmedOptIn(true).ExecX(ctx)
 
-	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:unconfirmed", fixtures.ContactAliceID))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.DomOptInID), marketing(t, env, "bc:unconfirmed", fixtures.ContactDomOptInID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.Unconfirmed, res.SkippedReason)
@@ -523,9 +561,8 @@ func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.
 	sent := sentEvents(t, env, 0)
 	assert.Empty(t, sent)
 
-	// But a suspended Workspace sends nothing, test or not.
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-	res, err = m.SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{To: "a@example.com",
+	// But a suspended Workspace sends nothing, test or not (Frozen is suspended).
+	res, err = m.SendTest(ctx, env.DB.Scoped(fixtures.FrozenID), outboundmessages.TestRequest{To: "a@example.com",
 		Content: outboundmessages.EmailContent{Subject: "s", Body: htmlBody}})
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, res.Outcome)
@@ -569,6 +606,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() {
 		// The outer attempt is "slow": its lease is expired, and a retry takes over.
+		// test writes: the slow attempt's lease lapsing while it sends is the race the fence guards against.
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:fence")).
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))

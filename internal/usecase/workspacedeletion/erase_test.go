@@ -32,16 +32,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
-// deleteUmbrella puts Umbrella into its deletion window, deleted ago before now.
-func deleteUmbrella(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
+// erasedAgo is the moment ago after the deletion of Razed (the fixtures hold it deleted past its window,
+// not erased yet, with RazedSecond deleted at the same moment): a test stands the clock of its erase there.
+func erasedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) time.Time {
 	t.Helper()
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-ago))
+	return env.AfterDeletion(t, fixtures.RazedID, ago)
 }
 
-// runErase is one erase at now.
-func runErase(t *testing.T, env *testhelper.TestEnv) {
+// runErase is one erase at the moment at.
+func runErase(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
-	clock := func() time.Time { return now }
+	clock := func() time.Time { return at }
 	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
@@ -59,54 +60,39 @@ func rowsOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[string][]int64 
 	return rows
 }
 
-// rowsOfAll is the rows of every entity across every Workspace of the fixtures.
-func rowsOfAll(t *testing.T, env *testhelper.TestEnv) map[string][]int64 {
-	t.Helper()
-	workspaceIDs := env.DB.Workspace.Query().IDsX(t.Context())
-	rows := map[string][]int64{}
-	for _, ws := range workspaceIDs {
-		for name, ids := range rowsOf(t, env, ws) {
-			rows[name] = append(rows[name], ids...)
-		}
-	}
-	return rows
-}
-
-// Every Workspace of the fixtures is erased, so an entity with no step leaves its rows behind.
-// The fixtures hold rows of every scoped entity, which the first check requires.
+// InRazedAll, deleted past its window, holds a row of every scoped entity, so an entity with no erase
+// step leaves its rows behind and fails the check.
 func TestEraseCoversEveryWorkspaceOwnedEntity(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.Update().SetDiscardedAt(now.Add(-testhelper.DeletionWindow - time.Hour)).Exec(t.Context())
-	})
-	before := rowsOfAll(t, env)
+	before := rowsOf(t, env, fixtures.InRazedAllID)
 	for _, e := range ent.ScopedEntities() {
-		assert.NotEmptyf(t, before[e.Name], "the fixtures hold a %s row", e.Name)
+		assert.NotEmptyf(t, before[e.Name], "InRazedAll holds a %s row", e.Name)
 	}
 
-	runErase(t, env)
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
-	for name, ids := range rowsOfAll(t, env) {
+	for name, ids := range rowsOf(t, env, fixtures.InRazedAllID) {
 		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
 }
 
-// writeEventAfterContactDelete is an ent hook that, after a Contact is deleted, writes an Event of
-// Initech: a row written while the erase runs. It adds the id of every Event it writes to written.
+// writeEventAfterContactDelete is an ent hook that, after the first Contact delete of the run, writes an
+// Event of Razed: a row written while the erase runs, once, so that the erase of another Workspace
+// after Razed's does not write one more behind Razed's tombstone. It adds the id of the Event to written.
 func writeEventAfterContactDelete(written *[]int64) ent.Hook {
 	return hook.If(func(next ent.Mutator) ent.Mutator {
 		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
 			v, err := next.Mutate(ctx, m)
-			if err != nil {
+			if err != nil || len(*written) > 0 {
 				return v, err
 			}
-			return v, writeInitechEvent(ctx, m.Client(), written)
+			return v, writeRazedEvent(ctx, m.Client(), written)
 		})
 	}, deletesOf(ent.TypeContact))
 }
 
 // writeEventAfterEventDelete is an ent hook that, after Events are deleted, writes another Event of
-// Initech, so every pass of the erase finds one more.
+// Razed, so every pass of the erase finds one more.
 func writeEventAfterEventDelete(written *[]int64) ent.Hook {
 	return hook.If(func(next ent.Mutator) ent.Mutator {
 		return hook.EventFunc(func(ctx context.Context, m *ent.EventMutation) (ent.Value, error) {
@@ -114,7 +100,7 @@ func writeEventAfterEventDelete(written *[]int64) ent.Hook {
 			if err != nil {
 				return v, err
 			}
-			return v, writeInitechEvent(ctx, m.Client(), written)
+			return v, writeRazedEvent(ctx, m.Client(), written)
 		})
 	}, deletesOf(ent.TypeEvent))
 }
@@ -124,10 +110,10 @@ func deletesOf(typ string) hook.Condition {
 	return hook.And(hook.HasOp(ent.OpDelete|ent.OpDeleteOne), func(_ context.Context, m ent.Mutation) bool { return m.Type() == typ })
 }
 
-// writeInitechEvent writes an Event of Initech and adds its id to written.
-func writeInitechEvent(ctx context.Context, client *ent.Client, written *[]int64) error {
+// writeRazedEvent writes an Event of Razed and adds its id to written.
+func writeRazedEvent(ctx context.Context, client *ent.Client, written *[]int64) error {
 	// test writes: a concurrent write simulated inside a hook is the race under test
-	e, err := testhelper.UnscopedOf(client).Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
+	e, err := testhelper.UnscopedOf(client).Event.Create().SetWorkspaceID(fixtures.RazedID).SetAction("written.during.erasure").Save(ctx)
 	if err != nil {
 		return err
 	}
@@ -137,38 +123,37 @@ func writeInitechEvent(ctx context.Context, client *ent.Client, written *[]int64
 
 func TestEraseDueLeavesAWorkspaceInsideItsWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow-time.Hour)
-	before := rowsOf(t, env, fixtures.UmbrellaID)
+	before := rowsOf(t, env, fixtures.RazedID)
 
-	runErase(t, env)
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow-time.Hour))
 
-	after := rowsOf(t, env, fixtures.UmbrellaID)
+	after := rowsOf(t, env, fixtures.RazedID)
 	assert.Equal(t, before, after)
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	assert.Nil(t, ws.ErasedAt)
 	assert.NotEmpty(t, ws.Name)
 }
 
 func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
-	before := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	at := erasedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	before := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	acme := rowsOf(t, env, fixtures.AcmeID)
-	umbrella := rowsOf(t, env, fixtures.UmbrellaID)
-	require.Contains(t, umbrella["SendingDomain"], int64(fixtures.SendingDomainUmbrellaID))
-	require.Contains(t, umbrella["CapturedMessage"], int64(fixtures.CapturedMessageUmbrellaID), "Umbrella's Test inbox holds a Captured message")
+	razed := rowsOf(t, env, fixtures.RazedID)
+	require.Contains(t, razed["SendingDomain"], int64(fixtures.SendingDomainRazedID))
+	require.Contains(t, razed["CapturedMessage"], int64(fixtures.CapturedMessageRazedID), "Razed's Test inbox holds a Captured message")
 
-	runErase(t, env)
+	runErase(t, env, at)
 
-	for name, ids := range rowsOf(t, env, fixtures.UmbrellaID) {
+	for name, ids := range rowsOf(t, env, fixtures.RazedID) {
 		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
 	acmeAfter := rowsOf(t, env, fixtures.AcmeID)
 	assert.Equal(t, acme, acmeAfter, "another Workspace is untouched")
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	assert.True(t, before.CreatedAt.Equal(ws.CreatedAt))
 	assert.True(t, before.DiscardedAt.Equal(*ws.DiscardedAt))
-	assert.True(t, now.Equal(*ws.ErasedAt))
+	assert.True(t, at.Equal(*ws.ErasedAt))
 	assert.Empty(t, ws.Name)
 	assert.Nil(t, ws.PostalCountry)
 	assert.Nil(t, ws.PostalLine1)
@@ -184,92 +169,94 @@ func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 
 func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	_, cursor := feedTail(t, env, "")
 
-	runErase(t, env)
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
 	removed := env.DB.TrackingHostChange.Query().
-		Where(trackinghostchange.WorkspaceID(fixtures.UmbrellaID), trackinghostchange.StateEQ(trackinghostchange.StateRemoved)).
+		Where(trackinghostchange.WorkspaceID(fixtures.RazedID), trackinghostchange.StateEQ(trackinghostchange.StateRemoved)).
 		AllX(t.Context())
 	hosts := lo.Map(removed, func(c *ent.TrackingHostChange, _ int) string { return c.Host })
-	assert.ElementsMatch(t, []string{fixtures.TrackingDomainServingHost, fixtures.TrackingDomainRetiredHost}, hosts)
+	assert.ElementsMatch(t, []string{fixtures.TrackingDomainRazedServingHost, fixtures.TrackingDomainRazedRetiredHost}, hosts)
 
 	entries, _ := feedTail(t, env, cursor)
-	fed := lo.Map(entries, func(e workspaceoversight.FeedEntry, _ int) int64 { return e.Workspace.ID })
-	require.Equal(t, []int64{fixtures.UmbrellaID}, fed)
-	tomb := entries[0]
-	assert.Equal(t, int64(fixtures.UmbrellaID), tomb.Workspace.ID)
+	tomb, found := lo.Find(entries, func(e workspaceoversight.FeedEntry) bool { return e.Workspace.ID == fixtures.RazedID })
+	require.True(t, found, "the feed carries Razed's tombstone")
+	assert.Equal(t, int64(fixtures.RazedID), tomb.Workspace.ID)
 	assert.NotNil(t, tomb.Workspace.ErasedAt)
 	assert.NotNil(t, tomb.Workspace.DiscardedAt)
 	assert.Empty(t, tomb.Workspace.Name)
 	assert.Empty(t, tomb.Owners)
 }
 
-// Deleting a row can write another: here deleting one of Initech's Contacts writes an Event, after
+// Deleting a row can write another: here deleting one of Razed's Contacts writes an Event, after
 // the Events step has run. The erasure settles, so nothing is left behind the tombstone.
 func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-testhelper.DeletionWindow-time.Hour))
 	// The erase deletes in transactions of the bus, whose client runs the bus's hooks only.
 	var written []int64
 	env.DB.Use(writeEventAfterContactDelete(&written))
 
-	runErase(t, env)
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
-	require.NotEmpty(t, written, "deleting Initech's Contacts wrote Events after the Events step")
+	require.NotEmpty(t, written, "deleting Razed's Contacts wrote Events after the Events step")
 	left, err := env.Unscoped.Event.Query().Where(event.IDIn(written...)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, left, "the Events written while it deleted are erased")
-	for name, ids := range rowsOf(t, env, fixtures.InitechID) {
+	for name, ids := range rowsOf(t, env, fixtures.RazedID) {
 		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	assert.NotNil(t, ws.ErasedAt)
 }
 
-// Initech's sent Broadcast is referenced by Outbound messages (RESTRICT), so the erase removes the
+// Razed's sent Broadcast is referenced by Outbound messages (RESTRICT), so the erase removes the
 // messages before the Broadcast; the other Workspaces keep theirs.
 func TestEraseRemovesABroadcastThatHasSentOutboundMessages(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-testhelper.DeletionWindow-time.Hour))
-	sent := env.DB.Scoped(fixtures.InitechID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastInitechID)).IDsX(t.Context())
-	require.ElementsMatch(t, []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageBystanderID, fixtures.OutboundMessageMovedOriginID}, sent)
+	sent := env.DB.Scoped(fixtures.RazedID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastRazedSentID)).IDsX(t.Context())
+	require.ElementsMatch(t, []int64{fixtures.OutboundMessageRazedBroadcastID}, sent)
 	acmeBefore := rowsOf(t, env, fixtures.AcmeID)
 
-	runErase(t, env)
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
 
-	initech := rowsOf(t, env, fixtures.InitechID)
+	razed := rowsOf(t, env, fixtures.RazedID)
 	acmeAfter := rowsOf(t, env, fixtures.AcmeID)
-	assert.Empty(t, initech["Broadcast"])
-	assert.Empty(t, initech["OutboundMessage"])
+	assert.Empty(t, razed["Broadcast"])
+	assert.Empty(t, razed["OutboundMessage"])
 	assert.Equal(t, acmeBefore, acmeAfter)
 }
 
 func TestASecondEraseRunChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
-	runErase(t, env)
+	at := erasedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	runErase(t, env, at)
 	_, cursor := feedTail(t, env, "")
 	hostLog := env.DB.TrackingHostChange.Query().IDsX(t.Context())
-	first := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	first := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 
-	runErase(t, env)
+	runErase(t, env, at)
 
 	entries, _ := feedTail(t, env, cursor)
 	hostLogAfter := env.DB.TrackingHostChange.Query().IDsX(t.Context())
-	second := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	second := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	assert.Empty(t, entries, "the feed does not move")
 	assert.ElementsMatch(t, hostLog, hostLogAfter)
 	assert.True(t, first.ErasedAt.Equal(*second.ErasedAt))
 }
 
-// feedTail reads the Workspace feed after cursor and returns its entries and the next cursor.
+// feedTail reads the Workspace feed after cursor to its end, page by page, and returns its entries and
+// the cursor of the end.
 func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []workspaceoversight.FeedEntry, next string) {
 	t.Helper()
-	page, err := testhelper.Module[*workspaceoversight.Module](env).WorkspaceFeed(t.Context(), cursor, 200)
-	require.NoError(t, err)
-	return page.Items, page.NextCursor
+	for {
+		page, err := testhelper.Module[*workspaceoversight.Module](env).WorkspaceFeed(t.Context(), cursor, 200)
+		require.NoError(t, err)
+		entries, cursor = append(entries, page.Items...), page.NextCursor
+		if !page.HasMore {
+			return entries, cursor
+		}
+	}
 }
 
 // bounceIn publishes a hard bounce of address in the Workspace through the bus, which queues its
@@ -299,19 +286,19 @@ func workspacesOfJobs(t *testing.T, env *testhelper.TestEnv, kind string) []int6
 // finish, and another Workspace's jobs and the Instance's stay.
 func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
-	later := now.Add(7 * 24 * time.Hour)
-	for _, ws := range []int64{fixtures.UmbrellaID, fixtures.AcmeID} {
+	at := erasedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	later := at.Add(7 * 24 * time.Hour)
+	for _, ws := range []int64{fixtures.RazedID, fixtures.AcmeID} {
 		bounceIn(t, env, ws, "bounced@example.com")
 		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, EventName: systemevent.EmailBounced, DeliveryID: "d", Body: []byte(`{"data":{"email":"bounced@example.com"}}`)})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
-	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.UmbrellaID, RunID: 1})
+	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.RazedID, RunID: 1})
 	env.EnqueueJob(t, jobs.PruneReceiptsArgs{})
 	queuedFanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
-	require.Equal(t, []int64{fixtures.UmbrellaID, fixtures.AcmeID}, queuedFanOuts, "the publish queued the webhooks fan-out")
+	require.Equal(t, []int64{fixtures.RazedID, fixtures.AcmeID}, queuedFanOuts, "the publish queued the webhooks fan-out")
 
-	runErase(t, env)
+	runErase(t, env, at)
 
 	fanOuts := workspacesOfJobs(t, env, jobs.WebhookEventArgs{}.Kind())
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
@@ -321,7 +308,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AcmeID}, fanOuts)
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")
-	assert.Equal(t, []int64{fixtures.UmbrellaID}, steps, "a running job is left to finish")
+	assert.Equal(t, []int64{fixtures.RazedID}, steps, "a running job is left to finish")
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateAvailable}, prunes, "a job of the Instance stays")
 }
 
@@ -340,9 +327,7 @@ func lateOpen(t *testing.T, workspaceID int64) jobs.WebhookEventArgs {
 // A worker cancels a fan-out after Workspace erasure. The live Workspace's endpoint still gets a delivery.
 func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
-	runErase(t, env)
-	env.EnqueueJob(t, lateOpen(t, fixtures.UmbrellaID))
+	env.EnqueueJob(t, lateOpen(t, fixtures.InErasedID))
 	env.EnqueueJob(t, lateOpen(t, fixtures.AcmeID))
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
@@ -353,10 +338,10 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries)
 }
 
-// eraseWith is one erase at now whose image library is imgs.
-func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module) error {
+// eraseWith is one erase at the moment at whose image library is imgs.
+func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module, at time.Time) error {
 	t.Helper()
-	clock := func() time.Time { return now }
+	clock := func() time.Time { return at }
 	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, clock).EraseDue(t.Context())
 	return err
 }
@@ -371,26 +356,26 @@ func downStorage(t *testing.T) *images.Module {
 }
 
 // The erase transaction makes no object store call: it queues the deletion of the batch's keys, so
-// a storage that is down does not hold the erase, and the files go when the job runs. Umbrella's
-// fixture Image is stored.
+// a storage that is down does not hold the erase, and the files go when the job runs. The fixture Images
+// of Razed and InRazedAll, the two Workspaces past their window, are stored.
 func TestEraseQueuesTheDeletionOfTheImageFilesAndCallsNoStorage(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
 	working := testhelper.Module[*images.Module](env)
 
-	err := eraseWith(t, env, downStorage(t))
-	erased := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
-	left := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
+	err := eraseWith(t, env, downStorage(t), erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
+	erased := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
+	left := rowsOf(t, env, fixtures.RazedID)["Image"]
 	queued := env.JobsOf(t, images.DeleteFilesArgs{}.Kind())
-	_, stored := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
+	_, stored := working.Open(t.Context(), fixtures.ImageRazedBannerKey)
 
 	require.NoError(t, err)
 	assert.NotNil(t, erased.ErasedAt)
 	assert.Empty(t, left)
-	assert.Equal(t, []map[string]any{{"keys": []any{fixtures.ImageUmbrellaBannerKey}}}, queued)
+	assert.Contains(t, queued, map[string]any{"keys": []any{fixtures.ImageRazedBannerKey}}, "Razed's file is queued for deletion")
+	assert.Contains(t, queued, map[string]any{"keys": []any{fixtures.ImageInRazedAllKey}}, "InRazedAll's file is queued for deletion")
 	require.NoError(t, stored, "the file stays until the job runs")
 
 	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
-	_, gone := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
+	_, gone := working.Open(t.Context(), fixtures.ImageRazedBannerKey)
 	assert.ErrorIs(t, gone, images.ErrNotFound)
 }

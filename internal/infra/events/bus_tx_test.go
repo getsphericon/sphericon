@@ -58,6 +58,7 @@ func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {
 	ctx := t.Context()
 	rename := func(name, email string, result error) error {
 		return env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
+			// test writes: an update committing or rolling back with the bus transaction is the subject
 			testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).SetFirstName(name).ExecX(ctx)
 			require.NoError(t, pub.Publish(ctx, &events.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: email}))
 			return result

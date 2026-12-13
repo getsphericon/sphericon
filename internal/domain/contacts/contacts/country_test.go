@@ -23,12 +23,14 @@ func TestEveryWriteReadsTheCountryAsAnISOCode(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
+	// test writes: Create is the write whose country the module reads
 	c, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{Email: new("country@example.com"), Country: new(" de ")})
 	require.NoError(t, err)
 	assert.Equal(t, "DE", *c.Country)
 
 	for name, write := range map[string]func() error{
 		"create": func() error {
+			// test writes: the refused Create is the operation under test
 			_, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{Email: new("usa@example.com"), Country: new("usa")})
 			return err
 		},

@@ -49,6 +49,7 @@ func TestAForkOutsideTheContractsBoundsIsRefusedNamingIt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			steps := automationstep.Root(automationstep.Step{ID: forkID, Payload: c.fork})
 
+			// test writes: the Create under test: it refuses a fork outside the contract's bounds, naming it
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: &steps})
 
 			require.ErrorIs(t, err, automations.ErrInvalidStep)

@@ -104,20 +104,17 @@ func TestDateLeafReadsAZuluAndAnOffsetMoment(t *testing.T) {
 
 // A value without an offset is a moment in the Workspace time zone (ADR 0087): Flag's bare date
 // 2026-01-01 is the start of that day there, so against 23:00 UTC of the evening before it is after
-// that bound in UTC and before it in Tokyo, where the day began at 15:00 UTC of the 31st.
+// that bound in UTC and before it in Tokyo, where the day began at 15:00 UTC of the 31st (WonkaTokyo
+// holds the same date in the Tokyo zone).
 func TestDateLeafReadsAValueWithoutAnOffsetInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 	eve := time.Date(2025, time.December, 31, 23, 0, 0, 0, time.UTC)
 	beforeEve := segmentOf(customField(seenAt, moment("before", eve)))
 	utc := emailsIn(t, env, fixtures.WonkaID, beforeEve)
-	err := env.DB.Workspace.UpdateOneID(fixtures.WonkaID).SetTimezone("Asia/Tokyo").Exec(t.Context())
-	require.NoError(t, err)
-
-	tokyo := emailsIn(t, env, fixtures.WonkaID, beforeEve)
+	tokyo := emailsIn(t, env, fixtures.DomWonkaTokyoID, beforeEve)
 
 	assert.NotContains(t, utc, fixtures.WonkaFlagEmail)
-	assert.Contains(t, tokyo, fixtures.WonkaFlagEmail)
-	assert.NotContains(t, tokyo, fixtures.WonkaTextEmail, "text is no moment")
+	assert.Equal(t, []string{fixtures.WonkaTokyoFlagEmail}, tokyo, "text is no moment")
 }
 
 // The moment of before and after keeps its offset: the same instant written in another zone

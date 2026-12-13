@@ -11,44 +11,39 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Publish arms an email send step, whose footer carries the Workspace's postal address (ADR 0156):
-// without one the Automation stays inactive with its draft. AutomationWinBack is inactive, its
+// without one the Automation stays inactive with its draft. AutomationPostlessWinBack is inactive, its
 // draft waits a week and then sends an email.
 func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.PostlessID)
 	m := testhelper.Module[*automations.Module](env)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	_, err := m.Publish(t.Context(), s, fixtures.AutomationWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationWinBackID))
+	_, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessWinBackID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	after, err := m.Get(t.Context(), s, fixtures.AutomationWinBackID)
+	after, err := m.Get(t.Context(), s, fixtures.AutomationPostlessWinBackID)
 	require.NoError(t, err)
 	live, draft := versioneddefinition.LiveAndDraft(after)
 	assert.Equal(t, automation.ActivityStateInactive, after.ActivityState)
 	assert.Nil(t, live, "nothing went live")
-	assert.Equal(t, int64(fixtures.AutomationWinBackVersionID), draft.ID, "the draft stays")
+	assert.Equal(t, int64(fixtures.AutomationPostlessWinBackVersionID), draft.ID, "the draft stays")
 }
 
 // Making an inactive Automation active again arms its email step anew: without an address the
-// resume is refused as well. AutomationHoldDemo is active with one email step.
+// resume is refused as well. AutomationPostlessInactive is inactive, with no draft, and its live version has one email step.
 func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.PostlessID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Deactivate(t.Context(), s, fixtures.AutomationHoldDemoID)
-	require.NoError(t, err)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+	_, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessInactiveID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	status := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationHoldDemoID).ActivityState
+	status := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationPostlessInactiveID).ActivityState
 	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 
@@ -56,16 +51,11 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 // published without it.
 func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	env.PostlessSmsTwilio(t)
+	s := env.DB.Scoped(fixtures.PostlessSmsID)
 	m := testhelper.Module[*automations.Module](env)
-	twilio := testhelper.Key(env.AcmeTwilio(t).Integration.ID)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
-		Steps: steps(automationstep.Wait{Seconds: 60}, smsVia(&twilio, "Hi")),
-	})
-	require.NoError(t, err)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	published, err := m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+	published, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessSmsOnlyID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessSmsOnlyID))
 
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)

@@ -41,14 +41,31 @@ const (
 
 // AcmeTelegram adds the bot of the fixture Integration IntegrationAcmeTelegram to the fake Bot API
 // and returns it: the Telegram Integration of Acme a test sends through, binds on or posts updates
-// to. It is not the default of its Channel (MakeDefaultTelegram). A test of connecting a bot
-// connects one of its own through the API.
+// to. It is the default Telegram Integration of Acme: the one a merge tag or the tracker issues
+// start links for. A test of connecting a bot connects one of its own through the API.
 func (env *TestEnv) AcmeTelegram(t *testing.T) TelegramBot {
 	t.Helper()
 	return env.fixtureTelegram(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.IntegrationAcmeTelegramID, TelegramBot{
 		ID: AcmeTelegramBotID, Username: AcmeTelegramUsername, Token: AcmeTelegramToken,
 		HookPath: paths.Hooks + fixtures.IntegrationAcmeTelegramIngestKey, Secret: AcmeTelegramSecret,
 	})
+}
+
+// The bot of the fixture Integration IntegrationOrScenariosTelegram, as fixtures/integrations.yml
+// stores it.
+const (
+	OrScenariosTelegramBotID    = 9382
+	OrScenariosTelegramUsername = "orscenarios_fixture_bot"
+	OrScenariosTelegramToken    = "9382:AAfixturetokenorscenariosbot0000000"
+)
+
+// OrScenariosTelegram adds the bot of IntegrationOrScenariosTelegram to the fake Bot API and returns
+// it: the Telegram Integration of OrScenarios, which has no member to read it through
+// (AcmeTelegram reads its Integration as Acme's owner), so it returns the bot alone.
+func (env *TestEnv) OrScenariosTelegram(t *testing.T) TelegramBot {
+	t.Helper()
+	env.Telegram.AddBotToken(OrScenariosTelegramBotID, OrScenariosTelegramUsername, OrScenariosTelegramToken)
+	return TelegramBot{ID: OrScenariosTelegramBotID, Username: OrScenariosTelegramUsername, Token: OrScenariosTelegramToken}
 }
 
 // The bot of the fixture Integration IntegrationAcmeSecondTelegram, as fixtures/integrations.yml
@@ -90,6 +107,93 @@ func (env *TestEnv) LacunaTelegram(t *testing.T) TelegramBot {
 	})
 }
 
+// The bot of the fixture Integration IntegrationDomTelegramBot, as fixtures/integrations.yml stores it.
+const (
+	DomTelegramBotID    = 9503
+	DomTelegramUsername = "domtelegram_fixture_bot"
+	DomTelegramToken    = "9503:AAfixturetokendomtelegrambot0000000"
+	DomTelegramSecret   = "fixture-domtelegram-webhook-secret"
+)
+
+// DomTelegram is LacunaTelegram for IntegrationDomTelegramBot: the bot of a Workspace under a
+// Telegram cap of one a day, with Tia in two chats on it.
+func (env *TestEnv) DomTelegram(t *testing.T) TelegramBot {
+	t.Helper()
+	return env.fixtureTelegram(t, fixtures.DomCap1OwnerEmail, fixtures.DomTelegramID, fixtures.IntegrationDomTelegramBotID, TelegramBot{
+		ID: DomTelegramBotID, Username: DomTelegramUsername, Token: DomTelegramToken,
+		HookPath: paths.Hooks + fixtures.IntegrationDomTelegramBotIngestKey, Secret: DomTelegramSecret,
+	})
+}
+
+// The bot of the fixture Integration IntegrationNobotTelegram, as fixtures/integrations.yml stores it.
+const (
+	NobotTelegramBotID    = 7901
+	NobotTelegramUsername = "nobot_fixture_bot"
+	NobotTelegramToken    = "7901:AAfixturetokennobot0000000000000000"
+	NobotTelegramSecret   = "fixture-nobot-webhook-secret"
+)
+
+// NobotTelegram is AcmeTelegram for the Telegram Integration of the fixture Workspace Nobot, which
+// has no default Telegram bot: the Workspace of the tests that find the Channel with no default.
+func (env *TestEnv) NobotTelegram(t *testing.T) TelegramBot {
+	t.Helper()
+	return env.fixtureTelegram(t, fixtures.NobotOwnerEmail, fixtures.NobotID, fixtures.IntegrationNobotTelegramID, TelegramBot{
+		ID: NobotTelegramBotID, Username: NobotTelegramUsername, Token: NobotTelegramToken,
+		HookPath: paths.Hooks + fixtures.IntegrationNobotTelegramIngestKey, Secret: NobotTelegramSecret,
+	})
+}
+
+// The bots of the fixture Integrations IntegrationJtTelegramBotA and IntegrationJtTelegramBotB, as
+// fixtures/integrations.yml stores them.
+const (
+	JtTelegramBotAID       = 9194
+	JtTelegramBotAUsername = "jttelegram_a_fixture_bot"
+	JtTelegramBotAToken    = "9194:AAfixturetokenjttelegrambota0000000"
+	JtTelegramBotASecret   = "fixture-jttelegram-a-webhook-secret"
+	JtTelegramBotBID       = 9195
+	JtTelegramBotBUsername = "jttelegram_b_fixture_bot"
+	JtTelegramBotBToken    = "9195:AAfixturetokenjttelegrambotb0000000"
+	JtTelegramBotBSecret   = "fixture-jttelegram-b-webhook-secret"
+)
+
+// JtTelegram adds bot A of the fixture Workspace JtTelegram (IntegrationJtTelegramBotA, its default
+// Telegram Integration) to the fake Bot API and returns it: the bot of the Telegram scenario tests,
+// whose fixture Contacts already hold Bindings on it (the BindingJtTelegram* rows), so a test does not
+// bind them itself.
+func (env *TestEnv) JtTelegram(t *testing.T) TelegramBot {
+	t.Helper()
+	return env.fixtureTelegram(t, fixtures.JtTelegramOwnerEmail, fixtures.JtTelegramID, fixtures.IntegrationJtTelegramBotAID, TelegramBot{
+		ID: JtTelegramBotAID, Username: JtTelegramBotAUsername, Token: JtTelegramBotAToken,
+		HookPath: paths.Hooks + fixtures.IntegrationJtTelegramBotAIngestKey, Secret: JtTelegramBotASecret,
+	})
+}
+
+// JtTelegramB is JtTelegram for bot B (IntegrationJtTelegramBotB), the second Telegram Integration of
+// JtTelegram, which is not its default.
+func (env *TestEnv) JtTelegramB(t *testing.T) TelegramBot {
+	t.Helper()
+	return env.fixtureTelegram(t, fixtures.JtTelegramOwnerEmail, fixtures.JtTelegramID, fixtures.IntegrationJtTelegramBotBID, TelegramBot{
+		ID: JtTelegramBotBID, Username: JtTelegramBotBUsername, Token: JtTelegramBotBToken,
+		HookPath: paths.Hooks + fixtures.IntegrationJtTelegramBotBIngestKey, Secret: JtTelegramBotBSecret,
+	})
+}
+
+// JlTelegram adds the bot of the fixture Telegram Integration integrationID of a JlTg Workspace
+// (JlTgBob, JlTgBothBots, JlTgCarol, JlTgTwoChats, JlTgVisitor) to the fake Bot API and returns it: the
+// bot of the Telegram opt-out and visitor tests of internal/jobs, whose fixture Contacts hold their
+// Bindings already. The JlTg bots share one convention, written in fixtures/integrations.yml: the bot
+// id is the Integration id, the username jl_fixture_bot_<id>, the token <id>:AAfixturetokenjlbot0000000000000000,
+// the webhook secret fixture-jl-webhook-secret-<id> and the ingest key omik_test_integrationjltelegram<id>.
+func (env *TestEnv) JlTelegram(t *testing.T, workspace, integrationID int64) TelegramBot {
+	t.Helper()
+	return env.fixtureTelegram(t, fixtures.JlTelegramOwnerEmail, workspace, integrationID, TelegramBot{
+		ID: integrationID, Username: fmt.Sprintf("jl_fixture_bot_%d", integrationID),
+		Token:    fmt.Sprintf("%d:AAfixturetokenjlbot0000000000000000", integrationID),
+		HookPath: paths.Hooks + fmt.Sprintf("omik_test_integrationjltelegram%d", integrationID),
+		Secret:   fmt.Sprintf("fixture-jl-webhook-secret-%d", integrationID),
+	})
+}
+
 // fixtureTelegram adds the bot of a fixture Telegram Integration of the Workspace to the fake Bot
 // API and returns it with the Integration as the Site API reads it to owner.
 func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integrationID int64, bot TelegramBot) TelegramBot {
@@ -120,22 +224,23 @@ func (env *TestEnv) PostTelegramUpdate(t *testing.T, bot TelegramBot, update str
 
 // BindTelegram binds the Telegram user to the Contact on the bot as a person does: a start link
 // is issued for the Contact and the user sends the bot its `/start <token>`. The chat is the
-// user's private one, and the update ids are the ones the call takes from updateID.
+// user's private one, and the update ids are the ones the call takes from updateID. The Contact and
+// the bot are Acme's; BindTelegramIn binds in another fixture Workspace.
 func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userID, updateID int64) {
 	t.Helper()
+	env.BindTelegramIn(t, fixtures.AcmeID, bot, contactID, userID, updateID)
+}
+
+// BindTelegramIn is BindTelegram for a Contact and a bot of the fixture Workspace: the start link is
+// issued through the fixture token of that Workspace that has exactly the scope contacts:write.
+func (env *TestEnv) BindTelegramIn(t *testing.T, workspaceID int64, bot TelegramBot, contactID, userID, updateID int64) {
+	t.Helper()
 	botID := externalapi.EntityId(bot.Integration.ID)
-	link, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).TelegramStartLinksIssue(t.Context(),
+	link, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite)).TelegramStartLinksIssue(t.Context(),
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
 		externalapi.TelegramStartLinksIssueParams{ContactId: EID[externalapi.EntityId](contactID)})
 	require.NoError(t, err)
 	env.StartTelegram(t, bot, updateID, userID, link.URL)
-}
-
-// MakeDefaultTelegram makes the bot the default Telegram Integration of Acme: the one a merge tag
-// or the tracker issues start links for.
-func (env *TestEnv) MakeDefaultTelegram(t *testing.T, bot TelegramBot) {
-	t.Helper()
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(Key(bot.Integration.ID)).SetIsDefault(true).Exec(t.Context()))
 }
 
 // StartTelegram posts the update of person `from` pressing Start with the link's token to the bot.

@@ -78,7 +78,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 
 	list, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []staffapi.StaffInvitationResource{issued.Invitation}, list.Items)
+	assert.Contains(t, list.Items, issued.Invitation)
 	inspect := &staffapi.StaffInvitationLinkInput{Token: token}
 	recipient, err := anonymous.StaffActivationInspect(t.Context(), inspect)
 	require.NoError(t, err)
@@ -87,13 +87,9 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	entries := auditPage(t, inviter, staffapi.StaffInstanceListAuditEntriesParams{
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
-	require.NotEmpty(t, entries.Items)
-	entry := entries.Items[0]
+	entry := auditEntryWithDiff(t, entries.Items, `{"id":{"to":`+strconv.FormatInt(testhelper.Key(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`)
 	assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
-	audit, err := json.Marshal(entry.Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"id":{"to":`+strconv.FormatInt(testhelper.Key(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`, string(audit))
 }
 
 func TestStaffInvitationRestartAndActivationRequireTOTP(t *testing.T) {
@@ -174,7 +170,7 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, email, start.Password)), http.StatusUnauthorized)
 	list, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, list.Items)
+	assert.NotContains(t, lo.Map(list.Items, func(i staffapi.StaffInvitationResource, _ int) staffapi.EntityId { return i.ID }), issued.Invitation.ID, "the canceled invitation is not pending")
 }
 
 func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *testing.T) {
@@ -352,7 +348,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	require.NoError(t, err)
 	failed := issued.Invitation
 	failed.DeliveryState = staffapi.StaffInvitationDeliveryStateFailed
-	assert.Equal(t, []staffapi.StaffInvitationResource{failed}, pendingFailure.Items)
+	assert.Contains(t, pendingFailure.Items, failed)
 
 	list, err := operator.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{State: staffapi.NewOptString("retryable")})
 	require.NoError(t, err)
@@ -378,7 +374,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	require.NoError(t, err)
 	sent := issued.Invitation
 	sent.DeliveryState = staffapi.StaffInvitationDeliveryStateSent
-	assert.Equal(t, []staffapi.StaffInvitationResource{sent}, pending.Items)
+	assert.Contains(t, pending.Items, sent)
 }
 
 func TestStaffInvitationDeliverySkipsCanceledAndExpiredLinks(t *testing.T) {

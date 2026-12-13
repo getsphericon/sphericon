@@ -18,6 +18,7 @@ func TestACreatedContactKeepsTheDoorItCameThrough(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
+	// test writes: Create is the door under test
 	byHand, err := m.Create(t.Context(), acme, contact.SourceManual, contacts.CreateInput{Email: new("door-hand@example.com")})
 	require.NoError(t, err)
 	viaAPI, err := m.Upsert(t.Context(), acme, contact.SourceAPI, contacts.UpsertInput{Email: new("door-api@example.com")})

@@ -60,3 +60,98 @@
   workspace_id: 3
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+
+# DomTelegram: Tia's first chat has taken today's one place, so it is at its cap and her other chat is free (frequencycap_test.go).
+- id: 955000 # fixture: FrequencyCountDomTelegramTiaChat
+  outbound_message_id: 955000
+  channel: telegram
+  destination: '77401'
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 950093
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# InRazedAll: its frequency counts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+  channel: 'email'
+  destination: 'usage.old+inrazedall@codebasics.dev'
+  counted_at: '{{daysAgo 8}}'
+  outbound_message_id: 985001
+  workspace_id: 985000
+# JcCap: the places those three texts took, counted five, four and three hours ago, so the release is the oldest one's and the newest's would be a later moment
+# (the Frequency cap, ADR 0178; automation_frequencycap_test.go).
+- id: 928230 # fixture: FrequencyCountJcCapTess1
+  outbound_message_id: 928230
+  channel: sms
+  destination: '+14155550930'
+  counted_at: '{{hoursAgo 5}}'
+  workspace_id: 928230
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 928231 # fixture: FrequencyCountJcCapTess2
+  outbound_message_id: 928231
+  channel: sms
+  destination: '+14155550930'
+  counted_at: '{{hoursAgo 4}}'
+  workspace_id: 928230
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 928232 # fixture: FrequencyCountJcCapTess3
+  outbound_message_id: 928232
+  channel: sms
+  destination: '+14155550930'
+  counted_at: '{{hoursAgo 3}}'
+  workspace_id: 928230
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+# DomWindow820: the places those three texts took (sendingwindow_test.go).
+- id: 964000 # fixture: FrequencyCountDomWindow820Earlier1
+  outbound_message_id: 964000
+  channel: sms
+  destination: '+16175559111'
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 964001 # fixture: FrequencyCountDomWindow820Earlier2
+  outbound_message_id: 964001
+  channel: sms
+  destination: '+16175559111'
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 964002 # fixture: FrequencyCountDomWindow820Earlier3
+  outbound_message_id: 964002
+  channel: sms
+  destination: '+16175559111'
+  counted_at: '{{hoursAgo 1}}'
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# JcWindow: the places those three texts took, all counted at that moment (the Frequency cap, ADR 0178).
+- id: 919500 # fixture: FrequencyCountJcWindowBea1
+  outbound_message_id: 919500
+  channel: sms
+  destination: '+16175559831'
+  counted_at: '{{hoursAgo 0}}'
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+- id: 919501 # fixture: FrequencyCountJcWindowBea2
+  outbound_message_id: 919501
+  channel: sms
+  destination: '+16175559831'
+  counted_at: '{{hoursAgo 0}}'
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+- id: 919502 # fixture: FrequencyCountJcWindowBea3
+  outbound_message_id: 919502
+  channel: sms
+  destination: '+16175559831'
+  counted_at: '{{hoursAgo 0}}'
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'

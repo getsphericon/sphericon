@@ -59,6 +59,7 @@ func usage(env *testhelper.TestEnv) *usages.Module { return usages.New(env.DB, n
 // moment a test first measured.
 func settle(t *testing.T, env *testhelper.TestEnv, key string, when time.Time) {
 	t.Helper()
+	// test writes: the send settling after the measurement is the late writer the refresh is checked against
 	require.NoError(t, env.DB.Scoped(fixtures.MeterID).OutboundMessage().Update().
 		Where(outboundmessage.IdempotencyKey("meter:"+key)).
 		SetDeliveryState(outboundmessage.DeliveryStateSent).SetSentAt(when).Exec(t.Context()))
@@ -70,17 +71,23 @@ func figure(t *testing.T, env *testhelper.TestEnv, period time.Time) usages.Figu
 	return figureFor(t, env, fixtures.MeterID, period, usages.EmailsSent)
 }
 
-// figureOf is Acme's figure of the metric for the period, failing when there is none.
-func figureOf(t *testing.T, env *testhelper.TestEnv, period time.Time, metric usages.Metric) usages.Figure {
+// listAll reads every page of the period's usage listing, whatever the number of Workspaces.
+func listAll(t *testing.T, env *testhelper.TestEnv, period time.Time) []usages.WorkspaceUsage {
 	t.Helper()
-	return figureFor(t, env, fixtures.AcmeID, period, metric)
+	var all []usages.WorkspaceUsage
+	for p := 1; ; p++ {
+		page, err := usage(env).List(t.Context(), period, pagination.Params{Page: p, PageSize: 100})
+		require.NoError(t, err)
+		all = append(all, page.Items...)
+		if p >= page.TotalPages {
+			return all
+		}
+	}
 }
 
 func figureFor(t *testing.T, env *testhelper.TestEnv, workspaceID int64, period time.Time, metric usages.Metric) usages.Figure {
 	t.Helper()
-	page, err := usage(env).List(t.Context(), period, pagination.Params{Page: 1, PageSize: 100})
-	require.NoError(t, err)
-	for _, w := range page.Items {
+	for _, w := range listAll(t, env, period) {
 		if w.WorkspaceID != workspaceID {
 			continue
 		}
@@ -209,9 +216,8 @@ func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	page, err := usage(env).List(t.Context(), month(7), pagination.Params{Page: 1, PageSize: 25})
-	require.NoError(t, err)
-	assert.Empty(t, page.Items)
+	listed := listAll(t, env, month(7))
+	assert.Empty(t, listed, "the refreshes stored nothing")
 }
 
 func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *testing.T) {
@@ -220,18 +226,19 @@ func TestListPagesEveryWorkspaceByIdAndDefaultsNothingItselfToARowlessPeriod(t *
 	err := refresh(t, env, lic, month(6).Add(time.Hour))
 	require.NoError(t, err)
 
-	all, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 100})
-	require.NoError(t, err)
+	all := listAll(t, env, month(6))
 	first, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 1})
 	require.NoError(t, err)
 	second, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 2, PageSize: 1})
 	require.NoError(t, err)
 
-	// The 52 fixture Workspaces but Bluth, discarded, and Maya's four (Brightpath, Lakeside, Orbit
-	// and Sandbox), created after the period.
-	require.Equal(t, 47, first.TotalItems, "every Workspace has a figure")
-	allIDs := lo.Map(all.Items, workspaceIDOf)
+	// Bluth is discarded and Maya's four Workspaces (Brightpath, Lakeside, Orbit and Sandbox) are
+	// created after the period: they have no figure.
+	allIDs := lo.Map(all, workspaceIDOf)
 	assert.IsIncreasing(t, allIDs, "the Workspaces are listed by id")
+	assert.Subset(t, allIDs, []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.MeterID}, "these Workspaces have a figure")
+	assert.NotContains(t, allIDs, int64(fixtures.BluthID))
+	assert.Equal(t, first.TotalItems, second.TotalItems, "every page reports the same total")
 	firstIDs := lo.Map(first.Items, workspaceIDOf)
 	require.Equal(t, []int64{fixtures.AcmeID}, firstIDs)
 	secondIDs := lo.Map(second.Items, workspaceIDOf)
@@ -259,9 +266,7 @@ func TestAWorkspaceThatFailsLeavesTheOthersToClose(t *testing.T) {
 
 	require.ErrorIs(t, acme, boom)
 	require.NoError(t, globex)
-	page, err := usage(env).List(t.Context(), month(6), pagination.Params{Page: 1, PageSize: 100})
-	require.NoError(t, err)
-	ids := lo.Map(page.Items, workspaceIDOf)
+	ids := lo.Map(listAll(t, env, month(6)), workspaceIDOf)
 	assert.Contains(t, ids, int64(fixtures.GlobexID), "Globex closes its own period")
 	assert.NotContains(t, ids, int64(fixtures.AcmeID))
 }

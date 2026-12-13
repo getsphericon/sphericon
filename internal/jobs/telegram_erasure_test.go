@@ -35,30 +35,27 @@ func eraseContact(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 func TestErasingABoundContactRemovesTheStampOfItsReturn(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	bot := env.AcmeTelegram(t)
-	const user = 801002
-	env.BindTelegram(t, bot, fixtures.ContactTelegramErasableID, user, 1)
+	bot := env.JtTelegram(t)
+	const user = 801001
 	stop := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(2, user, "STOP"))
 	require.Equal(t, http.StatusOK, stop.Code)
 	start := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(3, user, "/start"))
 	require.Equal(t, http.StatusOK, start.Code)
 
-	eraseContact(t, env, fixtures.ContactTelegramErasableID)
+	eraseContactIn(t, env, fixtures.JtTelegramID, fixtures.ContactJtTelegramErasableID)
 
-	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination("801002")).IDsX(ctx)
+	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination("801001")).IDsX(ctx)
 	assert.Empty(t, stamps, "no consent stamp keeps the user id")
 }
 
 func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	bot := env.AcmeTelegram(t)
+	s := env.DB.Scoped(fixtures.JtTelegramID)
+	bot := env.JtTelegram(t)
 	const user = 801001
-	step := telegramStep(bot, `See <a href="`+textLink+`">the offer</a>`)
-	automationID := telegramAutomation(t, env, step)
-	env.BindTelegram(t, bot, fixtures.ContactTelegramErasableID, user, 1)
-	enrollVia(t, env, automationID, fixtures.ContactTelegramErasableID)
+	automationID := int64(fixtures.AutomationJtTelegramErasureID)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramErasureErasableID)
 	runSteps(t, env)
 	text, buttons := shortPaths(t, env, "801001")
 	tracked := trackedLinksOf(t, env, outboundmessage.AutomationID(automationID))
@@ -68,20 +65,20 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	require.Equal(t, []string{textLink}, trackedURLs)
 	clicked := follow(t, env, text[0], browserUA)
 	require.Equal(t, http.StatusFound, clicked.Code)
-	tokens := env.Unscoped.StartToken.Query().Where(starttoken.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
+	tokens := env.Unscoped.StartToken.Query().Where(starttoken.ContactID(fixtures.ContactJtTelegramErasableID)).IDsX(ctx)
 	require.NotEmpty(t, tokens)
 
-	sent, clickedEvent, bound := int64(fixtures.EventTelegramErasableSentID), int64(fixtures.EventTelegramErasableClickedID), int64(fixtures.EventTelegramErasableBoundID)
-	received, otherReceived := int64(fixtures.EventTelegramErasableReceivedID), int64(fixtures.EventTelegramBystanderReceivedID)
+	sent, clickedEvent, bound := int64(fixtures.EventJtTelegramErasableSentID), int64(fixtures.EventJtTelegramErasableClickedID), int64(fixtures.EventJtTelegramErasableBoundID)
+	received, otherReceived := int64(fixtures.EventJtTelegramErasableReceivedID), int64(fixtures.EventJtTelegramBystanderReceivedID)
 	stop := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(2, user, "STOP"))
 	require.Equal(t, http.StatusOK, stop.Code)
 
-	eraseContact(t, env, fixtures.ContactTelegramErasableID)
+	eraseContactIn(t, env, fixtures.JtTelegramID, fixtures.ContactJtTelegramErasableID)
 
-	bindingsLeft := env.Unscoped.Binding.Query().Where(binding.ContactID(fixtures.ContactTelegramErasableID)).IDsX(ctx)
+	bindingsLeft := env.Unscoped.Binding.Query().Where(binding.ContactID(fixtures.ContactJtTelegramErasableID)).IDsX(ctx)
 	assert.Empty(t, bindingsLeft, "no Binding")
 	tokensLeft := env.Unscoped.StartToken.Query().Where(starttoken.Or(
-		starttoken.ContactID(fixtures.ContactTelegramErasableID), starttoken.IDIn(tokens...))).IDsX(ctx)
+		starttoken.ContactID(fixtures.ContactJtTelegramErasableID), starttoken.IDIn(tokens...))).IDsX(ctx)
 	assert.Empty(t, tokensLeft, "no Start token")
 	followed := follow(t, env, text[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
@@ -102,11 +99,12 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 
 	// The same Telegram user is bound to another Contact later (not through /start, which lifts
 	// the opt-out in the Channel): nothing is sent to it.
-	// test writes: a Binding made without /start, which would lift the opt-out in the Channel.
+	// test writes: a Binding appearing for the opted-out user's id without /start (which would lift the opt-out in the
+	// Channel) is the stimulus the opt-out must survive; the fixtures cannot hold it, since a Binding is unique per user and bot.
 	_, err = s.Binding().Create().SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetChannel(binding.ChannelTelegram).
-		SetDestination("801001").SetChatID("801001").SetContactID(fixtures.ContactAliceID).SetBoundAt(time.Now()).Save(ctx)
+		SetDestination("801001").SetChatID("801001").SetContactID(fixtures.ContactJtTelegramErasureLaterID).SetBoundAt(time.Now()).Save(ctx)
 	require.NoError(t, err)
-	enrollVia(t, env, automationID, fixtures.ContactAliceID)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramErasureLaterID)
 	runSteps(t, env)
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage)[1:], "the user is still opted out")
 }

@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -15,28 +14,33 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// release is the job a deletion of Acme's Telegram Integration queues.
-var release = integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationAcmeTelegramID}
+// release is the job a deletion of Gone's Telegram Integration queues, which its fixture holds already deleted.
+var release = integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.GoneID, IntegrationID: fixtures.IntegrationGoneTelegramID}
+
+// goneBot makes the bot of Gone's Telegram Integration known to the fake Bot API, as its fixture stores it.
+func goneBot(env *testhelper.TestEnv) string {
+	const token = "910403:AAfixturetokengonebot00000000000000"
+	env.Telegram.AddBotToken(fixtures.IntegrationGoneTelegramID, "gone_fixture_bot", token)
+	return token
+}
 
 func TestReleaseWebhookLetsTheBotOfADeletedTelegramIntegrationGoOfItsWebhook(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
+	token := goneBot(env)
 
 	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
 
 	require.NoError(t, err)
 	deleted, ok := env.Telegram.Last(telegramtest.DeleteWebhook)
 	require.True(t, ok, "the bot's webhook is deleted")
-	assert.Equal(t, bot.Token, deleted.Token)
+	assert.Equal(t, token, deleted.Token)
 }
 
 // The release is best effort: a refusal of Telegram is logged and the job ends, as the release on
 // disabling a bot does.
 func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetDiscardedAt(time.Now()).ExecX(t.Context())
+	token := goneBot(env)
 	env.Telegram.FailOnce(telegramtest.DeleteWebhook, telegramtest.Unauthorized)
 
 	err := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env)).Work(t.Context(), job(release))
@@ -44,7 +48,7 @@ func TestReleaseWebhookRefusedByTelegramEndsTheJob(t *testing.T) {
 	require.NoError(t, err)
 	tried := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
 	triedTokens := lo.Map(tried, func(r telegramtest.Request, _ int) string { return r.Token })
-	assert.Equal(t, []string{bot.Token}, triedTokens)
+	assert.Equal(t, []string{token}, triedTokens)
 }
 
 // Only a deleted Integration's bot is released: called on a kept one, or on one gone with its
@@ -54,7 +58,7 @@ func TestReleaseWebhookOfAnIntegrationNotDeletedTouchesNoBot(t *testing.T) {
 	env.AcmeTelegram(t)
 	worker := jobs.NewReleaseWebhookWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 
-	kept := worker.Work(t.Context(), job(release))
+	kept := worker.Work(t.Context(), job(integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: fixtures.IntegrationAcmeTelegramID}))
 	gone := worker.Work(t.Context(), job(integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.AcmeID, IntegrationID: 999999}))
 
 	require.NoError(t, kept)

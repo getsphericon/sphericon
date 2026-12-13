@@ -19,28 +19,45 @@ func TestTheSignupSurveyCountsEveryAnswerIncludingOtherTexts(t *testing.T) {
 	got, err := c.StaffSignupSurveyCounts(t.Context())
 	require.NoError(t, err)
 
-	// Ann, Bob and Cara answered; every other fixture User is in no count.
-	assert.EqualValues(t, 3, got.Responses)
-	assert.Equal(t, []staffeeapi.StaffSignupRoleCount{
-		{Choice: staffeeapi.SignupRoleDeveloper, Count: 2},
-		{Choice: staffeeapi.SignupRoleOther, Count: 1},
-	}, got.Role)
-	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "Consultant", Count: 1}}, got.RoleOtherTexts)
-	assert.Equal(t, []staffeeapi.StaffSignupCompanySizeCount{
-		{Choice: staffeeapi.SignupCompanySize1150, Count: 1},
-		{Choice: staffeeapi.SignupCompanySize210, Count: 1},
-		{Choice: staffeeapi.SignupCompanySizeOther, Count: 1},
-	}, got.CompanySize)
-	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "Just me and a cat", Count: 1}}, got.CompanySizeOtherTexts)
-	assert.Equal(t, []staffeeapi.StaffSignupGoalCount{
-		{Choice: staffeeapi.SignupGoalContacts, Count: 1},
-		{Choice: staffeeapi.SignupGoalExploring, Count: 1},
-		{Choice: staffeeapi.SignupGoalOther, Count: 1},
-	}, got.MainGoal)
-	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "Moving from another tool", Count: 1}}, got.MainGoalOtherTexts)
-	// Bob skipped the optional question: he is absent from its counts.
-	assert.Equal(t, []staffeeapi.StaffSignupSourceCount{{Choice: staffeeapi.SignupSourceOther, Count: 2}}, got.HeardFrom)
-	assert.Equal(t, []staffeeapi.StaffSignupOtherTextCount{{Text: "A newsletter", Count: 2}}, got.HeardFromOtherTexts)
+	// Ann, Bob and Cara are the only Users who answered (signup_survey_responses.yml), so each
+	// count is exactly theirs.
+	assert.Equal(t, int32(3), got.Responses)
+	counted(t, got.Role, map[staffeeapi.SignupRole]int32{staffeeapi.SignupRoleDeveloper: 2, staffeeapi.SignupRoleOther: 1},
+		func(c staffeeapi.StaffSignupRoleCount) (choice staffeeapi.SignupRole, count int32) {
+			return c.Choice, c.Count
+		})
+	counted(t, got.RoleOtherTexts, map[string]int32{"Consultant": 1}, otherTextCount)
+	counted(t, got.CompanySize, map[staffeeapi.SignupCompanySize]int32{
+		staffeeapi.SignupCompanySize1150: 1, staffeeapi.SignupCompanySize210: 1, staffeeapi.SignupCompanySizeOther: 1,
+	}, func(c staffeeapi.StaffSignupCompanySizeCount) (staffeeapi.SignupCompanySize, int32) {
+		return c.Choice, c.Count
+	})
+	counted(t, got.CompanySizeOtherTexts, map[string]int32{"Just me and a cat": 1}, otherTextCount)
+	counted(t, got.MainGoal, map[staffeeapi.SignupGoal]int32{
+		staffeeapi.SignupGoalContacts: 1, staffeeapi.SignupGoalExploring: 1, staffeeapi.SignupGoalOther: 1,
+	}, func(c staffeeapi.StaffSignupGoalCount) (staffeeapi.SignupGoal, int32) { return c.Choice, c.Count })
+	counted(t, got.MainGoalOtherTexts, map[string]int32{"Moving from another tool": 1}, otherTextCount)
+	// Bob skipped the optional question: only Ann and Cara answer it, both with "other", and Bob is not counted.
+	counted(t, got.HeardFrom, map[staffeeapi.SignupSource]int32{staffeeapi.SignupSourceOther: 2},
+		func(c staffeeapi.StaffSignupSourceCount) (staffeeapi.SignupSource, int32) { return c.Choice, c.Count })
+	counted(t, got.HeardFromOtherTexts, map[string]int32{"A newsletter": 2}, otherTextCount)
+}
+
+func otherTextCount(c staffeeapi.StaffSignupOtherTextCount) (text string, count int32) {
+	return c.Text, c.Count
+}
+
+// counted checks the listed counts are exactly want: a choice nobody made may be listed with zero, and is left out.
+func counted[C any, K comparable](t *testing.T, got []C, want map[K]int32, key func(C) (K, int32)) {
+	t.Helper()
+	have := map[K]int32{}
+	for _, c := range got {
+		k, n := key(c)
+		if n > 0 {
+			have[k] = n
+		}
+	}
+	assert.Equal(t, want, have)
 }
 
 func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {

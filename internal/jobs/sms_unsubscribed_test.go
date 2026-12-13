@@ -32,12 +32,11 @@ import (
 func TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := env.AcmeTwilio(t)
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.SmsUnsubscribed}).ExecX(t.Context())
 	textIn(t, env, account, "SM0401", fixtures.ContactTexterPhone, "STOP")
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	d := deliveryTo(t, env, fixtures.WebhookCodebasicsID)
+	d := deliveryTo(t, env, fixtures.WebhookAcmeSmsStopsID)
 	assert.Equal(t, systemevent.SmsUnsubscribed, d.EventName)
 	body := bodyOf(t, d)
 	assert.Equal(t, systemevent.SmsUnsubscribed, body["type"])
@@ -49,13 +48,11 @@ func TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 }
 
 // An Automation may start on sms.unsubscribed: a STOP from a Contact's number enrolls the Contact,
-// and its steps see how it stopped. Fixture: the Automation on sms.undelivered, whose live version
-// the test turns to start on sms.unsubscribed.
+// and its steps see how it stopped. Fixture: the Automation on sms.unsubscribed.
 func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
-	env.Unscoped.AutomationVersion.UpdateOneID(fixtures.AutomationOnSmsUndeliveredVersionID).SetTriggerAction(systemevent.SmsUnsubscribed).ExecX(ctx)
 	textIn(t, env, account, "SM0402", fixtures.ContactTexterPhone, "STOP")
 	onlyEnvelope(t, env, systemevent.SmsUnsubscribed)
 	triggers := triggersOn(t, env, systemevent.SmsUnsubscribed)
@@ -65,7 +62,7 @@ func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 
 	run, err := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationOnSmsUndeliveredID), automationrun.ContactID(fixtures.ContactTexterID)).
+		Where(automationrun.AutomationID(fixtures.AutomationOnSmsUnsubscribedID), automationrun.ContactID(fixtures.ContactTexterID)).
 		Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.SmsUnsubscribed, *run.EventAction)
@@ -129,7 +126,10 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
 	token := unsubscribeLink(t, env, fixtures.ContactTexterConfirmedPhone)
+	// test writes: the number moving to another Contact between the text and the click is the concurrent
+	// change the link's resolution is checked against: the link names the number, not the Contact.
 	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterConfirmedID).ClearPhone().ExecX(ctx)
+	// test writes: the other half of that move, the number arriving at the other Contact.
 	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone(fixtures.ContactTexterConfirmedPhone).ExecX(ctx)
 
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})

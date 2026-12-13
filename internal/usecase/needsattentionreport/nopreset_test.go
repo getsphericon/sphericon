@@ -21,7 +21,7 @@ func noPresetIDs(items []needsattentionreport.Item) []int64 {
 
 // Fixtures: Acme's enabled Integrations without a Preset are its default and its login SMTP ones;
 // its Test inbox is archived and its SES one is disabled (ADR 0232).
-func TestAnEnabledEmailIntegrationWithoutAPresetIsADegradedItemUntilAPresetIsSet(t *testing.T) {
+func TestAnEnabledEmailIntegrationWithoutAPresetIsADegradedItem(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	items := itemsOf(t, env, fixtures.AcmeID)
@@ -33,33 +33,38 @@ func TestAnEnabledEmailIntegrationWithoutAPresetIsADegradedItemUntilAPresetIsSet
 	assert.Equal(t, needsattentionreport.SeverityDegraded, item.Severity)
 	assert.Equal(t, needsattentionreport.ObjectIntegration, item.Subject.Type)
 
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetPreset("generic").Exec(t.Context()))
-
-	ids = noPresetIDs(itemsOf(t, env, fixtures.AcmeID))
-	assert.Equal(t, []int64{fixtures.IntegrationAcmeSmtpLoginID}, ids)
+	presetless := itemsOf(t, env, fixtures.PresetlessID)
+	item, ok = itemAbout(presetless, needsattentionreport.KindIntegrationNoPreset, fixtures.IntegrationPresetlessDefaultID)
+	require.True(t, ok, "Presetless's enabled default names no Preset")
+	assert.Equal(t, needsattentionreport.SeverityDegraded, item.Severity)
 }
 
+// Fixtures: Retired's default Integration names a Preset.
+func TestAnIntegrationThatNamesAPresetIsNoItem(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ids := noPresetIDs(itemsOf(t, env, fixtures.RetiredID))
+
+	assert.Empty(t, ids, "Retired's default names a Preset, its SMS one is no email, its relay is archived")
+}
+
+// Fixtures: Acme's SES Integration without a Preset is disabled, and its Test inbox is archived.
 func TestADisabledIntegrationWithoutAPresetIsNoItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	for _, id := range []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeSmtpLoginID} {
-		require.NoError(t, acme.Integration().UpdateOneID(id).SetEnabled(false).Exec(t.Context()))
-	}
 
 	ids := noPresetIDs(itemsOf(t, env, fixtures.AcmeID))
 
-	assert.Empty(t, ids)
+	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID, fixtures.IntegrationAcmeSmtpLoginID}, ids, "the disabled SES Integration is no item")
 }
 
 // An SMS Integration reads its callbacks with its own Preset; one that names none is not what the
-// kind is about.
+// kind is about. Fixtures: Retired's Twilio Integration names no Preset.
 func TestAnSMSIntegrationWithoutAPresetIsNoItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(fixtures.IntegrationAcmeSmsID).ClearPreset().Exec(t.Context()))
 
-	ids := noPresetIDs(itemsOf(t, env, fixtures.AcmeID))
+	ids := noPresetIDs(itemsOf(t, env, fixtures.RetiredID))
 
-	assert.NotContains(t, ids, int64(fixtures.IntegrationAcmeSmsID))
+	assert.Empty(t, ids, "the SMS Integration without a Preset is no item")
 }
 
 // Fixtures: Globex's Test inbox is enabled and has no Preset, as does its default SMTP Integration.

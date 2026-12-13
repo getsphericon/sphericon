@@ -36,29 +36,24 @@ func figureOf(t *testing.T, u *serviceapi.WorkspaceUsageResource, m serviceapi.U
 	return serviceapi.UsageFigure{}
 }
 
+// The Inflight Workspace holds one send in flight, claimed at FixturesNow, and no sent message: the
+// clock stands there, in the month the claim was taken.
 func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	h := newHarness(t)
-	now := time.Now().UTC()
-	// The fixture's pending message holds a claim from a day ago: before the send is in flight, its
-	// claim is moved out of the period.
-	h.env.ClaimOutbound(t.Context(), fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, now.AddDate(0, -2, 0))
-	h.env.RefreshUsage(t, now)
-	first := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.OptString{})
-	before := figureOf(t, first, serviceapi.UsageMetricEmailsSent)
-	inFlightBefore := figureOf(t, first, serviceapi.UsageMetricInFlightSends)
-
-	h.env.ClaimOutbound(t.Context(), fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, now)
+	now := h.env.FixturesNow().UTC()
+	h.clock.Set(now)
 	h.env.RefreshUsage(t, now)
 
-	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.AcmeID, serviceapi.OptString{})
+	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.InflightID, serviceapi.OptString{})
+
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), got.Period)
-	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.AcmeID), got.WorkspaceId)
+	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.InflightID), got.WorkspaceId)
 	sent := figureOf(t, got, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, sent.Final)
 	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
-	assert.Equal(t, before.Value, sent.Value, "the in-flight send is not counted as sent")
+	assert.EqualValues(t, 0, sent.Value, "the in-flight send is not counted as sent")
 	inFlight := figureOf(t, got, serviceapi.UsageMetricInFlightSends)
-	assert.Equal(t, inFlightBefore.Value+1, inFlight.Value)
+	assert.EqualValues(t, 1, inFlight.Value)
 	metrics := lo.Map(got.Figures, func(f serviceapi.UsageFigure, _ int) serviceapi.UsageMetric { return f.Metric })
 	assert.ElementsMatch(t, []serviceapi.UsageMetric{
 		serviceapi.UsageMetricEmailsSent, serviceapi.UsageMetricInFlightSends, serviceapi.UsageMetricContacts,

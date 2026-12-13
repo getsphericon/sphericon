@@ -11,11 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) {
@@ -55,14 +52,6 @@ func TestACallTypeThatIsNotRecordedAnswers200RecordsNothingAndShowsAsIgnored(t *
 // seen by Segments, and starting nothing.
 func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testing.T) {
 	env := setup(t)
-	stark := env.DB.Scoped(fixtures.StarkID)
-	mod := testhelper.Module[*automations.Module](env)
-	a, err := mod.Create(t.Context(), stark, automations.CreateInput{Name: "Renewals",
-		Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "Subscription Renewed"}}})
-	require.NoError(t, err)
-	_, err = mod.Publish(t.Context(), stark, a.ID, testhelper.AutomationRevisionIn(t.Context(), t, stark, a.ID))
-	require.NoError(t, err)
-
 	late := deliverSegment(t, env, "track_late")
 	afterLate := env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind())
 	live := deliverSegment(t, env, "track_server")

@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
@@ -36,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
 // Erasing a Contact leaves nothing of its SMS life but its phone's hash (ADR 0021, #1032): the
@@ -96,14 +98,13 @@ type erasedMessage struct {
 func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	account := env.AcmeTwilio(t)
-	number := fixtures.ContactTexterPhone
-	automationID := smsAutomation(t, env, smsStep(account, "Hello"), smsStep(account, "See "+smsOffer))
-	confirmSMS(t, env, number)
+	s := env.DB.Scoped(fixtures.JcSmsID)
+	account := env.JcSmsTwilio(t)
+	number := fixtures.ContactJcSmsTessPhone
+	automationID := int64(fixtures.AutomationJbSmsHelloSeeID)
 	env.Twilio.RefuseNextSend(twiliotest.Refusal{Status: http.StatusBadRequest, Code: 21211,
 		Message: "The 'To' number " + number + " is not a valid phone number."})
-	enrollVia(t, env, automationID, fixtures.ContactTexterID)
+	standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 	runSteps(t, env)
 	paths := smsShortPaths(t, env)
 	tracked := trackedLinksOf(t, env, outboundmessage.AutomationID(automationID))
@@ -117,19 +118,23 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	require.Equal(t, http.StatusFound, clicked.Code)
 	textIn(t, env, account, "SM0301", number, "Thanks, my card is 4111")
 	textIn(t, env, account, "SM0302", number, "STOP")
-	env.SuppressNumber(ctx, number)
+	// test writes: the manual Suppression of the number is the state the Erasure must keep by the hash, and the person's texts, clicks
+	// and STOP above are played through the production paths first: a Suppression standing before them would refuse every send of
+	// the story, so no fixture can hold it beside the history the Erasure erases.
+	err := s.Suppression().Create().SetChannel(channels.SMS).SetDestination(number).SetReason(entsuppression.ReasonManual).Exec(ctx)
+	require.NoError(t, err)
 	kinds := []string{systemevent.SmsClicked, systemevent.SmsDelivered, systemevent.SmsSent, systemevent.SmsUnsubscribed}
-	keptEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactTexterID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)
+	keptEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactJcSmsTessID), event.ActionIn(kinds...)).Order(event.ByAction()).AllX(ctx)
 	keptActions := lo.Map(keptEvents, func(e *ent.Event, _ int) string { return e.Action })
 	require.Equal(t, kinds, keptActions)
 	kept := lo.Map(keptEvents, func(e *ent.Event, _ int) int64 { return e.ID })
-	goneEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactTexterID),
+	goneEvents := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactJcSmsTessID),
 		event.ActionIn(systemevent.SmsReceived, systemevent.SmsConfirmed)).Order(event.ByAction()).AllX(ctx)
 	goneActions := lo.Map(goneEvents, func(e *ent.Event, _ int) string { return e.Action })
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsReceived}, goneActions)
 	gone := lo.Map(goneEvents, func(e *ent.Event, _ int) int64 { return e.ID })
 
-	eraseContact(t, env, fixtures.ContactTexterID)
+	eraseContactIn(t, env, fixtures.JcSmsID, fixtures.ContactJcSmsTessID)
 
 	assertNothingNames(t, env, number)
 	stillThere := env.Unscoped.Event.Query().Where(event.IDIn(gone...)).ExistX(ctx)
@@ -152,7 +157,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	leadsNowhere(t, followed, "the short link leads nowhere")
 	erased := testhelper.Queued[*events.ContactErased](t, env, systemevent.ContactErased)
 	erasedContacts := lo.Map(erased, func(e *events.ContactErased, _ int) int64 { return e.ContactID })
-	require.Equal(t, []int64{fixtures.ContactTexterID}, erasedContacts)
+	require.Equal(t, []int64{fixtures.ContactJcSmsTessID}, erasedContacts)
 	hash := erased[0].PhoneHash
 	sum := sha256.Sum256([]byte(number))
 	assert.Equal(t, hex.EncodeToString(sum[:]), hash, "the Erasure record holds the phone's hash, its lowercase hex SHA-256 (ADR 0045)")
@@ -164,18 +169,26 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, suppressed.ID))
 
 	// The person is imported again with the same phone and a fresh Confirmation: no text goes.
-	again, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
+	again, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	confirmSMS(t, env, number)
+	// test writes: the fresh Confirmation of the number the person is imported with again is the change under test: with it the
+	// number is eligible but for the opt-out the hash keeps.
+	confirmSMSIn(t, env, fixtures.JcSmsID, number)
 	dec, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	reached := s.Contact().Query().Where(contact.ID(testhelper.Key(again.Response.ID)),
 		eligibility.Audience(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Broadcasts()))).ExistX(ctx)
 	assert.False(t, reached, "a Broadcast skips it")
-	enrollVia(t, env, automationID, testhelper.Key(again.Response.ID))
+	trigger := triggerOf(t, env, automationID)
+	// test writes: the entry of the re-imported Contact is the operation under test: its Enrollment is made only now, after the
+	// Erasure, so it texts a number whose opt-out the hash keeps.
+	err = testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, automations.OnEventInput{
+		ContactID: testhelper.Key(again.Response.ID), Event: automations.Event{Action: trigger, OccurredAt: time.Now()},
+	})
+	require.NoError(t, err)
 	runSteps(t, env)
 	inbox := textRecipients(env)
 	assert.Equal(t, []string{number}, inbox, "the number is still opted out")
@@ -217,18 +230,10 @@ func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 func TestErasingAContactHashesTheStampOfANumberItHadBefore(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	former := fixtures.ContactTexterPhone
+	const former = "+14155559151" // the number of UnsubscribeJbMovedFormerNumber, which the Contact no longer has
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
-	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStopObserved{
-		WorkspaceID: fixtures.AcmeID, Phone: former, Via: events.UnsubscribedByKeyword, DedupID: "stop", ObservedAt: stopped,
-	}))
-	require.NoError(t, env.Bus.Publish(ctx, &events.SmsStartObserved{
-		WorkspaceID: fixtures.AcmeID, Phone: former, DedupID: "late-start", ObservedAt: stopped.Add(-time.Minute),
-	}))
-	// The Contact moves to another number; the opt-out of the former one still names it.
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactTexterID).SetPhone("+14155550188").ExecX(ctx)
 
-	eraseContact(t, env, fixtures.ContactTexterID)
+	eraseContactIn(t, env, fixtures.JcSmsID, fixtures.ContactJbMovedTexterID)
 
 	plain := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(former)).IDsX(ctx)
 	kept := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(phone.Hash(former))).OnlyX(ctx)
@@ -240,15 +245,15 @@ func TestErasingAContactHashesTheStampOfANumberItHadBefore(t *testing.T) {
 }
 
 // A Confirmation recorded for a number before any Contact had it names no Contact; erasing the
-// Contact that later took the number removes it and its sms.confirmed proof too.
+// Contact that later took the number removes it and its sms.confirmed proof too. Fixtures:
+// ConfirmationJcSmsContactless and its proof EventJcSmsContactlessConfirmed hold the number, no Contact does.
 func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
+	account := env.JcSmsTwilio(t)
 	const number = "+14155550177"
-	confirmSMS(t, env, number)
 	textIn(t, env, account, "SM0401", number, "START")
-	created, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(ctx, &externalapi.CreateContactInput{
+	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
@@ -259,21 +264,30 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	// The START records the number's consent again (channelstop's StartSMSIn), as the Confirmation did.
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsConfirmed}, contactless)
 
-	eraseContact(t, env, testhelper.Key(created.Response.ID))
+	eraseContactIn(t, env, fixtures.JcSmsID, testhelper.Key(created.Response.ID))
 
 	assertNothingNames(t, env, number)
 }
 
-// reimport creates a Contact with number again, as an import after an Erasure does, with a fresh
-// SMS Confirmation, and returns its id.
-func reimport(t *testing.T, env *testhelper.TestEnv, number string) int64 {
+// reimport creates a Contact with number again in the Workspace ws, as an import after an Erasure
+// does, with a fresh SMS Confirmation, and returns its id.
+func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) int64 {
 	t.Helper()
-	created, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
+	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite)).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	confirmSMS(t, env, number)
+	// test writes: the person coming back with the number the Erasure just freed is the operation under test, and a Contact cannot hold the
+	// number in a fixture beside the Contact the Erasure erases; the fresh SMS Confirmation is what the import brings.
+	confirmSMSIn(t, env, ws, number)
 	return testhelper.Key(created.Response.ID)
+}
+
+// eraseContactIn is eraseContact for a Contact of the Workspace ws.
+func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) {
+	t.Helper()
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(ws),
+		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 }
 
 // A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
@@ -282,11 +296,10 @@ func reimport(t *testing.T, env *testhelper.TestEnv, number string) int64 {
 func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	number := fixtures.ContactTexterPhone
-	env.SuppressNumber(ctx, number)
-	eraseContact(t, env, fixtures.ContactTexterID)
-	reimport(t, env, number)
+	s := env.DB.Scoped(fixtures.ErasedID)
+	number := fixtures.ContactErasedTexterPhone
+	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedTexterID)
+	reimport(t, env, fixtures.ErasedID, number)
 	again, err := testhelper.Module[*suppressions.Module](env).AddManual(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
 	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
@@ -308,16 +321,11 @@ func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing
 func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	number := fixtures.ContactTexterPhone
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
-		Channel: externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS), Destination: number,
-	}, externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-	env.SuppressNumber(ctx, number)
-	eraseContact(t, env, fixtures.ContactTexterID)
-	id := reimport(t, env, number)
+	number := fixtures.ContactErasedExporterPhone
+	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedExporterID)
+	id := reimport(t, env, fixtures.ErasedID, number)
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 
 	exported, ok := res.(*externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders)

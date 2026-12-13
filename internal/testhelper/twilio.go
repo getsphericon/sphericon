@@ -85,11 +85,49 @@ const (
 
 // AcmeTwilio adds the account of the fixture Integration IntegrationAcmeSms and its TwilioNumber
 // to the fake REST API and returns it: the SMS Integration of Acme a test sends through or posts
-// callbacks to. It has no API key. A test of connecting an account connects one of its own
-// (ConnectTwilio).
+// callbacks to. It has no API key (SqTwilio has one). A test of connecting an account connects one
+// of its own.
 func (env *TestEnv) AcmeTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
 	return env.fixtureTwilio(t, fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.IntegrationAcmeSmsID, AcmeTwilioAccountSID, AcmeTwilioAuthToken)
+}
+
+// FixtureTwilio is AcmeTwilio for any fixture SMS Integration: it adds the account the Integration
+// stores (accountSID and authToken, as its row holds them) and TwilioNumber to the fake REST API,
+// and returns it with the Integration as its owner reads it.
+func (env *TestEnv) FixtureTwilio(t *testing.T, owner string, workspace, integrationID int64, accountSID, authToken string) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, owner, workspace, integrationID, accountSID, authToken)
+}
+
+// The account of the fixture Integration IntegrationOrScenariosSms, as fixtures/integrations.yml
+// stores it, sending from TwilioNumber like Acme's.
+const (
+	OrScenariosTwilioAccountSID = "AC00000000000000000000000000938202"
+	OrScenariosTwilioAuthToken  = "fixtureorscenariostwilioauthtoken938202"
+)
+
+// OrScenariosTwilio adds the account of IntegrationOrScenariosSms and its TwilioNumber to the fake
+// REST API and returns it: the SMS Integration of OrScenarios, which has no member to read it through
+// (FixtureTwilio reads it as its owner), so it returns the account and the number alone.
+func (env *TestEnv) OrScenariosTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.Twilio.AddAccountOf(OrScenariosTwilioAccountSID, OrScenariosTwilioAuthToken)
+	return TwilioAccount{Account: account, NumberSID: env.Twilio.AddNumber(account, TwilioNumber)}
+}
+
+// The account of the fixture Integration IntegrationDomCap1Sms, as fixtures/integrations.yml stores
+// it, sending from TwilioNumber like Acme's.
+const (
+	DomCap1TwilioAccountSID = "AC00000000000000000000000000950080"
+	DomCap1TwilioAuthToken  = "fixturedomcap1twilioauthtoken950080"
+)
+
+// DomCap1Twilio is AcmeTwilio for IntegrationDomCap1Sms: the SMS Integration of a Workspace under
+// a Send cap of 1 that also sends email.
+func (env *TestEnv) DomCap1Twilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.DomCap1OwnerEmail, fixtures.DomCap1ID, fixtures.IntegrationDomCap1SmsID, DomCap1TwilioAccountSID, DomCap1TwilioAuthToken)
 }
 
 // The account of the fixture Integration IntegrationKrustySms, as fixtures/integrations.yml stores
@@ -120,6 +158,133 @@ func (env *TestEnv) LacunaTwilio(t *testing.T) TwilioAccount {
 	return env.fixtureTwilio(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaSmsID, LacunaTwilioAccountSID, LacunaTwilioAuthToken)
 }
 
+// The account of the fixture Integration IntegrationOrSmsTwilio, as fixtures/integrations.yml stores
+// it, sending from TwilioNumber like Acme's.
+const (
+	OrSmsTwilioAccountSID = "AC00000000000000000000000000938081"
+	OrSmsTwilioAuthToken  = "fixtureorsmstwilioauthtoken938081"
+)
+
+// OrSmsTwilio adds the account of IntegrationOrSmsTwilio and its TwilioNumber to the fake REST API
+// and returns it: the SMS Integration of OrSms, a Workspace with no member to read the Integration
+// through (FixtureTwilio reads it as its owner), so it returns the account and the number alone.
+func (env *TestEnv) OrSmsTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.Twilio.AddAccountOf(OrSmsTwilioAccountSID, OrSmsTwilioAuthToken)
+	return TwilioAccount{Account: account, NumberSID: env.Twilio.AddNumber(account, TwilioNumber)}
+}
+
+// The account of the fixture Integration IntegrationPacerSms, as fixtures/integrations.yml stores it,
+// sending from TwilioNumber like Acme's.
+const (
+	PacerTwilioAccountSID = "AC00000000000000000000000000910300"
+	PacerTwilioAuthToken  = "fixturepacertwilioauthtoken910300"
+)
+
+// PacerTwilio is AcmeTwilio for Pacer's fixture Integration IntegrationPacerSms: the SMS Integration
+// of the Workspace whose four confirmed phones the sending window tests text.
+func (env *TestEnv) PacerTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.PacerOwnerEmail, fixtures.PacerID, fixtures.IntegrationPacerSmsID, PacerTwilioAccountSID, PacerTwilioAuthToken)
+}
+
+// The account of the fixture Integration IntegrationPostlessSmsTwilio, as fixtures/integrations.yml
+// stores it, sending from TwilioNumber like Acme's.
+const (
+	PostlessSmsTwilioAccountSID = "AC00000000000000000000000000900300"
+	PostlessSmsTwilioAuthToken  = "fixturepostlesssmstwilioauthtoken900300"
+)
+
+// PostlessSmsTwilio is AcmeTwilio for IntegrationPostlessSmsTwilio: the SMS Integration of a
+// Workspace with no postal address.
+func (env *TestEnv) PostlessSmsTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.PostlessSmsOwnerEmail, fixtures.PostlessSmsID, fixtures.IntegrationPostlessSmsTwilioID, PostlessSmsTwilioAccountSID, PostlessSmsTwilioAuthToken)
+}
+
+// The account of the fixture Integrations of JcSms, as fixtures/integrations.yml stores them: one
+// account reached by a number (IntegrationJcSmsNumber), by a Messaging Service whose SID is fixed
+// (IntegrationJcSmsService) and by an API key whose SID and secret are fixed (IntegrationJcSmsKey).
+const (
+	JcSmsTwilioAccountSID    = "AC00000000000000000000000000928020"
+	JcSmsTwilioAuthToken     = "fixturejcsmstwilioauthtoken928020"
+	JcSmsMessagingServiceSID = "MG00000000000000000000000000928021"
+	JcSmsAPIKeySID           = "SK00000000000000000000000000928022"
+	JcSmsAPIKeySecret        = "fixturejcsmskeysecret928022"
+	JcCapTwilioAccountSID    = "AC00000000000000000000000000928230"
+	JcCapTwilioAuthToken     = "fixturejccaptwilioauthtoken928230"
+	JcSmsAlphaAPIKeySID      = "SK00000000000000000000000000928024"
+	JcSmsAlphaAPIKeySecret   = "fixturejcsmskeysecret928024"
+)
+
+// JcSmsTwilio is AcmeTwilio for IntegrationJcSmsNumber: the SMS Integration of JcSms that sends
+// from TwilioNumber with the account's Auth Token.
+func (env *TestEnv) JcSmsTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsNumberID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
+}
+
+// JcSmsServiceTwilio is JcSmsTwilio for IntegrationJcSmsService, which sends from the Messaging
+// Service JcSmsMessagingServiceSID: it adds the service to the fake REST API with that SID.
+func (env *TestEnv) JcSmsServiceTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsServiceID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
+	env.Twilio.AddMessagingServiceOf(account.Account, JcSmsMessagingServiceSID)
+	return account
+}
+
+// JcCapTwilio is JcSmsTwilio for IntegrationJcCapNumber, the SMS Integration of JcCap.
+func (env *TestEnv) JcCapTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.JcCapOwnerEmail, fixtures.JcCapID, fixtures.IntegrationJcCapNumberID, JcCapTwilioAccountSID, JcCapTwilioAuthToken)
+}
+
+// JcSmsAlphaTwilio is JcSmsTwilio for IntegrationJcSmsAlpha, which texts from the alphanumeric sender ID of its config through an
+// API key: it adds the key (JcSmsAlphaAPIKeySID, JcSmsAlphaAPIKeySecret) to the fake REST API and returns it as Key.
+func (env *TestEnv) JcSmsAlphaTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsAlphaID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
+	account.Key = env.Twilio.AddAPIKeyOf(account.Account, JcSmsAlphaAPIKeySID, JcSmsAlphaAPIKeySecret)
+	return account
+}
+
+// JcSmsKeyTwilio is JcSmsTwilio for IntegrationJcSmsKey, which calls Twilio with an API key: it
+// adds the key (JcSmsAPIKeySID, JcSmsAPIKeySecret) to the fake REST API and returns it as Key.
+func (env *TestEnv) JcSmsKeyTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	account := env.fixtureTwilio(t, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID, fixtures.IntegrationJcSmsKeyID, JcSmsTwilioAccountSID, JcSmsTwilioAuthToken)
+	account.Key = env.Twilio.AddAPIKeyOf(account.Account, JcSmsAPIKeySID, JcSmsAPIKeySecret)
+	return account
+}
+
+// The account of the fixture Integration IntegrationJcWindowSms, as fixtures/integrations.yml
+// stores it, sending from TwilioNumber like Acme's.
+const (
+	JcWindowTwilioAccountSID = "AC00000000000000000000000000928030"
+	JcWindowTwilioAuthToken  = "fixturejcwindowtwilioauthtoken928030"
+)
+
+// JcWindowTwilio is AcmeTwilio for IntegrationJcWindowSms: the SMS Integration of the Workspace
+// that texts from 9:00 to 17:00.
+func (env *TestEnv) JcWindowTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.JcWindowOwnerEmail, fixtures.JcWindowID, fixtures.IntegrationJcWindowSmsID, JcWindowTwilioAccountSID, JcWindowTwilioAuthToken)
+}
+
+// The account of the fixture Integration IntegrationJcWindowAutoSms, as fixtures/integrations.yml
+// stores it, sending from TwilioNumber like Acme's.
+const (
+	JcWindowAutoTwilioAccountSID = "AC00000000000000000000000000928040"
+	JcWindowAutoTwilioAuthToken  = "fixturejcwindowautotwilioauthtoken928040"
+)
+
+// JcWindowAutoTwilio is AcmeTwilio for IntegrationJcWindowAutoSms: the SMS Integration of the
+// Workspace that texts from 8:00 to 20:00.
+func (env *TestEnv) JcWindowAutoTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.JcWindowAutoOwnerEmail, fixtures.JcWindowAutoID, fixtures.IntegrationJcWindowAutoSmsID, JcWindowAutoTwilioAccountSID, JcWindowAutoTwilioAuthToken)
+}
+
 // fixtureTwilio adds the account of a fixture SMS Integration of the Workspace and its TwilioNumber
 // to the fake REST API and returns it with the Integration as the Site API reads it to owner.
 func (env *TestEnv) fixtureTwilio(t *testing.T, owner string, workspace, integrationID int64, accountSID, authToken string) TwilioAccount {
@@ -129,19 +294,25 @@ func (env *TestEnv) fixtureTwilio(t *testing.T, owner string, workspace, integra
 	return TwilioAccount{Integration: env.fixtureIntegration(t, owner, workspace, integrationID), Account: account, NumberSID: number}
 }
 
-// ConnectTwilio adds an account with an API key and TwilioNumber to the fake REST API and connects
-// it as an SMS Integration of Acme, as its owner does in the app.
-func (env *TestEnv) ConnectTwilio(t *testing.T) TwilioAccount {
+// The account of the fixture Integration IntegrationSqTwilio, as fixtures/integrations.yml stores
+// it: an account reached by an API key whose SID and secret are fixed, sending from TwilioNumber.
+const (
+	SqTwilioAccountSID   = "AC00000000000000000000000000974010"
+	SqTwilioAuthToken    = "fixturesqtwilioauthtoken974010"
+	SqTwilioAPIKeySID    = "SK00000000000000000000000000974011"
+	SqTwilioAPIKeySecret = "fixturesqtwilioapikeysecret974011"
+)
+
+// SqTwilio is AcmeTwilio for IntegrationSqTwilio, the API-key SMS Integration of SqTwilio: it adds
+// the account, its API key (SqTwilioAPIKeySID, SqTwilioAPIKeySecret as Key) and TwilioNumber to the
+// fake REST API. The Integration stores its callbacks as set, so the number already reaches the
+// Integration's hook.
+func (env *TestEnv) SqTwilio(t *testing.T) TwilioAccount {
 	t.Helper()
-	account := env.Twilio.AddAccount()
-	key := env.Twilio.AddAPIKey(account)
-	number := env.Twilio.AddNumber(account, TwilioNumber)
-	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name:   siteapi.NewOptName("Acme SMS"),
-		Config: SiteTwilio(account.SID, key.SID, key.Secret, TwilioNumber),
-		Params: siteapi.NewOptJsonObject(TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
+	account := env.Twilio.AddAccountOf(SqTwilioAccountSID, SqTwilioAuthToken)
+	row := env.fixtureIntegration(t, fixtures.SqOwnerEmail, fixtures.SqTwilioID, fixtures.IntegrationSqTwilioID)
+	number := env.Twilio.AddNumberWired(account, TwilioNumber, row.HookUrl)
+	key := env.Twilio.AddAPIKeyOf(account, SqTwilioAPIKeySID, SqTwilioAPIKeySecret)
 	return TwilioAccount{Integration: row, Account: account, Key: key, NumberSID: number}
 }
 

@@ -23,3 +23,27 @@
   membership_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# An expired OAuth code of Expiring.
+- id: 946700 # fixture: OAuthCodeExpired
+  code_hash: '{{secretHash "expired-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: KeJRNgtoQ7YtWPn5HpYpMWTgsI8EGSRTPVWVb5MJnhU
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAgo 1}}'
+  client_id: 1
+  workspace_id: 946700
+  membership_id: 946700
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# InRazedAll: its oauth codes rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  code_hash: '082922c1f1acb4bc1ed264c9c4059353e70f418f5da03e10fc045a80a5d639f0-inrazedall'
+  redirect_uri: 'https://connector.example/callback'
+  code_challenge: 'acme-fixture-challenge-0123456789012345678901'
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  membership_id: 985000
+  client_id: 1
+  workspace_id: 985000

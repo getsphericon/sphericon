@@ -27,6 +27,7 @@ func TestCreationGivesTheWorkspaceItsStandingWithAFeedPosition(t *testing.T) {
 	var ws *ent.Workspace
 	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		var err error
+		// test writes: the Workspace's creation is the operation under test
 		ws, err = testhelper.Module[*workspaces.Module](env).CreateIn(t.Context(), tx, "Fresh", nil)
 		return err
 	})

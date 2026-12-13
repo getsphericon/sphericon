@@ -2,6 +2,7 @@ package oauth_test
 
 import (
 	"encoding/json"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -59,16 +60,8 @@ func TestTokenEndpointRefusesAMalformedBody(t *testing.T) {
 
 func TestAnExpiredCodeCannotBeExchanged(t *testing.T) {
 	env := testhelper.Setup(t)
-	code := consent(t, env, approval("contacts:read", false)).Query().Get("code")
+	code := fixtures.OAuthCodeExpiredCode
 	hash := credentials.HashSecret(code)
-	expiresAt := time.Now().Add(-time.Minute)
-	require.NoError(t, env.Unscoped.OAuthCode.Update().
-		Where(oauthcode.CodeHash(hash)).
-		SetExpiresAt(expiresAt).
-		Exec(t.Context()))
-	expiredCode, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeHash(hash)).Only(t.Context())
-	require.NoError(t, err)
-	require.WithinDuration(t, expiresAt, expiredCode.ExpiresAt, time.Millisecond)
 
 	rec := exchange(t, env, tokenForm(code))
 

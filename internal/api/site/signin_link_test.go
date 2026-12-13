@@ -305,7 +305,7 @@ func TestAnAcceptedInvitationProvesNoAddress(t *testing.T) {
 		env := testhelper.Setup(t)
 		token := fixtures.InvitationAcmeNewcomerToken
 		err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-			&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newbie"), Password: siteapi.NewOptString("newbie-password-1")},
+			&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newbie"), Password: siteapi.NewOptString("newbie-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
 			siteapi.SitePublicInvitationsAcceptParams{Token: token})
 		require.NoError(t, err)
 		u := userByEmail(t, env, fixtures.InvitationAcmeNewcomerEmail)

@@ -21,7 +21,13 @@ import (
 // a token acts in is no scope's secret, as whoami is not.
 func workspaceOf(t *testing.T, env *testhelper.TestEnv) *externalapi.WorkspaceResource {
 	t.Helper()
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
+	return workspaceOfID(t, env, fixtures.AcmeID)
+}
+
+// workspaceOfID is workspaceOf for a token of the Workspace with the id.
+func workspaceOfID(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.WorkspaceResource {
+	t.Helper()
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, id, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
 	require.NoError(t, err)
 	ws := res
 	return &ws.Response
@@ -31,16 +37,15 @@ func workspaceOf(t *testing.T, env *testhelper.TestEnv) *externalapi.WorkspaceRe
 // sends over the last 24 hours, to explain or plan around a slow send.
 func TestExternalWorkspaceCarriesItsSendCapAndTheLast24HourSends(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(5000).ExecX(t.Context())
 
-	ws := workspaceOf(t, env)
+	ws := workspaceOfID(t, env, fixtures.AllowanceID)
 
-	assert.Equal(t, entityIDString(fixtures.AcmeID), ws.ID)
-	assert.Equal(t, fixtures.AcmeName, ws.Name)
+	assert.Equal(t, entityIDString(fixtures.AllowanceID), ws.ID)
+	assert.Equal(t, fixtures.AllowanceName, ws.Name)
 	want := externalapi.NewNilSendCap(externalapi.SendCap{
 		PerDay: 5000,
 		// Three sends inside the window: two through the default Integration and one through the
-		// SES one; the older ones are outside it.
+		// SES one; the older one is outside it.
 		SentLast24h: 3,
 	})
 	assert.Equal(t, want, ws.SendCap)
@@ -57,9 +62,8 @@ func TestExternalWorkspaceWithoutASendCapReadsNull(t *testing.T) {
 // On an Instance without Send caps a stored value has no effect, so none is shown either.
 func TestExternalWorkspaceOnAnInstanceWithoutSendCapsReadsNull(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(5000).ExecX(t.Context())
 
-	ws := workspaceOf(t, env)
+	ws := workspaceOfID(t, env, fixtures.AllowanceID)
 
 	assert.True(t, ws.SendCap.IsNull(), "got %+v", ws.SendCap)
 }

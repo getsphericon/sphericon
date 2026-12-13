@@ -374,3 +374,106 @@
   period_minutes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pacer: the Frequency caps.
+- id: 910300 # fixture: FrequencyCapPacerSMS
+  workspace_id: 910300
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910301 # fixture: FrequencyCapPacerTelegram
+  workspace_id: 910300
+  channel: telegram
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Uncapped (workspace 950040): SMS is capped at three a day, and Germany's row sets no maximum, which removes the cap there.
+- id: 950040 # fixture: FrequencyCapUncappedGermany
+  workspace_id: 950040
+  channel: sms
+  country: DE
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950041
+  workspace_id: 950040
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950090 # fixture: FrequencyCapDomWindowOpen
+  workspace_id: 950090
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950091 # fixture: FrequencyCapDomWindow820
+  workspace_id: 950091
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950092 # fixture: FrequencyCapDomWindowLate
+  workspace_id: 950092
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950093 # fixture: FrequencyCapDomTelegram
+  workspace_id: 950093
+  channel: telegram
+  max_messages: 1
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: SMS is capped at three a day, as every Workspace starts with.
+- id: 955100 # fixture: FrequencyCapDmTexter
+  workspace_id: 955100
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its frequency caps rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  channel: 'sms'
+  max_messages: 3
+  period_minutes: 1440
+  workspace_id: 985000
+# JcSms: the SMS Frequency cap every Workspace starts with.
+- id: 928020 # fixture: FrequencyCapJcSmsSMS
+  workspace_id: 928020
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindow: the SMS Frequency cap.
+- id: 928030 # fixture: FrequencyCapJcWindowSMS
+  workspace_id: 928030
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: the SMS Frequency cap.
+- id: 928040 # fixture: FrequencyCapJcWindowAutoSMS
+  workspace_id: 928040
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcCap: three texts a day.
+- id: 928230 # fixture: FrequencyCapJcCapSMS
+  workspace_id: 928230
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

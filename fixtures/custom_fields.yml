@@ -246,3 +246,139 @@
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reach (workspace 904000): the field its Segment and its previews test.
+- id: 904000 # fixture: CustomFieldReachPlan
+  revision: 1
+  key: plan
+  name: Plan
+  type: string
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Definitions (workspace 930100): the Custom field each scenario of the Removal check tests names.
+- id: 930101 # fixture: CustomFieldDefinitionsPlan
+  revision: 1
+  key: plan
+  name: Plan
+  type: string
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930102 # fixture: CustomFieldDefinitionsTier
+  revision: 1
+  key: tier
+  name: Tier
+  type: string
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930103 # fixture: CustomFieldDefinitionsTrialEndsAt
+  revision: 1
+  key: trial_ends_at
+  name: Trial ends at
+  type: datetime
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930104 # fixture: CustomFieldDefinitionsTriggerFlag
+  revision: 1
+  key: trigger_flag
+  name: Trigger flag
+  type: datetime
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930105 # fixture: CustomFieldDefinitionsEndingFlag
+  revision: 1
+  key: ending_flag
+  name: Ending flag
+  type: datetime
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930106 # fixture: CustomFieldDefinitionsWaitUntilAt
+  revision: 1
+  key: wait_until_at
+  name: Wait until at
+  type: datetime
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 930107 # fixture: CustomFieldDefinitionsWaitPlan
+  revision: 1
+  key: wait_plan
+  name: Wait plan
+  type: string
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# WonkaTokyo (workspace 950000): the datetime field of Wonka's seen_at.
+- id: 950000 # fixture: CustomFieldWonkaTokyoSeenAt
+  revision: 1
+  key: 'seen_at'
+  name: 'Seen at'
+  type: datetime
+  workspace_id: 950000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tokyo: the Custom fields.
+- id: 946800 # fixture: CustomFieldTokyoTrialEnds
+  revision: 1
+  key: trial_ends
+  name: trial_ends
+  type: datetime
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: two Custom fields (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorFieldA
+  revision: 1
+  key: sxcursor_a
+  name: SxCursor field A
+  type: string
+  workspace_id: 944100
+  created_at: '{{daysAgo 25}}'
+  updated_at: '{{daysAgo 25}}'
+- id: 944102 # fixture: SxCursorFieldB
+  revision: 1
+  key: sxcursor_b
+  name: SxCursor field B
+  type: string
+  workspace_id: 944100
+  created_at: '{{daysAgo 24}}'
+  updated_at: '{{daysAgo 24}}'
+# InRazedAll: its custom fields rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+  revision: 1
+  key: 'plan'
+  name: 'Plan'
+  type: 'string'
+  workspace_id: 985000
+# OrDated: the datetime Custom field the once date Trigger of AutomationOrDatedTrialEnds names.
+- id: 938001 # fixture: CustomFieldOrDatedTrialEnds
+  revision: 1
+  key: trial_ends_at
+  name: Trial ends at
+  type: datetime
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeDated and JeNewYork: the datetime field a date Trigger or Wait until names.
+- id: 913020 # fixture: CustomFieldJeDatedTrialEndsAt
+  revision: 1
+  key: trial_ends_at
+  name: Trial ends at
+  type: datetime
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913030 # fixture: CustomFieldJeNewYorkTrialEndsAt
+  revision: 1
+  key: trial_ends_at
+  name: Trial ends at
+  type: datetime
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -21,37 +21,36 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
-	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
-	created, err := save.Create(ctx, acting, segments.CreateInput{Name: "VIPs", Condition: new(testhelper.SegmentCondition(t,
-		`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`))})
-	require.NoError(t, err)
+	acting := env.Bus.Act(env.DB.Scoped(fixtures.DomSpellingID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
-	saved, err := save.Update(ctx, acting, created.ID, segments.UpdateInput{Revision: new(created.Revision), Condition: patch.Set(testhelper.SegmentCondition(t,
+	saved, err := save.Update(ctx, acting, fixtures.SegmentSpellingVipsID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentSpellingVipsID)), Condition: patch.Set(testhelper.SegmentCondition(t,
 		`{ "entries": [ { "operator": "has",  "name": "vip", "kind": "tag" } ], "combinator": "and", "kind": "group" }`))})
 	require.NoError(t, err)
 
-	assert.Equal(t, created.Revision, saved.Revision, "the revision stays")
+	assert.EqualValues(t, 1, saved.Revision, "the revision stays")
 	afterSave := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.Equal(t, audited, afterSave, "no Audit entry")
 }
 
 // A Segment with no tests, made with no Condition or with the empty group, holds the empty group
-// and matches every Contact of the Workspace (ADR 0169).
+// and matches every Contact of the Workspace (ADR 0169). Duff is the Workspace whose Contacts are
+// counted: no other test adds to it.
 func TestASegmentWithNoTestsMatchesEveryContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	duff := env.DB.Scoped(fixtures.DuffID)
 	for name, cond := range map[string]*conditiontree.Segment{"none": nil, "empty group": {Group: conditiontree.Empty()}} {
-		created, err := save.Create(ctx, acme, segments.CreateInput{Name: name, Condition: cond})
+		// test writes: Create is the operation under test, which holds the empty group
+		created, err := save.Create(ctx, duff, segments.CreateInput{Name: name, Condition: cond})
 		require.NoError(t, err)
 
 		saved := testhelper.Document(t, created.Condition)
 		assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[]}`, saved, name)
-		count, err := m.Count(ctx, acme, created.ID)
+		count, err := m.Count(ctx, duff, created.ID)
 		require.NoError(t, err)
-		assert.Equal(t, 43, count.Count, "%s: every one of Acme's 43 Contacts", name)
+		assert.Equal(t, 13, count.Count, "%s: every one of Duff's 13 Contacts", name)
 	}
 }

@@ -232,3 +232,915 @@
   workspace_id: 20
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
+# Postless, PostlessSms and Lapsed: the Integration provider state.
+- id: 900100
+  integration_id: 900100
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300
+  integration_id: 900300
+  workspace_id: 900300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400
+  integration_id: 900400
+  workspace_id: 900400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quiet: the Integration provider state.
+- id: 970002
+  integration_id: 970002
+  workspace_id: 970002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970003
+  integration_id: 970003
+  workspace_id: 970002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quota and Inboxes: the Integration provider state.
+- id: 975000
+  integration_id: 975000
+  workspace_id: 975000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+- id: 975001
+  integration_id: 975001
+  workspace_id: 975000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 975040
+  integration_id: 975040
+  workspace_id: 975040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reach and Controlled: the Integration provider state.
+- id: 904000
+  integration_id: 904000
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100
+  integration_id: 904100
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904101
+  integration_id: 904101
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: the Integration provider state.
+- id: 901000
+  integration_id: 901000
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 901001
+  integration_id: 901001
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen, Doomed and Razed: the Integration provider state.
+- id: 902000
+  integration_id: 902000
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100
+  integration_id: 902100
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200
+  integration_id: 902200
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch, Muted, Patient and Inflight: the Integration provider state.
+- id: 903100
+  integration_id: 903100
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903101
+  integration_id: 903101
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903102
+  integration_id: 903102
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903200
+  integration_id: 903200
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400
+  integration_id: 903400
+  workspace_id: 903400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903300
+  integration_id: 903300
+  workspace_id: 903300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Silenced: the Integration provider state.
+- id: 930301
+  integration_id: 930301
+  provider_enforcement: shutdown
+  workspace_id: 930300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postmaster and Retired: the Integration provider state.
+- id: 980020
+  integration_id: 980020
+  workspace_id: 980020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980030
+  integration_id: 980030
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980031
+  integration_id: 980031
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980032
+  integration_id: 980032
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Refused: its default Integration was stopped by its provider, which records no start; its relay was refused an hour into
+# 2026-03-01.
+- id: 980040
+  integration_id: 980040
+  provider_enforcement: shutdown
+  workspace_id: 980040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980041
+  integration_id: 980041
+  provider_refused_at: '2026-03-01 12:00:00'
+  workspace_id: 980040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980050
+  integration_id: 980050
+  workspace_id: 980050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980080
+  integration_id: 980080
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980081
+  integration_id: 980081
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980100
+  integration_id: 980100
+  workspace_id: 980100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay through BcCap100: the Integration provider state.
+- id: 920000
+  integration_id: 920000
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920001
+  integration_id: 920001
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920002
+  integration_id: 920002
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920003
+  integration_id: 920003
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920004
+  integration_id: 920004
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920005
+  integration_id: 920005
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920006
+  integration_id: 920006
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920007
+  integration_id: 920007
+  workspace_id: 920000
+  provider_max_per_second: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920008
+  integration_id: 920008
+  workspace_id: 920000
+  provider_max_per_second: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920009
+  integration_id: 920009
+  workspace_id: 920000
+  provider_max_per_second: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920200
+  integration_id: 920200
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920300
+  integration_id: 920300
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920400
+  integration_id: 920400
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920420
+  integration_id: 920420
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920421
+  integration_id: 920421
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920440
+  integration_id: 920440
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920460
+  integration_id: 920460
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920480
+  integration_id: 920480
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920481
+  integration_id: 920481
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced, Pacer, Capped and Gone: the Integration provider state.
+- id: 910100
+  integration_id: 910100
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910101
+  integration_id: 910101
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910102
+  integration_id: 910102
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910103
+  integration_id: 910103
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300
+  integration_id: 910300
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910301
+  integration_id: 910301
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200
+  integration_id: 910200
+  workspace_id: 910200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910302
+  integration_id: 910302
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400
+  integration_id: 910400
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910401
+  integration_id: 910401
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910402
+  integration_id: 910402
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910403
+  integration_id: 910403
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910404
+  integration_id: 910404
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The provider state of the Integrations of Limits, Bygone, Quotas, Compat and Unplugged.
+- id: 950041
+  integration_id: 950041
+  workspace_id: 950041
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950042
+  integration_id: 950042
+  workspace_id: 950041
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950043
+  integration_id: 950043
+  workspace_id: 950042
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950044
+  integration_id: 950044
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950045
+  integration_id: 950045
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950046
+  integration_id: 950046
+  workspace_id: 950044
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950047
+  integration_id: 950047
+  workspace_id: 950045
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950048
+  integration_id: 950048
+  workspace_id: 950043
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950060
+  integration_id: 950060
+  workspace_id: 950060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950062
+  integration_id: 950062
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950063
+  integration_id: 950063
+  workspace_id: 950063
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950064
+  integration_id: 950064
+  workspace_id: 950064
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950065
+  integration_id: 950065
+  workspace_id: 950065
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950066
+  integration_id: 950066
+  workspace_id: 950066
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950067
+  integration_id: 950067
+  workspace_id: 950067
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950068
+  integration_id: 950068
+  workspace_id: 950068
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950070
+  integration_id: 950070
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950071
+  integration_id: 950071
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950072
+  integration_id: 950072
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950073
+  integration_id: 950073
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950074
+  integration_id: 950074
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950069
+  integration_id: 950069
+  workspace_id: 950069
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950080
+  integration_id: 950080
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950081
+  integration_id: 950081
+  workspace_id: 955100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950090
+  integration_id: 950090
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950100
+  integration_id: 950100
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950091
+  integration_id: 950091
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950101
+  integration_id: 950101
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950092
+  integration_id: 950092
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950102
+  integration_id: 950102
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950093
+  integration_id: 950093
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950103
+  integration_id: 950103
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ceiling through Archiving: the Integration provider state.
+- id: 946100
+  integration_id: 946100
+  workspace_id: 946100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946200
+  integration_id: 946200
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946300
+  integration_id: 946300
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946401
+  integration_id: 946401
+  workspace_id: 946400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946402
+  integration_id: 946402
+  workspace_id: 946400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946501
+  integration_id: 946501
+  workspace_id: 946500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946502
+  integration_id: 946502
+  workspace_id: 946500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946601
+  integration_id: 946601
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946900
+  integration_id: 946900
+  workspace_id: 946900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946991
+  integration_id: 946991
+  workspace_id: 946990
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946992
+  integration_id: 946992
+  workspace_id: 946990
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947100
+  integration_id: 947100
+  workspace_id: 947100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947801
+  integration_id: 947801
+  workspace_id: 947800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947901
+  integration_id: 947901
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947902
+  integration_id: 947902
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947951
+  integration_id: 947951
+  workspace_id: 947950
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter, DmSuspended: the Integration provider state.
+- id: 955100
+  integration_id: 955100
+  workspace_id: 955100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 955200
+  integration_id: 955200
+  workspace_id: 955200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: the provider state of each of its two Integrations.
+- id: 944101
+  integration_id: 944101
+  workspace_id: 944100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 944102
+  integration_id: 944102
+  workspace_id: 944100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# InRazedAll: its integration provider state rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+  provider_sandbox: false
+  integration_id: 985000
+  workspace_id: 985000
+# InQuietArchived: its integration provider state rows (copies of Quiet's, see its Workspace row).
+- id: 988100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  provider_sandbox: false
+  integration_id: 988100
+  workspace_id: 988100
+- id: 988101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  provider_sandbox: false
+  integration_id: 988101
+  workspace_id: 988100
+# InRazedAll: the provider state of its other three Integrations, since every Integration has its row (ADR 0168).
+- id: 985001
+  integration_id: 985001
+  workspace_id: 985000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 985002
+  integration_id: 985002
+  workspace_id: 985000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 985003
+  integration_id: 985003
+  workspace_id: 985000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# JcPostlessObserved.
+- id: 928000
+  integration_id: 928000
+  workspace_id: 928000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcDrained.
+- id: 928010
+  integration_id: 928010
+  workspace_id: 928010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928020: the Integration provider state.
+- id: 928020
+  integration_id: 928020
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928021
+  integration_id: 928021
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928022
+  integration_id: 928022
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928023
+  integration_id: 928023
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928030: the Integration provider state.
+- id: 928030
+  integration_id: 928030
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928040: the Integration provider state.
+- id: 928040
+  integration_id: 928040
+  workspace_id: 928040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRelayFrozen: the Integration provider state.
+- id: 938060
+  integration_id: 938060
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay: the provider state of the Integrations above.
+- id: 938101
+  integration_id: 938101
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938102
+  integration_id: 938102
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938103
+  integration_id: 938103
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrSms: the Integration provider state.
+- id: 938081
+  integration_id: 938081
+  workspace_id: 938080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928200: the Integration provider state.
+- id: 928200
+  integration_id: 928200
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928210: the Integration provider state.
+- id: 928210
+  integration_id: 928210
+  workspace_id: 928210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928220: the Integration provider state.
+- id: 928220
+  integration_id: 928220
+  workspace_id: 928220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928020: the Integration provider state.
+- id: 928024
+  integration_id: 928024
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# 928230: the Integration provider state.
+- id: 928230
+  integration_id: 928230
+  workspace_id: 928230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the provider state of its three Integrations.
+- id: 938201
+  integration_id: 938201
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938202
+  integration_id: 938202
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938203
+  integration_id: 938203
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay: the provider state of the Integrations above.
+- id: 933560
+  integration_id: 933560
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933561
+  integration_id: 933561
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933562
+  integration_id: 933562
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933563
+  integration_id: 933563
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933564
+  integration_id: 933564
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the provider state of the disabled Integration.
+- id: 933555
+  integration_id: 933555
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtAttnHeld: the Integration provider state.
+- id: 919100
+  integration_id: 919100
+  workspace_id: 919100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram: the provider state of its two bots.
+- id: 919400
+  integration_id: 919400
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919401
+  integration_id: 919401
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: the provider state of its email Integration.
+- id: 919402
+  integration_id: 919402
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqTwilio and SqConfirmer: the Integration provider states.
+- id: 974010
+  integration_id: 974010
+  workspace_id: 974010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974030
+  integration_id: 974030
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je held.
+- id: 913000
+  integration_id: 913000
+  workspace_id: 913000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je dated.
+- id: 913020
+  integration_id: 913020
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je new york.
+- id: 913030
+  integration_id: 913030
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Je berlin.
+- id: 913040
+  integration_id: 913040
+  workspace_id: 913040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeInbox: the provider state of its test inbox Integration.
+- id: 913010
+  integration_id: 913010
+  workspace_id: 913010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWaitUntil.
+- id: 922000
+  integration_id: 922000
+  workspace_id: 922000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTg Workspaces: the provider state of their Integrations.
+- id: 922101
+  integration_id: 922101
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922102
+  integration_id: 922102
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922110
+  integration_id: 922110
+  workspace_id: 922110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922111
+  integration_id: 922111
+  workspace_id: 922110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922120
+  integration_id: 922120
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922121
+  integration_id: 922121
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922130
+  integration_id: 922130
+  workspace_id: 922130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922140
+  integration_id: 922140
+  workspace_id: 922140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922103
+  integration_id: 922103
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

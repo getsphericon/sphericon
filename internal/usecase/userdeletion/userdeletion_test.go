@@ -44,6 +44,7 @@ func TestDeleteRefusesAProofThatNoLongerFitsTheUser(t *testing.T) {
 			if err == nil && removed.CompareAndSwap(false, true) {
 				// The write a hook records goes through the bus, as Feed makes it.
 				err = env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+					// test writes: a concurrent removal of the password, landing after the deletion read the User, is the race under test
 					return tx.User.UpdateOneID(fixtures.SecondFactorSamID).SetPasswordHash("").Exec(ctx)
 				})
 			}

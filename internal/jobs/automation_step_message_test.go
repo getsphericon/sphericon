@@ -8,9 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -24,38 +22,24 @@ import (
 // person's is browserUA.
 const scanner = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 
-// messageOf is the test of the message the send Step sent to the Enrollment: opened or clicked.
-func messageOf(step automationstep.ID, asked string) map[string]any {
-	return map[string]any{"kind": "stepMessage", "step": step, "engagement": asked}
-}
-
 // paragraphDoc is an email document of one paragraph holding text, as a Step stores it: a Step is
 // its document of Email blocks, which the save renders to the body (ADR 0218).
 func paragraphDoc(text string) json.RawMessage {
 	return json.RawMessage(testhelper.ParagraphBlocks(text))
 }
 
-// welcomeEmail is an email Step that sends a welcome.
-func welcomeEmail() automationstep.Step {
-	return automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Welcome", Doc: paragraphDoc("Hello")}}
-}
-
 // openedBranch is a Branch on whether the message of the send Step was opened: took-a when it was,
-// took-b when it was not, took-u when that is unknown. Its paths are the ids given.
+// took-b when it was not, took-u when that is unknown. Its paths are the ids the fixture holds.
 type openedBranch struct {
 	step                       automationstep.Step
 	opened, otherwise, unknown automationstep.ID
 }
 
-func branchOnOpen(t *testing.T, sent automationstep.ID) openedBranch {
+// openedBranchOf reads the opened Branch from the Step of the fixture Automation.
+func openedBranchOf(t *testing.T, step automationstep.Step) openedBranch {
 	t.Helper()
-	b := openedBranch{opened: automationstep.NewID(), otherwise: automationstep.NewID(), unknown: automationstep.NewID()}
-	b.step = automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(b.opened, condOf(t, messageOf(sent, "opened")), tagStep("took-a"))},
-		Otherwise: plainPath(b.otherwise, tagStep("took-b")),
-		Unknown:   new(plainPath(b.unknown, tagStep("took-u"))),
-	}}
-	return b
+	b := branchOf(t, step)
+	return openedBranch{step: step, opened: b.Paths[0].ID, otherwise: b.Otherwise.ID, unknown: b.Unknown.ID}
 }
 
 // openAs records a hit with the browser's user agent on the open pixel of the message, and stamps
@@ -69,26 +53,16 @@ func openAs(t *testing.T, env *testhelper.TestEnv, messageID int64, userAgent st
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 }
 
-// refuseTracking records that Alice's address refused tracking, and runs the reach-back that
-// withdraws the tracking of her messages already sent (ADR 0120).
-func refuseTracking(t *testing.T, env *testhelper.TestEnv) {
+// refuseTracking records that the Contact's address refused tracking, and runs the reach-back that
+// withdraws the tracking of its messages already sent (ADR 0120). A test that calls it asserts what
+// follows that withdrawal.
+func refuseTracking(t *testing.T, env *testhelper.TestEnv, ws int64, address string) {
 	t.Helper()
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
+	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
+		Channel: channels.Email, Destination: address, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-}
-
-// dontTrack turns Acme's Engagement tracking default to dont_track, so Alice's address, which
-// granted nothing, is not tracked (ADR 0120).
-func dontTrack(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	w, err := s.Workspace(t.Context())
-	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
-	require.NoError(t, err)
 }
 
 // sentMessageOf is the message the Enrollment's run of the send Step left.
@@ -127,16 +101,18 @@ func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 		{"opened, then its tracking withdrawn", func(t *testing.T, env *testhelper.TestEnv, id int64) {
 			t.Helper()
 			openAs(t, env, id, browserUA)
-			refuseTracking(t, env)
+			// test writes: the refusal of tracking after the open, and its reach-back that withdraws the sent message's tracking, are the
+			// change under test: no fixture can hold a message sent tracked whose tracking is withdrawn afterwards.
+			refuseTracking(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
 		}, func(b openedBranch) automationstep.ID { return b.unknown }, conditiontree.TruthUnknown},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			email := welcomeEmail()
-			b := branchOnOpen(t, email.ID)
-			auto := publishedBranching(t, env, fixtures.AcmeID, email, b.step)
-			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+			auto := int64(fixtures.AutomationJbOpenBranchID)
+			def := definitionOf(t, env, auto)
+			email, b := def.Steps[0], openedBranchOf(t, def.Steps[1])
+			runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 			stepper := stepperOf(env, resolvingTo(&fakeSender{}))
 			ran := env.RunNextStep(t, stepper)
 			require.True(t, ran, "the email Step ran")
@@ -157,42 +133,24 @@ func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 // The test is unknown, never false, when the message went out untracked (the address refused
 // tracking before the send, or the Workspace tracks no address that granted nothing), when the send Step was skipped (the address is suppressed), and when
 // the Enrollment never passed the send Step (it sits on a path of an earlier Branch the Enrollment
-// did not take).
+// did not take). Each case's Contact and Workspace is a fixture already in its state.
 func TestABranchOnAMessageTheEnrollmentWasNotSentTrackedTakesUnknown(t *testing.T) {
 	cases := []struct {
-		name   string
-		before func(t *testing.T, env *testhelper.TestEnv)
-		steps  func(email automationstep.Step, b openedBranch) []automationstep.Step
+		name       string
+		automation int64
+		contact    int64
 	}{
-		{"sent untracked", refuseTracking, func(email automationstep.Step, b openedBranch) []automationstep.Step {
-			return []automationstep.Step{email, b.step}
-		}},
-		{"sent untracked by the Workspace's dont_track default", dontTrack, func(email automationstep.Step, b openedBranch) []automationstep.Step {
-			return []automationstep.Step{email, b.step}
-		}},
-		{"skipped", func(t *testing.T, env *testhelper.TestEnv) {
-			t.Helper()
-			env.SuppressDestination(t.Context(), fixtures.ContactAliceEmail)
-		},
-			func(email automationstep.Step, b openedBranch) []automationstep.Step {
-				return []automationstep.Step{email, b.step}
-			}},
-		{"never passed", func(*testing.T, *testhelper.TestEnv) {}, func(email automationstep.Step, b openedBranch) []automationstep.Step {
-			earlier := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-				Paths:     []automationstep.BranchPath{pathOf(automationstep.NewID(), condOf(t, hasTag("never-given")), email)},
-				Otherwise: plainPath(automationstep.NewID()),
-			}}
-			return []automationstep.Step{earlier, b.step}
-		}},
+		{"sent untracked", fixtures.AutomationJbOpenBranchID, fixtures.ContactJcTrackDeniedID},
+		{"sent untracked by the Workspace's dont_track default", fixtures.AutomationJcNoTrackOpenBranchID, fixtures.ContactJcNoTrackAliceID},
+		{"skipped", fixtures.AutomationJbOpenBranchID, fixtures.ContactJcTrackSuppressedID},
+		{"never passed", fixtures.AutomationJbOpenBranchNeverPassedID, fixtures.ContactJcTrackAliceID},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			email := welcomeEmail()
-			b := branchOnOpen(t, email.ID)
-			auto := publishedBranching(t, env, fixtures.AcmeID, tc.steps(email, b)...)
-			tc.before(t, env)
-			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+			def := definitionOf(t, env, tc.automation)
+			b := openedBranchOf(t, def.Steps[len(def.Steps)-1])
+			runID := standingOn(t, env, tc.automation, tc.contact)
 
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 

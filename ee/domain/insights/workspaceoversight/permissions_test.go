@@ -13,7 +13,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -102,10 +101,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	require.True(t, serviceHold.Changed)
 	h.setStaffHold(t, console, key)
 
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffAlsoCustomerID).
-		SetPermissions([]staffpermission.Permission{staffpermission.WorkspaceHoldsWrite, staffpermission.WorkspacesRead}).
-		ExecX(t.Context())
-	peer := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	peer := h.session(t, fixtures.StaffWorkspaceOversightEmail, fixtures.StaffWorkspaceOversightPassword, fixtures.StaffWorkspaceOversightTotpSecret)
 	peerClient := h.env.StaffEnterpriseWithToken(t, peer.Value)
 	unknown := clearStaffHold(t, peerClient, key)
 	require.False(t, unknown.Changed)
@@ -138,10 +134,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 
 func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *testing.T) {
 	h := newHarness(t)
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffAlsoCustomerID).
-		SetPermissions([]staffpermission.Permission{staffpermission.WorkspaceSendingSuspend}).
-		ExecX(t.Context())
-	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	cookie := h.session(t, fixtures.StaffSuspenderEmail, fixtures.StaffSuspenderPassword, fixtures.StaffSuspenderTotpSecret)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
 	workspace := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: workspace})

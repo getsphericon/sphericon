@@ -11,13 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -32,16 +30,11 @@ type messageWait struct {
 	arrived, timedOut, unknown automationstep.ID
 }
 
-func waitForMessage(sent automationstep.ID, e conditiontree.Engagement) messageWait {
-	w := messageWait{arrived: automationstep.NewID(), timedOut: automationstep.NewID(), unknown: automationstep.NewID()}
-	w.step = automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.WaitForEvent{
-		Name: "welcome_" + string(e), TimeoutSeconds: int(messageTimeout / time.Second),
-		Awaits:   automationstep.AwaitedMessage{Step: sent, Engagement: e},
-		Arrived:  plainPath(w.arrived, tagStep("took-a")),
-		TimedOut: plainPath(w.timedOut, tagStep("took-b")),
-		Unknown:  new(plainPath(w.unknown, tagStep("took-u"))),
-	}}
-	return w
+// messageWaitOf reads the Wait for event on a message from the Step of the fixture Automation.
+func messageWaitOf(t *testing.T, step automationstep.Step) messageWait {
+	t.Helper()
+	w := waitForEventOf(t, step)
+	return messageWait{step: step, arrived: w.Arrived.ID, timedOut: w.TimedOut.ID, unknown: w.Unknown.ID}
 }
 
 // waitingOnMessage is Alice enrolled in an Automation that sends the welcome email, then waits for
@@ -60,10 +53,13 @@ type waitingOnMessage struct {
 func sentAndWaiting(t *testing.T, e conditiontree.Engagement) waitingOnMessage {
 	t.Helper()
 	env := testhelper.Setup(t)
-	email := welcomeEmail()
-	wait := waitForMessage(email.ID, e)
-	auto := publishedBranching(t, env, fixtures.AcmeID, email, wait.step)
-	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+	auto := int64(fixtures.AutomationJbWaitOpenID)
+	if e == conditiontree.MessageClicked {
+		auto = fixtures.AutomationJbWaitClickID
+	}
+	def := definitionOf(t, env, auto)
+	email, wait := def.Steps[0], messageWaitOf(t, def.Steps[1])
+	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	clock := testhelper.NewClock(time.Now())
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	ran := env.RunNextStep(t, stepper)
@@ -126,10 +122,10 @@ func clickLink(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 func openedBeforeTheWait(t *testing.T) waitingOnMessage {
 	t.Helper()
 	env := testhelper.Setup(t)
-	email := welcomeEmail()
-	wait := waitForMessage(email.ID, conditiontree.MessageOpened)
-	auto := publishedBranching(t, env, fixtures.AcmeID, email, tagStep("welcomed"), wait.step)
-	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+	auto := int64(fixtures.AutomationJbWaitOpenTaggedID)
+	def := definitionOf(t, env, auto)
+	email, wait := def.Steps[0], messageWaitOf(t, def.Steps[2])
+	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	clock := testhelper.NewClock(time.Now())
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	ran := env.RunNextStep(t, stepper)
@@ -163,7 +159,8 @@ func TestTheWaitTakesThePathItDecidedOnReachingItWhateverHappenedSince(t *testin
 	w := openedBeforeTheWait(t)
 	w.runWait(t) // the tag, whose move reaches the wait
 
-	refuseTracking(t, w.env)
+	// test writes: the refusal that deletes the open after the wait decided is the change under test.
+	refuseTracking(t, w.env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
 	w.runWait(t)
 
 	took := w.took(t)
@@ -223,38 +220,21 @@ func TestAMachineOpenLeavesTheWaitForAnOpenWaiting(t *testing.T) {
 // record still keeps its deadline.
 func TestAWaitForAnOpenItCannotKnowOfTakesUnknownAtOnce(t *testing.T) {
 	cases := []struct {
-		name   string
-		before func(t *testing.T, env *testhelper.TestEnv)
-		steps  func(email automationstep.Step, w messageWait) []automationstep.Step
+		name       string
+		automation int64
+		contact    int64
 	}{
-		{"sent untracked", refuseTracking, func(email automationstep.Step, w messageWait) []automationstep.Step {
-			return []automationstep.Step{email, w.step}
-		}},
-		{"sent untracked by the Workspace's dont_track default", dontTrack, func(email automationstep.Step, w messageWait) []automationstep.Step {
-			return []automationstep.Step{email, w.step}
-		}},
-		{"skipped", func(t *testing.T, env *testhelper.TestEnv) {
-			t.Helper()
-			env.SuppressDestination(t.Context(), fixtures.ContactAliceEmail)
-		}, func(email automationstep.Step, w messageWait) []automationstep.Step {
-			return []automationstep.Step{email, w.step}
-		}},
-		{"never passed", func(*testing.T, *testhelper.TestEnv) {}, func(email automationstep.Step, w messageWait) []automationstep.Step {
-			earlier := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-				Paths:     []automationstep.BranchPath{pathOf(automationstep.NewID(), condOf(t, hasTag("never-given")), email)},
-				Otherwise: plainPath(automationstep.NewID()),
-			}}
-			return []automationstep.Step{earlier, w.step}
-		}},
+		{"sent untracked", fixtures.AutomationJbWaitOpenID, fixtures.ContactJcTrackDeniedID},
+		{"sent untracked by the Workspace's dont_track default", fixtures.AutomationJcNoTrackWaitOpenID, fixtures.ContactJcNoTrackAliceID},
+		{"skipped", fixtures.AutomationJbWaitOpenID, fixtures.ContactJcTrackSuppressedID},
+		{"never passed", fixtures.AutomationJbWaitOpenNeverPassedID, fixtures.ContactJcTrackAliceID},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			email := welcomeEmail()
-			wait := waitForMessage(email.ID, conditiontree.MessageOpened)
-			auto := publishedBranching(t, env, fixtures.AcmeID, tc.steps(email, wait)...)
-			tc.before(t, env)
-			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+			def := definitionOf(t, env, tc.automation)
+			wait := messageWaitOf(t, def.Steps[len(def.Steps)-1])
+			runID := standingOn(t, env, tc.automation, tc.contact)
 			clock := testhelper.NewClock(time.Now())
 
 			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now))
@@ -274,7 +254,8 @@ func TestARefusalDuringTheWaitTakesUnknownAtTheDeadline(t *testing.T) {
 	w := sentAndWaiting(t, conditiontree.MessageOpened)
 	w.runWait(t)
 
-	refuseTracking(t, w.env)
+	// test writes: the refusal of tracking recorded during the wait is the change under test.
+	refuseTracking(t, w.env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
 	w.runWait(t)
 	beforeTheDeadline := w.standsOn(t)
 	w.atDeadline()
@@ -286,22 +267,17 @@ func TestARefusalDuringTheWaitTakesUnknownAtTheDeadline(t *testing.T) {
 }
 
 // The report counts the Enrollments of each path of the wait, unknown included: Alice is sent the
-// email tracked and never opens it, so she times out; Carol refused tracking, so her wait is
+// email tracked and never opens it, so she times out; Dena refused tracking (a fixture row), so her wait is
 // unknown.
 func TestTheReportCountsTheUnknownPathOfAWaitForAnOpen(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: fixtures.ContactCarolEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
-	})
-	require.NoError(t, err)
-	email := welcomeEmail()
-	wait := waitForMessage(email.ID, conditiontree.MessageOpened)
-	auto := publishedBranching(t, env, fixtures.AcmeID, email, wait.step)
-	enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-	enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactCarolID)
+	auto := int64(fixtures.AutomationJbWaitOpenID)
+	wait := messageWaitOf(t, definitionOf(t, env, auto).Steps[1])
+	standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
+	standingOn(t, env, auto, fixtures.ContactJcTrackDeniedID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
-	paths := pathFigures(t, env, auto.ID)
+	paths := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
 		{StepId: externalapi.StepId(wait.step.ID), PathId: externalapi.StepId(wait.timedOut), Enrollments: 1},

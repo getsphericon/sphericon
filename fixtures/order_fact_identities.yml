@@ -269,3 +269,12 @@
   fingerprint: 6bc28f717ca335b59b11bc8b7207588ed99c4472622f78cc147d049872cbcff2
   occurrence_time: '2026-03-10T10:00:00Z'
   currency: EUR
+# InRazedAll: its order fact identities rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+  identity_key: 'c6968130e03c981d941e5be9eee349f0c49a05fcfc46df442536f2614559708c'
+  fingerprint: 'd6e9edefe62b5cb15203b236a6edf593fa1baff1ec866f0857902e207e14f47f'
+  currency: 'USD'
+  occurrence_time: '2026-05-27 04:02:09 +0000 UTC'
+  workspace_id: 985000

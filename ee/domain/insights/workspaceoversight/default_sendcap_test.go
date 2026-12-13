@@ -95,6 +95,7 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 
 	_, err := h.env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 

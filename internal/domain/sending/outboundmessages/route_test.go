@@ -18,14 +18,13 @@ import (
 // The route of the Workspace's default carries its Integration, its sender and its pace.
 func TestTheRouteOfTheDefaultCarriesItsIntegrationAndPace(t *testing.T) {
 	env := testhelper.Setup(t)
-	limited(t, env, new(4), nil)
 
-	route, err := newModule(env).Route(t.Context(), acme(env), channels.Email, nil)
+	route, err := newModule(env).Route(t.Context(), env.DB.Scoped(fixtures.DomRouteID), channels.Email, nil)
 
 	require.NoError(t, err)
 	assert.False(t, route.Held())
 	require.NotNil(t, route.Integration)
-	assert.Equal(t, int64(fixtures.IntegrationAcmeDefaultID), route.Integration.ID)
+	assert.Equal(t, int64(fixtures.IntegrationDomRouteID), route.Integration.ID)
 	assert.NotNil(t, route.Sender)
 	assert.True(t, route.DeliversOutside)
 	assert.Equal(t, 250*time.Millisecond, route.Interval())
@@ -83,7 +82,7 @@ func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	send := sendVia(fixtures.IntegrationAcmeLimitS1ID)
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 

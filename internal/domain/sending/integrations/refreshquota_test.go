@@ -53,26 +53,26 @@ func TestRefreshQuotaStoresTheProviderValuesAndFeedsTheCeiling(t *testing.T) {
 	assert.Equal(t, providerlimit.Value{Limit: new(14), Source: providerlimit.SourceProvider}, eff.PerSecond)
 
 	// A manual value below the provider's wins as a value.
-	require.NoError(t, s.Integration().UpdateOneID(row.ID).SetMaxPerSecond(5).Exec(t.Context()))
-	eff = providerlimit.EffectiveOf(reload(t, s, row.ID))
+	quotas := env.DB.Scoped(fixtures.DomQuotasID)
+	refreshQuota(t, testhelper.Module[*integrations.Module](env), quotas, fixtures.IntegrationQuotasPerSecondID)
+	eff = providerlimit.EffectiveOf(reload(t, quotas, fixtures.IntegrationQuotasPerSecondID))
 	assert.Equal(t, providerlimit.Value{Limit: new(5), Source: providerlimit.SourceManual}, eff.PerSecond)
 }
 
 func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.DomQuotasID)
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
-	require.NoError(t, s.Integration().UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerDay(1000).Exec(t.Context()))
 	logs := testhelper.CaptureLogs(t)
 
-	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationAcmeSesID))
+	err := testhelper.Module[*integrations.Module](env).RefreshQuota(t.Context(), s, reload(t, s, fixtures.IntegrationQuotasPerDayID))
 	require.NoError(t, err, "a failed lookup is recorded, never returned: it must not fail a save or a job")
 	logged := logs.String()
 	assert.Contains(t, logged, "provider send quota unavailable", "the operator sees why the warning is up")
 	assert.Contains(t, logged, "AccessDenied: ses:GetSendQuota")
 
-	row := reload(t, s, fixtures.IntegrationAcmeSesID)
+	row := reload(t, s, fixtures.IntegrationQuotasPerDayID)
 	assert.NotNil(t, row.Edges.ProviderState.ProviderQuotaFailedAt)
 	assert.NotNil(t, row.Edges.ProviderState.ProviderQuotaCheckedAt, "a failed lookup still counts as a check")
 	eff := providerlimit.EffectiveOf(row)

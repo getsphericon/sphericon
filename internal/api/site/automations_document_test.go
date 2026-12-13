@@ -182,7 +182,12 @@ func TestSiteAutomationStepKeepsItsStyleWhenTheBrandKitChanges(t *testing.T) {
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	env.Unscoped.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetAccentColor("#00aa00").ExecX(ctx)
+	// The Brand kit save is the transition under test: a step already written keeps the style it was saved with.
+	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	body := testhelper.Resend[siteapi.SiteSaveBrandKitInput](t, read)
+	body.AccentColor = "#00aa00"
+	_, err = c.SiteBrandKitSave(ctx, &body, siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	require.NoError(t, err)
 
 	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.Unscoped, testhelper.Key(created.ID)), 0)
 	assert.Equal(t, &emailblocks.Style{

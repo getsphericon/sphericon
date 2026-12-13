@@ -84,3 +84,196 @@
   workspace_id: 2
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
+# Postless: the webhook endpoint health rows.
+- id: 900100
+  webhook_endpoint_id: 900100
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Thawing: the webhook endpoint health rows.
+- id: 902700 # fixture: WebhookThawingHealth
+  webhook_endpoint_id: 902700
+  workspace_id: 902700
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Acme: the webhook endpoint health rows.
+- id: 960000 # fixture: WebhookCodebasicsTelegramHealth
+  webhook_endpoint_id: 960000
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# Hooked: the webhook endpoint health rows.
+- id: 930201
+  webhook_endpoint_id: 930201
+  workspace_id: 930200
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 930202
+  webhook_endpoint_id: 930202
+  workspace_id: 930200
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 930203
+  webhook_endpoint_id: 930203
+  workspace_id: 930200
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Noticing: the webhook endpoint health rows.
+- id: 980060
+  webhook_endpoint_id: 980060
+  workspace_id: 980060
+  created_at: '{{daysAgo 50}}'
+  updated_at: '{{daysAgo 50}}'
+- id: 980061
+  webhook_endpoint_id: 980061
+  consecutive_failures: 1
+  failing_since: '{{hoursAgo 5}}'
+  last_error_kind: http_status
+  last_error_status: 410
+  last_failure_at: '{{hoursAgo 5}}'
+  workspace_id: 980060
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{hoursAgo 5}}'
+# Acme, Paced and Capped: the webhook endpoint health rows.
+- id: 910000 # fixture: WebhookAcmeBouncesHealth
+  webhook_endpoint_id: 910000
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 910001 # fixture: WebhookPacedAttentionHealth
+  webhook_endpoint_id: 910001
+  workspace_id: 910100
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 910002 # fixture: WebhookAcmeSmsStopsHealth
+  webhook_endpoint_id: 910002
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 910003 # fixture: WebhookAcmeFailingHealth
+  webhook_endpoint_id: 910003
+  workspace_id: 1
+  consecutive_failures: 3
+  failing_since: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 910004 # fixture: WebhookCappedAttentionHealth
+  webhook_endpoint_id: 910004
+  workspace_id: 910200
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# Unsubscribing: the webhook endpoint health rows.
+- id: 947701
+  webhook_endpoint_id: 947701
+  workspace_id: 947700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: the failure run of each of its two Webhook endpoints.
+- id: 944101
+  webhook_endpoint_id: 944101
+  workspace_id: 944100
+  created_at: '{{daysAgo 25}}'
+  updated_at: '{{daysAgo 25}}'
+- id: 944102
+  webhook_endpoint_id: 944102
+  workspace_id: 944100
+  created_at: '{{daysAgo 25}}'
+  updated_at: '{{daysAgo 25}}'
+# InRazedAll: its webhook endpoint health rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 70}}'
+  updated_at: '{{daysAgo 70}}'
+  webhook_endpoint_id: 985000
+  workspace_id: 985000
+# JcPostlessObserved: the webhook endpoint health rows.
+- id: 928000
+  webhook_endpoint_id: 928000
+  workspace_id: 928000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWebhooks and OrWebhookList: the health of their endpoints.
+- id: 938021
+  webhook_endpoint_id: 938021
+  consecutive_failures: 3
+  failing_since: '{{hoursAgo 1}}'
+  last_error_kind: http_status
+  last_error_status: 503
+  last_failure_at: '{{hoursAgo 1}}'
+  workspace_id: 938020
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 938022
+  webhook_endpoint_id: 938022
+  consecutive_failures: 19
+  failing_since: '{{hoursAgo 1}}'
+  last_error_kind: http_status
+  last_error_status: 503
+  last_failure_at: '{{hoursAgo 1}}'
+  workspace_id: 938020
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 938023
+  webhook_endpoint_id: 938023
+  consecutive_failures: 18
+  failing_since: '{{hoursAgo 4}}'
+  last_error_kind: http_status
+  last_error_status: 503
+  last_failure_at: '{{hoursAgo 4}}'
+  workspace_id: 938020
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 938024
+  webhook_endpoint_id: 938024
+  consecutive_failures: 19
+  failing_since: '{{hoursAgo 2}}'
+  last_error_kind: http_status
+  last_error_status: 503
+  last_failure_at: '{{hoursAgo 2}}'
+  workspace_id: 938020
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 938031
+  webhook_endpoint_id: 938031
+  workspace_id: 938030
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 938032
+  webhook_endpoint_id: 938032
+  workspace_id: 938030
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# JcAttention.
+- id: 928220
+  webhook_endpoint_id: 928220
+  workspace_id: 928220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtAttnHeld.
+- id: 919100
+  webhook_endpoint_id: 919100
+  workspace_id: 919100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtNoDmarc.
+- id: 919200
+  webhook_endpoint_id: 919200
+  workspace_id: 919200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqLists: the failure runs of its three webhook endpoints, all empty.
+- id: 974040
+  webhook_endpoint_id: 974040
+  workspace_id: 974040
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 974041
+  webhook_endpoint_id: 974041
+  workspace_id: 974040
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 974042
+  webhook_endpoint_id: 974042
+  workspace_id: 974040
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

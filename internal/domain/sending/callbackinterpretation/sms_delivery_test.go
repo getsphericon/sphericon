@@ -81,7 +81,7 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 			})
 			delivered := env.QueuedMatching(t, systemevent.SmsDelivered, nil)
 			assert.Empty(t, delivered)
-			suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
+			suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).IDsX(t.Context())
 			assert.Empty(t, suppressions, "an unreachable handset is no dead number")
 		})
 	}
@@ -139,7 +139,7 @@ func TestAReportOfAnUnknownTextChangesNothing(t *testing.T) {
 	assert.Nil(t, got.UndeliveredAt)
 	reports := env.QueuedEnvelopes(t, systemevent.SmsDelivered, systemevent.SmsUndelivered)
 	assert.Empty(t, reports)
-	suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).IDsX(t.Context())
+	suppressions := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).IDsX(t.Context())
 	assert.Empty(t, suppressions)
 }
 
@@ -153,7 +153,7 @@ func TestAnUndeliveredReportOfADeadNumberSuppressesIt(t *testing.T) {
 
 			report(t, env, account, text, "undelivered", code)
 
-			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS)).OnlyX(t.Context())
+			suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.WorkspaceID(fixtures.AcmeID), entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(fixtures.ContactTexterPhone)).OnlyX(t.Context())
 			assert.Equal(t, fixtures.ContactTexterPhone, suppressed.Destination)
 			assert.Equal(t, entsuppression.ReasonBounce, suppressed.Reason)
 			assert.Equal(t, int64(fixtures.ContactTexterID), lo.FromPtr(suppressed.ContactID))

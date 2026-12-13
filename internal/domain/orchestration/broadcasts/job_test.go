@@ -70,21 +70,20 @@ func TestAQueuedPlanPlansAScheduledBroadcast(t *testing.T) {
 }
 
 // A delayed job is bound to the schedule it was enqueued for: after a reschedule (or unschedule
-// + schedule) the superseded job must not send the Broadcast early.
+// + schedule) the superseded job must not send the Broadcast early. Relay's scheduled Broadcast is
+// the one rescheduled: the job queued for the schedule it had 48 hours earlier is the superseded one.
 func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	oldAt := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
-	require.NotNil(t, oldAt)
-	newAt := oldAt.Add(48 * time.Hour)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetScheduledAt(newAt).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
+	newAt := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayScheduledID).ScheduledAt
+	oldAt := newAt.Add(-48 * time.Hour)
 
-	superseded, sched := d.runQueued(fixtures.BroadcastScheduledID, oldAt)
+	superseded, sched := d.runQueued(fixtures.BroadcastBcRelayScheduledID, &oldAt)
 
 	assert.Equal(t, jobrun.Outcome{}, superseded)
 	assert.Empty(t, sched.sends, "job for the old schedule is superseded")
-	assert.Equal(t, broadcast.SendStateScheduled, d.status(fixtures.BroadcastScheduledID))
+	assert.Equal(t, broadcast.SendStateScheduled, d.status(fixtures.BroadcastBcRelayScheduledID))
 
-	current, sched := d.runQueued(fixtures.BroadcastScheduledID, &newAt)
+	current, sched := d.runQueued(fixtures.BroadcastBcRelayScheduledID, &newAt)
 
 	assert.Equal(t, jobrun.Outcome{}, current)
 	assert.NotEmpty(t, sched.sends, "job for the current schedule runs")
@@ -93,17 +92,16 @@ func TestAQueuedPlanOfASupersededScheduleIsDoneWithNothingPlanned(t *testing.T) 
 // A delayed job is also superseded by an immediate send (which clears scheduled_at), while a
 // retry of the job that legitimately started the send (sending, same scheduled_at) runs.
 func TestAQueuedPlanOfADelayedJobAcrossSendAndRetry(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	at := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastScheduledID).ScheduledAt
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
+	// Relay's scheduled sending Broadcast is sending with the schedule it started at; its sent-now one has none.
+	at := *d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayScheduledSendingID).ScheduledAt
 
-	retry, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
+	retry, sched := d.runQueued(fixtures.BroadcastBcRelayScheduledSendingID, &at)
 
 	assert.Equal(t, jobrun.Outcome{}, retry)
 	assert.NotEmpty(t, sched.sends, "retry of the job that started the send")
 
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).ClearScheduledAt().ExecX(d.t.Context())
-	sentNow, sched := d.runQueued(fixtures.BroadcastScheduledID, &at)
+	sentNow, sched := d.runQueued(fixtures.BroadcastBcRelaySendingNowID, &at)
 
 	assert.Equal(t, jobrun.Outcome{}, sentNow)
 	assert.Empty(t, sched.sends, "sent now: the delayed job is superseded")
@@ -127,10 +125,9 @@ func TestAQueuedPlanOfAFinishedBroadcastIsDone(t *testing.T) {
 
 // A held plan is no failure: the job waits the hold's backoff without spending an attempt.
 func TestAQueuedPlanOfAHeldBroadcastWaitsTheHoldBackoff(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newFrozenDelivery(t)
 
-	out, sched := d.runQueued(fixtures.BroadcastScheduledID, nil)
+	out, sched := d.runQueued(fixtures.BroadcastFrozenScheduledID, nil)
 
 	assert.Equal(t, outboundmessages.HoldBackoff, out.Wait, "a hold asks again after the hold backoff")
 	var held *broadcasts.HeldError
@@ -154,9 +151,9 @@ func TestAQueuedPlanFaultSpendsAnAttempt(t *testing.T) {
 // A failed send before the last attempt spends the attempt: the recipient stays pending for the
 // next one.
 func TestAFailedSendBeforeTheLastAttemptLeavesTheRecipientPending(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
 	d.box.err = errors.New("smtp unavailable")
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 
 	out := d.deliver(id, firstAttempt)
 
@@ -169,9 +166,9 @@ func TestAFailedSendBeforeTheLastAttemptLeavesTheRecipientPending(t *testing.T) 
 // On the last attempt a failed send gives the recipient up with its cause, and the Broadcast
 // settles instead of hanging in sending; the failure still ends the job.
 func TestAFailedLastAttemptGivesTheRecipientUpAndSettlesTheBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
 	d.box.err = errors.New("smtp unavailable")
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 
 	out := d.deliver(id, lastAttempt)
 
@@ -189,9 +186,10 @@ func TestAFailedLastAttemptGivesTheRecipientUpAndSettlesTheBroadcast(t *testing.
 // A recipient whose send another attempt is making waits that attempt out, even on its last
 // attempt: nothing is sent or failed meanwhile.
 func TestARecipientWithALiveClaimWaits(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactBobID)
-	d.claim(id, 0)
+	clock := testhelper.NewClock(time.Now())
+	d := newDispatchDelivery(t, clock.Now, fixtures.BroadcastDispatchBID)
+	id := d.recipient(fixtures.ContactDispatchBobID)
+	d.atBobsClaim(clock)
 
 	out := d.deliver(id, lastAttempt)
 
@@ -207,9 +205,10 @@ func TestARecipientWithALiveClaimWaits(t *testing.T) {
 // lease would find: the failure cannot release a claim that is no longer its own.
 type takeover struct{ db *ent.Client }
 
-func (takeover) DefaultFrom() (address, name string) { return "hello@codebasics.dev", "CodeBasics" }
+func (takeover) DefaultFrom() (address, name string) { return "hello@mail.dispatch.test", "Dispatch" }
 
 func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging.Receipt, error) {
+	// test writes: another attempt taking over the claim while this send is in flight is the race this test simulates.
 	testhelper.UnscopedOf(s.db).OutboundMessage.Update().
 		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending)).
 		SetClaimedAt(time.Now()).ExecX(ctx)
@@ -220,9 +219,9 @@ func (s takeover) Send(ctx context.Context, _ messaging.EmailMessage) (messaging
 // attempt may yet reach the provider, so the job waits (which spends no attempt) and gives up once
 // the lease is out.
 func TestALastAttemptWaitsInsteadOfGivingUpOnALiveClaim(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
 	d.res.sender = takeover{db: d.env.DB}
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 
 	out := d.deliver(id, lastAttempt)
 
@@ -236,12 +235,13 @@ func TestALastAttemptWaitsInsteadOfGivingUpOnALiveClaim(t *testing.T) {
 // A claim past its lease is no other attempt's any more: the last attempt takes it over and, its
 // send failing, gives the recipient up.
 func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	clock := testhelper.NewClock(time.Now())
+	d := newDispatchDelivery(t, clock.Now, fixtures.BroadcastDispatchAID)
 	d.box.err = errors.New("smtp unavailable")
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 	first := d.deliver(id, firstAttempt) // leaves the recipient's message pending
 	require.Error(t, first.Err)
-	d.claim(id, time.Hour)
+	clock.Advance(time.Hour) // the claim of the first attempt is past its lease
 
 	out := d.deliver(id, lastAttempt)
 
@@ -254,11 +254,11 @@ func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
 // that followed found: the recipient follows its message, and a last attempt that would fail it
 // leaves it sent.
 func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 	b := d.broadcastRow()
 	rec := d.recipientRow(id)
-	c := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
+	c := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactDispatchAliceID)
 	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
 	require.NoError(d.t, err)
 	res, err := d.out.Send(d.t.Context(), d.s, req)
@@ -272,14 +272,14 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 	assert.False(t, d.pending(id))
 	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentTo)
 }
 
 // A recipient that is already decided keeps its outcome: a late attempt neither fails it nor
 // rewrites its message.
 func TestALateLastAttemptAfterTheSendKeepsItsOutcome(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 	sent := d.deliver(id, firstAttempt)
 	require.Equal(t, jobrun.Outcome{}, sent)
 	d.box.err = errors.New("late")
@@ -293,9 +293,8 @@ func TestALateLastAttemptAfterTheSendKeepsItsOutcome(t *testing.T) {
 
 // A held recipient waits the hold backoff and stays pending, even on its last attempt.
 func TestAHeldRecipientWaitsTheHoldBackoff(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newFrozenDelivery(t)
+	id := int64(fixtures.BroadcastRecipientFrozenPendingID)
 
 	out := d.deliver(id, lastAttempt)
 

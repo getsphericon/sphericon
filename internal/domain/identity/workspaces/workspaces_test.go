@@ -2,7 +2,6 @@ package workspaces_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -10,7 +9,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 func TestByIDIn(t *testing.T) {
@@ -24,14 +25,18 @@ func TestByIDIn(t *testing.T) {
 	require.True(t, ent.IsNotFound(err))
 }
 
+// Elder is older than Acme and deleted, so the oldest live Workspace is Acme; once Acme is deleted
+// through the production deletion, the next oldest takes over.
 func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	a := testhelper.Module[*workspaces.Module](env)
 	oldest, err := a.OldestLiveID(t.Context())
 	require.NoError(t, err)
-	require.EqualValues(t, fixtures.AcmeID, oldest)
+	require.EqualValues(t, fixtures.AcmeID, oldest, "Elder is older and deleted")
 
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
+	// the deletion moving the oldest live Workspace on is what the test checks
+	_, err = testhelper.Module[*workspaceview.UseCase](env).Delete(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser}, fixtures.AcmeName)
+	require.NoError(t, err)
 
 	next, err := a.OldestLiveID(t.Context())
 	require.NoError(t, err)

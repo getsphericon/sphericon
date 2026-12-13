@@ -137,3 +137,57 @@
   workspace_id: 20
   created_at: '{{daysAgo 21}}'
   updated_at: '{{hoursAgo 1}}'
+# Doomed, Razed and Fading: the tracking domains.
+- id: 902100 # fixture: TrackingDomainDoomedServing
+  host: t.doomed.test
+  ownership_token: fixture-t.doomed.test
+  rotation_state: current
+  serving_state: serving
+  served_at: '{{daysAgo 3}}'
+  checked_at: '{{hoursAgo 1}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
+  workspace_id: 902100
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902200 # fixture: TrackingDomainRazedServing
+  host: t.razed.test
+  ownership_token: fixture-t.razed.test
+  rotation_state: current
+  serving_state: serving
+  served_at: '{{daysAgo 45}}'
+  checked_at: '{{hoursAgo 1}}'
+  serving_state_changed_at: '{{daysAgo 45}}'
+  workspace_id: 902200
+  created_at: '{{daysAgo 50}}'
+  updated_at: '{{daysAgo 41}}'
+- id: 902201 # fixture: TrackingDomainRazedRetired
+  host: track.razed.test
+  ownership_token: fixture-track.razed.test
+  rotation_state: retired
+  serving_state: serving
+  served_at: '{{daysAgo 90}}'
+  checked_at: '{{hoursAgo 1}}'
+  serving_state_changed_at: '{{daysAgo 90}}'
+  workspace_id: 902200
+  created_at: '{{daysAgo 91}}'
+  updated_at: '{{daysAgo 45}}'
+- id: 902600 # fixture: TrackingDomainFadingServing
+  host: t.fading.test
+  ownership_token: fixture-t.fading.test
+  rotation_state: current
+  serving_state: serving
+  served_at: '{{daysAgo 3}}'
+  checked_at: '{{hoursAgo 1}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
+  workspace_id: 902600
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 1}}'
+# InRazedAll: its tracking domains rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  host: 'inrazedall.t.acme.com'
+  ownership_token: 'fixture-t.acme.com-inrazedall'
+  rotation_state: 'current'
+  serving_state: 'pending'
+  workspace_id: 985000

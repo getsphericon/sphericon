@@ -112,6 +112,7 @@ func TestInstanceActivityRecordsSignUpStartWithoutTheLinkRequest(t *testing.T) {
 	testhelper.SetActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.AcmeID)
 	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
+	// test writes: CreateUnverified is the operation under test: the start of a Sign-up is a fact of the User's creation
 	_, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Lost Link", Email: "lost-link@example.com", PasswordHash: "hash"})
 	require.NoError(t, err)
 
@@ -125,6 +126,7 @@ func TestAClientEventIdOfTheActivityWorkspaceDoesNotPreemptAFact(t *testing.T) {
 	testhelper.SetActivityDestination(t, activityStaff(t, env, time.Now()), fixtures.AcmeID)
 	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	const address = "preempted@example.com"
+	// test writes: CreateUnverified is the operation under test: the fact is recorded whatever client event id was named before it
 	usr, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Preempted", Email: address, PasswordHash: "hash"})
 	require.NoError(t, err)
 	forged := []string{
@@ -464,6 +466,7 @@ func TestAUserWithAnInternalContactIsNotDeletedBeforeItsErasure(t *testing.T) {
 	// The foreign key of the Internal Contact refuses the User's deletion; only the Erasure that
 	// comes first lets it through.
 	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the deletion is what the test checks, the database refuses it while the Internal Contact stands
 		return tx.User.DeleteOneID(usr.ID).Exec(t.Context())
 	})
 	require.Error(t, err)

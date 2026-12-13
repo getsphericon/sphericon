@@ -95,13 +95,11 @@ func TestAnEditCannotTakeTheSendStepAWaitForEventWaitsOnFromBeforeIt(t *testing.
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := env.DB.Scoped(fixtures.OrScenariosID)
 			m := testhelper.Module[*automations.Module](env)
-			steps := automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageOpened))
-			a, err := m.Create(ctx, s, automations.CreateInput{Name: "Waits for an open", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
-			require.NoError(t, err)
+			id := int64(fixtures.AutomationWaitsForOpenDraftID)
 
-			_, err = m.Update(ctx, s, a.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, a.ID)), Steps: &edited})
+			_, err := m.Update(ctx, s, id, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, id)), Steps: &edited})
 
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
 			require.ErrorContains(t, err, "step "+waiterID.String()+" (wait_for_event): it waits for the message of step "+emailID.String()+", which is no send step before it")
@@ -131,6 +129,7 @@ func TestAWaitForAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	steps := automationstep.Root(emailStep(emailID), withoutUnknown(waitingFor(emailID, conditiontree.MessageOpened)))
+	// test writes: the Create under test: a draft keeps a Wait for event without its unknown path
 	a, err := m.Create(ctx, s, automations.CreateInput{Name: "No unknown path", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
 	require.NoError(t, err, "a draft keeps a Wait for event without its unknown path")
 

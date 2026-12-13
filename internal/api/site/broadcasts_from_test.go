@@ -123,14 +123,13 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 			siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 		return err
 	}
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).ExecX(ctx)
 
-	disabled := send(fixtures.BroadcastDraftID)
+	disabled := send(fixtures.BroadcastDraftOnDisabledSesID)
 	blank := send(fixtures.BroadcastSmsBlankDraftID)
 
 	testhelper.SiteRefusal(t, disabled, http.StatusConflict, "the disabled Send route")
 	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
-	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftOnDisabledSesID)
 	smsRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
 	assert.Equal(t, broadcast.SendStateDraft, emailRow.SendState)
 	assert.Equal(t, broadcast.SendStateDraft, smsRow.SendState)

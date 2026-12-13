@@ -85,7 +85,6 @@ func TestALinkIdentityTokenLeavesAVisitorOfAnotherContact(t *testing.T) {
 func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 	env.StartTelegram(t, bot, 1, 6201, startLink(t, env, "dev-chat").URL)
 
 	presentToken(t, env.CollectAcme(t), "dev-chat", linkToken(t, env, fixtures.ContactBobID))
@@ -104,7 +103,7 @@ func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 // Contact leaves the Visitor where the token bound it, a proven one moves it.
 func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
 	env := testhelper.Setup(t)
-	secret := identitySecret(t, env)
+	secret := fixtures.IdentitySecretAcmeSecret
 	presentToken(t, env.CollectAcme(t), "dev-forwarded", linkToken(t, env, fixtures.ContactBobID))
 
 	env.IdentifyVisitor(t, "dev-forwarded", fixtures.ContactAliceEmail)

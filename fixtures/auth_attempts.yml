@@ -25,3 +25,11 @@
   last_attempt_at: '{{now}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# SqConfirmer: the three confirmation emails of the day that ContactSqConfirmerRae's address has had, which the next request finds spent (confirmation_requests_test).
+- id: 974030 # fixture: ConfirmationAttemptsSqConfirmerRae
+  email: 'confirmation:974030:02d91484a09fe3a0b5a3058accafb0d5a1cbff54d9ac6bcb348a7bcbaaa9bddf'
+  kind: confirmation
+  failures: 3
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

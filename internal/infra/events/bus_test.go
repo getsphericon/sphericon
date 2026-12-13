@@ -154,6 +154,7 @@ func TestDeletingAContactKeepsItsEvents(t *testing.T) {
 	require.NoError(t, err, "the fixtures hold Events of Alice")
 
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the Contact delete is the operation under test, which unlinks its Events and keeps them
 		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactAliceID).Exec(ctx)
 	})
 

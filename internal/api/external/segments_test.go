@@ -72,27 +72,21 @@ func TestExternalSegmentsWrite(t *testing.T) {
 func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, apitokens.ScopeSegmentsRead))
 	paying := &externalapi.PreviewSegmentInput{
 		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"or","entries":[`+
 			`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},`+
 			`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}]}`)),
 		Channel: externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelEmail),
 	}
-	before, err := c.SegmentsPreview(ctx, paying)
-	require.NoError(t, err)
-	require.True(t, before.Recipients.Set, "a Channel asks for the recipients")
-
-	env.SuppressDestination(ctx, fixtures.ContactLiamEmail)
-	env.UnsubscribeFromBroadcasts(ctx, fixtures.ContactEmmaEmail)
 	after, err := c.SegmentsPreview(ctx, paying)
 	require.NoError(t, err)
 	alone, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: paying.Condition})
 	require.NoError(t, err)
 
-	wantRecipients := before.Recipients.Value - 2
-	assert.Equal(t, before.Count, after.Count, "the Condition still matches both")
-	assert.Equal(t, wantRecipients, after.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
+	assert.EqualValues(t, 4, after.Count, "the Condition matches Reach's four paying Contacts")
+	require.True(t, after.Recipients.Set, "a Channel asks for the recipients")
+	assert.EqualValues(t, 2, after.Recipients.Value, "the suppressed and the unsubscribed Contact are no Recipients")
 	assert.Equal(t, after.Count, alone.Count)
 	assert.False(t, alone.Recipients.Set, "no Channel, no recipients")
 }

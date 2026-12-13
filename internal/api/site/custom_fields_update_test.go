@@ -49,10 +49,16 @@ func updateField(c *siteapi.Client, workspace, id siteapi.EntityId, in *siteapi.
 // previewDuff counts Duff's Contacts that match the leaf.
 func previewDuff(t *testing.T, c *siteapi.Client, leaf string) int32 {
 	t.Helper()
+	return previewIn(t, c, fixtures.DuffID, leaf)
+}
+
+// previewIn is the count the Segment preview of the Workspace gives for the leaf.
+func previewIn(t *testing.T, c *siteapi.Client, workspaceID int64, leaf string) int32 {
+	t.Helper()
 	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
 	require.NoError(t, err)
 	return res.Count
 }
@@ -85,7 +91,8 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 // time zone, and not text or Unix seconds in the field. Against the bound 2026-01-14T23:00:00Z
 // (the evening before 2026-01-15), "2026-01-15" is after it in UTC and before it in Tokyo, where
 // that day began at 15:00 UTC of the 14th; "2026-01-15T10:00:00" is after it in both. Duff's
-// trial_ends holds zulu, bare and local ISO forms, text and Unix seconds, one Contact each.
+// trial_ends holds zulu, bare and local ISO forms, text and Unix seconds, one Contact each, and so
+// does Tokyo's, a Workspace in Asia/Tokyo.
 func TestADateLeafReadsEachISOFormInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
@@ -94,9 +101,9 @@ func TestADateLeafReadsEachISOFormInTheWorkspaceTimeZone(t *testing.T) {
 
 	utcBefore := previewDuff(t, c, beforeEve)
 	utcAfter := previewDuff(t, c, afterEve)
-	env.DB.Workspace.UpdateOneID(fixtures.DuffID).SetTimezone("Asia/Tokyo").ExecX(t.Context())
-	tokyoBefore := previewDuff(t, c, beforeEve)
-	tokyoAfter := previewDuff(t, c, afterEve)
+	tokyo := env.SiteActor(t, fixtures.TokyoOwnerEmail)
+	tokyoBefore := previewIn(t, tokyo, fixtures.TokyoID, beforeEve)
+	tokyoAfter := previewIn(t, tokyo, fixtures.TokyoID, afterEve)
 
 	assert.Equal(t, int32(0), utcBefore)
 	assert.Equal(t, int32(3), utcAfter, "zulu, bare and local: not text, not Unix seconds")

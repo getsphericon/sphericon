@@ -18,10 +18,10 @@ import (
 )
 
 // The share of a Broadcast's audience its Sending window would hold at a scheduled moment (ADR 0134).
-// Lacuna's texters Ada, Bea, Cyd and Dot have Boston numbers, in New York's zone alone; its
-// fixture window is open all day, so each test narrows it to 8:00 to 20:00 (env.WindowSMS), and
-// names its moment as the console does, a local date and time on the Workspace's clock (ADR 0206),
-// which it gives as New York's (newYorkClock). 2027-01-15 is a Friday.
+// OrWindowNY's texters Ada, Bea, Cyd and Dot (and BcWindowLA's and BcWindowBkk's) have Boston numbers, in New York's zone alone; the
+// fixture window of each Workspace is 8:00 to 20:00 every day, and each test names its moment as the
+// console does, a local date and time on the Workspace's clock (ADR 0206), which it gives as New
+// York's (newYorkClock). 2027-01-15 is a Friday.
 
 // The condition of a Segment with no tests, which every Contact matches (ADR 0169).
 var everyone = conditiontree.Segment{Group: conditiontree.Empty()}
@@ -31,7 +31,7 @@ var (
 	losAngeles = lo.Must(time.LoadLocation("America/Los_Angeles"))
 )
 
-// newYorkClock is a Workspace time zone of New York's, Lacuna's texters' own.
+// newYorkClock is a Workspace time zone of New York's, OrWindowNY's texters' own.
 var newYorkClock = new("America/New_York")
 
 func outsideWindow(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in broadcasts.WindowInput) broadcasts.OutsideWindow {
@@ -43,9 +43,8 @@ func outsideWindow(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in 
 
 func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
@@ -56,9 +55,8 @@ func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T)
 
 func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T14:00", WorkspaceZone: newYorkClock,
 	})
 
@@ -69,39 +67,34 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 // Textham's only number that can be texted is Bea's.
 func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	textham := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentLacunaTexthamID)
+	textham := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentOrWindowNYTexthamID)
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
 		Condition: textham.Condition, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 1, got.Held)
 }
 
-// Ada lives in Los Angeles: her window opens when it is 8:00 there, three hours after the others'.
+// Ada lives in Los Angeles (WindowLA's): her window opens when it is 8:00 there, three hours after the others'.
 func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/Los_Angeles").ExecX(t.Context())
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.BcWindowLAID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
-	assert.Equal(t, 4, got.Held)
+	assert.Equal(t, 4, got.Held, "Ada, Bea, Cyd and Dot")
 	require.NotNil(t, got.ReachedAt)
 	assert.WithinDuration(t, time.Date(2027, time.January, 16, 8, 0, 0, 0, losAngeles), *got.ReachedAt, 0)
 }
 
 // From 8:00 to 20:00, New York and Bangkok, twelve hours apart in January, are never open at once:
-// Ada in Bangkok has no local time, so she is Skipped, not held.
+// Ada in Bangkok (WindowBkk's) has no local time, so she is Skipped, not held.
 func TestARecipientWithNoLocalTimeIsNotHeld(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Bangkok").ExecX(t.Context())
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.BcWindowBkkID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
@@ -123,12 +116,11 @@ func TestAnEmailBroadcastHoldsNoneAtAnyHour(t *testing.T) {
 }
 
 // A Workspace that has set no time zone keeps its clock in UTC (ADR 0057): 2:00 UTC is 21:00 the
-// evening before in New York, where Lacuna's texters are held.
+// evening before in New York, where OrWindowNY's texters are held.
 func TestTheMomentIsReadInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
-	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
+	got := outsideWindow(t, env, fixtures.OrWindowNYID, broadcasts.WindowInput{
 		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-16T02:00",
 	})
 

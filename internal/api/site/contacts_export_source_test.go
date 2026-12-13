@@ -29,11 +29,12 @@ func TestSiteContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 // names the namespace of each in its own words (ADR 0236), never the Event source's id.
 func TestSiteContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	sameID := testhelper.SeedSharedVisitorID(t, env)
+	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
+	const sameID = "same-anonymous-id"
 
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
+	res, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteContactsExport(t.Context(), siteapi.SiteContactsExportParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqExportSourceID),
+		ID:          siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactSqExportSourceSubjectID))})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })

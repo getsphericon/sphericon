@@ -58,6 +58,12 @@ func byDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]
 	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 }
 
+// shopfrontByDay is byDay of Shopfront.
+func shopfrontByDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]int64) {
+	t.Helper()
+	return byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityId](fixtures.ShopfrontID))
+}
+
 // byDayOf is byDay of the Workspace with the public id ws, read by c.
 func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) (total int64, days map[string]int64) {
 	t.Helper()
@@ -76,12 +82,18 @@ func reportDay(n int) string { return noonDaysAgo(n).Format("2006-01-02") }
 func setup(t *testing.T) (*testhelper.TestEnv, shop) {
 	t.Helper()
 	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
 	return env, newShop(t, env)
 }
 
+// setupShopfront is setup for Shopfront, the Workspace the revenue tests read: it reports in USD.
+func setupShopfront(t *testing.T) (*testhelper.TestEnv, shop) {
+	t.Helper()
+	env := testhelper.Setup(t)
+	return env, newShopfront(t, env)
+}
+
 func TestARefundSubtractsItsTotalOnItsOwnDayAndTwoRefundsAreTwoEvents(t *testing.T) {
-	env, s := setup(t)
+	env, s := setupShopfront(t)
 
 	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100.00"))
 	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "10.00"))
@@ -90,13 +102,13 @@ func TestARefundSubtractsItsTotalOnItsOwnDayAndTwoRefundsAreTwoEvents(t *testing
 	env.RetryJobs(t, jobs.OrderEventArgs{}) // redelivery counts nothing twice, with or without a refund_id
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	total, days := byDay(t, env)
+	total, days := shopfrontByDay(t, env)
 	assert.EqualValues(t, 8000, total)
 	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -1000, reportDay(1): -1000}, days)
 }
 
 func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
-	_, s := setup(t)
+	_, s := setupShopfront(t)
 
 	err := testhelper.RecordEvents(t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderInput("alice", "Order Refunded", orderProps("A-1", "1.00", "refund_id", `{"a":1}`)),
@@ -107,8 +119,8 @@ func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
 }
 
 func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
-	env, s := setup(t)
-	setTimezone(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Asia/Tokyo")
+	env := testhelper.Setup(t)
+	s := newShopOf(t, env, fixtures.SqShopfrontTokyoID)
 	// 16:00 UTC is 01:00 of the next day in Tokyo.
 	lateUTC := noonDaysAgo(3).Add(4 * time.Hour)
 	tokyo, err := time.LoadLocation("Asia/Tokyo")
@@ -119,7 +131,7 @@ func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 	s.at(lateUTC.Add(-8*time.Hour), "Order Refunded", orderProps("A-1", "10.00")) // 08:00 UTC, 17:00 Tokyo the same day
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	_, days := byDay(t, env)
+	_, days := byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityId](fixtures.SqShopfrontTokyoID))
 	assert.Equal(t, map[string]int64{
 		lateUTC.In(tokyo).Format("2006-01-02"):                     10000,
 		lateUTC.Add(-8 * time.Hour).In(tokyo).Format("2006-01-02"): -1000,
@@ -127,7 +139,7 @@ func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 }
 
 func TestPurchaseCorrectionPreservesRefundsAcrossReportDays(t *testing.T) {
-	env, s := setup(t)
+	env, s := setupShopfront(t)
 	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100"))
 	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "20"))
 	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "130"))
@@ -135,36 +147,36 @@ func TestPurchaseCorrectionPreservesRefundsAcrossReportDays(t *testing.T) {
 	env.RetryJobs(t, jobs.OrderEventArgs{})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	total, days := byDay(t, env)
+	total, days := shopfrontByDay(t, env)
 	assert.EqualValues(t, 11000, total)
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRange{})
+	got := revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.EqualValues(t, 1, got.Current.Orders)
 	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -2000, reportDay(1): 3000}, days)
 }
 
 func TestPurchaseCorrectionsKeepTheFullRefundWhenRevenueReachesZero(t *testing.T) {
-	env, s := setup(t)
+	env, s := setupShopfront(t)
 	s.at(noonDaysAgo(4), "Order Completed", orderProps("A-1", "100"))
 	s.at(noonDaysAgo(3), "Order Refunded", orderProps("A-1", "80"))
 	s.at(noonDaysAgo(2), "Order Updated", orderProps("A-1", "60"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	total, _ := byDay(t, env)
+	total, _ := shopfrontByDay(t, env)
 	assert.Zero(t, total)
 
 	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "120"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	total, days := byDay(t, env)
+	total, days := shopfrontByDay(t, env)
 	assert.EqualValues(t, 4000, total)
 	assert.Equal(t, map[string]int64{reportDay(4): 10000, reportDay(3): -8000, reportDay(2): -2000, reportDay(1): 4000}, days)
 }
 
 func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := newShop(t, env)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	s := newShopOf(t, env, fixtures.SqShopfrontYenID)
+	owner := env.SiteActor(t, fixtures.ShopfrontOwnerSheilaEmail)
+	member := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
 	week := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
-	chooseCurrency(t, owner, "JPY")
+	yenShop := testhelper.EID[siteapi.EntityId](fixtures.SqShopfrontYenID)
 	dollarDay := noonDaysAgo(4)
 	yenDay := dollarDay.AddDate(0, 0, 1)
 	refundDay := yenDay.AddDate(0, 0, 1)
@@ -174,8 +186,9 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	s.at(updateDay, "Order Updated", map[string]string{"order_id": `"yen"`, "total": "1750"})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	chooseCurrency(t, owner, "USD")
-	dollars := revenue(t, member, week)
+	// test writes: the switch to USD is the transition the test asserts: the same Orders, read in the other currency.
+	switchCurrency(t, owner, "USD")
+	dollars := revenueOf(t, member, yenShop, week)
 	assert.EqualValues(t, 1999, dollars.Current.Total)
 	assert.EqualValues(t, 1, dollars.Current.Orders)
 	assert.Contains(t, dollars.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly), Amount: 1999, Orders: 1})
@@ -183,8 +196,9 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	// The late refund rebuilds the later purchase correction while the Workspace reports in USD.
 	s.at(refundDay, "Order Refunded", map[string]string{"order_id": `"yen"`, "total": "125"})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	chooseCurrency(t, owner, "JPY")
-	yen := revenue(t, member, week)
+	// test writes: the switch back to JPY, after a refund arrived while the Workspace reported in USD.
+	switchCurrency(t, owner, "JPY")
+	yen := revenueOf(t, member, yenShop, week)
 	assert.EqualValues(t, 1625, yen.Current.Total)
 	assert.EqualValues(t, 1, yen.Current.Orders)
 	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: yenDay.Format(time.DateOnly), Amount: 1500, Orders: 1})
@@ -192,18 +206,19 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: updateDay.Format(time.DateOnly), Amount: 250})
 	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly)})
 
-	chooseCurrency(t, owner, "USD")
-	restored := revenue(t, member, week)
+	// test writes: the switch to USD again, which must restore the first reading.
+	switchCurrency(t, owner, "USD")
+	restored := revenueOf(t, member, yenShop, week)
 	assert.Equal(t, dollars.Series, restored.Series)
 	assert.Equal(t, dollars.Current, restored.Current)
 }
 
 func TestALateRefundRestatesThePurchaseCorrectionOnItsOriginalDay(t *testing.T) {
-	env, s := setup(t)
+	env, s := setupShopfront(t)
 	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100"))
 	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "60"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	total, days := byDay(t, env)
+	total, days := shopfrontByDay(t, env)
 	require.EqualValues(t, 6000, total)
 	require.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(1): -4000}, days)
 
@@ -213,7 +228,7 @@ func TestALateRefundRestatesThePurchaseCorrectionOnItsOriginalDay(t *testing.T) 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	env.RetryJobs(t, jobs.OrderEventArgs{})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	total, days = byDay(t, env)
+	total, days = shopfrontByDay(t, env)
 	assert.Zero(t, total)
 	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -8000, reportDay(1): -2000}, days)
 	for _, kind := range []string{jobs.EvaluateTriggerArgs{}.Kind(), jobs.EvaluateRulesArgs{}.Kind()} {
@@ -243,12 +258,12 @@ func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing
 		{name: "completion last", before: []externalapi.EventInput{high, low}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			env, s := setup(t)
+			env, s := setupShopfront(t)
 			for _, in := range tc.before {
 				s.backfill(in)
 				env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 			}
-			total, days := byDay(t, env)
+			total, days := shopfrontByDay(t, env)
 			require.Zero(t, total)
 			require.Empty(t, days)
 
@@ -258,7 +273,7 @@ func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing
 				s.backfill(in)
 				env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 			}
-			total, days = byDay(t, env)
+			total, days = shopfrontByDay(t, env)
 			assert.EqualValues(t, 13000, total)
 			assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(1): 3000}, days)
 		})
@@ -266,8 +281,8 @@ func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing
 }
 
 func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *testing.T) {
-	env, s := setup(t)
-	bearer := env.ScopedBearer(t, apitokens.ScopeEventsWrite)
+	env, s := setupShopfront(t)
+	bearer := env.ScopedBearerFor(t, fixtures.ShopfrontID, apitokens.ScopeEventsWrite)
 	at := noonDaysAgo(1).Add(12*time.Hour - time.Microsecond) // the last microsecond of the Report day
 	// The generated Go client formats timestamps to whole seconds. Send the shop's original
 	// RFC 3339 timestamps to exercise all the fractional digits accepted by the endpoint.
@@ -285,18 +300,18 @@ func TestFinancialSourceTimesWithinOneMicrosecondOrderHeldAndLiveCorrections(t *
 	s.at(noonDaysAgo(2), "Order Completed", orderProps("A-1", "100"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	update("purchase-high", 700*time.Nanosecond, 130)
-	total, days := byDay(t, env)
+	total, days := shopfrontByDay(t, env)
 	require.EqualValues(t, 6000, total)
 	require.Equal(t, map[string]int64{reportDay(2): 10000, reportDay(1): -4000}, days)
 
 	update("latest", 900*time.Nanosecond, 75)
-	total, days = byDay(t, env)
+	total, days = shopfrontByDay(t, env)
 	assert.EqualValues(t, 7500, total)
 	assert.Equal(t, map[string]int64{reportDay(2): 10000, reportDay(1): -2500}, days)
 }
 
 func TestAHeldRefundKeepsItsExactAmountUntilTheCurrencyIsKnown(t *testing.T) {
-	env, s := setup(t)
+	env, s := setupShopfront(t)
 	s.send(orderInput("alice", "Order Refunded", map[string]string{
 		"order_id": `"precision"`, "total": "5.0000000000000000001",
 	}))
@@ -304,6 +319,6 @@ func TestAHeldRefundKeepsItsExactAmountUntilTheCurrencyIsKnown(t *testing.T) {
 	s.completed("precision", "20", "USD")
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	total, _ := byDay(t, env)
+	total, _ := shopfrontByDay(t, env)
 	assert.EqualValues(t, 2000, total, "the fractional cent is unrepresentable in USD")
 }

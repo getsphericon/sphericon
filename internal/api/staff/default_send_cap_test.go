@@ -72,6 +72,35 @@ func diffs(t *testing.T, items []staffapi.StaffInstanceAuditEntryResource) []str
 	return out
 }
 
+// sendCapLog is the Instance audit log of the default Send cap changes, oldest first, read to its
+// end in pages of two.
+func sendCapLog(t *testing.T, c *staffapi.Client) []string {
+	t.Helper()
+	var items []staffapi.StaffInstanceAuditEntryResource
+	params := staffapi.StaffInstanceListAuditEntriesParams{
+		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
+		Limit:  staffapi.NewOptInt32(2),
+	}
+	for {
+		page := auditPage(t, c, params)
+		items = append(items, page.Items...)
+		if page.NextCursor.IsNull() {
+			return diffs(t, items)
+		}
+		params.Cursor = staffapi.NewOptString(page.NextCursor.Value)
+	}
+}
+
+// newest is the end of the log as long as want: the fixtures' entries are the oldest, and the
+// entries another fixture may add to the log sit before them.
+func newest(log, want []string) []string { return log[max(0, len(log)-len(want)):] }
+
+// endsWith checks the log ends with want.
+func endsWith(t *testing.T, want, log []string, msgAndArgs ...any) {
+	t.Helper()
+	assert.Equal(t, want, newest(log, want), msgAndArgs...)
+}
+
 func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 	h := newLicensedHarness(t)
 	c := h.console(t)
@@ -95,18 +124,16 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 	assert.True(t, cleared.DefaultSendCap.PerDay.IsNull())
 	assert.True(t, afterClear.DefaultSendCap.Value.PerDay.IsNull())
 
-	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{})
-	recorded := diffs(t, log.Items)
-	assert.Equal(t, slices.Concat(fixtureLog, []string{
+	endsWith(t, slices.Concat(fixtureLog, []string{
 		`instance.default_send_cap_change {"default_send_cap":{"to":500}}`,
 		`instance.default_send_cap_change {"default_send_cap":{"from":500,"to":2000}}`,
 		`instance.default_send_cap_change {"default_send_cap":{"from":2000}}`,
-	}), recorded, "each change records the old and the new value, absent where there is none")
-	for _, e := range log.Items {
+	}), sendCapLog(t, c), "each change records the old and the new value, absent where there is none")
+	newest := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Limit: staffapi.NewOptInt32(3)})
+	for _, e := range newest.Items {
 		assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), e.Actor.Value.ID, "the signed-in Staff member is the actor")
 		assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), e.Actor.Value.Email)
 	}
-	assert.True(t, log.NextCursor.IsNull(), "one page holds them all")
 }
 
 func TestSettingTheSameDefaultSendCapAndClearingNoneChangeNothing(t *testing.T) {
@@ -121,26 +148,27 @@ func TestSettingTheSameDefaultSendCapAndClearingNoneChangeNothing(t *testing.T) 
 	assert.False(t, same.Changed)
 	assert.Equal(t, staffapi.NewNilMaxPerDay(500), same.DefaultSendCap.PerDay)
 
-	log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{})
-	recorded := diffs(t, log.Items)
-	assert.Equal(t, slices.Concat(fixtureLog, []string{
+	endsWith(t, slices.Concat(fixtureLog, []string{
 		`instance.default_send_cap_change {"default_send_cap":{"to":500}}`,
-	}), recorded, "only the real change is recorded")
+	}), sendCapLog(t, c), "only the real change is recorded")
 }
 
 func TestTheInstanceAuditLogIsReadPageByPageNewestFirst(t *testing.T) {
 	h := newLicensedHarness(t)
 	c := h.console(t)
 
-	first := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{Limit: staffapi.NewOptInt32(2)})
+	byAction := staffapi.StaffInstanceListAuditEntriesParams{
+		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceDefaultSendCapChange)),
+		Limit:  staffapi.NewOptInt32(2),
+	}
+	first := auditPage(t, c, byAction)
 	require.False(t, first.NextCursor.IsNull())
-	last := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{
-		Limit: staffapi.NewOptInt32(2), Cursor: staffapi.NewOptString(first.NextCursor.Value),
-	})
-	assert.True(t, last.NextCursor.IsNull(), "the last page has no cursor")
+	byAction.Cursor = staffapi.NewOptString(first.NextCursor.Value)
+	second := auditPage(t, c, byAction)
 
-	recorded := diffs(t, append(first.Items, last.Items...))
-	assert.Equal(t, fixtureLog, recorded)
+	assert.True(t, second.NextCursor.IsNull(), "the last page has no cursor")
+	paged := diffs(t, append(first.Items, second.Items...))
+	assert.Equal(t, fixtureLog, paged, "the pages continue each other in order, newest first, and hold the fixtures' three entries")
 
 	_, err := c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{Cursor: staffapi.NewOptString("nope")})
 	testhelper.StaffRefusal(t, err, http.StatusBadRequest)
@@ -165,12 +193,11 @@ func TestASelfHostedInstanceHasNoDefaultSendCap(t *testing.T) {
 			_, setErr := trySetDefaultSendCap(t, c, 500)
 			_, clearErr := tryClearDefaultSendCap(t, c)
 			state := instanceState(t, c)
-			log := auditPage(t, c, staffapi.StaffInstanceListAuditEntriesParams{})
+			logged := sendCapLog(t, c)
 			testhelper.StaffRefusal(t, setErr, http.StatusNotFound)
 			testhelper.StaffRefusal(t, clearErr, http.StatusNotFound)
 			assert.False(t, state.DefaultSendCap.IsSet())
-			logged := diffs(t, log.Items)
-			assert.Equal(t, fixtureLog, logged, "the refused calls record nothing")
+			endsWith(t, fixtureLog, logged, "the refused calls record nothing")
 		})
 	}
 }

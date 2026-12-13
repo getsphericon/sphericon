@@ -19,13 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// withItems puts the fixture Sign-up items in effect: a required acceptance, an optional consent
-// and a notice (ADR 0062).
-func (r rig) withItems(t *testing.T) {
-	t.Helper()
-	r.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID)
-}
-
 // answer is the answer to a fixture item at the label given.
 func answer(key, label string, accepted bool) consentrecords.Answer {
 	return consentrecords.Answer{Key: key, Version: label, Accepted: accepted}
@@ -37,6 +30,10 @@ var (
 	newsTicked    = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, true)
 	newsUnticked  = answer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
 )
+
+// requiredAnswers is what any sign-up has to answer on the fixture Instance, which asks a required
+// acceptance, an optional consent and a notice (ADR 0062): the required acceptance, ticked.
+var requiredAnswers = []consentrecords.Answer{termsAccepted}
 
 // What the fixture items' current answers read as, by decision.
 var (
@@ -73,7 +70,6 @@ func refusedFields(t *testing.T, err error) []string {
 // sent, before any work: no User, no budget slot, no mail.
 func TestASignUpWithoutARequiredAcceptanceIsRefusedNamingItAndCostsNothing(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.signUpAnswering(t, "grace@example.com", newsTicked)
 
@@ -90,7 +86,6 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedNamingItAndCostsNothing(t *te
 
 func TestTheItemsAreRefusedTogetherWithTheOtherFields(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: " ", Email: "grace@example.com", Password: password})
 
@@ -100,7 +95,6 @@ func TestTheItemsAreRefusedTogetherWithTheOtherFields(t *testing.T) {
 
 func TestASignUpRecordsEveryAnswerAndEveryNoticeShownOnTheNewUser(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsUnticked)
 
@@ -112,11 +106,10 @@ func TestASignUpRecordsEveryAnswerAndEveryNoticeShownOnTheNewUser(t *testing.T) 
 // ADR 0100: a deleted item leaves the form, but the answers Users gave to it stay.
 func TestTheAnswersToADeletedItemStay(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsUnticked)
 	require.NoError(t, err)
 
-	err = testhelper.SignupItems(r.db, r.env.Bus).Delete(t.Context(), fixtures.StaffEnrolledID, fixtures.OperatorNewsID)
+	err = testhelper.SignupItems(r.db, r.env.Bus).Delete(t.Context(), fixtures.StaffEnrolledID, fixtures.DataNoticeID)
 
 	require.NoError(t, err)
 	decided := r.decided(t, "grace@example.com")
@@ -125,7 +118,6 @@ func TestTheAnswersToADeletedItemStay(t *testing.T) {
 
 func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted)
 
@@ -136,9 +128,9 @@ func TestAnOptionalConsentLeftOutOfTheAnswersIsNotRecorded(t *testing.T) {
 
 func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 	cases := map[string]consentrecords.Answer{
 		"unknown item":  answer("no-such-item", fixtures.ServiceTermsCurrentLabel, true),
+		"deleted item":  answer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentLabel, true),
 		"stale version": answer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true),
 	}
 	for name, wrong := range cases {
@@ -151,9 +143,9 @@ func TestAnUnknownItemOrAStaleVersionInTheAnswersIsRefused(t *testing.T) {
 	}
 }
 
-// With no item in effect (the fixture items are deleted) a Sign-up asks and records nothing.
-func TestWithNoItemsInEffectASignUpAsksAndRecordsNothing(t *testing.T) {
-	r := newRig(t, 5)
+// The Instance before anyone signed up has no Sign-up item: a Sign-up asks and records nothing.
+func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
+	r := build(t, testhelper.Setup(t, testhelper.WithFirstRun()), 5)
 
 	_, err := r.signUpAnswering(t, "grace@example.com")
 
@@ -162,11 +154,21 @@ func TestWithNoItemsInEffectASignUpAsksAndRecordsNothing(t *testing.T) {
 	assert.Empty(t, decided)
 }
 
+// RetiredOffers is deleted: a Sign-up does not ask it and records nothing for it.
+func TestADeletedItemIsNotAskedAndRecordsNothingOnASignUp(t *testing.T) {
+	r := newRig(t, 5)
+
+	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted)
+
+	require.NoError(t, err)
+	decided := r.decided(t, "grace@example.com")
+	assert.Equal(t, []string{termsAcceptedRecord, noticeShownRecord}, decided)
+}
+
 // The answers of a Sign-up of a Verified address are never written onto its User: whoever sent
 // them has not proven the address.
 func TestASignUpOfAVerifiedAddressRecordsNothingOnItsUser(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.signUpAnswering(t, fixtures.OwnerJohnEmail, termsAccepted, newsUnticked)
 
@@ -178,7 +180,6 @@ func TestASignUpOfAVerifiedAddressRecordsNothingOnItsUser(t *testing.T) {
 // A repeated Sign-up of an Unverified address adds its answers, which become the current ones.
 func TestARepeatedSignUpOfAnUnverifiedAddressRecordsItsAnswers(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 	_, err := r.signUpAnswering(t, fixtures.FreshUnverifiedUserEmail, termsAccepted, newsTicked)
 	require.NoError(t, err)
 
@@ -193,7 +194,6 @@ func TestARepeatedSignUpOfAnUnverifiedAddressRecordsItsAnswers(t *testing.T) {
 
 func TestWithVerificationOffTheAnswersAreRecordedOnTheVerifiedUser(t *testing.T) {
 	r := newRig(t, 5, verificationOff)
-	r.withItems(t)
 
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsTicked)
 

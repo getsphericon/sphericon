@@ -428,19 +428,19 @@ func TestAnExemptWorkspaceIsNeitherWarnedNorFrozenButCanBeSuspendedByHand(t *tes
 	assert.True(t, changed, "an exemption is not a loophole for real abuse")
 }
 
-// The clearance scenario is Kramerica's traffic at day 0 in fixtures/events.yml: over the freeze
-// limit an hour ago, 19 sent with 3 complaints an hour ahead and the 20th send two hours ahead.
-// The test lifts Kramerica's exemption, which the detector would otherwise honour.
+// The clearance scenario is Strict's traffic at day 0 in fixtures/events.yml (Kramerica's, for a
+// Workspace that is not exempt): over the freeze limit an hour ago, 19 sent with 3 complaints an hour
+// ahead and the 20th send two hours ahead.
 func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Now()
-	env.DB.Workspace.UpdateOneID(fixtures.KramericaID).SetAbuseExempt(false).ExecX(t.Context())
 	d := detector(t, env)
 	_, err := d.Run(t.Context(), now)
 	require.NoError(t, err)
-	isSuspended := suspended(t, env, fixtures.KramericaID)
+	isSuspended := suspended(t, env, fixtures.StrictID)
 	require.True(t, isSuspended)
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.KramericaID, suspension.StaffMember(1))
+	// test writes: the clearance is the transition under test: the later runs count only the events newer than it
+	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.StrictID, suspension.StaffMember(1))
 	require.NoError(t, err)
 
 	immediately, err := d.Run(t.Context(), now.Add(time.Minute))
@@ -453,7 +453,7 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 
 	refrozen, err := d.Run(t.Context(), now.Add(3*time.Hour)) // the 20th send is in
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.KramericaID}, refrozen.Frozen)
+	assert.Equal(t, []int64{fixtures.StrictID}, refrozen.Frozen)
 }
 
 func TestUnsuspendingRecordsTheClearance(t *testing.T) {

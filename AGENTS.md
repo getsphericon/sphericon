@@ -124,7 +124,8 @@ The rules of the code are in `docs/`, read before you write or review:
 
 The rules of a directory are in its own `AGENTS.md`, loaded when you work there: `ent/schema/`
 (migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`, and
-`internal/` (the Go test harness).
+`internal/` (the Go test harness). A directory's `AGENTS.md` says how to follow a review rule there
+and leaves what the rule allows to `docs/standards/review-rules.md` ("Enforcement").
 
 How to run things is in `docs/agents/`: `codegen.md` (the pipeline diagram, goverter, read it
 before you change TypeSpec or `ent/schema`) and `dev-environment.md` (the dev stack, Postgres, ports,

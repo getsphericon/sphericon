@@ -81,14 +81,13 @@ func TestConfirmationEmailIsCheckedInTheModeOfWhoAsked(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := newModule(env)
-	env.UnsubscribeFromEverything(t.Context(), fixtures.ContactAliceEmail)
 
-	byWorkspace, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:ws", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
+	byWorkspace, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:ws", fixtures.ContactUnsubscribedEverythingID, outboundmessages.AskedByWorkspace))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, byWorkspace.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedEverything, byWorkspace.SkippedReason)
 
-	byPerson, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:person", fixtures.ContactAliceID, outboundmessages.AskedByPerson))
+	byPerson, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:person", fixtures.ContactUnsubscribedEverythingID, outboundmessages.AskedByPerson))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, byPerson.Outcome)
 }

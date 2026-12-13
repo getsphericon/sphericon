@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -108,21 +107,14 @@ const tyrellWording = "Text me offers from Tyrell. Reply STOP to opt out."
 // Suppression, which comes first, and the scope stays beside it.
 func TestChannelStateOfADestinationOptedOutAndSuppressed(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	moved, err := s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubBroadcastsEmail)).
-		SetDestination(fixtures.TyrellMatrixSuppressedEmail).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, moved)
 
-	states := statesOf(t, env, fixtures.TyrellID)
+	states := statesOf(t, env, fixtures.DomOverlapID)
 
 	assert.Equal(t, eligibility.ChannelState{
-		Destination: fixtures.TyrellMatrixSuppressedEmail, State: eligibility.StateSuppressed,
+		Destination: fixtures.OverlapSuppressedEmail, State: eligibility.StateSuppressed,
 		OptOuts:     []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: matrixDay}},
 		Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
-	}, states[fixtures.TyrellMatrixSuppressedID][channels.Email])
+	}, states[fixtures.OverlapSuppressedID][channels.Email])
 }
 
 // The time of an opt-out is when the person stopped (ADR 0154), which its consent stamp keeps,
@@ -170,14 +162,11 @@ func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 // second: an Audience keeps it for that one.
 func TestChannelStateOnTelegramIsTheBindingThatFaresBest(t *testing.T) {
 	env := testhelper.Setup(t)
-	err := env.DB.Scoped(fixtures.LacunaID).Unsubscribe().UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).
-		SetDestination("77401").Exec(t.Context())
-	require.NoError(t, err)
 
-	states := statesOf(t, env, fixtures.LacunaID)
+	states := statesOf(t, env, fixtures.DomChatsID)
 
-	assert.Equal(t, eligibility.ChannelState{Destination: "77402", State: eligibility.StateMayReceive},
-		states[fixtures.ContactLacunaTwoChatsID][channels.Telegram])
+	assert.Equal(t, eligibility.ChannelState{Destination: "95010", State: eligibility.StateMayReceive},
+		states[fixtures.ChatsStoppedFreeID][channels.Telegram])
 }
 
 // On Telegram a Contact is reached at its Bindings: one with two chats that may both receive reads
@@ -236,23 +225,17 @@ func checkedStates(t *testing.T, env *testhelper.TestEnv, ws int64) (read, check
 // Bindings, and a lifted Suppression.
 func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
-	hashed, err := env.DB.Scoped(fixtures.TyrellID).Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		SetDestination(phone.Hash(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, hashed)
-
 	for name, ws := range map[string]int64{
 		"gate off": fixtures.TyrellID, "gate on": fixtures.LumonID, "bindings": fixtures.LacunaID, "lifted": fixtures.AcmeID,
+		"hashed": fixtures.DomHashedID,
 	} {
 		read, checked := checkedStates(t, env, ws)
 
 		assert.NotEmpty(t, read, name)
 		assert.ElementsMatch(t, checked, read, name)
 	}
-	tyrell := statesOf(t, env, fixtures.TyrellID)
-	assert.Equal(t, eligibility.StateOptedOut, tyrell[fixtures.TyrellMatrixUnsubEverythingID][channels.SMS].State,
+	hashed := statesOf(t, env, fixtures.DomHashedID)
+	assert.Equal(t, eligibility.StateOptedOut, hashed[fixtures.HashedOptedOutID][channels.SMS].State,
 		"an opt-out kept under the number's hash still holds")
 	acme := statesOf(t, env, fixtures.AcmeID)
 	assert.Equal(t, eligibility.StateMayReceive, acme[fixtures.ContactLiftedID][channels.Email].State,
@@ -288,7 +271,13 @@ func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 // tyrellContacts is the Contacts of the Tyrell Workspace, by id.
 func tyrellContacts(t *testing.T, env *testhelper.TestEnv) []*ent.Contact {
 	t.Helper()
-	contacts, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
+	return workspaceContacts(t, env, fixtures.TyrellID)
+}
+
+// workspaceContacts are the Contacts of a Workspace, in order.
+func workspaceContacts(t *testing.T, env *testhelper.TestEnv, ws int64) []*ent.Contact {
+	t.Helper()
+	contacts, err := env.DB.Scoped(ws).Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	return contacts
 }
@@ -396,15 +385,9 @@ func TestChannelStatesFailWhenTheConsentRowsCannotBeRead(t *testing.T) {
 // that names the row, not a standing read around it.
 func TestChannelStatesFailOnAnOptOutOfNoSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	broken, err := s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubBroadcastsEmail)).
-		SetAutomationID(fixtures.AutomationTyrellMatrixID).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, broken)
+	s := env.DB.Scoped(fixtures.DomBrokenOptOutID)
 
-	_, err = eligibility.New().ChannelStates(t.Context(), s, tyrellContacts(t, env))
+	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenOptOutID))
 
 	require.ErrorIs(t, err, sendingsource.ErrInvalid)
 	assert.ErrorContains(t, err, "opt-out")
@@ -413,15 +396,9 @@ func TestChannelStatesFailOnAnOptOutOfNoSource(t *testing.T) {
 // A consent stamp whose kind and Automation disagree is an error too.
 func TestChannelStatesFailOnAConsentStampOfNoSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	// test writes: a stamp of kind broadcasts that names an Automation, which no write of the module makes.
-	_, err := s.ConsentStamp().Create().
-		SetChannel(channels.Email).SetDestination(fixtures.TyrellMatrixCleanEmail).
-		SetSendingSource(sendingsource.KindBroadcasts).SetAutomationID(fixtures.AutomationTyrellMatrixID).
-		Save(t.Context())
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.DomBrokenStampID)
 
-	_, err = eligibility.New().ChannelStates(t.Context(), s, tyrellContacts(t, env))
+	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenStampID))
 
 	assert.ErrorIs(t, err, sendingsource.ErrInvalid)
 }
@@ -430,52 +407,15 @@ func TestChannelStatesFailOnAConsentStampOfNoSource(t *testing.T) {
 // opt-out, and what stands behind the Destination is the number's, which comes first.
 func TestChannelStateOfANumberKeptUnderBothKeysReadsEachFactOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	hashed := phone.Hash(fixtures.TyrellMatrixConfirmedPhone)
-	moved, err := s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubEverythingEmail)).
-		SetChannel(channels.SMS).SetDestination(phone.Hash(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, moved)
-	// An opt-out of Broadcasts, made after it, is kept under the hash as well.
-	moved, err = s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubBroadcastsEmail)).
-		SetChannel(channels.SMS).SetDestination(phone.Hash(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, moved)
-	// The Confirmed Contact's number is suppressed under both keys, the hash for another reason, and
-	// confirmed under both, the hash another way.
-	for _, move := range []struct {
-		from, to string
-		reason   entsuppression.Reason
-	}{
-		{fixtures.TyrellMatrixSuppressedEmail, fixtures.TyrellMatrixConfirmedPhone, entsuppression.ReasonBounce},
-		{fixtures.TyrellMatrixConfirmedSuppressedEmail, hashed, entsuppression.ReasonComplaint},
-	} {
-		n, err := s.Suppression().Update().
-			Where(entsuppression.ChannelEQ(channels.Email), entsuppression.DestinationEQ(move.from)).
-			SetChannel(channels.SMS).SetDestination(move.to).SetReason(move.reason).
-			Save(t.Context())
-		require.NoError(t, err)
-		require.Equal(t, 1, n)
-	}
-	n, err := s.Confirmation().Update().
-		Where(confirmation.ChannelEQ(channels.Email), confirmation.DestinationEQ(fixtures.TyrellMatrixConfirmedSuppressedEmail)).
-		SetChannel(channels.SMS).SetDestination(hashed).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, n)
 
-	states := statesOf(t, env, fixtures.TyrellID)
+	states := statesOf(t, env, fixtures.DomHashedID)
 
-	optedOut := states[fixtures.TyrellMatrixUnsubEverythingID][channels.SMS]
+	optedOut := states[fixtures.HashedKeyedID][channels.SMS]
 	everything := eligibility.OptOut{Scope: sendingsource.Everything(), At: matrixDay}
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: matrixDay}, everything}, optedOut.OptOuts,
 		"the same scope under both keys is one opt-out, and one that follows it is read")
 	assert.Equal(t, &everything, optedOut.OptedOutBy, "the opt-out of everything is first among the scopes that stop a Broadcast")
-	standing := states[fixtures.TyrellMatrixConfirmedID][channels.SMS]
+	standing := states[fixtures.HashedSuppressedID][channels.SMS]
 	assert.Equal(t, &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay}, standing.Suppression,
 		"the Suppression of the number comes before that of its hash")
 	require.NotNil(t, standing.Confirmation)

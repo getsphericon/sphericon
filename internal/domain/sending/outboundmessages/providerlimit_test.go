@@ -10,27 +10,26 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Provider limit (ADR 0023), observed at the Outbound send seam on an injected clock that stands
 // still until the test moves it. The default Acme Integration (fixture) carries the limits.
 
-// limited sets the Provider limit of the Acme default Integration (nil = none).
-func limited(t *testing.T, env *testhelper.TestEnv, perSecond, perDay *int) {
+// changeLimit sets the Provider limit of the Integration id (nil = unchanged), as its settings
+// would. It is for a test whose scenario changes the limit mid-way and checks that change; a limit
+// the test starts from is the fixture Integration it names.
+func changeLimit(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64, perSecond, perDay *int) {
 	t.Helper()
-	upd := env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID)
-	if perSecond != nil {
-		upd.SetMaxPerSecond(*perSecond)
-	}
-	if perDay != nil {
-		upd.SetMaxPerDay(*perDay)
-	}
-	upd.ExecX(t.Context())
+	in := integrations.UpdateInput{MaxPerSecond: patch.FromPtr(perSecond), MaxPerDay: patch.FromPtr(perDay)}
+	_, err := testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(workspaceID), integrationID, in)
+	require.NoError(t, err)
 }
 
 func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
@@ -40,13 +39,30 @@ func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key
 	return res
 }
 
+// sendVia is send through the Acme Integration id, named.
+func sendVia(id int64) func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result {
+	return func(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
+		t.Helper()
+		res, err := m.Send(t.Context(), acme(env), named(marketing(t, env, key, fixtures.ContactAliceID), id))
+		require.NoError(t, err)
+		return res
+	}
+}
+
+// named is req sent through the Integration id.
+func named(req outboundmessages.Request, id int64) outboundmessages.Request {
+	req.IntegrationID = &id
+	return req
+}
+
 func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
 
 func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(2), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS2ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1")
 	assert.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -67,7 +83,8 @@ func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) 
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:a")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -95,7 +112,8 @@ func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, nil, new(2))
+	id := int64(fixtures.IntegrationAcmeLimitD2ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -117,7 +135,8 @@ func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), new(2))
+	id := int64(fixtures.IntegrationAcmeLimitS1D2ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1") // second 0, day 1
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -139,18 +158,19 @@ func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 	ctx := t.Context()
 
 	// Skipped: the destination is suppressed.
-	sup := marketing(t, env, "bc:sup", fixtures.ContactAliceID)
+	sup := named(marketing(t, env, "bc:sup", fixtures.ContactAliceID), id)
 	sup.Destination = suppressd
 	res, err := m.Send(ctx, acme(env), sup)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Skipped, res.Outcome)
 
 	// Held: an unverified Sending domain.
-	held := marketing(t, env, "bc:held", fixtures.ContactAliceID)
+	held := named(marketing(t, env, "bc:held", fixtures.ContactAliceID), id)
 	held = sentFrom(held, "noreply@news.acme.com")
 	res, err = m.Send(ctx, acme(env), held)
 	require.NoError(t, err)
@@ -178,14 +198,15 @@ func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	deferred := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, deferred.Outcome)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := m.Send(t.Context(), acme(env), transactional(key, "a@example.com"))
+		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), id))
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 		assert.Zero(t, res.Wait)
@@ -196,12 +217,13 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 	ctx := t.Context()
 
 	// Three Transactional sends drive the per-second bucket to minus two tokens.
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := m.Send(ctx, acme(env), transactional(key, "a@example.com"))
+		res, err := m.Send(ctx, acme(env), named(transactional(key, "a@example.com"), id))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
@@ -222,10 +244,11 @@ func TestTransactionalSendsCountTowardTheDailyBucketToo(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, nil, new(2))
+	id := int64(fixtures.IntegrationAcmeLimitD2ID)
+	send := sendVia(id)
 
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := m.Send(t.Context(), acme(env), transactional(key, "a@example.com"))
+		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), id))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
@@ -238,9 +261,10 @@ func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 
-	res, err := m.Send(t.Context(), acme(env), transactional("tx:sup", suppressd))
+	res, err := m.Send(t.Context(), acme(env), named(transactional("tx:sup", suppressd), id))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Skipped, res.Outcome)
 
@@ -265,9 +289,10 @@ func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(1), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS1ID)
+	send := sendVia(id)
 
-	auto := marketing(t, env, "auto:1", fixtures.ContactAliceID)
+	auto := named(marketing(t, env, "auto:1", fixtures.ContactAliceID), id)
 	auto.Ref = outboundmessages.AutomationRef{AutomationID: fixtures.AutomationHoldDemoID, Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: fixtures.AutomationHoldDemoVersionID, StepID: automationstep.MustParseID("1c7f087b-436d-5b5a-b11e-da4433bba846")}, Version: 1}}
 	res, err := m.Send(t.Context(), acme(env), auto)
 	require.NoError(t, err)
@@ -283,11 +308,13 @@ func TestALoweredLimitTakesEffectAtOnceAndCapsTheBucket(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	limited(t, env, new(10), nil)
+	id := int64(fixtures.IntegrationAcmeLimitS10ID)
+	send := sendVia(id)
 
 	first := send(t, m, env, "bc:1") // 9 of 10 left
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
-	limited(t, env, new(1), nil)
+	// The transition under test: the limit is lowered while the bucket holds 9 messages.
+	changeLimit(t, env, fixtures.AcmeID, id, new(1), nil)
 
 	capped := send(t, m, env, "bc:2")
 	assert.Equal(t, outboundmessages.Sent, capped.Outcome, "the 9 are capped at the new 1")
@@ -315,4 +342,15 @@ func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
 	after, err := providerlimit.New(nil, time.Now).Usage(t.Context(), acme(env))
 	require.NoError(t, err)
 	assert.Equal(t, before[fixtures.IntegrationAcmeDefaultID]+1, after[fixtures.IntegrationAcmeDefaultID])
+}
+
+// sendIn is send of a Contact of the fixture Workspace ws, a stack that is sendable by its own
+// default Integration.
+func sendIn(ws, contactID int64) func(*testing.T, *outboundmessages.Module, *testhelper.TestEnv, string) outboundmessages.Result {
+	return func(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
+		t.Helper()
+		res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
+		require.NoError(t, err)
+		return res
+	}
 }

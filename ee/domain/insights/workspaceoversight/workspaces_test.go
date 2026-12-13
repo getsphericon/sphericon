@@ -18,7 +18,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -67,35 +66,46 @@ func names(items []staffeeapi.StaffWorkspaceResource) []string {
 	return out
 }
 
+// listEvery reads every page of the Workspace list, whatever the number of Workspaces.
+func (h *harness) listEvery(t *testing.T, c *staffeeapi.Client) []staffeeapi.StaffWorkspaceResource {
+	t.Helper()
+	var all []staffeeapi.StaffWorkspaceResource
+	for p := int32(1); ; p++ {
+		page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Page: staffeeapi.NewOptInt32(p), PageSize: staffeeapi.NewOptInt32(100)})
+		all = append(all, page.Items...)
+		if p >= page.TotalPages {
+			return all
+		}
+	}
+}
+
 func TestTheWorkspaceListShowsEveryWorkspaceNewestFirst(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{PageSize: staffeeapi.NewOptInt32(100)})
+	items := h.listEvery(t, c)
 
 	anchors := []string{"Brightpath", "Cyberdyne", "Aviato", "Pied Piper", "Wayne", "Kramerica", "Vandelay", "Soylent", "Hooli", "Umbrella", "Initech", "Globex", "Acme"}
-	listed := lo.Filter(names(page.Items), func(name string, _ int) bool { return slices.Contains(anchors, name) })
+	listed := lo.Filter(names(items), func(name string, _ int) bool { return slices.Contains(anchors, name) })
 	assert.Equal(t, anchors, listed, "the anchor Workspaces, newest first")
-	every, err := h.env.DB.Workspace.Query().Where(workspaces.Live()).IDs(t.Context())
-	require.NoError(t, err)
-	listedIDs := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return testhelper.Key(w.ID) })
-	assert.ElementsMatch(t, every, listedIDs, "one page holds every Workspace")
-	assert.EqualValues(t, 1, page.TotalPages)
-	assert.EqualValues(t, 1, page.Page)
+	listedIDs := lo.Map(items, func(w staffeeapi.StaffWorkspaceResource, _ int) int64 { return testhelper.Key(w.ID) })
+	assert.Subset(t, listedIDs, []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.KramericaID}, "the pages hold these Workspaces")
+	assert.NotContains(t, listedIDs, int64(fixtures.BluthID), "a deleted Workspace is not listed")
 }
 
 func TestTheWorkspaceListIsPaginated(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	everyone := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{PageSize: staffeeapi.NewOptInt32(100)})
+	everyone := h.listEvery(t, c)
+	bigPage := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{PageSize: staffeeapi.NewOptInt32(100)})
 	second := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{
 		Page: staffeeapi.NewOptInt32(2), PageSize: staffeeapi.NewOptInt32(2),
 	})
 
-	assert.Equal(t, names(everyone.Items[2:4]), names(second.Items), "the second page is the third and fourth Workspace")
-	assert.Equal(t, everyone.TotalItems, second.TotalItems)
-	assert.Equal(t, (everyone.TotalItems+1)/2, second.TotalPages)
+	assert.Equal(t, names(everyone[2:4]), names(second.Items), "the second page is the third and fourth Workspace")
+	assert.Equal(t, bigPage.TotalItems, second.TotalItems)
+	assert.Equal(t, (bigPage.TotalItems+1)/2, second.TotalPages)
 	assert.EqualValues(t, 2, second.PageSize)
 }
 
@@ -125,9 +135,10 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
-	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
-	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.HooliID)}, ids)
-	hooli := page.Items[0]
+	hooli, ok := lo.Find(page.Items, func(w staffeeapi.StaffWorkspaceResource) bool {
+		return w.ID == testhelper.EID[staffeeapi.EntityId](fixtures.HooliID)
+	})
+	require.True(t, ok)
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
 	require.False(t, hooli.Suspension.Null)
 	s := hooli.Suspension.Value
@@ -384,33 +395,36 @@ func (h *harness) acmeHolds(t *testing.T, c *staffeeapi.Client) []staffeeapi.Sta
 }
 
 func TestTheWorkspaceDetailListsItsActiveHolds(t *testing.T) {
-	h := newHarness(t)
+	h := newHarnessInHoldWindow(t)
 	c, _ := h.staffSession(t)
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
 
 	holds := h.acmeHolds(t, c)
 
 	keys := lo.Map(holds, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
-	require.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, keys)
-	assert.Equal(t, "review", holds[0].ReasonCode)
-	assert.Equal(t, "Sending is paused for now.", holds[0].Message)
-	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, holds[0].SetBy)
-	assert.WithinDuration(t, h.clock.Now().Add(time.Hour), time.Time(holds[0].ExpiresAt), time.Second)
+	require.ElementsMatch(t, []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondLapsedKey, fixtures.HoldAcmeThirdLapsedKey}, keys, "Acme's three holds are active")
+	hold, _ := lo.Find(holds, func(hold staffeeapi.StaffHold) bool { return hold.Key == fixtures.HoldAcmeLapsedKey })
+	assert.Equal(t, "review", hold.ReasonCode)
+	assert.Equal(t, "Sending is paused for now.", hold.Message)
+	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, hold.SetBy)
+	assert.WithinDuration(t, h.env.FixturesNow().AddDate(0, 0, -1), time.Time(hold.ExpiresAt), time.Second)
 	stored := h.env.Unscoped.Hold.GetX(t.Context(), fixtures.HoldAcmeLapsedID)
-	assert.WithinDuration(t, stored.CreatedAt, time.Time(holds[0].CreatedAt), time.Second)
+	assert.WithinDuration(t, stored.CreatedAt, time.Time(hold.CreatedAt), time.Second)
 }
 
 func TestAnExpiredHoldIsNotListedAndAnUnaffectedWorkspaceShowsNone(t *testing.T) {
-	h := newHarness(t)
+	h := newHarnessInHoldWindow(t)
 	c, _ := h.staffSession(t)
-	h.env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, h.clock.Now().Add(time.Hour))
+	globexInWindow, err := h.getWorkspace(t, c, fixtures.GlobexID)
+	require.NoError(t, err)
+	require.Equal(t, []string{fixtures.HoldGlobexLapsedKey}, lo.Map(globexInWindow.Holds, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key }), "Globex lists its own hold, never Acme's")
 	h.clock.Advance(2 * time.Hour)
 
 	active := h.acmeHolds(t, c)
-	assert.Empty(t, active, "the fixture's lapsed holds and the expired one are not active")
 	globex, err := h.getWorkspace(t, c, fixtures.GlobexID)
 	require.NoError(t, err)
-	assert.Empty(t, globex.Holds)
+
+	assert.Empty(t, active, "Acme's three holds have expired")
+	assert.Empty(t, globex.Holds, "Globex's hold has expired too")
 }
 
 func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testing.T) {
@@ -422,9 +436,10 @@ func TestTheWorkspaceListHidesADeletedWorkspaceUnlessFilteredToDeleted(t *testin
 	searched := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.BluthID))})
 	deleted := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewDeleted}})
 
-	assert.Empty(t, searched.Items, "the default list hides Bluth even when searched for")
-	require.Equal(t, []string{fixtures.BluthName}, names(deleted.Items))
-	got, ok := deleted.Items[0].DiscardedAt.Get()
+	assert.NotContains(t, names(searched.Items), fixtures.BluthName, "the default list hides Bluth even when searched for")
+	bluth, found := lo.Find(deleted.Items, func(w staffeeapi.StaffWorkspaceResource) bool { return w.Name == fixtures.BluthName })
+	require.True(t, found, "the deleted filter lists Bluth")
+	got, ok := bluth.DiscardedAt.Get()
 	require.True(t, ok)
 	assert.WithinDuration(t, *discardedAt, time.Time(got), time.Second)
 }

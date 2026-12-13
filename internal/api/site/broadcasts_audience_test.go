@@ -78,21 +78,21 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.SuppressDestination(ctx, fixtures.ContactLiamEmail)
+	c := env.SiteActor(t, fixtures.ReachOwnerEmail)
 	preview, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`)),
 		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID)})
 	require.NoError(t, err)
-	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
-	id := idStr(fixtures.BroadcastProSegmentID)
+	require.EqualValues(t, 2, preview.Count, "Reach has two pro Contacts")
+	require.EqualValues(t, 1, preview.Recipients.Value, "the suppressed pro Contact is matched but not reached")
+	id := idStr(fixtures.BroadcastReachProDraftID)
 
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
+		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastReachProDraftID)),
 		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID), ID: id})
 
 	require.NoError(t, err)
 	assert.Equal(t, preview.Recipients, scheduled.Recipients)

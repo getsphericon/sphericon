@@ -57,3 +57,14 @@
   backup_state: false
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The passkey of the Keys owner.
+- id: 910501 # fixture: PasskeyKeysOwnerKey
+  user_id: 910501
+  name: Keys owner's key
+  credential_id: '{{passkeyCredentialID "ECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gIQ"}}'
+  public_key: '{{passkeyPublicKey "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQguowMP4wuJ9ofK0aijK+GXVmDX4/derRRvLf8WgO1wrOhRANCAATfabl10uHErPKsk8Ao9GEtTJNeofsEXz2DLGpS58oqCc1WMieN2JR+ji0ukpyQSHewMb0/b5Bbv7rSeQeA7keK"}}'
+  sign_count: 0
+  backup_eligible: false
+  backup_state: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

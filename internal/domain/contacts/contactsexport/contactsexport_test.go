@@ -12,10 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -74,19 +72,13 @@ func TestAChannelIsSixColumnsOfItsState(t *testing.T) {
 // and its scope and the time it stopped stand beside it.
 func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	moved, err := s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubBroadcastsEmail)).
-		SetDestination(fixtures.TyrellMatrixSuppressedEmail).
-		Save(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, 1, moved)
+	s := env.DB.Scoped(fixtures.DomOverlapID)
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnEmailChannel)
 
-	suppressed := rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail)
+	suppressed := rowOf(t, rows, fixtures.OverlapSuppressedEmail)
 	assert.Equal(t, map[string]string{
-		"email":                   fixtures.TyrellMatrixSuppressedEmail,
+		"email":                   fixtures.OverlapSuppressedEmail,
 		"email.state":             "suppressed",
 		"email.optedOutScopes":    "broadcasts",
 		"email.optedOutAt":        "2026-01-01T00:00:00Z",
@@ -94,9 +86,9 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 		"email.confirmation":      "",
 		"email.confirmedAt":       "",
 	}, suppressed)
-	clean := rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)
+	clean := rowOf(t, rows, fixtures.OverlapCleanEmail)
 	assert.Equal(t, "may_receive", clean["email.state"])
-	confirmed := rowOf(t, rows, fixtures.TyrellMatrixConfirmedSuppressedEmail)
+	confirmed := rowOf(t, rows, fixtures.OverlapConfirmedSuppressedEmail)
 	assert.Equal(t, "double_opt_in", confirmed["email.confirmation"])
 	assert.Equal(t, "2026-01-01T00:00:00Z", confirmed["email.confirmedAt"])
 }
@@ -132,12 +124,10 @@ func TestASegmentsExportHoldsItsMembers(t *testing.T) {
 // A cell a spreadsheet would run is written with a leading apostrophe.
 func TestACellASpreadsheetWouldRunIsNeutralised(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	err := s.Contact().UpdateOneID(fixtures.TyrellMatrixCleanID).SetFirstName(`=HYPERLINK("http://evil.test")`).Exec(t.Context())
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.DomFormulasID)
 
 	rows := export(t, env, s, nil, contactsexport.ColumnEmail, contactsexport.ColumnFirstName)
 
-	clean := rowOf(t, rows, fixtures.TyrellMatrixCleanEmail)
-	assert.Equal(t, `'=HYPERLINK("http://evil.test")`, clean["firstName"])
+	formula := rowOf(t, rows, fixtures.FormulasHyperlinkEmail)
+	assert.Equal(t, `'=HYPERLINK("http://evil.test")`, formula["firstName"])
 }

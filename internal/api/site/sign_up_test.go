@@ -3,7 +3,6 @@ package site_test
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -44,6 +43,7 @@ func signUpIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, na
 	t.Helper()
 	_, err := browser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
@@ -130,7 +130,7 @@ func TestSigningUpValidatesNameAndEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{Name: "  ", Email: "blank@example.com"})
+	_, err := c.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{Name: "  ", Email: "blank@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/name")
 	assert.NotContains(t, testhelper.FieldDetails(problem.Errors), "/email")
@@ -196,11 +196,8 @@ func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) 
 // gate refuses a session and a second-factor challenge even with the right password.
 func TestLoginRefusesAnUnverifiedUserEvenWithAPasswordAndASecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.User.UpdateOneID(fixtures.SecondFactorSamID).ClearEmailVerifiedAt().Exec(t.Context())
-	})
 
-	rec := postLogin(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+	rec := postLogin(t, env, fixtures.UnverifiedUmaEmail, fixtures.UnverifiedUmaPassword)
 
 	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
 	assert.NotContains(t, rec.Body.String(), "challenge")
@@ -278,6 +275,7 @@ func TestAnOldLinkNeverVerifiesAChangedAddress(t *testing.T) {
 	u, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Only(t.Context())
 	require.NoError(t, err)
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the address changing between the issue of a link and its use is the concurrent change the verification is tested against
 		return tx.User.UpdateOneID(u.ID).SetEmail("grace@elsewhere.example").Exec(t.Context())
 	})
 
@@ -357,6 +355,7 @@ func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, pass
 	t.Helper()
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 }
@@ -364,8 +363,15 @@ func signUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, pass
 // trySignUpWithPassword is signUpWithPassword for a test that expects the refusal.
 func trySignUpWithPassword(t *testing.T, env *testhelper.TestEnv, name, email, password string) error {
 	t.Helper()
+	return trySignUpAnswering(t, env, name, email, password, testhelper.RequiredSignupAnswers())
+}
+
+// trySignUpAnswering is a password Sign-up that sends exactly the answers given.
+func trySignUpAnswering(t *testing.T, env *testhelper.TestEnv, name, email, password string, answers []siteapi.SiteSignupItemAnswer) error {
+	t.Helper()
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(password),
+		SignupItems: answers,
 	})
 	return err
 }
@@ -379,7 +385,7 @@ func TestWithTheGateOffSigningUpCreatesAVerifiedUserWithAWorkspaceAndSignInWorks
 	env := gateOff(t)
 
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(
-		`{"name":"Grace Hopper","email":"grace@example.com","password":"grace-password-1"}`))
+		signUpJSON(t, "grace@example.com", "grace-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	accepted := env.Serve(req)
 	require.Equal(t, http.StatusAccepted, accepted.Code)
@@ -428,11 +434,8 @@ func TestWithTheGateOffSigningUpNeedsAPasswordAndRefusesATakenAddress(t *testing
 
 func TestWithTheGateOffLoginHasNoVerificationCheck(t *testing.T) {
 	env := gateOff(t)
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.User.UpdateOneID(fixtures.OwnerJohnID).ClearEmailVerifiedAt().Exec(t.Context())
-	})
 
-	login := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+	login := loginStatus(t, env, fixtures.VirtuconOwnerVeraEmail, fixtures.VirtuconOwnerVeraPassword)
 	assert.Equal(t, http.StatusOK, login)
 }
 
@@ -571,7 +574,7 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 func signUpQuiet(t *testing.T, env *testhelper.TestEnv, name, email string) error {
 	t.Helper()
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
-		&siteapi.SiteSignUpInput{Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword)})
+		&siteapi.SiteSignUpInput{Name: siteapi.UserName(name), Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()})
 	return err
 }
 
@@ -670,6 +673,7 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 		<-begin
 		_, err := signUpBrowser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 			Name: "Someone", Email: email, Password: siteapi.NewOptString(formPassword),
+			SignupItems: testhelper.RequiredSignupAnswers(),
 		})
 		signUpResult <- err
 	}()
@@ -742,7 +746,7 @@ func TestSigningUpNeedsAPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
-		&siteapi.SiteSignUpInput{Name: "Grace Hopper", Email: "grace@example.com"})
+		&siteapi.SiteSignUpInput{Name: "Grace Hopper", Email: "grace@example.com", SignupItems: testhelper.RequiredSignupAnswers()})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/password")
@@ -756,6 +760,7 @@ func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T)
 
 	accepted, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 
@@ -776,6 +781,7 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	const email = "grace@example.com"
 	accepted, err := original.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: email, Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	assertNextRequestAt(t, "2026-01-01T14:01:00Z", accepted.Response.NextRequestAt)
@@ -804,11 +810,19 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	assertNextRequestAt(t, "2026-01-01T14:02:00Z", resend.NextRequestAt)
 }
 
+// signUpJSON is the body of a Sign-up form of the fixture Instance, with the required acceptance
+// ticked.
+func signUpJSON(t *testing.T, email, password string) string {
+	t.Helper()
+	raw, err := json.Marshal(map[string]any{"name": "Grace Hopper", "email": email, "password": password, "signupItems": testhelper.RequiredSignupAnswers()})
+	require.NoError(t, err)
+	return string(raw)
+}
+
 // signUpHTTP reads the wire response, including the absence of a Sign-up cookie.
 func signUpHTTP(t *testing.T, env *testhelper.TestEnv, email string) *httptest.ResponseRecorder {
 	t.Helper()
-	body := fmt.Sprintf(`{"name":"Grace Hopper","email":%q,"password":"another-password-1"}`, email)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(signUpJSON(t, email, "another-password-1")))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }
@@ -947,6 +961,7 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 	cookieOf := func(email string) *http.Cookie {
 		accepted, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 			Name: "Mallory", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString("mallory-password-1"),
+			SignupItems: testhelper.RequiredSignupAnswers(),
 		})
 		require.NoError(t, err)
 		cookie, err := http.ParseSetCookie(accepted.SetCookie.Value)

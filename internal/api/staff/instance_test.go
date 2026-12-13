@@ -16,7 +16,6 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -101,23 +100,40 @@ func TestAcknowledgingTheNoticeKeepsTheFirstTime(t *testing.T) {
 
 func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 	yes, no := true, false
+	// The fixture Instance row stores the setting on.
+	storedOn := func(*testing.T, *harness, *staffapi.Client) {}
+	// Where the environment leaves the setting free, a stored off is saved through the console.
+	storedOffByConsole := func(t *testing.T, _ *harness, c *staffapi.Client) {
+		t.Helper()
+		err := setTelemetry(t, c, false)
+		require.NoError(t, err)
+	}
+	// Under a lock the console refuses a save, so a value stored before the lock is written beneath it.
+	storedOffUnderLock := func(t *testing.T, h *harness, _ *staffapi.Client) {
+		t.Helper()
+		row, err := testhelper.Module[*instancestates.Module](h.env).Ensure(t.Context())
+		require.NoError(t, err)
+		// test writes: the console refuses a save while the environment locks the setting, so a value stored before the lock is written under it to test the lock over that value
+		err = h.env.DB.InstanceState.UpdateOneID(row.ID).SetTelemetryEnabled(false).Exec(t.Context())
+		require.NoError(t, err)
+	}
 	tests := []struct {
 		name       string
 		telemetry  *bool
 		doNotTrack bool
-		stored     []bool // none: no stored setting; one: its value
+		stored     func(*testing.T, *harness, *staffapi.Client) // how the setting is stored before the check
 		enabled    bool
 		locked     bool
 		lockedBy   staffapi.StaffInstanceTelemetryLock
 	}{
-		{name: "unset is on", enabled: true},
-		{name: "stored off", stored: []bool{false}, enabled: false},
-		{name: "stored on", stored: []bool{true}, enabled: true},
-		{name: "true is on and locked over a stored off", telemetry: &yes, stored: []bool{false}, enabled: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
-		{name: "false is off and locked over a stored on", telemetry: &no, stored: []bool{true}, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
-		{name: "do not track is off and locked", doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
-		{name: "do not track never switches on, even over true", telemetry: &yes, doNotTrack: true, stored: []bool{true}, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
-		{name: "false wins over do not track", telemetry: &no, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
+		{name: "unset is on", stored: storedOn, enabled: true},
+		{name: "stored off", stored: storedOffByConsole, enabled: false},
+		{name: "stored on", stored: storedOn, enabled: true},
+		{name: "true is on and locked over a stored off", telemetry: &yes, stored: storedOffUnderLock, enabled: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
+		{name: "false is off and locked over a stored on", telemetry: &no, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
+		{name: "do not track is off and locked", stored: storedOn, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
+		{name: "do not track never switches on, even over true", telemetry: &yes, doNotTrack: true, stored: storedOn, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockDoNotTrack},
+		{name: "false wins over do not track", stored: storedOn, telemetry: &no, doNotTrack: true, locked: true, lockedBy: staffapi.StaffInstanceTelemetryLockEnvironment},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -125,13 +141,10 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 				c.Telemetry = tc.telemetry
 				c.DoNotTrack = tc.doNotTrack
 			}))
-			for _, stored := range tc.stored {
-				row, err := testhelper.Module[*instancestates.Module](h.env).Ensure(t.Context())
-				require.NoError(t, err)
-				require.NoError(t, h.env.DB.InstanceState.UpdateOneID(row.ID).SetTelemetryEnabled(stored).Exec(t.Context()))
-			}
+			c := h.console(t)
+			tc.stored(t, h, c)
 
-			state := instanceState(t, h.console(t))
+			state := instanceState(t, c)
 
 			assert.Equal(t, tc.enabled, state.Telemetry.Enabled)
 			assert.Equal(t, tc.locked, state.Telemetry.Locked)
@@ -233,10 +246,7 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffAlsoCustomerID).
-		SetPermissions([]staffpermission.Permission{staffpermission.WorkspacesRead}).
-		ExecX(t.Context())
-	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	session := h.session(t, fixtures.StaffWorkspacesReaderEmail, fixtures.StaffWorkspacesReaderPassword, fixtures.StaffWorkspacesReaderTotpSecret)
 	c := h.env.StaffWithToken(t, session.Value)
 
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)

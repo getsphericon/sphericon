@@ -1,9 +1,7 @@
 package jobs_test
 
 import (
-	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -13,83 +11,20 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// branchTrigger is the action that enrolls the Automations of these tests.
-const branchTrigger = "branch.entered"
-
-// condOf is a Branch path's Condition: the and-group of the leaves, each the JSON object the
-// contract names.
-func condOf(t *testing.T, leaves ...map[string]any) conditiontree.Branch {
+// standingOn is the fixture Enrollment of the Contact in the Automation, standing on the Step it reached as it began, with that
+// Step's job queued as the enroll would have queued it.
+func standingOn(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
-	entries := make([]json.RawMessage, len(leaves))
-	for i, l := range leaves {
-		raw, err := json.Marshal(l)
-		require.NoError(t, err)
-		entries[i] = raw
-	}
-	return conditiontree.Branch{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: entries}
-}
-
-// hasTag is a leaf that holds for a Contact with the Tag.
-func hasTag(name string) map[string]any {
-	return map[string]any{"kind": "tag", "name": name, "operator": "has"}
-}
-
-// openedOnce is a leaf that holds for a Contact who opened an email, unknown for one whose address
-// is not tracked (ADR 0123).
-func openedOnce() map[string]any {
-	return map[string]any{"kind": "event", "action": systemevent.EmailOpened, "operator": "atLeast", "times": 1}
-}
-
-// tagStep applies the Tag of the name, so a path the Enrollment took shows on the Contact.
-func tagStep(name string) automationstep.Step {
-	return automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.ApplyTag{Tag: name}}
-}
-
-// pathOf is a listed path of a Branch with the id, the Condition and the Steps.
-func pathOf(id automationstep.ID, cond conditiontree.Branch, steps ...automationstep.Step) automationstep.BranchPath {
-	return automationstep.BranchPath{ID: id, Condition: cond, Steps: append([]automationstep.Step{}, steps...)}
-}
-
-// plainPath is a path with the id and the Steps.
-func plainPath(id automationstep.ID, steps ...automationstep.Step) automationstep.Path {
-	return automationstep.Path{ID: id, Steps: append([]automationstep.Step{}, steps...)}
-}
-
-// publishedBranching makes an Automation of the Workspace started by branchTrigger with the root
-// path's Steps and publishes it.
-func publishedBranching(t *testing.T, env *testhelper.TestEnv, ws int64, steps ...automationstep.Step) *ent.Automation {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(ws)
-	m := testhelper.Module[*automations.Module](env)
-	root := automationstep.Root(steps...)
-	a, err := m.Create(ctx, s, automations.CreateInput{Name: "Branching", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: branchTrigger}}, Steps: &root})
-	require.NoError(t, err)
-	a, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	return a
-}
-
-// enrollIn enrolls the Contact of the Workspace in the Automation through branchTrigger and
-// returns its Enrollment.
-func enrollIn(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64) int64 {
-	t.Helper()
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws),
-		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: branchTrigger, OccurredAt: time.Now()}})
-	require.NoError(t, err)
-	return enrollmentOf(t, env, automationID, contactID)
+	runID := enrollmentOf(t, env, automationID, contactID)
+	queueStep(t, env, runID)
+	return runID
 }
 
 // tagContact applies the Tag to the Contact of the Workspace.
@@ -114,41 +49,34 @@ func tookPath(rec *ent.AutomationStepRecord) automationstep.ID { return lo.FromP
 // Step after the Branch runs whichever path was taken. The Branch's record keeps each path's
 // outcome, never a value it tested.
 func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
-	a, b, otherwise := automationstep.NewID(), automationstep.NewID(), automationstep.NewID()
+	// The paths are the Branch's first, second and otherwise, by index.
+	// Each case's Contact is a JcFlow fixture holding the Tags of its case.
 	cases := []struct {
 		name     string
-		tags     []string
-		want     automationstep.ID
-		outcomes map[automationstep.ID]conditiontree.Truth
+		contact  int64
+		want     int
+		outcomes [2]conditiontree.Truth
 	}{
-		{"both hold", []string{"branch-a", "branch-b"}, a, map[automationstep.ID]conditiontree.Truth{a: conditiontree.TruthTrue, b: conditiontree.TruthTrue}},
-		{"only the second holds", []string{"branch-b"}, b, map[automationstep.ID]conditiontree.Truth{a: conditiontree.TruthFalse, b: conditiontree.TruthTrue}},
-		{"neither holds", nil, otherwise, map[automationstep.ID]conditiontree.Truth{a: conditiontree.TruthFalse, b: conditiontree.TruthFalse}},
+		{"both hold", fixtures.ContactJcFlowBranchBothID, 0, [2]conditiontree.Truth{conditiontree.TruthTrue, conditiontree.TruthTrue}},
+		{"only the second holds", fixtures.ContactJcFlowBranchOnlyBID, 1, [2]conditiontree.Truth{conditiontree.TruthFalse, conditiontree.TruthTrue}},
+		{"neither holds", fixtures.ContactJcFlowBranchNoneID, 2, [2]conditiontree.Truth{conditiontree.TruthFalse, conditiontree.TruthFalse}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			branch := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-				Paths: []automationstep.BranchPath{
-					pathOf(a, condOf(t, hasTag("branch-a")), tagStep("took-a")),
-					pathOf(b, condOf(t, hasTag("branch-b")), tagStep("took-b")),
-				},
-				Otherwise: plainPath(otherwise, tagStep("took-otherwise")),
-			}}
-			after := tagStep("after")
-			auto := publishedBranching(t, env, fixtures.AcmeID, branch, after)
-			for _, tag := range tc.tags {
-				tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, tag)
-			}
-			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+			def := definitionOf(t, env, fixtures.AutomationJbBranchFirstPathID)
+			branch, after := def.Steps[0], def.Steps[1]
+			paths := branchOf(t, branch)
+			a, b, otherwise := paths.Paths[0].ID, paths.Paths[1].ID, paths.Otherwise.ID
+			runID := standingOn(t, env, fixtures.AutomationJbBranchFirstPathID, tc.contact)
 
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 			rec := recordOf(t, env, runID, branch.ID)
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, automationsteprecord.OutcomePath, lo.FromPtr(rec.Outcome))
-			assert.Equal(t, tc.want, tookPath(rec))
-			assert.Equal(t, tc.outcomes, rec.PathOutcomes)
+			assert.Equal(t, []automationstep.ID{a, b, otherwise}[tc.want], tookPath(rec))
+			assert.Equal(t, map[automationstep.ID]conditiontree.Truth{a: tc.outcomes[0], b: tc.outcomes[1]}, rec.PathOutcomes)
 			afterRec := recordOf(t, env, runID, after.ID)
 			assert.NotNil(t, afterRec.LeftAt, "the Step after the Branch ran")
 			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
@@ -160,17 +88,14 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 // during the wait before it sends the Contact down the path of buyers.
 func TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	bought, otherwise := automationstep.NewID(), automationstep.NewID()
-	purchased := map[string]any{"kind": "event", "action": "bought_during_wait", "operator": "atLeast", "times": 1}
-	branch := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(bought, condOf(t, purchased), tagStep("thanked"))},
-		Otherwise: plainPath(otherwise, tagStep("reminded")),
-	}}
-	auto := publishedBranching(t, env, fixtures.AcmeID, automationstep.New(automationstep.Wait{Seconds: 3600}), branch)
-	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+	auto := int64(fixtures.AutomationJbBranchBoughtDuringWaitID)
+	branch := definitionOf(t, env, auto).Steps[1]
+	bought := branchOf(t, branch).Paths[0].ID
+	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 
-	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
-		{SubjectID: "alice-buys", Email: new(fixtures.ContactAliceEmail), Action: "bought_during_wait"},
+	// test writes: the purchase recorded while the Enrollment waits is the change under test: the Branch must read it live.
+	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.JcTrackID), []eventrecording.Input{
+		{SubjectID: "alice-buys", Email: new(fixtures.ContactJcTrackAliceEmail), Action: "bought_during_wait"},
 	})
 	require.NoError(t, err)
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
@@ -180,83 +105,62 @@ func TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt(t *testing.T) {
 }
 
 // An empty path goes on to the Step after its Branch, and a Branch nested in a path is a Branch like
-// any: Alice, with both Tags, goes down both nested paths; Bob, with neither, down the empty
+// any: the Contact with both Tags goes down both nested paths; the one with neither, down the empty
 // otherwise; both reach the Step after the outer Branch.
 func TestAnEmptyPathGoesOnAndANestedBranchWorks(t *testing.T) {
 	env := testhelper.Setup(t)
-	outer, inner := automationstep.NewID(), automationstep.NewID()
-	nested := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(inner, condOf(t, hasTag("nest-y")), tagStep("deep"))},
-		Otherwise: plainPath(automationstep.NewID()),
-	}}
-	otherwise := automationstep.NewID()
-	branch := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(outer, condOf(t, hasTag("nest-x")), nested)},
-		Otherwise: plainPath(otherwise),
-	}}
-	after := tagStep("after")
-	auto := publishedBranching(t, env, fixtures.AcmeID, branch, after)
-	tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, "nest-x")
-	tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, "nest-y")
-	alice := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-	bob := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactBobID)
+	auto := int64(fixtures.AutomationJbBranchNestedID)
+	def := definitionOf(t, env, auto)
+	branch, after := def.Steps[0], def.Steps[1]
+	outer := branchOf(t, branch)
+	nested := outer.Paths[0].Steps[0]
+	inner := branchOf(t, nested).Paths[0].ID
+	alice := standingOn(t, env, auto, fixtures.ContactJcFlowNestedBothID)
+	bob := standingOn(t, env, auto, fixtures.ContactJcFlowNestedNoneID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 	aliceBranch := recordOf(t, env, alice, branch.ID)
-	assert.Equal(t, outer, tookPath(aliceBranch))
+	assert.Equal(t, outer.Paths[0].ID, tookPath(aliceBranch))
 	aliceNested := recordOf(t, env, alice, nested.ID)
 	assert.Equal(t, inner, tookPath(aliceNested))
 	aliceAfter := recordOf(t, env, alice, after.ID)
 	assert.NotNil(t, aliceAfter.LeftAt)
 	bobBranch := recordOf(t, env, bob, branch.ID)
-	assert.Equal(t, otherwise, tookPath(bobBranch))
+	assert.Equal(t, outer.Otherwise.ID, tookPath(bobBranch))
 	bobAfter := recordOf(t, env, bob, after.ID)
 	assert.NotNil(t, bobAfter.LeftAt, "the empty otherwise goes on to the Step after the Branch")
 }
 
 // A Contact whose address is not tracked has an unknown open count (ADR 0123): the first path not
 // false is unknown, so the Enrollment takes the unknown path, even when a later path holds, and the
-// record keeps unknown for it. Ann refused tracking and has the Tag VIP.
+// record keeps unknown for it. Vic (JcTrack) refused tracking and has the Tag VIP.
 func TestAnUnknownConditionTakesTheUnknownPathBeforeALaterTrueOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.MassiveID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: fixtures.MassiveAnnEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
-	})
-	require.NoError(t, err)
-	tagContact(t, env, fixtures.MassiveID, fixtures.MassiveAnnID, "VIP")
-	opened, vip, otherwise, unknown := automationstep.NewID(), automationstep.NewID(), automationstep.NewID(), automationstep.NewID()
-	onlyOpened := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(opened, condOf(t, openedOnce()), tagStep("took-a"))},
-		Otherwise: plainPath(otherwise, tagStep("took-b")),
-		Unknown:   new(plainPath(unknown, tagStep("took-u"))),
-	}}
-	openedOrVIP := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths: []automationstep.BranchPath{
-			pathOf(opened, condOf(t, openedOnce()), tagStep("took-a")),
-			pathOf(vip, condOf(t, hasTag("VIP")), tagStep("took-c")),
-		},
-		Otherwise: plainPath(otherwise, tagStep("took-b")),
-		Unknown:   new(plainPath(unknown, tagStep("took-u"))),
-	}}
 	cases := []struct {
-		name     string
-		branch   automationstep.Step
-		outcomes map[automationstep.ID]conditiontree.Truth
+		name       string
+		automation int64
+		// outcomes are the truth of the Branch's paths, by index.
+		outcomes []conditiontree.Truth
 	}{
-		{"one path", onlyOpened, map[automationstep.ID]conditiontree.Truth{opened: conditiontree.TruthUnknown}},
-		{"a later path holds", openedOrVIP, map[automationstep.ID]conditiontree.Truth{opened: conditiontree.TruthUnknown, vip: conditiontree.TruthTrue}},
+		{"one path", fixtures.AutomationJbMassiveBranchOnePathID, []conditiontree.Truth{conditiontree.TruthUnknown}},
+		{"a later path holds", fixtures.AutomationJbMassiveBranchLaterPathID, []conditiontree.Truth{conditiontree.TruthUnknown, conditiontree.TruthTrue}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			auto := publishedBranching(t, env, fixtures.MassiveID, tc.branch)
-			runID := enrollIn(t, env, fixtures.MassiveID, auto.ID, fixtures.MassiveAnnID)
+			branch := definitionOf(t, env, tc.automation).Steps[0]
+			paths := branchOf(t, branch)
+			wantOutcomes := map[automationstep.ID]conditiontree.Truth{}
+			for i, truth := range tc.outcomes {
+				wantOutcomes[paths.Paths[i].ID] = truth
+			}
+			runID := standingOn(t, env, tc.automation, fixtures.ContactJcTrackVipDeniedID)
 
 			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
-			rec := recordOf(t, env, runID, tc.branch.ID)
-			assert.Equal(t, unknown, tookPath(rec))
-			assert.Equal(t, tc.outcomes, rec.PathOutcomes)
+			rec := recordOf(t, env, runID, branch.ID)
+			assert.Equal(t, paths.Unknown.ID, tookPath(rec))
+			assert.Equal(t, wantOutcomes, rec.PathOutcomes)
 		})
 	}
 }

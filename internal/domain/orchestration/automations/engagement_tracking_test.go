@@ -28,10 +28,12 @@ func TestEngagementTrackingConsentTriggersExitsAndCompletes(t *testing.T) {
 
 	for _, pair := range pairs {
 		denied, granted := pair[0], pair[1]
+		// test writes: the Create under test: it accepts the Engagement tracking Events as a Trigger and an exit
 		onRefusal, err := m.Create(t.Context(), s, automations.CreateInput{
 			Name: "On " + denied, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: denied}}, ExitEvents: []eventmatcher.Matcher{{Action: granted}},
 		})
 		require.NoError(t, err, denied)
+		// test writes: the Create under test: it accepts the Engagement tracking Events as a Trigger and a goal
 		onGrant, err := m.Create(t.Context(), s, automations.CreateInput{
 			Name: "On " + granted, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: granted}}, ExitEvents: []eventmatcher.Matcher{},
 			GoalEvent: &eventmatcher.Matcher{Action: denied},

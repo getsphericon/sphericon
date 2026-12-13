@@ -23,7 +23,13 @@ import (
 // emailDecision is Send-eligibility of an address on email for a Broadcast in Acme.
 func emailDecision(t *testing.T, env *testhelper.TestEnv, address string) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
+	return emailDecisionIn(t, env, fixtures.AcmeID, address)
+}
+
+// emailDecisionIn is emailDecision in the Workspace.
+func emailDecisionIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) eligibility.Decision {
+	t.Helper()
+	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{
 		Channel: channels.Email, Destination: address, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)
@@ -62,7 +68,13 @@ func optOutOfEverything(t *testing.T, c *externalapi.Client, address string) {
 // exportOf is the data export of the Contact of address.
 func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi.ContactExportDocument {
 	t.Helper()
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
+	return exportWith(t, env.ExternalScoped(t, apitokens.ScopeContactsExport), address)
+}
+
+// exportWith is the data export of the Contact of address, read through c.
+func exportWith(t *testing.T, c *externalapi.Client, address string) externalapi.ContactExportDocument {
+	t.Helper()
+	res, err := c.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
 		Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(address)),
 	}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
@@ -101,8 +113,8 @@ func TestABatchItemAddsItsTagsCreatingTheNewOnes(t *testing.T) {
 // ADR 0138).
 func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRequireConfirmedOptIn(true).ExecX(t.Context())
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingID, apitokens.ScopeContactsWrite))
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingID, apitokens.ScopeContactsExport))
 
 	confirmed := upsertOne(t, c, &externalapi.UpsertContactInput{
 		Email: externalapi.NewOptNilEmailAddress("consented@example.com"), EmailConsent: emailConsentAt(time.Time{}),
@@ -111,7 +123,7 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	noEmail := upsertOne(t, c, &externalapi.UpsertContactInput{
 		SubjectId: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{}),
 	})
-	exported := exportedConfirmations(t, env, "consented@example.com")
+	exported := exportWith(t, reader, "consented@example.com").Confirmations
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, confirmed.Status)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, unconfirmed.Status)
@@ -120,9 +132,9 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	require.Equal(t, []string{string(channels.Email)}, exportedChannels)
 	assert.Equal(t, "imported", exported[0].Provenance)
 	assert.Equal(t, "old platform", exported[0].Source.Value)
-	consented := emailDecision(t, env, "consented@example.com")
+	consented := emailDecisionIn(t, env, fixtures.ConfirmingID, "consented@example.com")
 	assert.True(t, consented.Eligible)
-	silent := emailDecision(t, env, "silent@example.com")
+	silent := emailDecisionIn(t, env, fixtures.ConfirmingID, "silent@example.com")
 	assert.Equal(t, skipreason.Unconfirmed, silent.Reason)
 	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{
 		"email": "consented@example.com", "provenance": "imported", "wording": "Send me the newsletter", "brand": "Acme",

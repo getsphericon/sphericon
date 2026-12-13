@@ -1,5 +1,8 @@
-# Staff holds (ADR 0009). Every row is lapsed, so no fixture Workspace is frozen: a test
-# that wants a freeze moves the expiry of a lapsed hold with env.ExtendHold (internal/AGENTS.md).
+# Staff holds (ADR 0009). The holds of the anchor tenants are lapsed, so none of them is frozen: a test
+# that wants a freeze stands the Instance clock inside the holds' window, an hour before they lapse
+# (testhelper.SetupInStaffHoldWindow), where Acme's three, the Globex, PiedPiper, Aviato, Cyberdyne,
+# Thawing and Dispatch ones are active. The suspended or deleted scenario Workspaces (Frozen,
+# FrozenDoomed, Razed, DoomedHeld) hold one that is active now, a month ahead of its expiry.
 - id: 1 # fixture: HoldAcmeLapsed
   key: lapsed
   reason_code: review
@@ -18,7 +21,7 @@
   workspace_id: 2
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
-# Two more lapsed Acme holds, so a test can lift several at once (testhelper ExtendHold).
+# Two more lapsed Acme holds, so a test can lift several at once (the clock inside their window).
 - id: 5701 # fixture: HoldAcmeSecondLapsed
   key: lapsed-second
   reason_code: review
@@ -64,3 +67,78 @@
   workspace_id: 13
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+# Frozen, FrozenDoomed, Razed, DoomedHeld and Thawing: the Holds.
+- id: 902000 # fixture: HoldFrozenReview
+  key: review-frozen
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  workspace_id: 902000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902500 # fixture: HoldFrozenDoomedReview
+  key: review-frozendoomed
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  workspace_id: 902500
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902200 # fixture: HoldRazedReview
+  key: review-razed
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  workspace_id: 902200
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902110 # fixture: HoldDoomedHeldReview
+  key: review-doomedheld
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  workspace_id: 902110
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902700 # fixture: HoldThawingFirst
+  key: thawing-first
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 902700
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 902701 # fixture: HoldThawingSecond
+  key: thawing-second
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 902700
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'
+# Dispatch: the Holds.
+- id: 903100 # fixture: HoldDispatchLapsed
+  key: lapsed
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{daysAgo 1}}'
+  set_by: service-a
+  workspace_id: 903100
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+# InRazedAll: its holds rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+  key: 'lapsed'
+  reason_code: 'review'
+  message: 'Sending is paused for now.'
+  expires_at: '{{daysAgo 1}}'
+  set_by: 'service-a'
+  workspace_id: 985000

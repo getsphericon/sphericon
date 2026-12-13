@@ -3,6 +3,7 @@ package external_test
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -29,8 +30,9 @@ func TestExternalAuditListNeedsTheAuditReadScope(t *testing.T) {
 	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(ctx, externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
 	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
-	require.Equal(t, []int64{fixtures.AcmeAuditEntryID}, ids, "only the Workspace's own fixture entry")
-	e := page.Items[0]
+	require.Contains(t, ids, int64(fixtures.AcmeAuditEntryID), "the Workspace's own fixture entry")
+	assert.NotContains(t, ids, int64(fixtures.GlobexAuditEntryID), "none of Globex's")
+	e := page.Items[slices.Index(ids, int64(fixtures.AcmeAuditEntryID))]
 	assert.Equal(t, fixtures.AcmeAuditEntryAction, string(e.Action))
 	assert.Equal(t, externalapi.AuditActorKindUser, e.Actor.Kind)
 	diff, err := json.Marshal(e.Diff.Value)
@@ -44,10 +46,12 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 	page, err := globex.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	require.NoError(t, err)
 	ids := lo.Map(page.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
-	assert.Equal(t, []int64{
+	named := []int64{
 		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
 		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
-	}, ids, "Globex's own fixture entries, none of Acme's, oldest last")
+	}
+	assert.Equal(t, named, ids, "Globex's own fixture entries, none of Acme's, oldest last")
+	assert.NotContains(t, ids, int64(fixtures.AcmeAuditEntryID), "none of Acme's")
 }
 
 func TestExternalAuditListPaginatesByCursor(t *testing.T) {
@@ -55,20 +59,19 @@ func TestExternalAuditListPaginatesByCursor(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
 
-	seen := make([]int64, 0, 6)
-	params := externalapi.AuditEntriesListParams{Limit: externalapi.NewOptInt32(2)}
-	var last *externalapi.AuditEntryList
-	for range 3 {
-		res, err := c.AuditEntriesList(ctx, params)
-		require.NoError(t, err)
-		last = res
-		for _, e := range last.Items {
-			seen = append(seen, testhelper.Key(e.ID))
-		}
-		params.Cursor = externalapi.NewOptString(last.NextCursor.Value)
+	// Globex's own fixture entries, newest first.
+	want := []int64{
+		fixtures.GlobexAuditFormulaEntryID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditWebhookCreateID,
+		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
 	}
-	assert.Equal(t, []int64{6, 5, 4, 3, 1}, seen, "newest first across three pages, the last one short")
-	assert.Empty(t, last.NextCursor.Value, "the third page is the last")
+
+	// Pages of two, newest first, each cursor reading the page after; they are the whole list.
+	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.AuditEntryList, error) {
+		return c.AuditEntriesList(ctx, externalapi.AuditEntriesListParams{Limit: externalapi.NewOptInt32(2), Cursor: cursor})
+	})
+	seen := lo.Map(lo.Flatten(pages), func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
+	assert.Equal(t, want, seen, "newest first across the pages, none twice")
+	assert.Equal(t, []int{2, 2, 1}, lo.Map(pages, func(p []externalapi.AuditEntryResource, _ int) int { return len(p) }), "the last page is the short one")
 }
 
 func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {

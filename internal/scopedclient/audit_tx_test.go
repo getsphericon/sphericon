@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -42,7 +43,6 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 	testEnv := testhelper.Setup(t, testhelper.Committed())
 	c, bus := testEnv.DB, testEnv.Bus
 	failing := c.Scoped(acme).As(johnActor, failAfterWrite{bus: bus})
-	committing := bus.Act(c.Scoped(acme), johnActor)
 	// actions lists the actions of the entity's queued Audit entries, of the row with the target id
 	// when one is given.
 	actions := func(e *ent.ScopedEntity, target ...string) []string {
@@ -60,34 +60,44 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 	entities := ent.ScopedEntities()
 	audited := lo.Filter(entities, func(e *ent.ScopedEntity, _ int) bool { return len(e.AuditActions) > 0 })
 	require.NotEmpty(t, audited)
+	// A singleton's create is refused while its Workspace holds the row, so the legs of BrandKit and
+	// IdentitySecret run in Kramerica, which holds none of them; the other entities' legs run in Acme.
+	createIn := map[string]int64{
+		"ApiToken": acme, "Automation": acme, "BrandKit": fixtures.KramericaID, "Broadcast": acme, "Contact": acme,
+		"CustomField": acme, "EmailTemplate": acme, "EventSource": acme, "Hold": acme, "IdentitySecret": fixtures.KramericaID,
+		"Integration": acme, "JoinDomain": acme, "Rule": acme, "Segment": acme, "SendingDomain": acme,
+		"Tag": acme, "TrackingDomain": acme, "WebhookEndpoint": acme,
+	}
 	for _, e := range audited {
-		t.Run(e.Name, func(t *testing.T) {
-			ids, err := e.IDs(ctx, c, acme)
+		t.Run(e.Name+" create", func(t *testing.T) {
+			ws := createIn[e.Name]
+			require.NotZero(t, ws, "name the Workspace of the %s create leg", e.Name)
+			own := c.Scoped(ws).As(johnActor, failAfterWrite{bus: bus})
+			ids, err := e.IDs(ctx, c, ws)
 			require.NoError(t, err)
 			foreign, err := e.IDs(ctx, c, globex)
 			require.NoError(t, err)
 			require.NotEmpty(t, foreign, "add a %s fixture row to Globex", e.Name)
-			// A singleton makes room for the planted row.
-			clearSingleton(ctx, t, committing, e, ids)
-			ids, err = e.IDs(ctx, c, acme)
-			require.NoError(t, err)
-			remap := remapInto(ctx, t, c, entities, acme)
+			remap := remapInto(ctx, t, c, entities, ws)
 
-			_, err = e.Replant(ctx, failing, foreign[0], ent.ReplantCreate, remap)
+			_, err = e.Replant(ctx, own, foreign[0], ent.ReplantCreate, remap)
 			require.ErrorIs(t, err, errAfterWrite, "create")
-			after, err := e.IDs(ctx, c, acme)
+			after, err := e.IDs(ctx, c, ws)
 			require.NoError(t, err)
 			assert.Equal(t, ids, after, "a rolled-back create leaves no row")
 			created := lo.Filter(actions(e), func(a string, _ int) bool { return strings.HasSuffix(a, ".create") })
 			assert.Empty(t, created, "a rolled-back create leaves no entry")
+		})
+	}
+	for _, e := range audited {
+		t.Run(e.Name, func(t *testing.T) {
+			ids, err := e.IDs(ctx, c, acme)
+			require.NoError(t, err)
+			require.NotEmpty(t, ids, "add a %s fixture row to Acme", e.Name)
 
-			// test writes: the row the rolled-back updates and deletes aim at stands on nothing, which a
-			// fixture row cannot promise (a delete of one with rows on it fails before the write).
-			_, err = e.Replant(ctx, committing, foreign[0], ent.ReplantCreate, remap)
-			require.NoError(t, err)
-			planted, err := e.IDs(ctx, c, acme)
-			require.NoError(t, err)
-			id := slices.Max(planted)
+			// The row the writes aim at is one a delete can reach: not one other rows restrict.
+			id, ok := lo.Find(ids, func(id int64) bool { return errors.Is(e.Delete(ctx, failing, id), errAfterWrite) })
+			require.True(t, ok, "add a %s fixture row to Acme that no other row references", e.Name)
 			// A row is compared by its JSON: the entity holds its client's config, which no two reads share.
 			read := func() string {
 				row, err := e.Get(ctx, c.Scoped(acme), id)
@@ -110,9 +120,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 				now := read()
 				assert.JSONEq(t, row, now, "a rolled-back %s leaves the row as it was", name)
 			}
-			onRow := actions(e, testhelper.ID(id))
-			verbs := lo.Map(onRow, func(action string, _ int) string { return action[strings.LastIndex(action, ".")+1:] })
-			require.Equal(t, []string{"create"}, verbs, "a rolled-back update or delete leaves no entry")
+			assert.Empty(t, actions(e, testhelper.ID(id)), "a rolled-back update or delete leaves no entry")
 		})
 	}
 }

@@ -51,13 +51,13 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.Equal(t, read.Config, updated.Config, "the credentials stay as stored")
 
 	t.Run("a Twilio account keeps its webhook secret", func(t *testing.T) {
-		sms := env.ConnectTwilio(t)
+		sms := env.SqTwilio(t)
 		var in siteapi.SiteUpdateIntegrationInput
 		readInto(t, sms.Integration, &in)
 		in.Enabled = siteapi.NewOptBool(false)
 
-		updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
+		updated, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteIntegrationsUpdate(t.Context(), &in,
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqTwilioID), ID: sms.Integration.ID})
 		require.NoError(t, err)
 
 		assert.False(t, updated.Enabled)

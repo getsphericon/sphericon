@@ -3,16 +3,13 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -65,54 +62,52 @@ func TestSiteTagDeleteUnusedTag(t *testing.T) {
 }
 
 // The default Integration is used by a scheduled or sending Broadcast that names none, and by an
-// active Automation that sends email; once only sent Broadcasts and no such Automation remain, it is
-// archived.
+// active Automation that sends email.
 func TestSiteDefaultIntegrationArchiveRefusedWhileLiveWorkUsesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
-	ctx := t.Context()
-	meridian := env.DB.Scoped(fixtures.MeridianID)
-	del := func() error {
-		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
-	}
 
-	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{
 		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
 		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
 	}, usedBy(refused))
 	assert.EqualValues(t, http.StatusConflict, refused.Status.Or(0))
-
-	// Only history uses it now: the Broadcasts are sent and the Automation is inactive.
-	sendMeridianBroadcasts(t, meridian)
-	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetActivityState(automation.ActivityStateInactive).Exec(ctx))
-
-	require.NoError(t, del())
 }
 
-// sendMeridianBroadcasts finishes the scheduled and the sending Broadcast of Meridian's default: they
-// become history.
-func sendMeridianBroadcasts(t *testing.T, s *ent.Scoped) {
-	t.Helper()
-	for _, id := range []int64{fixtures.BroadcastMeridianScheduledID, fixtures.BroadcastMeridianSendingID} {
-		require.NoError(t, s.Broadcast().UpdateOneID(id).SetSendState(broadcast.SendStateSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Exec(t.Context()))
-	}
+// Once only sent Broadcasts and an inactive Automation remain, the default Integration is archived.
+// Fixture: Historic, whose Broadcasts are history and whose Automation is inactive.
+func TestSiteDefaultIntegrationIsArchivedOnceOnlyHistoryUsesIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.IntegrationHistoricDefaultID)
+
+	require.NoError(t, err)
 }
 
 // An Integration that is not the default is used only by a Broadcast that names it.
 func TestSiteIntegrationArchiveNamedByALiveBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
-	ctx := t.Context()
-	meridian := env.DB.Scoped(fixtures.MeridianID)
 
-	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID), http.StatusConflict)
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindBroadcast: {fixtures.BroadcastMeridianNamedName}}, usedBy(refused))
+}
 
-	_, err := meridian.Broadcast().UpdateOneID(fixtures.BroadcastMeridianNamedID).SetSendState(broadcast.SendStateSent).SetSendingStartedAt(time.Now()).SetSentAt(time.Now()).Save(ctx)
+// A Broadcast that names the Integration is no user of it once it is sent. Fixture: Historic's Named
+// Integration, named by a sent Broadcast.
+func TestSiteNamedIntegrationIsArchivedOnceItsBroadcastIsSent(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+
+	err := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.IntegrationHistoricNamedID)
+
 	require.NoError(t, err)
-	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianNamedID)
-	require.NoError(t, deleteErr)
 }
 
 // A Sending domain is used through the domain of a From address, not an id: a scheduled Broadcast
@@ -134,21 +129,25 @@ func TestSiteSendingDomainDeleteRefusedThroughAFromAddress(t *testing.T) {
 func TestSiteSendingDomainDeleteRefusedThroughTheConfiguredFrom(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
-	ctx := t.Context()
-	meridian := env.DB.Scoped(fixtures.MeridianID)
-	del := func() error {
-		return deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID)
-	}
 
-	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
+	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.SendingDomainMeridianID)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{
 		siteapi.UsedByKindBroadcast:  {fixtures.BroadcastMeridianScheduledName, fixtures.BroadcastMeridianSendingName},
 		siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName},
 	}, usedBy(refused))
+}
 
-	sendMeridianBroadcasts(t, meridian)
-	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetActivityState(automation.ActivityStateInactive).Exec(ctx))
-	require.NoError(t, del())
+// Once the Broadcasts that send from the configured From are sent and its Automation is inactive,
+// the domain is deleted. Fixture: Historic.
+func TestSiteSendingDomainIsDeletedOnceOnlyHistoryUsesTheConfiguredFrom(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+
+	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.HistoricID), fixtures.SendingDomainHistoricID)
+
+	require.NoError(t, err)
 }
 
 // A draft's email does not establish a dependency, nor does the live version of an inactive or
@@ -219,13 +218,15 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 	ctx := t.Context()
-	meridian := env.DB.Scoped(fixtures.MeridianID)
 
 	refused := testhelper.SiteRefusal(t, deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID), http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianEnrolledName}}, usedBy(refused))
 
-	require.NoError(t, meridian.AutomationRun().UpdateOneID(fixtures.AutomationRunMeridianEnrolledID).
-		SetProgressState(automationrun.ProgressStateCompleted).SetEndedAt(time.Now()).Exec(ctx))
+	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the Enrollment's exit is what the test checks, the Integration is refused while it stands and deleted once it is out
+		_, err := testhelper.Module[*automations.Module](env).Exit(ctx, tx.Scoped(fixtures.MeridianID), fixtures.AutomationMeridianEnrolledID, fixtures.ContactMeridianEnrolledID)
+		return err
+	})
 	deleteErr := deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianEnrolledID)
 	require.NoError(t, deleteErr)
 }

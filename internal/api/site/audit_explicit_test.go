@@ -81,7 +81,7 @@ func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
 func TestAuditInvitationAcceptIsAttributedToTheNewMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
 
@@ -258,7 +258,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.Resource.ID})
 	require.NoError(t, err)
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(ctx, // invitation.accept
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
 	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1")  // user.email_verify

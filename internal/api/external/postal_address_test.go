@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -26,15 +27,16 @@ func TestExternalWorkspaceCarriesItsPostalAddress(t *testing.T) {
 
 func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeBroadcastsSend))
 
 	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{
 		ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour)),
-	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))))), ID: draftBroadcast})
+	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))))), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastPostlessDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodePostalAddressRequired, refused.Code)
-	read := workspaceOf(t, env)
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeContactsRead)).WorkspaceGet(t.Context())
+	require.NoError(t, err)
+	read := &res.Response
 	assert.True(t, read.PostalAddress.Null, "the agent sees the gap the refusal names")
 }

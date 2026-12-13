@@ -18,23 +18,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The date scheduler (ADR 0126), worked under the harness clock: an Automation's occurrences are
-// decided by DecideOccurrences, the job its tick queues every minute. Alice has no time zone (the
-// Workspace's, UTC while Acme sets none) and the export subject lives in Berlin.
+// decided by DecideOccurrences, the job its tick queues every minute. The scenarios are OrDated's
+// (fixtures/workspaces.yml): its Contacts hold the birthdays and zones the tests read, and its
+// Automations are live from the moment their test starts at, so a test moves the clock and ticks.
+// A Contact with no time zone is read in the Workspace's, UTC while OrDated sets none.
 
 // dateCase is an Instance whose clock a test moves, and its modules.
 type dateCase struct {
 	t        *testing.T
 	env      *testhelper.TestEnv
 	clock    *testhelper.Clock
-	acme     *ent.Scoped
+	dated    *ent.Scoped
 	module   *automations.Module
 	steps    *automations.StepExecution
 	contacts *contacts.Module
@@ -45,7 +47,7 @@ func newDateCase(t *testing.T, at time.Time) *dateCase {
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	return &dateCase{
-		t: t, env: env, clock: clock, acme: env.DB.Scoped(fixtures.AcmeID),
+		t: t, env: env, clock: clock, dated: env.DB.Scoped(fixtures.OrDatedID),
 		module: testhelper.Module[*automations.Module](env), steps: testhelper.Module[*automations.StepExecution](env),
 		contacts: testhelper.Module[*contacts.Module](env),
 	}
@@ -61,25 +63,13 @@ func birthday(offset int, localTime string) datetrigger.Date {
 	return datetrigger.Date{Field: datetrigger.Field{Kind: datetrigger.Birthday}, Recurrence: localcalendar.Yearly, OffsetDays: offset, LocalTime: localTime}
 }
 
-// publish makes and publishes, at the clock's now, an Automation on the date whose one Step, a
-// wait of a year and a half, keeps each Enrollment active, and returns its id.
-func (c *dateCase) publish(d datetrigger.Date) int64 {
+// publish publishes the Automation at the clock's now. Only the test of what a publication's moment decides
+// calls it: every other test starts from an Automation already live.
+func (c *dateCase) publish(id int64) {
 	c.t.Helper()
 	ctx := c.t.Context()
-	created, err := c.module.Create(ctx, c.acme, automations.CreateInput{
-		Name: "On a date", Trigger: automations.DateTrigger{Date: d},
-		Steps: new(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 540 * 24 * 3600}))),
-	})
-	require.NoError(c.t, err)
-	c.republish(created.ID)
-	return created.ID
-}
-
-// republish publishes the Automation again at the clock's now.
-func (c *dateCase) republish(id int64) {
-	c.t.Helper()
-	ctx := c.t.Context()
-	_, err := c.module.Publish(ctx, c.acme, id, testhelper.AutomationRevisionIn(ctx, c.t, c.acme, id))
+	// test writes: the Publish is the operation under test: the moment of a publication starts the span whose occurrences are decided (ADR 0126)
+	_, err := c.module.Publish(ctx, c.dated, id, testhelper.AutomationRevisionIn(ctx, c.t, c.dated, id))
 	require.NoError(c.t, err)
 }
 
@@ -87,11 +77,11 @@ func (c *dateCase) republish(id int64) {
 func (c *dateCase) tickAt(id int64, now time.Time) {
 	c.t.Helper()
 	c.clock.Set(now)
-	require.NoError(c.t, c.steps.DecideOccurrences(c.t.Context(), c.acme, id))
+	require.NoError(c.t, c.steps.DecideOccurrences(c.t.Context(), c.dated, id))
 }
 
 // write changes the Contact through the contacts module, in ctx: its Core and, when given, its
-// Custom fields.
+// Custom fields. A test calls it only when the write is the operation under test, and says why.
 func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Core, fields map[string]any) {
 	c.t.Helper()
 	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
@@ -100,11 +90,13 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}
-	_, err = c.contacts.Update(ctx, c.acme, contactID, in)
+	// test writes: the write of a Contact's date or zone is the operation under test of each test that calls this helper, which says what it changes
+	_, err = c.contacts.Update(ctx, c.dated, contactID, in)
 	require.NoError(c.t, err)
 }
 
-// born sets the Contact's birthday and time zone (none when empty), as an /api write does.
+// born sets the Contact's birthday and time zone (none when empty), as an /api write does. A test calls it only
+// when the write is the operation under test, and says why.
 func (c *dateCase) born(contactID int64, day time.Time, zone string) {
 	c.t.Helper()
 	tz := patch.Clear[string]()
@@ -123,26 +115,27 @@ func (c *dateCase) beganAt(id, contactID int64) []time.Time {
 // skips is why each of the Contact's occurrences in the Automation was skipped.
 func (c *dateCase) skips(id, contactID int64) []automationskippedentry.Reason {
 	c.t.Helper()
-	return lo.Map(skippedOf(c.t, c.env, id, contactID), func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })
+	page, err := testhelper.Module[*automations.Module](c.env).SkippedEntries(c.t.Context(), c.env.DB.Scoped(fixtures.OrDatedID),
+		pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: id, ContactID: contactID})
+	require.NoError(c.t, err)
+	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationskippedentry.Reason { return e.Reason })
 }
 
 // A yearly birthday Trigger at 10:00 enrolls a Berlin Contact at 10:00 Berlin time and a Contact
 // with no zone at 10:00 in the Workspace's, each Enrollment beginning then with no triggering Event.
 func TestADateTriggerEnrollsAtTheLocalTimeOfEachContact(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Europe/Berlin")
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 
 	c.tickAt(id, at(2027, time.March, 14, 9, 30))
-	berlinFirst, aliceFirst := c.beganAt(id, fixtures.ContactExportSubjectID), c.beganAt(id, fixtures.ContactAliceID)
+	berlinFirst, localFirst := c.beganAt(id, fixtures.ContactOrDatedBerlinID), c.beganAt(id, fixtures.ContactOrDatedLocalID)
 	c.tickAt(id, at(2027, time.March, 14, 10, 1))
-	runs := runsOf(t, c.env, id, fixtures.ContactAliceID)
+	runs := runsOf(t, c.env, id, fixtures.ContactOrDatedLocalID)
 
 	assert.Equal(t, []time.Time{at(2027, time.March, 14, 9, 0)}, berlinFirst, "10:00 CET")
-	assert.Empty(t, aliceFirst)
-	aliceBegan := c.beganAt(id, fixtures.ContactAliceID)
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, aliceBegan)
+	assert.Empty(t, localFirst)
+	localBegan := c.beganAt(id, fixtures.ContactOrDatedLocalID)
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, localBegan)
 	began := lo.Map(runs, func(r *ent.AutomationRun, _ int) time.Time { return r.BeganAt.UTC() })
 	require.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, began)
 	assert.Nil(t, runs[0].EventAction, "no Event began it")
@@ -153,12 +146,11 @@ func TestADateTriggerEnrollsAtTheLocalTimeOfEachContact(t *testing.T) {
 // second tick that day enrolls no one.
 func TestADateTriggerCountsTheAnniversaryYearOfTheDateTheOffsetCountsFrom(t *testing.T) {
 	c := newDateCase(t, at(2026, time.December, 29, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.January, 2, 0, 0), "")
-	id := c.publish(birthday(-3, "10:00"))
+	id := int64(fixtures.AutomationOrDatedEarlyID)
 
 	c.tickAt(id, at(2026, time.December, 30, 10, 5))
 	c.tickAt(id, at(2026, time.December, 30, 18, 0))
-	runs := runsOf(t, c.env, id, fixtures.ContactAliceID)
+	runs := runsOf(t, c.env, id, fixtures.ContactOrDatedJanuaryID)
 
 	began := lo.Map(runs, func(r *ent.AutomationRun, _ int) time.Time { return r.BeganAt.UTC() })
 	require.Equal(t, []time.Time{at(2026, time.December, 30, 10, 0)}, began)
@@ -169,29 +161,29 @@ func TestADateTriggerCountsTheAnniversaryYearOfTheDateTheOffsetCountsFrom(t *tes
 // enrolled again this year.
 func TestADateCorrectedAfterItsYearEnrolledEnrollsNoOneAgain(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 20, 0, 0), "")
+	// test writes: the correction of the birthday after the Enrollment is the operation under test: it moves this year's occurrence, which enrolls no one again
+	c.born(fixtures.ContactOrDatedLocalID, at(1990, time.March, 20, 0, 0), "")
 	c.tickAt(id, at(2027, time.March, 20, 10, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
 
 // An occurrence while last year's Enrollment is still active is skipped as `active_enrollment`;
 // once it has ended, the next anniversary year enrolls the Contact again.
 func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 
 	c.tickAt(id, at(2028, time.March, 14, 10, 5))
-	skipped := c.skips(id, fixtures.ContactAliceID)
+	skipped := c.skips(id, fixtures.ContactOrDatedLocalID)
 	var exited bool
-	err := c.env.Bus.WithinScopedTx(t.Context(), c.acme, func(ts *ent.Scoped, _ events.Publisher) (err error) {
-		exited, err = c.module.Exit(t.Context(), ts, id, fixtures.ContactAliceID)
+	// test writes: the Exit under test ends last year's Enrollment, after which the next anniversary year enrolls the Contact again
+	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+		exited, err = c.module.Exit(t.Context(), ts, id, fixtures.ContactOrDatedLocalID)
 		return err
 	})
 	require.NoError(t, err)
@@ -199,117 +191,114 @@ func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T)
 
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, skipped)
 	assert.True(t, exited)
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0), at(2029, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0), at(2029, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
 
 // An occurrence skipped as `active_enrollment` stays decided: once last year's Enrollment has
 // ended, a birthday moved to a later day of the same year enrolls no one for that year.
 func TestAnOccurrenceSkippedForAnActiveEnrollmentStaysDecided(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 	c.tickAt(id, at(2028, time.March, 14, 10, 5))
-	err := c.env.Bus.WithinScopedTx(t.Context(), c.acme, func(ts *ent.Scoped, _ events.Publisher) error {
-		_, err := c.module.Exit(t.Context(), ts, id, fixtures.ContactAliceID)
+	// test writes: the Exit ends last year's Enrollment: the skipped occurrence must stay decided after it, which the test checks
+	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped, _ events.Publisher) error {
+		_, err := c.module.Exit(t.Context(), ts, id, fixtures.ContactOrDatedLocalID)
 		return err
 	})
 	require.NoError(t, err)
 
 	c.clock.Set(at(2028, time.March, 14, 11, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 15, 0, 0), "")
+	// test writes: moving the birthday to a later day of the year is the operation under test: the occurrence it makes is already decided
+	c.born(fixtures.ContactOrDatedLocalID, at(1990, time.March, 15, 0, 0), "")
 	c.tickAt(id, at(2028, time.March, 15, 10, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, c.skips(id, fixtures.ContactAliceID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
+	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, c.skips(id, fixtures.ContactOrDatedLocalID))
 }
 
 // A once Trigger on a datetime Custom field enrolls the Contact once: a later tick, and a corrected
 // date still ahead, enroll no one again.
 func TestAOnceDateEnrollsOnce(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 19, 12, 0))
-	c.write(t.Context(), fixtures.ContactAliceID, contacts.Core{}, map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-03-20T00:00:00Z"})
-	id := c.publish(datetrigger.Date{
-		Field:      datetrigger.Field{Kind: datetrigger.CustomField, Key: fixtures.CustomFieldAcmeTrialEndsAtKey},
-		Recurrence: localcalendar.Once, LocalTime: "10:00",
-	})
+	id := int64(fixtures.AutomationOrDatedTrialEndsID)
 
 	c.tickAt(id, at(2027, time.March, 20, 10, 5))
 	c.tickAt(id, at(2027, time.March, 21, 10, 5))
-	c.write(t.Context(), fixtures.ContactAliceID, contacts.Core{}, map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-04-01"})
+	// test writes: the correction of the date, still ahead, after the Enrollment is the operation under test: a once date enrolls no one again
+	c.write(t.Context(), fixtures.ContactOrDatedTrialID, contacts.Core{}, map[string]any{fixtures.CustomFieldOrDatedTrialEndsKey: "2027-04-01"})
 	c.tickAt(id, at(2027, time.April, 1, 10, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 20, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 20, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedTrialID))
 }
 
 // A Contact's time zone changed before today's occurrence moves it to the new zone's local time,
 // and a Workspace time zone change moves the occurrences of the Contacts without one.
 func TestATimeZoneChangeMovesTheOccurrencesNotReached(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Europe/Berlin")
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 13, 20, 0))
 
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Asia/Tokyo")
-	ws, err := c.acme.Workspace(t.Context())
+	// test writes: the change of the Contact's zone is the operation under test: it moves the occurrence to the new zone's 10:00
+	c.born(fixtures.ContactOrDatedBerlinID, at(1990, time.March, 14, 0, 0), "Asia/Tokyo")
+	ws, err := c.dated.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, new(ws.Revision), "America/New_York")
+	// test writes: the change of the Workspace's zone is the operation under test: it moves the occurrences of the Contacts without a zone
+	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.dated, new(ws.Revision), "America/New_York")
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 14, 1, 5))
 	c.tickAt(id, at(2027, time.March, 14, 14, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 1, 0)}, c.beganAt(id, fixtures.ContactExportSubjectID), "10:00 in Tokyo")
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 14, 0)}, c.beganAt(id, fixtures.ContactAliceID), "10:00 EDT")
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 1, 0)}, c.beganAt(id, fixtures.ContactOrDatedBerlinID), "10:00 in Tokyo")
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 14, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID), "10:00 EDT")
 }
 
 // A Contact's time zone changed after it was enrolled this year moves this year's occurrence to a
 // moment not reached yet, which enrolls no one again: the occurrence is the anniversary year's.
 func TestATimeZoneChangedAfterThisYearsEnrollmentEnrollsNoOneAgain(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Europe/Berlin")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 9, 5))
 
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "America/New_York")
+	// test writes: the change of the Contact's zone after its Enrollment is the operation under test: it moves this year's occurrence, which enrolls no one again
+	c.born(fixtures.ContactOrDatedBerlinID, at(1990, time.March, 14, 0, 0), "America/New_York")
 	c.tickAt(id, at(2027, time.March, 14, 14, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 9, 0)}, c.beganAt(id, fixtures.ContactExportSubjectID), "10:00 CET, once")
-	assert.Empty(t, c.skips(id, fixtures.ContactExportSubjectID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 9, 0)}, c.beganAt(id, fixtures.ContactOrDatedBerlinID), "10:00 CET, once")
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedBerlinID))
 }
 
 // Publishing after an occurrence earlier the same day enrolls no one for it, and deactivating across
 // an occurrence and publishing again enrolls no one for it and counts it as no `missed`.
 func TestOnlyOccurrencesOfTheActiveSpanEnroll(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 14, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayDraftID)
+	c.publish(id)
 	c.tickAt(id, at(2027, time.March, 14, 12, 5))
-	afterPublish := c.beganAt(id, fixtures.ContactAliceID)
+	afterPublish := c.beganAt(id, fixtures.ContactOrDatedLocalID)
 
-	_, err := c.module.Deactivate(t.Context(), c.acme, id)
+	// test writes: the Deactivate under test stops the span, so that the occurrence across it is in no span
+	_, err := c.module.Deactivate(t.Context(), c.dated, id)
 	require.NoError(t, err)
 	c.clock.Set(at(2028, time.March, 14, 12, 0))
-	c.republish(id)
+	c.publish(id)
 	c.tickAt(id, at(2028, time.March, 14, 12, 5))
 
 	assert.Empty(t, afterPublish)
-	assert.Empty(t, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Empty(t, c.skips(id, fixtures.ContactAliceID))
+	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID))
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedLocalID))
 }
 
 // An occurrence the scheduler reaches 30 hours late is `missed`; 20 hours late it enrolls.
 func TestAnOccurrenceReachedLateEnrollsWithin24Hours(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Pacific/Honolulu")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 
 	c.tickAt(id, at(2027, time.March, 15, 16, 0))
 
-	assert.Empty(t, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactAliceID), "30 hours late")
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 20, 0)}, c.beganAt(id, fixtures.ContactExportSubjectID), "10:00 in Honolulu, 20 hours late")
+	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID))
+	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactOrDatedLocalID), "30 hours late")
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 20, 0)}, c.beganAt(id, fixtures.ContactOrDatedHonoluluID), "10:00 in Honolulu, 20 hours late")
 }
 
 // A Contact created with today's birthday two hours after its 10:00 enrolls by the late path; one
@@ -318,16 +307,18 @@ func TestAContactCreatedWithADateSetLateEnrollsWithin24Hours(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
 	ctx := t.Context()
 	day := at(1990, time.March, 14, 0, 0)
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 11, 59))
 
 	c.clock.Set(at(2027, time.March, 14, 12, 0))
-	early, err := c.contacts.Create(ctx, c.acme, contact.SourceAPI, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
+	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
+	early, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("early@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 14, 12, 1))
 	c.tickAt(id, at(2027, time.March, 15, 15, 59))
 	c.clock.Set(at(2027, time.March, 15, 16, 0))
-	late, err := c.contacts.Create(ctx, c.acme, contact.SourceAPI, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
+	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
+	late, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("late@example.com"), Birthday: &day})
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 15, 16, 1))
 
@@ -340,16 +331,14 @@ func TestAContactCreatedWithADateSetLateEnrollsWithin24Hours(t *testing.T) {
 // forward enrolls at 03:00, the first moment after the gap.
 func TestADateTriggerKeepsTheCalendarRules(t *testing.T) {
 	c := newDateCase(t, at(2027, time.February, 27, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1992, time.February, 29, 0, 0), "")
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 28, 0, 0), "Europe/Berlin")
-	leap := c.publish(birthday(0, "10:00"))
-	gap := c.publish(birthday(0, "02:30"))
+	leap := int64(fixtures.AutomationOrDatedBirthdayFebID)
+	gap := int64(fixtures.AutomationOrDatedGapID)
 
 	c.tickAt(leap, at(2027, time.February, 28, 10, 5))
 	c.tickAt(gap, at(2027, time.March, 28, 1, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.February, 28, 10, 0)}, c.beganAt(leap, fixtures.ContactAliceID))
-	assert.Equal(t, []time.Time{at(2027, time.March, 28, 1, 0)}, c.beganAt(gap, fixtures.ContactExportSubjectID), "03:00 CEST")
+	assert.Equal(t, []time.Time{at(2027, time.February, 28, 10, 0)}, c.beganAt(leap, fixtures.ContactOrDatedLeapID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 28, 1, 0)}, c.beganAt(gap, fixtures.ContactOrDatedGapBerlinID), "03:00 CEST")
 }
 
 // A birthday set to today through an Agent connection without mcp:send enrolls no one at its occurrence
@@ -358,27 +347,28 @@ func TestADateTriggerKeepsTheCalendarRules(t *testing.T) {
 // written later enrolls the next year's occurrence.
 func TestASendLockedDateEnrollsNoOneUntilAWriteWithoutTheMark(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	id := c.publish(birthday(0, "10:00"))
-	locked := events.SendLocked(t.Context())
-	c.write(locked, fixtures.ContactAliceID, contacts.Core{Birthday: patch.Set(at(1990, time.March, 14, 0, 0))}, nil)
-	c.write(locked, fixtures.ContactExportSubjectID, contacts.Core{Birthday: patch.Set(at(1990, time.March, 14, 0, 0)), TimeZone: patch.Clear[string]()}, nil)
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
+	// The fixtures hold both Contacts' birthday, 14 March 1990, written without mcp:send: locked.
 
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
-	held := c.skips(id, fixtures.ContactAliceID)
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
+	held := c.skips(id, fixtures.ContactOrDatedLockedFirstID)
+	// test writes: the same value written again without the mark is the operation under test: it changes nothing
+	c.born(fixtures.ContactOrDatedLockedFirstID, at(1990, time.March, 14, 0, 0), "")
 	c.tickAt(id, at(2027, time.March, 14, 12, 0))
-	same := c.beganAt(id, fixtures.ContactAliceID)
-	c.born(fixtures.ContactAliceID, at(1991, time.March, 14, 0, 0), "")
+	same := c.beganAt(id, fixtures.ContactOrDatedLockedFirstID)
+	// test writes: a new value written without the mark within 24 hours after the occurrence is the operation under test: it lifts the lock and enrolls
+	c.born(fixtures.ContactOrDatedLockedFirstID, at(1991, time.March, 14, 0, 0), "")
 	c.tickAt(id, at(2027, time.March, 14, 14, 0))
 	c.clock.Set(at(2027, time.March, 20, 12, 0))
-	c.born(fixtures.ContactExportSubjectID, at(1991, time.March, 14, 0, 0), "")
+	// test writes: a clean value written later is the operation under test: it enrolls the next year's occurrence
+	c.born(fixtures.ContactOrDatedLockedSecondID, at(1991, time.March, 14, 0, 0), "")
 	c.tickAt(id, at(2028, time.March, 14, 10, 5))
 
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}, held)
 	assert.Empty(t, same, "the same value written again lifts nothing")
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}, c.skips(id, fixtures.ContactExportSubjectID), "this year's")
-	assert.Equal(t, []time.Time{at(2028, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactExportSubjectID), "next year's, written clean")
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLockedFirstID))
+	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonSendLocked}, c.skips(id, fixtures.ContactOrDatedLockedSecondID), "this year's")
+	assert.Equal(t, []time.Time{at(2028, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLockedSecondID), "next year's, written clean")
 }
 
 // A date written during a scheduler outage more than 24 hours after its occurrence is a date set
@@ -386,48 +376,44 @@ func TestASendLockedDateEnrollsNoOneUntilAWriteWithoutTheMark(t *testing.T) {
 // in place at its occurrence is `missed`.
 func TestADateWrittenDuringAnOutageAfterItsOccurrenceIsNotMissed(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 13, 12, 5))
 
 	c.clock.Set(at(2027, time.March, 15, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
+	// test writes: the birthday written 26 hours after its occurrence is the operation under test: a date set late has no occurrence this year
+	c.born(fixtures.ContactOrDatedUndatedID, at(1990, time.March, 14, 0, 0), "")
 	c.tickAt(id, at(2027, time.March, 15, 16, 0))
 
-	assert.Empty(t, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Empty(t, c.skips(id, fixtures.ContactAliceID), "written 26 hours after its occurrence")
-	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactExportSubjectID))
+	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedUndatedID))
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedUndatedID), "written 26 hours after its occurrence")
+	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonMissed}, c.skips(id, fixtures.ContactOrDatedLocalID))
 }
 
 // The send lock follows the stored value of the date (ADR 0132 as amended by ADR 0126): a write
 // without the mark that changes the value lifts it, even when the value's date in UTC stays the same.
 func TestAWriteWithoutTheMarkThatChangesTheValueLiftsTheSendLock(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 19, 12, 0))
-	id := c.publish(datetrigger.Date{
-		Field:      datetrigger.Field{Kind: datetrigger.CustomField, Key: fixtures.CustomFieldAcmeTrialEndsAtKey},
-		Recurrence: localcalendar.Once, LocalTime: "10:00",
-	})
-	c.write(events.SendLocked(t.Context()), fixtures.ContactAliceID, contacts.Core{}, map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-03-20T08:00:00Z"})
-	c.write(t.Context(), fixtures.ContactAliceID, contacts.Core{}, map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-03-20T09:00:00Z"})
+	id := int64(fixtures.AutomationOrDatedTrialEndsID)
+	// test writes: the write without the mark of another value is the operation under test: it lifts the lock the fixture's date holds
+	c.write(t.Context(), fixtures.ContactOrDatedTrialLockedID, contacts.Core{}, map[string]any{fixtures.CustomFieldOrDatedTrialEndsKey: "2027-03-20T09:00:00Z"})
 
 	c.tickAt(id, at(2027, time.March, 20, 10, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 20, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
-	assert.Empty(t, c.skips(id, fixtures.ContactAliceID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 20, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedTrialLockedID))
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedTrialLockedID))
 }
 
 // After an outage of years each year's occurrence is decided `missed` once, and a tick that comes
 // round again records none twice.
 func TestEveryOccurrenceOfAnOutageIsMissedOnce(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 
 	c.tickAt(id, at(2034, time.March, 15, 12, 0))
 	c.tickAt(id, at(2034, time.March, 15, 12, 5))
 
-	assert.Equal(t, slices.Repeat([]automationskippedentry.Reason{automationskippedentry.ReasonMissed}, 8), c.skips(id, fixtures.ContactAliceID))
-	assert.Empty(t, c.beganAt(id, fixtures.ContactAliceID))
+	assert.Equal(t, slices.Repeat([]automationskippedentry.Reason{automationskippedentry.ReasonMissed}, 8), c.skips(id, fixtures.ContactOrDatedLocalID))
+	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
 
 // A time zone change that moves an occurrence not yet reached to a moment already past, eastward,
@@ -435,22 +421,22 @@ func TestEveryOccurrenceOfAnOutageIsMissedOnce(t *testing.T) {
 // Contact without a zone, as the Contact's own.
 func TestAnOccurrenceAZoneChangeMovesIntoThePastEnrollsLate(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Europe/London")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	c.tickAt(id, at(2027, time.March, 14, 5, 0))
 
-	ws, err := c.acme.Workspace(t.Context())
+	ws, err := c.dated.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, new(ws.Revision), "Asia/Tokyo")
+	// test writes: the change of the Workspace's zone is the operation under test: it moves an occurrence into the past, which enrolls by the late path
+	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.dated, new(ws.Revision), "Asia/Tokyo")
 	require.NoError(t, err)
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Asia/Kolkata")
+	// test writes: the change of the Contact's zone is the operation under test: it moves an occurrence into the past, which enrolls by the late path
+	c.born(fixtures.ContactOrDatedLondonID, at(1990, time.March, 14, 0, 0), "Asia/Kolkata")
 	c.tickAt(id, at(2027, time.March, 14, 5, 5))
 
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 1, 0)}, c.beganAt(id, fixtures.ContactAliceID), "10:00 in Tokyo")
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 4, 30)}, c.beganAt(id, fixtures.ContactExportSubjectID), "10:00 in Kolkata")
-	assert.Empty(t, c.skips(id, fixtures.ContactAliceID))
-	assert.Empty(t, c.skips(id, fixtures.ContactExportSubjectID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 1, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID), "10:00 in Tokyo")
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 4, 30)}, c.beganAt(id, fixtures.ContactOrDatedLondonID), "10:00 in Kolkata")
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedLocalID))
+	assert.Empty(t, c.skips(id, fixtures.ContactOrDatedLondonID))
 }
 
 // contactsRead records the id of every Contact a query of the Instance returns from now on.
@@ -473,17 +459,15 @@ func (c *dateCase) contactsRead() *[]int64 {
 // dates set late, while today's enrolls.
 func TestADateFarOutsideTheWindowIsNeverRead(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.March, 14, 0, 0), "")
-	c.born(fixtures.ContactExportSubjectID, at(1990, time.September, 14, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 	read := c.contactsRead()
 
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 	c.tickAt(id, at(2027, time.March, 14, 10, 6))
 
-	assert.Contains(t, *read, int64(fixtures.ContactAliceID))
-	assert.NotContains(t, *read, int64(fixtures.ContactExportSubjectID))
-	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactAliceID))
+	assert.Contains(t, *read, int64(fixtures.ContactOrDatedLocalID))
+	assert.NotContains(t, *read, int64(fixtures.ContactOrDatedFarID))
+	assert.Equal(t, []time.Time{at(2027, time.March, 14, 10, 0)}, c.beganAt(id, fixtures.ContactOrDatedLocalID))
 }
 
 // Every writer of a Contact keeps the dates the scheduler finds it by: a Contact created with a
@@ -493,15 +477,18 @@ func TestADateEveryContactWriterSetsIsFound(t *testing.T) {
 	c := newDateCase(t, at(2027, time.March, 13, 12, 0))
 	ctx := t.Context()
 	day := at(1990, time.March, 14, 0, 0)
-	created, err := c.contacts.Create(ctx, c.acme, contact.SourceAPI, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
+	// test writes: the Contact's create under test: a birthday set on creation is found by the date scheduler
+	created, err := c.contacts.Create(ctx, c.dated, contact.SourceAPI, contacts.CreateInput{Email: new("born@example.com"), Birthday: &day})
 	require.NoError(t, err)
-	identified, err := c.contacts.Upsert(ctx, c.acme, contact.SourceAPI, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
+	// test writes: the Identify's create under test: a birthday set on creation is found by the date scheduler
+	identified, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new("identified@example.com"), Birthday: patch.Set(day)})
 	require.NoError(t, err)
-	enriched, err := c.contacts.Upsert(ctx, c.acme, contact.SourceAPI, contacts.UpsertInput{Email: new(fixtures.ContactBobEmail), Birthday: patch.Set(day)})
+	// test writes: the Identify's update under test: a birthday it gives an existing Contact is found by the date scheduler
+	enriched, err := c.contacts.Upsert(ctx, c.dated, contact.SourceAPI, contacts.UpsertInput{Email: new(fixtures.ContactOrDatedUndatedEmail), Birthday: patch.Set(day)})
 	require.NoError(t, err)
-	c.born(fixtures.ContactAliceID, day, "")
-	c.write(ctx, fixtures.ContactAliceID, contacts.Core{Birthday: patch.Clear[time.Time]()}, nil)
-	id := c.publish(birthday(0, "10:00"))
+	// test writes: the clearing of the birthday is the operation under test: a Contact whose birthday is cleared is not found
+	c.write(ctx, fixtures.ContactOrDatedLocalID, contacts.Core{Birthday: patch.Clear[time.Time]()}, nil)
+	id := int64(fixtures.AutomationOrDatedBirthdayID)
 
 	c.tickAt(id, at(2027, time.March, 14, 10, 5))
 
@@ -509,28 +496,23 @@ func TestADateEveryContactWriterSetsIsFound(t *testing.T) {
 	assert.Equal(t, began, c.beganAt(id, created.ID), "created")
 	assert.Equal(t, began, c.beganAt(id, identified.Contact.ID), "created by an Identify")
 	assert.Equal(t, began, c.beganAt(id, enriched.Contact.ID), "given it by an Identify")
-	assert.Equal(t, int64(fixtures.ContactBobID), enriched.Contact.ID)
-	assert.Empty(t, c.beganAt(id, fixtures.ContactAliceID), "cleared")
+	assert.Equal(t, int64(fixtures.ContactOrDatedUndatedID), enriched.Contact.ID)
+	assert.Empty(t, c.beganAt(id, fixtures.ContactOrDatedLocalID), "cleared")
 }
 
 // The report counts a date Trigger's occurrences as it counts any entry (ADR 0126): one tick that
 // enrolls Carol, skips Bob as `active_enrollment` (last year's Enrollment still waits), finds
-// Alice's occurrence 30 hours late and holds the export subject's send-locked date shows each, the
-// Enrollment entered and each skip by its reason. The fixture birthdays of Liam and Emma fall
-// outside the period.
+// Alice's occurrence 30 hours late and holds the locked Contact's send-locked date shows each, the
+// Enrollment entered and each skip by its reason. Carol lives in Chicago, where her 2026 occurrence
+// fell after the first tick, so she is enrolled by the second; no other birthday of OrDated falls in
+// the period.
 func TestTheReportCountsTheOccurrencesOfADateTriggerByOutcome(t *testing.T) {
 	c := newDateCase(t, at(2026, time.September, 8, 12, 0))
-	c.born(fixtures.ContactBobID, at(1990, time.September, 10, 0, 0), "")
-	id := c.publish(birthday(0, "10:00"))
+	id := int64(fixtures.AutomationOrDatedBirthdaySeptemberID)
 	c.tickAt(id, at(2026, time.September, 10, 10, 5))
-	c.clock.Set(at(2026, time.September, 20, 12, 0))
-	c.born(fixtures.ContactAliceID, at(1990, time.September, 9, 0, 0), "")
-	c.born(fixtures.ContactCarolID, at(1990, time.September, 10, 0, 0), "")
-	c.write(events.SendLocked(t.Context()), fixtures.ContactExportSubjectID,
-		contacts.Core{Birthday: patch.Set(at(1990, time.September, 10, 0, 0)), TimeZone: patch.Clear[string]()}, nil)
 
 	c.tickAt(id, at(2027, time.September, 10, 16, 0))
-	report, err := c.module.ReportOf(t.Context(), c.acme, id, automations.ReportPeriod7Days)
+	report, err := c.module.ReportOf(t.Context(), c.dated, id, automations.ReportPeriod7Days)
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, report.Results.Current.Entered)

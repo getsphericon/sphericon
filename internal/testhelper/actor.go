@@ -2,7 +2,9 @@ package testhelper
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -89,52 +92,37 @@ func (env *TestEnv) ExternalAnchor(t *testing.T) *externalapi.Client {
 	return env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 }
 
-// ExternalScoped returns an /api client bearing a fresh Acme token that has
-// exactly the given scopes, created through the production token code.
+// ExternalScoped returns an /api client bearing the fixture Acme token that has exactly the given
+// scopes (see ScopedBearerFor).
 func (env *TestEnv) ExternalScoped(t *testing.T, scopes ...apitokens.Scope) *externalapi.Client {
 	t.Helper()
 	return env.ExternalWithToken(t, env.ScopedBearer(t, scopes...))
 }
 
-// ScopedBearer returns the raw bearer value of a fresh Acme token that has
-// exactly the given scopes, for tests that must speak raw HTTP or MCP.
+// ScopedBearer returns the raw bearer value of the fixture Acme token that has exactly the given
+// scopes, for tests that must speak raw HTTP or MCP.
 func (env *TestEnv) ScopedBearer(t *testing.T, scopes ...apitokens.Scope) string {
 	t.Helper()
 	return env.ScopedBearerFor(t, fixtures.AcmeID, scopes...)
 }
 
-// ScopedBearerFor is ScopedBearer for another fixture Workspace (tenant-isolation
-// tests, e.g. fixtures.GlobexID).
+// ScopedBearerFor is ScopedBearer for another fixture Workspace (tenant-isolation tests, e.g.
+// fixtures.GlobexID).
+//
+// The token is a fixture row (fixtures/api_tokens.yml, ids from 905000, "scoped" in its name) and
+// nothing is written: a test that needs a scope set no fixture holds adds a row there.
 func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) string {
 	t.Helper()
-	issued := credentials.APIToken.Generate()
-	// test writes: a token of exactly the scopes the caller names, through the production hash
-	// (internal/AGENTS.md, Actors): no fixture can hold every scope set a test asks for.
-	_, err := env.Unscoped.ApiToken.Create().
-		SetName("actor-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
-		SetWorkspaceID(workspaceID).
-		Save(t.Context())
-	require.NoError(t, err)
-	return issued.Value
+	return env.fixtureBearer(t, tokenSpec{workspaceID: workspaceID, scopes: scopes})
 }
 
-// fixtureOAuthClientID is the anchor OAuth client of fixtures/oauth_clients.yml.
-const fixtureOAuthClientID = 1
-
-// PinnedBearer returns the raw bearer value of a fresh Acme token that pins version, as no token
-// does when it is made: it pins the current one (ADR 0222). A version the API does not serve is
-// a retired one; WithAPIVersions makes an older one served.
+// PinnedBearer returns the raw bearer value of the fixture token (of Krusty, whose token list no test reads) that pins version, as no
+// token does when it is made: it pins the current one (ADR 0222). A version the API does not serve
+// is a retired one; WithAPIVersions makes an older one served. The fixtures pin 2026-01-01 and
+// 2020-01-01.
 func (env *TestEnv) PinnedBearer(t *testing.T, version apiversion.Version) string {
 	t.Helper()
-	issued := credentials.APIToken.Generate()
-	// test writes: the pin is set when a token is made and never moves, and no fixture token pins
-	// another version than the current one.
-	_, err := env.Unscoped.ApiToken.Create().
-		SetName("pinned-token").SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).
-		SetAPIVersion(version).SetWorkspaceID(fixtures.AcmeID).
-		Save(t.Context())
-	require.NoError(t, err)
-	return issued.Value
+	return env.fixtureBearer(t, tokenSpec{workspaceID: fixtures.KrustyID, version: version})
 }
 
 // WithAPIVersions makes the API serve exactly versions (oldest first) until the test ends: the
@@ -147,7 +135,7 @@ func WithAPIVersions(t *testing.T, versions ...apiversion.Version) {
 	t.Cleanup(func() { apiversion.Versions = was })
 }
 
-// AgentConnectionBearer returns the raw bearer value of a fresh Agent connection (ADR 0061): a token the
+// AgentConnectionBearer returns the raw bearer value of a fixture Agent connection (ADR 0061): a token the
 // fixture OAuth client was issued for the Acme Membership of the User with email, with exactly the
 // given scopes.
 func (env *TestEnv) AgentConnectionBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
@@ -159,9 +147,11 @@ func (env *TestEnv) AgentConnectionBearer(t *testing.T, email string, scopes ...
 // fixture Workspace.
 func (env *TestEnv) AgentConnectionBearerIn(t *testing.T, workspaceID int64, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
-	client := int64(fixtureOAuthClientID)
-	return env.membershipBearer(t, workspaceID, email, "Fixture Connector", &client, scopes)
+	return env.fixtureBearer(t, tokenSpec{workspaceID: workspaceID, email: email, client: fixtureOAuthClientID, scopes: scopes})
 }
+
+// fixtureOAuthClientID is the anchor OAuth client of fixtures/oauth_clients.yml.
+const fixtureOAuthClientID = 1
 
 // metadataOAuthClientID is the OAuth client of fixtures/oauth_clients.yml whose client id is the
 // URL of its Client ID Metadata Document: "Example Agent", host agent.example.
@@ -172,34 +162,89 @@ const metadataOAuthClientID = 2
 // agent.example.
 func (env *TestEnv) MetadataClientBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
-	client := int64(metadataOAuthClientID)
-	return env.membershipBearer(t, fixtures.AcmeID, email, "Example Agent", &client, scopes)
+	return env.fixtureBearer(t, tokenSpec{workspaceID: fixtures.AcmeID, email: email, client: metadataOAuthClientID, scopes: scopes})
 }
 
-// PersonalBearer returns the raw bearer value of a fresh Personal token (ADR 0061): a token of the
+// PersonalBearer returns the raw bearer value of a fixture Personal token (ADR 0061): a token of the
 // Acme Membership of the User with email that no OAuth client was issued, with exactly the given
 // scopes.
 func (env *TestEnv) PersonalBearer(t *testing.T, email string, scopes ...apitokens.Scope) string {
 	t.Helper()
-	return env.membershipBearer(t, fixtures.AcmeID, email, "personal script", nil, scopes)
+	return env.fixtureBearer(t, tokenSpec{workspaceID: fixtures.AcmeID, email: email, scopes: scopes})
 }
 
-// membershipBearer is a token of the Membership of the User with email in the Workspace, issued to
-// the OAuth client (an Agent connection) or to none (a Personal token).
-func (env *TestEnv) membershipBearer(t *testing.T, workspaceID int64, email, name string, client *int64, scopes []apitokens.Scope) string {
+// The fixture tokens these helpers hand out have ids in this range, the secret of one is
+// scopedTokenSecret(id) and its prefix is stored on the row.
+const (
+	scopedTokenIDMin = 905000
+	scopedTokenIDMax = 909999
+)
+
+func scopedTokenSecret(id int64) string { return fmt.Sprintf("scoped-token-secret-%020d", id) }
+
+// tokenSpec names the fixture token a test asks for: the Workspace, the User whose Membership it
+// is of ("" for a Workspace token), the OAuth client it was issued to (0 for none), the API
+// version it pins ("" for the current one) and its exact scopes.
+type tokenSpec struct {
+	workspaceID int64
+	email       string
+	client      int64
+	version     apiversion.Version
+	scopes      []apitokens.Scope
+}
+
+// fixtureBearer is the raw bearer value of the fixture token of spec: a read, since the token is a
+// fixture row. A spec no fixture holds fails the test.
+func (env *TestEnv) fixtureBearer(t *testing.T, spec tokenSpec) string {
 	t.Helper()
-	m, err := env.Unscoped.Membership.Query().
-		Where(membership.WorkspaceID(workspaceID), membership.HasUserWith(user.EmailEqualFold(email))).
-		Only(t.Context())
+	row := env.fixtureToken(t, spec)
+	return credentials.APIToken.Value(row.Prefix, scopedTokenSecret(row.ID))
+}
+
+// ScopedToken is the stored row of the fixture token ScopedBearerFor hands out for the scopes, for a
+// test that asserts what the token is called or which id an entry names.
+func (env *TestEnv) ScopedToken(t *testing.T, workspaceID int64, scopes ...apitokens.Scope) *ent.ApiToken {
+	t.Helper()
+	return env.fixtureToken(t, tokenSpec{workspaceID: workspaceID, scopes: scopes})
+}
+
+func (env *TestEnv) fixtureToken(t *testing.T, spec tokenSpec) *ent.ApiToken {
+	t.Helper()
+	want := scopeStrings(spec.scopes)
+	slices.Sort(want)
+	want = slices.Compact(want)
+	q := env.Unscoped.ApiToken.Query().
+		Where(apitoken.WorkspaceID(spec.workspaceID), apitoken.IDGTE(scopedTokenIDMin), apitoken.IDLTE(scopedTokenIDMax), apitoken.RevokedAtIsNil())
+	if spec.email == "" {
+		q = q.Where(apitoken.MembershipIDIsNil())
+	} else {
+		m, err := env.Unscoped.Membership.Query().
+			Where(membership.WorkspaceID(spec.workspaceID), membership.HasUserWith(user.EmailEqualFold(spec.email))).
+			Only(t.Context())
+		require.NoError(t, err)
+		q = q.Where(apitoken.MembershipID(m.ID))
+	}
+	if spec.client == 0 {
+		q = q.Where(apitoken.OauthClientIDIsNil())
+	} else {
+		q = q.Where(apitoken.OauthClientID(spec.client))
+	}
+	if spec.version == "" {
+		spec.version = apiversion.Current
+	}
+	q = q.Where(apitoken.APIVersion(spec.version))
+	rows, err := q.All(t.Context())
 	require.NoError(t, err)
-	issued := credentials.APIToken.Generate()
-	// test writes: as ScopedBearerFor, a User's token of exactly the scopes the caller names.
-	_, err = env.Unscoped.ApiToken.Create().
-		SetName(name).SetPrefix(issued.Prefix).SetSecretHash(credentials.HashSecret(issued.Secret)).SetScopes(scopeStrings(scopes)).
-		SetWorkspaceID(workspaceID).SetMembershipID(m.ID).SetNillableOauthClientID(client).
-		Save(t.Context())
-	require.NoError(t, err)
-	return issued.Value
+	for _, row := range rows {
+		have := slices.Clone(row.Scopes)
+		slices.Sort(have)
+		if slices.Equal(have, want) {
+			return row
+		}
+	}
+	require.Failf(t, "no fixture token", "no fixture token of Workspace %d (user %q, client %d, version %s) has exactly the scopes %v: add one to fixtures/api_tokens.yml with an id of %d-%d",
+		spec.workspaceID, spec.email, spec.client, spec.version, want, scopedTokenIDMin, scopedTokenIDMax)
+	return nil
 }
 
 // ExternalAnonymous returns an /api client carrying no credential.

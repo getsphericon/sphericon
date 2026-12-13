@@ -17,3 +17,12 @@
   user_name: Jane
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+# InRazedAll: its email template authors rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+  kind: 'user'
+  user_name: 'John'
+  email_template_id: 985001
+  user_id: 1
+  workspace_id: 985000

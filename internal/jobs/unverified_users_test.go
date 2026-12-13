@@ -78,7 +78,7 @@ func TestPrunedAddressKeepsItsInvitationAndTheInviteeCanAcceptIt(t *testing.T) {
 
 	inv, err := env.DB.Scoped(fixtures.GlobexID).Invitation().Get(t.Context(), fixtures.InvitationStaleUnverifiedID)
 	require.NoError(t, err, "an Invitation references an email, not a User")
-	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{Name: "Real Owner", Password: "a-strong-password-1"}))
+	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{Name: "Real Owner", Password: "a-strong-password-1", SignupItems: testhelper.RequiredAnswers()}))
 	owner, err := acc.UserByEmail(t.Context(), fixtures.StaleUnverifiedUserEmail)
 	require.NoError(t, err)
 	assert.NotNil(t, owner.EmailVerifiedAt)
@@ -94,6 +94,7 @@ func TestAddressCanSignUpOnlyAfterItsStaleUserIsPruned(t *testing.T) {
 
 	pruneUnverified(t, env, unverifiedRetention)
 
+	// test writes: the sign-up of the address is the operation under test: it succeeds only once the stale User holding the address is pruned.
 	_, err = acc.CreateUnverified(t.Context(), users.NewUser{Name: "Real Owner", Email: fixtures.StaleUnverifiedUserEmail, PasswordHash: "signed-up-hash"})
 	require.NoError(t, err)
 }

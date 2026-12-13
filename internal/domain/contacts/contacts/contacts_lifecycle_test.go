@@ -79,6 +79,7 @@ func TestCreateAndUpdateSetTheTagsAndReturnTheContactWithThem(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
+	// test writes: Create is the operation under test, with its tags
 	created, err := m.Create(ctx, s, contact.SourceManual, contacts.CreateInput{
 		Email: new("tagged@example.com"), Tags: []string{"beta", "alpha"},
 	})

@@ -356,6 +356,7 @@ func TestRecheck_aDomainDeletedDuringTheCheckNotifiesNoOne(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 	deleting := func(ctx context.Context, name string) ([]string, error) {
 		if dkimLookup(name) {
+			// test writes: a deletion during the DNS lookup is the concurrent writer the check is run against
 			env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetDiscardedAt(time.Now()).ExecX(ctx)
 		}
 		return gone(ctx, name)

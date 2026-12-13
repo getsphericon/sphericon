@@ -24,6 +24,7 @@ func requestVerificationNotice(t *testing.T, browser *siteapi.Client, address st
 	t.Helper()
 	_, err := browser.SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: siteapi.EmailAddress(address), Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 }

@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,75 +24,70 @@ import (
 // waitTimeout is how long the Wait for event of these tests waits.
 const waitTimeout = time.Hour
 
-// waiting is a live Automation whose first Step is a Wait for event that tags `buyer` on arrived
-// and `reminded` on timed out, both paths rejoining on an hour's wait: the ids of the Automation, the
-// Wait for event and the first Step of each path, and its Contact's Enrollment once one is made.
+// waitsKeyedPaid is the Event the Automation AutomationWaitsKeyed awaits, and waitsAgainCancelled the
+// one that exits AutomationWaitsAgain.
+const (
+	waitsKeyedPaid      = "waits_keyed_paid"
+	waitsAgainCancelled = "waits_again_cancelled"
+	waitsAgainStarted   = "waits_again_started"
+)
+
+// waiting is a live Automation of the fixtures, on an env whose clock the test moves, whose first Step is a
+// Wait for event that tags `buyer` on arrived and `reminded` on timed out, both paths rejoining on an
+// hour's wait: the ids of the Automation, the Wait for event and the first Step of each path, and the
+// action its Trigger starts on. Made by waitOn it holds the fixture Enrollment (runID, of contact) that
+// stands on the Wait for event, the clock at the moment it reached it.
 type waiting struct {
 	env                     *testhelper.TestEnv
 	clock                   *testhelper.Clock
 	automationID            int64
+	trigger                 string
 	wait, arrived, timedOut automationstep.ID
+	runID                   int64
+	contact                 *ent.Contact
 }
 
-// waitFor publishes, on an env whose clock the test moves, an Automation triggered on trigger whose
-// first Step waits an hour for an Event of the actions, ended by the version's goal (nil for none).
-func waitFor(t *testing.T, trigger string, actions []string, goal *eventmatcher.Matcher) waiting {
-	t.Helper()
-	return waitWith(t, trigger, actions, func(in *automations.CreateInput) { in.GoalEvent = goal })
-}
-
-// waitWith is waitFor's Automation, its definition otherwise as with sets it (its entry, exits and
-// goal).
-func waitWith(t *testing.T, trigger string, actions []string, with func(in *automations.CreateInput)) waiting {
-	t.Helper()
-	matchers := lo.Map(actions, func(action string, _ int) eventmatcher.Matcher { return eventmatcher.Matcher{Action: action} })
-	return awaitingWith(t, trigger, automationstep.AwaitedEvent{Matchers: matchers}, with)
-}
-
-// awaiting is waitFor of a Wait for event that awaits what awaited says: its matchers and its
-// Condition.
-func awaiting(t *testing.T, trigger string, awaited automationstep.AwaitedEvent, goal *eventmatcher.Matcher) waiting {
-	t.Helper()
-	return awaitingWith(t, trigger, awaited, func(in *automations.CreateInput) { in.GoalEvent = goal })
-}
-
-// awaitingWith is waitWith of a Wait for event that awaits what awaited says.
-func awaitingWith(t *testing.T, trigger string, awaited automationstep.AwaitedEvent, with func(in *automations.CreateInput)) waiting {
+// waitOnAutomation stands the fixture Automation, which waits an hour for the Events its definition names, on
+// an env whose clock the test moves, with no Enrollment: a test of its entry enrolls its own, and one of its
+// report reads the finished ones the fixtures hold.
+func waitOnAutomation(t *testing.T, automationID int64) waiting {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	wait := automationstep.WaitForEvent{
-		Name: "purchase", TimeoutSeconds: int(waitTimeout / time.Second),
-		Awaits:   awaited,
-		Arrived:  automationstep.Root(automationstep.New(automationstep.ApplyTag{Tag: "buyer"})),
-		TimedOut: automationstep.Root(automationstep.New(automationstep.ApplyTag{Tag: "reminded"})),
-	}
-	in := automations.CreateInput{
-		Name: "Waits for a purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: trigger}},
-		Steps: steps(wait, automationstep.Wait{Seconds: 3600}),
-	}
-	with(&in)
-	a, err := m.Create(ctx, s, in)
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	live, err := m.Get(ctx, s, a.ID)
-	require.NoError(t, err)
-	version, _ := versioneddefinition.LiveAndDraft(live)
+	version := liveVersionOf(t, env, automationID)
 	stored := version.Steps.Steps[0]
 	held := stored.Payload.(automationstep.WaitForEvent)
-	return waiting{env: env, clock: clock, automationID: a.ID, wait: stored.ID, arrived: held.Arrived.Steps[0].ID, timedOut: held.TimedOut.Steps[0].ID}
+	return waiting{
+		env: env, clock: clock, automationID: automationID, trigger: version.TriggerAction,
+		wait: stored.ID, arrived: held.Arrived.Steps[0].ID, timedOut: held.TimedOut.Steps[0].ID,
+	}
 }
 
-// enroll enrolls a free Contact on the Trigger's Event, occurred now, and returns it and its
-// Enrollment, standing on the Wait for event.
-func (w waiting) enroll(t *testing.T, trigger string) (contact *ent.Contact, runID int64) {
+// waitOn stands the fixture Enrollment runID, which stands on its Automation's Wait for event, on an env
+// whose clock the test moves, set to the moment the Enrollment reached the Wait.
+func waitOn(t *testing.T, runID int64) waiting {
 	t.Helper()
-	c := enrollable(t, w.env.DB.Scoped(fixtures.AcmeID), 0)
-	handStored(t, w.env, c.ID, trigger, collected(c.ID, trigger, w.clock.Now(), nil))
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	run, _ := standingOn(t, env, clock, runID)
+	version := liveVersionOf(t, env, run.AutomationID)
+	stored := version.Steps.Steps[0]
+	held := stored.Payload.(automationstep.WaitForEvent)
+	contact, err := env.Unscoped.Contact.Get(t.Context(), run.ContactID)
+	require.NoError(t, err)
+	return waiting{
+		env: env, clock: clock, automationID: run.AutomationID, trigger: version.TriggerAction,
+		wait: stored.ID, arrived: held.Arrived.Steps[0].ID, timedOut: held.TimedOut.Steps[0].ID,
+		runID: runID, contact: contact,
+	}
+}
+
+// enrollContact enrolls the Contact on the Trigger's Event, occurred now, and returns it and its
+// Enrollment, standing on the Wait for event: a test uses it only where the entry is what it asserts.
+func (w waiting) enrollContact(t *testing.T, c *ent.Contact) (contact *ent.Contact, runID int64) {
+	t.Helper()
+	// test writes: the Trigger's Event is the operation under test: its entry makes the Enrollment
+	handStored(t, w.env, c.ID, w.trigger, collected(c.ID, w.trigger, w.clock.Now(), nil))
 	run := onlyRun(t, w.env, w.automationID, c.ID)
 	return c, run.ID
 }
@@ -108,13 +102,13 @@ func handSendLocked(t *testing.T, env *testhelper.TestEnv, contactID int64, acti
 	last := stored[len(stored)-1]
 	require.True(t, last.SendLocked)
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt, SendLocked: true}}
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 
 // timeout runs the Wait for event's job, as it runs at the clock's moment.
 func (w waiting) timeout(t *testing.T, runID int64) {
 	t.Helper()
-	require.NoError(t, testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), runID, w.wait))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), runID, w.wait))
 }
 
 // standsOn is the Step the Enrollment stands on.
@@ -128,7 +122,7 @@ func (w waiting) standsOn(t *testing.T, runID int64) automationstep.ID {
 // waitRecords are the Enrollment's records of the Wait for event.
 func (w waiting) waitRecords(t *testing.T, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
-	records, err := testhelper.Module[*automations.Module](w.env).StepRecords(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), w.automationID, runID)
+	records, err := testhelper.Module[*automations.Module](w.env).StepRecords(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID, runID)
 	require.NoError(t, err)
 	return lo.Filter(records, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == w.wait })
 }
@@ -154,7 +148,7 @@ func (w waiting) pathTaken(t *testing.T, runID int64) automationstep.ID {
 // heldPath is the id of the Wait for event's path the first Step of which is first.
 func (w waiting) pathOf(t *testing.T, first automationstep.ID) automationstep.ID {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](w.env).Get(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), w.automationID)
+	live, err := testhelper.Module[*automations.Module](w.env).Get(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	held := version.Steps.Steps[0].Payload.(automationstep.WaitForEvent)
@@ -172,10 +166,12 @@ func (w waiting) outcome(t *testing.T, runID int64) string {
 // Reaching a Wait for event records its deadline, the reached moment plus the timeout, on the
 // Enrollment and in its Step record, and parks it there.
 func TestReachingAWaitForEventRecordsItsDeadline(t *testing.T) {
-	w := waitFor(t, "trial.started", []string{"order.created"}, nil)
+	w := waitOnAutomation(t, fixtures.AutomationWaitsForOrderID)
 	reached := w.clock.Now()
+	bea, err := w.env.Unscoped.Contact.Get(t.Context(), fixtures.ContactOrScenariosBeaID)
+	require.NoError(t, err)
 
-	_, runID := w.enroll(t, "trial.started")
+	_, runID := w.enrollContact(t, bea)
 
 	run, err := w.env.Unscoped.AutomationRun.Get(t.Context(), runID)
 	require.NoError(t, err)
@@ -190,10 +186,11 @@ func TestReachingAWaitForEventRecordsItsDeadline(t *testing.T) {
 // An awaited Event recorded during the wait takes `arrived` at once, and the deadline later
 // changes nothing: the timeout's job finds the Enrollment moved on.
 func TestAnAwaitedEventDuringTheWaitTakesArrivedAtOnce(t *testing.T) {
-	w := waitFor(t, "trial.started", []string{"order.created", "call.booked"}, nil)
-	c, runID := w.enroll(t, "trial.started")
+	w := waitOn(t, fixtures.AutomationRunWaitsForEitherID)
+	c, runID := w.contact, w.runID
 
 	w.clock.Advance(10 * time.Minute)
+	// test writes: the awaited order's arrival is the operation under test: it takes `arrived` at once
 	handStored(t, w.env, c.ID, "order.created", collected(c.ID, "order.created", w.clock.Now(), nil))
 	onArrival := w.standsOn(t, runID)
 	w.clock.Advance(waitTimeout)
@@ -213,8 +210,8 @@ func TestAnAwaitedEventDuringTheWaitTakesArrivedAtOnce(t *testing.T) {
 // With no awaited Event the Enrollment takes `timed_out` at the deadline. A restart that runs the
 // job before then neither moves the Enrollment nor computes its deadline again.
 func TestWithNoEventTheWaitTimesOutAtTheDeadlineAndNotBefore(t *testing.T) {
-	w := waitFor(t, "trial.started", []string{"order.created"}, nil)
-	_, runID := w.enroll(t, "trial.started")
+	w := waitOn(t, fixtures.AutomationRunWaitsForOrderID)
+	runID := w.runID
 	deadline := w.clock.Now().Add(waitTimeout)
 
 	w.clock.Advance(waitTimeout / 2)
@@ -238,41 +235,47 @@ func TestWithNoEventTheWaitTimesOutAtTheDeadlineAndNotBefore(t *testing.T) {
 // (ADR 0132) each leave the Enrollment waiting, and it times out.
 func TestEventsThatDoNotCountLeaveTheEnrollmentWaiting(t *testing.T) {
 	for name, c := range map[string]struct {
-		trigger, awaited string
-		record           func(t *testing.T, w waiting, contact *ent.Contact)
+		run    int64
+		record func(t *testing.T, w waiting, contact *ent.Contact)
 	}{
-		"occurred before it reached the step": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"occurred before it reached the step": {fixtures.AutomationRunWaitsForOrderID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
 			// It reached the Step a minute ago.
+			// test writes: the Event arriving after the Enrollment reached the Step, occurred before it, is the operation under test
 			handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now().Add(-2*time.Minute), nil))
 		}},
-		"its own triggering event": {"order.created", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"its own triggering event": {fixtures.AutomationRunWaitsForItsOwnTriggerID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
-			handLast(t, w.env, contact.ID, "order.created")
+			// test writes: the stored triggering Event handed to the Automations again is the operation under test
+			handLast(t, w.env, contact.ID, "waits_self_created")
 		}},
-		"a machine open": {"trial.started", systemevent.EmailOpened, func(t *testing.T, w waiting, contact *ent.Contact) {
+		"a machine open": {fixtures.AutomationRunWaitsForOpenID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
+			// test writes: the machine open's arrival is the operation under test
 			handStored(t, w.env, contact.ID, systemevent.EmailOpened, &events.EmailEngagement{
-				Action: systemevent.EmailOpened, WorkspaceID: fixtures.AcmeID, ContactID: contact.ID, Email: lo.FromPtr(contact.Email),
-				OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, Machine: true,
+				Action: systemevent.EmailOpened, WorkspaceID: fixtures.OrScenariosID, ContactID: contact.ID, Email: lo.FromPtr(contact.Email),
+				OutboundMessageID: fixtures.OutboundMessageOrScenariosAdaID, Machine: true,
 			})
 		}},
-		"loaded history": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"loaded history": {fixtures.AutomationRunWaitsForOrderID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
+			// test writes: the Event loaded as history is the operation under test
 			handStoredAs(t, w.env, contact.ID, "order.created", events.Backfill(), collected(contact.ID, "order.created", w.clock.Now(), nil))
 		}},
-		"brought by an import": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"brought by an import": {fixtures.AutomationRunWaitsForOrderID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
+			// test writes: the Event an import brings is the operation under test
 			handStoredAs(t, w.env, contact.ID, "order.created", events.Import(7), collected(contact.ID, "order.created", w.clock.Now(), nil))
 		}},
-		"written through an agent connection without mcp:send": {"trial.started", "order.created", func(t *testing.T, w waiting, contact *ent.Contact) {
+		"written through an agent connection without mcp:send": {fixtures.AutomationRunWaitsForOrderID, func(t *testing.T, w waiting, contact *ent.Contact) {
 			t.Helper()
+			// test writes: the Event written through the Agent connection is the operation under test
 			handSendLocked(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := waitFor(t, c.trigger, []string{c.awaited}, nil)
-			contact, runID := w.enroll(t, c.trigger)
+			w := waitOn(t, c.run)
+			contact, runID := w.contact, w.runID
 
 			w.clock.Advance(time.Minute)
 			c.record(t, w, contact)
@@ -300,12 +303,13 @@ func TestTheTimeoutFindsAnEventThatOccurredInTheWindowButWasRecordedLate(t *test
 		"after the deadline": {-time.Minute, func(w waiting) automationstep.ID { return w.timedOut }},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := waitFor(t, "trial.started", []string{"order.created"}, nil)
-			contact, runID := w.enroll(t, "trial.started")
+			w := waitOn(t, fixtures.AutomationRunWaitsForOrderID)
+			contact, runID := w.contact, w.runID
 			deadline := w.clock.Now().Add(waitTimeout)
 
 			w.clock.Set(deadline.Add(5 * time.Minute))
 			// Recorded, its trigger job not yet run.
+			// test writes: the Event recorded late, which the timeout's job finds, is the operation under test
 			require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(contact.ID, "order.created", deadline.Add(-c.occurredBeforeDeadline), nil)))
 			w.timeout(t, runID)
 
@@ -320,10 +324,11 @@ func TestTheTimeoutFindsAnEventThatOccurredInTheWindowButWasRecordedLate(t *test
 // recorded after the Enrollment left changes nothing either.
 func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 	t.Run("arrival first", func(t *testing.T) {
-		w := waitFor(t, "trial.started", []string{"order.created"}, nil)
-		contact, runID := w.enroll(t, "trial.started")
+		w := waitOn(t, fixtures.AutomationRunWaitsForOrderID)
+		contact, runID := w.contact, w.runID
 
 		w.clock.Advance(waitTimeout)
+		// test writes: the arrival racing the timeout is the operation under test
 		handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		w.timeout(t, runID)
 
@@ -334,11 +339,12 @@ func TestArrivalAndTheTimeoutMoveTheEnrollmentOnce(t *testing.T) {
 		assert.Equal(t, arrivedPath, taken)
 	})
 	t.Run("timeout first", func(t *testing.T) {
-		w := waitFor(t, "trial.started", []string{"order.created"}, nil)
-		contact, runID := w.enroll(t, "trial.started")
+		w := waitOn(t, fixtures.AutomationRunWaitsForOrderID)
+		contact, runID := w.contact, w.runID
 
 		w.clock.Advance(waitTimeout)
 		w.timeout(t, runID)
+		// test writes: the Event arriving after the timeout moved the Enrollment is the operation under test
 		handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
 		handLast(t, w.env, contact.ID, "order.created")
 
@@ -361,11 +367,11 @@ func TestAnEventMatchingAFilteredGoalAndTheWaitReachesTheGoal(t *testing.T) {
 		"pending": {"pending", automationrun.ProgressStateActive},
 	} {
 		t.Run(name, func(t *testing.T) {
-			goal := &eventmatcher.Matcher{Action: "order.created", Filter: propertyEq(t, "status", "paid")}
-			w := waitFor(t, "trial.started", []string{"order.created"}, goal)
-			contact, runID := w.enroll(t, "trial.started")
+			w := waitOn(t, fixtures.AutomationRunWaitsWithGoalID)
+			contact, runID := w.contact, w.runID
 
 			w.clock.Advance(time.Minute)
+			// test writes: the order's arrival, which matches the goal and the wait, is the operation under test
 			handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), map[string]any{"status": c.status}))
 
 			status := statusOf(t, w.env, runID)
@@ -387,21 +393,14 @@ func TestAnAwaitedEventWakesTheEnrollmentOfItsKeyOnly(t *testing.T) {
 		"no order":        {map[string]any{"total": 30}, map[string]string{"A": "arrived", "B": "arrived"}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := waitWith(t, orderPlaced, []string{orderPaid}, func(in *automations.CreateInput) {
-				in.Entry = automations.Entry{Policy: automationversion.EntryPolicyOnce, Key: new("order_id")}
-			})
-			contact := enrollable(t, w.env.DB.Scoped(fixtures.AcmeID), 0)
-			order(t, w.env, contact.ID, orderPlaced, w.clock.Now(), keyed("A"))
-			order(t, w.env, contact.ID, orderPlaced, w.clock.Now(), keyed("B"))
-			runs := runsOf(t, w.env, w.automationID, contact.ID)
-			keys := lo.Map(runs, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.KeyValue) })
-			require.ElementsMatch(t, []string{"A", "B"}, keys)
-			runByKey := lo.SliceToMap(runs, func(r *ent.AutomationRun) (string, int64) {
-				return lo.FromPtr(r.KeyValue), r.ID
-			})
+			// The fixtures hold the Contact's two Enrollments in the Automation, of the keys A and B.
+			w := waitOn(t, fixtures.AutomationRunWaitsKeyedAID)
+			contact := w.contact
+			runByKey := map[string]int64{"A": fixtures.AutomationRunWaitsKeyedAID, "B": fixtures.AutomationRunWaitsKeyedBID}
 
 			w.clock.Advance(time.Minute)
-			order(t, w.env, contact.ID, orderPaid, w.clock.Now(), c.paid)
+			// test writes: the awaited order's arrival carrying (or lacking) a key is the operation under test
+			order(t, w.env, contact.ID, waitsKeyedPaid, w.clock.Now(), c.paid)
 			w.clock.Advance(waitTimeout)
 			w.timeout(t, runByKey["A"])
 			w.timeout(t, runByKey["B"])
@@ -423,32 +422,24 @@ func TestAContactEnrolledAgainWaitsOnTheNewEnrollmentOnly(t *testing.T) {
 		"no purchase in the second wait": {func(*testing.T, waiting, int64) {}, "timed out"},
 		"a purchase in the second wait": {func(t *testing.T, w waiting, contactID int64) {
 			t.Helper()
+			// test writes: the purchase during the second wait is the operation under test
 			handStored(t, w.env, contactID, "order.created", collected(contactID, "order.created", w.clock.Now(), nil))
 		}, "arrived"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := waitWith(t, "trial.started", []string{"order.created"}, func(in *automations.CreateInput) {
-				in.Entry = automations.Entry{Policy: automationversion.EntryPolicyAgain}
-				in.ExitEvents = []eventmatcher.Matcher{{Action: "trial.cancelled"}}
-			})
-			contact, first := w.enroll(t, "trial.started")
-			w.clock.Advance(time.Minute)
-			handStored(t, w.env, contact.ID, "order.created", collected(contact.ID, "order.created", w.clock.Now(), nil))
-			w.clock.Advance(time.Minute)
-			handStored(t, w.env, contact.ID, "trial.cancelled", collected(contact.ID, "trial.cancelled", w.clock.Now(), nil))
-			// Past the Entry cooldown, an hour from the first Enrollment's beginning.
-			w.clock.Advance(time.Hour)
-			handStored(t, w.env, contact.ID, "trial.started", collected(contact.ID, "trial.started", w.clock.Now(), nil))
-			second, ok := lo.Find(runsOf(t, w.env, w.automationID, contact.ID), func(r *ent.AutomationRun) bool { return r.ID != first })
-			require.True(t, ok, "enrolled again")
+			// The fixtures hold the Contact's first Enrollment, which took `arrived` on an order three hours ago and
+			// was exited by waits_again_cancelled, and its second, which reached the Wait for event now.
+			w := waitOn(t, fixtures.AutomationRunWaitsAgainSecondID)
+			contact, first := w.contact, int64(fixtures.AutomationRunWaitsAgainFirstID)
+			second := w.runID
 			firstTook := w.outcome(t, first)
 
 			w.clock.Advance(time.Minute)
 			c.inTheSecondWait(t, w, contact.ID)
 			w.clock.Advance(waitTimeout)
-			w.timeout(t, second.ID)
+			w.timeout(t, second)
 
-			secondTook := w.outcome(t, second.ID)
+			secondTook := w.outcome(t, second)
 			assert.Equal(t, c.want, secondTook)
 			assert.Equal(t, "arrived", firstTook)
 			firstNow := w.outcome(t, first)

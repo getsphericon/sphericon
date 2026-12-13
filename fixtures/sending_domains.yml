@@ -299,3 +299,938 @@
   workspace_id: 20
   created_at: '{{daysAgo 80}}'
   updated_at: '{{daysAgo 10}}'
+# Postless and Lapsed: the Sending domains.
+- id: 900100 # fixture: SendingDomainPostless
+  domain: mail.postless.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400 # fixture: SendingDomainLapsed
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  verification_lost_at: '2026-01-02 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 900400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optin's verified Sending domain, the From of its Confirmation email.
+- id: 975050 # fixture: SendingDomainOptin
+  domain: mail.optin.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 975050
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+# Reach and Controlled: the Sending domains.
+- id: 904000 # fixture: SendingDomainReach
+  domain: mail.reach.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100 # fixture: SendingDomainControlled
+  domain: mail.controlled.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: the Sending domains.
+- id: 901000 # fixture: SendingDomainNobot
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen, Doomed and Razed: the Sending domains.
+- id: 902000 # fixture: SendingDomainFrozen
+  domain: mail.frozen.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100 # fixture: SendingDomainDoomed
+  domain: mail.doomed.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200 # fixture: SendingDomainRazed
+  domain: mail.razed.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch, Muted, Patient and Inflight: the Sending domains.
+- id: 903100 # fixture: SendingDomainDispatch
+  domain: mail.dispatch.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903200 # fixture: SendingDomainMuted
+  domain: mail.muted.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400 # fixture: SendingDomainPatient
+  domain: mail.patient.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903300 # fixture: SendingDomainInflight
+  domain: mail.inflight.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bygone's verified domain: the doctor leaves it out of its DKIM checks because the Workspace is deleted.
+- id: 960000 # fixture: SendingDomainBygone
+  domain: mail.bygone.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 960000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postmaster, Retired, Refused, Strained and Strict: the Sending domains.
+- id: 980020 # fixture: SendingDomainPostmaster
+  domain: mail.postmaster.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 980020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980030 # fixture: SendingDomainRetired
+  domain: mail.retired.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 980030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980040 # fixture: SendingDomainRefused
+  domain: mail.refused.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 980040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980050 # fixture: SendingDomainStrained
+  domain: mail.strained.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 980050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980090 # fixture: SendingDomainStrict
+  domain: mail.strict.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 980090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay through BcCap100: the Sending domains.
+- id: 920000 # fixture: SendingDomainBcRelay
+  domain: mail.bcrelay.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920001 # fixture: SendingDomainBcRelayNews
+  domain: news.bcrelay.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920200 # fixture: SendingDomainBcThrottle
+  domain: mail.bcthrottle.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920300 # fixture: SendingDomainBcPacer
+  domain: mail.bcpacer.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920400 # fixture: SendingDomainBcCap1
+  domain: mail.bccap1.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920420 # fixture: SendingDomainBcCap2
+  domain: mail.bccap2.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920440 # fixture: SendingDomainBcCap2Spent
+  domain: mail.bcbccap2spent.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920460 # fixture: SendingDomainBcCap3
+  domain: mail.bccap3.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920480 # fixture: SendingDomainBcCap100
+  domain: mail.bccap100.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced, Capped, Gone and Smuggler: the Sending domains.
+- id: 910100 # fixture: SendingDomainPaced
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200 # fixture: SendingDomainCapped
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400 # fixture: SendingDomainGoneA
+  domain: a.gone.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910401 # fixture: SendingDomainGoneB
+  domain: b.gone.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910402 # fixture: SendingDomainGoneCodebasics
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910600 # fixture: SendingDomainSmuggler
+  domain: mail.smuggler.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 910600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dmarc (workspace 950054): verified, its DMARC looked up a day ago and not found.
+- id: 950054 # fixture: SendingDomainDmarcMissing
+  domain: mail.dmarc.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  workspace_id: 950054
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+# KeyBreak (workspace 950055): the key of the second decrypts to text that is no PEM key. The first holds a sound
+# key, which verified_test.go overwrites with a value that is no ciphertext: the shared set cannot hold one, since
+# the re-encryption tests sweep every sealed column and stop on it.
+- id: 950055 # fixture: SendingDomainKeyNotSealed
+  domain: mail.keybreak.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 950055
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950056 # fixture: SendingDomainKeyNotPEM
+  domain: news.keybreak.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: '{{ encrypt "definitely not PEM" }}'
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 950055
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950062 # fixture: SendingDomainDomCap1
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950062
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950063 # fixture: SendingDomainDomCap2
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950063
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950064 # fixture: SendingDomainDomCap1Day2
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950064
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950065 # fixture: SendingDomainDomCap2Sec1
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950065
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950066 # fixture: SendingDomainDomNoCap
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950066
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950069 # fixture: SendingDomainDomRoute
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950069
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950090 # fixture: SendingDomainDomWindowOpen
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950090
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950091 # fixture: SendingDomainDomWindow820
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950091
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950092 # fixture: SendingDomainDomWindowLate
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950092
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 950093 # fixture: SendingDomainDomTelegram
+  domain: domtelegram.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950093
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+# DomOptIn: the verified Sending domain its default Integration sends from.
+- id: 950060 # fixture: SendingDomainDomOptIn
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 950060
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+# Ceiling through Historic: the Sending domains.
+- id: 946100 # fixture: SendingDomainCeiling
+  domain: mail.ceiling.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 946100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946200 # fixture: SendingDomainThrottled
+  domain: mail.throttled.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946300 # fixture: SendingDomainOvercap
+  domain: mail.overcap.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946900 # fixture: SendingDomainOddregion
+  domain: mail.oddregion.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 946900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947100 # fixture: SendingDomainCracked
+  domain: mail.cracked.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 947100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947801 # fixture: SendingDomainHolding
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 947800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947900 # fixture: SendingDomainHistoric
+  domain: mail.historic.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmSuspended: a verified Sending domain on codebasics.dev, which the test sender sends from.
+- id: 955200 # fixture: SendingDomainDmSuspended
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 955200
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+# SxCursor: two Sending domains (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorDomainA
+  domain: a.sxcursor.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: '{{ encrypt "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC6OeP7UhVMJVIH\njetvNSbLLobYp79zy1XfnvszKi9o0FJ8VmlRllvOsGSmSypz9rZGYVkHh+474Vbh\ntxebDeM38S8cq4+i27JJX1OxJZ0TMyOV6DgYbFUfcZ2cd+m/pLuUtDxYdlADSk3M\nqKov/oJQHwze8+C8itiCcbPxqto5L+OqLhSKICPUvNWlc1iuExmKCWY+udpi6YDR\nRwb2P/aPX00MLQ3W4Ja0SZ9SWx7nlURZIVX85o81KE+F1649H0CgigrRdeIe13Di\nTIOBzeWUdRvQoXO5G7tlmCFqkHpK+eU3Y4a7MkrKS1zcQiPr7oMRlkv3bL/MFLCL\nCImbAvxJAgMBAAECggEAEx3ofAcK+eY+X5lnZOL+TJ8F93Vv60OBORudQp024PH6\nt7oYpWgTnFoB+QqwDNezkjHB1Yq0D2hUVocouJFyRO7AtPcdH30hVhQft6iKcXs/\nUM8V/BbZ3aiYgwSRxasz2OHwLG4XzGCrMCJT1ymvp6kqVXRQWpZ/v5NLwzgUXwiR\nQucDr7tp4Gy2qkacqpyM/s2XllxR4cnyWfp5/lZsvmrre78mIfAOQwqfB8Wl5buS\nBaZhAE98mLm1vOFchl0o98s/oLAxvNsvCfHiS8HCYDboP2goeK8DpHy0RaejbQKn\ntnDeN2TyJHWdh/aVJ90HZEsxMH4JpYH7fsSOCbDq0QKBgQDhbJ4X/1iyBG40W8Vz\nID2zrsUp73ISwZ00qC/rM7SdNKeOI+ALRqI7t3nintHMvIMPCPGmOk4Jk8UyibIq\nh4QtpSyA9bk9AecYjHxTXP6qxnxpyiUALs88GUzVNgUpXvkann+2XlcOqi16krYc\nqlOGO0U0F0u6e7gwvM50pxkrsQKBgQDTfDMty76Rzq++t3tzjRLkBNg4Ls516fSY\nr6E/fQa9QHSimsii4NSnSal8v9bnFbOMfxMvQEl2fezc8wxe1UglZWYTHVJW/+/I\ndJmskFyOBUsL2EQXYlg+MN6C4I1sx6QqCGwTvjEwNZF7UL+vKvUZd/VvndVqYOKh\n9REOCq84GQKBgFUQ4vvVTQgoadnyQ6l1IjObISX5CMgRLhy/1w1fvqmQRCZ8XUCE\nEBaO3zzoh+1FugNDccUzvV0Z2VF/6q7n4rZC3W9wys092ZJG+WeP8T5KloppUNsn\nzuYz+e1/bCU3hLNJ2pHcOef7yhu2H2jj0Y8W8L9+hwJBS7mAljwpDnORAoGAMD42\n1o2RzWUexhzI9pUJ6CYKxNY4lsFl4Ka/2+HDdcyMTsOMXUt4dyjgluqUNWbH7JbY\nY4EAwRz8uXJgMgnpSU6WOGoJ7Hq50jp3C9xqoKMoeW0+Ky9t/dHcEHL1EAmCs2v0\na5SJV/wAUecbsvPTsZmhzXJtyrSLPnLPDyr0yZECgYBtcJCJ5OrK9JwYhplxCJ12\nmow/B8wRLKtg2qr0AxHg2Uv/DqmVIXST1P32JpiaPyQ9QQItpGbbTsa6baILa9CM\n5oJrdG8u2AiuDbg6wFfu4iIStS04ILAdmdFfZEkyCkx4VEPDYhdkP1s4i1j0NHJz\nzJHIZVw3u5GM7jUurm2osA==\n-----END PRIVATE KEY-----\n" }}'
+  dkim_public_key: 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujnj+1IVTCVSB43rbzUmyy6G2Ke/c8tV3577MyovaNBSfFZpUZZbzrBkpksqc/a2RmFZB4fuO+FW4bcXmw3jN/EvHKuPotuySV9TsSWdEzMjleg4GGxVH3GdnHfpv6S7lLQ8WHZQA0pNzKiqL/6CUB8M3vPgvIrYgnGz8araOS/jqi4UiiAj1LzVpXNYrhMZiglmPrnaYumA0UcG9j/2j19NDC0N1uCWtEmfUlse55VEWSFV/OaPNShPhdeuPR9AoIoK0XXiHtdw4kyDgc3llHUb0KFzuRu7ZZghapB6SvnlN2OGuzJKyktc3EIj6+6DEZZL92y/zBSwiwiJmwL8SQIDAQAB'
+  workspace_id: 944100
+  created_at: '{{daysAgo 25}}'
+  updated_at: '{{daysAgo 25}}'
+- id: 944102 # fixture: SxCursorDomainB
+  domain: b.sxcursor.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: '{{ encrypt "-----BEGIN PRIVATE KEY-----\nMIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQC6OeP7UhVMJVIH\njetvNSbLLobYp79zy1XfnvszKi9o0FJ8VmlRllvOsGSmSypz9rZGYVkHh+474Vbh\ntxebDeM38S8cq4+i27JJX1OxJZ0TMyOV6DgYbFUfcZ2cd+m/pLuUtDxYdlADSk3M\nqKov/oJQHwze8+C8itiCcbPxqto5L+OqLhSKICPUvNWlc1iuExmKCWY+udpi6YDR\nRwb2P/aPX00MLQ3W4Ja0SZ9SWx7nlURZIVX85o81KE+F1649H0CgigrRdeIe13Di\nTIOBzeWUdRvQoXO5G7tlmCFqkHpK+eU3Y4a7MkrKS1zcQiPr7oMRlkv3bL/MFLCL\nCImbAvxJAgMBAAECggEAEx3ofAcK+eY+X5lnZOL+TJ8F93Vv60OBORudQp024PH6\nt7oYpWgTnFoB+QqwDNezkjHB1Yq0D2hUVocouJFyRO7AtPcdH30hVhQft6iKcXs/\nUM8V/BbZ3aiYgwSRxasz2OHwLG4XzGCrMCJT1ymvp6kqVXRQWpZ/v5NLwzgUXwiR\nQucDr7tp4Gy2qkacqpyM/s2XllxR4cnyWfp5/lZsvmrre78mIfAOQwqfB8Wl5buS\nBaZhAE98mLm1vOFchl0o98s/oLAxvNsvCfHiS8HCYDboP2goeK8DpHy0RaejbQKn\ntnDeN2TyJHWdh/aVJ90HZEsxMH4JpYH7fsSOCbDq0QKBgQDhbJ4X/1iyBG40W8Vz\nID2zrsUp73ISwZ00qC/rM7SdNKeOI+ALRqI7t3nintHMvIMPCPGmOk4Jk8UyibIq\nh4QtpSyA9bk9AecYjHxTXP6qxnxpyiUALs88GUzVNgUpXvkann+2XlcOqi16krYc\nqlOGO0U0F0u6e7gwvM50pxkrsQKBgQDTfDMty76Rzq++t3tzjRLkBNg4Ls516fSY\nr6E/fQa9QHSimsii4NSnSal8v9bnFbOMfxMvQEl2fezc8wxe1UglZWYTHVJW/+/I\ndJmskFyOBUsL2EQXYlg+MN6C4I1sx6QqCGwTvjEwNZF7UL+vKvUZd/VvndVqYOKh\n9REOCq84GQKBgFUQ4vvVTQgoadnyQ6l1IjObISX5CMgRLhy/1w1fvqmQRCZ8XUCE\nEBaO3zzoh+1FugNDccUzvV0Z2VF/6q7n4rZC3W9wys092ZJG+WeP8T5KloppUNsn\nzuYz+e1/bCU3hLNJ2pHcOef7yhu2H2jj0Y8W8L9+hwJBS7mAljwpDnORAoGAMD42\n1o2RzWUexhzI9pUJ6CYKxNY4lsFl4Ka/2+HDdcyMTsOMXUt4dyjgluqUNWbH7JbY\nY4EAwRz8uXJgMgnpSU6WOGoJ7Hq50jp3C9xqoKMoeW0+Ky9t/dHcEHL1EAmCs2v0\na5SJV/wAUecbsvPTsZmhzXJtyrSLPnLPDyr0yZECgYBtcJCJ5OrK9JwYhplxCJ12\nmow/B8wRLKtg2qr0AxHg2Uv/DqmVIXST1P32JpiaPyQ9QQItpGbbTsa6baILa9CM\n5oJrdG8u2AiuDbg6wFfu4iIStS04ILAdmdFfZEkyCkx4VEPDYhdkP1s4i1j0NHJz\nzJHIZVw3u5GM7jUurm2osA==\n-----END PRIVATE KEY-----\n" }}'
+  dkim_public_key: 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujnj+1IVTCVSB43rbzUmyy6G2Ke/c8tV3577MyovaNBSfFZpUZZbzrBkpksqc/a2RmFZB4fuO+FW4bcXmw3jN/EvHKuPotuySV9TsSWdEzMjleg4GGxVH3GdnHfpv6S7lLQ8WHZQA0pNzKiqL/6CUB8M3vPgvIrYgnGz8araOS/jqi4UiiAj1LzVpXNYrhMZiglmPrnaYumA0UcG9j/2j19NDC0N1uCWtEmfUlse55VEWSFV/OaPNShPhdeuPR9AoIoK0XXiHtdw4kyDgc3llHUb0KFzuRu7ZZghapB6SvnlN2OGuzJKyktc3EIj6+6DEZZL92y/zBSwiwiJmwL8SQIDAQAB'
+  workspace_id: 944100
+  created_at: '{{daysAgo 24}}'
+  updated_at: '{{daysAgo 24}}'
+# InRazedAll: its sending domains rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+  domain: 'mail.acme.com'
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: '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'
+  dkim_public_key: 'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAujnj+1IVTCVSB43rbzUmyy6G2Ke/c8tV3577MyovaNBSfFZpUZZbzrBkpksqc/a2RmFZB4fuO+FW4bcXmw3jN/EvHKuPotuySV9TsSWdEzMjleg4GGxVH3GdnHfpv6S7lLQ8WHZQA0pNzKiqL/6CUB8M3vPgvIrYgnGz8araOS/jqi4UiiAj1LzVpXNYrhMZiglmPrnaYumA0UcG9j/2j19NDC0N1uCWtEmfUlse55VEWSFV/OaPNShPhdeuPR9AoIoK0XXiHtdw4kyDgc3llHUb0KFzuRu7ZZghapB6SvnlN2OGuzJKyktc3EIj6+6DEZZL92y/zBSwiwiJmwL8SQIDAQAB'
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 985000
+# JcDrained: the verified Sending domain the test sender sends from.
+- id: 928010 # fixture: SendingDomainJcDrained
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 928010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: the verified Sending domain the test sender sends from.
+- id: 928020 # fixture: SendingDomainJcSms
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRelayFrozen: the verified Sending domain of its default Integration.
+- id: 938060 # fixture: SendingDomainOrRelayFrozen
+  domain: mail.orrelayfrozen.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcTrack: its verified Sending domain.
+- id: 928200 # fixture: SendingDomainJcTrack
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcNoTrack: its verified Sending domain.
+- id: 928210 # fixture: SendingDomainJcNoTrack
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 928210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcAttention: its verified Sending domain, DMARC found.
+- id: 928220 # fixture: SendingDomainJcAttention
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 928220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the verified Sending domain of its default Integration, the From the test inbox's capturing sender signs with (codebasics.dev, as in Acme's).
+- id: 938200 # fixture: SendingDomainOrScenarios
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtAttnHeld: a verified Sending domain on codebasics.dev, which the test sender sends from.
+- id: 919100 # fixture: SendingDomainJtAttnHeld
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 919100
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+
+# JtNoDmarc: its verified Sending domain, DMARC checked and not found.
+- id: 919200 # fixture: SendingDomainJtNoDmarc
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 919200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: a verified Sending domain on codebasics.dev, which the test sender sends from.
+- id: 919400 # fixture: SendingDomainJtTelegram
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 20}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 19}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 1}}'
+# SqConfirmer's verified Sending domain, the From of its confirmation email and of its default Integration.
+- id: 974030 # fixture: SendingDomainSqConfirmer
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeHeld: the verified Sending domain the test sender sends from.
+- id: 913000 # fixture: SendingDomainJeHeld
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 913000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeDated: the verified Sending domain the test sender sends from.
+- id: 913020 # fixture: SendingDomainJeDated
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeNewYork: the verified Sending domain the test sender sends from.
+- id: 913030 # fixture: SendingDomainJeNewYork
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeBerlin: the verified Sending domain the test sender sends from.
+- id: 913040 # fixture: SendingDomainJeBerlin
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 913040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWaitUntil: the verified Sending domain the test sender sends from.
+- id: 922000 # fixture: SendingDomainJlWaitUntil
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 922000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgBob: a verified Sending domain on codebasics.dev, which the test sender sends from.
+- id: 922101 # fixture: SendingDomainJlTgBob
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

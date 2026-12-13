@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -27,32 +26,22 @@ import (
 // Event carrying the property acts on the Enrollment of its value only.
 
 const (
-	// orderPlaced starts the Automation keyedAutomation makes, orderCancelled exits it and
-	// orderPaid reaches its goal.
-	orderPlaced    = "order.placed"
-	orderCancelled = "order.cancelled"
-	orderPaid      = "order.paid"
+	// orderPlaced starts the Automation keyedAutomation gives under `once`, orderCancelled exits it and
+	// orderPaid reaches its goal; the againOrder ones are those of the Automation under `again`.
+	orderPlaced    = "keyed_order_placed"
+	orderCancelled = "keyed_order_cancelled"
+	orderPaid      = "keyed_order_paid"
+
+	againOrderPlaced    = "keyed_again_placed"
+	againOrderCancelled = "keyed_again_cancelled"
+	againOrderPaid      = "keyed_again_paid"
 )
 
-// keyedAutomation creates and publishes an Automation keyed by order_id under the Entry policy:
-// orderPlaced enrolls, orderCancelled exits, orderPaid reaches the goal, and its one Step, a
-// month's wait, keeps an Enrollment active until then.
-func keyedAutomation(t *testing.T, env *testhelper.TestEnv, policy automationversion.EntryPolicy) int64 {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	created, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Post-purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}},
-		Entry:      automations.Entry{Policy: policy, Key: new("order_id")},
-		ExitEvents: []eventmatcher.Matcher{{Action: orderCancelled}},
-		GoalEvent:  &eventmatcher.Matcher{Action: orderPaid},
-		Steps:      new(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 30 * 24 * 3600}))),
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
-	require.NoError(t, err)
-	return created.ID
+// keyedAutomation is the fixture Automation keyed by order_id under the Entry policy: orderPlaced
+// enrolls, orderCancelled exits, orderPaid reaches the goal, and its one Step, a month's wait, keeps
+// an Enrollment active until then. Under `again` its Events are the againOrder ones.
+func keyedAutomation(policy automationversion.EntryPolicy) int64 {
+	return lo.Ternary[int64](policy == automationversion.EntryPolicyAgain, fixtures.AutomationKeyedAgainID, fixtures.AutomationKeyedOnceID)
 }
 
 // order hands the Automations a stored Event of the action for the Contact, occurred at, whose
@@ -93,8 +82,8 @@ func reasonsOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 // A triggering Event without the key's property enrolls no one and records `no_enrollment_key`.
 func TestAnEventWithoutTheKeyPropertyRecordsNoEnrollmentKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 
 	order(t, env, c.ID, orderPlaced, moment(10), map[string]any{"total": 30})
 
@@ -108,8 +97,8 @@ func TestAnEventWithoutTheKeyPropertyRecordsNoEnrollmentKey(t *testing.T) {
 // for A ends A's only, and a cancel without order_id ends every one left.
 func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
 	order(t, env, c.ID, orderPlaced, moment(35), keyed("C"))
@@ -132,8 +121,8 @@ func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 // A goal Event carrying the key reaches the goal of the Enrollment of its value only.
 func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
 
@@ -147,12 +136,12 @@ func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) 
 // the Contact in it, whatever its key value.
 func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
 
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), automationID, c.ID)
+	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 
 	require.NoError(t, err)
 	assert.True(t, exited)
@@ -164,8 +153,8 @@ func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 // does: the Entry policy counts per key value.
 func TestOnceCountsPerKeyValue(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderCancelled, moment(40), keyed("A"))
 
@@ -187,14 +176,14 @@ func TestOnceCountsPerKeyValue(t *testing.T) {
 // `again` the cooldown counts from the beginning of that order's previous Enrollment only.
 func TestTheActiveEnrollmentAndTheCooldownCountPerKeyValue(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyAgain)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
-	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
-	order(t, env, c.ID, orderPlaced, moment(45), keyed("A"))
-	order(t, env, c.ID, orderCancelled, moment(40), keyed("A"))
+	automationID := keyedAutomation(automationversion.EntryPolicyAgain)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
+	order(t, env, c.ID, againOrderPlaced, moment(50), keyed("A"))
+	order(t, env, c.ID, againOrderPlaced, moment(45), keyed("A"))
+	order(t, env, c.ID, againOrderCancelled, moment(40), keyed("A"))
 
-	order(t, env, c.ID, orderPlaced, moment(30), keyed("A"))
-	order(t, env, c.ID, orderPlaced, moment(29), keyed("B"))
+	order(t, env, c.ID, againOrderPlaced, moment(30), keyed("A"))
+	order(t, env, c.ID, againOrderPlaced, moment(29), keyed("B"))
 
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment, automationskippedentry.ReasonCooldown}, reasons)
@@ -206,8 +195,8 @@ func TestTheActiveEnrollmentAndTheCooldownCountPerKeyValue(t *testing.T) {
 // `enrollment_ceiling`.
 func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	for i := range 10 {
 		order(t, env, c.ID, orderPlaced, moment(100-i), keyed(i))
 	}
@@ -228,8 +217,8 @@ func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 // records `enrollment_ceiling`, and once a day has passed since they began a new order enrolls.
 func TestTheEleventhOrderBegunInADayRecordsTheCeiling(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	for i := range 10 {
 		order(t, env, c.ID, orderPlaced, moment(200-i), keyed(i))
 	}
@@ -253,8 +242,8 @@ func TestTheEleventhOrderBegunInADayRecordsTheCeiling(t *testing.T) {
 // whose ids a float would not tell apart run apart, and a cancel of one ends its own only.
 func TestANumericKeyIsKeptExactly(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed(int64(9007199254740993)))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed(int64(9007199254740992)))
 
@@ -271,8 +260,8 @@ func TestANumericKeyIsKeptExactly(t *testing.T) {
 // without the key would.
 func TestACancelOfAnotherOrderRecordedBeforeTheEntryDoesNotEndIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderCancelled, moment(30), keyed("A"))
 
@@ -297,7 +286,7 @@ func enrollOnStored(t *testing.T, env *testhelper.TestEnv, automationID, contact
 	t.Helper()
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.OrScenariosID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: *stored[len(stored)-1].SourceID})
 	require.NoError(t, err)
 	return made
@@ -307,12 +296,12 @@ func enrollOnStored(t *testing.T, env *testhelper.TestEnv, automationID, contact
 // Event with order_id makes the Enrollment of its value, one without records `no_enrollment_key`.
 func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	require.NoError(t, env.Publisher().Publish(t.Context(), collected(c.ID, "order.reviewed", moment(30), keyed("R"))))
-	made := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringDoneID, "order.reviewed")
+	made := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID, "order.reviewed")
 	require.NoError(t, env.Publisher().Publish(t.Context(), collected(c.ID, "order.reviewed", moment(20), nil)))
-	refused := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringPendingID, "order.reviewed")
+	refused := enrollOnStored(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosPendingID, "order.reviewed")
 
 	assert.Equal(t, automations.EnrollOnRuleResult{Enrolled: true}, made)
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonNoEnrollmentKey}, refused)
@@ -325,9 +314,9 @@ func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
 	revision := func() int64 { return testhelper.AutomationRevisionIn(ctx, t, s, automationID) }
 
 	rekeyed, err := m.Update(ctx, s, automationID, automations.UpdateInput{
@@ -358,15 +347,15 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 // Enrollment of the one Contact.
 func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := keyedAutomation(t, env, automationversion.EntryPolicyOnce)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := keyedAutomation(automationversion.EntryPolicyOnce)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	for i := range 10 {
 		order(t, env, c.ID, orderPlaced, moment(100-i), keyed(i))
 	}
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("eleventh"))
 	order(t, env, c.ID, orderPlaced, moment(40), nil)
 
-	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), automationID, automations.ReportPeriod7Days)
+	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportPeriod7Days)
 
 	require.NoError(t, err)
 	current := report.Results.Current

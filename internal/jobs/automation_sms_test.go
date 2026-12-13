@@ -20,15 +20,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -39,35 +36,11 @@ import (
 // text through the Twilio account the step names; a Contact with no phone, no Confirmation or an
 // SMS opt-out is skipped with its reason and the sequence goes on. Twilio is the fake REST API.
 
-// smsTrigger is the customer action the SMS Automations of these tests start on.
-const smsTrigger = "cart_abandoned"
-
-// smsAutomation creates and publishes an Automation triggered on smsTrigger that runs steps, and
-// returns its id.
-func smsAutomation(t *testing.T, env *testhelper.TestEnv, steps ...automationstep.Step) int64 {
+// confirmSMSIn records the Confirmation an API client of the fixture Workspace ws asserts for the number.
+func confirmSMSIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string) {
 	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	created, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Cart reminder", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: smsTrigger}}, ExitEvents: []eventmatcher.Matcher{}, Steps: new(automationstep.Root(steps...)),
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
-	require.NoError(t, err)
-	return created.ID
-}
-
-// smsStep is an SMS step through the connected account.
-func smsStep(account testhelper.TwilioAccount, text string) automationstep.Step {
-	id := testhelper.Key(account.Integration.ID)
-	return automationstep.New(automationstep.SMS{IntegrationID: &id, Text: text})
-}
-
-// confirmSMS records the Confirmation an API client asserts for the number.
-func confirmSMS(t *testing.T, env *testhelper.TestEnv, number string) {
-	t.Helper()
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite))
+	_, err := client.ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
 		Channel: externalapi.ConsentChannelSMS, Destination: number,
 		Wording: "Yes, text me offers from Acme. Reply STOP to opt out.", Source: "checkout form", Brand: "Acme",
 	}, externalapi.ConfirmationsCreateParams{})
@@ -105,26 +78,18 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 
 func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.Twilio.AddAccount()
-	service := env.Twilio.AddMessagingService(account)
-	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name:   siteapi.NewOptName("Acme service"),
-		Config: testhelper.SiteTwilio(account.SID, "", account.AuthToken, service),
-		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(account.AuthToken)),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	automationID := smsAutomation(t, env, smsStep(testhelper.TwilioAccount{Integration: row}, "Hello"))
-	confirmSMS(t, env, fixtures.ContactTexterPhone)
-	enrollVia(t, env, automationID, fixtures.ContactTexterID)
+	account := env.JcSmsServiceTwilio(t)
+	automationID := int64(fixtures.AutomationJcSmsHelloServiceID)
+	standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 
 	runSteps(t, env)
 
 	sent := env.Twilio.Messages()
 	textedTo := recipientsOf(sent)
-	require.Equal(t, []string{fixtures.ContactTexterPhone}, textedTo)
-	assert.Equal(t, service, sent[0].MessagingServiceSID)
+	require.Equal(t, []string{fixtures.ContactJcSmsTessPhone}, textedTo)
+	assert.Equal(t, testhelper.JcSmsMessagingServiceSID, sent[0].MessagingServiceSID)
 	assert.Empty(t, sent[0].From)
-	assert.Equal(t, row.HookUrl, sent[0].StatusCallback)
+	assert.Equal(t, account.Integration.HookUrl, sent[0].StatusCallback)
 }
 
 // An SMS step then a tag step (AutomationJobsSMSHiThenTag): a Contact with no phone (Bob), one whose

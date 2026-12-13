@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"errors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"net/http"
 	"strings"
 	"testing"
@@ -12,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -65,11 +65,9 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 // The report carries the reason a broadcast is held.
 func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, authorScopes...)
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(ctx)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnroutedID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: draftBroadcast})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastUnroutedNewsletterID)})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.HoldReasonWorkspaceSuspended, report.HoldReason.Value)
+	assert.Equal(t, externalapi.HoldReasonUnverifiedDomain, report.HoldReason.Value)
 }

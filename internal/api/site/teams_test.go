@@ -56,7 +56,7 @@ func TestSiteInvitationAcceptNewUser(t *testing.T) {
 	assert.Equal(t, "Acme", found.WorkspaceName)
 
 	err = c.SitePublicInvitationsAccept(ctx,
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("New Bie"), Password: siteapi.NewOptString("s3cret-pass")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("New Bie"), Password: siteapi.NewOptString("s3cret-pass"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
 	require.NoError(t, err)
 

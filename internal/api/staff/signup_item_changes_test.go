@@ -2,6 +2,7 @@ package staff_test
 
 import (
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -89,49 +90,47 @@ func (h *harness) askedKeys(t *testing.T) []siteapi.SignupItemKey {
 	return lo.Map(visible, func(it siteapi.SiteSignupItem, _ int) siteapi.SignupItemKey { return it.Key })
 }
 
-// allInEffect brings every fixture item into use: the sign-up form asks ServiceTerms, OperatorNews
-// and DataNotice, in that order, and PartnerOffers, which has no published version, is only listed.
-func (h *harness) allInEffect(t *testing.T) {
-	t.Helper()
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.PartnerOffersID)
+// namedIn is the keys that name one of the items, in their order: a test asserts the order of the
+// items it names, never the whole list of the Instance.
+func namedIn[K comparable](keys []K, named ...K) []K {
+	return lo.Filter(keys, func(key K, _ int) bool { return slices.Contains(named, key) })
 }
 
 func TestReorderingChangesTheOrderTheFormAsks(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.allInEffect(t)
 
 	list, err := reorder(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID), testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID))
 
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey}, listed)
-	asked := h.askedKeys(t)
+	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey},
+		namedIn(listed, fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.PartnerOffersKey))
+	asked := namedIn(h.askedKeys(t), fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey)
 	assert.Equal(t, []siteapi.SignupItemKey{fixtures.DataNoticeKey, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, asked)
 }
 
 func TestADeletedItemIsNotPartOfTheOrder(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	// DataNotice and PartnerOffers stay deleted, as the fixtures leave them.
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.OperatorNewsID)
+	id := func(i int64) staffapi.EntityId { return testhelper.EID[staffapi.EntityId](i) }
 
-	_, withDeleted := reorder(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID), testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
-	list, err := reorder(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
+	_, withDeleted := reorder(t, c, id(fixtures.OperatorNewsID), id(fixtures.RetiredOffersID), id(fixtures.DataNoticeID), id(fixtures.ServiceTermsID), id(fixtures.PartnerOffersID))
+	list, err := reorder(t, c, id(fixtures.OperatorNewsID), id(fixtures.ServiceTermsID), id(fixtures.DataNoticeID), id(fixtures.PartnerOffersID))
 
 	refused := refusedFields(t, withDeleted)
 	assert.Equal(t, []string{"/ids"}, refused, "a deleted item is not in the order")
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, listed)
-	asked := h.askedKeys(t)
-	assert.Equal(t, []siteapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey}, asked)
+	assert.Equal(t, []staffapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey},
+		namedIn(listed, fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey))
+	asked := namedIn(h.askedKeys(t), fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey)
+	assert.Equal(t, []siteapi.SignupItemKey{fixtures.OperatorNewsKey, fixtures.ServiceTermsKey, fixtures.DataNoticeKey}, asked)
 }
 
 func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.allInEffect(t)
 	every := []staffapi.EntityId{testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID), testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID)}
 	orders := map[string][]staffapi.EntityId{
 		"an item missing": every[1:],
@@ -140,6 +139,7 @@ func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
 		"no item":         {},
 	}
 
+	before := h.askedKeys(t)
 	for name, ids := range orders {
 		t.Run(name, func(t *testing.T) {
 			_, err := reorder(t, c, ids...)
@@ -147,7 +147,7 @@ func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
 			refused := refusedFields(t, err)
 			assert.Equal(t, []string{"/ids"}, refused)
 			asked := h.askedKeys(t)
-			assert.Equal(t, []siteapi.SignupItemKey{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey}, asked, "the order is unchanged")
+			assert.Equal(t, before, asked, "the order is unchanged")
 		})
 	}
 }
@@ -155,13 +155,14 @@ func TestAnOrderThatIsNotEveryItemOnceIsRefused(t *testing.T) {
 func TestRetitlingChangesTheTitleVisitorsSeeWithoutANewVersion(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
 	item := update(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("Terms of use")})
 
 	assert.EqualValues(t, "Terms of use", item.Title)
 	visible := h.visibleItems(t)
-	assert.Equal(t, []siteapi.SiteSignupItem{{Key: fixtures.ServiceTermsKey, Title: "Terms of use", Kind: siteapi.SignupItemKindRequiredAcceptance, Version: fixtures.ServiceTermsCurrentLabel}}, visible)
+	terms, asked := lo.Find(visible, func(it siteapi.SiteSignupItem) bool { return it.Key == fixtures.ServiceTermsKey })
+	require.True(t, asked, "the form still asks it")
+	assert.Equal(t, siteapi.SiteSignupItem{Key: fixtures.ServiceTermsKey, Title: "Terms of use", Kind: siteapi.SignupItemKindRequiredAcceptance, Version: fixtures.ServiceTermsCurrentLabel}, terms)
 	doc := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, "Terms of use", doc.Title)
 	listed := versions(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
@@ -171,7 +172,6 @@ func TestRetitlingChangesTheTitleVisitorsSeeWithoutANewVersion(t *testing.T) {
 func TestABlankTitleIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	before := h.visibleItems(t)
 
 	_, err := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("   ")})
@@ -185,15 +185,16 @@ func TestABlankTitleIsRefused(t *testing.T) {
 func TestADeletedItemLeavesTheFormItsPageAndTheListButKeepsItsVersionsAndAnswers(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.DataNoticeID)
 
 	deleted(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
 
 	asked := h.askedKeys(t)
-	assert.Equal(t, []siteapi.SignupItemKey{fixtures.DataNoticeKey}, asked)
+	assert.NotContains(t, asked, siteapi.SignupItemKey(fixtures.ServiceTermsKey))
+	assert.Contains(t, asked, siteapi.SignupItemKey(fixtures.DataNoticeKey))
 	testhelper.SiteRefusal(t, testhelper.ErrOf(h.publicDocument(t, fixtures.ServiceTermsKey)), http.StatusNotFound, "a deleted item has no public page")
 	consoleKeys := listedKeys(t, c)
-	assert.Equal(t, []staffapi.SignupItemKey{fixtures.DataNoticeKey}, consoleKeys, "the console no longer lists it")
+	assert.NotContains(t, consoleKeys, staffapi.SignupItemKey(fixtures.ServiceTermsKey), "the console no longer lists it")
+	assert.Contains(t, consoleKeys, staffapi.SignupItemKey(fixtures.DataNoticeKey))
 	item := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
 	assert.True(t, item.DiscardedAt.Set, "it is still read by id, deleted")
 	listed := versions(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
@@ -208,19 +209,18 @@ func TestADeletedItemLeavesTheFormItsPageAndTheListButKeepsItsVersionsAndAnswers
 func TestDeletingADeletedItemKeepsTheMomentItWasDeleted(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	before := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID))
+	before := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID))
 	require.True(t, before.DiscardedAt.Set, "the fixture item is deleted")
 
-	deleted(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID))
+	deleted(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID))
 
-	after := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID))
+	after := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID))
 	assert.Equal(t, before.DiscardedAt, after.DiscardedAt)
 }
 
 func TestTheMailingsConsentIsNotDeletedWhileItIsMarked(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.markMailings(t, fixtures.OperatorNewsID)
 
 	refused := deleteItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID))
 	kept := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID))
@@ -237,21 +237,21 @@ func TestTheMailingsConsentIsNotDeletedWhileItIsMarked(t *testing.T) {
 func TestADeletedItemCannotBeChanged(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	// ServiceTerms stays deleted, as the fixtures leave it.
+	// RetiredOffers is deleted in the fixtures.
 
-	_, retitled := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("Terms of use")})
-	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
-	_, drafted := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: "# Terms"}, staffapi.StaffSignupItemsSaveDraftParams{ID: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
-	_, published := c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignupItemsPublishParams{ID: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
+	_, retitled := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("Terms of use")})
+	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
+	_, drafted := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: "# Terms"}, staffapi.StaffSignupItemsSaveDraftParams{ID: testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID)})
+	_, published := c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignupItemsPublishParams{ID: testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID)})
 
 	testhelper.StaffRefusal(t, retitled, http.StatusNotFound)
 	testhelper.StaffRefusal(t, marked, http.StatusNotFound)
 	testhelper.StaffRefusal(t, drafted, http.StatusNotFound)
 	testhelper.StaffRefusal(t, published, http.StatusNotFound)
-	item := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
-	assert.EqualValues(t, "Terms of service", item.Title, "the title is unchanged")
-	listed := versions(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID))
-	assert.Equal(t, []staffapi.LegalDocumentLabel{fixtures.ServiceTermsCurrentLabel, fixtures.ServiceTermsStaleLabel}, labels(listed), "no version is published")
+	item := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID))
+	assert.EqualValues(t, "Offers we stopped", item.Title, "the title is unchanged")
+	listed := versions(t, c, testhelper.EID[staffapi.EntityId](fixtures.RetiredOffersID))
+	assert.Equal(t, []staffapi.LegalDocumentLabel{fixtures.RetiredOffersCurrentLabel}, labels(listed), "no version is published")
 }
 
 func TestTheVersionsAreListedLatestFirstWithWhoPublishedThem(t *testing.T) {

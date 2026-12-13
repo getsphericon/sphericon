@@ -452,3 +452,779 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# PostalGap, Postless, PostlessBare, PostlessSms and Lapsed: the Memberships.
+- id: 900000 # fixture: PostalGapPatMembership
+  source: creator
+  user_id: 900000
+  workspace_id: 900000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900100 # fixture: PostlessOwnerMembership
+  source: creator
+  user_id: 900100
+  workspace_id: 900100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900200 # fixture: PostlessBareOwnerMembership
+  source: creator
+  user_id: 900200
+  workspace_id: 900200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300 # fixture: PostlessSmsOwnerMembership
+  source: creator
+  user_id: 900300
+  workspace_id: 900300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400 # fixture: LapsedOwnerMembership
+  source: creator
+  user_id: 900400
+  workspace_id: 900400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tally, Mailroom, Quiet and Eventide: the Memberships.
+- id: 970000 # fixture: TallyTessMembership
+  source: creator
+  user_id: 970000
+  workspace_id: 970000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970001 # fixture: MailroomMiaMembership
+  source: creator
+  user_id: 970001
+  workspace_id: 970001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970002 # fixture: QuietQuinMembership
+  source: creator
+  user_id: 970002
+  workspace_id: 970002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970003 # fixture: EventideEvieMembership
+  source: creator
+  user_id: 970003
+  workspace_id: 970003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quota, Trail, Filing, Inboxes, Optin and Shopfront: the Memberships.
+- id: 975000 # fixture: QuotaQuinnMembership
+  source: creator
+  user_id: 975000
+  workspace_id: 975000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975010 # fixture: TrailTessMembership
+  source: creator
+  user_id: 975010
+  workspace_id: 975010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975011 # fixture: TrailMoeMembership
+  source: creator
+  user_id: 975011
+  workspace_id: 975010
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975020 # fixture: FilingFranMembership
+  source: creator
+  user_id: 975020
+  workspace_id: 975020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975040 # fixture: InboxesIvyMembership
+  source: creator
+  user_id: 975040
+  workspace_id: 975040
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975050 # fixture: OptinOlgaMembership
+  source: creator
+  user_id: 975050
+  workspace_id: 975050
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975060 # fixture: ShopfrontSheilaMembership
+  source: creator
+  user_id: 975060
+  workspace_id: 975060
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975061 # fixture: ShopfrontSamMembership
+  source: creator
+  user_id: 975061
+  workspace_id: 975060
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reach and Controlled: the Memberships.
+- id: 904000 # fixture: ReachOwnerMembership
+  source: creator
+  user_id: 904000
+  workspace_id: 904000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100 # fixture: ControlledOwnerMembership
+  source: creator
+  user_id: 904100
+  workspace_id: 904100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: the Memberships.
+- id: 901000 # fixture: NobotOwnerMembership
+  source: creator
+  user_id: 901000
+  workspace_id: 901000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen, Doomed, Razed, Fading and Thawing: the Memberships.
+- id: 902000 # fixture: FrozenOwnerMembership
+  source: creator
+  user_id: 902000
+  workspace_id: 902000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100 # fixture: DoomedOwnerMembership
+  source: creator
+  user_id: 902100
+  workspace_id: 902100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902101 # fixture: DoomedCoOwnerMembership
+  source: creator
+  user_id: 902101
+  workspace_id: 902100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200 # fixture: RazedOwnerMembership
+  source: creator
+  user_id: 902200
+  workspace_id: 902200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902600 # fixture: FadingOwnerMembership
+  source: creator
+  user_id: 902600
+  workspace_id: 902600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902700 # fixture: ThawingOwnerMembership
+  source: creator
+  user_id: 902700
+  workspace_id: 902700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch, Muted, Patient and Inflight: the Memberships.
+- id: 903100 # fixture: DispatchOwnerMembership
+  source: creator
+  user_id: 903100
+  workspace_id: 903100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903101 # fixture: DispatchMemberMembership
+  source: invitation
+  user_id: 903101
+  workspace_id: 903100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903200 # fixture: MutedOwnerMembership
+  source: creator
+  user_id: 903200
+  workspace_id: 903200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903201 # fixture: MutedMemberMembership
+  source: invitation
+  user_id: 903201
+  workspace_id: 903200
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400 # fixture: PatientOwnerMembership
+  source: creator
+  user_id: 903400
+  workspace_id: 903400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903300 # fixture: InflightOwnerMembership
+  source: creator
+  user_id: 903300
+  workspace_id: 903300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hooked: the Memberships.
+- id: 930201 # fixture: HookedOwnerMembership
+  source: creator
+  user_id: 930201
+  workspace_id: 930200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postmaster: the Memberships.
+- id: 980020 # fixture: PostmasterOwnerMembership
+  source: creator
+  user_id: 980020
+  workspace_id: 980020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced through Smuggler: the Memberships.
+- id: 910100 # fixture: PacedOwnerMembership
+  source: creator
+  user_id: 910100
+  workspace_id: 910100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300 # fixture: PacerOwnerMembership
+  source: creator
+  user_id: 910300
+  workspace_id: 910300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200 # fixture: CappedOwnerMembership
+  source: creator
+  user_id: 910200
+  workspace_id: 910200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400 # fixture: GoneOwnerMembership
+  source: creator
+  user_id: 910400
+  workspace_id: 910400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910500 # fixture: BerlinOwnerMembership
+  source: creator
+  user_id: 910500
+  workspace_id: 910500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910501 # fixture: KeysOwnerMembership
+  source: creator
+  user_id: 910501
+  workspace_id: 910501
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910600 # fixture: SmugglerOwnerMembership
+  source: creator
+  user_id: 910600
+  workspace_id: 910600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The rosters of DemotedAbe's and OwnedReese's Workspaces (see their Workspace rows).
+- id: 950030 # fixture: DemotedAbeHereMembership
+  source: invitation
+  user_id: 950030
+  workspace_id: 950030
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # fixture: DemotedAbeElsewhereMembership
+  source: invitation
+  user_id: 950030
+  workspace_id: 950031
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950032 # fixture: DemotedReeseHereMembership
+  source: invitation
+  user_id: 950031
+  workspace_id: 950030
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950033 # fixture: DemotedReeseElsewhereMembership
+  source: invitation
+  user_id: 950031
+  workspace_id: 950031
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950034 # fixture: OwnedAbeHereMembership
+  source: invitation
+  user_id: 950032
+  workspace_id: 950032
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950035 # fixture: OwnedAbeElsewhereMembership
+  source: invitation
+  user_id: 950032
+  workspace_id: 950033
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950036 # fixture: OwnedReeseHereMembership
+  source: invitation
+  user_id: 950033
+  workspace_id: 950032
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950037 # fixture: OwnedReeseElsewhereMembership
+  source: invitation
+  user_id: 950033
+  workspace_id: 950033
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950080 # fixture: DomCap1OwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950062
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950100 # fixture: DomWindowOpenOwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950090
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950101 # fixture: DomWindow820OwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950091
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950102 # fixture: DomWindowLateOwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950092
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950103 # fixture: DomTelegramOwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 950093
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unrouted through Archiving: the Memberships.
+- id: 946000 # fixture: UnroutedOwnerMembership
+  source: creator
+  user_id: 946000
+  workspace_id: 946000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946100 # fixture: CeilingOwnerMembership
+  source: creator
+  user_id: 946100
+  workspace_id: 946100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946101 # fixture: CeilingMemberMembership
+  source: invitation
+  user_id: 946101
+  workspace_id: 946100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946200 # fixture: ThrottledOwnerMembership
+  source: creator
+  user_id: 946200
+  workspace_id: 946200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946300 # fixture: OvercapOwnerMembership
+  source: creator
+  user_id: 946300
+  workspace_id: 946300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946400 # fixture: AllowanceOwnerMembership
+  source: creator
+  user_id: 946400
+  workspace_id: 946400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946500 # fixture: MeteredOwnerMembership
+  source: creator
+  user_id: 946500
+  workspace_id: 946500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946700 # fixture: ExpiringOwnerMembership
+  source: creator
+  user_id: 946700
+  workspace_id: 946700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946800 # fixture: TokyoOwnerMembership
+  source: creator
+  user_id: 946800
+  workspace_id: 946800
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946900 # fixture: OddregionOwnerMembership
+  source: creator
+  user_id: 946900
+  workspace_id: 946900
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946960 # fixture: DualingOwnerMembership
+  source: creator
+  user_id: 946960
+  workspace_id: 946960
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946961 # fixture: DualingMemberMembership
+  source: invitation
+  user_id: 946961
+  workspace_id: 946960
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946990 # fixture: HollowOwnerMembership
+  source: creator
+  user_id: 946990
+  workspace_id: 946990
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947000 # fixture: MailedOwnerMembership
+  source: creator
+  user_id: 947000
+  workspace_id: 947000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947100 # fixture: CrackedOwnerMembership
+  source: creator
+  user_id: 947100
+  workspace_id: 947100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947200 # fixture: ForkingOwnerMembership
+  source: creator
+  user_id: 947200
+  workspace_id: 947200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947300 # fixture: ConfirmingOwnerMembership
+  source: creator
+  user_id: 947300
+  workspace_id: 947300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947400 # fixture: EnrollingOwnerMembership
+  source: creator
+  user_id: 947400
+  workspace_id: 947400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947500 # fixture: DeferringOwnerMembership
+  source: creator
+  user_id: 947500
+  workspace_id: 947500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947600 # fixture: SpentOwnerMembership
+  source: creator
+  user_id: 947600
+  workspace_id: 947600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947700 # fixture: UnsubscribingOwnerMembership
+  source: creator
+  user_id: 947700
+  workspace_id: 947700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947800 # fixture: HoldingOwnerMembership
+  source: creator
+  user_id: 947800
+  workspace_id: 947800
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947900 # fixture: HistoricOwnerMembership
+  source: creator
+  user_id: 947900
+  workspace_id: 947900
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947950 # fixture: ArchivingOwnerMembership
+  source: creator
+  user_id: 947950
+  workspace_id: 947950
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: DomCap1Owner as its owner, through whom env.FixtureTwilio reads the Workspace's fixture Twilio Integration (outboundmessages sms tests).
+- id: 955100 # fixture: DmTexterOwnerMembership
+  source: creator
+  user_id: 950080
+  workspace_id: 955100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxTokens: the owner's Membership.
+- id: 944200 # fixture: SxTokensOwnerMembership
+  source: creator
+  user_id: 944200
+  workspace_id: 944200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its memberships rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  role: 'owner'
+  source: 'creator'
+  user_id: 985000
+  workspace_id: 985000
+# Jc sms's owner.
+- id: 928020 # fixture: JcSmsOwnerMembership
+  source: creator
+  user_id: 928020
+  workspace_id: 928020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Jc window's owner.
+- id: 928030 # fixture: JcWindowOwnerMembership
+  source: creator
+  user_id: 928030
+  workspace_id: 928030
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Jc window auto's owner.
+- id: 928040 # fixture: JcWindowAutoOwnerMembership
+  source: creator
+  user_id: 928040
+  workspace_id: 928040
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Jc track's owner.
+- id: 928200 # fixture: JcTrackOwnerMembership
+  source: creator
+  user_id: 928200
+  workspace_id: 928200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Jc attention's owner.
+- id: 928220 # fixture: JcAttentionOwnerMembership
+  source: creator
+  user_id: 928220
+  workspace_id: 928220
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Jc cap's owner.
+- id: 928230 # fixture: JcCapOwnerMembership
+  source: creator
+  user_id: 928230
+  workspace_id: 928230
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtJoin's Owner and Member.
+- id: 919300 # fixture: JtJoinOwnerMembership
+  source: creator
+  user_id: 919300
+  workspace_id: 919300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919301 # fixture: JtJoinMemberMembership
+  source: creator
+  user_id: 919301
+  workspace_id: 919300
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram's Owner.
+- id: 919400 # fixture: JtTelegramOwnerMembership
+  source: creator
+  user_id: 919400
+  workspace_id: 919400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcPostlessObserved's Owner.
+- id: 919600 # fixture: JcPostlessObservedOwnerMembership
+  source: creator
+  user_id: 919600
+  workspace_id: 928000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqShopfrontYen, SqShopfrontNew and SqShopfrontTokyo: Sheila owns and Sam reads, as in Shopfront. SqTwilio, SqExportSource, SqConfirmer and SqLists: the Sq owner (and, in SqConfirmer, the Sq member).
+- id: 974000 # fixture: SqShopfrontYenSheilaMembership
+  source: creator
+  user_id: 975060
+  workspace_id: 974000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974001 # fixture: SqShopfrontYenSamMembership
+  source: creator
+  user_id: 975061
+  workspace_id: 974000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974002 # fixture: SqShopfrontNewSheilaMembership
+  source: creator
+  user_id: 975060
+  workspace_id: 974001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974003 # fixture: SqShopfrontNewSamMembership
+  source: creator
+  user_id: 975061
+  workspace_id: 974001
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974004 # fixture: SqShopfrontTokyoSheilaMembership
+  source: creator
+  user_id: 975060
+  workspace_id: 974002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974005 # fixture: SqShopfrontTokyoSamMembership
+  source: creator
+  user_id: 975061
+  workspace_id: 974002
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974010 # fixture: SqTwilioOwnerMembership
+  source: creator
+  user_id: 974000
+  workspace_id: 974010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974020 # fixture: SqExportSourceOwnerMembership
+  source: creator
+  user_id: 974000
+  workspace_id: 974020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974030 # fixture: SqConfirmerOwnerMembership
+  source: creator
+  user_id: 974000
+  workspace_id: 974030
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974031 # fixture: SqConfirmerMemberMembership
+  source: creator
+  user_id: 974001
+  workspace_id: 974030
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974040 # fixture: SqListsOwnerMembership
+  source: creator
+  user_id: 974000
+  workspace_id: 974040
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTelegram: the Owner's Membership of each JlTg Workspace.
+- id: 922101 # fixture: JlTgBobOwnerMembership
+  source: creator
+  user_id: 922100
+  workspace_id: 922101
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922110 # fixture: JlTgBothBotsOwnerMembership
+  source: creator
+  user_id: 922100
+  workspace_id: 922110
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922120 # fixture: JlTgCarolOwnerMembership
+  source: creator
+  user_id: 922100
+  workspace_id: 922120
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922130 # fixture: JlTgTwoChatsOwnerMembership
+  source: creator
+  user_id: 922100
+  workspace_id: 922130
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922140 # fixture: JlTgVisitorOwnerMembership
+  source: creator
+  user_id: 922100
+  workspace_id: 922140
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

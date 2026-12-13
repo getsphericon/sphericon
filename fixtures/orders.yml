@@ -182,3 +182,11 @@
   workspace_id: 1554
   created_at: '2026-03-10 10:00:00+00'
   updated_at: '2026-03-10 10:00:00+00'
+# InRazedAll: its orders rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+  order_id: 'fixture-order-1'
+  currency: 'USD'
+  contact_id: 985002
+  workspace_id: 985000

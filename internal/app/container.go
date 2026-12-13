@@ -338,10 +338,10 @@ type consentBus struct {
 	stops         *channelstop.Module
 }
 
-// deliveryClient is the outbound HTTP client of a Webhook endpoint's deliveries and test
+// DeliveryClient is the outbound HTTP client of a Webhook endpoint's deliveries and test
 // deliveries, a Rule's HTTP action and an Automation's HTTP step: one, so all of them reuse the
 // same connections to a host.
-type deliveryClient struct{ webhook.Doer }
+type DeliveryClient struct{ webhook.Doer }
 
 // externalAPI is the external (/api) ogen server; the MCP surface dispatches through it.
 type externalAPI struct{ http.Handler }
@@ -570,8 +570,8 @@ var infraPackage = do.Package(
 			do.MustInvoke[Clock](i),
 			throttle.WithRateLimits(do.MustInvoke[*config.Config](i).RateLimits)), nil
 	}),
-	do.Lazy(func(i do.Injector) (deliveryClient, error) {
-		return deliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
+	do.Lazy(func(i do.Injector) (DeliveryClient, error) {
+		return DeliveryClient{webhook.NewClientAllowing(webhook.DeliveryTimeout, do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
 	}),
 	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
 	// on the raw client, in this order, under its primary key.
@@ -1110,7 +1110,7 @@ var orchestrationPackage = do.Package(
 	// Webhooks, the one module of the test sends and of the delivery worker: the audit.entry rule
 	// asks the Edition whether the license is active.
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
-		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
 	// the operator set one.
@@ -1133,13 +1133,13 @@ var orchestrationPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
 		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
-			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
 		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
-			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.

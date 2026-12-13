@@ -17,6 +17,7 @@ func TestCreateOwnerRefusesAMalformedEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
+	// test writes: the refused CreateOwner is the operation under test
 	_, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "not-an-email", "Ada")
 
 	require.ErrorIs(t, err, validation.ErrEmailInvalid)
@@ -29,6 +30,7 @@ func TestCreateOwnerMakesTheUserAndReturnsItsOneTimePassword(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
+	// test writes: CreateOwner is the operation under test
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
 
 	require.NoError(t, err)
@@ -41,6 +43,7 @@ func TestCreateOwnerMakesTheUserAndReturnsItsOneTimePassword(t *testing.T) {
 func TestCreateOwnerOfATakenEmailIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the refused CreateOwner is the operation under test
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), fixtures.OwnerJohnEmail, "John")
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)
@@ -51,6 +54,7 @@ func TestCreateOwnerRefusesANameEmptyToTheEye(t *testing.T) {
 	env := testhelper.Setup(t)
 	acc := testhelper.Module[*users.Module](env)
 
+	// test writes: the refused CreateOwner is the operation under test
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "   ")
 
 	require.ErrorIs(t, err, validation.ErrUserNameRequired)

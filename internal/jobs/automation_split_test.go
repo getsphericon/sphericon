@@ -11,22 +11,15 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// splitTrigger is the action that enrolls the Automations of these tests.
-const splitTrigger = "split.entered"
 
 // The Split of these tests and its paths. Its id is pinned: a Contact's draw at a Split is a hash
 // of the Contact's id, the Split's id and the Enrollment's ordinal (computed apart from the code
@@ -50,35 +43,14 @@ func fiftyFifty() automationstep.Step {
 	}}}
 }
 
-// publishedSplitting makes an Automation of Acme started by splitTrigger that enrolls a Contact
-// again once its Enrollment ended, with the root path's Steps, and publishes it.
-func publishedSplitting(t *testing.T, env *testhelper.TestEnv, steps ...automationstep.Step) *ent.Automation {
+// enterSplitAt hands the Contact's trigger of each fixture Automation, occurred at, to the Automations
+// of Acme.
+func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at time.Time, automationIDs ...int64) {
 	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	root := automationstep.Root(steps...)
-	a, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Splitting", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: splitTrigger}},
-		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain}, Steps: &root,
-	})
-	require.NoError(t, err)
-	a, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	return a
-}
-
-// enterSplitAt hands the Contact's splitTrigger, occurred at, to the Automations of Acme.
-func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at time.Time) {
-	t.Helper()
-	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: splitTrigger, OccurredAt: at}}
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
-}
-
-// onlyEnrollment is the one Enrollment of the Contact in the Automation.
-func onlyEnrollment(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
-	t.Helper()
-	return enrollmentOf(t, env, automationID, contactID)
+	for _, id := range automationIDs {
+		in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, id), OccurredAt: at}}
+		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	}
 }
 
 // sentBy is the subjects of the email the Enrollment sent.
@@ -93,12 +65,10 @@ func sentBy(t *testing.T, env *testhelper.TestEnv, runID int64) []string {
 // the Split's record keeps the path each took.
 func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	env := testhelper.Setup(t)
-	after := tagStep("after-split")
-	auto := publishedSplitting(t, env, fiftyFifty(), after)
-	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now())
-	enterSplitAt(t, env, fixtures.ContactBobID, time.Now())
-	alice := onlyEnrollment(t, env, auto.ID, fixtures.ContactAliceID)
-	bob := onlyEnrollment(t, env, auto.ID, fixtures.ContactBobID)
+	auto := int64(fixtures.AutomationJbSplitHoldoutID)
+	after := definitionOf(t, env, auto).Steps[1]
+	alice := standingOn(t, env, auto, fixtures.ContactAliceID)
+	bob := standingOn(t, env, auto, fixtures.ContactBobID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
@@ -126,19 +96,20 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 // Enrollment takes the variant in both Automations; her second takes the holdout.
 func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	auto := publishedSplitting(t, env, fiftyFifty())
-	twin := publishedSplitting(t, env, fiftyFifty())
+	auto, twin := int64(fixtures.AutomationJbSplitFiftyFiftyID), int64(fixtures.AutomationJbSplitTwinID)
 	// Its Steps hold no wait: they run on the wall clock, so the first Enrollment ends before the
 	// second begins.
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), time.Now)
-	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now().Add(-2*time.Hour))
+	// test writes: Alice's two entries are the operation under test: each Enrollment draws on its own ordinal, and the second draws again.
+	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now().Add(-2*time.Hour), auto, twin)
 	env.RunQueuedSteps(t, stepper)
 
-	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now())
+	// test writes: Alice's second entry, a new Enrollment of ordinal 2, is the operation under test (see the first above).
+	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now(), auto, twin)
 	env.RunQueuedSteps(t, stepper)
 
-	runs := byOrdinalOf(t, env, auto.ID, fixtures.ContactAliceID)
-	twinRuns := byOrdinalOf(t, env, twin.ID, fixtures.ContactAliceID)
+	runs := byOrdinalOf(t, env, auto, fixtures.ContactAliceID)
+	twinRuns := byOrdinalOf(t, env, twin, fixtures.ContactAliceID)
 	ordinalsOf := func(rs []*ent.AutomationRun) []int {
 		return lo.Map(rs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
 	}
@@ -156,9 +127,9 @@ func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 	assert.Empty(t, secondSent)
 }
 
-// A date-triggered Split case (ADR 0126): an Instance whose clock the test moves, Alice born on 14
-// March in Acme's zone (UTC, as she has none), and the Step execution that runs her Steps on that
-// clock.
+// A date-triggered Split case (ADR 0126): an Instance whose clock the test moves, Gwen of JeDated
+// (born on 14 March 1990, with no zone: UTC like her Workspace), and the Step execution that runs her
+// Steps on that clock. Her id is what the draws below are computed for.
 type datedSplit struct {
 	t       *testing.T
 	env     *testhelper.TestEnv
@@ -170,28 +141,23 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 	t.Helper()
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
-	require.NoError(t, err)
-	_, err = testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
-		Revision: new(alice.Revision), Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
-	})
-	require.NoError(t, err)
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	return &datedSplit{t: t, env: env, clock: clock, stepper: stepper}
 }
 
-// publish makes an Automation of Acme on the date with the root path's Steps and publishes it at the
+// publish makes an Automation of JeDated on the date with the root path's Steps and publishes it at the
 // clock's now.
 func (c *datedSplit) publish(d datetrigger.Date, steps ...automationstep.Step) int64 {
 	c.t.Helper()
 	ctx := c.t.Context()
-	acme := c.env.DB.Scoped(fixtures.AcmeID)
+	dated := c.env.DB.Scoped(fixtures.JeDatedID)
 	m := testhelper.Module[*automations.Module](c.env)
 	root := automationstep.Root(steps...)
-	created, err := m.Create(ctx, acme, automations.CreateInput{Name: "Birthday split", Trigger: automations.DateTrigger{Date: d}, Steps: &root})
+	// test writes: the moment a date-triggered Automation is published decides which occurrences it enrolls for (ADR 0126), and the tests
+	// publish at the clock's now, one of them a twin after the first Enrollments: the publication is the operation under test.
+	created, err := m.Create(ctx, dated, automations.CreateInput{Name: "Birthday split", Trigger: automations.DateTrigger{Date: d}, Steps: &root})
 	require.NoError(c.t, err)
-	_, err = m.Publish(ctx, acme, created.ID, testhelper.AutomationRevisionIn(ctx, c.t, acme, created.ID))
+	_, err = m.Publish(ctx, dated, created.ID, testhelper.AutomationRevisionIn(ctx, c.t, dated, created.ID))
 	require.NoError(c.t, err)
 	return created.ID
 }
@@ -206,10 +172,10 @@ func (c *datedSplit) tickAt(now time.Time) {
 	c.env.RunQueuedSteps(c.t, c.stepper)
 }
 
-// pathsOf is the path Alice's Enrollments in the Automation took at the Split, the first first.
+// pathsOf is the path Gwen's Enrollments in the Automation took at the Split, the first first.
 func (c *datedSplit) pathsOf(automationID int64, splitID automationstep.ID) []automationstep.ID {
 	c.t.Helper()
-	runs := byOrdinalOf(c.t, c.env, automationID, fixtures.ContactAliceID)
+	runs := byOrdinalOf(c.t, c.env, automationID, fixtures.ContactJeDatedGwenID)
 	return lo.Map(runs, func(r *ent.AutomationRun, _ int) automationstep.ID {
 		return tookPath(recordOf(c.t, c.env, r.ID, splitID))
 	})
@@ -221,10 +187,10 @@ func yearlyBirthday() datetrigger.Date {
 }
 
 // A Split in a yearly date-triggered Automation draws on the anniversary year in place of the
-// ordinal (ADR 0126): at the pinned Split Alice draws 65 for 2030, the holdout, and 18 for 2031, the
-// variant, where her first and second Enrollments' ordinals would draw 39 and 91 (shasum). A twin
-// Automation published after her 2030 birthday enrolls her first in 2031, at ordinal 1, and its draw
-// for the same year lands on the same path.
+// ordinal (ADR 0126): at the pinned Split Gwen draws 64 for 2030, the holdout, and 31 for 2031, the
+// variant, where her first and second Enrollments' ordinals would draw 7 and 32 (shasum, apart from
+// the code). A twin Automation published after her 2030 birthday enrolls her first in 2031, at
+// ordinal 1, and its draw for the same year lands on the same path.
 func TestASplitInADateTriggeredAutomationDrawsAgainEachYear(t *testing.T) {
 	c := newDatedSplit(t, time.Date(2030, time.March, 1, 12, 0, 0, 0, time.UTC))
 	auto := c.publish(yearlyBirthday(), fiftyFifty())
@@ -240,30 +206,16 @@ func TestASplitInADateTriggeredAutomationDrawsAgainEachYear(t *testing.T) {
 	assert.Equal(t, []automationstep.ID{variantPathID}, twinPaths, "the same Contact and year draw the same path")
 }
 
-// onceSplitID is a Split's id at which Alice's draw for the ordinal 1 is 6, the variant, and for the
-// once mark 0 would be 98, the holdout (shasum).
-var onceSplitID = automationstep.MustParseID("5c1d0e2f-8a4b-4c3d-9e2f-000000000010")
-
-// A Split in a once date-triggered Automation draws on the Enrollment's ordinal (ADR 0126): Alice's
-// one Enrollment, on her `trial_ends_at`, takes the ordinal 1 and draws the variant.
+// A Split in a once date-triggered Automation draws on the Enrollment's ordinal (ADR 0126): Gwen's
+// one Enrollment, on her `trial_ends_at` (AutomationJeDatedOnceSplit, whose Split's id is the one
+// at which her draw for the ordinal 1 is 6, the variant, and for the once mark 0 would be 79,
+// the holdout (shasum)), takes the ordinal 1 and draws the variant.
 func TestASplitInAOnceDateTriggeredAutomationDrawsOnTheOrdinal(t *testing.T) {
 	c := newDatedSplit(t, time.Date(2030, time.March, 1, 12, 0, 0, 0, time.UTC))
-	alice, err := c.env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
-	require.NoError(t, err)
-	_, err = testhelper.Module[*contacts.Module](c.env).Update(t.Context(), c.env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
-		Revision: new(alice.Revision), CustomFields: patch.Set(map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2030-03-14T00:00:00Z"}),
-	})
-	require.NoError(t, err)
-	split := fiftyFifty()
-	split.ID = onceSplitID
-	trialEnds := datetrigger.Date{
-		Field:      datetrigger.Field{Kind: datetrigger.CustomField, Key: fixtures.CustomFieldAcmeTrialEndsAtKey},
-		Recurrence: localcalendar.Once, LocalTime: "10:00",
-	}
-	auto := c.publish(trialEnds, split)
+	split := definitionOf(t, c.env, fixtures.AutomationJeDatedOnceSplitID).Steps[0]
 
 	c.tickAt(time.Date(2030, time.March, 14, 10, 1, 0, 0, time.UTC))
 
-	paths := c.pathsOf(auto, onceSplitID)
+	paths := c.pathsOf(fixtures.AutomationJeDatedOnceSplitID, split.ID)
 	assert.Equal(t, []automationstep.ID{variantPathID}, paths)
 }

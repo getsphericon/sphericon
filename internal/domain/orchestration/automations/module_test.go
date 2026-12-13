@@ -30,6 +30,7 @@ func TestModuleIsConfinedToTheScopedWorkspace(t *testing.T) {
 	_, err = m.Archive(ctx, acme, fixtures.AutomationGlobexID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
 
+	// test writes: the Create under test: it stamps the Workspace of the scope on the new Automation
 	created, err := m.Create(ctx, acme, automations.CreateInput{Name: "New", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactCreated}}})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, created.WorkspaceID)

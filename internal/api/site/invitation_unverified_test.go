@@ -38,7 +38,7 @@ func TestAnInvitationToAnUnverifiedAddressIsLikeOneToANewAddress(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a password is required too")
 }
@@ -51,7 +51,7 @@ func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *
 	token := fixtures.InvitationAcmeVictimGmailToken // to the squatted address
 
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), Password: siteapi.NewOptString("victim-password-1")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), Password: siteapi.NewOptString("victim-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	require.NoError(t, err)
 
@@ -86,7 +86,7 @@ func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *
 			env := testhelper.Setup(t)
 
 			err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-				&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Invitee"), Password: siteapi.NewOptString("invitee-password-1")},
+				&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Invitee"), Password: siteapi.NewOptString("invitee-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
 				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 

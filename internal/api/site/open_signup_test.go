@@ -116,7 +116,8 @@ func TestTheFirstSignUpOfAnEmptyInstanceSucceedsWhateverTheSwitch(t *testing.T) 
 				env := testhelper.Setup(t, testhelper.WithMode(mode), testhelper.WithFirstRun())
 				setSignUpSwitch(t, env, open)
 
-				err := signUpAs(t, env, "first@example.com")
+				// The first run has no Sign-up items, so the form asks nothing and sends no answers.
+				err := trySignUpAnswering(t, env, "Grace Hopper", "first@example.com", formPassword, nil)
 
 				require.NoError(t, err)
 			})
@@ -136,6 +137,7 @@ func TestAnInvitationAcceptCreatesItsUserOnAClosedInstance(t *testing.T) {
 func TestAnOwnerMadeByCreateOwnerSignsInOnAClosedInstance(t *testing.T) {
 	env := selfHosted(t)
 
+	// test writes: CreateOwner is the operation under test: the Owner it makes signs in on a closed Instance
 	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
 	require.NoError(t, err)
 

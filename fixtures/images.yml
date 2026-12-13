@@ -28,3 +28,60 @@
   workspace_id: 1
   created_at: '{{daysAgo 7}}'
   updated_at: '{{daysAgo 7}}'
+# Razed: the images.
+- id: 902200 # fixture: ImageRazedBanner
+  membership_id: 902200
+  type: png
+  size: 69
+  key: 5c1d3e7f9a0b2c4d6e8f0a1b3c5d7e9f.png
+  url: http://localhost:3000/media/5c1d3e7f9a0b2c4d6e8f0a1b3c5d7e9f.png
+  workspace_id: 902200
+  created_at: '{{daysAgo 42}}'
+  updated_at: '{{daysAgo 42}}'
+# InRazedAll: its images rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000 # fixture: ImageInRazedAll
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+  type: 'png'
+  size: 69
+  key: 'inrazedall.4409e46050e88edd07ed96e789489bc3.png'
+  url: 'http://localhost:3000/media/4409e46050e88edd07ed96e789489bc3.png'
+  membership_id: 985000
+  workspace_id: 985000
+# SqLists: four Images of its owner, newest first as the library lists them; each stored file is images/<key>.
+- id: 974040 # fixture: ImageSqListsFirst
+  membership_id: 974040
+  type: png
+  size: 69
+  key: sqlistsfirst.4409e46050e88edd07ed96e789489bc3.png
+  url: http://localhost:3000/media/sqlistsfirst.4409e46050e88edd07ed96e789489bc3.png
+  workspace_id: 974040
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974041 # fixture: ImageSqListsSecond
+  membership_id: 974040
+  type: png
+  size: 69
+  key: sqlistssecond.4409e46050e88edd07ed96e789489bc3.png
+  url: http://localhost:3000/media/sqlistssecond.4409e46050e88edd07ed96e789489bc3.png
+  workspace_id: 974040
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 974042 # fixture: ImageSqListsThird
+  membership_id: 974040
+  type: png
+  size: 69
+  key: sqliststhird.4409e46050e88edd07ed96e789489bc3.png
+  url: http://localhost:3000/media/sqliststhird.4409e46050e88edd07ed96e789489bc3.png
+  workspace_id: 974040
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 974043 # fixture: ImageSqListsFourth
+  membership_id: 974040
+  type: png
+  size: 69
+  key: sqlistsfourth.4409e46050e88edd07ed96e789489bc3.png
+  url: http://localhost:3000/media/sqlistsfourth.4409e46050e88edd07ed96e789489bc3.png
+  workspace_id: 974040
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'

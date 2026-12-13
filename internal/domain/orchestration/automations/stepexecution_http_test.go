@@ -178,15 +178,8 @@ func TestHTTPExecutionRateLimitWaitsWithTheEnrollmentStillActive(t *testing.T) {
 
 func TestHTTPExecutionCancelsAnInvalidRenderedBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	version, err := s.AutomationVersion().Get(t.Context(), fixtures.AutomationHTTPExecutionVersionID)
-	require.NoError(t, err)
-	call := version.Steps.Steps[0].Payload.(automationstep.HTTP)
-	call.Body = `{"n": {{ first_name | default: 1 }}}`
-	version.Steps.Steps[0].Payload = call
-	err = s.AutomationVersion().UpdateOneID(version.ID).SetSteps(version.Steps).Exec(t.Context())
-	require.NoError(t, err)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	runID := int64(fixtures.AutomationRunHTTPInvalidBodyPendingID)
 
 	decision, err := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
@@ -305,14 +298,14 @@ func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
+// A queued attempt whose Enrollment is gone, as a Contact's Erasure leaves it (it deletes the Enrollment
+// by its cascading foreign key), does nothing: erasedRunID names no Enrollment.
 func TestHTTPExecutionIgnoresErasedWork(t *testing.T) {
+	const erasedRunID = 938999
 	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
+	runID := int64(erasedRunID)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	step := env.StepIDAt(t, runID, 0)
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Scoped(fixtures.AcmeID).Contact().DeleteOneID(fixtures.ContactAliceID).Exec(t.Context())
-	})
+	step := automationstep.MustParseID("01900000-0000-0000-0000-0000000e4a5e")
 
 	decision, err := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, httpResponse{status: http.StatusNotFound}, executionNow).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: step, Attempt: executionAttempt()})
 

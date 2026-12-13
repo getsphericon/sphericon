@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -21,63 +20,53 @@ import (
 func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 
-	ses := int64(fixtures.IntegrationAcmeSesID)
-	edited, err := m.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)),
-		Steps: steps(emailVia(nil), automationstep.Wait{Seconds: 60}, emailVia(&ses)),
-	})
-	require.NoError(t, err, "a draft may name a disabled Integration")
-	_, draft := versioneddefinition.LiveAndDraft(edited)
+	// The fixture Automation's draft names the default Integration in its first email step and the disabled one in its last.
+	id := int64(fixtures.AutomationOrScenariosDisabledDraftID)
+	before, err := m.Get(ctx, s, id)
+	require.NoError(t, err)
+	_, draft := versioneddefinition.LiveAndDraft(before)
 	require.NotNil(t, draft)
 
-	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
+	// test writes: the Publish under test: it arms every send step and is refused while one route cannot send
+	_, err = m.Publish(ctx, s, id, testhelper.AutomationRevisionIn(ctx, t, s, id))
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
-	after, err := m.Get(ctx, s, fixtures.AutomationHoldDemoID)
+	after, err := m.Get(ctx, s, id)
 	require.NoError(t, err)
 	live, kept := versioneddefinition.LiveAndDraft(after)
-	assert.Equal(t, int64(fixtures.AutomationHoldDemoVersionID), live.ID, "the live version is untouched")
+	assert.Equal(t, int64(fixtures.AutomationOrScenariosDisabledDraftVersionID), live.ID, "the live version is untouched")
 	assert.Equal(t, draft.ID, kept.ID, "the draft stays to be fixed")
 }
 
-// An Integration disabled after Publish does not stop the Automation (its sends are held), but
-// making it active again arms it anew: Publish without a draft is refused as well.
+// Fixtures: Resting's Automation, inactive and with no draft, sends through an Integration that was
+// disabled after it was published: making it active again arms it anew, and Publish is refused.
 func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.RestingID)
 	m := testhelper.Module[*automations.Module](env)
-	mailgun := int64(fixtures.IntegrationAcmeMailgunID)
-	_, err := m.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)), Steps: steps(emailVia(&mailgun))})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
-	require.NoError(t, err, "the Integration can send when it is published")
-	_, err = m.Deactivate(ctx, s, fixtures.AutomationHoldDemoID)
-	require.NoError(t, err)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(ctx)
 
-	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
+	_, err := m.Publish(ctx, s, fixtures.AutomationRestingHeldID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationRestingHeldID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
-	status := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationHoldDemoID).ActivityState
+	status := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationRestingHeldID).ActivityState
 	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 
 // An Automation with no send step sends through no Integration, so no route is asked and nothing
-// stops its Publish.
+// stops its Publish: AutomationRestingWaitOnlyDraft is a draft of Resting, whose only Integration is
+// disabled.
 func TestPublishWithoutASendStepDoesNotAskTheRoute(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.RestingID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Update(ctx, s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID)),
-		Steps: steps(automationstep.Wait{Seconds: 60}),
-	})
-	require.NoError(t, err)
 
-	published, err := m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
+	// test writes: the Publish under test: it arms no send Step, so it asks no route
+	published, err := m.Publish(ctx, s, fixtures.AutomationRestingWaitOnlyDraftID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationRestingWaitOnlyDraftID))
 
 	require.NoError(t, err)
 	_, draft := versioneddefinition.LiveAndDraft(published)

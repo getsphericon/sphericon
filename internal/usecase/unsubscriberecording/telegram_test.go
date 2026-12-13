@@ -1,7 +1,6 @@
 package unsubscriberecording_test
 
 import (
-	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -24,24 +23,22 @@ import (
 // and only the link's own Contact's names the Broadcast. The opt-out holds the link's Contact,
 // whichever Contact the user was Bound to first.
 func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t *testing.T) {
-	const user = 4111
 	env := testhelper.Setup(t)
-	env.BindTelegram(t, env.AcmeTelegram(t), fixtures.ContactAliceID, user, 900)
-	env.BindTelegram(t, env.AcmeSecondTelegram(t), fixtures.ContactBobID, user, 901)
+	first, linked := int64(fixtures.ContactJtTelegramUserFirstID), int64(fixtures.ContactJtTelegramUserLinkedID)
 	link := linktarget.Unsubscribe{
-		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(user),
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
+		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: fixtures.BindingJtTelegramUserLinkedDestination,
+		WorkspaceID: fixtures.JtTelegramID, ContactID: linked, BroadcastID: fixtures.BroadcastJtTelegramSentID,
 	}
 
-	err := testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), link)
+	err := testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.JtTelegramID), link)
 
 	require.NoError(t, err)
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
-	assert.Equal(t, int64(fixtures.ContactBobID), lo.FromPtr(optOut.ContactID), "the opt-out holds the link's Contact, though Alice was Bound first")
+	assert.Equal(t, linked, lo.FromPtr(optOut.ContactID), "the opt-out holds the link's Contact, though the user was Bound as the other first")
 	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
 	byContact := lo.KeyBy(unsubscribed, func(e *events.TelegramUnsubscribed) int64 { return e.ContactID })
-	require.ElementsMatch(t, []int64{fixtures.ContactAliceID, fixtures.ContactBobID}, lo.Keys(byContact))
-	assert.Equal(t, int64(fixtures.BroadcastArchivedID), byContact[fixtures.ContactBobID].BroadcastID, "the link's Contact's Event names its Broadcast")
-	assert.Zero(t, byContact[fixtures.ContactAliceID].BroadcastID, "another Contact's names none")
-	assert.Equal(t, events.UnsubscribedByLink, byContact[fixtures.ContactAliceID].Via)
+	require.ElementsMatch(t, []int64{first, linked}, lo.Keys(byContact))
+	assert.Equal(t, int64(fixtures.BroadcastJtTelegramSentID), byContact[linked].BroadcastID, "the link's Contact's Event names its Broadcast")
+	assert.Zero(t, byContact[first].BroadcastID, "another Contact's names none")
+	assert.Equal(t, events.UnsubscribedByLink, byContact[first].Via)
 }

@@ -98,3 +98,89 @@
   name_key: trial
   workspace_id: 60
   created_at: '2026-01-01 00:00:00'
+# Definitions (workspace 930100): the Tag each scenario of the Removal check tests names.
+- id: 930101 # fixture: TagDefinitionsBranch
+  name: branch-tag
+  name_key: branch-tag
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+- id: 930102 # fixture: TagDefinitionsTrigger
+  name: trigger-tag
+  name_key: trigger-tag
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+- id: 930103 # fixture: TagDefinitionsEnding
+  name: ending-tag
+  name_key: ending-tag
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+- id: 930104 # fixture: TagDefinitionsWait
+  name: wait-tag
+  name_key: wait-tag
+  workspace_id: 930100
+  created_at: '2026-01-01 00:00:00'
+# SxCursor: three Tags, two of them on SxCursorContactA (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorTagA
+  name: sxcursor-a
+  name_key: sxcursor-a
+  workspace_id: 944100
+  created_at: '{{daysAgo 15}}'
+- id: 944102 # fixture: SxCursorTagB
+  name: sxcursor-b
+  name_key: sxcursor-b
+  workspace_id: 944100
+  created_at: '{{daysAgo 14}}'
+- id: 944103 # fixture: SxCursorTagC
+  name: sxcursor-c
+  name_key: sxcursor-c
+  workspace_id: 944100
+  created_at: '{{daysAgo 13}}'
+# InRazedAll: its tags rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '{{now}}'
+  name: 'vip'
+  name_key: 'vip'
+  workspace_id: 985000
+# JcFlow: the Tags its Contacts hold, read by the conditions of its Branches.
+- id: 928110 # fixture: TagJcFlowBranchA
+  name: branch-a
+  name_key: branch-a
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+- id: 928111 # fixture: TagJcFlowBranchB
+  name: branch-b
+  name_key: branch-b
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+- id: 928112 # fixture: TagJcFlowNestX
+  name: nest-x
+  name_key: nest-x
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+- id: 928113 # fixture: TagJcFlowNestY
+  name: nest-y
+  name_key: nest-y
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+- id: 928114 # fixture: TagJcFlowEndsEarly
+  name: ends-early
+  name_key: ends-early
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+# JcTrack: the Tags its Contacts hold.
+- id: 928120
+  name: fork-first
+  name_key: fork-first
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+- id: 928121
+  name: fork-second
+  name_key: fork-second
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+- id: 928122
+  name: VIP
+  name_key: vip
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'

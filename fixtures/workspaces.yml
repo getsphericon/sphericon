@@ -1,7 +1,8 @@
 # Each Workspace has its standing in workspace_standing.yml (ADR 0168): a new one here takes a row
 # there.
-# Every Workspace has a postal address, so its marketing email can be armed (ADR 0156); a test of
-# the gate clears it first. Sandbox alone has none: it is a Workspace as its creation leaves it.
+# A Workspace has a postal address, so its marketing email can be armed (ADR 0156). Sandbox has none
+# because it is a Workspace as its creation leaves it; the Postless ones because their tests are the
+# gate's; the deleted ones and Shredder and Keeper because no test sends from them.
 - id: 1 # fixture: Acme
   revision: 1
   name: Acme
@@ -13,11 +14,11 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Anchor second tenant (Globex) — DO NOT change. It holds the minimal foreign rows
-# (ids 900+ in the other fixture files, all workspace_id 2; one per
-# workspace-mixin entity, so the scoped-client isolation test covers each) that cross-tenant
-# isolation tests assert are never visible to, or mutable by, workspace 1. It has
-# its own owner (OwnerJane, see memberships.yml), one non-default integration and one contact.
+# Anchor second tenant (Globex) — DO NOT change its anchor rows. It holds the foreign rows (ids 900+ in
+# the other fixture files, all workspace_id 2; at least one per workspace-mixin entity, so the
+# scoped-client isolation test covers each) that cross-tenant isolation tests assert are never visible
+# to, or mutable by, workspace 1. It has its own owner (OwnerJane, see memberships.yml), and the
+# scoped API tokens tests of another tenant use (api_tokens.yml).
 - id: 2 # fixture: Globex
   revision: 1
   name: Globex
@@ -91,8 +92,9 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Seventh tenant (Vandelay) - the abuse detector's subject (ADR 0026): two owners and two
-# verified Sending domains, with no traffic of its own; tests lay the Events down through ent.
+# Seventh tenant (Vandelay) - the abuse detector's subject (ADR 0026): two owners, two verified
+# Sending domains and the sends, bounces and complaints of its days in events.yml, which the detector
+# tests read.
 - id: 7 # fixture: Vandelay
   revision: 1
   name: Vandelay
@@ -649,8 +651,9 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Ouroboros: the cycle guard (ADR 0127). Automations whose Steps cause each other's Triggers, kept
-# off every other Workspace so that no other test's Tags or completions start them.
+# Ouroboros: the cycle guard (ADR 0127). UntagRing and TagRing, whose Steps cause each other's Triggers, kept
+# off every other Workspace so that no other test's Tags or completions start them. The other chains
+# of the guard each have a Workspace of their own (JcRingWait and the like), so a test starts from only its chain.
 - id: 1553 # fixture: Ouroboros
   revision: 1
   name: Ouroboros
@@ -703,5 +706,2445 @@
   postal_region: IL
   postal_postal_code: '62701'
   require_confirmed_opt_in: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PostalGap: an address saved before its country's layout asked for a postal code, so its code is
+# missing. The Workspace settings refuse an address like it; a rename sends it back as read.
+- id: 900000 # fixture: PostalGap
+  revision: 1
+  name: Postal Gap
+  collect_key: omck_test_postalgap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postless: no postal address, so an email Broadcast or Automation cannot be armed (ADR 0156); the
+# postal-address tests of the site and external APIs and of the broadcasts and automations modules
+# read it.
+- id: 900100 # fixture: Postless
+  revision: 1
+  name: Postless
+  collect_key: omck_test_postless_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PostlessBare: no postal address and nothing else of its own, for the test send of an email
+# Broadcast, which is refused without one (site postal_address_test).
+- id: 900200 # fixture: PostlessBare
+  revision: 1
+  name: PostlessBare
+  collect_key: omck_test_postlessbare_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PostlessSms: no postal address and a Twilio Integration: an SMS Broadcast or Automation needs none
+# (postal_address tests of the broadcasts and automations modules).
+- id: 900300 # fixture: PostlessSms
+  revision: 1
+  name: PostlessSms
+  collect_key: omck_test_postlesssms_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lapsed: an active Automation whose Integration's From sits on a Sending domain that lost its
+# verification (verified_from and automations_from tests, ADR 0233).
+- id: 900400 # fixture: Lapsed
+  revision: 1
+  name: Lapsed
+  collect_key: omck_test_lapsed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tally: a Workspace of its own for the figures of a Contacts snapshot, with the three Contacts of
+# TestContactsAreTheirTotal and no other row, so no test of another figure reads it.
+- id: 970000 # fixture: Tally
+  revision: 1
+  name: Tally
+  collect_key: omck_test_tally_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Mailroom, Quiet and Eventide: Workspaces of their own for the analytics reports of internal/usecase/analyticsreport,
+# so that each report figure counts only the rows of its Workspace (messages in Mailroom and Quiet, Events and links in Eventide).
+- id: 970001 # fixture: Mailroom
+  revision: 1
+  name: Mailroom
+  collect_key: omck_test_mailroom_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quiet: email and Telegram Integrations and no SMS one, with one email sent in the last 7 days and
+# three Automations (analyticsreport overview tests).
+- id: 970002 # fixture: Quiet
+  revision: 1
+  name: Quiet
+  collect_key: omck_test_quiet_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Eventide: the Events (and links) the analytics events and clicks reports count (analyticsreport
+# events_test and clicks_test).
+- id: 970003 # fixture: Eventide
+  revision: 1
+  name: Eventide
+  collect_key: omck_test_eventide_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quota: the sends of the last 24 hours that the Send cap and the Provider limit read, kept off Acme so
+# a send of another test's fixture never moves them (outbound_messages.yml).
+- id: 975000 # fixture: Quota
+  revision: 1
+  name: Quota
+  collect_key: omck_test_quota_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Trail: Audit: its log holds two entries of its own, so the audit tests that page and list it count them exactly.
+- id: 975010 # fixture: Trail
+  revision: 1
+  name: Trail
+  collect_key: omck_test_trail_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Filing: Audit filters: five entries that differ in every filterable column, for the filter, cursor and export tests.
+- id: 975020 # fixture: Filing
+  revision: 1
+  name: Filing
+  collect_key: omck_test_filing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Inboxes: Test inbox: two captured messages, a Transactional one (the newer) and a Broadcast one.
+- id: 975040 # fixture: Inboxes
+  revision: 1
+  name: Inboxes
+  collect_key: omck_test_inboxes_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optin: Confirmed opt-in: Contacts of every consent state that turning it on grandfathers or leaves out; its confirmation email is set up
+# on its verified Sending domain, so a test of the switch starts from it.
+- id: 975050 # fixture: Optin
+  revision: 1
+  name: Optin
+  collect_key: omck_test_optin_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  confirmation_from_email: hello@mail.optin.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Shopfront: Revenue: no Order yet, a shop sending order Events, an Owner and a Member reading the report; it reports in USD
+# from the start (its siblings SqShopfrontYen, SqShopfrontNew and SqShopfrontTokyo hold the other starts the revenue tests read).
+- id: 975060 # fixture: Shopfront
+  revision: 1
+  name: Shopfront
+  collect_key: omck_test_shopfront_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reach: reachable and unreachable Contacts whose figures the Broadcast audience preview and
+# scheduling count (broadcasts_audience_test, consent_test of the site API).
+- id: 904000 # fixture: Reach
+  revision: 1
+  name: Reach
+  collect_key: omck_test_reach_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Controlled: an open Control group period (control_group_periods.yml, ADR 0163) with a member
+# Contact and an outsider (eligibility control_group_test).
+- id: 904100 # fixture: Controlled
+  revision: 1
+  name: Controlled
+  collect_key: omck_test_controlled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erased: a Contact erased through its SMS number and then reimported, for the SMS erasure job tests
+# (internal/jobs sms_erasure_test).
+- id: 904200 # fixture: Erased
+  revision: 1
+  name: Erased
+  collect_key: omck_test_erased_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: a Telegram bot and no default Integration, for the Telegram Broadcast, Automation and
+# start-link tests.
+- id: 901000 # fixture: Nobot
+  revision: 1
+  name: Nobot
+  collect_key: omck_test_nobot_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen: suspended by Staff for an abuse report, for the tests of what a suspended Workspace
+# refuses (holds, outboundmessages and broadcasts delivery tests).
+- id: 902000 # fixture: Frozen
+  revision: 1
+  name: Frozen
+  collect_key: omck_test_frozen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Doomed: deleted a day ago, inside its window (ADR 0043), for the tests of what a deleted Workspace
+# refuses; env.RestoreDoomed restores it.
+- id: 902100 # fixture: Doomed
+  revision: 1
+  name: Doomed
+  collect_key: omck_test_doomed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Elder: deleted a day ago and older than Acme, so the oldest live Workspace is Acme
+# (identity/workspaces test).
+- id: 902400 # fixture: Elder
+  revision: 1
+  name: Elder
+  collect_key: omck_test_elder_collect_key
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2025-06-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenDoomed: suspended and deleted at once, where deletion outranks suspension (holds and
+# outboundmessages tests).
+- id: 902500 # fixture: FrozenDoomed
+  revision: 1
+  name: FrozenDoomed
+  collect_key: omck_test_frozendoomed_collect_key
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Razed: deleted 40 days ago, past its window, for the Workspace erasure and restore tests
+# (workspacedeletion, workspaceview, jobs).
+- id: 902200 # fixture: Razed
+  revision: 1
+  name: Razed
+  collect_key: omck_test_razed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  discarded_at: '{{daysAgo 40}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# RazedSecond: a second Workspace deleted 40 days ago, beside Razed (workspacesunchecked, event
+# journal and workspacedeletion tests).
+- id: 902300 # fixture: RazedSecond
+  revision: 1
+  name: RazedSecond
+  collect_key: omck_test_razedsecond_collect_key
+  discarded_at: '{{daysAgo 40}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DoomedHeld: deleted a day ago with a Staff Hold, so the holds list reports the pending deletion
+# beside it (workspaceoversight holds_test).
+- id: 902110 # fixture: DoomedHeld
+  revision: 1
+  name: DoomedHeld
+  collect_key: omck_test_doomedheld_collect_key
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Fading: a live Workspace that env.DeleteFading and env.RestoreFading take through the production
+# deletion and restore, for the tests of the live-to-deleted transition.
+- id: 902600 # fixture: Fading
+  revision: 1
+  name: Fading
+  collect_key: omck_test_fading_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Thawing: suspended, with a webhook endpoint subscribed to attention: the standing job test moves
+# the clock into its Staff hold (jobs attention_standing_test).
+- id: 902700 # fixture: Thawing
+  revision: 1
+  name: Thawing
+  collect_key: omck_test_thawing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch: Broadcasts delivered recipient by recipient, for the broadcast job, cancel and progress
+# tests (jobs broadcast_test, site broadcasts_cancel and broadcast_progress tests).
+- id: 903100 # fixture: Dispatch
+  revision: 1
+  name: Dispatch
+  collect_key: omck_test_dispatch_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Muted: a Broadcast whose recipient Alice is suppressed (broadcasts delivery_test).
+- id: 903200 # fixture: Muted
+  revision: 1
+  name: Muted
+  collect_key: omck_test_muted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Patient: a Recipient waiting for its Sending window, an Enrollment waiting for the Frequency cap
+# and a message Skipped for it, none of them trouble (ADR 0178; needsattentionreport
+# sendingrules_test).
+- id: 903400 # fixture: Patient
+  revision: 1
+  name: Patient
+  collect_key: omck_test_patient_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Inflight: a send in flight, claimed at FixturesNow, that the service usage list reports as not
+# final (workspaceoversight service_usage_test).
+- id: 903300 # fixture: Inflight
+  revision: 1
+  name: Inflight
+  collect_key: omck_test_inflight_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bygone: a deleted Workspace (ADR 0043), in its window, with a verified Sending domain and a sent message
+# on an origin the Instance left. The doctor's DKIM and sent-mail checks leave a deleted Workspace out
+# (internal/doctor TestADeletedWorkspaceIsLeftOutOfTheWorkspaceChecks); no other test reads it.
+- id: 960000 # fixture: Bygone
+  revision: 1
+  name: Bygone
+  collect_key: omck_test_bygone_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  discarded_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Definitions: the Tags and Custom fields the Automations of this Workspace name in a Trigger filter, a
+# Branch, an exit or a goal, one set for each scenario of the Removal check tests (removalcheck), so a
+# test names exactly the Automations of its own scenario. No other test counts its rows.
+- id: 930100 # fixture: Definitions
+  revision: 1
+  name: Definitions
+  collect_key: omck_test_definitions_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hooked: the Workspace of the Webhook endpoint pinned to an API version before the current one, which the
+# module only makes at the current version. No other test counts its rows.
+- id: 930200 # fixture: Hooked
+  revision: 1
+  name: Hooked
+  collect_key: omck_test_hooked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Silenced: suspended by the system, with an Automation whose provider stopped its Integration.
+- id: 930300 # fixture: Silenced
+  revision: 1
+  name: Silenced
+  collect_key: omck_test_silenced_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 1}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Resting: an inactive Automation whose Integration is disabled.
+- id: 930500 # fixture: Resting
+  revision: 1
+  name: Resting
+  collect_key: omck_test_resting_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# GothamUtc: Gotham's results again, in a Workspace whose time zone is UTC.
+- id: 930400 # fixture: GothamUtc
+  revision: 1
+  name: Gotham UTC
+  collect_key: omck_test_gothamutc_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: UTC
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Audit log retention (the auditlogretention tests): Shredder keeps its Audit log 7 days, Keeper 60
+# days, and ShredderDoomed keeps 7 days while in its deletion window (the prune leaves it). Each
+# has one Audit entry as old as Acme's (audit_entries.yml); Shredder also holds a closed Usage snapshot.
+- id: 980010 # fixture: Shredder
+  revision: 1
+  name: Shredder
+  collect_key: omck_test_shredder_collect_key
+  retention_days: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980011 # fixture: Keeper
+  revision: 1
+  name: Keeper
+  collect_key: omck_test_keeper_collect_key
+  retention_days: 60
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980012 # fixture: ShredderDoomed
+  revision: 1
+  name: ShredderDoomed
+  collect_key: omck_test_shredderdoomed_collect_key
+  retention_days: 7
+  discarded_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postmaster (the postal address race of workspaceview): its Owner PostmasterOwner can clear the postal address, or schedule the
+# one email draft BroadcastPostmaster, which is its only armed or armable row.
+- id: 980020 # fixture: Postmaster
+  revision: 1
+  name: Postmaster
+  collect_key: omck_test_postmaster_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Needs attention scenarios (the needsattentionreport tests), one Workspace each so a test's items are its own.
+# Retired: an active Automation sends through a relay Integration that was archived; an SMS Integration names no Preset.
+- id: 980030 # fixture: Retired
+  revision: 1
+  name: Retired
+  collect_key: omck_test_retired_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Refused: its default Integration was stopped by its provider (no start recorded), its relay had its credentials refused.
+- id: 980040 # fixture: Refused
+  revision: 1
+  name: Refused
+  collect_key: omck_test_refused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Strained: a Send cap of 1 and a Provider limit of 1 a day, both spent by two sends in the last 24 hours; its verified
+# Sending domain has no DMARC record.
+- id: 980050 # fixture: Strained
+  revision: 1
+  name: Strained
+  collect_key: omck_test_strained_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Noticing: three notices (a Webhook endpoint that was disabled three days ago, a Broadcast that failed a day ago and an
+# endpoint that disabled itself five hours ago), and a Broadcast that failed eight days ago and was edited since.
+- id: 980060 # fixture: Noticing
+  revision: 1
+  name: Noticing
+  collect_key: omck_test_noticing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Scheduled: a Send cap of 2 and two Broadcasts scheduled in the next hours to the same three Contacts.
+- id: 980070 # fixture: Scheduled
+  revision: 1
+  name: Scheduled
+  collect_key: omck_test_scheduled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Benched (the Subscribed people report): two Telegram bots, the first disabled; Bella is bound to it only, Cal to the second.
+- id: 980080 # fixture: Benched
+  revision: 1
+  name: Benched
+  collect_key: omck_test_benched_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Strict: not exempt from the abuse detector; its traffic of day 0 (see events.yml) is Kramerica's, over the freeze limit an hour ago
+# and clean after it, which the clearance test reads.
+- id: 980090 # fixture: Strict
+  revision: 1
+  name: Strict
+  collect_key: omck_test_strict_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Presetless (the no-Preset item of Needs attention): its enabled default email Integration names no Preset.
+- id: 980100 # fixture: Presetless
+  revision: 1
+  name: Presetless
+  collect_key: omck_test_presetless_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay: the Broadcasts of the delivery, plan, pacing and progress tests of the broadcasts module, in every state
+# they need already (the tests read them by name; the few that write one say in a `test writes:` reason that the write is the operation under test): drafts that name each Integration, a From
+# on an unverified domain or a template that cannot render; sending Broadcasts with their recipients placed.
+# It reports in euros, for the views test of a draft's figures. Kept off Acme so its audiences and lists stay.
+- id: 920000 # fixture: BcRelay
+  revision: 1
+  name: BcRelay
+  collect_key: omck_test_bcrelay_collect_key
+  reporting_currency: EUR
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcThrottle: a Workspace whose default Integration is limited to 1 per second, for the tests of a limit that
+# slows a send or a plan (deferral, a suppression or a backlog while paced) and of another Workspace's limit
+# that never paces BcRelay's. Alice, Carol and Liam can be mailed.
+- id: 920200 # fixture: BcThrottle
+  revision: 1
+  name: BcThrottle
+  collect_key: omck_test_bcthrottle_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcPacer: a Workspace whose default Integration is limited to 2 per second, for the tests of the pace and the
+# estimate that follow a Workspace's default. Alice, Carol and Liam can be mailed.
+- id: 920300 # fixture: BcPacer
+  revision: 1
+  name: BcPacer
+  collect_key: omck_test_bcpacer_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcCap1: a Send cap of 1 a day and a bucket full, with a sending Broadcast to three Contacts, all pending, for the
+# progress tests of a cap the recipients outgrow and of a stored cap a self-hosted instance ignores.
+- id: 920400 # fixture: BcCap1
+  revision: 1
+  name: BcCap1
+  collect_key: omck_test_bccap1_collect_key
+  send_cap: 1
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcCap2: a Send cap of 2 a day and a bucket full, with three sending Broadcasts to three Contacts each, all pending: one
+# under the default, one whose Integration (1 per second) was last scheduled an hour ago, one scheduled an hour ahead.
+- id: 920420 # fixture: BcCap2
+  revision: 1
+  name: BcCap2
+  collect_key: omck_test_bccap2_collect_key
+  send_cap: 2
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcCap2Spent: a Send cap of 2 a day whose bucket other sends emptied just now, with a sending Broadcast to three
+# Contacts, all pending, for the progress estimate that counts the cap already spent.
+- id: 920440 # fixture: BcCap2Spent
+  revision: 1
+  name: BcCap2Spent
+  collect_key: omck_test_bcbccap2spent_collect_key
+  send_cap: 2
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcCap3: a Send cap of 3 a day and a bucket full, with a sending Broadcast to three Contacts, all pending, whose
+# schedule an hour ahead outlasts the cap's room.
+- id: 920460 # fixture: BcCap3
+  revision: 1
+  name: BcCap3
+  collect_key: omck_test_bccap3_collect_key
+  send_cap: 3
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcCap100: a Send cap of 100 a day, a bucket that holds every recipient, with a sending Broadcast to three Contacts,
+# all pending, through an Integration limited to 1 per second and last scheduled an hour ago.
+- id: 920480 # fixture: BcCap100
+  revision: 1
+  name: BcCap100
+  collect_key: omck_test_bccap100_collect_key
+  send_cap: 100
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcSendcapOpen: two Broadcasts scheduled within the next day (in 2 and 3 hours) and one sending, none held, all to the same
+# three Contacts, for the Send cap item of Needs attention: the sending one's recipients, all pending, draw from the bucket first.
+- id: 920500 # fixture: BcSendcapOpen
+  revision: 1
+  name: BcSendcapOpen
+  collect_key: omck_test_bcsendcapopen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcSendcapHeld: two Broadcasts scheduled within the next day (in 2 and 3 hours) to the same three Contacts, the earlier
+# held for lack of an Integration, which takes nothing from the Send cap bucket while it is held.
+- id: 920520 # fixture: BcSendcapHeld
+  revision: 1
+  name: BcSendcapHeld
+  collect_key: omck_test_bcsendcapheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcWindowLA: four confirmed texters with Boston numbers, in New York's zone, but Ada, who lives in Los Angeles, for the
+# Sending window test of the moment the last recipient is reached. Its Sending window is 8:00 to 20:00 every day.
+- id: 920600 # fixture: BcWindowLA
+  revision: 1
+  name: BcWindowLA
+  collect_key: omck_test_bcwindowla_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcWindowBkk: four confirmed texters with Boston numbers, in New York's zone, but Ada, who lives in Bangkok, twelve hours from
+# it, whom no window of 8:00 to 20:00 holds, for the Sending window test of a recipient with no local time. Its Sending window is 8:00 to 20:00 every day.
+- id: 920620 # fixture: BcWindowBkk
+  revision: 1
+  name: BcWindowBkk
+  collect_key: omck_test_bcwindowbkk_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced: the Workspace the delivery pacing and rate limit tests of internal/jobs read (pacing_test.go,
+# ratelimit_test.go, broadcast_test.go, workers_test.go). Its default Integration is unlimited; three others name a
+# Provider limit of their own (2, 1 and 10000 a second) that a Broadcast or an Automation step names; its Send cap
+# is 3, one less than its four Contacts, which only a send that counts caps (Config.SendCaps) reads.
+- id: 910100 # fixture: Paced
+  revision: 1
+  name: Paced
+  collect_key: omck_test_paced_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pacer: the Workspace the Provider limit tests of the SMS and Telegram Broadcasts read (broadcast_sms_test.go,
+# broadcast_telegram_test.go): its Twilio account limits to 4 texts a second, its bot to 2 calls a second. Ada, Bea, Cyd and
+# Dot hold confirmed phones; Tia (two chats), Ben, Eve and Fay (Chatham, Ben with a 100 character first name) hold Bindings on the bot.
+- id: 910300 # fixture: Pacer
+  revision: 1
+  name: Pacer
+  collect_key: omck_test_pacer_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Capped: the Workspace the rate limit tests of internal/jobs read (ratelimit_test.go): its default Integration
+# lets one email through a second and its Send cap is one a day. Dan and Eli are its Contacts; the one Automation
+# (trigger capped_step) sends one email, and the draft Broadcast reaches both.
+- id: 910200 # fixture: Capped
+  revision: 1
+  name: Capped
+  collect_key: omck_test_capped_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Gone: the Workspace the tests of Integrations and Sending domains already in a state read (internal/jobs: integration_webhook,
+# send_quota, automation_send_steps, branches): a discarded bot, a discarded SES account, a disabled relay and an archived one,
+# two verified Sending domains a check finds gone, and the Automations and Runs through the relays.
+- id: 910400 # fixture: Gone
+  revision: 1
+  name: Gone
+  collect_key: omck_test_gone_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Berlin: a Two-factor requirement since 2025-06-01 and an owner (joined 2026-01-01) in the Europe/Berlin time zone, no Second factor:
+# TestSecondFactorReminderShowsTheDeadlineInTheUserTimeZone (internal/jobs) reads her reminder. Its grace ended long before the other tests' instants.
+- id: 910500 # fixture: Berlin
+  revision: 1
+  name: Berlin
+  collect_key: omck_test_berlin_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  second_factor_required_at: '2025-06-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Keys: a Two-factor requirement since 2026-06-01 12:00 and an owner who holds a Passkey and no Second factor:
+# TestAPasskeyHolderWithoutASecondFactorIsRemindedAndToldBothWaysOut (internal/jobs) reads her reminder.
+- id: 910501 # fixture: Keys
+  revision: 1
+  name: Keys
+  collect_key: omck_test_keys_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  second_factor_required_at: '2026-06-01 12:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Smuggler: a Workspace the abuse detector does not exempt, with 15% complaints at Yahoo-hosted addresses a hundred days ago (like Vandelay's day 3):
+# TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn (ee/jobs) makes its freeze fail. Vandelay has the same traffic at the same day, and is frozen all the same.
+- id: 910600 # fixture: Smuggler
+  revision: 1
+  name: Smuggler
+  collect_key: omck_test_smuggler_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Stuck: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (seven days of retention).
+- id: 910610 # fixture: Stuck
+  revision: 1
+  name: Stuck
+  collect_key: omck_test_stuck_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  retention_days: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sweeper: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (seven days of retention).
+- id: 910611 # fixture: Sweeper
+  revision: 1
+  name: Sweeper
+  collect_key: omck_test_sweeper_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  retention_days: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forgetter: a Workspace with an old Audit entry for the retention tick tests (ee/jobs) (the default retention, its entry carries the client).
+- id: 910612 # fixture: Forgetter
+  revision: 1
+  name: Forgetter
+  collect_key: omck_test_forgetter_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# WonkaTokyo: Wonka's twin in the Tokyo time zone, with one Contact whose seen_at is a bare date, for the
+# date leaf reading a value without an offset in the Workspace time zone (compare_test.go in condition).
+- id: 950000 # fixture: DomWonkaTokyo
+  revision: 1
+  name: DomWonkaTokyo
+  collect_key: omck_test_wonkatokyo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: Asia/Tokyo
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Overlap: a Destination both opted out of Broadcasts and suppressed, beside a clean one and a confirmed suppressed one
+# (states_test.go in eligibility, contactsexport_test.go in contactsexport).
+- id: 950010 # fixture: DomOverlap
+  revision: 1
+  name: DomOverlap
+  collect_key: omck_test_overlap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hashed: sms numbers whose refusals are kept under the number's hash (an erased Contact's, ADR 0021): an opt-out kept
+# only by the hash, one kept under both keys, a number suppressed and confirmed under both keys, and a confirmed
+# number with no refusal (states_test.go, eligibility_test.go in eligibility).
+- id: 950011 # fixture: DomHashed
+  revision: 1
+  name: DomHashed
+  collect_key: omck_test_hashed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats: Contacts with two Telegram chats each, one per way the chats can stand: suppressed, opted out or free
+# (channelstate_test.go, states_test.go in eligibility).
+- id: 950012 # fixture: DomChats
+  revision: 1
+  name: DomChats
+  collect_key: omck_test_chats_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BrokenOptOut: an opt-out whose kind and Automation disagree, which no write of the module makes (states_test.go in eligibility).
+# A read of this Workspace's Channel states fails on it.
+- id: 950013 # fixture: DomBrokenOptOut
+  revision: 1
+  name: DomBrokenOptOut
+  collect_key: omck_test_brokenoptout_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BrokenStamp: a consent stamp whose kind and Automation disagree, which no write of the module makes (states_test.go in
+# eligibility). A read of this Workspace's Channel states fails on it.
+- id: 950014 # fixture: DomBrokenStamp
+  revision: 1
+  name: DomBrokenStamp
+  collect_key: omck_test_brokenstamp_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Formulas: one Contact whose first name a spreadsheet would run as a formula (contactsexport_test.go).
+- id: 950015 # fixture: DomFormulas
+  revision: 1
+  name: DomFormulas
+  collect_key: omck_test_formulas_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Spelling: one Segment whose Condition a test saves again spelled otherwise (value_test.go in segments).
+- id: 950016 # fixture: DomSpelling
+  revision: 1
+  name: DomSpelling
+  collect_key: omck_test_spelling_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Warned: one Template whose text hides a zero-width space, which a write of its subject lints (emailtemplates_test.go).
+- id: 950017 # fixture: DomWarned
+  revision: 1
+  name: DomWarned
+  collect_key: omck_test_warned_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PaleKit: a Brand kit whose text is pale, for the lint that takes the Brand kit's style (emailtemplates_test.go).
+- id: 950018 # fixture: DomPaleKit
+  revision: 1
+  name: DomPaleKit
+  collect_key: omck_test_palekit_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DemotedAbeHere and DemotedAbeElsewhere: Reese is a member of both and has a Second factor; Abe, an admin of the first, is only a
+# member of the second, where he holds no right to reset it (reset_test.go in secondfactors).
+- id: 950030 # fixture: DomDemotedAbeHere
+  revision: 1
+  name: DomDemotedAbeHere
+  collect_key: omck_test_demotedabehere_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # fixture: DomDemotedAbeElsewhere
+  revision: 1
+  name: DomDemotedAbeElsewhere
+  collect_key: omck_test_demotedabeelsewhere_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OwnedReeseHere and OwnedReeseElsewhere: Abe is an admin of both, and Reese, a member of the first, is an Owner of the second,
+# where an Admin holds no right to reset her (reset_test.go in secondfactors).
+- id: 950032 # fixture: DomOwnedReeseHere
+  revision: 1
+  name: DomOwnedReeseHere
+  collect_key: omck_test_ownedreesehere_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950033 # fixture: DomOwnedReeseElsewhere
+  revision: 1
+  name: DomOwnedReeseElsewhere
+  collect_key: omck_test_ownedreeseelsewhere_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Uncapped: Globex's SMS Frequency cap, whose row of Germany sets no maximum (frequencycap_test.go).
+- id: 950040 # fixture: DomUncapped
+  revision: 1
+  name: DomUncapped
+  collect_key: omck_test_uncapped_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Limits: two email Integrations that each sent a message over the last 24 hours, one with a Provider limit per day of 1000 and
+# one of 1, so only the second has spent it (attention_test.go in integrations).
+- id: 950041 # fixture: DomLimits
+  revision: 1
+  name: DomLimits
+  collect_key: omck_test_limits_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomBygone: a deleted SES Integration, which the quota refresh leaves out (quota_due_test.go in integrations).
+- id: 950042 # fixture: DomBygone
+  revision: 1
+  name: DomBygone
+  collect_key: omck_test_dombygone_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quotas: two SES Integrations whose manual limit stands beside what their provider reports, one per second and one per day
+# (refreshquota_test.go in integrations).
+- id: 950043 # fixture: DomQuotas
+  revision: 1
+  name: DomQuotas
+  collect_key: omck_test_quotas_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Compat: an SES-compatible service with the Provider limit it requires (merge_test.go in integrations).
+- id: 950044 # fixture: DomCompat
+  revision: 1
+  name: DomCompat
+  collect_key: omck_test_compat_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unplugged: a Telegram bot that is disabled, so it holds no webhook (integrationsunchecked_test.go in integrations).
+- id: 950045 # fixture: DomUnplugged
+  revision: 1
+  name: DomUnplugged
+  collect_key: omck_test_unplugged_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DrainFull, DrainQuarter, DrainDebt and DrainIdle: a Send cap bucket in each state the drain is read from, for a cap of 100
+# a day (effective_test.go in providerlimit): full, a quarter full for three hours, in debt from Transactionals, and
+# refilled to full and on.
+- id: 950050 # fixture: DomDrainFull
+  revision: 1
+  name: DomDrainFull
+  collect_key: omck_test_drainfull_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950051 # fixture: DomDrainQuarter
+  revision: 1
+  name: DomDrainQuarter
+  collect_key: omck_test_drainquarter_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950052 # fixture: DomDrainDebt
+  revision: 1
+  name: DomDrainDebt
+  collect_key: omck_test_draindebt_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950053 # fixture: DomDrainIdle
+  revision: 1
+  name: DomDrainIdle
+  collect_key: omck_test_drainidle_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dmarc: a verified Sending domain whose last DMARC lookup found no record (attention_test.go in sendingdomains).
+- id: 950054 # fixture: DomDmarc
+  revision: 1
+  name: DomDmarc
+  collect_key: omck_test_dmarc_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# KeyBreak: two verified Sending domains whose DKIM key cannot be used, one not a ciphertext and one not a PEM key
+# (verification_test.go in sendingdomains).
+- id: 950055 # fixture: DomKeyBreak
+  revision: 1
+  name: DomKeyBreak
+  collect_key: omck_test_keybreak_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomOptIn (workspace 950060): requires confirmed opt-in, with a sendable email Integration, a sending Broadcast and
+# a Contact that holds no Confirmation (outboundmessages_test.go, TestConfirmedOptInIsReadInsideTheRule).
+# DomDeferred (workspace 950061): a sending Broadcast whose recipient already waited on the provider limit
+# (takeover_wait_test.go, TestARecipientGivenUpBeforeAClaimKeepsItsWait).
+- id: 950060 # fixture: DomOptIn
+  revision: 1
+  name: DomOptIn
+  collect_key: omck_test_domoptin_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  require_confirmed_opt_in: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950061 # fixture: DomDeferred
+  revision: 1
+  name: DomDeferred
+  collect_key: omck_test_domdeferred_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap1: a sendable email stack under a Send cap of 1 (sendcap_test.go).
+- id: 950062 # fixture: DomCap1
+  revision: 1
+  name: DomCap1
+  collect_key: omck_test_domcap1_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap2: a sendable email stack under a Send cap of 2 (sendcap_test.go).
+- id: 950063 # fixture: DomCap2
+  revision: 1
+  name: DomCap2
+  collect_key: omck_test_domcap2_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap1Day2: a Send cap of 1 over an Integration limited to 2 a day (sendcap_test.go).
+- id: 950064 # fixture: DomCap1Day2
+  revision: 1
+  name: DomCap1Day2
+  collect_key: omck_test_domcap1day2_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap2Sec1: a Send cap of 2 over an Integration limited to 1 a second (sendcap_test.go).
+- id: 950065 # fixture: DomCap2Sec1
+  revision: 1
+  name: DomCap2Sec1
+  collect_key: omck_test_domcap2sec1_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomNoCap: a sendable email stack with no Send cap and no limit (sendcap_test.go).
+- id: 950066 # fixture: DomNoCap
+  revision: 1
+  name: DomNoCap
+  collect_key: omck_test_domnocap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomInboxCap: a Test inbox stack under a Send cap of 2 (sendcap_test.go).
+- id: 950067 # fixture: DomInboxCap
+  revision: 1
+  name: DomInboxCap
+  collect_key: omck_test_dominboxcap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomInboxLimit: a Test inbox limited by its user to 2 a day (inbox_ceiling_test.go).
+- id: 950068 # fixture: DomInboxLimit
+  revision: 1
+  name: DomInboxLimit
+  collect_key: omck_test_dominboxlimit_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomRoute: a default Integration paced at 4 a second (route_test.go).
+- id: 950069 # fixture: DomRoute
+  revision: 1
+  name: DomRoute
+  collect_key: omck_test_domroute_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomWindowOpen: texts under an SMS window open all day and a cap of three a day; no test reads it now that the Sending window tests narrow nothing.
+- id: 950090 # fixture: DomWindowOpen
+  revision: 1
+  name: DomWindowOpen
+  collect_key: omck_test_domwindowopen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomWindow820: texts and mail under an SMS window of 8:00 to 20:00 (sendingwindow_test.go).
+- id: 950091 # fixture: DomWindow820
+  revision: 1
+  name: DomWindow820
+  collect_key: omck_test_domwindow820_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomWindowLate: texts under an SMS window of 9:00 to 12:00 (sendingwindow_test.go).
+- id: 950092 # fixture: DomWindowLate
+  revision: 1
+  name: DomWindowLate
+  collect_key: omck_test_domwindowlate_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomTelegram: Tia in two chats on its bot, a cap of one Telegram message a day, one chat at its cap and the other free (frequencycap_test.go).
+- id: 950093 # fixture: DomTelegram
+  revision: 1
+  name: DomTelegram
+  collect_key: omck_test_domtelegram_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unrouted: Needs attention: a scheduled email Broadcast held for an unverified domain and a scheduled Telegram Broadcast held for want of an Integration; read by the attention tests of the site and external APIs.
+- id: 946000 # fixture: Unrouted
+  revision: 1
+  name: Unrouted
+  collect_key: omck_test_unrouted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ceiling: Send cap: a Workspace whose cap of one a day is spent. The sending Broadcast CappedAC reaches Alice (suppressed) and Carol (finds the cap spent); CappedC reaches Carol alone. Read by the report and figures tests of both APIs.
+- id: 946100 # fixture: Ceiling
+  revision: 1
+  name: Ceiling
+  collect_key: omck_test_ceiling_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 1
+# Throttled: Progress under a Send cap of one a day: ThrottledBobSent is sending with its first Recipient sent and two pending, scheduled two hours on; ThrottledHeld is the same under a hold.
+- id: 946200 # fixture: Throttled
+  revision: 1
+  name: Throttled
+  collect_key: omck_test_throttled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 1
+# Overcap: Send cap: OvercapSooner (in two hours) and OvercapLater (a day and a half after it) go to the same three Contacts, more than a cap of two lets out at the start.
+- id: 946300 # fixture: Overcap
+  revision: 1
+  name: Overcap
+  collect_key: omck_test_overcap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 2
+# Allowance: Send cap read by the Workspace endpoints: a cap of 5000 and three sends inside the last 24 hours (two through the default Integration, one through the SES one) and an older one outside the window.
+- id: 946400 # fixture: Allowance
+  revision: 1
+  name: Allowance
+  collect_key: omck_test_allowance_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 5000
+# Metered: Provider limit read by the Integration lists: the default Integration allows 14 a second and 50000 a day by hand, its SES one is unlimited.
+- id: 946500 # fixture: Metered
+  revision: 1
+  name: Metered
+  collect_key: omck_test_metered_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Expiring: OAuth: an Owner whose authorization code, Agent connection access token and refresh token of the fixture client are all past their expiry; read by the expiry tests of the OAuth endpoints.
+- id: 946700 # fixture: Expiring
+  revision: 1
+  name: Expiring
+  collect_key: omck_test_expiring_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tokyo: Time zone: the trial_ends Contacts of Duff (one each of zulu, bare and local ISO forms, text and Unix seconds) in a Workspace in Asia/Tokyo; read by the moment-test test of the custom fields.
+- id: 946800 # fixture: Tokyo
+  revision: 1
+  name: Tokyo
+  collect_key: omck_test_tokyo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  timezone: Asia/Tokyo
+# Oddregion: Postal address: a saved address with the region XX, which the format would now refuse, and a draft Broadcast to schedule with it.
+- id: 946900 # fixture: Oddregion
+  revision: 1
+  name: Oddregion
+  collect_key: omck_test_oddregion_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: XX
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dualing: User deletion: its Member (member@dualing.test) shares the address with a Contact of the Workspace and with a Staff member, neither of which a deletion of the User touches.
+- id: 946960 # fixture: Dualing
+  revision: 1
+  name: Dualing
+  collect_key: omck_test_dualing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hollow: Setup checklist: no usable Integration (a test inbox and an archived SMTP one), one Contact; read by the setup checklist test that ignores both.
+- id: 946990 # fixture: Hollow
+  revision: 1
+  name: Hollow
+  collect_key: omck_test_hollow_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Mailed: Messages read: a sent Message the provider confirmed delivered and one that bounced after delivery; read by the external messages test of the status.
+- id: 947000 # fixture: Mailed
+  revision: 1
+  name: Mailed
+  collect_key: omck_test_mailed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cracked: Broken conditions: a Segment whose rule names a custom field that no longer exists (with a draft email Broadcast to it) and one whose stored rule does not decode; read by the audience and Segment read tests.
+- id: 947100 # fixture: Cracked
+  revision: 1
+  name: Cracked
+  collect_key: omck_test_cracked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forking: Fork report: an active Automation with a Branch (a VIP path and otherwise), and one Enrollment of a Contact without the VIP Tag that took the otherwise path; read by the report tests of the external, site and MCP APIs.
+- id: 947200 # fixture: Forking
+  revision: 1
+  name: Forking
+  collect_key: omck_test_forking_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Confirming: Batch intake: a Workspace that mails only confirmed addresses, where an imported email consent is recorded as a Confirmation; read by the batch intake test.
+- id: 947300 # fixture: Confirming
+  revision: 1
+  name: Confirming
+  collect_key: omck_test_confirming_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  require_confirmed_opt_in: true
+# Enrolling: Enrollment reads: the Automations "Your coupon" (HTTP step coupon, then a wait) and "Thanks for the purchase" (Wait for event purchase on order.created, then a wait), both ended by subscription.cancelled; the tests enroll Eli by recording the trigger Event and read the kept response and Event back.
+- id: 947400 # fixture: Enrolling
+  revision: 1
+  name: Enrolling
+  collect_key: omck_test_enrolling_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Deferring: Enrollment reads: an Enrollment standing on a wait step whose send a Send cap deferred since 2030-03-04 10:00 UTC until 10:10; read by the MCP enrollment test of the deferral.
+- id: 947500 # fixture: Deferring
+  revision: 1
+  name: Deferring
+  collect_key: omck_test_deferring_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Spent: Needs attention: the Send cap of one is spent by a message sent two hours ago; read by the site attention test of the item of the Workspace itself.
+- id: 947600 # fixture: Spent
+  revision: 1
+  name: Spent
+  collect_key: omck_test_spent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  send_cap: 1
+# Unsubscribing: Tracking: a Contact whose one-click unsubscribe reaches a Webhook endpoint that selects only email.unsubscribed; read by the tracking test of the delivery.
+- id: 947700 # fixture: Unsubscribing
+  revision: 1
+  name: Unsubscribing
+  collect_key: omck_test_unsubscribing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Holding: Automation report: the default Integration allows one a day and its limiter holds no token left, so a Hold demo send waits on the Provider limit; a suppressed Contact is Skipped.
+- id: 947800 # fixture: Holding
+  revision: 1
+  name: Holding
+  collect_key: omck_test_holding_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Historic: Integration and Sending domain deletion: only history uses them (sent Broadcasts that name no From, one through the Named Integration; an inactive Automation); read by the site live-dependencies tests that delete them.
+- id: 947900 # fixture: Historic
+  revision: 1
+  name: Historic
+  collect_key: omck_test_historic_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Archiving: Integration deletion: an active Automation sends through the default and the one Broadcast is history; read by the site test that archives the Automation and then deletes the Integration.
+- id: 947950 # fixture: Archiving
+  revision: 1
+  name: Archiving
+  collect_key: omck_test_archiving_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: texts a confirmed Contact (ContactDomTexter) through a Twilio Integration under the cap of three texts a day and a window open all day (outboundmessages sms and frequencycap tests).
+- id: 955100 # fixture: DmTexter
+  revision: 1
+  name: DmTexter
+  collect_key: omck_test_dmtexter_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmSuspended: suspended by the system, with an email stack that sends once the suspension is lifted (outboundmessages_test.go).
+- id: 955200 # fixture: DmSuspended
+  revision: 1
+  name: DmSuspended
+  collect_key: omck_test_dmsuspended_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: Cursor paging of the external lists: a small Workspace holding three Automations (SxCursorAutomationA to C, each with a live version), three
+# Enrollments and two Skipped entries of the first, two Broadcasts, two Captured messages of its Test inbox, three Tags (two on SxCursorContactA), two
+# Integrations, two Rules with two Firings of the first, two Custom fields, two Segments, two Sending domains, two Templates, two Webhook endpoints, two
+# audit entries, an archived Automation the lists leave out, three Suppressions, Unsubscribes, Confirmations and Engagement tracking refusals, and one API token
+# for each scope the lists need (the token list pages over exactly those); read by lists_cursor_test.go, consent_records_test.go and automations_test.go of the external API.
+- id: 944100 # fixture: SxCursor
+  revision: 1
+  name: SxCursor
+  collect_key: omck_test_sxcursor_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxTokens: Token lists: a Workspace holding one owner and four named API tokens (the one the external tests call with, a live one with a last use, a revoked
+# one and an expired one); read by the token list tests of the site and external APIs.
+- id: 944200 # fixture: SxTokens
+  revision: 1
+  name: SxTokens
+  collect_key: omck_test_sxtokens_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: deleted 40 days ago, past its window, and holding a row of every Workspace-owned entity (the closure
+# of one Acme row of each, in the other fixture files), for the erase test that checks no entity is left behind
+# (workspacedeletion erase_test, TestEraseCoversEveryWorkspaceOwnedEntity). Its Owner is InRazedAllOwner.
+- id: 985000 # fixture: InRazedAll
+  revision: 1
+  name: InRazedAll
+  collect_key: omck_test_inrazedall_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  discarded_at: '{{daysAgo 40}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InErased: a Workspace erased 33 days ago after its deletion 40 days ago, the tombstone an erase leaves: no name, no postal
+# address, a collect key that opens nothing and no rows beside its standing, for the tests of what an erased Workspace refuses
+# (workspaceview restore_test, workspacedeletion erase_test).
+- id: 986001 # fixture: InErased
+  revision: 1
+  name: ''
+  collect_key: omck_test_inerased_tombstone
+  discarded_at: '{{daysAgo 40}}'
+  erased_at: '{{daysAgo 33}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InPeak: three identified Contacts, no anonymous one and no Usage rows, so the Contacts peak a test reaches is
+# the three plus what it adds (ee usages contacts_test).
+- id: 986002 # fixture: InPeak
+  revision: 1
+  name: InPeak
+  collect_key: omck_test_inpeak_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InEventideArchived: Eventide with its Broadcast and its Automation archived a day ago, so their clicks stay in the report under their names (analyticsreport clicks_test). The other fixture files hold its rows, copied from Eventide.
+- id: 988000 # fixture: InEventideArchived
+  revision: 1
+  name: InEventideArchived
+  collect_key: omck_test_ineventidearchived_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InQuietArchived: Quiet with its active and its inactive Automation archived a day ago, so only the draft is counted (analyticsreport overview_test). The other fixture files hold its rows, copied from Quiet.
+- id: 988100 # fixture: InQuietArchived
+  revision: 1
+  name: InQuietArchived
+  collect_key: omck_test_inquietarchived_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcPostlessObserved: a Workspace with an email Integration and no postal address whose webhook endpoint already observes the
+# Needs attention changes (it holds its baseline) and has stored no item: an observer that ran before the missing address was an item
+# of its own. TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads it.
+- id: 928000 # fixture: JcPostlessObserved
+  revision: 1
+  name: Jc postless observed
+  collect_key: omck_test_jcpostlessobserved_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcDrained: the Workspace whose Send cap of one a day is already spent, with Dan, its one Contact, and the Automation (trigger
+# capped_step) that sends him one email: the Send cap deferral tests of internal/jobs (ratelimit_test.go) start from it. The
+# limiter's day is the one of a testing/synctest bubble, which starts at 2000-01-01 00:00 UTC.
+- id: 928010 # fixture: JcDrained
+  revision: 1
+  name: Jc drained
+  collect_key: omck_test_jcdrained_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  send_cap: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: the Workspace the SMS and Automation text tests of internal/jobs start from. Tess (an email and a confirmed phone) is the
+# Contact most of them text; the Twilio account AC...928020 is reached by a number (IntegrationJcSmsNumber), by a Messaging Service
+# (IntegrationJcSmsService, its SID fixed) and by an API key (IntegrationJcSmsKey, its SID and secret fixed): `env.JcSmsTwilio` and its
+# siblings register them with the fake Twilio. Ada, Bea, Cyd and Dot are the frozen recipients of the sending SMS Broadcast
+# BroadcastJcSmsNews, each already in the state that Broadcast's delivery must see: Ada without a phone, Bea opted out, Cyd
+# suppressed, Dot texted. The Workspace holds Tess's email Integration and verified Sending domain too, for the Automations that
+# send an email besides a text.
+- id: 928020 # fixture: JcSms
+  revision: 1
+  name: Jc sms
+  collect_key: omck_test_jcsms_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindow: a Workspace that texts from 9:00 to 17:00 (SendingWindowJcWindow), for the Sending window tests of internal/jobs that
+# send Broadcast texts. Ada's number is in Boston (New York), Bea's had three texts today, Cyd's time zone says Tokyo, whose
+# 9:00 to 17:00 never meets New York's, and Dot's number is in Honolulu. Its draft SMS Broadcasts reach them all (SegmentJcWindowAll).
+- id: 928030 # fixture: JcWindow
+  revision: 1
+  name: Jc window
+  collect_key: omck_test_jcwindow_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: a Workspace that texts from 8:00 to 20:00 (SendingWindowJcWindowAuto), whose Contact Tess, with a Los Angeles number,
+# stands on a text then a Tag step: the Automation Sending window test of internal/jobs reads it.
+- id: 928040 # fixture: JcWindowAuto
+  revision: 1
+  name: Jc window auto
+  collect_key: omck_test_jcwindowauto_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcRingWait: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: a chain through a Wait: WaitThenUntagRing and its own TagRing.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928100 # fixture: JcRingWait
+  revision: 1
+  name: Jc ring wait
+  collect_key: omck_test_jcringwait_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSelf: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: an Automation whose own Step applies the Tag that triggers it.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928101 # fixture: JcSelf
+  revision: 1
+  name: Jc self
+  collect_key: omck_test_jcself_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcStarter: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: Starter, whose completion enrolls OnCompleted.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928102 # fixture: JcStarter
+  revision: 1
+  name: Jc starter
+  collect_key: omck_test_jcstarter_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcGoal: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: Goal and the Rule that enrolls back into it on its goal.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928103 # fixture: JcGoal
+  revision: 1
+  name: Jc goal
+  collect_key: omck_test_jcgoal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcClick: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: OnClick, which a click of its own email would enter again.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928104 # fixture: JcClick
+  revision: 1
+  name: Jc click
+  collect_key: omck_test_jcclick_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcClickAgain: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: OnClickAgain, entered again once per cooldown.
+# It holds only these, so that no other chain starts from the Tags and Events the test makes.
+- id: 928105 # fixture: JcClickAgain
+  revision: 1
+  name: Jc click again
+  collect_key: omck_test_jcclickagain_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcFlow: the Branches whose paths the Contact's Tags choose (internal/jobs automation_branch_test.go and automation_fork_test.go): each Contact holds the Tags of the case it is for.
+- id: 928110 # fixture: JcFlow
+  revision: 1
+  name: Jc flow
+  collect_key: omck_test_jcflow_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrDated: the date scheduler's tests of the Automations module (ADR 0126). Its Contacts hold the birthdays and zones the
+# tests read, and its date-triggered Automations are live, each from the moment its test starts at (the cursors of
+# automation_occurrence_cursors.yml), so a test moves the clock and ticks. Kept off Acme so its Contacts and Automations stay.
+- id: 938001 # fixture: OrDated
+  revision: 1
+  name: OrDated
+  collect_key: omck_test_ordated_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWebhooks: Webhook endpoints each already part-way through a run of failed deliveries (webhook_endpoint_health.yml), the states the
+# delivery's health tests of the webhookendpoints module record one more outcome on. Kept off Acme so its endpoints and their counts stay.
+- id: 938020 # fixture: OrWebhooks
+  revision: 1
+  name: OrWebhooks
+  collect_key: omck_test_orwebhooks_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWebhookList: exactly two Webhook endpoints, one enabled and one disabled, so the list test pages through its own figures.
+- id: 938030 # fixture: OrWebhookList
+  revision: 1
+  name: OrWebhookList
+  collect_key: omck_test_orwebhooklist_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRules: a published Rule whose HTTP Action holds a sealed URL, header and signing secret, which the rules test of editing an HTTP
+# Action starts from. Kept off Acme so its Rules stay.
+- id: 938040 # fixture: OrRules
+  revision: 1
+  name: OrRules
+  collect_key: omck_test_orrules_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWindowNY: six texters with Boston numbers, in New York's zone, for the Sending window tests of what a window holds: Ada, Bea, Cyd and Dot can be
+# texted, Uma has no Confirmation and Sal's confirmed phone is suppressed; Bea, Uma and Sal live in Textham, the Segment SegmentOrWindowNYTextham. Its
+# Sending window is 8:00 to 20:00 every day.
+- id: 938050 # fixture: OrWindowNY
+  revision: 1
+  name: OrWindowNY
+  collect_key: omck_test_orwindowny_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRelayFrozen: BcRelay's plan scenario in a Workspace suspended by the system (suspended three days ago): a draft Broadcast to every Contact (Alice, Carol and
+# Liam can be mailed), the plan of which a freeze holds and a lift lets through (TestPlanHoldsOnAWorkspaceFreezeAndResumes).
+- id: 938060 # fixture: OrRelayFrozen
+  revision: 1
+  name: OrRelayFrozen
+  collect_key: omck_test_orrelayfrozen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrSms: a Workspace whose one Integration sends texts through Twilio and whose one Automation is a draft with a text Step naming it, which the automations
+# test of publishing a text through its Twilio Integration starts from (env.OrSmsTwilio). Kept off Acme so its Automations stay.
+- id: 938080 # fixture: OrSms
+  revision: 1
+  name: OrSms
+  collect_key: omck_test_orsms_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcTrack: the email Automations that read a Contact's tracked open, its Tags and its refusals (internal/jobs automation_branch/fork/step_message/wait_for_message/awaited_withdrawal tests). Each Contact holds the state of its case.
+- id: 928200 # fixture: JcTrack
+  revision: 1
+  name: Jc track
+  collect_key: omck_test_jctrack_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcNoTrack: a Workspace whose Engagement tracking default is dont_track, so no address that granted nothing is tracked (ADR 0120); TestABranchOnAMessage... and TestAWaitForAnOpen... read it.
+- id: 928210 # fixture: JcNoTrack
+  revision: 1
+  name: Jc no track
+  collect_key: omck_test_jcnotrack_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcAttention: a Workspace with a postal address, an email Integration, a verified Sending domain with its DMARC record found, and an endpoint subscribed to Needs attention that already observed it (internal/jobs attention_postal_test.go and attention_standing_test.go).
+- id: 928220 # fixture: JcAttention
+  revision: 1
+  name: Jc attention
+  collect_key: omck_test_jcattention_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcCap: an SMS Workspace capped at three texts a day whose number already got three Broadcast texts, five, four and three hours ago (internal/jobs automation_frequencycap_test.go). Tess's Enrollment stands on a text.
+- id: 928230 # fixture: JcCap
+  revision: 1
+  name: Jc cap
+  collect_key: omck_test_jccap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the Workspace of the scenario Automations of the Automations tests (awaited and kept responses, endings, keyed and repeating entries, filtered
+# triggers, Waits for event, the Automation published twice), moved off Acme so no count over Acme moves with them. It holds ten Contacts with an email address (Ada to Jon),
+# Tessa (a confirmed phone), Liam (a Telegram chat) and Ruth, whose address refused tracking; a Contact for each of the Enrollments standing on their first Step
+# (the awaited-Event, Wait for event and HTTP Automations) and for the Events of the entry tests (Since..., RuledDone); a default email Integration, a Twilio and a Telegram one.
+- id: 938200 # fixture: OrScenarios
+  revision: 1
+  name: OrScenarios
+  collect_key: omck_test_orscenarios_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtHeld: suspended by the system, with an active Automation whose Enrollment stands on its email step: the step worker finds the Workspace
+# held and asks again later (internal/jobs branches_test.go, "a held workspace waits and asks again later").
+- id: 919000 # fixture: JtHeld
+  revision: 1
+  name: JtHeld
+  collect_key: omck_test_jtheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 1}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtAttnHeld: a Workspace whose only email Integration is disabled, with a sending Broadcast held for it ("no_integration") and an active
+# Automation that cannot send, and an endpoint subscribed to Needs attention that observed it a day ago, before either item (internal/jobs
+# attention_test.go, TestAttentionReceiverDatesDerivedHoldsFromFirstObservation).
+- id: 919100 # fixture: JtAttnHeld
+  revision: 1
+  name: JtAttnHeld
+  collect_key: omck_test_jtattnheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtNoDmarc: a Workspace with a postal address and a verified Sending domain whose last DMARC lookup found no record, and an endpoint subscribed
+# to Needs attention that already observed it (internal/jobs attention_postal_test.go, TestASendingDomainWithoutDMARCDeliversNothing).
+- id: 919200 # fixture: JtNoDmarc
+  revision: 1
+  name: JtNoDmarc
+  collect_key: omck_test_jtnodmarc_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtJoin: a Workspace with domain join on, holding jtjoin.test verified and eu.jtjoin.test pending, an Owner and one other Member: the Join domain
+# workers' tests (internal/jobs join_domain_test.go) read its domains, its Memberships and the Owner's mail.
+- id: 919300 # fixture: JtJoin
+  revision: 1
+  name: JtJoin
+  collect_key: omck_test_jtjoin_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  domain_join_enabled: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram: the Workspace of the Telegram scenario tests (internal/jobs): its bot A (default) and bot B, Contacts that hold Bindings on them and the
+# Automations that send through them. A test starts from a Contact already bound to the bot it reads; env.JtTelegram and env.JtTelegramB add the bots
+# to the fake Bot API.
+- id: 919400 # fixture: JtTelegram
+  revision: 1
+  name: JtTelegram
+  collect_key: omck_test_jttelegram_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqShopfrontYen: Revenue: a shop like Shopfront that already reports in JPY (revenue_test TestYenAre..., revenue_movements_test TestReportingCurrencySelects...).
+- id: 974000 # fixture: SqShopfrontYen
+  revision: 1
+  name: SqShopfrontYen
+  collect_key: omck_test_sqshopfrontyen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: JPY
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqShopfrontNew: Revenue: a shop like Shopfront with no Reporting currency chosen yet, so its first Order sets it (revenue_test TestRevenueIsUnsetUntilTheFirstOrder..., update_takes_the_read_test).
+- id: 974001 # fixture: SqShopfrontNew
+  revision: 1
+  name: SqShopfrontNew
+  collect_key: omck_test_sqshopfrontnew_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqShopfrontTokyo: Revenue: a shop like Shopfront whose Workspace time zone is Tokyo (revenue_movements_test TestRevenueIsBucketedByTheReportDay...).
+- id: 974002 # fixture: SqShopfrontTokyo
+  revision: 1
+  name: SqShopfrontTokyo
+  collect_key: omck_test_sqshopfronttokyo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: Asia/Tokyo
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqTwilio: Twilio Integration: a Workspace with one API-key Twilio account, for the site API's Twilio Integration tests that start from a connected account (integrations_twilio_test, integrations_forms_test).
+- id: 974010 # fixture: SqTwilio
+  revision: 1
+  name: SqTwilio
+  collect_key: omck_test_sqtwilio_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqExportSource: Export: a Contact with a tracker Visitor and an Event source's Visitor of one anonymousId, an Event on each (contacts_export_source_test of the site and external API).
+- id: 974020 # fixture: SqExportSource
+  revision: 1
+  name: SqExportSource
+  collect_key: omck_test_sqexportsource_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConfirmer: Confirmation requests: requires confirmed opt-in, with its confirmation email set up on a verified Sending domain and a default email Integration; an unconfirmed Contact, a confirmed one,
+# one that opted out of everything, a suppressed one and one at the three requests of the day (confirmation_requests_test of the site and external API, confirmed_opt_in_test, jobs confirmation_test).
+- id: 974030 # fixture: SqConfirmer
+  revision: 1
+  name: SqConfirmer
+  collect_key: omck_test_sqconfirmer_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  require_confirmed_opt_in: true
+  confirmation_from_email: hello@codebasics.dev
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqLists: Lists: pagination and filters over rows no other test adds to: six Broadcasts (two email, one Telegram, three SMS), three webhook endpoints, three active Suppressions and a lifted one, four Images
+# (suppressions_tokens_errors_test, broadcasts_errors_test, broadcasts_channel_test, lists_and_deletes_test, images_test).
+- id: 974040 # fixture: SqLists
+  revision: 1
+  name: SqLists
+  collect_key: omck_test_sqlists_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeHeld: a Workspace suspended a day ago, holding Hana's Enrollment on the one email step of AutomationJeHeldHello: TestAutomationHeldStepWaitsAndResumes (internal/jobs)
+# lifts the suspension and sends it. Its default Integration and verified Sending domain are those a send needs once the freeze is lifted.
+- id: 913000 # fixture: JeHeld
+  revision: 1
+  name: Je held
+  collect_key: omck_test_jeheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 1}}'
+  suspended_by_kind: system
+  suspension_reason: test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeInbox: a Workspace whose default Integration is its Test inbox (ADR 0058) and that has no verified Sending domain, holding Lena's Enrollment on the one email step of
+# AutomationJeInboxHi: TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDomain (internal/jobs).
+- id: 913010 # fixture: JeInbox
+  revision: 1
+  name: Je inbox
+  collect_key: omck_test_jeinbox_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeDated: a Workspace in UTC whose one dated Contact, Gwen, was born on 14 March 1990 and has trial_ends_at 2030-03-14 (the draws of the pinned Splits for her id are
+# 64 for the round 2030, 31 for 2031 and 6 at the once Split), for the date-triggered Split tests of internal/jobs (automation_split_test.go); Cleo stands on the version of
+# no Steps of AutomationJeDatedEmpty (automation_test.go). It sends email, so it has a verified Sending domain.
+- id: 913020 # fixture: JeDated
+  revision: 1
+  name: Je dated
+  collect_key: omck_test_jedated_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: UTC
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeNewYork: a Workspace whose Contacts live in New York, one for each state of the date a Wait until reads (trial_ends_at 2027-01-20, in the past, absent, no date, two years ahead;
+# a birthday ahead and one passed), and the two Automations that wait until a date and send an email (TestAWaitUntil... in internal/jobs automation_wait_until_date_test.go).
+- id: 913030 # fixture: JeNewYork
+  revision: 1
+  name: Je new york
+  collect_key: omck_test_jenewyork_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: America/New_York
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeBerlin: a Workspace in Berlin whose Contact, Bea, has no time zone of her own, and AutomationJobsWaitUntil again: TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone (internal/jobs).
+- id: 913040 # fixture: JeBerlin
+  revision: 1
+  name: Je berlin
+  collect_key: omck_test_jeberlin_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: Europe/Berlin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWaitUntil: a Workspace in New York whose Contact, Liam, stands on the Wait until of AutomationJlWaitUntil since Friday 15 January 2027 at 18:00: the tests of what happens during a
+# Wait until read it (a zone change, an exit Event, an Erasure; TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt and the two after it in internal/jobs automation_wait_until_test.go).
+- id: 922000 # fixture: JlWaitUntil
+  revision: 1
+  name: Jl wait until
+  collect_key: omck_test_jlwaituntil_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: America/New_York
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWithdrawal: a Workspace whose Contact Alice has moved to another address, and whose Contact Bob holds her old one, which refused tracking after Alice's click of a message to it was kept by
+# her Enrollment's Wait for event: TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick (internal/jobs automation_awaited_withdrawal_test.go).
+- id: 922010 # fixture: JlWithdrawal
+  revision: 1
+  name: Jl withdrawal
+  collect_key: omck_test_jlwithdrawal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: UTC
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgBob: a Workspace whose Contact Bob is Bound to Telegram user 4101 on its bot A (its default; bot B holds no Binding), with the Automations that send to him through it and the Broadcast message he stopped from: the stop tests of internal/jobs telegram_optout_test.go.
+- id: 922101 # fixture: JlTgBob
+  revision: 1
+  name: Jl tg bob
+  collect_key: omck_test_jltgbob_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgBothBots: a Workspace whose Contact Bob is Bound to Telegram user 4101 on both its bots, with an Automation that sends through bot B: TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots (internal/jobs telegram_optout_test.go).
+- id: 922110 # fixture: JlTgBothBots
+  revision: 1
+  name: Jl tg both bots
+  collect_key: omck_test_jltgbothbots_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgCarol: a Workspace whose Contact Bob is Bound to Telegram user 4101 on bot A and whose Contact Carol is Bound to the same user on bot B: TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed (internal/jobs telegram_optout_test.go).
+- id: 922120 # fixture: JlTgCarol
+  revision: 1
+  name: Jl tg carol
+  collect_key: omck_test_jltgcarol_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgTwoChats: a Workspace whose Contact Bob is Bound to two Telegram chats (users 4101 and 4102) on its bot, with an Automation that sends to him: TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted (internal/jobs telegram_optout_test.go).
+- id: 922130 # fixture: JlTgTwoChats
+  revision: 1
+  name: Jl tg two chats
+  collect_key: omck_test_jltgtwochats_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTgVisitor: a Workspace whose Visitors started its bot: the chat of one is claimed by Vera's Identify (and is hers by no Binding), the chat of the other belongs to no Contact; each Contact has an Automation that sends her Telegram text (automation_telegram_start_test.go in internal/jobs).
+- id: 922140 # fixture: JlTgVisitor
+  revision: 1
+  name: Jl tg visitor
+  collect_key: omck_test_jltgvisitor_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

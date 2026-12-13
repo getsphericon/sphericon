@@ -3,7 +3,6 @@ package jobs_test
 import (
 	"errors"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -80,15 +79,14 @@ func TestRefreshIntegrationQuotaOfADeletedIntegrationIsNothingToDo(t *testing.T)
 func TestRefreshIntegrationQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(ctx)
 	fake := env.SES
 	fake.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	worker := jobs.NewRefreshIntegrationQuotaWorker(env.Unscoped, testhelper.Module[*integrations.Module](env))
 
-	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationAcmeSesID}))
+	err := worker.Work(ctx, job(integrations.RefreshQuotaArgs{IntegrationID: fixtures.IntegrationGoneSesID}))
 
 	require.NoError(t, err)
-	row, err := env.Unscoped.Integration.Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).WithProviderState().Only(ctx)
+	row, err := env.Unscoped.Integration.Query().Where(integration.ID(fixtures.IntegrationGoneSesID)).WithProviderState().Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, row.Edges.ProviderState.ProviderQuotaCheckedAt)
 	assert.Nil(t, row.Edges.ProviderState.ProviderMaxPerSecond)

@@ -699,8 +699,7 @@ func TestAHostIsServedForItsWorkspaceOnceItsDNSIsVerified(t *testing.T) {
 	empty := hostWorkspace(t, m, "")
 	assert.Zero(t, empty)
 
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now())
-	deleted := hostWorkspace(t, m, fixtures.TrackingDomainServingHost)
+	deleted := hostWorkspace(t, m, fixtures.TrackingDomainDoomedServingHost)
 	assert.Zero(t, deleted, "nor is the host of a deleted Workspace")
 }
 

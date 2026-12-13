@@ -21,6 +21,7 @@ import (
 
 func createSESWithSet(t *testing.T, env *testhelper.TestEnv, set string) integrations.View {
 	t.Helper()
+	// test writes: Create is the save that asks SES whether the set exists
 	v, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name: "Marketing",
 		Config: integrations.ConfigInput{SES: &integrations.SESConfig{
@@ -87,6 +88,7 @@ func TestAnEditWithoutTheSetClearsIt(t *testing.T) {
 
 func createSESNamed(t *testing.T, env *testhelper.TestEnv, set string) error {
 	t.Helper()
+	// test writes: the Create of a set SES would not take is the operation under test
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name: "Marketing",
 		Config: integrations.ConfigInput{SES: &integrations.SESConfig{

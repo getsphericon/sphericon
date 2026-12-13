@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -10,7 +9,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,13 +16,9 @@ import (
 // row: the read fails with a server error, never answering the Segment without its Condition.
 func TestASegmentWhoseStoredConditionDoesNotDecodeFailsTheRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	var broken conditiontree.Segment
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[{"kind":"nope"}]}`), &broken))
-	// test writes: a row no write path makes.
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Segment().UpdateOneID(fixtures.SegmentActiveID).SetCondition(broken).Exec(t.Context()))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.CrackedOwnerEmail)
 
-	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.SegmentActiveID)})
+	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CrackedID), ID: idStr(fixtures.SegmentCrackedUndecodableID)})
 
 	failed, ok := errors.AsType[*siteapi.ProblemDetailsStatusCodeWithHeaders](err)
 	require.True(t, ok, "a problem: %v", err)

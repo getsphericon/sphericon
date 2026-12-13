@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -36,34 +35,57 @@ func TestExternalAuthMeRequiresACredential(t *testing.T) {
 func TestExternalTokensOfADeletedWorkspaceAreRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
+	doomed := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DoomedID, apitokens.ScopeContactsRead))
 
-	_, err := env.ExternalAnchor(t).AuthMeGet(ctx)
+	_, err := doomed.AuthMeGet(ctx)
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(ctx)
-	})
-	_, err = env.ExternalAnchor(t).AuthMeGet(ctx)
+	env.RestoreDoomed(t) // the restore is what lifts the refusal, and that is what the test checks
+	_, err = doomed.AuthMeGet(ctx)
 	require.NoError(t, err, "restored, the token works again")
+}
+
+// sxTokens is an /api client of the SxTokens Workspace, whose four named tokens the list tests read: it
+// calls with the Workspace's own anchor token.
+func sxTokens(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.SxTokensAnchorPrefix, fixtures.SxTokensAnchorSecret))
+}
+
+// tokenIDs are the ids of the listed tokens.
+func tokenIDs(items []externalapi.ApiTokenInfo) []int64 {
+	return lo.Map(items, func(it externalapi.ApiTokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
+}
+
+// allTokens lists every page of the tokens the client may read.
+func allTokens(t *testing.T, c *externalapi.Client) []externalapi.ApiTokenInfo {
+	t.Helper()
+	var items []externalapi.ApiTokenInfo
+	params := externalapi.AuthTokensListParams{Limit: externalapi.NewOptInt32(100)}
+	for {
+		page, err := c.AuthTokensList(t.Context(), params)
+		require.NoError(t, err)
+		items = append(items, page.Items...)
+		if page.NextCursor.Null {
+			return items
+		}
+		params.Cursor = externalapi.NewOptString(page.NextCursor.Value)
+	}
 }
 
 func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
-	require.NoError(t, err)
+	listed := allTokens(t, sxTokens(t, env))
 
-	acme, err := env.Unscoped.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.AcmeID)).IDs(ctx)
-	require.NoError(t, err)
-	want := lo.Map(acme, func(id int64, _ int) externalapi.EntityId { return entityIDString(id) })
-	listed := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) externalapi.EntityId { return it.ID })
-	assert.ElementsMatch(t, want, listed, "exactly the caller's workspace tokens")
+	assert.ElementsMatch(t,
+		[]int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID},
+		tokenIDs(listed), "exactly the caller's workspace tokens")
 	globex, err := env.Unscoped.ApiToken.Query().Where(apitoken.WorkspaceID(fixtures.GlobexID)).All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, globex)
-	for _, it := range list.Items {
+	for _, it := range listed {
 		for _, g := range globex {
 			assert.NotEqual(t, entityIDString(g.ID), it.ID, "another tenant's token leaked")
 		}
@@ -75,18 +97,12 @@ func TestExternalAuthTokensListIsWorkspaceScoped(t *testing.T) {
 
 func TestExternalAuthTokensListIsNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 
-	list, err := env.ExternalAnchor(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
-	require.NoError(t, err)
-	got := lo.Map(list.Items, func(it externalapi.ApiTokenInfo, _ int) int64 { return testhelper.Key(it.ID) })
+	listed := allTokens(t, sxTokens(t, env))
 
-	want, err := env.Unscoped.ApiToken.Query().
-		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
-		Order(ent.Desc(apitoken.FieldCreatedAt), ent.Desc(apitoken.FieldID)).
-		IDs(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, want, got)
+	assert.Equal(t,
+		[]int64{fixtures.SxTokensExpiredID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensAnchorID},
+		tokenIDs(listed))
 }
 
 func TestExternalAuthTokensCreate(t *testing.T) {

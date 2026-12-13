@@ -71,40 +71,32 @@ func TestExternalConsentRecordsAreReadBackByTheIDTheirCreateAnswered(t *testing.
 // page handed out.
 func TestExternalConsentRecordListsPageByCursor(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite)
+	c := sxCursor(t, env, apitokens.ScopeContactsRead)
 	ctx := t.Context()
-	for _, address := range []string{"page-1@example.com", "page-2@example.com", "page-3@example.com"} {
-		_, err := c.SuppressionsCreate(ctx, &externalapi.CreateSuppressionInput{Destination: address}, externalapi.SuppressionsCreateParams{})
-		require.NoError(t, err)
-		_, err = c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: address}, externalapi.UnsubscribesCreateParams{})
-		require.NoError(t, err)
-		_, err = c.EngagementTrackingCreate(ctx, trackingOf(address, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
-		require.NoError(t, err)
-	}
-	for _, number := range []string{"+1 415 555 0911", "+1 415 555 0912", "+1 415 555 0913"} {
-		_, err := c.ConfirmationsCreate(ctx, smsConsent(number), externalapi.ConfirmationsCreateParams{})
-		require.NoError(t, err)
-	}
 
 	t.Run("Suppressions", func(t *testing.T) {
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SuppressionList, error) {
 			return c.SuppressionsList(ctx, externalapi.SuppressionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.SuppressionResource) externalapi.EntityId { return it.ID })
+		}, func(it externalapi.SuppressionResource) externalapi.EntityId { return it.ID },
+			fixtures.SxCursorSuppressionCID, fixtures.SxCursorSuppressionBID, fixtures.SxCursorSuppressionAID)
 	})
 	t.Run("Unsubscribes", func(t *testing.T) {
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.UnsubscribeList, error) {
 			return c.UnsubscribesList(ctx, externalapi.UnsubscribesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.UnsubscribeResource) externalapi.EntityId { return it.ID })
+		}, func(it externalapi.UnsubscribeResource) externalapi.EntityId { return it.ID },
+			fixtures.SxCursorUnsubscribeCID, fixtures.SxCursorUnsubscribeBID, fixtures.SxCursorUnsubscribeAID)
 	})
 	t.Run("Confirmations", func(t *testing.T) {
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.ConfirmationList, error) {
 			return c.ConfirmationsList(ctx, externalapi.ConfirmationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.ConfirmationResource) externalapi.EntityId { return it.ID })
+		}, func(it externalapi.ConfirmationResource) externalapi.EntityId { return it.ID },
+			fixtures.SxCursorConfirmationCID, fixtures.SxCursorConfirmationBID, fixtures.SxCursorConfirmationAID)
 	})
 	t.Run("Engagement tracking consents", func(t *testing.T) {
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.EngagementTrackingConsentList, error) {
 			return c.EngagementTrackingList(ctx, externalapi.EngagementTrackingListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.EngagementTrackingConsentResource) externalapi.EntityId { return it.ID })
+		}, func(it externalapi.EngagementTrackingConsentResource) externalapi.EntityId { return it.ID },
+			fixtures.SxCursorTrackingCID, fixtures.SxCursorTrackingBID, fixtures.SxCursorTrackingAID)
 	})
 	t.Run("a cursor no page handed out", func(t *testing.T) {
 		_, err := c.SuppressionsList(ctx, externalapi.SuppressionsListParams{Cursor: externalapi.NewOptString("not a cursor!")})

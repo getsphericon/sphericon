@@ -108,12 +108,13 @@ func TestEachCredentialShowsAsItsOwnAuthor(t *testing.T) {
 	renameOverAPI(t, env, personal, fixtures.BroadcastDraftID, "by a script again")
 
 	got := shownAuthors(reviewOf(t, env, fixtures.BroadcastDraftID))
+	workspaceTokenName := env.ScopedToken(t, fixtures.AcmeID, scopes...).Name
 	mary := siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID))
 	assert.Equal(t, []shown{
 		{Kind: siteapi.AuthorKindAPIToken, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "personal script"},
 		{Kind: siteapi.AuthorKindAgentConnection, UserID: mary, UserName: fixtures.MemberMaryName, TokenName: "Fixture Connector",
 			ClientName: "Fixture Connector", ClientHost: siteapi.NilString{Null: true}},
-		{Kind: siteapi.AuthorKindAPIToken, TokenName: "actor-token"},
+		{Kind: siteapi.AuthorKindAPIToken, TokenName: workspaceTokenName},
 	}, got)
 }
 

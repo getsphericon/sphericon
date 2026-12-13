@@ -51,58 +51,55 @@ func entryIDs(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 
 func TestPruneRemovesEntriesOlderThanTheWorkspaceRetention(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(7).ExecX(t.Context())
 	lic := testhelper.License(t, licensekey.FeatureRetention)
 
 	u := retention(env, lic, func() time.Time { return febFirst })
 
-	acme, err := u.Prune(t.Context(), fixtures.AcmeID)
+	shredderRemoved, err := u.Prune(t.Context(), fixtures.ShredderID)
 	require.NoError(t, err)
-	globex, err := u.Prune(t.Context(), fixtures.GlobexID)
+	globexRemoved, err := u.Prune(t.Context(), fixtures.GlobexID)
 	require.NoError(t, err)
 
-	assert.Equal(t, 1, acme)
-	acmeLeft := entryIDs(t, env, fixtures.AcmeID)
-	assert.Empty(t, acmeLeft)
-	assert.Zero(t, globex)
+	assert.Equal(t, 1, shredderRemoved, "Shredder's one entry is older than its retention")
+	shredderLeft := entryIDs(t, env, fixtures.ShredderID)
 	globexLeft := entryIDs(t, env, fixtures.GlobexID)
-	assert.Equal(t, []int64{fixtures.GlobexAuditEntryID, fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditWebhookCreateID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditFormulaEntryID}, globexLeft, "a Workspace with no retention keeps its log")
+	assert.Empty(t, shredderLeft, "the entry older than the retention is removed")
+	assert.Zero(t, globexRemoved)
+	assert.Subset(t, globexLeft, []int64{fixtures.GlobexAuditEntryID, fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditWebhookCreateID, fixtures.GlobexAuditIntegrationDeleteID, fixtures.GlobexAuditFormulaEntryID},
+		"a Workspace with no retention keeps its log")
 }
 
 func TestPruneKeepsEntriesInsideTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(60).ExecX(t.Context())
 
-	n, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.AcmeID)
+	removed, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.KeeperID)
 
 	require.NoError(t, err)
-	assert.Zero(t, n)
-	left := entryIDs(t, env, fixtures.AcmeID)
-	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, left)
+	assert.Zero(t, removed)
+	left := entryIDs(t, env, fixtures.KeeperID)
+	assert.Equal(t, []int64{fixtures.KeeperAuditEntryID}, left)
 }
 
 func TestPrunesNothingWithoutTheRetentionLicense(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(7).ExecX(t.Context())
 
 	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
 		removed := pruneEach(t, retention(env, lic, func() time.Time { return febFirst }))
-		assert.Zero(t, removed)
+		assert.Zero(t, removed, "nothing is removed")
 	}
-	left := entryIDs(t, env, fixtures.AcmeID)
-	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, left)
+	left := entryIDs(t, env, fixtures.ShredderID)
+	assert.Equal(t, []int64{fixtures.ShredderAuditEntryID}, left)
 }
 
 func TestPruneSkipsAWorkspaceInItsDeletionWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.BluthID).SetRetentionDays(7).ExecX(t.Context())
 
-	n, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.BluthID)
+	removed, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Prune(t.Context(), fixtures.ShredderDoomedID)
 
 	require.NoError(t, err)
-	assert.Zero(t, n)
-	left := entryIDs(t, env, fixtures.BluthID)
-	assert.Equal(t, []int64{fixtures.BluthAuditEntryID}, left, "BluthAuditEntry is older than the window and stays")
+	assert.Zero(t, removed)
+	left := entryIDs(t, env, fixtures.ShredderDoomedID)
+	assert.Equal(t, []int64{fixtures.ShredderDoomedAuditEntryID}, left, "the entry is older than the window and stays")
 }
 
 // An entry older than the client window loses the client's address and user agent and keeps the
@@ -115,7 +112,7 @@ func TestForgetClientsClearsTheAddressOfEntriesOlderThanTheWindow(t *testing.T) 
 	n, err := retention(env, nil, func() time.Time { return now }).ForgetClients(t.Context(), fixtures.GlobexID)
 
 	require.NoError(t, err)
-	assert.Equal(t, 2, n)
+	assert.Equal(t, 2, n, "the integration update and the webhook creation are older than the window")
 	log := env.DB.Scoped(fixtures.GlobexID).AuditEntry()
 	update := log.Query().Where(auditentry.ID(fixtures.GlobexAuditIntegrationUpdateID)).OnlyX(t.Context())
 	assert.Nil(t, update.IP)
@@ -145,30 +142,28 @@ func TestDueListsEveryWorkspace(t *testing.T) {
 // sweep of a Workspace runs both and reports the failure.
 func TestASweepWhosePruneFailsStillForgetsTheClients(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.GlobexID).SetRetentionDays(7).ExecX(t.Context())
 	boom := errors.New("boom")
 	env.Unscoped.AuditEntry.Use(failing(ent.OpDelete|ent.OpDeleteOne, boom))
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
 
-	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return now }).Sweep(t.Context(), fixtures.GlobexID)
+	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return now }).Sweep(t.Context(), fixtures.ShredderID)
 
 	require.ErrorIs(t, err, boom)
-	old := env.DB.Scoped(fixtures.GlobexID).AuditEntry().Query().Where(auditentry.ID(fixtures.GlobexAuditIntegrationUpdateID)).OnlyX(t.Context())
+	old := env.DB.Scoped(fixtures.ShredderID).AuditEntry().Query().Where(auditentry.ID(fixtures.ShredderAuditEntryID)).OnlyX(t.Context())
 	assert.Nil(t, old.IP, "the entry the prune failed to remove still loses its client")
 }
 
 // A ForgetClients that fails is reported by the sweep after its Prune did its work.
 func TestASweepWhoseForgetClientsFailsStillPrunes(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetRetentionDays(7).ExecX(t.Context())
 	boom := errors.New("boom")
 	env.Unscoped.AuditEntry.Use(failing(ent.OpUpdate|ent.OpUpdateOne, boom))
 
-	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.AcmeID)
+	err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst }).Sweep(t.Context(), fixtures.ShredderID)
 
 	require.ErrorIs(t, err, boom)
-	left := entryIDs(t, env, fixtures.AcmeID)
-	assert.Empty(t, left)
+	left := entryIDs(t, env, fixtures.ShredderID)
+	assert.Empty(t, left, "the prune removed Shredder's one old entry")
 }
 
 // failing is an ent hook that fails every mutation of the ops with err.

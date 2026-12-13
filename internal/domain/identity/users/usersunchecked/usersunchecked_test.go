@@ -33,19 +33,21 @@ func deleteProven(t *testing.T, env *testhelper.TestEnv, proven *ent.User) error
 // A proof made before the User's password was set or removed no longer fits the User (ADR 0050):
 // the deletion is refused on opening and the User stays.
 func TestTheDeletionRefusesAProofThatPredatesAPasswordChange(t *testing.T) {
+	// The proof was read with a password the User no longer has (Peg, with a passkey only), or without
+	// the one the User has now (Pat).
 	for name, tc := range map[string]struct {
 		userID int64
 		hash   string
 	}{
-		"password removed": {userID: fixtures.PasskeyPatID, hash: ""},
-		"password set":     {userID: fixtures.PasskeyOnlyPegID, hash: "a-hash-set-after-the-proof"},
+		"password removed": {userID: fixtures.PasskeyOnlyPegID, hash: "a-hash-the-proof-read"},
+		"password set":     {userID: fixtures.PasskeyPatID, hash: ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			proven, err := env.DB.User.Get(ctx, tc.userID)
 			require.NoError(t, err)
-			env.Feed(t, func(tx *ent.Client) error { return tx.User.UpdateOneID(tc.userID).SetPasswordHash(tc.hash).Exec(ctx) })
+			proven.PasswordHash = tc.hash
 
 			err = deleteProven(t, env, proven)
 

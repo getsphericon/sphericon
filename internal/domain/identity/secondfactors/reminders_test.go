@@ -87,8 +87,15 @@ func TestRemindDeadlinesRemindsAgainForARestartedRequirement(t *testing.T) {
 	err := remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour))
 	require.NoError(t, err)
 
-	restart := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(restart).Exec(t.Context()))
+	// The transition under test: the requirement is lifted and switched on again through the Workspace
+	// module, and it starts anew now.
+	umbrella := env.DB.Scoped(fixtures.UmbrellaID)
+	switchRequirement := testhelper.Module[*workspaces.Module](env).SetSecondFactorRequirement
+	_, err = switchRequirement(t.Context(), umbrella, workspaces.SetSecondFactorRequirementInput{Required: false})
+	require.NoError(t, err)
+	restarted, err := switchRequirement(t.Context(), umbrella, workspaces.SetSecondFactorRequirementInput{Required: true})
+	require.NoError(t, err)
+	restart := *restarted.SecondFactorRequiredAt
 	err = remindAt(t, env, restart.Add(6*24*time.Hour+time.Hour))
 	require.NoError(t, err)
 

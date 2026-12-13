@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -51,19 +50,15 @@ func TestSiteTokensCreateListRevoke(t *testing.T) {
 
 func TestSiteTokensListIsInCreationOrderAndKeepsRevoked(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SxTokensOwnerEmail)
 	ctx := t.Context()
 
-	list, err := c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	list, err := c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SxTokensID)})
 	require.NoError(t, err)
 	got := lo.Map(list, func(it siteapi.SiteApiTokenResource, _ int) int64 { return testhelper.Key(it.ID) })
 
-	want, err := env.Unscoped.ApiToken.Query().
-		Where(apitoken.WorkspaceID(fixtures.AcmeID)).
-		Order(ent.Asc(apitoken.FieldID)).
-		IDs(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, want, got)
+	assert.Equal(t, []int64{fixtures.SxTokensAnchorID, fixtures.SxTokensProductionID, fixtures.SxTokensRevokedID, fixtures.SxTokensExpiredID}, got,
+		"the Workspace's own tokens in creation order, the revoked one kept")
 }
 
 func TestSiteTokensWorkspaceNotFound(t *testing.T) {

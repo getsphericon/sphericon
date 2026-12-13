@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net"
 	"testing"
-	"time"
 
 	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
@@ -29,17 +28,14 @@ func notBulkReady(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []in
 
 // A verified Sending domain whose last DMARC lookup found no record is not ready for bulk mail (ADR
 // 0012) until a lookup finds the record. Fixtures: mail.acme.com is verified and its last lookup
-// found a record.
+// found a record; mail.dmarc.test is verified and its last lookup found none.
 func TestAVerifiedDomainWithoutADMARCRecordIsNotBulkReadyUntilOneIsFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
-	missing := notBulkReady(t, env, fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).SetDmarcFoundAt(time.Now()).Exec(t.Context()))
+	missing := notBulkReady(t, env, fixtures.DomDmarcID)
 
 	found := notBulkReady(t, env, fixtures.AcmeID)
 
-	assert.Contains(t, missing, int64(fixtures.SendingDomainVerifiedID))
+	assert.Contains(t, missing, int64(fixtures.SendingDomainDmarcMissingID))
 	assert.NotContains(t, found, int64(fixtures.SendingDomainVerifiedID))
 }
 

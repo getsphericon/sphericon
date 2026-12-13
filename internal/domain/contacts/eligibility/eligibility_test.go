@@ -9,11 +9,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -335,22 +333,16 @@ func TestBindingAudienceReachesTheContactsBoundOnTheIntegration(t *testing.T) {
 func TestSMSOptOutKeptUnderTheNumbersHashStillBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.TyrellID)
-	hashed, err := s.Unsubscribe().Update().
-		Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.DestinationEQ(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		SetDestination(phone.Hash(fixtures.TyrellMatrixUnsubEverythingPhone)).
-		Save(ctx)
-	require.NoError(t, err)
-	require.Equal(t, 1, hashed)
+	s := env.DB.Scoped(fixtures.DomHashedID)
 
-	d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixUnsubEverythingPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.HashedOptedOutPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	byCheck, byPredicate := smsMatrix(t, env, fixtures.TyrellID,
-		[]string{fixtures.TyrellMatrixUnsubEverythingPhone, fixtures.TyrellMatrixConfirmedPhone}, sendingsource.Broadcasts())
+	byCheck, byPredicate := smsMatrix(t, env, fixtures.DomHashedID,
+		[]string{fixtures.HashedOptedOutPhone, fixtures.HashedConfirmedPhone}, sendingsource.Broadcasts())
 
 	assert.Equal(t, skipreason.UnsubscribedEverything, d.Reason)
-	assert.Equal(t, []string{fixtures.TyrellMatrixConfirmedPhone}, byCheck)
-	assert.Equal(t, []string{fixtures.TyrellMatrixConfirmedPhone}, byPredicate)
+	assert.Equal(t, []string{fixtures.HashedConfirmedPhone}, byCheck)
+	assert.Equal(t, []string{fixtures.HashedConfirmedPhone}, byPredicate)
 }
 
 // A confirmation email is checked in the mode of who asked for it (ADR 0013): asked by the Workspace
@@ -505,13 +497,10 @@ func TestUnconfirmedMailableIsTheMailableAddressesWithoutAConfirmation(t *testin
 // messages, not about the address.
 func TestUnconfirmedMailableKeepsTheControlGroup(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := unconfirmedMailable(t, env, fixtures.AcmeID)
-	require.Contains(t, before, int64(fixtures.ContactAliceID))
 
-	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
-	after := unconfirmedMailable(t, env, fixtures.AcmeID)
+	mailable := unconfirmedMailable(t, env, fixtures.ControlledID)
 
-	assert.Equal(t, before, after)
+	assert.Equal(t, []int64{fixtures.ContactControlledMemberID, fixtures.ContactControlledOutsiderID}, mailable)
 }
 
 // The module is built.

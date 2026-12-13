@@ -371,131 +371,6 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-
-# The SMS and Telegram Automations of the job tests (internal/jobs), through Acme's Twilio account
-# (IntegrationAcmeSms) and bot (IntegrationAcmeTelegram). Inactive, so no Event enrolls anyone and
-# no Integration counts them as users; each test queues the step of its Enrollment, which an
-# inactive Automation still runs. Triggers are unique to them.
-# One Telegram step.
-- id: 7500 # fixture: AutomationJobsTelegramHello
-  revision: 1
-  name: Jobs telegram hello
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# Two Telegram steps.
-- id: 7501 # fixture: AutomationJobsTelegramHelloAgain
-  revision: 1
-  name: Jobs telegram hello again
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A merge tag, markup Telegram keeps and markup it drops.
-- id: 7502 # fixture: AutomationJobsTelegramEscaped
-  revision: 1
-  name: Jobs telegram escaped
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# An email, a Telegram step, an email.
-- id: 7503 # fixture: AutomationJobsTelegramBetweenEmails
-  revision: 1
-  name: Jobs telegram between emails
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# An image with a caption and two link buttons.
-- id: 7504 # fixture: AutomationJobsTelegramPhoto
-  revision: 1
-  name: Jobs telegram photo
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# The link preview turned off, then the same text with it on.
-- id: 7505 # fixture: AutomationJobsTelegramPreviewOff
-  revision: 1
-  name: Jobs telegram preview off
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# The unsubscribe link.
-- id: 7506 # fixture: AutomationJobsTelegramUnsubscribeLink
-  revision: 1
-  name: Jobs telegram unsubscribe link
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A plain text.
-- id: 7507 # fixture: AutomationJobsTelegramWelcomeBack
-  revision: 1
-  name: Jobs telegram welcome back
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# The start tag of the default bot.
-- id: 7508 # fixture: AutomationJobsTelegramStartTag
-  revision: 1
-  name: Jobs telegram start tag
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# The start tag in brackets.
-- id: 7509 # fixture: AutomationJobsTelegramStartTagJoin
-  revision: 1
-  name: Jobs telegram start tag join
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A text with no start tag.
-- id: 7510 # fixture: AutomationJobsTelegramNoTag
-  revision: 1
-  name: Jobs telegram no tag
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A link in the text and a link button.
-- id: 7511 # fixture: AutomationJobsTelegramLinkAndButton
-  revision: 1
-  name: Jobs telegram link and button
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# One URL twice in the text and on a button.
-- id: 7512 # fixture: AutomationJobsTelegramSameURL
-  revision: 1
-  name: Jobs telegram same url
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A tracked link and the unsubscribe link.
-- id: 7513 # fixture: AutomationJobsTelegramOfferAndStop
-  revision: 1
-  name: Jobs telegram offer and stop
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# A tracked link.
-- id: 7514 # fixture: AutomationJobsTelegramOffer
-  revision: 1
-  name: Jobs telegram offer
-  activity_state: inactive
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
 # One SMS step.
 - id: 7515 # fixture: AutomationJobsSMSHello
   revision: 1
@@ -887,42 +762,42 @@
   revision: 1
   name: Wait, then untag ring on tag
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928100
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15533 # fixture: AutomationOuroborosSelfTagger
   revision: 1
   name: Tag self on tag
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928101
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15534 # fixture: AutomationOuroborosStarter
   revision: 1
   name: Start
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928102
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15535 # fixture: AutomationOuroborosOnCompleted
   revision: 1
   name: On a completion
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928102
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15536 # fixture: AutomationOuroborosOnClick
   revision: 1
   name: On a click
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928104
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15537 # fixture: AutomationOuroborosGoal
   revision: 1
   name: Goal
   activity_state: active
-  workspace_id: 1553
+  workspace_id: 928103
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 
@@ -990,3 +865,1731 @@
   workspace_id: 20
   created_at: '{{daysAgo 8}}'
   updated_at: '{{daysAgo 4}}'
+# Postless, PostlessSms and Lapsed: the Automations.
+- id: 900100 # fixture: AutomationPostlessWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 900100
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 900101 # fixture: AutomationPostlessActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 900100
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 900300 # fixture: AutomationPostlessSmsOnly
+  revision: 1
+  name: Text only
+  activity_state: inactive
+  workspace_id: 900300
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 900400 # fixture: AutomationLapsedWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 900400
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 900401 # fixture: AutomationLapsedActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 900400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Mailroom: the Automation its email report counts; Quiet: one Automation in each state its overview snapshot counts (a draft, an
+# active one and an inactive one). Triggers unique to them.
+- id: 970001 # fixture: AutomationMailroomWelcome
+  revision: 1
+  name: MailroomWelcome
+  activity_state: inactive
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970002 # fixture: AutomationQuietDraft
+  revision: 1
+  name: QuietDraft
+  activity_state: inactive
+  workspace_id: 970002
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970003 # fixture: AutomationQuietActive
+  revision: 1
+  name: QuietActive
+  activity_state: active
+  workspace_id: 970002
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970004 # fixture: AutomationQuietInactive
+  revision: 1
+  name: QuietInactive
+  activity_state: inactive
+  workspace_id: 970002
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970005 # fixture: AutomationEventideWinBack
+  revision: 1
+  name: EventideWinBack
+  activity_state: inactive
+  workspace_id: 970003
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Optin: starts when a Contact's address confirms (marketing.confirmed).
+- id: 975050 # fixture: AutomationOptinOnMarketingConfirmed
+  revision: 1
+  name: On marketing confirmed
+  activity_state: active
+  workspace_id: 975050
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Reach and Controlled: the Automations.
+- id: 904000 # fixture: AutomationReachWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 904000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 904001 # fixture: AutomationReachActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 904000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 904100 # fixture: AutomationControlledEmailsThenTag
+  revision: 1
+  name: Controlled emails then tag
+  activity_state: active
+  workspace_id: 904100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Nobot: the Automations.
+- id: 901000 # fixture: AutomationNobotWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 901000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 901001 # fixture: AutomationNobotActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 901000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 901002 # fixture: AutomationNobotTelegramJoin
+  revision: 1
+  name: Telegram join tag
+  activity_state: inactive
+  workspace_id: 901000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Frozen, Doomed and Razed: the Automations.
+- id: 902000 # fixture: AutomationFrozenWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 902000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 902001 # fixture: AutomationFrozenActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 902000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 902100 # fixture: AutomationDoomedWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 902100
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 902101 # fixture: AutomationDoomedActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 902100
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 902200 # fixture: AutomationRazedWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 902200
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 902201 # fixture: AutomationRazedActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 902200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Patient: the Automations.
+- id: 903400 # fixture: AutomationPatientWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 903400
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 903401 # fixture: AutomationPatientActive
+  revision: 1
+  name: Active email
+  activity_state: active
+  workspace_id: 903400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# OrScenarios: the Automations of the Automations tests.
+- id: 930001 # fixture: AutomationAwaitedThanks
+  revision: 1
+  name: Thanks for the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930002 # fixture: AutomationAwaitedText
+  revision: 1
+  name: Text after the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930003 # fixture: AutomationAwaitedTelegram
+  revision: 1
+  name: Telegram after the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930004 # fixture: AutomationAwaitedHook
+  revision: 1
+  name: Hook after the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930005 # fixture: AutomationAwaitedEnding
+  revision: 1
+  name: Ending after the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930006 # fixture: AutomationAwaitedBare
+  revision: 1
+  name: Wait for the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930007 # fixture: AutomationAwaitedHourAfter
+  revision: 1
+  name: An hour after the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930008 # fixture: AutomationAwaitedJudged
+  revision: 1
+  name: Judge the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930009 # fixture: AutomationAwaitedReviewed
+  revision: 1
+  name: Review the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930011 # fixture: AutomationRespondedMail
+  revision: 1
+  name: Coupon by mail after a wait
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930012 # fixture: AutomationRespondedMailAtOnce
+  revision: 1
+  name: Coupon by mail
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930013 # fixture: AutomationRespondedBranch
+  revision: 1
+  name: Coupon branch
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930014 # fixture: AutomationRespondedWait
+  revision: 1
+  name: Coupon then wait
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930015 # fixture: AutomationRespondedBare
+  revision: 1
+  name: Coupon only
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930021 # fixture: AutomationEndingTagGoal
+  revision: 1
+  name: Qualify after onboarding
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930022 # fixture: AutomationEndingSelfGoal
+  revision: 1
+  name: Goal on its own trigger
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930023 # fixture: AutomationEndingClosing
+  revision: 1
+  name: Closing an order
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930024 # fixture: AutomationEndingRuled
+  revision: 1
+  name: Goal on the event a Rule fires on
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930031 # fixture: AutomationKeyedOnce
+  revision: 1
+  name: Post-purchase keyed by order
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930032 # fixture: AutomationKeyedAgain
+  revision: 1
+  name: Post-purchase keyed by order, again
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930033 # fixture: AutomationRepeatsAgain
+  revision: 1
+  name: Repeat purchase again
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930041 # fixture: AutomationFilteredOnTag
+  revision: 1
+  name: Filtered on a tag
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930042 # fixture: AutomationFilteredOnStatus
+  revision: 1
+  name: Filtered on a status
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930051 # fixture: AutomationWaitsForOrder
+  revision: 1
+  name: Waits for a purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930052 # fixture: AutomationWaitsForEither
+  revision: 1
+  name: Waits for either
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930053 # fixture: AutomationWaitsForOpen
+  revision: 1
+  name: Waits for an open
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930054 # fixture: AutomationWaitsForItsOwnTrigger
+  revision: 1
+  name: Waits for its own trigger
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930055 # fixture: AutomationWaitsWithGoal
+  revision: 1
+  name: Waits with a filtered goal
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930056 # fixture: AutomationWaitsKeyed
+  revision: 1
+  name: Waits keyed by order
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930057 # fixture: AutomationWaitsAgain
+  revision: 1
+  name: Waits and enrolls again
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930058 # fixture: AutomationWaitsToReport
+  revision: 1
+  name: Waits and reports
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930059 # fixture: AutomationWaitsForBigOrder
+  revision: 1
+  name: Waits for an order over 100
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930060 # fixture: AutomationWaitsForBigOrderOrCall
+  revision: 1
+  name: Waits for an order over 100 or a call
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930061 # fixture: AutomationWaitsWhileVip
+  revision: 1
+  name: Waits while a vip
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930062 # fixture: AutomationWaitsUnlessVip
+  revision: 1
+  name: Waits unless a vip
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930063 # fixture: AutomationWaitsOnProPlan
+  revision: 1
+  name: Waits on the pro plan
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930064 # fixture: AutomationWaitsOnTeamPlan
+  revision: 1
+  name: Waits on the team plan
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930065 # fixture: AutomationWaitsOnOpens
+  revision: 1
+  name: Waits on a count of opens
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930066 # fixture: AutomationWaitsForBigOrderUnlessVip
+  revision: 1
+  name: Waits for an order over 100 unless a vip
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930067 # fixture: AutomationWaitsForBigOrderWhileVip
+  revision: 1
+  name: Waits for an order over 100 while a vip
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930075 # fixture: AutomationWaitsForOpenDraft
+  revision: 1
+  name: Welcome and wait for the open
+  activity_state: inactive
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# An HTTP step whose body cannot render (the execution test of the rendered body), pending on its
+# Enrollment as AutomationHTTPExecution's is (automation_runs.yml). Inactive, trigger unused elsewhere.
+- id: 930081 # fixture: AutomationHTTPInvalidBody
+  revision: 1
+  name: HTTP execution with a body that cannot render
+  activity_state: inactive
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930101 # fixture: AutomationDefinitionsBranchOnTag
+  revision: 1
+  name: Branch on a tag
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930102 # fixture: AutomationDefinitionsDraftBranchOnTag
+  revision: 1
+  name: Draft branch on a tag
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930103 # fixture: AutomationDefinitionsBranchOnPlan
+  revision: 1
+  name: Branch on the plan
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930104 # fixture: AutomationDefinitionsBranchOnTierChange
+  revision: 1
+  name: Branch on a tier change
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930105 # fixture: AutomationDefinitionsWaitsUntilTrialEnds
+  revision: 1
+  name: Wait until the trial ends
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930106 # fixture: AutomationDefinitionsTrialEnding
+  revision: 1
+  name: Trial ending
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930107 # fixture: AutomationDefinitionsOnTriggerTag
+  revision: 1
+  name: On a tag
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930108 # fixture: AutomationDefinitionsDraftOffTriggerTag
+  revision: 1
+  name: Off a tag
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930109 # fixture: AutomationDefinitionsOnTriggerFlag
+  revision: 1
+  name: On a flag change
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930110 # fixture: AutomationDefinitionsDraftOnTriggerFlag
+  revision: 1
+  name: Draft on a flag change
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930111 # fixture: AutomationDefinitionsExitsOnEndingTag
+  revision: 1
+  name: Exits on a tag
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930112 # fixture: AutomationDefinitionsDraftGoalOnEndingTag
+  revision: 1
+  name: Reaches a tag
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930113 # fixture: AutomationDefinitionsExitsOnEndingFlag
+  revision: 1
+  name: Exits on a flag change
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930114 # fixture: AutomationDefinitionsDraftGoalOnEndingFlag
+  revision: 1
+  name: Reaches a flag change
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930115 # fixture: AutomationDefinitionsWaitsUntilWaitDate
+  revision: 1
+  name: Wait until the date
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930116 # fixture: AutomationDefinitionsDraftWaitsUntilWaitDate
+  revision: 1
+  name: Draft wait until the date
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930117 # fixture: AutomationDefinitionsWaitsForWaitTag
+  revision: 1
+  name: Waits for the tag
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930118 # fixture: AutomationDefinitionsDraftWaitsOnWaitTag
+  revision: 1
+  name: Waits on the tag
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930119 # fixture: AutomationDefinitionsWaitsOnWaitPlan
+  revision: 1
+  name: Waits on the plan
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 930120 # fixture: AutomationDefinitionsWaitsForWaitPlanChange
+  revision: 1
+  name: Waits for the plan to change
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Silenced: suspended, and its provider stopped the Integration this active Automation sends through.
+- id: 930301 # fixture: AutomationSilencedStopped
+  revision: 1
+  name: Silenced stopped relay
+  activity_state: active
+  workspace_id: 930300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Resting: inactive, with no draft, its live version sends through an Integration that is disabled; the
+# Publish test of resuming it reads it.
+- id: 930501 # fixture: AutomationRestingHeld
+  revision: 1
+  name: Resting held relay
+  activity_state: inactive
+  workspace_id: 930500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The same Automation as Gotham results, in GothamUtc.
+- id: 930401 # fixture: AutomationGothamUtcResults
+  revision: 1
+  name: Gotham UTC results
+  activity_state: inactive
+  workspace_id: 930400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Retired's active Automation sends through its archived relay, so it cannot send. Its definition is in
+# automation_versions.yml; its trigger is no event another test publishes.
+- id: 980030 # fixture: AutomationRetiredRelay
+  revision: 1
+  name: Retired relay
+  activity_state: active
+  workspace_id: 980030
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Starts when a text number's opt-out is recorded (sms.unsubscribed): TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact
+# (internal/jobs) reads the Enrollment a STOP makes.
+- id: 910000 # fixture: AutomationOnSmsUnsubscribed
+  revision: 1
+  name: On text opt-out
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 910100 # fixture: AutomationPacedLimitedStep
+  revision: 1
+  name: LimitedStep
+  activity_state: active
+  workspace_id: 910100
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 910101 # fixture: AutomationPacedPlainStep
+  revision: 1
+  name: PlainStep
+  activity_state: active
+  workspace_id: 910100
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 910200 # fixture: AutomationCappedStep
+  revision: 1
+  name: Step
+  activity_state: active
+  workspace_id: 910200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 910400 # fixture: AutomationGoneRelayDisabled
+  revision: 1
+  name: RelayDisabled
+  activity_state: active
+  workspace_id: 910400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 910401 # fixture: AutomationGoneRelayArchived
+  revision: 1
+  name: RelayArchived
+  activity_state: active
+  workspace_id: 910400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Capped: an Automation started by a paid order.completed Event, with no Step: TestAHistoricEventPassingTheTriggerFilterEnrollsNoOne (internal/jobs).
+- id: 910201 # fixture: AutomationCappedPaidOrders
+  revision: 1
+  name: Paid orders
+  activity_state: active
+  workspace_id: 910200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# BrokenOptOut (workspace 950013) and BrokenStamp (workspace 950014): the Automation their broken opt-out and
+# stamp name (eligibility's states_test.go). Inactive, with a one-step wait that no trigger starts.
+- id: 950013 # fixture: AutomationBrokenOptOut
+  revision: 1
+  name: Broken opt-out
+  activity_state: inactive
+  workspace_id: 950013
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950014 # fixture: AutomationBrokenStamp
+  revision: 1
+  name: Broken stamp
+  activity_state: inactive
+  workspace_id: 950014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Stark: an active, stepless Automation on "Subscription Renewed", the trigger the sources calls test sends live and late.
+- id: 946980 # fixture: AutomationStarkRenewals
+  revision: 1
+  name: Renewals
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 87
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947201 # fixture: AutomationForking
+  revision: 1
+  name: Forking
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947401 # fixture: AutomationEnrollingCoupon
+  revision: 1
+  name: Your coupon
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947402 # fixture: AutomationEnrollingPurchase
+  revision: 1
+  name: Thanks for the purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Halcyon: an active Automation on halcyon_trial whose one Step waits an hour for halcyon_bought, tagging buyer on arrived and reminded on timed out; read by the send lock test of the Wait for event.
+- id: 947601 # fixture: AutomationHalcyonPurchase
+  revision: 1
+  name: Waits for a purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 99
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947501 # fixture: AutomationDeferring
+  revision: 1
+  name: Held send
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947500
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947801 # fixture: AutomationHolding
+  revision: 1
+  name: Hold demo
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947800
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947901 # fixture: AutomationHistoricWelcome
+  revision: 1
+  name: Historic welcome
+  activity_state: inactive
+  workspace_id: 947900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947951 # fixture: AutomationArchivingWelcome
+  revision: 1
+  name: Archiving welcome
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947950
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Acme: review_hosts_messages has a live version with one plain email and a draft that links as the host review tests expect; read by the draft review tests.
+- id: 947981 # fixture: AutomationReviewMessages
+  revision: 1
+  name: Review hosts Messages
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Acme: review_hosts_publishing has a live version with one plain email and a draft that links as the host review tests expect; read by the draft review tests.
+- id: 947982 # fixture: AutomationReviewPublishing
+  revision: 1
+  name: Review hosts Publishing
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# A Branch of two Tag paths and an otherwise, then a Tag step. Started by jb_branch_first_path, which no test
+# publishes; read by TestABranchTakesTheFirstPathWhoseConditionHolds (internal/jobs).
+- id: 915000 # fixture: AutomationJbBranchFirstPath
+  revision: 1
+  name: Jb branch first path
+  activity_state: active
+  workspace_id: 928110
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Wait, then a Branch on a purchase. Started by jb_branch_bought_during_wait, which no test publishes; read by
+# TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt (internal/jobs).
+- id: 915001 # fixture: AutomationJbBranchBoughtDuringWait
+  revision: 1
+  name: Jb branch bought during wait
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch with a Branch nested in its path and empty paths, then a Tag step. Started by jb_branch_nested, which no
+# test publishes; read by TestAnEmptyPathGoesOnAndANestedBranchWorks (internal/jobs).
+- id: 915002 # fixture: AutomationJbBranchNested
+  revision: 1
+  name: Jb branch nested
+  activity_state: active
+  workspace_id: 928110
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch whose path ends the Enrollment, then a Tag step. Started by jb_branch_ends, which no test publishes; read
+# by TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork (internal/jobs).
+- id: 915003 # fixture: AutomationJbBranchEnds
+  revision: 1
+  name: Jb branch ends
+  activity_state: active
+  workspace_id: 928110
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch whose paths each hold a Wait. Started by jb_branch_redelivered, which no test publishes; read by
+# TestABranchDeliveredAgainKeepsThePathTaken (internal/jobs).
+- id: 915004 # fixture: AutomationJbBranchRedelivered
+  revision: 1
+  name: Jb branch redelivered
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch with an unknown path, then an HTTP call, with the goal Event fork.goal. Started by jb_branch_goal, which no
+# test publishes; read by TestTheReportCountsEachBranchPathsEnrollmentsAndGoals (internal/jobs) (internal/jobs).
+- id: 915005 # fixture: AutomationJbBranchGoal
+  revision: 1
+  name: Jb branch goal
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A pinned 50/50 Split with an empty holdout, then a Tag step. Started by jb_split_holdout, which no test publishes;
+# read by TestASplitSendsNothingToItsHoldout (internal/jobs).
+- id: 915006 # fixture: AutomationJbSplitHoldout
+  revision: 1
+  name: Jb split holdout
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# The pinned 50/50 Split. Started by jb_split_fifty_fifty, which no test publishes; read by
+# TestASplitDrawsOncePerEnrollmentAndAgainForANewOne, TestASplitPathKeptAcrossVersionsKeepsItsFigures (internal/jobs).
+- id: 915007 # fixture: AutomationJbSplitFiftyFifty
+  revision: 1
+  name: Jb split fifty fifty
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# The pinned 50/50 Split again, as the twin Automation that draws the same path. Started by jb_split_twin, which no
+# test publishes; read by TestASplitDrawsOncePerEnrollmentAndAgainForANewOne (internal/jobs).
+- id: 915008 # fixture: AutomationJbSplitTwin
+  revision: 1
+  name: Jb split twin
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A pinned Split whose paths each hold a Wait. Started by jb_split_redelivered, which no test publishes; read by
+# TestASplitDeliveredAgainKeepsThePathTaken (internal/jobs).
+- id: 915009 # fixture: AutomationJbSplitRedelivered
+  revision: 1
+  name: Jb split redelivered
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, then a Branch on whether its message was opened. Started by jb_open_branch, which no test
+# publishes; read by TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen and
+# TestABranchOnAMessageTheEnrollmentWasNotSentTrackedTakesUnknown (internal/jobs).
+- id: 915010 # fixture: AutomationJbOpenBranch
+  revision: 1
+  name: Jb open branch
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch whose path holds the welcome email, then a Branch on whether its message was opened. Started by
+# jb_open_branch_never_passed, which no test publishes; read by
+# TestABranchOnAMessageTheEnrollmentWasNotSentTrackedTakesUnknown ("never passed") (internal/jobs).
+- id: 915011 # fixture: AutomationJbOpenBranchNeverPassed
+  revision: 1
+  name: Jb open branch never passed
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, then a Wait for the open of its message. Started by jb_wait_open, which no test publishes; read by
+# the wait-for-open tests (automation_wait_for_message_test.go) (internal/jobs).
+- id: 915012 # fixture: AutomationJbWaitOpen
+  revision: 1
+  name: Jb wait open
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, a Tag step, then a Wait for the open of its message. Started by jb_wait_open_tagged, which no test
+# publishes; read by TestAWaitForAnOpenTakesArrivedAtOnceWhenTheMessageWasOpenedBeforeIt (internal/jobs).
+- id: 915013 # fixture: AutomationJbWaitOpenTagged
+  revision: 1
+  name: Jb wait open tagged
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, then a Wait for the click on its message. Started by jb_wait_click, which no test publishes; read
+# by TestAnEngagementDuringTheWaitTakesArrivedWhenRecorded ("a click") (internal/jobs).
+- id: 915014 # fixture: AutomationJbWaitClick
+  revision: 1
+  name: Jb wait click
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch whose path holds the welcome email, then a Wait for the open of its message. Started by
+# jb_wait_open_never_passed, which no test publishes; read by TestAWaitForAnOpenItCannotKnowOfTakesUnknownAtOnce
+# ("never passed") (internal/jobs).
+- id: 915015 # fixture: AutomationJbWaitOpenNeverPassed
+  revision: 1
+  name: Jb wait open never passed
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, a Wait for the click on any email kept as awaited.click, an hour, then a thanks email. Started by
+# jb_await_click_thanks, which no test publishes; read by
+# TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick (internal/jobs).
+- id: 915016 # fixture: AutomationJbAwaitClickThanks
+  revision: 1
+  name: Jb await click thanks
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Wait for an order.created Event kept as awaited.purchase, then an hour. Started by jb_await_purchase, which no
+# test publishes; read by TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick (internal/jobs).
+- id: 915017 # fixture: AutomationJbAwaitPurchase
+  revision: 1
+  name: Jb await purchase
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A welcome email, a Wait for the click kept as awaited.click, then an hour. Started by jb_await_click, which no test
+# publishes; read by TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick (internal/jobs).
+- id: 915018 # fixture: AutomationJbAwaitClick
+  revision: 1
+  name: Jb await click
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# An email, a Tag step and a text through JcSms's Twilio number Integration, under the entry policy again. Started by jb_entry_again, which no test publishes;
+# read by TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain (internal/jobs).
+- id: 915019 # fixture: AutomationJbEntryAgain
+  revision: 1
+  name: Jb entry again
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# One text step "Hello" through JcSms's Twilio API key Integration. Started by jb_sms_hello, which no test publishes; read by the
+# Twilio account refusal tests (internal/jobs). It is live, on an Integration that sends.
+- id: 915020 # fixture: AutomationJbSmsHello
+  revision: 1
+  name: Jb sms hello
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Two texts through JcSms's Twilio number Integration, the second with a link. Started by jb_sms_hello_see, which no test
+# publishes; read by TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash (internal/jobs). It is live, on an Integration that sends.
+- id: 915021 # fixture: AutomationJbSmsHelloSee
+  revision: 1
+  name: Jb sms hello see
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch of one path on an open, with an unknown path. Started by jb_massive_branch_one_path, which no test
+# publishes; read by TestAnUnknownConditionTakesTheUnknownPathBeforeALaterTrueOne ("one path") (internal/jobs).
+- id: 915029 # fixture: AutomationJbMassiveBranchOnePath
+  revision: 1
+  name: Jb massive branch one path
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Branch of an open path and a VIP Tag path, with an unknown path. Started by jb_massive_branch_later_path, which no
+# test publishes; read by TestAnUnknownConditionTakesTheUnknownPathBeforeALaterTrueOne ("a later path holds")
+# (internal/jobs).
+- id: 915030 # fixture: AutomationJbMassiveBranchLaterPath
+  revision: 1
+  name: Jb massive branch later path
+  activity_state: active
+  workspace_id: 928200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Exit probe: an Automation that waits an hour until jb_exit_probe_end ends its Enrollment, so the automation.exited that ends it
+# (marked or not by the Event's send lock) is the one AutomationJbAfterExit, started by it alone, reacts to.
+# TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere (internal/jobs) reads both.
+- id: 915130 # fixture: AutomationJbExitProbe
+  revision: 1
+  name: Exit probe
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Starts when the exit probe's Enrollment exits (the filter bounds the automationId of the Event to the probe's id from both sides, so no
+# other Automation's exit starts it).
+- id: 915131 # fixture: AutomationJbAfterExit
+  revision: 1
+  name: After an exit
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcClickAgain: the on-a-click Automation again, under the entry policy `again` (cooldown an hour):
+# TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain (internal/jobs) reads its Enrollments. It is in a
+# Workspace of its own, so no other test's chain reaches it.
+- id: 915140 # fixture: AutomationJbOuroborosOnClickAgain
+  revision: 1
+  name: On a click again
+  activity_state: active
+  workspace_id: 928105
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# JcDrained: the Automation that sends Dan one email, started by capped_step; the Send cap deferral tests of internal/jobs
+# (ratelimit_test.go) start from his Enrollment standing on it.
+- id: 928010 # fixture: AutomationJcDrainedStep
+  revision: 1
+  name: Step
+  activity_state: active
+  workspace_id: 928010
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcSms: one text "Hello" through its Messaging Service Integration, started by jc_sms_hello_service; TestAnSMSStepThroughAMessagingServiceSendsFromTheService
+# (internal/jobs) start from Tess's Enrollment standing on it.
+- id: 928020 # fixture: AutomationJcSmsHelloService
+  revision: 1
+  name: Jc sms hello service
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcSms: a text "Hi" then a Tag step, its Enrollment of Tess standing on the text (AutomationRunJcSmsHiThenTagTess): the Frequency cap
+# tests of internal/jobs (automation_frequencycap_test.go) queue its step.
+- id: 928021 # fixture: AutomationJcSmsHiThenTag
+  revision: 1
+  name: Jc sms hi then tag
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcWindowAuto: a text "Hi" then a Tag step, started by jc_window_auto_hi_then_tag; Tess's Enrollment stands on the text.
+- id: 928040 # fixture: AutomationJcWindowAutoHiThenTag
+  revision: 1
+  name: Jc window auto hi then tag
+  activity_state: active
+  workspace_id: 928040
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcRingWait: the TagRing that applies the Tag back, read by TestAChainThroughAWaitIsStillSkippedAsACycle.
+- id: 928100 # fixture: AutomationJcRingWaitTagRing
+  revision: 1
+  name: Tag ring on untag
+  activity_state: active
+  workspace_id: 928100
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# SxCursor: three Automations, each with a live version of one wait step, the first with its Enrollments and Skipped entries (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorAutomationA
+  revision: 1
+  name: SxCursor automation A
+  activity_state: inactive
+  workspace_id: 944100
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 944102 # fixture: SxCursorAutomationB
+  revision: 1
+  name: SxCursor automation B
+  activity_state: inactive
+  workspace_id: 944100
+  created_at: '{{daysAgo 29}}'
+  updated_at: '{{daysAgo 29}}'
+- id: 944103 # fixture: SxCursorAutomationC
+  revision: 1
+  name: SxCursor automation C
+  activity_state: inactive
+  workspace_id: 944100
+  created_at: '{{daysAgo 28}}'
+  updated_at: '{{daysAgo 28}}'
+# SxCursor: an archived Automation, which its lists leave out (lists_cursor_test.go, automations_test.go).
+- id: 944104 # fixture: SxCursorAutomationArchived
+  revision: 1
+  name: SxCursor archived automation
+  activity_state: inactive
+  archived_at: '{{daysAgo 8}}'
+  workspace_id: 944100
+  created_at: '{{daysAgo 31}}'
+  updated_at: '{{daysAgo 8}}'
+# InRazedAll: its automations rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 20}}'
+  activity_state: 'active'
+  revision: 1
+  name: 'Welcome series'
+  workspace_id: 985000
+- id: 985001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  activity_state: 'active'
+  activated_at: '{{daysAgo 3}}'
+  revision: 1
+  name: 'Birthday greeting'
+  workspace_id: 985000
+# InEventideArchived: its automations rows (copies of Eventide's, see its Workspace row).
+- id: 988000 # fixture: AutomationInEventideArchivedWinBack
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  activity_state: 'inactive'
+  revision: 1
+  name: 'EventideWinBack'
+  archived_at: '{{daysAgo 1}}'
+  workspace_id: 988000
+# InQuietArchived: its automations rows (copies of Quiet's, see its Workspace row).
+- id: 988100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  activity_state: 'inactive'
+  revision: 1
+  name: 'QuietDraft'
+  workspace_id: 988100
+- id: 988101
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  activity_state: 'active'
+  revision: 1
+  name: 'QuietActive'
+  archived_at: '{{daysAgo 1}}'
+  workspace_id: 988100
+- id: 988102
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  activity_state: 'inactive'
+  revision: 1
+  name: 'QuietInactive'
+  archived_at: '{{daysAgo 1}}'
+  workspace_id: 988100
+# OrDated: date-triggered Automations, live from the moment their test starts at (activated_at, and the span_start of the cursor in
+# automation_occurrence_cursors.yml). Each one's one Step ends the Enrollment, which stays active until a test drives its Step.
+- id: 938001 # fixture: AutomationOrDatedBirthday
+  revision: 1
+  name: Birthday at ten
+  activity_state: active
+  activated_at: '2027-03-13 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938002 # fixture: AutomationOrDatedEarly
+  revision: 1
+  name: Birthday three days before
+  activity_state: active
+  activated_at: '2026-12-29 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938003 # fixture: AutomationOrDatedBirthdayFeb
+  revision: 1
+  name: Birthday at ten, live from February
+  activity_state: active
+  activated_at: '2027-02-27 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938004 # fixture: AutomationOrDatedGap
+  revision: 1
+  name: Birthday in the gap
+  activity_state: active
+  activated_at: '2027-02-27 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938005 # fixture: AutomationOrDatedTrialEnds
+  revision: 1
+  name: Trial ends once
+  activity_state: active
+  activated_at: '2027-03-19 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938006 # fixture: AutomationOrDatedBirthdaySeptember
+  revision: 1
+  name: Birthday at ten, live from September
+  activity_state: active
+  activated_at: '2026-09-08 12:00:00+00'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrDated: the draft whose Publish is the subject of the test that publishes after an occurrence (the moment of a publication, ADR 0126).
+- id: 938007 # fixture: AutomationOrDatedBirthdayDraft
+  revision: 1
+  name: Birthday at ten, a draft
+  activity_state: inactive
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Resting: a draft whose one Step is a wait, so it sends through no Integration, though the Workspace's only Integration is disabled: its Publish is
+# not stopped by the route (TestPublishWithoutASendStepDoesNotAskTheRoute).
+- id: 938071 # fixture: AutomationRestingWaitOnlyDraft
+  revision: 1
+  name: Resting wait only
+  activity_state: inactive
+  workspace_id: 930500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrSms: the draft whose one text Step names IntegrationOrSmsTwilio.
+- id: 938082 # fixture: AutomationOrSmsDraft
+  revision: 1
+  name: Text through Twilio
+  activity_state: inactive
+  workspace_id: 938080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postless: inactive, with no draft, its live version sends one email: the Publish test of resuming it reads it.
+- id: 938072 # fixture: AutomationPostlessInactive
+  revision: 1
+  name: Inactive email
+  activity_state: inactive
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcNoTrack: a copy of 915010, read under the dont_track default.
+- id: 928210 # fixture: AutomationJcNoTrackOpenBranch
+  revision: 1
+  name: Jb open branch
+  activity_state: active
+  workspace_id: 928210
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcNoTrack: a copy of 915012, read under the dont_track default.
+- id: 928211 # fixture: AutomationJcNoTrackWaitOpen
+  revision: 1
+  name: Jb wait open
+  activity_state: active
+  workspace_id: 928210
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcSms: the Automation that texts through IntegrationJcSmsAlpha.
+- id: 928022 # fixture: AutomationJcSmsHelloAlpha
+  revision: 1
+  name: Jc sms hello alpha
+  activity_state: active
+  workspace_id: 928020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JcCap: Hi then a Tag, whose text step Tess stands on.
+- id: 928230 # fixture: AutomationJcCapHiThenTag
+  revision: 1
+  name: Jc cap hi then tag
+  activity_state: active
+  workspace_id: 928230
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# OrScenarios: an Automation published twice, whose second version holds a minute's wait before the first one's Wait for event (the report test of a path that survives a later version reads its two Enrollments).
+- id: 933500 # fixture: AutomationWaitsToReportMoved
+  revision: 2
+  name: Waits for an order and reports, moved
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 1}}'
+# Lapsed: a second active Automation with an email step, which cannot send for the same reason as AutomationLapsedActive does: its Sending domain lost its verification
+# (attention_test.go).
+- id: 933552 # fixture: AutomationLapsedActiveSecond
+  revision: 1
+  name: Active email, second
+  activity_state: active
+  workspace_id: 900400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# OrScenarios: an active Automation with a draft whose email steps name the default Integration and the disabled one (route_test.go): Publish arms every send step and is refused.
+- id: 933553 # fixture: AutomationOrScenariosDisabledDraft
+  revision: 1
+  name: Email with a draft through a disabled Integration
+  activity_state: active
+  workspace_id: 938200
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JtHeld: an active Automation with one email step.
+- id: 919000 # fixture: AutomationJtHeld
+  revision: 1
+  name: Jt held
+  activity_state: active
+  workspace_id: 919000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+
+# JtAttnHeld: an active Automation whose email step sends through the disabled Integration.
+- id: 919100 # fixture: AutomationJtAttnHeldEmail
+  revision: 1
+  name: JtAttnHeld email
+  activity_state: active
+  workspace_id: 919100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram: the Telegram scenario Automations (the triggers are unique to them and no test publishes them). Through bot A: OverLimit (a text over
+# Telegram's limit with the first name), CaptionOverLimit (a photo whose caption passes the limit), Erasure (a text with a link), FromB (a text) and Escaped
+# (a merge tag, markup Telegram keeps and markup it drops). Through bot B: ThenEmail (a text, then an email), UnsubscribeButton and Hello.
+- id: 919400 # fixture: AutomationJtTelegramOverLimit
+  revision: 1
+  name: Jt telegram over limit
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919401 # fixture: AutomationJtTelegramCaptionOverLimit
+  revision: 1
+  name: Jt telegram caption over limit
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919402 # fixture: AutomationJtTelegramErasure
+  revision: 1
+  name: Jt telegram erasure
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919403 # fixture: AutomationJtTelegramThenEmail
+  revision: 1
+  name: Jt telegram then email
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919404 # fixture: AutomationJtTelegramFromB
+  revision: 1
+  name: Jt telegram from b
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919405 # fixture: AutomationJtTelegramUnsubscribeButton
+  revision: 1
+  name: Jt telegram unsubscribe button
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919406 # fixture: AutomationJtTelegramHello
+  revision: 1
+  name: Jt telegram hello
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 919407 # fixture: AutomationJtTelegramEscaped
+  revision: 1
+  name: Jt telegram escaped
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JtTelegram: the Telegram Automations of the job tests of the step (a copy of AutomationJobsTelegram*, through bot A). Inactive, so no Event enrolls anyone; each test queues the step of its Enrollment.
+- id: 919410 # fixture: AutomationJtTelegramJobsHello
+  revision: 1
+  name: Jt telegram hello
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919411 # fixture: AutomationJtTelegramJobsHelloAgain
+  revision: 1
+  name: Jt telegram hello again
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919412 # fixture: AutomationJtTelegramJobsEscaped
+  revision: 1
+  name: Jt telegram escaped
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919413 # fixture: AutomationJtTelegramJobsBetweenEmails
+  revision: 1
+  name: Jt telegram between emails
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919414 # fixture: AutomationJtTelegramJobsPhoto
+  revision: 1
+  name: Jt telegram photo
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919415 # fixture: AutomationJtTelegramJobsPreviewOff
+  revision: 1
+  name: Jt telegram preview off
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919416 # fixture: AutomationJtTelegramJobsUnsubscribeLink
+  revision: 1
+  name: Jt telegram unsubscribe link
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919417 # fixture: AutomationJtTelegramJobsWelcomeBack
+  revision: 1
+  name: Jt telegram welcome back
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919418 # fixture: AutomationJtTelegramJobsStartTag
+  revision: 1
+  name: Jt telegram start tag
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919419 # fixture: AutomationJtTelegramJobsStartTagJoin
+  revision: 1
+  name: Jt telegram start tag join
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919420 # fixture: AutomationJtTelegramJobsNoTag
+  revision: 1
+  name: Jt telegram no tag
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919421 # fixture: AutomationJtTelegramJobsLinkAndButton
+  revision: 1
+  name: Jt telegram link and button
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919422 # fixture: AutomationJtTelegramJobsSameURL
+  revision: 1
+  name: Jt telegram same url
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919423 # fixture: AutomationJtTelegramJobsOfferAndStop
+  revision: 1
+  name: Jt telegram offer and stop
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 919424 # fixture: AutomationJtTelegramJobsOffer
+  revision: 1
+  name: Jt telegram offer
+  activity_state: inactive
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Enrolling: the Automation whose Enrollment of Eli has already had its Wait for event arrive (AutomationRunEnrollingPurchaseArrived), read by the MCP enrollment test of the awaited Event.
+- id: 974100 # fixture: AutomationEnrollingPurchaseArrived
+  revision: 1
+  name: Thanks for the purchase (arrived)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# JeHeld: one email "Hello from the hold demo", started by je_held_hello; Hana's Enrollment stands on it (internal/jobs automation_test.go).
+- id: 913000 # fixture: AutomationJeHeldHello
+  revision: 1
+  name: Je held hello
+  activity_state: active
+  workspace_id: 913000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeInbox: one email "Hi" with the first name, started by je_inbox_hi; Lena's Enrollment stands on it (internal/jobs inbox_automation_test.go).
+- id: 913010 # fixture: AutomationJeInboxHi
+  revision: 1
+  name: Je inbox hi
+  activity_state: active
+  workspace_id: 913010
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeDated: a live version of no Steps, started by je_dated_empty; TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins (internal/jobs) enrolls Cleo in it.
+- id: 913020 # fixture: AutomationJeDatedEmpty
+  revision: 1
+  name: Je dated empty
+  activity_state: active
+  workspace_id: 913020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeNewYork: AutomationJobsWaitUntilDate again, in its own Workspace.
+- id: 913030 # fixture: AutomationJeNewYorkWaitUntilDate
+  revision: 1
+  name: Je new york wait until a date
+  activity_state: active
+  workspace_id: 913030
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeNewYork: AutomationJobsWaitUntilBirthday again, in its own Workspace.
+- id: 913031 # fixture: AutomationJeNewYorkWaitUntilBirthday
+  revision: 1
+  name: Je new york wait until the birthday
+  activity_state: active
+  workspace_id: 913030
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeBerlin: AutomationJobsWaitUntil again, in its own Workspace.
+- id: 913040 # fixture: AutomationJeBerlinWaitUntil
+  revision: 1
+  name: Je berlin wait until
+  activity_state: active
+  workspace_id: 913040
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JeDated: a once date Trigger on trial_ends_at at 10:00, active since the moment the Split test begins (2030-03-01 12:00 UTC), whose one Step is the pinned Split at which
+# Gwen's draw for the ordinal 1 is 6, the variant; TestASplitInAOnceDateTriggeredAutomationDrawsOnTheOrdinal (internal/jobs).
+- id: 913021 # fixture: AutomationJeDatedOnceSplit
+  revision: 1
+  name: Je dated once split
+  activity_state: active
+  activated_at: '2030-03-01 12:00:00+00'
+  workspace_id: 913020
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# JtTelegram: the Automations triggered by a Telegram message and by a click of a bot's link, as AutomationOnTelegramReceived and AutomationOnTelegramClicked
+# of Acme (telegram_received_trigger_test.go, telegram_clicks_test.go).
+- id: 911000 # fixture: AutomationJtTelegramOnReceived
+  revision: 1
+  name: Jt on Telegram message
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 911001 # fixture: AutomationJtTelegramOnClicked
+  revision: 1
+  name: Jt on Telegram button clicked
+  activity_state: active
+  workspace_id: 919400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Acme: an active Automation of one email, copied from AutomationHoldDemo, whose Enrollment stands on its step: the Staff hold and rate-limit tests drive it (internal/jobs).
+- id: 913050 # fixture: AutomationHoldDemoEnrolled
+  revision: 1
+  name: Hold demo enrolled
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+
+# JlWaitUntil: AutomationJobsWaitUntil again, in its own Workspace (waits until the next weekday at 09:00 in the Contact's zone, then sends an email; job_wait_until_left exits).
+- id: 922000 # fixture: AutomationJlWaitUntil
+  revision: 1
+  name: Jl wait until
+  activity_state: active
+  workspace_id: 922000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+
+# JlWithdrawal: AutomationJbAwaitClick again, in its own Workspace (a welcome email, a Wait for the click kept as awaited.click, then an hour).
+- id: 922010 # fixture: AutomationJlAwaitClick
+  revision: 1
+  name: Jl await click
+  activity_state: active
+  workspace_id: 922010
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+
+# A Telegram step through bot A, then an email: TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend (internal/jobs). Started by jl_tg_then_email, which no test publishes.
+- id: 922101 # fixture: AutomationJlTgBobThenEmail
+  revision: 1
+  name: Jl tg bob then email
+  activity_state: active
+  workspace_id: 922101
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram step through bot A with an unsubscribe button: TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered (internal/jobs). Started by jl_tg_unsubscribe_button, which no test publishes.
+- id: 922102 # fixture: AutomationJlTgBobUnsubscribeButton
+  revision: 1
+  name: Jl tg bob unsubscribe button
+  activity_state: active
+  workspace_id: 922101
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram step "Hello" through bot A: TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed (internal/jobs). Started by jl_tg_hello, which no test publishes.
+- id: 922103 # fixture: AutomationJlTgBobHello
+  revision: 1
+  name: Jl tg bob hello
+  activity_state: active
+  workspace_id: 922101
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram step through bot B: TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots (internal/jobs). Started by jl_tg_from_b, which no test publishes.
+- id: 922110 # fixture: AutomationJlTgBothBotsFromB
+  revision: 1
+  name: Jl tg both bots from b
+  activity_state: active
+  workspace_id: 922110
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram step "Hello" through the bot: TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted (internal/jobs). Started by jl_tg_hello, which no test publishes.
+- id: 922130 # fixture: AutomationJlTgTwoChatsHello
+  revision: 1
+  name: Jl tg two chats hello
+  activity_state: active
+  workspace_id: 922130
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram text "Welcome back": TestATelegramStepDoesNotReachAContactThroughAClaimedVisitorsChat (internal/jobs). Started by jl_tg_welcome_back, which no test publishes.
+- id: 922140 # fixture: AutomationJlTgVisitorWelcomeBack
+  revision: 1
+  name: Jl tg visitor welcome back
+  activity_state: active
+  workspace_id: 922140
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A Telegram text "Hello": TestAVisitorBindingWithNoContactReachesNobody (internal/jobs). Started by jl_tg_hello, which no test publishes.
+- id: 922141 # fixture: AutomationJlTgVisitorHello
+  revision: 1
+  name: Jl tg visitor hello
+  activity_state: active
+  workspace_id: 922140
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

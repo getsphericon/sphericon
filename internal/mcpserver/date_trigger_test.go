@@ -13,8 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -58,13 +56,7 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 			ctx := t.Context()
 			acme := env.DB.Scoped(fixtures.AcmeID)
-			m := testhelper.Module[*automations.Module](env)
-			created, err := m.Create(ctx, acme, automations.CreateInput{Name: "Birthday", Trigger: automations.DateTrigger{Date: datetrigger.Date{
-				Field: datetrigger.Field{Kind: datetrigger.Birthday}, Recurrence: localcalendar.Yearly, LocalTime: "10:00",
-			}}})
-			require.NoError(t, err)
-			_, err = m.Publish(ctx, acme, created.ID, testhelper.AutomationRevisionIn(ctx, t, acme, created.ID))
-			require.NoError(t, err)
+			birthday := int64(fixtures.AutomationBirthdayGreetingID)
 			s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, c.scopes...))
 
 			written := call(t, s, "contacts_update", map[string]any{
@@ -72,12 +64,12 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			})
 			require.False(t, written.IsError, written.Text)
 			clock.Set(time.Date(2027, time.March, 14, 10, 5, 0, 0, time.UTC))
-			require.NoError(t, testhelper.Module[*automations.StepExecution](env).DecideOccurrences(ctx, acme, created.ID))
+			require.NoError(t, testhelper.Module[*automations.StepExecution](env).DecideOccurrences(ctx, acme, birthday))
 			enrollments, err := env.Unscoped.AutomationRun.Query().
-				Where(automationrun.AutomationID(created.ID), automationrun.ContactID(fixtures.ContactAliceID)).Select(automationrun.FieldContactID).Ints(ctx)
+				Where(automationrun.AutomationID(birthday), automationrun.ContactID(fixtures.ContactAliceID), automationrun.Occurrence(2027)).Select(automationrun.FieldContactID).Ints(ctx)
 			require.NoError(t, err)
 			skipped, err := env.Unscoped.AutomationSkippedEntry.Query().
-				Where(automationskippedentry.AutomationID(created.ID), automationskippedentry.ContactID(fixtures.ContactAliceID)).
+				Where(automationskippedentry.AutomationID(birthday), automationskippedentry.ContactID(fixtures.ContactAliceID)).
 				Select(automationskippedentry.FieldReason).Strings(ctx)
 			require.NoError(t, err)
 

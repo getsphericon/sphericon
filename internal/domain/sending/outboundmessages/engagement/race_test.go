@@ -28,6 +28,7 @@ func TestAnOpenThatMeetsAWithdrawalInFlightWaitsAndRecordsNothing(t *testing.T) 
 
 	// The withdrawal as its writer makes it: an update of the message's row, held uncommitted.
 	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: a withdrawal in flight is the concurrent writer the open is recorded against
 		return ts.OutboundMessage().Update().
 			Where(outboundmessage.ID(id), outboundmessage.TrackingWithdrawnAtIsNil()).
 			SetTrackingWithdrawnAt(time.Now()).

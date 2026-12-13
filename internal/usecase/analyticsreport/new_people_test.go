@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -59,7 +60,9 @@ func TestAZoneChangeMovesNewPeopleToOtherDays(t *testing.T) {
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 	inNewYork := byDay(newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))
 
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
+	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	require.NoError(t, err)
 	days := byDay(newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))
 
 	assert.Equal(t, analyticsreport.NewPeoplePoint{Date: "2026-03-07", Manual: 1}, inNewYork["2026-03-07"], "23:59 EST on the 7th")

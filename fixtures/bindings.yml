@@ -249,3 +249,477 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Controlled: the Telegram Bindings.
+- id: 904100
+  integration_id: 904101
+  channel: telegram
+  destination: '904100'
+  chat_id: '904100'
+  contact_id: 904100
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 904100
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 904101
+  integration_id: 904101
+  channel: telegram
+  destination: '904101'
+  chat_id: '904101'
+  contact_id: 904101
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 904100
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# Nobot: the Telegram Bindings.
+- id: 901000 # fixture: BindingNobot
+  integration_id: 901001
+  channel: telegram
+  destination: '90101'
+  chat_id: '90101'
+  contact_id: 901000
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Benched: Bella in a chat of its disabled bot, Cal in a chat of its enabled one.
+- id: 980080
+  integration_id: 980080
+  channel: telegram
+  destination: '980801'
+  chat_id: '980801'
+  contact_id: 980080
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980081
+  integration_id: 980081
+  channel: telegram
+  destination: '980802'
+  chat_id: '980802'
+  contact_id: 980081
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pacer: the Telegram Bindings.
+- id: 910300 # fixture: BindingPacerTia91031
+  integration_id: 910301
+  channel: telegram
+  destination: '91031'
+  chat_id: '91031'
+  contact_id: 910304
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910301 # fixture: BindingPacerTia91032
+  integration_id: 910301
+  channel: telegram
+  destination: '91032'
+  chat_id: '91032'
+  contact_id: 910304
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910302 # fixture: BindingPacerBen91033
+  integration_id: 910301
+  channel: telegram
+  destination: '91033'
+  chat_id: '91033'
+  contact_id: 910305
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910303 # fixture: BindingPacerEve91034
+  integration_id: 910301
+  channel: telegram
+  destination: '91034'
+  chat_id: '91034'
+  contact_id: 910306
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910304 # fixture: BindingPacerFay91035
+  integration_id: 910301
+  channel: telegram
+  destination: '91035'
+  chat_id: '91035'
+  contact_id: 910307
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910305 # fixture: BindingPacerBenFree
+  integration_id: 910302
+  channel: telegram
+  destination: '91036'
+  chat_id: '91036'
+  contact_id: 910305
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats (workspace 950012): two chats per Contact, the first bound before the second (chat ids 95001 to 95010).
+- id: 950030
+  integration_id: 950012
+  channel: telegram
+  destination: '95001'
+  chat_id: '95001'
+  contact_id: 950030
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:01'
+  updated_at: '2026-01-01 00:00:01'
+- id: 950031
+  integration_id: 950012
+  channel: telegram
+  destination: '95002'
+  chat_id: '95002'
+  contact_id: 950030
+  bound_at: '2026-01-01 00:00:02'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:02'
+  updated_at: '2026-01-01 00:00:02'
+- id: 950032
+  integration_id: 950012
+  channel: telegram
+  destination: '95003'
+  chat_id: '95003'
+  contact_id: 950031
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:01'
+  updated_at: '2026-01-01 00:00:01'
+- id: 950033
+  integration_id: 950012
+  channel: telegram
+  destination: '95004'
+  chat_id: '95004'
+  contact_id: 950031
+  bound_at: '2026-01-01 00:00:02'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:02'
+  updated_at: '2026-01-01 00:00:02'
+- id: 950034
+  integration_id: 950012
+  channel: telegram
+  destination: '95005'
+  chat_id: '95005'
+  contact_id: 950032
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:01'
+  updated_at: '2026-01-01 00:00:01'
+- id: 950035
+  integration_id: 950012
+  channel: telegram
+  destination: '95006'
+  chat_id: '95006'
+  contact_id: 950032
+  bound_at: '2026-01-01 00:00:02'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:02'
+  updated_at: '2026-01-01 00:00:02'
+- id: 950036
+  integration_id: 950012
+  channel: telegram
+  destination: '95007'
+  chat_id: '95007'
+  contact_id: 950033
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:01'
+  updated_at: '2026-01-01 00:00:01'
+- id: 950037
+  integration_id: 950012
+  channel: telegram
+  destination: '95008'
+  chat_id: '95008'
+  contact_id: 950033
+  bound_at: '2026-01-01 00:00:02'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:02'
+  updated_at: '2026-01-01 00:00:02'
+- id: 950038
+  integration_id: 950012
+  channel: telegram
+  destination: '95009'
+  chat_id: '95009'
+  contact_id: 950034
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:01'
+  updated_at: '2026-01-01 00:00:01'
+- id: 950039
+  integration_id: 950012
+  channel: telegram
+  destination: '95010'
+  chat_id: '95010'
+  contact_id: 950034
+  bound_at: '2026-01-01 00:00:02'
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:02'
+  updated_at: '2026-01-01 00:00:02'
+- id: 950130
+  integration_id: 950103
+  channel: telegram
+  destination: '77401'
+  chat_id: '77401'
+  contact_id: 950130
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950131
+  integration_id: 950103
+  channel: telegram
+  destination: '77402'
+  chat_id: '77402'
+  contact_id: 950130
+  bound_at: '2026-01-01 00:00:01'
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its bindings rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+  channel: 'telegram'
+  destination: '70001'
+  chat_id: '70001'
+  bound_at: '{{daysAgo 5}}'
+  contact_id: 985000
+  integration_id: 985003
+  workspace_id: 985000
+# OrScenarios: Liam's own chat with its bot.
+- id: 938221 # fixture: BindingOrScenariosLiam
+  integration_id: 938203
+  channel: telegram
+  destination: '938221'
+  chat_id: '938221'
+  contact_id: 938221
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: the Telegram chats of its Contacts (user ids are the Telegram user and chat).
+- id: 919400 # fixture: BindingJtTelegramMarkup
+  integration_id: 919400
+  channel: telegram
+  destination: '555001'
+  chat_id: '555001'
+  contact_id: 919400
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919401 # fixture: BindingJtTelegramLongName
+  integration_id: 919400
+  channel: telegram
+  destination: '555021'
+  chat_id: '555021'
+  contact_id: 919401
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919402 # fixture: BindingJtTelegramCaptionName
+  integration_id: 919400
+  channel: telegram
+  destination: '555051'
+  chat_id: '555051'
+  contact_id: 919402
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919403 # fixture: BindingJtTelegramBob
+  integration_id: 919400
+  channel: telegram
+  destination: '555011'
+  chat_id: '555011'
+  contact_id: 919403
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919404 # fixture: BindingJtTelegramTwoChatsFirst
+  integration_id: 919400
+  channel: telegram
+  destination: '555151'
+  chat_id: '555151'
+  contact_id: 919404
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919405 # fixture: BindingJtTelegramTwoChatsSecond
+  integration_id: 919400
+  channel: telegram
+  destination: '555152'
+  chat_id: '555152'
+  contact_id: 919404
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919406 # fixture: BindingJtTelegramBothBotsOnA
+  integration_id: 919400
+  channel: telegram
+  destination: '555900'
+  chat_id: '555900'
+  contact_id: 919405
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 919407 # fixture: BindingJtTelegramBothBotsOnB
+  integration_id: 919401
+  channel: telegram
+  destination: '555900'
+  chat_id: '555900'
+  contact_id: 919405
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# JtTelegram: Liam's chat on bot A.
+- id: 919408 # fixture: BindingJtTelegramLiam
+  integration_id: 919400
+  channel: telegram
+  destination: '70001'
+  chat_id: '70001'
+  contact_id: 919407
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# JtTelegram: user 555950 Bound as ContactJtTelegramUserFirst on bot A, then as ContactJtTelegramUserLinked on bot B
+# (unsubscriberecording/telegram_test.go).
+- id: 919800 # fixture: BindingJtTelegramUserFirst
+  integration_id: 919400
+  channel: telegram
+  destination: '555950'
+  chat_id: '555950'
+  contact_id: 919800
+  bound_at: '{{daysAgo 6}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+- id: 919801 # fixture: BindingJtTelegramUserLinked
+  integration_id: 919401
+  channel: telegram
+  destination: '555950'
+  chat_id: '555950'
+  contact_id: 919801
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# JtTelegram: the chat of ContactJtTelegramErasable on bot A (telegram_erasure_test.go).
+- id: 911000 # fixture: BindingJtTelegramErasable
+  integration_id: 919400
+  channel: telegram
+  destination: '801001'
+  chat_id: '801001'
+  contact_id: 911000
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 919400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# JlTg Workspaces: the Telegram chats of their Contacts (the user id is the chat's).
+- id: 922101 # fixture: BindingJlTgBobBob
+  integration_id: 922101
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922101
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922101
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922110 # fixture: BindingJlTgBothBotsOnA
+  integration_id: 922110
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922110
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922110
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922111 # fixture: BindingJlTgBothBotsOnB
+  integration_id: 922111
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922110
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922110
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922120 # fixture: BindingJlTgCarolBobOnA
+  integration_id: 922120
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922120
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922120
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922121 # fixture: BindingJlTgCarolCarolOnB
+  integration_id: 922121
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922121
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922120
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922130 # fixture: BindingJlTgTwoChatsFirst
+  integration_id: 922130
+  channel: telegram
+  destination: '4101'
+  chat_id: '4101'
+  contact_id: 922130
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 922130
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 922131 # fixture: BindingJlTgTwoChatsSecond
+  integration_id: 922130
+  channel: telegram
+  destination: '4102'
+  chat_id: '4102'
+  contact_id: 922130
+  bound_at: '{{daysAgo 4}}'
+  workspace_id: 922130
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+# JlTgVisitor: the chats two Visitors started on its bot; no Binding is a Contact's.
+- id: 922140 # fixture: BindingJlTgVisitorClaimed
+  integration_id: 922140
+  channel: telegram
+  destination: '555031'
+  chat_id: '555031'
+  visitor_id: 922140
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 922140
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 922141 # fixture: BindingJlTgVisitorNobody
+  integration_id: 922140
+  channel: telegram
+  destination: '555032'
+  chat_id: '555032'
+  visitor_id: 922141
+  bound_at: '{{daysAgo 2}}'
+  workspace_id: 922140
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

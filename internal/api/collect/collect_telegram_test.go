@@ -44,7 +44,6 @@ func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi
 func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThere(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 
 	link := startLink(t, env, "dev-tg")
 	env.StartTelegram(t, bot, 1, 6001, link.URL)
@@ -66,7 +65,6 @@ func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThe
 func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 
 	env.IdentifyVisitor(t, "dev-after", "after.person@example.com")
 	env.StartTelegram(t, bot, 2, 6002, startLink(t, env, "dev-after").URL)
@@ -79,12 +77,13 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 	assert.Empty(t, bound)
 }
 
+// Nobot has a Telegram bot and no default one.
 func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
+	_, err := env.CollectWithKey(t, fixtures.NobotCollectKey).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorId: "dev-nobot"})
 
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
@@ -96,7 +95,6 @@ func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 	env.StartTelegram(t, bot, 3, 6003, startLink(t, env, "dev-received").URL)
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(4, 6003, "before"))
@@ -112,7 +110,6 @@ func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.
 func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 	env.StartTelegram(t, bot, 8, 6005, startLink(t, env, "dev-same").URL)
 	env.IdentifyVisitor(t, "dev-same", "same.person@example.com")
 	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email("same.person@example.com")).OnlyX(t.Context())

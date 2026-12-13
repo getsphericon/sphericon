@@ -144,18 +144,15 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	now := time.Now()
-	require.NoError(t, bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(now.Add(-testhelper.DeletionWindow - time.Hour)).Exec(ctx)
-	}))
-	fact := &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "accepted-before-tombstone"}
+	fact := &internalObservation{WorkspaceID: fixtures.RazedSecondID, SourceID: "accepted-before-tombstone"}
 	unblock, published := pauseJournalPublication(ctx, t, client, bus, fact)
 	results := env.QueueBehind(t, unblock, testhelper.Writer{
 		Name: "final purge", Run: func() error {
 			return bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client, purger events.WorkspacePurger) error {
-				if err := purger.PurgeWorkspaceJobs(ctx, fixtures.AcmeID); err != nil {
+				if err := purger.PurgeWorkspaceJobs(ctx, fixtures.RazedSecondID); err != nil {
 					return err
 				}
-				_, err := workspacesunchecked.New(env.Bus, func() time.Time { return now }).TombstoneIn(ctx, tx, fixtures.AcmeID)
+				_, err := workspacesunchecked.New(env.Bus, func() time.Time { return now }).TombstoneIn(ctx, tx, fixtures.RazedSecondID)
 				return err
 			})
 		},
@@ -163,7 +160,7 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 	require.NoError(t, results["final purge"])
 	publicationErr := testhelper.Receive(t, published, "publisher committed")
 	require.NoError(t, publicationErr)
-	remaining := client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).IDsX(ctx)
+	remaining := client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.RazedSecondID)).IDsX(ctx)
 	assert.Empty(t, remaining)
 	publishedFacts := env.QueuedEnvelopes(t, fact.EventName())
 	assert.Empty(t, publishedFacts)
@@ -180,6 +177,7 @@ func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
 	updated := make(chan error, 1)
 	go func() {
 		updated <- bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+			// test writes: the owner's update, concurrent with an open publication, must not block on it
 			return tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("owner-changed@example.com").Exec(ctx)
 		})
 	}()

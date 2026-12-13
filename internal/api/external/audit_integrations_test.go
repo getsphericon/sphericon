@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -18,11 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// tokenActor is the actor of the one fresh token `ExternalScoped` just minted.
-func tokenActor(t *testing.T, env *testhelper.TestEnv) events.Actor {
+// tokenActor is the actor of the fixture Acme token `ExternalScoped` hands out for scopes.
+func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope) events.Actor {
 	t.Helper()
-	tok, err := env.Unscoped.ApiToken.Query().Where(apitoken.Name("actor-token"), apitoken.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
-	require.NoError(t, err)
+	tok := env.ScopedToken(t, fixtures.AcmeID, scopes...)
 	return events.Actor{
 		Kind: events.ActorAPIToken, ID: testhelper.ID(tok.ID), Name: tok.Name,
 		Credential: events.Credential{Kind: events.CredentialAPIToken, TokenID: testhelper.ID(tok.ID), TokenName: tok.Name},
@@ -32,12 +30,12 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv) events.Actor {
 // assertTokenAudited checks the queued events hold exactly the wanted actions, in order, for one
 // target: every entry is attributed to the token, and no secret (nor any sealed value the
 // row held) reaches an entry; a sensitive field appears in a diff only as "changed".
-func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, targetID externalapi.EntityId, targetName string, wantActions, sensitiveFields, secrets []string) {
+func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityId, targetName string, wantActions, sensitiveFields, secrets []string) {
 	t.Helper()
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
 	require.Equal(t, wantActions, actions)
-	actor := tokenActor(t, env)
+	actor := tokenActor(t, env, scopes...)
 	for _, e := range got {
 		assert.Equal(t, actor, e.Actor)
 		assert.Equal(t, string(targetID), e.TargetID)
@@ -76,7 +74,7 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{ID: created.ID})
 	require.NoError(t, err)
 
-	assertTokenAudited(t, env, created.ID, "Audited mailer",
+	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
 		[]string{"integration.create", "integration.update", "integration.discard"},
 		[]string{"config_encrypted"},
 		[]string{smtpSecret, row.ConfigEncrypted, updated.ConfigEncrypted})
@@ -105,7 +103,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{ID: created.ID})
 	require.NoError(t, err)
 
-	assertTokenAudited(t, env, created.ID, "audited.example.com",
+	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",
 		[]string{"sending_domain.create", "sending_domain.update", "sending_domain.discard"},
 		[]string{"dkim_private_key_encrypted"},
 		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})

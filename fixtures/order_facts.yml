@@ -232,3 +232,16 @@
   workspace_id: 1554
   created_at: '2026-03-10 10:00:00+00'
   updated_at: '2026-03-10 10:00:00+00'
+# InRazedAll: its order facts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+  version: 1
+  order_key: '0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  event_key: '0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b'
+  workspace_id: 985000

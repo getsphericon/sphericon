@@ -40,7 +40,7 @@ func usageRows(t *testing.T, h *harness) []usageRow {
 func TestWithoutALicenseSendingAndContactChangesWriteNoUsageRows(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutLicense())
 	fixtureRows := usageRows(t, h)
-	// test writes: the contacts-peak hook fires on this Contact write
+	// test writes: the contacts-peak hook, unlicensed, writes no usage row on this Contact write
 	require.NoError(t, h.env.DB.Scoped(fixtures.AcmeID).Contact().Create().SetSource(contact.SourceManual).SetEmail("new@example.com").Exec(t.Context()))
 	h.sendOnAPI(t, "unlicensed@example.com")
 

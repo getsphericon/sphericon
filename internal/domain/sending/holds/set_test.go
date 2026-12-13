@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -76,18 +77,16 @@ func TestSettingAHoldWithNewTermsRenewsTheSameRow(t *testing.T) {
 }
 
 func TestClearingAHoldRemovesItAndClearingAMissingOneSucceeds(t *testing.T) {
-	w := newWorld(t)
-	_, err := w.holds(true).Set(w.t.Context(), w.s, holds.SetInput{Key: "review", SetBy: "service-a", Hold: w.input()})
-	require.NoError(t, err)
+	w := inWindow(t)
 
-	cleared, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: "review"})
+	cleared, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey})
 	require.NoError(t, err)
-	again, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: "review"})
+	again, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey})
 	require.NoError(t, err)
 
 	assert.True(t, cleared.Changed)
 	assert.False(t, again.Changed)
 	assert.Nil(t, again.Hold)
 	standing := w.standing(t, true)
-	assert.Empty(t, keys(standing.Staff))
+	assert.NotContains(t, keys(standing.Staff), fixtures.HoldAcmeLapsedKey)
 }

@@ -23,8 +23,10 @@ const testSigner = "dGVzdC1zZWNyZXQ="
 
 const hookURL = "https://hooks.example.com/services/T000/B000/secret-path"
 
+// newHTTPRule creates a Rule with one HTTP Action, for the test of the Create that stores it sealed.
 func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int64, actionID string) {
 	t.Helper()
+	// test writes: the Create under test: an HTTP Action is stored sealed
 	r, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
 		Name:          "Call the hook",
 		TriggerEvents: []string{"rule_http"},
@@ -72,13 +74,13 @@ func draftOf(t *testing.T, r *ent.Rule) *ent.RuleVersion {
 // The edit is a new draft above the published version, and the http Action keeps what the live
 // version holds.
 func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
+	const actionID = "01J00000000000000000000001" // the Action of RuleOrRulesHook, whose live version holds the URL, header and secret below
 	env := testhelper.Setup(t)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id, actionID := newHTTPRule(t, env, m)
-	_, err := m.Publish(t.Context(), s, id, testhelper.RuleRevisionIn(t.Context(), t, s, id))
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.OrRulesID)
+	id := int64(fixtures.RuleOrRulesHookID)
 
+	// test writes: the Update under test: an edit that resends only the body is a new draft above the live version, which keeps the URL, header and secret
 	r, err := m.Update(t.Context(), s, id, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(t.Context(), t, s, id)), Actions: &[]ruleaction.Action{{
 		Type: ruleaction.HTTP, ID: actionID,
 		Body: `{"changed":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
@@ -108,6 +110,7 @@ func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 	}
 	for name, a := range cases {
 		t.Run(name, func(t *testing.T) {
+			// test writes: the Create under test: it refuses an invalid HTTP Action
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{
 				Name: "Bad", TriggerEvents: []string{"rule_http"}, Actions: []ruleaction.Action{a},
 			})

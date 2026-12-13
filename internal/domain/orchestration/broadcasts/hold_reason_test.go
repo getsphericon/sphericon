@@ -29,6 +29,7 @@ func TestTheBroadcastHoldReasonIsEveryReasonASendIsHeldFor(t *testing.T) {
 func TestABroadcastHoldReasonOutsideTheDeclaredOnesIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the write is under test: the schema refuses a hold reason outside the declared ones.
 	err := env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason("kept").Exec(t.Context())
 
 	require.Error(t, err)

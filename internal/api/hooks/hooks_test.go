@@ -16,7 +16,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -87,18 +86,15 @@ func TestHookOfAnUnknownKeyIsNotFound(t *testing.T) {
 // publishes nothing, and answers again once the Workspace is restored.
 func TestHookOfADeletedWorkspaceIsNotFound(t *testing.T) {
 	env := setupHooks(t)
-	key := fixtures.IntegrationAcmeGenericAIngestKey
-	body := failureBody("evt_1", fixtures.ContactAliceEmail, true)
-	env.DeleteWorkspace(t, fixtures.AcmeID, hookClock)
+	key := fixtures.IntegrationDoomedGenericIngestKey
+	body := `{"id":"evt_1","destination":"` + fixtures.ContactDoomedEmail + `","kind":"bounce","hard":true,"sending_domain":"` + fixtures.SendingDomainDoomedDomain + `"}`
 
 	deleted := signedPost(t, env, key, secretA, "msg_1", body)
 	assert.Equal(t, http.StatusNotFound, deleted.Code)
-	failures := failuresFor(t, env, fixtures.ContactAliceEmail)
+	failures := failuresFor(t, env, fixtures.ContactDoomedEmail)
 	assert.Empty(t, failures)
 
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(t.Context())
-	})
+	env.RestoreDoomed(t) // the restore is what lifts the refusal, and that is what the test checks
 	restored := signedPost(t, env, key, secretA, "msg_1", body)
 	assert.Equal(t, http.StatusOK, restored.Code)
 }

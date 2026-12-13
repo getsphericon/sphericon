@@ -274,3 +274,83 @@
   workspace_id: 20
   created_at: '{{daysAgo 102}}'
   updated_at: '{{daysAgo 102}}'
+# OrScenarios: a pending firing of the HTTP rule with an invalid body.
+- id: 930091 # fixture: RuleFiringHTTPInvalidBodyPending
+  rule_id: 930091
+  version_id: 930091
+  contact_id: 938214
+  action: execute_http_invalid
+  properties: '{"n":"not a number"}'
+  source_id: 'fixture:http-invalid-body-930091'
+  results: '[{"type":"http","status":"pending"}]'
+  workspace_id: 938200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# SxCursor: two Firings of SxCursorRuleA, one for each of two Contacts (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorFiringA
+  rule_id: 944101
+  version_id: 944101
+  contact_id: 944101
+  action: rule_click
+  source_id: 'fixture:sxcursor-firing-a'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '{{daysAgo 4}}'
+  workspace_id: 944100
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 944102 # fixture: SxCursorFiringB
+  rule_id: 944101
+  version_id: 944101
+  contact_id: 944102
+  action: rule_click
+  source_id: 'fixture:sxcursor-firing-b'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '{{daysAgo 3}}'
+  workspace_id: 944100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# InRazedAll: its rule firings rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  action: 'rule_click'
+  source_id: 'fixture:rule-firing-done'
+  results: '[{"status":"succeeded","type":"apply_tag"}]'
+  completed_at: '{{daysAgo 2}}'
+  rule_id: 985000
+  contact_id: 985002
+  version_id: 985000
+  workspace_id: 985000
+# OrScenarios: the Firings of RuleOrScenariosClicked, one finished and one pending (the Enroll Action tests of entry policies and keys).
+- id: 938211 # fixture: RuleFiringOrScenariosDone
+  rule_id: 938210
+  version_id: 938210
+  contact_id: 938210
+  action: rule_click
+  source_id: 'fixture:orscenarios-firing-done'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938212 # fixture: RuleFiringOrScenariosPending
+  rule_id: 938210
+  version_id: 938210
+  contact_id: 938211
+  action: rule_click
+  source_id: 'fixture:orscenarios-firing-pending'
+  results: '[]'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the Firing of RuleEnrollOnEndingRuled on the Event RuledDone, whose Enroll Action the endings test hands over (endings_matcher_test.go).
+- id: 933539 # fixture: RuleFiringRuledDone
+  rule_id: 930024
+  version_id: 930024
+  contact_id: 933538
+  action: ending_ruled_done
+  source_id: 'fixture:ending-ruled-done'
+  results: '[{"type":"enroll_automation","status":"pending"}]'
+  workspace_id: 938200
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

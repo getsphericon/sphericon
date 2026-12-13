@@ -27,8 +27,6 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	domain, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
 	zone.PublishTXT(t, domain.DkimSelector+"._domainkey."+domain.Domain, domain.DkimPublicKey)
-	err = s.Integration().UpdateOneID(fixtures.IntegrationAcmeSesID).SetEnabled(true).Exec(ctx)
-	require.NoError(t, err)
 	env.SES.SetMailFrom(domain.Domain, messaging.MailFrom{
 		Domain: "bounce.mail.acme.com", Status: providers.MailFromFailed, OnMXFailure: providers.MXFailureReject,
 	})
@@ -37,18 +35,16 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	items := attentionOf(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	item, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken && strings.Contains(testhelper.AttentionSubjectOf(i.Subject.Value).Name, fixtures.IntegrationAcmeSesName)
+		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken && strings.Contains(testhelper.AttentionSubjectOf(i.Subject.Value).Name, fixtures.IntegrationAcmeSesLiveName)
 	})
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityBlocked, item.Severity)
 
-	err = s.Broadcast().UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeSesID).SetFromEmail("hello@" + domain.Domain).Exec(ctx)
-	require.NoError(t, err)
-	revision := env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)
-	_, err = john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+	revision := env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftOnSesID)
+	_, err = john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	assert.Positive(t, sent.Stats.SentCount)

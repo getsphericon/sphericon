@@ -131,3 +131,41 @@
   last_seen_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its visitors rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+  visitor_id: 'vis-liam-laptop'
+  last_seen_at: '{{daysAgo 1}}'
+  contact_id: 985000
+  workspace_id: 985000
+# SqExportSource: the Contact's tracker Visitor and its RudderStack Visitor, of one anonymousId.
+- id: 974020 # fixture: VisitorSqExportSourceTracker
+  visitor_id: same-anonymous-id
+  contact_id: 974020
+  workspace_id: 974020
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974021 # fixture: VisitorSqExportSourceRudderStack
+  visitor_id: same-anonymous-id
+  event_source_id: 974020
+  contact_id: 974020
+  workspace_id: 974020
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+# JlTgVisitor: the Visitor whose Identify named Vera (claimed: its chat is not hers), and one never identified.
+- id: 922140
+  visitor_id: dev-step
+  contact_id: 922140
+  workspace_id: 922140
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  last_seen_at: '{{daysAgo 2}}'
+- id: 922141
+  visitor_id: dev-nobody
+  workspace_id: 922140
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  last_seen_at: '{{daysAgo 2}}'

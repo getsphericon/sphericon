@@ -10,7 +10,7 @@
   workspace_id: 1
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
-- id: 2
+- id: 2 # fixture: EventPurchaseBob
   contact_id: 2
   subject_id: user:bob@example.com
   email: bob@example.com
@@ -44,7 +44,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
-- id: 103
+- id: 103 # fixture: EventPurchaseLiam
   contact_id: 100
   email: liam.python@codebasics.dev
   action: purchase
@@ -91,7 +91,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 5}}'
-- id: 109
+- id: 109 # fixture: EventPurchaseSophia
   contact_id: 105
   email: sophia.python@codebasics.dev
   action: purchase
@@ -139,7 +139,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 25}}'
   created_at: '{{daysAgo 25}}'
-- id: 115
+- id: 115 # fixture: EventPurchaseMatthew
   contact_id: 118
   email: matthew.devops@codebasics.dev
   action: purchase
@@ -7245,3 +7245,724 @@
   workspace_id: 96
   occurred_at: '2026-02-03 00:00:00'
   created_at: '2026-02-03 00:00:00'
+# Eventide (workspace 970003), the Events and clicks reports. report_view: four Events, two Contacts (Liam, Emma) and one anonymous,
+# the newest one day ago. report_backfill happened 20 days ago and was recorded one day ago; report_old is 60 days old. Liam opened three
+# emails (days 3, 2 and 1) and Emma had one machine open. Clicks: the Broadcast carries the pricing link twice (two days ago, Liam and Emma)
+# and the docs link once (twenty days ago), the Automation carries pricing once (Emma, one day ago), and one machine click on pricing.
+- id: 970100
+  contact_id: 970010
+  action: report_view
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 970101
+  contact_id: 970011
+  action: report_view
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970102 # fixture: EventEventideReportViewNewest
+  contact_id: 970010
+  action: report_view
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 970103
+  visitor_id: anon-eventide-1
+  action: report_view
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 5}}'
+- id: 970104
+  contact_id: 970010
+  action: report_backfill
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 1}}'
+- id: 970105
+  contact_id: 970010
+  action: report_old
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 60}}'
+  created_at: '{{daysAgo 60}}'
+- id: 970106
+  contact_id: 970010
+  action: email.opened
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 970107
+  contact_id: 970010
+  action: email.opened
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970108
+  contact_id: 970010
+  action: email.opened
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 970109
+  contact_id: 970011
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 970110
+  contact_id: 970010
+  action: email.sent
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970111 # fixture: EventEventideClickPricing
+  contact_id: 970010
+  action: email.clicked
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  broadcast_id: 970003
+  url: 'https://eventide.test/pricing'
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970112
+  contact_id: 970011
+  action: email.clicked
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  broadcast_id: 970003
+  url: 'https://eventide.test/pricing'
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970113
+  contact_id: 970010
+  action: email.clicked
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/docs"}'
+  broadcast_id: 970003
+  url: 'https://eventide.test/docs'
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 970114
+  contact_id: 970010
+  action: email.clicked
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing","machine":true}'
+  machine: true
+  broadcast_id: 970003
+  url: 'https://eventide.test/pricing'
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 970115
+  contact_id: 970011
+  action: email.clicked
+  properties: '{"automationId":970005,"automationVersion":1,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","url":"https://eventide.test/pricing"}'
+  automation_id: 970005
+  automation_version_id: 970005
+  automation_step_id: '1d3c14bd-1c77-507c-abb1-c48326af4a05'
+  url: 'https://eventide.test/pricing'
+  workspace_id: 970003
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# Frozen and Razed: the Events.
+- id: 902000 # fixture: EventFrozenCustom
+  contact_id: 902000
+  subject_id: user-frozen-1
+  email: contact@frozen.example.com
+  action: plan_upgraded
+  properties: '{"plan":"gold"}'
+  workspace_id: 902000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 902200 # fixture: EventRazedCustom
+  contact_id: 902201
+  subject_id: user-razed-1
+  email: erasable@razed.example.com
+  action: plan_upgraded
+  properties: '{"plan":"gold"}'
+  workspace_id: 902200
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 902201 # fixture: EventRazedAnonymous
+  visitor_id: vis-razed-laptop
+  action: pricing_viewed
+  properties: '{"path":"/pricing"}'
+  workspace_id: 902200
+  occurred_at: '2026-01-01 12:00:00'
+  created_at: '2026-01-01 12:00:00'
+# Strict (the detector's clearance test): Kramerica's day 0 for a Workspace that is not exempt: over the freeze limit an hour ago (40
+# sent, 6 complaints on 40 deliveries); then 19 sent with 3 complaints an hour ahead and the 20th send two hours ahead.
+# {{range $i := seq 984000 984039}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.strict.test"}'
+  workspace_id: 980090
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 984040 984045}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 980090
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 984046 984064}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.strict.test"}'
+  workspace_id: 980090
+  occurred_at: '{{hoursAhead 1}}'
+  created_at: '{{hoursAhead 1}}'
+# {{end}}
+# {{range $i := seq 984065 984067}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 980090
+  occurred_at: '{{hoursAhead 1}}'
+  created_at: '{{hoursAhead 1}}'
+# {{end}}
+# {{range $i := seq 984068 984068}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.strict.test"}'
+  workspace_id: 980090
+  occurred_at: '{{hoursAhead 2}}'
+  created_at: '{{hoursAhead 2}}'
+# {{end}}
+# {{range $i := seq 984100 984139}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 980090
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 984140 984158}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 980090
+  occurred_at: '{{hoursAhead 1}}'
+  created_at: '{{hoursAhead 1}}'
+# {{end}}
+# {{range $i := seq 984159 984159}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.strict.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 980090
+  occurred_at: '{{hoursAhead 2}}'
+  created_at: '{{hoursAhead 2}}'
+# {{end}}
+# day 100 (Smuggler and Vandelay, over the freeze limit; for ee/jobs)
+# {{range $i := seq 910600 910639}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.smuggler.test"}'
+  workspace_id: 910600
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 910640 910645}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.smuggler.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 910600
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 910646 910685}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.smuggler.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 910600
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 910686 910725}}
+- id: '{{$i}}'
+  email: 'sent-{{$i}}@example.com'
+  action: email.sent
+  properties: '{"sendingDomain":"mail.vandelay.test"}'
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 910726 910731}}
+- id: '{{$i}}'
+  email: 'complained-{{$i}}@yahoo-hosted.test'
+  action: email.complained
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# {{range $i := seq 910732 910771}}
+- id: '{{$i}}'
+  email: 'delivered-{{$i}}@yahoo-hosted.test'
+  action: email.delivered
+  properties: '{"sendingDomain":"mail.vandelay.test","provider":"ses"}'
+  email_in_complaint_rate: true
+  workspace_id: 7
+  occurred_at: '{{hoursAgo 2401}}'
+  created_at: '{{hoursAgo 2401}}'
+# {{end}}
+# JcSms: an Event that moved a former number's STOP, read by the jobs tests.
+- id: 915210 # fixture: EventJbMovedFormerNumberStop
+  phone: '+14155559151'
+  contact_id: 915210
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 928020
+  occurred_at: '2026-11-01 10:00:00'
+  created_at: '2026-11-01 10:00:00'
+- id: 915211 # fixture: EventJbMovedFormerNumberLateStart
+  phone: '+14155559151'
+  contact_id: 915210
+  action: sms.confirmed
+  properties: '{"provenance":"keyword","source":"START"}'
+  workspace_id: 928020
+  occurred_at: '2026-11-01 09:59:00'
+  created_at: '2026-11-01 10:01:00'
+# InRazedAll: its events rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '{{now}}'
+  subject_id: 'user:alice+inrazedall@example.com'
+  email: 'alice+inrazedall@example.com'
+  action: 'page_view'
+  occurred_at: '2026-01-01 00:00:00'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 985002
+  workspace_id: 985000
+  email_in_complaint_rate: false
+# InEventideArchived: its events rows (copies of Eventide's, see its Workspace row).
+- id: 988000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{now}}'
+  action: 'report_view'
+  occurred_at: '{{daysAgo 3}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988001
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'report_view'
+  occurred_at: '{{daysAgo 2}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988001
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988002
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{now}}'
+  action: 'report_view'
+  occurred_at: '{{daysAgo 1}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988003
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{now}}'
+  visitor_id: 'anon-eventide-1'
+  action: 'report_view'
+  occurred_at: '{{daysAgo 5}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988004
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{now}}'
+  action: 'report_backfill'
+  occurred_at: '{{daysAgo 20}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988005
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{now}}'
+  action: 'report_old'
+  occurred_at: '{{daysAgo 60}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988006
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{now}}'
+  action: 'email.opened'
+  occurred_at: '{{daysAgo 3}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988007
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'email.opened'
+  occurred_at: '{{daysAgo 2}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988008
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{now}}'
+  action: 'email.opened'
+  occurred_at: '{{daysAgo 1}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988009
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{now}}'
+  action: 'email.opened'
+  properties: '{"machine":true}'
+  occurred_at: '{{daysAgo 1}}'
+  machine: true
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988001
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988010
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'email.sent'
+  occurred_at: '{{daysAgo 2}}'
+  machine: false
+  captured: false
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988011
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'email.clicked'
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  occurred_at: '{{daysAgo 2}}'
+  machine: false
+  captured: false
+  url: 'https://eventide.test/pricing'
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  broadcast_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988012
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'email.clicked'
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/pricing"}'
+  occurred_at: '{{daysAgo 2}}'
+  machine: false
+  captured: false
+  url: 'https://eventide.test/pricing'
+  backfill: false
+  send_locked: false
+  contact_id: 988001
+  broadcast_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988013
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{now}}'
+  action: 'email.clicked'
+  properties: '{"broadcastId":970003,"url":"https://eventide.test/docs"}'
+  occurred_at: '{{daysAgo 20}}'
+  machine: false
+  captured: false
+  url: 'https://eventide.test/docs'
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  broadcast_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988014
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{now}}'
+  action: 'email.clicked'
+  properties: '{"broadcastId":970003,"machine":true,"url":"https://eventide.test/pricing"}'
+  occurred_at: '{{daysAgo 2}}'
+  machine: true
+  captured: false
+  url: 'https://eventide.test/pricing'
+  backfill: false
+  send_locked: false
+  contact_id: 988000
+  broadcast_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+- id: 988015
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{now}}'
+  action: 'email.clicked'
+  properties: '{"automationId":970005,"automationStepId":"1d3c14bd-1c77-507c-abb1-c48326af4a05","automationVersion":1,"url":"https://eventide.test/pricing"}'
+  occurred_at: '{{daysAgo 1}}'
+  machine: false
+  captured: false
+  automation_step_id: '1d3c14bd-1c77-507c-abb1-c48326af4a05'
+  url: 'https://eventide.test/pricing'
+  backfill: false
+  send_locked: false
+  contact_id: 988001
+  automation_id: 988000
+  automation_version_id: 988000
+  workspace_id: 988000
+  email_in_complaint_rate: false
+# JcSms: the sms.confirmed proofs of Tess's Confirmation and of the one recorded for a number before any Contact had it, as the
+# Confirmations' own record leaves them (internal/jobs sms_erasure_test.go erases what they name).
+- id: 928020 # fixture: EventJcSmsTessConfirmed
+  contact_id: 928020
+  phone: '+14155550920'
+  action: sms.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, text me offers from Jc sms. Reply STOP to opt out.","source":"checkout form","brand":"Jc sms"}'
+  workspace_id: 928020
+  occurred_at: '2026-02-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+- id: 928021 # fixture: EventJcSmsContactlessConfirmed
+  phone: '+14155550177'
+  action: sms.confirmed
+  properties: '{"provenance":"imported","wording":"Yes, text me offers from Jc sms. Reply STOP to opt out.","source":"checkout form","brand":"Jc sms"}'
+  workspace_id: 928020
+  occurred_at: '2026-02-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+# OrScenarios: the stored Events the Enrollments above stand on or are made from: the trigger an Enrollment began on (WaitsSelfCreated), the order and the cancellation of the first
+# Enrollment of WaitsAgain, the trigger and the Events recorded since it that end an Enrollment as it is made (endings_matcher_test.go), and the Event a Rule fired on (RuledDone).
+- id: 933500 # fixture: EventWaitsSelfCreated
+  contact_id: 933519
+  action: waits_self_created
+  source_id: 'fixture:waits-self-created'
+  workspace_id: 938200
+  occurred_at: '{{now}}'
+  created_at: '{{now}}'
+- id: 933501 # fixture: EventWaitsAgainFirstOrder
+  contact_id: 933522
+  action: order.created
+  source_id: 'fixture:waits-again-order'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+- id: 933502 # fixture: EventWaitsAgainCancelled
+  contact_id: 933522
+  action: waits_again_cancelled
+  source_id: 'fixture:waits-again-cancelled'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 933503 # fixture: EventSinceNonePlaced
+  contact_id: 933534
+  action: ending_closing_placed
+  source_id: 'fixture:since-sincenone-placed'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+- id: 933504
+  contact_id: 933534
+  action: ending_closing_closed
+  properties: '{"status":"pending"}'
+  source_id: 'fixture:since-sincenone-closed-1'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 933505 # fixture: EventSincePendingThenPaidPlaced
+  contact_id: 933535
+  action: ending_closing_placed
+  source_id: 'fixture:since-sincependingthenpaid-placed'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+- id: 933506
+  contact_id: 933535
+  action: ending_closing_closed
+  properties: '{"status":"pending"}'
+  source_id: 'fixture:since-sincependingthenpaid-closed-1'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 933507
+  contact_id: 933535
+  action: ending_closing_closed
+  properties: '{"status":"paid"}'
+  source_id: 'fixture:since-sincependingthenpaid-closed-2'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 933508 # fixture: EventSinceCancelledThenPaidPlaced
+  contact_id: 933536
+  action: ending_closing_placed
+  source_id: 'fixture:since-sincecancelledthenpaid-placed'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+- id: 933509
+  contact_id: 933536
+  action: ending_closing_closed
+  properties: '{"status":"cancelled"}'
+  source_id: 'fixture:since-sincecancelledthenpaid-closed-1'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 933510
+  contact_id: 933536
+  action: ending_closing_closed
+  properties: '{"status":"paid"}'
+  source_id: 'fixture:since-sincecancelledthenpaid-closed-2'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+- id: 933511 # fixture: EventSincePaidByPhonePlaced
+  contact_id: 933537
+  action: ending_closing_placed
+  source_id: 'fixture:since-sincepaidbyphone-placed'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 3}}'
+  created_at: '{{hoursAgo 3}}'
+- id: 933512
+  contact_id: 933537
+  action: ending_closing_closed
+  properties: '{"status":"paid","channel":"phone"}'
+  source_id: 'fixture:since-sincepaidbyphone-closed-1'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+- id: 933513 # fixture: EventRuledDone
+  contact_id: 933538
+  action: ending_ruled_done
+  source_id: 'fixture:ending-ruled-done'
+  workspace_id: 938200
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+# SqExportSource: an Event on each of the Contact's two Visitors, the tracker's and the RudderStack source's.
+- id: 974020 # fixture: EventSqExportSourceTrackerViewed
+  contact_id: 974020
+  visitor_id: same-anonymous-id
+  subject_id: user:sq-export-subject
+  action: Tracker Viewed
+  workspace_id: 974020
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 974021 # fixture: EventSqExportSourcePlatformViewed
+  contact_id: 974020
+  visitor_id: same-anonymous-id
+  event_source_id: 974020
+  subject_id: user:sq-export-subject
+  action: Platform Viewed
+  workspace_id: 974020
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# JtTelegram: Telegram Events of two Contacts, for the Erasure of one (telegram_erasure_test.go): the sent, clicked, bound and received Events of Erasable
+# and the received Event of Bystander.
+- id: 911000 # fixture: EventJtTelegramErasableSent
+  contact_id: 911000
+  email: mason@jttelegram.test
+  action: telegram.sent
+  properties: '{"destination":"801001","integrationId":919400}'
+  workspace_id: 919400
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 911001 # fixture: EventJtTelegramErasableClicked
+  contact_id: 911000
+  email: mason@jttelegram.test
+  action: telegram.clicked
+  properties: '{"url":"https://shop.example/offer?e=mason","integrationId":919400}'
+  url: 'https://shop.example/offer?e=mason'
+  workspace_id: 919400
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 911002 # fixture: EventJtTelegramErasableBound
+  contact_id: 911000
+  email: mason@jttelegram.test
+  action: telegram.bound
+  properties: '{"integrationId":919400}'
+  workspace_id: 919400
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 911003 # fixture: EventJtTelegramErasableReceived
+  contact_id: 911000
+  email: mason@jttelegram.test
+  action: telegram.received
+  properties: '{"text":"my own words"}'
+  workspace_id: 919400
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 911004 # fixture: EventJtTelegramBystanderReceived
+  contact_id: 911001
+  email: amelia@jttelegram.test
+  action: telegram.received
+  properties: '{"text":"someone else"}'
+  workspace_id: 919400
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# JlWithdrawal: the click on the welcome email to Alice's old address, the Event her Enrollment's Wait for event kept a copy of.
+- id: 922010 # fixture: EventJlWithdrawalClicked
+  contact_id: 922010
+  email: alice@jlwithdrawal.example.com
+  action: email.clicked
+  properties: '{"outboundMessageId":922010,"url":"https://example.com/offer"}'
+  url: 'https://example.com/offer'
+  workspace_id: 922010
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'

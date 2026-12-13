@@ -29,10 +29,11 @@ func TestExternalContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 // names the namespace of each in its own words (ADR 0236), never the Event source's id.
 func TestExternalContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	sameID := testhelper.SeedSharedVisitorID(t, env)
+	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
+	const sameID = "same-anonymous-id"
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
-		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactExportSubjectID))}, externalapi.ContactExportsCreateParams{})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)).ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{
+		ID: externalapi.NewOptEntityId(entityIDString(fixtures.ContactSqExportSourceSubjectID))}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })

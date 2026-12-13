@@ -87,12 +87,12 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 
 func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.QuotaOwnerQuinnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)}
 
 	// No limit: nothing effective, no source, an "unlimited" warning, and the two
-	// fixture sends of the last 24 hours (a third is older, SES's is another row).
+	// fixture sends of the last 24 hours of Quota (a third is older, SES's is another row).
 	got, err := c.SiteIntegrationsGet(ctx, params)
 	require.NoError(t, err)
 	status := got.ProviderLimit
@@ -105,7 +105,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
 	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](1)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)})
 	require.NoError(t, err)
 	status = upd.ProviderLimit
 	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
@@ -114,14 +114,14 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Empty(t, status.Warnings, "one ceiling is enough: nothing to warn about")
 
 	// The list carries the same status and each row's own usage.
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID)})
 	require.NoError(t, err)
 	usage := map[siteapi.EntityId]int32{}
 	for _, row := range list {
 		usage[row.ID] = row.ProviderLimit.SentLast24h
 	}
-	assert.Equal(t, int32(2), usage[testhelper.EID[siteapi.EntityId](1)])
-	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](2)])
+	assert.Equal(t, int32(2), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)])
+	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaSesID)])
 }
 
 // compatibleInput is an SES-compatible service (a self-hosted gateway) at its own endpoint, which

@@ -121,6 +121,7 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 		"an empty secret":   {emptySecret},
 		"a secret no key":   {notBase64},
 	} {
+		// test writes: the Create under test: it refuses an invalid HTTP step
 		_, err := m.Create(ctx, acme, automations.CreateInput{Name: name, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(refused...)})
 		require.ErrorIs(t, err, automations.ErrInvalidStep, name)
 	}
@@ -134,6 +135,7 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 		ten[i] = call
 	}
 	for name, kept := range map[string][]automationstep.Payload{"five headers": {five}, "ten steps": ten} {
+		// test writes: the Create under test: it accepts an HTTP step within the contract's bounds
 		_, err := m.Create(ctx, acme, automations.CreateInput{Name: name, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(kept...)})
 		assert.NoError(t, err, name)
 	}
@@ -166,6 +168,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	step := httpStep("https://hooks.slack.com/services/T000/SECRETPATH")
 	step.Headers = []httpspec.Header{{Name: "Authorization", Value: "Bearer hunter2"}}
 	step.Secret = stepSecret
+	// test writes: the Create under test: it seals the URL, the headers and the secret of a new HTTP step
 	created, err := m.Create(ctx, acme, automations.CreateInput{
 		Name: "Notify", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(automationstep.Wait{Seconds: 1}, step),
 	})
@@ -225,11 +228,10 @@ func TestAnHTTPStepWithAnUnknownIDKeepsNoStoredSecret(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
-	created, err := m.Create(ctx, acme, automations.CreateInput{Name: "Notify", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(httpStep("https://hooks.example.com/x"))})
-	require.NoError(t, err)
+	id := int64(fixtures.AutomationNotifySlackID)
 
 	other := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.HTTP{Name: "notify", Body: slackBody}}
-	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, created.ID)), Steps: new(automationstep.Root(other))})
+	_, err := m.Update(ctx, acme, id, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, id)), Steps: new(automationstep.Root(other))})
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }

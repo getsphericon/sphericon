@@ -215,7 +215,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 56}}'
   updated_at: '{{daysAgo 12}}'
-- id: 116
+- id: 116 # fixture: ContactDanielSql
   source: manual
   revision: 1
   email: daniel.sql@codebasics.dev
@@ -325,7 +325,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 128}}'
   updated_at: '{{daysAgo 30}}'
-- id: 126
+- id: 126 # fixture: ContactOptedOutOfBroadcasts
   source: manual
   revision: 1
   email: owen.sql@codebasics.dev
@@ -1986,7 +1986,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Duff: the date fields ends_on and has_it (Custom fields 7702, 7703) the Segments 7700 and 7701 test.
-- id: 7710
+- id: 7710 # fixture: ContactDuffDated
   source: manual
   revision: 1
   email: dated@duff.test
@@ -2282,5 +2282,2935 @@
   email: unconfirmed@vantage.test
   phone: '+14155552326'
   workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Postless, PostlessBare, PostlessSms and Lapsed: the Contacts.
+- id: 900100 # fixture: ContactPostless
+  source: manual
+  revision: 1
+  email: contact@postless.example.com
+  first_name: Postless
+  workspace_id: 900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900200 # fixture: ContactPostlessBare
+  source: manual
+  revision: 1
+  email: contact@postlessbare.example.com
+  first_name: PostlessBare
+  workspace_id: 900200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900300 # fixture: ContactPostlessSms
+  source: manual
+  revision: 1
+  phone: '+16175559003'
+  first_name: Sms
+  workspace_id: 900300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900400 # fixture: ContactLapsed
+  source: manual
+  revision: 1
+  email: contact@lapsed.example.com
+  first_name: Lapsed
+  workspace_id: 900400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tally (workspace 970000): one Contact that can be mailed, one suppressed after a bounce and one
+# unsubscribed from Broadcasts; all three are in the Contacts snapshot.
+- id: 970000 # fixture: TallyReachable
+  source: manual
+  revision: 1
+  email: reachable@tally.test
+  first_name: Rae
+  workspace_id: 970000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970001 # fixture: TallyBounced
+  source: manual
+  revision: 1
+  email: bounced@tally.test
+  first_name: Bea
+  workspace_id: 970000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970002 # fixture: TallyUnsubscribed
+  source: manual
+  revision: 1
+  email: unsubscribed@tally.test
+  first_name: Una
+  workspace_id: 970000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Eventide (workspace 970003): the two Contacts its Events belong to.
+- id: 970010 # fixture: EventideLiam
+  source: manual
+  revision: 1
+  email: liam@eventide.test
+  first_name: Liam
+  workspace_id: 970003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 970011 # fixture: EventideEmma
+  source: manual
+  revision: 1
+  email: emma@eventide.test
+  first_name: Emma
+  workspace_id: 970003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optin: four mailable Contacts, one opted out of Broadcasts alone, one already confirmed and one that left
+# entirely (unsubscribes.yml, confirmations.yml); Shopfront: the Contact of its shop.
+- id: 975050 # fixture: ContactOptinPlainAnna
+  source: manual
+  revision: 1
+  email: anna@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975051 # fixture: ContactOptinPlainBen
+  source: manual
+  revision: 1
+  email: ben@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975052 # fixture: ContactOptinPlainCleo
+  source: manual
+  revision: 1
+  email: cleo@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975053 # fixture: ContactOptinPlainDev
+  source: manual
+  revision: 1
+  email: dev@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975054 # fixture: ContactOptinBroadcastOptOut
+  source: manual
+  revision: 1
+  email: bcast@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975055 # fixture: ContactOptinConfirmed
+  source: manual
+  revision: 1
+  email: confirmed@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975056 # fixture: ContactOptinGone
+  source: manual
+  revision: 1
+  email: gone@optin.test
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 975060 # fixture: ContactShopfrontAlice
+  source: manual
+  revision: 1
+  email: alice@example.com
+  first_name: Alice
+  workspace_id: 975060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reach, Controlled and Erased: the Contacts.
+- id: 904000 # fixture: ContactReachPro
+  source: manual
+  revision: 1
+  email: pro@reach.example.com
+  first_name: ReachPro
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904001 # fixture: ContactReachProSuppressed
+  source: manual
+  revision: 1
+  email: pro.suppressed@reach.example.com
+  first_name: ReachProSuppressed
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904002 # fixture: ContactReachTeam
+  source: manual
+  revision: 1
+  email: team@reach.example.com
+  first_name: ReachTeam
+  custom_fields: '{"plan":"team"}'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904003 # fixture: ContactReachTeamOptedOut
+  source: manual
+  revision: 1
+  email: team.optedout@reach.example.com
+  first_name: ReachTeamOptedOut
+  custom_fields: '{"plan":"team"}'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904004 # fixture: ContactReachLeft
+  source: manual
+  revision: 1
+  email: left@reach.example.com
+  first_name: ReachLeft
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904100 # fixture: ContactControlledMember
+  source: manual
+  revision: 1
+  email: member@controlled.example.com
+  phone: '+14155559100'
+  first_name: ControlledMember
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904101 # fixture: ContactControlledOutsider
+  source: manual
+  revision: 1
+  email: outsider@controlled.example.com
+  phone: '+14155559101'
+  first_name: ControlledOutsider
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904200 # fixture: ContactErasedTexter
+  source: manual
+  revision: 1
+  email: erased.texter@example.com
+  phone: '+14155559200'
+  first_name: ErasedTexter
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nobot: the Contacts.
+- id: 901000 # fixture: ContactNobot
+  source: manual
+  revision: 1
+  email: contact@nobot.example.com
+  first_name: Nobot
+  workspace_id: 901000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Frozen, Doomed and Razed: the Contacts.
+- id: 902000 # fixture: ContactFrozen
+  source: manual
+  revision: 1
+  email: contact@frozen.example.com
+  first_name: Frozen
+  workspace_id: 902000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902100 # fixture: ContactDoomed
+  source: manual
+  revision: 1
+  email: contact@doomed.example.com
+  first_name: Doomed
+  workspace_id: 902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902200 # fixture: ContactRazed
+  source: manual
+  revision: 1
+  email: contact@razed.example.com
+  first_name: Razed
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 902201 # fixture: ContactRazedErasable
+  source: manual
+  revision: 1
+  email: erasable@razed.example.com
+  first_name: Erasable
+  workspace_id: 902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch, Muted and Patient: the Contacts.
+- id: 903111 # fixture: ContactDispatchAlice
+  source: manual
+  revision: 1
+  email: alice@dispatch.example.com
+  first_name: Alice
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903112 # fixture: ContactDispatchBob
+  source: manual
+  revision: 1
+  email: bob@dispatch.example.com
+  first_name: Bob
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903113 # fixture: ContactDispatchCarol
+  source: manual
+  revision: 1
+  email: carol@dispatch.example.com
+  first_name: Carol
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903114 # fixture: ContactDispatchDan
+  source: manual
+  revision: 1
+  email: dan@dispatch.example.com
+  first_name: Dan
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903211 # fixture: ContactMutedAlice
+  source: manual
+  revision: 1
+  email: alice@muted.example.com
+  first_name: Alice
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903212 # fixture: ContactMutedCarol
+  source: manual
+  revision: 1
+  email: carol@muted.example.com
+  first_name: Carol
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903213 # fixture: ContactMutedUna
+  source: manual
+  revision: 1
+  email: una@muted.example.com
+  first_name: Una
+  workspace_id: 903200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903400 # fixture: ContactPatient
+  source: manual
+  revision: 1
+  email: contact@patient.example.com
+  first_name: Patient
+  workspace_id: 903400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The Contacts of the UTC Gotham Enrollments.
+- id: 930410
+  source: manual
+  revision: 1
+  email: utc930410@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930411
+  source: manual
+  revision: 1
+  email: utc930411@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930412
+  source: manual
+  revision: 1
+  email: utc930412@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930413
+  source: manual
+  revision: 1
+  email: utc930413@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930414
+  source: manual
+  revision: 1
+  email: utc930414@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930415
+  source: manual
+  revision: 1
+  email: utc930415@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930416
+  source: manual
+  revision: 1
+  email: utc930416@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930417
+  source: manual
+  revision: 1
+  email: utc930417@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 930418
+  source: manual
+  revision: 1
+  email: utc930418@gotham.example
+  workspace_id: 930400
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# Postmaster: the Contacts.
+- id: 980020 # fixture: ContactPostmaster
+  source: manual
+  revision: 1
+  email: reader@postmaster.test
+  first_name: Pia
+  workspace_id: 980020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Scheduled's three Contacts, the audience of both its Broadcasts.
+# {{range $i := seq 980070 980072}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'scheduled-{{$i}}@scheduled.test'
+  city: Scheduled
+  workspace_id: 980070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+- id: 980080 # fixture: ContactBenchedBella
+  source: manual
+  revision: 1
+  first_name: Bella
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 980081 # fixture: ContactBenchedCal
+  source: manual
+  revision: 1
+  first_name: Cal
+  workspace_id: 980080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcRelay through BcWindowBkk: the Contacts.
+- id: 920001 # fixture: ContactBcRelayAlice
+  source: manual
+  revision: 1
+  email: alice@bcrelay.example.com
+  first_name: Alice
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920002 # fixture: ContactBcRelayCarol
+  source: manual
+  revision: 1
+  email: carol@bcrelay.example.com
+  first_name: Carol
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920003 # fixture: ContactBcRelayLiam
+  source: manual
+  revision: 1
+  email: liam@bcrelay.example.com
+  first_name: Liam
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920004 # fixture: ContactBcRelayNoEmail
+  source: manual
+  revision: 1
+  first_name: Nomail
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920201 # fixture: ContactBcThrottleAlice
+  source: manual
+  revision: 1
+  email: alice@bcthrottle.example.com
+  first_name: Alice
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920202 # fixture: ContactBcThrottleCarol
+  source: manual
+  revision: 1
+  email: carol@bcthrottle.example.com
+  first_name: Carol
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920203 # fixture: ContactBcThrottleLiam
+  source: manual
+  revision: 1
+  email: liam@bcthrottle.example.com
+  first_name: Liam
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920301 # fixture: ContactBcPacerAlice
+  source: manual
+  revision: 1
+  email: alice@bcpacer.example.com
+  first_name: Alice
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920302 # fixture: ContactBcPacerCarol
+  source: manual
+  revision: 1
+  email: carol@bcpacer.example.com
+  first_name: Carol
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920303 # fixture: ContactBcPacerLiam
+  source: manual
+  revision: 1
+  email: liam@bcpacer.example.com
+  first_name: Liam
+  workspace_id: 920300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920411 # fixture: ContactBcCap1Alice
+  source: manual
+  revision: 1
+  email: alice@bccap1.example.com
+  first_name: Alice
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920412 # fixture: ContactBcCap1Bob
+  source: manual
+  revision: 1
+  email: bob@bccap1.example.com
+  first_name: Bob
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920413 # fixture: ContactBcCap1Carol
+  source: manual
+  revision: 1
+  email: carol@bccap1.example.com
+  first_name: Carol
+  workspace_id: 920400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920431 # fixture: ContactBcCap2Alice
+  source: manual
+  revision: 1
+  email: alice@bccap2.example.com
+  first_name: Alice
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920432 # fixture: ContactBcCap2Bob
+  source: manual
+  revision: 1
+  email: bob@bccap2.example.com
+  first_name: Bob
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920433 # fixture: ContactBcCap2Carol
+  source: manual
+  revision: 1
+  email: carol@bccap2.example.com
+  first_name: Carol
+  workspace_id: 920420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920451 # fixture: ContactBcCap2SpentAlice
+  source: manual
+  revision: 1
+  email: alice@bcbccap2spent.example.com
+  first_name: Alice
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920452 # fixture: ContactBcCap2SpentBob
+  source: manual
+  revision: 1
+  email: bob@bcbccap2spent.example.com
+  first_name: Bob
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920453 # fixture: ContactBcCap2SpentCarol
+  source: manual
+  revision: 1
+  email: carol@bcbccap2spent.example.com
+  first_name: Carol
+  workspace_id: 920440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920471 # fixture: ContactBcCap3Alice
+  source: manual
+  revision: 1
+  email: alice@bccap3.example.com
+  first_name: Alice
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920472 # fixture: ContactBcCap3Bob
+  source: manual
+  revision: 1
+  email: bob@bccap3.example.com
+  first_name: Bob
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920473 # fixture: ContactBcCap3Carol
+  source: manual
+  revision: 1
+  email: carol@bccap3.example.com
+  first_name: Carol
+  workspace_id: 920460
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920491 # fixture: ContactBcCap100Alice
+  source: manual
+  revision: 1
+  email: alice@bccap100.example.com
+  first_name: Alice
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920492 # fixture: ContactBcCap100Bob
+  source: manual
+  revision: 1
+  email: bob@bccap100.example.com
+  first_name: Bob
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920493 # fixture: ContactBcCap100Carol
+  source: manual
+  revision: 1
+  email: carol@bccap100.example.com
+  first_name: Carol
+  workspace_id: 920480
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920501 # fixture: ContactBcSendcapOpen1
+  source: manual
+  revision: 1
+  email: bcsendcapopen-1@bcsendcapopen.test
+  city: Opentown
+  workspace_id: 920500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920502 # fixture: ContactBcSendcapOpen2
+  source: manual
+  revision: 1
+  email: bcsendcapopen-2@bcsendcapopen.test
+  city: Opentown
+  workspace_id: 920500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920503 # fixture: ContactBcSendcapOpen3
+  source: manual
+  revision: 1
+  email: bcsendcapopen-3@bcsendcapopen.test
+  city: Opentown
+  workspace_id: 920500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920521 # fixture: ContactBcSendcapHeld1
+  source: manual
+  revision: 1
+  email: bcsendcapheld-1@bcsendcapheld.test
+  city: Heldtown
+  workspace_id: 920520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920522 # fixture: ContactBcSendcapHeld2
+  source: manual
+  revision: 1
+  email: bcsendcapheld-2@bcsendcapheld.test
+  city: Heldtown
+  workspace_id: 920520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920523 # fixture: ContactBcSendcapHeld3
+  source: manual
+  revision: 1
+  email: bcsendcapheld-3@bcsendcapheld.test
+  city: Heldtown
+  workspace_id: 920520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920601 # fixture: ContactBcWindowLAAda
+  source: manual
+  revision: 1
+  phone: '+16175559601'
+  first_name: Ada
+  time_zone: America/Los_Angeles
+  workspace_id: 920600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920602 # fixture: ContactBcWindowLABea
+  source: manual
+  revision: 1
+  phone: '+16175559602'
+  first_name: Bea
+  workspace_id: 920600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920603 # fixture: ContactBcWindowLACyd
+  source: manual
+  revision: 1
+  phone: '+16175559603'
+  first_name: Cyd
+  workspace_id: 920600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920604 # fixture: ContactBcWindowLADot
+  source: manual
+  revision: 1
+  phone: '+16175559604'
+  first_name: Dot
+  workspace_id: 920600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920621 # fixture: ContactBcWindowBkkAda
+  source: manual
+  revision: 1
+  phone: '+16175559621'
+  first_name: Ada
+  time_zone: Asia/Bangkok
+  workspace_id: 920620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920622 # fixture: ContactBcWindowBkkBea
+  source: manual
+  revision: 1
+  phone: '+16175559622'
+  first_name: Bea
+  workspace_id: 920620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920623 # fixture: ContactBcWindowBkkCyd
+  source: manual
+  revision: 1
+  phone: '+16175559623'
+  first_name: Cyd
+  workspace_id: 920620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920624 # fixture: ContactBcWindowBkkDot
+  source: manual
+  revision: 1
+  phone: '+16175559624'
+  first_name: Dot
+  workspace_id: 920620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Paced, Pacer, Capped and Gone: the Contacts.
+- id: 910100 # fixture: ContactPacedAnn
+  source: manual
+  revision: 1
+  email: ann@paced.example.com
+  first_name: Ann
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910101 # fixture: ContactPacedBen
+  source: manual
+  revision: 1
+  email: ben@paced.example.com
+  first_name: Ben
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910102 # fixture: ContactPacedCat
+  source: manual
+  revision: 1
+  email: cat@paced.example.com
+  first_name: Cat
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910103 # fixture: ContactPacedDan
+  source: manual
+  revision: 1
+  email: dan@paced.example.com
+  first_name: Dan
+  workspace_id: 910100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910300 # fixture: ContactPacerAda
+  source: manual
+  revision: 1
+  email: ada@pacer.example.com
+  first_name: Ada
+  phone: '+16175559100'
+  city: Textham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910301 # fixture: ContactPacerBea
+  source: manual
+  revision: 1
+  email: bea@pacer.example.com
+  first_name: Bea
+  phone: '+16175559101'
+  city: Textham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910302 # fixture: ContactPacerCyd
+  source: manual
+  revision: 1
+  email: cyd@pacer.example.com
+  first_name: Cyd
+  phone: '+16175559102'
+  time_zone: Asia/Tokyo
+  city: Textham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910303 # fixture: ContactPacerDot
+  source: manual
+  revision: 1
+  email: dot@pacer.example.com
+  first_name: Dot
+  phone: '+18085557743'
+  city: Textham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910304 # fixture: ContactPacerTia
+  source: manual
+  revision: 1
+  email: tia@pacer.example.com
+  first_name: Tia
+  city: Elsewhere
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910305 # fixture: ContactPacerBen
+  source: manual
+  revision: 1
+  email: ben@pacer.example.com
+  first_name: '{{ printf "%0100d" 0 }}'
+  city: Chatham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910306 # fixture: ContactPacerEve
+  source: manual
+  revision: 1
+  email: eve@pacer.example.com
+  first_name: Eve
+  city: Chatham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910307 # fixture: ContactPacerFay
+  source: manual
+  revision: 1
+  email: fay@pacer.example.com
+  first_name: Fay
+  city: Chatham
+  workspace_id: 910300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910200 # fixture: ContactCappedDan
+  source: manual
+  revision: 1
+  email: dan@capped.example.com
+  first_name: Dan
+  workspace_id: 910200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910201 # fixture: ContactCappedEli
+  source: manual
+  revision: 1
+  email: eli@capped.example.com
+  first_name: Eli
+  workspace_id: 910200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910400 # fixture: ContactGoneAlice
+  source: manual
+  revision: 1
+  email: alice@gone.example.com
+  first_name: Alice
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 910401 # fixture: ContactGoneBob
+  source: manual
+  revision: 1
+  email: bob@gone.example.com
+  first_name: Bob
+  workspace_id: 910400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# WonkaTokyo (workspace 950000): a bare date is the start of that day in Tokyo (compare_test.go in condition).
+- id: 950000 # fixture: WonkaTokyoFlag
+  source: manual
+  revision: 1
+  email: flag@wonkatokyo.test
+  custom_fields: '{"seen_at":"2026-01-01"}'
+  workspace_id: 950000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950001 # fixture: WonkaTokyoText
+  source: manual
+  revision: 1
+  email: text@wonkatokyo.test
+  custom_fields: '{"seen_at":"soon"}'
+  workspace_id: 950000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Overlap (workspace 950010): see its Workspace row.
+- id: 950010 # fixture: OverlapClean
+  source: manual
+  revision: 1
+  email: clean@overlap.test
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950011 # fixture: OverlapSuppressed
+  source: manual
+  revision: 1
+  email: suppressed@overlap.test
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950012 # fixture: OverlapConfirmedSuppressed
+  source: manual
+  revision: 1
+  email: confirmed-suppressed@overlap.test
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hashed (workspace 950011): OptedOut's opt-out is kept by the hash of its number alone, Keyed's under the number
+# and its hash, Suppressed's number is suppressed and confirmed under both keys, Confirmed has a Confirmation only.
+- id: 950020 # fixture: HashedOptedOut
+  source: manual
+  revision: 1
+  phone: '+14155559501'
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950021 # fixture: HashedSuppressed
+  source: manual
+  revision: 1
+  phone: '+14155559502'
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950022 # fixture: HashedConfirmed
+  source: manual
+  revision: 1
+  phone: '+14155559503'
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950023 # fixture: HashedKeyed
+  source: manual
+  revision: 1
+  phone: '+14155559504'
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats (workspace 950012): each Contact has two chats, the first bound before the second. Their names say how
+# the chats stand: Suppressed, Stopped (opted out of Broadcasts) or Free.
+- id: 950030 # fixture: ChatsSuppressedFree
+  source: manual
+  revision: 1
+  first_name: SuppressedFree
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # fixture: ChatsSuppressedStopped
+  source: manual
+  revision: 1
+  first_name: SuppressedStopped
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950032 # fixture: ChatsStoppedSuppressed
+  source: manual
+  revision: 1
+  first_name: StoppedSuppressed
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950033 # fixture: ChatsSuppressedBoth
+  source: manual
+  revision: 1
+  first_name: SuppressedBoth
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950034 # fixture: ChatsStoppedFree
+  source: manual
+  revision: 1
+  first_name: StoppedFree
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BrokenOptOut (workspace 950013) and BrokenStamp (workspace 950014).
+- id: 950040 # fixture: BrokenOptOutContact
+  source: manual
+  revision: 1
+  email: contact@brokenoptout.test
+  workspace_id: 950013
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950041 # fixture: BrokenStampContact
+  source: manual
+  revision: 1
+  email: contact@brokenstamp.test
+  workspace_id: 950014
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Formulas (workspace 950015): a first name that begins as a formula does.
+- id: 950050 # fixture: FormulasHyperlink
+  source: manual
+  revision: 1
+  email: hyperlink@formulas.test
+  first_name: '=HYPERLINK("http://evil.test")'
+  workspace_id: 950015
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomOptIn and DomDeferred: a Contact with an address and no Confirmation.
+- id: 950060 # fixture: ContactDomOptIn
+  source: manual
+  revision: 1
+  email: unconfirmed@domoptin.example.com
+  first_name: Una
+  workspace_id: 950060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950061 # fixture: ContactDomDeferred
+  source: manual
+  revision: 1
+  email: waiting@domdeferred.example.com
+  first_name: Wanda
+  workspace_id: 950061
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950062 # fixture: ContactDomCap1
+  source: manual
+  revision: 1
+  email: reader@domcap1.test
+  first_name: Reader
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950063 # fixture: ContactDomCap2
+  source: manual
+  revision: 1
+  email: reader@domcap2.test
+  first_name: Reader
+  workspace_id: 950063
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950064 # fixture: ContactDomCap1Day2
+  source: manual
+  revision: 1
+  email: reader@domcap1day2.test
+  first_name: Reader
+  workspace_id: 950064
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950065 # fixture: ContactDomCap2Sec1
+  source: manual
+  revision: 1
+  email: reader@domcap2sec1.test
+  first_name: Reader
+  workspace_id: 950065
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950066 # fixture: ContactDomNoCap
+  source: manual
+  revision: 1
+  email: reader@domnocap.test
+  first_name: Reader
+  workspace_id: 950066
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950067 # fixture: ContactDomInboxCap
+  source: manual
+  revision: 1
+  email: reader@dominboxcap.test
+  first_name: Reader
+  workspace_id: 950067
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950068 # fixture: ContactDomInboxLimit
+  source: manual
+  revision: 1
+  email: reader@dominboxlimit.test
+  first_name: Reader
+  workspace_id: 950068
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950069 # fixture: ContactDomRoute
+  source: manual
+  revision: 1
+  email: reader@domroute.test
+  first_name: Reader
+  workspace_id: 950069
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomCap1: a Contact whose phone holds an SMS Confirmation.
+- id: 950080 # fixture: ContactDomCap1Texter
+  source: manual
+  revision: 1
+  email: texter@domcap1.test
+  phone: '+14155559580'
+  first_name: Tess
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: a Contact whose phone holds an SMS Confirmation, for the tests that text through the Workspace's Twilio account.
+- id: 950082 # fixture: ContactDomTexter
+  source: manual
+  revision: 1
+  phone: '+14155559582'
+  first_name: Tess
+  workspace_id: 955100
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 950090 # fixture: ContactDomWindowOpen
+  source: manual
+  revision: 1
+  email: reader@domwindowopen.test
+  first_name: Reader
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950110 # fixture: ContactDomWindowOpenAdaBoston
+  source: manual
+  revision: 1
+  phone: '+16175559101'
+  first_name: Ada
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950091 # fixture: ContactDomWindow820
+  source: manual
+  revision: 1
+  email: reader@domwindow820.test
+  first_name: Reader
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950111 # fixture: ContactDomWindow820AdaBoston
+  source: manual
+  revision: 1
+  phone: '+16175559111'
+  first_name: Ada
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950112 # fixture: ContactDomWindow820AdaTollFree
+  source: manual
+  revision: 1
+  phone: '+18005550100'
+  first_name: Ada
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950113 # fixture: ContactDomWindow820AdaGlobal
+  source: manual
+  revision: 1
+  phone: '+80012345678'
+  first_name: Ada
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950114 # fixture: ContactDomWindow820AdaGlobalNewYork
+  source: manual
+  revision: 1
+  phone: '+80012345679'
+  first_name: Ada
+  time_zone: America/New_York
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950115 # fixture: ContactDomWindow820AdaTokyo
+  source: manual
+  revision: 1
+  phone: '+16175559112'
+  first_name: Ada
+  time_zone: Asia/Tokyo
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950116 # fixture: ContactDomWindow820AdaMars
+  source: manual
+  revision: 1
+  phone: '+16175559113'
+  first_name: Ada
+  time_zone: Mars/Olympus_Mons
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950092 # fixture: ContactDomWindowLate
+  source: manual
+  revision: 1
+  email: reader@domwindowlate.test
+  first_name: Reader
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950117 # fixture: ContactDomWindowLateAdaTollFree
+  source: manual
+  revision: 1
+  phone: '+18005550100'
+  first_name: Ada
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950093 # fixture: ContactDomTelegram
+  source: manual
+  revision: 1
+  email: reader@domtelegram.test
+  first_name: Reader
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950130 # fixture: ContactDomTelegramTia
+  source: manual
+  revision: 1
+  first_name: Tia
+  workspace_id: 950093
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ceiling through Holding: the Contacts.
+- id: 946111 # fixture: ContactCeilingAlice
+  source: manual
+  revision: 1
+  email: alice@capped.example.com
+  first_name: Alice
+  workspace_id: 946100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946112 # fixture: ContactCeilingCarol
+  source: manual
+  revision: 1
+  email: carol@capped.example.com
+  first_name: Carol
+  workspace_id: 946100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946211 # fixture: ContactThrottledAnn
+  source: manual
+  revision: 1
+  email: ann@throttled.example.com
+  first_name: Ann
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946212 # fixture: ContactThrottledBob
+  source: manual
+  revision: 1
+  email: bob@throttled.example.com
+  first_name: Bob
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946213 # fixture: ContactThrottledCat
+  source: manual
+  revision: 1
+  email: cat@throttled.example.com
+  first_name: Cat
+  workspace_id: 946200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946311 # fixture: ContactOvercapAnn
+  source: manual
+  revision: 1
+  email: ann@overcap.example.com
+  first_name: Ann
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946312 # fixture: ContactOvercapBob
+  source: manual
+  revision: 1
+  email: bob@overcap.example.com
+  first_name: Bob
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946313 # fixture: ContactOvercapCat
+  source: manual
+  revision: 1
+  email: cat@overcap.example.com
+  first_name: Cat
+  workspace_id: 946300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946810
+  source: manual
+  revision: 1
+  email: zulu@tokyo.test
+  custom_fields: '{"trial_ends":"2026-01-15T10:00:00Z"}'
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946811
+  source: manual
+  revision: 1
+  email: bare@tokyo.test
+  custom_fields: '{"trial_ends":"2026-01-15"}'
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946812
+  source: manual
+  revision: 1
+  email: local@tokyo.test
+  custom_fields: '{"trial_ends":"2026-01-15T10:00:00"}'
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946813
+  source: manual
+  revision: 1
+  email: text@tokyo.test
+  custom_fields: '{"trial_ends":"soon"}'
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946814
+  source: manual
+  revision: 1
+  email: unix@tokyo.test
+  custom_fields: '{"trial_ends":1768435200}'
+  workspace_id: 946800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946961 # fixture: ContactDualingMember
+  source: manual
+  revision: 1
+  email: member@dualing.test
+  first_name: Dual
+  workspace_id: 946960
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946991 # fixture: ContactHollowAnn
+  source: manual
+  revision: 1
+  email: ann@hollow.test
+  first_name: Ann
+  workspace_id: 946990
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947201 # fixture: ContactForkingBob
+  source: manual
+  revision: 1
+  email: bob@forking.test
+  first_name: Bob
+  workspace_id: 947200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947401 # fixture: ContactEnrollingEli
+  source: manual
+  revision: 1
+  email: eli@enrolling.test
+  first_name: Eli
+  workspace_id: 947400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947501 # fixture: ContactDeferringDee
+  source: manual
+  revision: 1
+  email: dee@deferring.test
+  first_name: Dee
+  workspace_id: 947500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947701 # fixture: ContactUnsubscribingUna
+  source: manual
+  revision: 1
+  email: una@unsubscribing.test
+  first_name: Una
+  workspace_id: 947700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947801 # fixture: ContactHoldingEthan
+  source: manual
+  revision: 1
+  email: ethan@holding.test
+  first_name: Ethan
+  workspace_id: 947800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947802 # fixture: ContactHoldingHal
+  source: manual
+  revision: 1
+  email: hal@holding.test
+  first_name: Hal
+  workspace_id: 947800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: a Contact that holds a number of its own now and stopped texts on another before (UnsubscribeJbMovedFormerNumber):
+# TestErasingAContactHashesTheStampOfANumberItHadBefore (internal/jobs) erases it.
+- id: 915210 # fixture: ContactJbMovedTexter
+  source: manual
+  revision: 1
+  phone: '+14155559150'
+  first_name: Moe
+  workspace_id: 928020
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+# DmSuspended: the Contact its Broadcast reaches.
+- id: 955200 # fixture: ContactDmSuspended
+  source: manual
+  revision: 1
+  email: reader@dmsuspended.test
+  first_name: Reader
+  workspace_id: 955200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Initech: ContactErasableOptedOut holds an opt-out and no Suppression; the Identify-after-Erasure test of the collect API erases it and
+# reads the Unsubscribe alone refuse mail to its address (collect_identify_after_erasure_test.go).
+- id: 944300 # fixture: ContactErasableOptedOut
+  source: manual
+  revision: 1
+  email: opted-out-erin@initech.test
+  first_name: Erin
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: three Contacts for its Enrollments, Skipped entries and Tags (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorContactA
+  source: manual
+  revision: 1
+  email: sxcursor-a@example.com
+  first_name: SxA
+  workspace_id: 944100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944102 # fixture: SxCursorContactB
+  source: manual
+  revision: 1
+  email: sxcursor-b@example.com
+  first_name: SxB
+  workspace_id: 944100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944103 # fixture: SxCursorContactC
+  source: manual
+  revision: 1
+  email: sxcursor-c@example.com
+  first_name: SxC
+  workspace_id: 944100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tally: TallyRefuser refused everything, on email and by text; it is still in the Contacts snapshot
+# (analyticsreport overview_test, TestContactsAreTheirTotal).
+- id: 987000 # fixture: TallyRefuser
+  source: manual
+  revision: 1
+  email: refuser@tally.test
+  phone: '+14155550987'
+  first_name: Ria
+  workspace_id: 970000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its contacts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+  revision: 1
+  email: 'liam.python+inrazedall@codebasics.dev'
+  first_name: 'Liam'
+  last_name: 'Walker'
+  time_zone: 'America/New_York'
+  country: 'US'
+  locale: 'en-US'
+  birthday: '1994-03-14'
+  city: 'New York'
+  avatar: 'https://i.pravatar.cc/150?img=12'
+  source: 'manual'
+  custom_fields: '{"courses_completed":3,"is_trial":false,"plan":"pro","signup_source":"youtube"}'
+  workspace_id: 985000
+- id: 985001
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+  revision: 1
+  email: 'ethan.data+inrazedall@codebasics.dev'
+  first_name: 'Ethan'
+  last_name: 'Miller'
+  country: 'IN'
+  source: 'manual'
+  custom_fields: '{"courses_completed":0,"is_trial":true,"plan":"free","signup_source":"github"}'
+  workspace_id: 985000
+- id: 985002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  email: 'alice+inrazedall@example.com'
+  first_name: 'Alice'
+  last_name: 'Smith'
+  source: 'manual'
+  workspace_id: 985000
+- id: 985003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  email: 'bob+inrazedall@example.com'
+  source: 'manual'
+  workspace_id: 985000
+- id: 985004
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  revision: 1
+  subject_id: 'user:export-subject-inrazedall'
+  email: 'export.subject+inrazedall@example.com'
+  phone: '+14155559800'
+  first_name: 'Eva'
+  last_name: 'Export'
+  time_zone: 'Europe/Berlin'
+  source: 'manual'
+  custom_fields: '{"plan":"pro","seats":4}'
+  workspace_id: 985000
+# InPeak: its three identified Contacts. ContactInPeakAna is the one the tests erase and rename, ContactInPeakBen the one
+# they delete and whose row they hold (ee usages contacts_test).
+- id: 987001 # fixture: ContactInPeakAna
+  source: manual
+  revision: 1
+  email: ana@inpeak.test
+  first_name: Ana
+  workspace_id: 986002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 987002 # fixture: ContactInPeakBen
+  source: manual
+  revision: 1
+  email: ben@inpeak.test
+  first_name: Ben
+  workspace_id: 986002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 987003 # fixture: ContactInPeakCy
+  source: manual
+  revision: 1
+  email: cy@inpeak.test
+  first_name: Cy
+  workspace_id: 986002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InEventideArchived: its contacts rows (copies of Eventide's, see its Workspace row).
+- id: 988000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  email: 'liam+ineventide@eventide.test'
+  first_name: 'Liam'
+  source: 'manual'
+  workspace_id: 988000
+- id: 988001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  revision: 1
+  email: 'emma+ineventide@eventide.test'
+  first_name: 'Emma'
+  source: 'manual'
+  workspace_id: 988000
+# JcDrained: the Contact its Automation sends to.
+- id: 928010 # fixture: ContactJcDrainedDan
+  source: manual
+  revision: 1
+  email: dan@jcdrained.example.com
+  first_name: Dan
+  workspace_id: 928010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: Tess, with an email and a phone whose SMS Confirmation is ConfirmationJcSmsTess, and the four recipients of the
+# sending SMS Broadcast BroadcastJcSmsNews, each in the state that Broadcast's delivery must see: Ada has no phone, Bea's phone is
+# opted out of everything, Cyd's is suppressed and Dot's is clear.
+- id: 928020 # fixture: ContactJcSmsTess
+  source: manual
+  revision: 1
+  email: tess@jcsms.example.com
+  first_name: Tess
+  phone: '+14155550920'
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928021 # fixture: ContactJcSmsAda
+  source: manual
+  revision: 1
+  first_name: Ada
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928022 # fixture: ContactJcSmsBea
+  source: manual
+  revision: 1
+  first_name: Bea
+  phone: '+16175559822'
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928023 # fixture: ContactJcSmsCyd
+  source: manual
+  revision: 1
+  first_name: Cyd
+  phone: '+16175559823'
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928024 # fixture: ContactJcSmsDot
+  source: manual
+  revision: 1
+  first_name: Dot
+  phone: '+16175559824'
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindow: the four texters of its SMS Broadcasts, each with a Confirmation.
+- id: 928030 # fixture: ContactJcWindowAda
+  source: manual
+  revision: 1
+  email: ada@jcwindow.example.com
+  first_name: Ada
+  phone: '+16175559830'
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928031 # fixture: ContactJcWindowBea
+  source: manual
+  revision: 1
+  email: bea@jcwindow.example.com
+  first_name: Bea
+  phone: '+16175559831'
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928032 # fixture: ContactJcWindowCyd
+  source: manual
+  revision: 1
+  email: cyd@jcwindow.example.com
+  first_name: Cyd
+  phone: '+16175559832'
+  time_zone: Asia/Tokyo
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928033 # fixture: ContactJcWindowDot
+  source: manual
+  revision: 1
+  email: dot@jcwindow.example.com
+  first_name: Dot
+  phone: '+18085557743'
+  workspace_id: 928030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: Tess, whose Los Angeles number holds a Confirmation.
+- id: 928040 # fixture: ContactJcWindowAutoTess
+  source: manual
+  revision: 1
+  email: tess@jcwindowauto.example.com
+  first_name: Tess
+  phone: '+14155550840'
+  workspace_id: 928040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928100 # fixture: ContactJcRingWaitUma
+  source: manual
+  revision: 1
+  email: uma@jcringwait.example
+  first_name: Uma
+  workspace_id: 928100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928101 # fixture: ContactJcSelfUma
+  source: manual
+  revision: 1
+  email: uma@jcself.example
+  first_name: Uma
+  workspace_id: 928101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928102 # fixture: ContactJcStarterUma
+  source: manual
+  revision: 1
+  email: uma@jcstarter.example
+  first_name: Uma
+  workspace_id: 928102
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928103 # fixture: ContactJcGoalUma
+  source: manual
+  revision: 1
+  email: uma@jcgoal.example
+  first_name: Uma
+  workspace_id: 928103
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928104 # fixture: ContactJcClickUma
+  source: manual
+  revision: 1
+  email: uma@jcclick.example
+  first_name: Uma
+  workspace_id: 928104
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928105 # fixture: ContactJcClickAgainUma
+  source: manual
+  revision: 1
+  email: uma@jcclickagain.example
+  first_name: Uma
+  workspace_id: 928105
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcFlow: one Contact per case of the Branch tests, each holding the Tags of its case (fixtures/contact_tags.yml).
+- id: 928110 # fixture: ContactJcFlowBranchBoth
+  source: manual
+  revision: 1
+  email: both@jcflow.example
+  first_name: Both
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928111 # fixture: ContactJcFlowBranchOnlyB
+  source: manual
+  revision: 1
+  email: onlyb@jcflow.example
+  first_name: OnlyB
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928112 # fixture: ContactJcFlowBranchNone
+  source: manual
+  revision: 1
+  email: none@jcflow.example
+  first_name: None
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928113 # fixture: ContactJcFlowNestedBoth
+  source: manual
+  revision: 1
+  email: nestedboth@jcflow.example
+  first_name: NestedBoth
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928114 # fixture: ContactJcFlowNestedNone
+  source: manual
+  revision: 1
+  email: nestednone@jcflow.example
+  first_name: NestedNone
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928115 # fixture: ContactJcFlowEndsTagged
+  source: manual
+  revision: 1
+  email: endstagged@jcflow.example
+  first_name: EndsTagged
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928116 # fixture: ContactJcFlowEndsUntagged
+  source: manual
+  revision: 1
+  email: endsuntagged@jcflow.example
+  first_name: EndsUntagged
+  workspace_id: 928110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrDated: the Contacts, each with the birthday, the zone or the Custom field date its test reads (none for the two undated ones,
+# which the tests that write a date start from); their dates are in contact_dates.yml.
+- id: 938001 # fixture: ContactOrDatedBerlin
+  source: manual
+  revision: 1
+  email: dated-berlin@example.com
+  first_name: Berlin
+  birthday: '1990-03-14'
+  time_zone: Europe/Berlin
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938002 # fixture: ContactOrDatedLocal
+  source: manual
+  revision: 1
+  email: dated-local@example.com
+  first_name: Local
+  birthday: '1990-03-14'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938003 # fixture: ContactOrDatedHonolulu
+  source: manual
+  revision: 1
+  email: dated-honolulu@example.com
+  first_name: Honolulu
+  birthday: '1990-03-14'
+  time_zone: Pacific/Honolulu
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938004 # fixture: ContactOrDatedLondon
+  source: manual
+  revision: 1
+  email: dated-london@example.com
+  first_name: London
+  birthday: '1990-03-14'
+  time_zone: Europe/London
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938005 # fixture: ContactOrDatedFar
+  source: manual
+  revision: 1
+  email: dated-far@example.com
+  first_name: Far
+  birthday: '1990-09-14'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938006 # fixture: ContactOrDatedJanuary
+  source: manual
+  revision: 1
+  email: dated-january@example.com
+  first_name: January
+  birthday: '1990-01-02'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938007 # fixture: ContactOrDatedLeap
+  source: manual
+  revision: 1
+  email: dated-leap@example.com
+  first_name: Leap
+  birthday: '1992-02-29'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938008 # fixture: ContactOrDatedGapBerlin
+  source: manual
+  revision: 1
+  email: dated-gap@example.com
+  first_name: GapBerlin
+  birthday: '1990-03-28'
+  time_zone: Europe/Berlin
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938009 # fixture: ContactOrDatedTrial
+  source: manual
+  revision: 1
+  email: dated-trial@example.com
+  first_name: Trial
+  custom_fields: '{"trial_ends_at": "2027-03-20T00:00:00Z"}'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938010 # fixture: ContactOrDatedTrialLocked
+  source: manual
+  revision: 1
+  email: dated-triallocked@example.com
+  first_name: TrialLocked
+  custom_fields: '{"trial_ends_at": "2027-03-20T08:00:00Z"}'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938011 # fixture: ContactOrDatedSeptemberBob
+  source: manual
+  revision: 1
+  email: dated-sepbob@example.com
+  first_name: SeptemberBob
+  birthday: '1990-09-10'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938012 # fixture: ContactOrDatedSeptemberAlice
+  source: manual
+  revision: 1
+  email: dated-sepalice@example.com
+  first_name: SeptemberAlice
+  birthday: '1990-09-09'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938013 # fixture: ContactOrDatedSeptemberCarol
+  source: manual
+  revision: 1
+  email: dated-sepcarol@example.com
+  first_name: SeptemberCarol
+  birthday: '1990-09-10'
+  time_zone: America/Chicago
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938014 # fixture: ContactOrDatedSeptemberLocked
+  source: manual
+  revision: 1
+  email: dated-seplocked@example.com
+  first_name: SeptemberLocked
+  birthday: '1990-09-10'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938015 # fixture: ContactOrDatedUndated
+  source: manual
+  revision: 1
+  email: dated-undated@example.com
+  first_name: Undated
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938016 # fixture: ContactOrDatedUndatedSecond
+  source: manual
+  revision: 1
+  email: dated-undated2@example.com
+  first_name: UndatedSecond
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrWindowNY: its texters.
+- id: 938051 # fixture: ContactOrWindowNYAda
+  source: manual
+  revision: 1
+  phone: '+16175559851'
+  first_name: Ada
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938052 # fixture: ContactOrWindowNYBea
+  source: manual
+  revision: 1
+  phone: '+16175559852'
+  first_name: Bea
+  city: Textham
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938053 # fixture: ContactOrWindowNYCyd
+  source: manual
+  revision: 1
+  phone: '+16175559853'
+  first_name: Cyd
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938054 # fixture: ContactOrWindowNYDot
+  source: manual
+  revision: 1
+  phone: '+16175559854'
+  first_name: Dot
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938055 # fixture: ContactOrWindowNYUma
+  source: manual
+  revision: 1
+  phone: '+16175559855'
+  first_name: Uma
+  city: Textham
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938056 # fixture: ContactOrWindowNYSal
+  source: manual
+  revision: 1
+  phone: '+16175559856'
+  first_name: Sal
+  city: Textham
+  workspace_id: 938050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrRelayFrozen: the Contacts.
+- id: 938061 # fixture: ContactOrRelayFrozenAlice
+  source: manual
+  revision: 1
+  email: alice@orrelayfrozen.example.com
+  first_name: Alice
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938062 # fixture: ContactOrRelayFrozenCarol
+  source: manual
+  revision: 1
+  email: carol@orrelayfrozen.example.com
+  first_name: Carol
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938063 # fixture: ContactOrRelayFrozenLiam
+  source: manual
+  revision: 1
+  email: liam@orrelayfrozen.example.com
+  first_name: Liam
+  workspace_id: 938060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcTrack: one Contact per case: Alice and Bob plain; Denied refused tracking; Suppressed is suppressed; ForkFirst has the fork-first Tag; ForkSecond refused tracking and has fork-second; VipDenied refused tracking and has VIP.
+- id: 928200 # fixture: ContactJcTrackAlice
+  source: manual
+  revision: 1
+  email: alice@jctrack.example
+  first_name: Alice
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928201 # fixture: ContactJcTrackBob
+  source: manual
+  revision: 1
+  email: bob@jctrack.example
+  first_name: Bob
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928202 # fixture: ContactJcTrackDenied
+  source: manual
+  revision: 1
+  email: dena@jctrack.example
+  first_name: Dena
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928203 # fixture: ContactJcTrackSuppressed
+  source: manual
+  revision: 1
+  email: sam@jctrack.example
+  first_name: Sam
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928204 # fixture: ContactJcTrackForkFirst
+  source: manual
+  revision: 1
+  email: fran@jctrack.example
+  first_name: Fran
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928205 # fixture: ContactJcTrackForkSecond
+  source: manual
+  revision: 1
+  email: carol@jctrack.example
+  first_name: Carol
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928206 # fixture: ContactJcTrackVipDenied
+  source: manual
+  revision: 1
+  email: vic@jctrack.example
+  first_name: Vic
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcNoTrack: Alice, whose address granted nothing under the dont_track default.
+- id: 928210 # fixture: ContactJcNoTrackAlice
+  source: manual
+  revision: 1
+  email: alice@jcnotrack.example
+  first_name: Alice
+  workspace_id: 928210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcCap: the texter.
+- id: 928230 # fixture: ContactJcCapTess
+  source: manual
+  revision: 1
+  email: tess@jccap.example
+  first_name: Tess
+  phone: '+14155550930'
+  workspace_id: 928230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the Contacts: ten with an email address, the texter, the one with a Telegram chat and the one whose address refused tracking.
+- id: 938210 # fixture: ContactOrScenariosAda
+  source: manual
+  revision: 1
+  email: ada@orscenarios.example.com
+  first_name: Ada
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938211 # fixture: ContactOrScenariosBea
+  source: manual
+  revision: 1
+  email: bea@orscenarios.example.com
+  first_name: Bea
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938212 # fixture: ContactOrScenariosCyd
+  source: manual
+  revision: 1
+  email: cyd@orscenarios.example.com
+  first_name: Cyd
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938213 # fixture: ContactOrScenariosDot
+  source: manual
+  revision: 1
+  email: dot@orscenarios.example.com
+  first_name: Dot
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938214 # fixture: ContactOrScenariosEve
+  source: manual
+  revision: 1
+  email: eve@orscenarios.example.com
+  first_name: Eve
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938215 # fixture: ContactOrScenariosFay
+  source: manual
+  revision: 1
+  email: fay@orscenarios.example.com
+  first_name: Fay
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938216 # fixture: ContactOrScenariosGus
+  source: manual
+  revision: 1
+  email: gus@orscenarios.example.com
+  first_name: Gus
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938217 # fixture: ContactOrScenariosHal
+  source: manual
+  revision: 1
+  email: hal@orscenarios.example.com
+  first_name: Hal
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938218 # fixture: ContactOrScenariosIvy
+  source: manual
+  revision: 1
+  email: ivy@orscenarios.example.com
+  first_name: Ivy
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938219 # fixture: ContactOrScenariosJon
+  source: manual
+  revision: 1
+  email: jon@orscenarios.example.com
+  first_name: Jon
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938220 # fixture: ContactOrScenariosTessa
+  source: manual
+  revision: 1
+  phone: '+13125559220'
+  first_name: Tessa
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938221 # fixture: ContactOrScenariosLiam
+  source: manual
+  revision: 1
+  email: liam@orscenarios.example.com
+  first_name: Liam
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 938230 # fixture: ContactOrScenariosRuth
+  source: manual
+  revision: 1
+  email: ruth@orscenarios.example.com
+  first_name: Ruth
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: one Contact for each Enrollment standing in automation_runs.yml, so that an Event wakes only its own Enrollment, and the four whose trigger and later Events the entry test
+# of endings_matcher_test.go hands over (the Since... ones) with the one a Rule fired on (RuledDone).
+- id: 933500 # fixture: ContactOrScenariosAwaitedThanks
+  source: manual
+  revision: 1
+  email: awaitedthanks@orscenarios.example.com
+  first_name: AwaitedThanks
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933501 # fixture: ContactOrScenariosAwaitedHook
+  source: manual
+  revision: 1
+  email: awaitedhook@orscenarios.example.com
+  first_name: AwaitedHook
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933502 # fixture: ContactOrScenariosAwaitedEnding
+  source: manual
+  revision: 1
+  email: awaitedending@orscenarios.example.com
+  first_name: AwaitedEnding
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933503 # fixture: ContactOrScenariosAwaitedBare
+  source: manual
+  revision: 1
+  email: awaitedbare@orscenarios.example.com
+  first_name: AwaitedBare
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933504 # fixture: ContactOrScenariosAwaitedHourAfter
+  source: manual
+  revision: 1
+  email: awaitedhourafter@orscenarios.example.com
+  first_name: AwaitedHourAfter
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933505 # fixture: ContactOrScenariosAwaitedJudged
+  source: manual
+  revision: 1
+  email: awaitedjudged@orscenarios.example.com
+  first_name: AwaitedJudged
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933506 # fixture: ContactOrScenariosAwaitedReviewed
+  source: manual
+  revision: 1
+  email: awaitedreviewed@orscenarios.example.com
+  first_name: AwaitedReviewed
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933507 # fixture: ContactOrScenariosWaitsForOrder
+  source: manual
+  revision: 1
+  email: waitsfororder@orscenarios.example.com
+  first_name: WaitsForOrder
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933508 # fixture: ContactOrScenariosWaitsForEither
+  source: manual
+  revision: 1
+  email: waitsforeither@orscenarios.example.com
+  first_name: WaitsForEither
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933509 # fixture: ContactOrScenariosWaitsForOpen
+  source: manual
+  revision: 1
+  email: waitsforopen@orscenarios.example.com
+  first_name: WaitsForOpen
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933510 # fixture: ContactOrScenariosWaitsWithGoal
+  source: manual
+  revision: 1
+  email: waitswithgoal@orscenarios.example.com
+  first_name: WaitsWithGoal
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933511 # fixture: ContactOrScenariosWaitsForBigOrder
+  source: manual
+  revision: 1
+  email: waitsforbigorder@orscenarios.example.com
+  first_name: WaitsForBigOrder
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933512 # fixture: ContactOrScenariosWaitsForBigOrderOrCall
+  source: manual
+  revision: 1
+  email: waitsforbigorderorcall@orscenarios.example.com
+  first_name: WaitsForBigOrderOrCall
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933513 # fixture: ContactOrScenariosWaitsWhileVip
+  source: manual
+  revision: 1
+  email: waitswhilevip@orscenarios.example.com
+  first_name: WaitsWhileVip
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933514 # fixture: ContactOrScenariosWaitsUnlessVip
+  source: manual
+  revision: 1
+  email: waitsunlessvip@orscenarios.example.com
+  first_name: WaitsUnlessVip
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933515 # fixture: ContactOrScenariosWaitsOnProPlan
+  source: manual
+  revision: 1
+  email: waitsonproplan@orscenarios.example.com
+  first_name: WaitsOnProPlan
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933516 # fixture: ContactOrScenariosWaitsOnTeamPlan
+  source: manual
+  revision: 1
+  email: waitsonteamplan@orscenarios.example.com
+  first_name: WaitsOnTeamPlan
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933517 # fixture: ContactOrScenariosWaitsForBigOrderUnlessVip
+  source: manual
+  revision: 1
+  email: waitsforbigorderunlessvip@orscenarios.example.com
+  first_name: WaitsForBigOrderUnlessVip
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933518 # fixture: ContactOrScenariosWaitsForBigOrderWhileVip
+  source: manual
+  revision: 1
+  email: waitsforbigorderwhilevip@orscenarios.example.com
+  first_name: WaitsForBigOrderWhileVip
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933519 # fixture: ContactOrScenariosWaitsForItsOwnTrigger
+  source: manual
+  revision: 1
+  email: waitsforitsowntrigger@orscenarios.example.com
+  first_name: WaitsForItsOwnTrigger
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933520 # fixture: ContactOrScenariosWaitsOnOpensTracked
+  source: manual
+  revision: 1
+  email: waitsonopenstracked@orscenarios.example.com
+  first_name: WaitsOnOpensTracked
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933521 # fixture: ContactOrScenariosWaitsKeyed
+  source: manual
+  revision: 1
+  email: waitskeyed@orscenarios.example.com
+  first_name: WaitsKeyed
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933522 # fixture: ContactOrScenariosWaitsAgain
+  source: manual
+  revision: 1
+  email: waitsagain@orscenarios.example.com
+  first_name: WaitsAgain
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933523 # fixture: ContactOrScenariosWaitsToReport1
+  source: manual
+  revision: 1
+  email: waitstoreport1@orscenarios.example.com
+  first_name: WaitsToReport1
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933524 # fixture: ContactOrScenariosWaitsToReport2
+  source: manual
+  revision: 1
+  email: waitstoreport2@orscenarios.example.com
+  first_name: WaitsToReport2
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933525 # fixture: ContactOrScenariosWaitsToReport3
+  source: manual
+  revision: 1
+  email: waitstoreport3@orscenarios.example.com
+  first_name: WaitsToReport3
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933526 # fixture: ContactOrScenariosWaitsToReport4
+  source: manual
+  revision: 1
+  email: waitstoreport4@orscenarios.example.com
+  first_name: WaitsToReport4
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933527 # fixture: ContactOrScenariosWaitsToReport5
+  source: manual
+  revision: 1
+  email: waitstoreport5@orscenarios.example.com
+  first_name: WaitsToReport5
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933528 # fixture: ContactOrScenariosRespondedMail
+  source: manual
+  revision: 1
+  email: respondedmail@orscenarios.example.com
+  first_name: RespondedMail
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933529 # fixture: ContactOrScenariosRespondedMailAtOnce
+  source: manual
+  revision: 1
+  email: respondedmailatonce@orscenarios.example.com
+  first_name: RespondedMailAtOnce
+  custom_fields: '{"http":{"coupon":{"status":999,"body":{"code":"forged"}}}}'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933530 # fixture: ContactOrScenariosRespondedBranch
+  source: manual
+  revision: 1
+  email: respondedbranch@orscenarios.example.com
+  first_name: RespondedBranch
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933531 # fixture: ContactOrScenariosRespondedWait
+  source: manual
+  revision: 1
+  email: respondedwait@orscenarios.example.com
+  first_name: RespondedWait
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933532 # fixture: ContactOrScenariosRespondedBare
+  source: manual
+  revision: 1
+  email: respondedbare@orscenarios.example.com
+  first_name: RespondedBare
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933533 # fixture: ContactOrScenariosEndingClosing
+  source: manual
+  revision: 1
+  email: endingclosing@orscenarios.example.com
+  first_name: EndingClosing
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933534 # fixture: ContactOrScenariosSinceNone
+  source: manual
+  revision: 1
+  email: sincenone@orscenarios.example.com
+  first_name: SinceNone
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933535 # fixture: ContactOrScenariosSincePendingThenPaid
+  source: manual
+  revision: 1
+  email: sincependingthenpaid@orscenarios.example.com
+  first_name: SincePendingThenPaid
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933536 # fixture: ContactOrScenariosSinceCancelledThenPaid
+  source: manual
+  revision: 1
+  email: sincecancelledthenpaid@orscenarios.example.com
+  first_name: SinceCancelledThenPaid
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933537 # fixture: ContactOrScenariosSincePaidByPhone
+  source: manual
+  revision: 1
+  email: sincepaidbyphone@orscenarios.example.com
+  first_name: SincePaidByPhone
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933538 # fixture: ContactOrScenariosRuledDone
+  source: manual
+  revision: 1
+  email: ruleddone@orscenarios.example.com
+  first_name: RuledDone
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933539 # fixture: ContactOrScenariosWaitsToReportMovedFirst
+  source: manual
+  revision: 1
+  email: waitstoreportmovedfirst@orscenarios.example.com
+  first_name: WaitsToReportMovedFirst
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933540 # fixture: ContactOrScenariosWaitsToReportMovedSecond
+  source: manual
+  revision: 1
+  email: waitstoreportmovedsecond@orscenarios.example.com
+  first_name: WaitsToReportMovedSecond
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrDated: two Contacts whose birthday, 14 March 1990, was written through an Agent connection without mcp:send (their dates are locked in contact_dates.yml):
+# the date scheduler skips them as `send_locked` until a write without the mark changes the value (occurrences_test.go).
+- id: 933550 # fixture: ContactOrDatedLockedFirst
+  source: manual
+  revision: 1
+  email: dated-lockedfirst@example.com
+  first_name: LockedFirst
+  birthday: '1990-03-14'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 933551 # fixture: ContactOrDatedLockedSecond
+  source: manual
+  revision: 1
+  email: dated-lockedsecond@example.com
+  first_name: LockedSecond
+  birthday: '1990-03-14'
+  workspace_id: 938001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtHeld: the Contact of its Enrollment.
+- id: 919000 # fixture: ContactJtHeld
+  source: manual
+  revision: 1
+  email: reader@jtheld.test
+  first_name: Reader
+  workspace_id: 919000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtAttnHeld: the Contact its held Broadcast reaches.
+- id: 919100 # fixture: ContactJtAttnHeld
+  source: manual
+  revision: 1
+  email: reader@jtattnheld.test
+  first_name: Reader
+  workspace_id: 919100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# JtTelegram's Contacts: Markup, LongName and CaptionName (a first name with markup, and two long ones that push a rendered text and a caption over
+# Telegram's limits) and Bob each hold one Binding on bot A; TwoChats holds two on bot A; BothBots holds one Telegram user on bot A and on bot B;
+# NoChat holds none.
+- id: 919400 # fixture: ContactJtTelegramMarkup
+  source: manual
+  revision: 1
+  first_name: '<i>Bob</i> & co'
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919401 # fixture: ContactJtTelegramLongName
+  source: manual
+  revision: 1
+  first_name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919402 # fixture: ContactJtTelegramCaptionName
+  source: manual
+  revision: 1
+  first_name: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919403 # fixture: ContactJtTelegramBob
+  source: manual
+  revision: 1
+  email: bob@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919404 # fixture: ContactJtTelegramTwoChats
+  source: manual
+  revision: 1
+  email: two@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919405 # fixture: ContactJtTelegramBothBots
+  source: manual
+  revision: 1
+  email: both@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919406 # fixture: ContactJtTelegramNoChat
+  source: manual
+  revision: 1
+  email: nochat@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: Liam, bound to bot A, whose Enrollment stands on AutomationJtTelegramJobsOffer.
+- id: 919407 # fixture: ContactJtTelegramLiam
+  source: manual
+  revision: 1
+  email: liam@jttelegram.test
+  first_name: Liam
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: two Contacts Bound to one Telegram user (555950) through bot A and bot B, Alice first; a link stop
+# from the second covers both (unsubscriberecording/telegram_test.go).
+- id: 919800 # fixture: ContactJtTelegramUserFirst
+  source: manual
+  revision: 1
+  email: userfirst@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 919801 # fixture: ContactJtTelegramUserLinked
+  source: manual
+  revision: 1
+  email: userlinked@jttelegram.test
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqShopfrontYen, SqShopfrontNew, SqShopfrontTokyo: the Contact of the shop, as ContactShopfrontAlice in Shopfront.
+- id: 974000 # fixture: ContactSqShopfrontYenAlice
+  source: manual
+  revision: 1
+  email: alice@example.com
+  first_name: Alice
+  workspace_id: 974000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974001 # fixture: ContactSqShopfrontNewAlice
+  source: manual
+  revision: 1
+  email: alice@example.com
+  first_name: Alice
+  workspace_id: 974001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974002 # fixture: ContactSqShopfrontTokyoAlice
+  source: manual
+  revision: 1
+  email: alice@example.com
+  first_name: Alice
+  workspace_id: 974002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqExportSource: the Contact the export reads.
+- id: 974020 # fixture: ContactSqExportSourceSubject
+  source: manual
+  revision: 1
+  email: subject@sqexport.test
+  first_name: Sven
+  subject_id: user:sq-export-subject
+  workspace_id: 974020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConfirmer: an unconfirmed Contact, a confirmed one, one that opted out of everything, a suppressed one, a late reader and one at the three requests of the day.
+- id: 974030 # fixture: ContactSqConfirmerAlice
+  source: manual
+  revision: 1
+  email: alice@sqconfirmer.test
+  first_name: Alice
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974031 # fixture: ContactSqConfirmerConfirmed
+  source: manual
+  revision: 1
+  email: confirmed@sqconfirmer.test
+  first_name: Cora
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974032 # fixture: ContactSqConfirmerLeft
+  source: manual
+  revision: 1
+  email: left@sqconfirmer.test
+  first_name: Lee
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974033 # fixture: ContactSqConfirmerBounced
+  source: manual
+  revision: 1
+  email: bounced@sqconfirmer.test
+  first_name: Bo
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974034 # fixture: ContactSqConfirmerLateReader
+  source: manual
+  revision: 1
+  email: late.reader@sqconfirmer.test
+  first_name: Lou
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974035 # fixture: ContactSqConfirmerRae
+  source: manual
+  revision: 1
+  email: rae@sqconfirmer.test
+  first_name: Rae
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeHeld: the Contact its Automation sends to.
+- id: 913000 # fixture: ContactJeHeldHana
+  source: manual
+  revision: 1
+  email: hana@jeheld.example.com
+  first_name: Hana
+  workspace_id: 913000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeInbox: the Contact its Automation sends to.
+- id: 913010 # fixture: ContactJeInboxLena
+  source: manual
+  revision: 1
+  email: lena@jeinbox.example.com
+  first_name: Lena
+  workspace_id: 913010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeDated: Gwen, born on 14 March 1990 with trial_ends_at 2030-03-14 (her id draws 64, 31 and 6 at the pinned Splits), and Cleo, who has none.
+- id: 913700 # fixture: ContactJeDatedGwen
+  source: manual
+  revision: 1
+  email: gwen@jedated.example.com
+  first_name: Gwen
+  birthday: '1990-03-14'
+  custom_fields: '{"trial_ends_at": "2030-03-14T00:00:00Z"}'
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913701 # fixture: ContactJeDatedCleo
+  source: manual
+  revision: 1
+  email: cleo@jedated.example.com
+  first_name: Cleo
+  workspace_id: 913020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeNewYork: one Contact for each state of the date a Wait until reads (see the Workspace).
+- id: 913710 # fixture: ContactJeNewYorkTrialAhead
+  source: manual
+  revision: 1
+  email: nia@jenewyork.example.com
+  first_name: Nia
+  time_zone: America/New_York
+  custom_fields: '{"trial_ends_at": "2027-01-20"}'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913711 # fixture: ContactJeNewYorkTrialPast
+  source: manual
+  revision: 1
+  email: ola@jenewyork.example.com
+  first_name: Ola
+  time_zone: America/New_York
+  custom_fields: '{"trial_ends_at": "2027-01-10"}'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913712 # fixture: ContactJeNewYorkNoField
+  source: manual
+  revision: 1
+  email: pam@jenewyork.example.com
+  first_name: Pam
+  time_zone: America/New_York
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913713 # fixture: ContactJeNewYorkNotADate
+  source: manual
+  revision: 1
+  email: quin@jenewyork.example.com
+  first_name: Quin
+  time_zone: America/New_York
+  custom_fields: '{"trial_ends_at": "soon"}'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913714 # fixture: ContactJeNewYorkTrialBeyond
+  source: manual
+  revision: 1
+  email: rex@jenewyork.example.com
+  first_name: Rex
+  time_zone: America/New_York
+  custom_fields: '{"trial_ends_at": "2029-01-20"}'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913715 # fixture: ContactJeNewYorkBirthdayAhead
+  source: manual
+  revision: 1
+  email: sue@jenewyork.example.com
+  first_name: Sue
+  time_zone: America/New_York
+  birthday: '1990-03-01'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 913716 # fixture: ContactJeNewYorkBirthdayPassed
+  source: manual
+  revision: 1
+  email: tom@jenewyork.example.com
+  first_name: Tom
+  time_zone: America/New_York
+  birthday: '1990-01-10'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeBerlin: the Contact with no time zone of her own.
+- id: 913720 # fixture: ContactJeBerlinBea
+  source: manual
+  revision: 1
+  email: bea@jeberlin.example.com
+  first_name: Bea
+  workspace_id: 913040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erased: a second texter, whose opt-out and Suppression the export test of internal/jobs (sms_erasure_test.go) erases.
+- id: 913800 # fixture: ContactErasedExporter
+  source: manual
+  revision: 1
+  email: erased.exporter@example.com
+  first_name: ErasedExporter
+  phone: '+14155559201'
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JeNewYork: a second Contact whose trial ended before the day of the report test (automation_wait_until_report_test.go).
+- id: 913717 # fixture: ContactJeNewYorkTrialPastAgain
+  source: manual
+  revision: 1
+  email: uma@jenewyork.example.com
+  first_name: Uma
+  time_zone: America/New_York
+  custom_fields: '{"trial_ends_at": "2026-12-01"}'
+  workspace_id: 913030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JtTelegram: the Contacts of the Erasure tests (telegram_erasure_test.go): Erasable (bound on bot A, with Telegram Events), Bystander (another
+# Contact's received Event) and ErasureLater (no chat yet).
+- id: 911000 # fixture: ContactJtTelegramErasable
+  source: manual
+  revision: 1
+  email: mason@jttelegram.test
+  first_name: Mason
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 911001 # fixture: ContactJtTelegramBystander
+  source: manual
+  revision: 1
+  email: amelia@jttelegram.test
+  first_name: Amelia
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 911002 # fixture: ContactJtTelegramErasureLater
+  source: manual
+  revision: 1
+  email: later@jttelegram.test
+  first_name: Alice
+  workspace_id: 919400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWaitUntil: Liam of New York, whose Enrollment stands on the Wait until (AutomationRunJlWaitUntilLiam).
+- id: 922000 # fixture: ContactJlWaitUntilLiam
+  source: manual
+  revision: 1
+  email: liam@jlwaituntil.example.com
+  first_name: Liam
+  time_zone: America/New_York
+  workspace_id: 922000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWithdrawal: Alice, who moved to another address after the welcome email went to her old one, and Bob, who holds the old address now (AutomationRunJlWithdrawalAlice).
+- id: 922010 # fixture: ContactJlWithdrawalAlice
+  source: manual
+  revision: 1
+  email: alice.moved@jlwithdrawal.example.com
+  first_name: Alice
+  workspace_id: 922010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922011 # fixture: ContactJlWithdrawalBob
+  source: manual
+  revision: 1
+  email: alice@jlwithdrawal.example.com
+  first_name: Bob
+  workspace_id: 922010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlTg Workspaces: the Contacts of the Telegram opt-out and visitor tests.
+- id: 922101 # fixture: ContactJlTgBobBob
+  source: manual
+  revision: 1
+  email: bob@jltgbob.example.com
+  first_name: Bob
+  workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922110 # fixture: ContactJlTgBothBotsBob
+  source: manual
+  revision: 1
+  email: bob@jltgbothbots.example.com
+  first_name: Bob
+  workspace_id: 922110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922120 # fixture: ContactJlTgCarolBob
+  source: manual
+  revision: 1
+  email: bob@jltgcarol.example.com
+  first_name: Bob
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922121 # fixture: ContactJlTgCarolCarol
+  source: manual
+  revision: 1
+  email: carol@jltgcarol.example.com
+  first_name: Carol
+  workspace_id: 922120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922130 # fixture: ContactJlTgTwoChatsBob
+  source: manual
+  revision: 1
+  email: bob@jltgtwochats.example.com
+  first_name: Bob
+  workspace_id: 922130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922140 # fixture: ContactJlTgVisitorVera
+  source: manual
+  revision: 1
+  email: vera@jltgvisitor.example.com
+  first_name: Vera
+  workspace_id: 922140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 922141 # fixture: ContactJlTgVisitorNoah
+  source: manual
+  revision: 1
+  email: noah@jltgvisitor.example.com
+  first_name: Noah
+  workspace_id: 922140
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

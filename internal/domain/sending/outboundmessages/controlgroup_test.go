@@ -2,24 +2,42 @@ package outboundmessages_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The Control group receives no marketing (ADR 0163), but a Transactional message and a
-// Confirmation still reach it: testhelper.HoldoutSalt draws Alice into Acme's group.
+// Confirmation still reach it: Controlled's open period draws its Member into the group.
+
+// controlledSender is the test inbox sending as Controlled's Sending domain, as it does as Acme's.
+type controlledSender struct{ *testhelper.CapturingSender }
+
+func (controlledSender) DefaultFrom() (address, name string) {
+	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
+}
+
+// controlledModule is the module over the inbox sending as Controlled.
+func controlledModule(env *testhelper.TestEnv) *outboundmessages.Module {
+	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: controlledSender{env.CustomerMail}},
+		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
+		outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
+}
 
 func TestATransactionalSendReachesTheControlGroup(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
 
-	res, err := newModule(env).SendTransactional(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
-		TemplateID: fixtures.TemplateWithVariablesID, Destination: fixtures.ContactAliceEmail,
+	res, err := controlledModule(env).SendTransactional(t.Context(), env.DB.Scoped(fixtures.ControlledID), outboundmessages.TransactionalRequest{
+		TemplateID: fixtures.TemplateControlledWithVariablesID, Destination: fixtures.ContactControlledMemberEmail,
 	})
 	require.NoError(t, err)
 
@@ -28,9 +46,16 @@ func TestATransactionalSendReachesTheControlGroup(t *testing.T) {
 
 func TestAConfirmationReachesTheControlGroup(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
 
-	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), confirmationTo(t, env, "confirmation:holdout", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
+	member := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactControlledMemberID)
+	request := outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
+		Request: "confirmation:holdout", Contact: member, AskedBy: outboundmessages.AskedByWorkspace,
+		Email: workspaces.ConfirmationEmail{
+			FromEmail: "hello@" + fixtures.SendingDomainControlledDomain, FromName: "Controlled", Subject: "Confirm {{ email }}", Intro: "Hi",
+		},
+	})
+
+	res, err := controlledModule(env).Send(t.Context(), env.DB.Scoped(fixtures.ControlledID), request)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)

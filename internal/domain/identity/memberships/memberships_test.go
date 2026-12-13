@@ -239,7 +239,7 @@ func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
 	assert.Equal(t, []int64{stayed}, ownerIDs)
 }
 
-// deletionNow is the moment the deleted Workspaces are listed and deleted at.
+// deletionNow is the moment the deleted Workspaces are listed at.
 var deletionNow = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
 
 // atDeletionNow is the Memberships of env on a clock stopped at deletionNow.
@@ -249,22 +249,21 @@ func atDeletionNow(env *testhelper.TestEnv) *memberships.Module {
 }
 
 // The deleted Workspaces of an Owner say which have no other Owner to restore them: Bluth is Dan's
-// alone, Initech has two Owners.
+// alone, Doomed has two Owners.
 func TestDeletedSaysWhichWorkspacesHaveOneOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := atDeletionNow(env)
-	env.DeleteWorkspace(t, fixtures.InitechID, deletionNow.Add(-time.Hour))
 
 	dans, err := ms.Deleted(t.Context(), fixtures.DeletedWorkspaceOwnerDanID)
 	require.NoError(t, err)
-	olgas, err := ms.Deleted(t.Context(), fixtures.InitechOwnerOlgaID)
+	doomedOwners, err := ms.Deleted(t.Context(), fixtures.DoomedOwnerID)
 	require.NoError(t, err)
 
 	dansWorkspaces := lo.Map(dans, func(d memberships.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
 	require.Equal(t, []int64{fixtures.BluthID}, dansWorkspaces)
 	assert.Equal(t, fixtures.BluthName, dans[0].Workspace.Name)
 	assert.True(t, dans[0].OnlyOwner)
-	olgasWorkspaces := lo.Map(olgas, func(d memberships.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
-	require.Equal(t, []int64{fixtures.InitechID}, olgasWorkspaces)
-	assert.False(t, olgas[0].OnlyOwner)
+	doomedWorkspaces := lo.Map(doomedOwners, func(d memberships.DeletedWorkspace, _ int) int64 { return d.Workspace.ID })
+	require.Equal(t, []int64{fixtures.DoomedID}, doomedWorkspaces)
+	assert.False(t, doomedOwners[0].OnlyOwner)
 }

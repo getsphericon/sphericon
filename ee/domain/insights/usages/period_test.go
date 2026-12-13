@@ -10,7 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,10 +39,9 @@ func TestEveryWorkspaceIsClosedWithinAnHourOfMidnightUTC(t *testing.T) {
 	err = refresh(t, env, lic, month(6).Add(usages.Interval))
 	require.NoError(t, err)
 
-	page, err := usage(env).List(t.Context(), month(7), pagination.Params{Page: 1, PageSize: 100})
-	require.NoError(t, err)
-	require.GreaterOrEqual(t, page.TotalItems, 4, "every fixture Workspace has January figures")
-	for _, w := range page.Items {
+	listed := listAll(t, env, month(7))
+	require.Subset(t, lo.Map(listed, workspaceIDOf), []int64{fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.MeterID}, "the fixture Workspaces have January figures")
+	for _, w := range listed {
 		figureMetrics := lo.Map(w.Figures, func(f usages.Figure, _ int) usages.Metric { return f.Metric })
 		require.Equal(t, []usages.Metric{usages.Contacts, usages.EmailsSent, usages.InFlightSends}, figureMetrics,
 			"workspace %d has every metric", w.WorkspaceID)

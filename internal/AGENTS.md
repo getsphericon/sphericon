@@ -74,33 +74,63 @@ block is asserted in `internal/kernel/emailblocks`, whose golden document holds 
 **Build test scenarios on the committed fixtures (review rules 10 and 11).** Reference fixture rows through the catalog constants below
 (`fixtures.BroadcastDraftID`, `fixtures.ContactAliceID`, `fixtures.SegmentActiveID`, …),
 never bare id literals (a deliberately missing id such as `999999` is fine). Select the rows a
-test expects by those constants rather than counting rows (CODING_STANDARDS.md, "Tests select the
-entities they expect"); a figure the operation reports is the one the fixtures give. If a
-scenario isn't covered, **add a fixture row** rather than a `client.X.Create()` in the
-test. A fixture Image's stored file is `fixtures/images/<key>`: `Setup` puts it in the test's
+test expects by those constants (CODING_STANDARDS.md, "Tests select the entities they expect"), and
+count only the rows of the test's own fixture scope (review rule 11). **A test starts from fixture
+rows already in the state it needs** (review rule 10): a scenario the fixtures do not cover gets
+fixture rows in that state, in a Workspace of its own when the state reaches other tests (an active
+Hold, a suppression, a default bot, a suspension) or when the test counts rows; `fixtures/workspaces.yml`
+says what each scenario Workspace is for, and a Workspace whose figures a test asserts takes no rows of
+another scenario. A fixture Image's stored file is `fixtures/images/<key>`: `Setup` puts it in the test's
 storage, so its address serves; a test that needs a stored picture takes one. Anchor rows flagged "DO NOT change" in the YAML are referenced across the suite —
-leave them. txdb rolls back each test, so mutating a fixture row inside a test is fine, and
-it is how a test puts a row into the state it needs at a chosen moment: the fixture Staff holds
-and the pending Outbound message are lapsed and stale, and `env.ExtendHold`, `env.ClaimOutbound`,
-`env.ClaimRecipient`, `env.PlaceRecipient` (parked recipients), `env.SuppressDestination` and
-`env.UnsubscribeFromBroadcasts` (the lifted Suppression and a per-Automation opt-out) move them.
-No fixture holds an open Control group period, which would hold back the marketing of every test of
-its Workspace: `env.OpenControlGroup` opens one with a salt of the test's, and `testhelper.HoldoutSalt`
-draws Alice, Tessa and Liam into Acme's group and leaves Carol out (ADR 0163).
+leave them. The fixture Staff holds and the pending Outbound message are lapsed and stale; a test
+that wants a Workspace frozen by those holds stands the clock in their window
+(`testhelper.SetupInStaffHoldWindow`). A test of a sending Broadcast takes one of the `Dispatch` and
+`Muted` Workspaces, whose recipients are placed, and reads a recipient with `env.RecipientOf`.
+The fixtures hold the sign-up items in effect, as a real instance does: no client of the harness
+answers for a test: a request that sets up an account carries its `signupItems` (the sign-up helpers
+take them, `testhelper.RequiredSignupAnswers` is the required acceptance), a test of a refusal sends its own
+answer, a test of a provider sign-in of a new person answers the pending screen with
+`RedirectBrowser.AnswerPending`, and an item not in effect is the deleted `RetiredOffers`. A test
+names the sign-up items it asserts, never the whole list of the instance.
+A test of the Control group (ADR 0163) uses the `Controlled` Workspace, whose open period draws
+`ContactControlledMember` into the group and leaves `ContactControlledOutsider` out. A test that needs
+a suppressed or opted-out Contact takes one already in that state: Acme's `ContactBounced` and
+`ContactComplained` (suppressed), `ContactUnsubscribedEverything` and `ContactOptedOutOfBroadcasts`;
+a figure over reachable and unreachable Contacts reads the `Reach` Workspace, and a suppressed phone
+an Erasure hashes is `Erased`'s `ContactErasedTexter`.
+A test that meets a suspended or deleted Workspace starts from one: `Frozen` (suspended),
+`FrozenDoomed` (suspended and deleted), `Doomed` and `DoomedHeld` (inside the deletion window),
+`Razed` and `RazedSecond` (past it), `Thawing` (suspended, with lapsed Holds); `env.AfterDeletion`
+stands the clock relative to a deletion. A test whose subject is the transition itself goes through
+production: `env.DeleteFading` deletes the live `Fading`, and `env.RestoreDoomed` and
+`env.RestoreFading` restore.
+A test's API token is a fixture row (`fixtures/api_tokens.yml`, ids 905000-909999): `env.ScopedBearerFor`
+and the other bearer helpers find the token of a Workspace with exactly the scopes asked, and a scope
+set no row holds gets a row there.
+A scenario Workspace that sends email takes a verified Sending domain on `codebasics.dev`, and a
+fixture Telegram Integration takes its `integration_provider_state` row.
 A test that sends through Telegram or Twilio uses the fixture Integrations: `env.AcmeTelegram` and
-`env.AcmeTwilio` add their bot and account to the fakes, and `env.AcmeSecondTelegram` a second bot
-of Acme for a test that needs two. A test of an SMS or Telegram Broadcast sends one of Lacuna's
+`env.AcmeTwilio` add their bot and account to the fakes (`env.AcmeTelegram` is Acme's default bot;
+a test of a Workspace with no default bot uses `Nobot`), and `env.AcmeSecondTelegram` a second bot
+of Acme for a test that needs two. A Telegram scenario test of `internal/jobs` starts from `JtTelegram`, whose Contacts hold fixture
+Bindings on its bots (`env.JtTelegram` is bot A, its default; `env.JtTelegramB` the second bot): it does not bind a Contact itself. A test of an SMS or Telegram Broadcast sends one of Lacuna's
 drafts through `env.LacunaTwilio` or `env.LacunaTelegram`: a Broadcast reaches every eligible
-Contact of its Workspace, and Lacuna's Contacts are no other test's. `ConnectTwilio` connects an
-account through the API, for a test of connecting or one that needs another account or an API key.
+Contact of its Workspace, and Lacuna's Contacts are no other test's. `env.SqTwilio` adds the API-key
+account of SqTwilio, for a test that starts from a connected account with an API key; a test of connecting
+connects an account of its own.
+A test that reads a Webhook delivery's answer takes `testhelper.WithWebhookReceiver`, which bypasses the production allowlist and rewrites
+the host of every request, so no test of the URL guard uses it.
 The fake Bot API (`telegramtest`) answers in Telegram's own words, and the recorded tests of
 `internal/infra/messaging/telegram` hold those words to the real Bot API: a change to the provider
 or to a refusal of the fake is recorded again with `mise run record:telegram` (a bot of your own,
 set up once by `dev/telegram-record-bot.sh`); the blocked-bot test is recorded on its own, with the
 bot blocked (`mise run record:telegram -- '^TestRecordedBlocked'`). Recording replaces every identifier of the bot and
 the person in the files and fails if one is left.
-The `testwrites` analyzer reads the harness as it reads tests: a helper that creates a row names
-why no fixture can hold it, with the same `// test writes:` comment.
+The `testwrites` analyzer reads the harness as it reads tests: a helper writes a row only when that
+write is what its caller checks, and names it in a `// test writes:` comment. The age of a claim
+against the send lease comes from a fixture claim and the injected clock (Acme's
+`OutboundMessageStaleClaim` and Bob's pending messages in `Dispatch` were claimed a day before
+`FixturesNow`, `Inflight`'s at it), never from a write.
 
 **`env.DB` refuses a change a hook records outside a transaction, as production's client does.**
 It carries the Hooks of `internal/domain/identity/workspacefeed`,
@@ -109,11 +139,9 @@ the `staff` license, `ee/domain/insights/usages` (`internal/app/entclient` build
 harness's through the application's own `entclient.Clients`), which record a change only inside a
 transaction, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
 record, the mailings mark, a Tracking host, or a Contact's creation with an email, its email or its
-removal outside a transaction fails its tests. A test's own write of such a row (setup that
-marks a Workspace deleted, changes a User's address or deletes a Contact, or the write a test of a
-Hook makes) goes through `env.Feed(t, func(tx *ent.Client) error)`, which makes it as production
-does, in a transaction of the bus whose Hooks run and whose work before the commit runs;
-`env.DeleteWorkspace(t, id, at)` is that write for a Workspace put into deletion. A module under
+removal outside a transaction fails its tests. A test's own write of such a row, when that
+write is what it checks (the write a test of a Hook makes), goes through `env.Feed(t, func(tx *ent.Client) error)`, which makes it as production
+does, in a transaction of the bus whose Hooks run and whose work before the commit runs. A module under
 test only ever gets `env.DB` or a scope built from it, never the client `Feed` hands its write.
 
 ## Domain contexts

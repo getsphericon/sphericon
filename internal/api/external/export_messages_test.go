@@ -52,6 +52,7 @@ func TestExportMessagesDeliversADeliveryStateChangeAgain(t *testing.T) {
 	before := readExportMessages(t, c, "")
 	require.Equal(t, "pending", before.row(fixtures.OutboundMessageGlobexID)["deliveryState"])
 
+	// test writes: a change to a row after the export cursor was taken is the concurrent writer the cursor is tested against
 	require.NoError(t, env.DB.Scoped(fixtures.GlobexID).OutboundMessage().
 		UpdateOneID(fixtures.OutboundMessageGlobexID).
 		SetDeliveryState(outboundmessage.DeliveryStateSent).

@@ -35,6 +35,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 		run  func() error
 	}{
 		{"archive a Segment", func() error { _, err := segs.Archive(ctx, s, fixtures.SegmentRetiredID); return err }},
+		// test writes: the Segment create under test: it waits for the Workspace's lock
 		{"create a Segment", func() error { _, err := save.Create(ctx, s, segments.CreateInput{Name: "New"}); return err }},
 		{"update a Segment", func() error {
 			_, err := save.Update(ctx, s, fixtures.SegmentActiveID, segments.UpdateInput{Revision: new(testhelper.SegmentRevisionIn(ctx, t, s, fixtures.SegmentActiveID)), Name: patch.Set("Renamed")})
@@ -49,6 +50,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 			return err
 		}},
 		{"archive a Broadcast", func() error { _, err := sends.Archive(ctx, s, fixtures.BroadcastFailedID); return err }},
+		// test writes: the Rule create under test: it waits for the Workspace's lock
 		{"create a Rule", func() error { _, err := ruleset.Create(ctx, s, rules.CreateInput{Name: "New"}); return err }},
 		{"update a Rule", func() error {
 			_, err := ruleset.Update(ctx, s, fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, s, fixtures.RuleInactiveID)), Name: renamed})
@@ -58,6 +60,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 			_, err := ruleset.Publish(ctx, s, fixtures.RuleInactiveID, testhelper.RuleRevisionIn(ctx, t, s, fixtures.RuleInactiveID))
 			return err
 		}},
+		// test writes: the Automation create under test: it waits for the Workspace's lock
 		{"create an Automation", func() error { _, err := autos.Create(ctx, s, automations.CreateInput{Name: "New"}); return err }},
 		{"update an Automation", func() error {
 			_, err := autos.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationWinBackID)), Name: renamed})

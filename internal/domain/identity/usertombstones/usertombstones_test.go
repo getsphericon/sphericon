@@ -25,9 +25,11 @@ func TestPlainClientRefusesAChangeToTheUserFeed(t *testing.T) {
 	_, err := client.User.Create().SetName("Plain").SetEmail("plain@plain.test").Save(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
+	// test writes: the hook fires on this write
 	err = client.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
+	// test writes: the hook fires on this delete
 	err = client.User.DeleteOneID(fixtures.OutsiderOscarID).Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
@@ -38,6 +40,7 @@ func TestPlainClientRefusesAChangeToTheUserFeed(t *testing.T) {
 		Save(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 
+	// test writes: the hook fires on this write
 	err = client.SignupItem.UpdateOneID(fixtures.OperatorNewsID).SetMailingsConsent(true).Exec(t.Context())
 	require.ErrorIs(t, err, usertombstones.ErrNeedsTransaction)
 }
@@ -51,6 +54,7 @@ func TestAChangeInAnyTransactionTakesAUserFeedPosition(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
+	// test writes: a change to the User in a plain transaction taking a feed position is the subject
 	err = tx.User.UpdateOneID(fixtures.OutsiderOscarID).SetName("Renamed").Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()

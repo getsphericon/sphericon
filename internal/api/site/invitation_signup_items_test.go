@@ -2,6 +2,8 @@ package site_test
 
 import (
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -33,6 +35,7 @@ func TestAnInvitationSetsUpTheAccountWithTheNameWithoutTheSpacesAround(t *testin
 
 	err := acceptInvitation(t, env.SiteAnonymous(t), fixtures.InvitationAcmeNewcomerToken, &siteapi.SiteAcceptInvitationInput{
 		Name: siteapi.NewOptUserName("  Newcomer "), Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 
@@ -40,10 +43,33 @@ func TestAnInvitationSetsUpTheAccountWithTheNameWithoutTheSpacesAround(t *testin
 	assert.Equal(t, "Newcomer", u.Name)
 }
 
+// No client of the harness answers for a request: an accept that carries no list of answers, omitted
+// or empty, is refused and the Invitation stays pending.
+func TestAnInvitationForANewAccountWithoutTheAnswersListIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := fixtures.InvitationAcmeNewcomerToken
+	cases := map[string]string{
+		"an omitted list": `{"name":"Newcomer","password":"` + formPassword + `"}`,
+		"an empty list":   `{"name":"Newcomer","password":"` + formPassword + `","signupItems":[]}`,
+	}
+	for name, body := range cases {
+		t.Run(name, func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/invitations/"+token+"/accept", strings.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+
+			rec := env.Serve(req)
+
+			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+			assert.Contains(t, rec.Body.String(), "signupItems")
+			exists := userExists(t, env, inviteeAddress)
+			assert.False(t, exists)
+		})
+	}
+}
+
 func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
-	withSignupItems(t, env)
 
 	err := setUpAccountAnswering(t, env, token, newsUnticked, termsUnticked)
 
@@ -60,7 +86,6 @@ func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAField
 func TestAnInvitationForANewAccountWithTheAnswersCreatesTheMemberAndRecordsThemAsMadeOnTheInvitation(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
-	withSignupItems(t, env)
 
 	err := setUpAccountAnswering(t, env, token, termsTicked, newsUnticked)
 
@@ -83,7 +108,6 @@ func TestAnInvitationForANewAccountWithTheAnswersCreatesTheMemberAndRecordsThemA
 func TestAnInvitationForANewAccountAnsweringAStaleVersionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
-	withSignupItems(t, env)
 
 	err := setUpAccountAnswering(t, env, token, itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true))
 
@@ -98,9 +122,8 @@ func TestAnInvitationThatCompletesAnUnverifiedUserAsksTheSignupItems(t *testing.
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Squatter", inviteeAddress)
 	token := fixtures.InvitationAcmeNewcomerToken
-	withSignupItems(t, env)
 
-	refused := setUpAccountAnswering(t, env, token)
+	refused := setUpAccountAnswering(t, env, token, newsUnticked)
 	accepted := setUpAccountAnswering(t, env, token, termsTicked)
 
 	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
@@ -118,7 +141,6 @@ func TestAnInvitationThatCompletesAnUnverifiedUserAsksTheSignupItems(t *testing.
 func TestAnExistingUserAcceptsAnInvitationWithoutBeingAskedTheSignupItems(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeOscarToken
-	withSignupItems(t, env)
 	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 	before := currentAnswers(t, env, fixtures.OutsiderOscarID)
 
@@ -135,7 +157,6 @@ func TestAJoinDomainAdmissionAsksNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	person := signUp(t, env, "person@elsewhere.example")
 	enableAcmeJoin(t, env)
-	withSignupItems(t, env)
 	before := currentAnswers(t, env, userByEmail(t, env, "person@elsewhere.example").ID)
 
 	changeEmail(t, env, person.client, colleague.Email)

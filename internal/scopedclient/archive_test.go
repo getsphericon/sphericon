@@ -66,6 +66,7 @@ func TestArchiveHidesFromListsAndKeepsByIDReadsAndWrites(t *testing.T) {
 	got, err := s.Automation().Get(ctx, keptAutomation)
 	require.NoError(t, err)
 	assert.NotNil(t, got.ArchivedAt, "a by-id read sees the archived row")
+	// test writes: the scoped update of an archived row by id still going through is the subject
 	renamed, err := s.Automation().UpdateOneID(keptAutomation).SetName("written while archived").Save(ctx)
 	require.NoError(t, err, "the system still writes an archived row")
 	assert.Equal(t, "written while archived", renamed.Name)

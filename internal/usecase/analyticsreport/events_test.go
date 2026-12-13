@@ -31,11 +31,11 @@ func actionNames(rows []analyticsreport.EventAction) []string {
 	return lo.Map(rows, func(r analyticsreport.EventAction, _ int) string { return r.Action })
 }
 
-// Fixtures (events.yml, "Events report"): report_view has four Events of two Contacts and an
-// anonymous visitor, so the anonymous one counts as an occurrence and not as a Contact.
+// Fixtures (events.yml, Eventide): report_view has four Events of two Contacts and an anonymous
+// visitor, so the anonymous one counts as an occurrence and not as a Contact.
 func TestEventsReportCountsOccurrencesAndDistinctContactsPerAction(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
 
 	view := actionRow(t, rows, "report_view")
 	assert.Equal(t, 4, view.Count)
@@ -44,18 +44,18 @@ func TestEventsReportCountsOccurrencesAndDistinctContactsPerAction(t *testing.T)
 
 func TestEventsReportLastOccurrenceIsTheNewestOccurredAt(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
 
-	newest := env.Unscoped.Event.GetX(t.Context(), fixtures.EventAcmeReportViewNewestID)
+	newest := env.Unscoped.Event.GetX(t.Context(), fixtures.EventEventideReportViewNewestID)
 	view := actionRow(t, rows, "report_view")
 	assert.True(t, newest.OccurredAt.Equal(view.LastAt), "last %s, newest %s", view.LastAt, newest.OccurredAt)
 }
 
 func TestEventsReportFollowsWhenItHappenedNotWhenItWasRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
-	week := actionNames(eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days))
-	month := actionNames(eventActions(t, env, fixtures.AcmeID, analyticsreport.Window30Days))
-	quarter := actionNames(eventActions(t, env, fixtures.AcmeID, analyticsreport.Window90Days))
+	week := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days))
+	month := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window30Days))
+	quarter := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window90Days))
 
 	assert.NotContains(t, week, "report_backfill")
 	assert.Contains(t, month, "report_backfill")
@@ -65,26 +65,25 @@ func TestEventsReportFollowsWhenItHappenedNotWhenItWasRecorded(t *testing.T) {
 
 func TestEventsReportListsReservedActionsAndLeavesMachineOpensOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
 
 	opened := actionRow(t, rows, systemevent.EmailOpened)
-	// Two opens in the report fixtures and EventOpenedKeptSubject, all of one Contact.
+	// Three human opens of one Contact; Emma's machine open is left out.
 	assert.Equal(t, 3, opened.Count)
 	assert.Equal(t, 1, opened.Contacts)
 	sent := actionRow(t, rows, systemevent.EmailSent)
-	assert.Positive(t, sent.Count)
+	assert.Equal(t, 1, sent.Count)
 }
 
 func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window90Days)
+	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window90Days)
 
 	counts := lo.Map(rows, func(r analyticsreport.EventAction, _ int) int { return r.Count })
 	assert.IsNonIncreasing(t, counts)
-	// Four human clicks (events.yml, "Clicks by link") and four report views ("Events report")
-	// tie, so the action orders them.
+	// Four human clicks and four report views tie, so the action orders them.
 	tied := actionNames(lo.Filter(rows, func(r analyticsreport.EventAction, _ int) bool { return r.Count == 4 }))
-	assert.Equal(t, []string{systemevent.EmailClicked, fixtures.EventAcmeReportViewNewestAction}, tied)
+	assert.Equal(t, []string{systemevent.EmailClicked, fixtures.EventEventideReportViewNewestAction}, tied)
 }
 
 func TestEventsReportStaysInItsWorkspace(t *testing.T) {

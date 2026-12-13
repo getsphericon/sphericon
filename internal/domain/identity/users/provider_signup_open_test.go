@@ -23,6 +23,7 @@ func TestAProviderUserIsNotCreatedOnceSignUpIsClosed(t *testing.T) {
 	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
 	require.NoError(t, err)
 
+	// test writes: the refused CreateProviderUserIn is the operation under test
 	_, err = testhelper.Module[*users.Module](env).CreateProviderUserIn(t.Context(), env.DB,
 		users.ProviderLogin{Provider: "github", Subject: "gh-1", Email: "new@example.com"})
 
@@ -41,6 +42,7 @@ func TestAProviderUserOfAnInvitationIsCreatedWhateverTheSwitch(t *testing.T) {
 	var created *ent.User
 	err = env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
 		var err error
+		// test writes: CreateProviderUserIn is the operation under test
 		created, err = testhelper.Module[*users.Module](env).CreateProviderUserIn(t.Context(), tx,
 			users.ProviderLogin{Provider: "github", Subject: "gh-2", Email: fixtures.InvitationAcmeColleagueEmail, Invitation: invitation})
 		return err

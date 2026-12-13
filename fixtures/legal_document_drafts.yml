@@ -1,0 +1,7 @@
+# DataNotice's draft: the text of a version not published yet, whose label is
+# the one DataNotice has already published under (signupitems_test: a Publish under a taken label is refused).
+- id: 964000
+  item_id: 3
+  markdown: 'We keep your address, the answers you give here and nothing else.'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

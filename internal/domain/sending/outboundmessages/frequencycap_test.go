@@ -10,6 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -18,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -26,7 +30,7 @@ import (
 // cap is dropped from the message, and a send none of whose targets has a place is Skipped with
 // frequency_cap. Every Workspace caps SMS at three a day (fixtures/frequency_caps.yml).
 
-// textTexter sends n marketing texts to ContactTexter's number, each under its own key, and requires
+// textTexter sends n marketing texts to ContactDomTexter's number, each under its own key, and requires
 // each Sent: the number's count then holds n places.
 func textTexter(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, n int) {
 	t.Helper()
@@ -45,16 +49,16 @@ func TestAMarketingTextToANumberWithThreeTextsInADayIsSkippedForTheFrequencyCap(
 
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.FrequencyCap, res.SkippedReason)
-	msg := byKey(t, env, "cap:fourth")
+	msg := byKeyIn(t, env, fixtures.DmTexterID, "cap:fourth")
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason), "the Skipped is recorded under the key")
 	seeds := []string{
-		lo.FromPtr(byKey(t, env, "cap:seed:0").ProviderMessageID),
-		lo.FromPtr(byKey(t, env, "cap:seed:1").ProviderMessageID),
-		lo.FromPtr(byKey(t, env, "cap:seed:2").ProviderMessageID),
+		lo.FromPtr(byKeyIn(t, env, fixtures.DmTexterID, "cap:seed:0").ProviderMessageID),
+		lo.FromPtr(byKeyIn(t, env, fixtures.DmTexterID, "cap:seed:1").ProviderMessageID),
+		lo.FromPtr(byKeyIn(t, env, fixtures.DmTexterID, "cap:seed:2").ProviderMessageID),
 	}
 	texts := env.Twilio.Messages()
 	assert.Equal(t, seeds, textSIDs(texts), "the fourth text is not sent")
-	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
+	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 3, n, "a Skipped send takes no place")
 }
 
@@ -73,26 +77,22 @@ func TestASendSkippedForTheFrequencyCapReplaysItsOutcome(t *testing.T) {
 	assert.Equal(t, first.MessageID, again.MessageID)
 }
 
-// Lacuna caps Telegram at one message a day. Tia's other chat is opted out of Broadcasts for the
-// first message, so only her first chat takes a place; the second message goes to the other chat
-// alone.
+// DomTelegram caps Telegram at one message a day, and Tia's first chat has taken today's place: the
+// message goes to the other chat alone.
 func TestATelegramMessageGoesOnlyToTheBindingsUnderTheirCap(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	bot := env.LacunaTelegram(t)
-	env.Unscoped.FrequencyCap.UpdateOneID(fixtures.FrequencyCapLacunaTelegramID).SetMaxMessages(1).SetPeriodMinutes(1440).ExecX(ctx)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination(tiaOtherChat).ExecX(ctx)
-	first := sendToTia(t, env, telegramToTia(t, env, bot, "cap:telegram:1"))
-	env.Unscoped.Unsubscribe.DeleteOneID(fixtures.UnsubscribeLacunaStoppedID).ExecX(ctx)
+	bot := env.DomTelegram(t)
+	tia := func(key string) outboundmessages.Request {
+		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
+	}
 
-	second := sendToTia(t, env, telegramToTia(t, env, bot, "cap:telegram:2"))
+	res := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:telegram"))
 
-	require.Equal(t, outboundmessages.Sent, first.Outcome)
-	assert.Equal(t, outboundmessages.Sent, second.Outcome)
+	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	chats := lo.Map(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
-	assert.Equal(t, []string{tiaChat, tiaOtherChat}, chats, "the first went to the first chat, the second to the other only")
-	dropped := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat)
-	other := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaOtherChat)
+	assert.Equal(t, []string{tiaOtherChat}, chats, "the message went to the chat under its cap only")
+	dropped := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaChat)
+	other := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaOtherChat)
 	assert.Equal(t, 1, dropped, "the dropped chat's count does not grow")
 	assert.Equal(t, 1, other)
 }
@@ -103,12 +103,12 @@ func TestTwoTextsAtANumbersLastPlaceTakeItOnce(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	account := connectConfirmedTexter(t, env)
 	textTexter(t, env, account, 2)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.SMS), fixtures.ContactTexterPhone)
+	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.DmTexterID, string(channels.SMS), fixtures.ContactDomTexterPhone)
 	var first, second outboundmessages.Result
 	writer := func(name string, res *outboundmessages.Result) testhelper.Writer {
 		return testhelper.Writer{Name: name, Run: func() error {
 			var err error
-			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), textTo(t, env, account, "cap:race:"+name))
+			*res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), dmTexter(env), textTo(t, env, account, "cap:race:"+name))
 			return err
 		}}
 	}
@@ -120,7 +120,7 @@ func TestTwoTextsAtANumbersLastPlaceTakeItOnce(t *testing.T) {
 	assert.Equal(t, outboundmessages.Sent, first.Outcome)
 	assert.Equal(t, outboundmessages.Skipped, second.Outcome)
 	assert.Equal(t, skipreason.FrequencyCap, second.SkippedReason)
-	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
+	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 3, n)
 }
 
@@ -129,15 +129,26 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := connectConfirmedTexter(t, env)
 	textTexter(t, env, account, 3)
-	b := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSmsSentID)
+	b := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDmTexterSmsID)
 
-	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), acme(env), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactTexterPhone})
+	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), dmTexter(env), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomTexterPhone})
 
 	require.NoError(t, err)
 	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
-	assert.Equal(t, []string{fixtures.ContactTexterPhone, fixtures.ContactTexterPhone, fixtures.ContactTexterPhone, fixtures.ContactTexterPhone}, texted)
-	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
+	assert.Equal(t, []string{fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone}, texted)
+	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 3, n)
+}
+
+// stopTia opts Tia's chat out of everything between a failed send and its retry.
+func stopTia(t *testing.T, env *testhelper.TestEnv, chat string) {
+	t.Helper()
+	// test writes: the opt-out between the failed send and its retry is the subject: the retry is Skipped only because the chat the claim counted has left.
+	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), env.DB.Scoped(fixtures.DomTelegramID), unsubscribes.OptOut{
+		Channel: channels.Telegram, Destination: chat, Source: sendingsource.Everything(),
+		ContactID: fixtures.ContactDomTelegramTiaID, Via: unsubscribe.ViaBlock, At: consentstamps.At(time.Now()),
+	})
+	require.NoError(t, err)
 }
 
 // capEmail gives Acme a cap of most emails a day in place of its caps, as its settings would.
@@ -234,22 +245,20 @@ func TestAPlaceCountedByAWorkerAheadHoldsForOneBehind(t *testing.T) {
 func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	bot := env.LacunaTelegram(t)
-	env.Unscoped.FrequencyCap.UpdateOneID(fixtures.FrequencyCapLacunaTelegramID).SetMaxMessages(1).SetPeriodMinutes(1440).ExecX(ctx)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination(tiaOtherChat).ExecX(ctx)
-	seed := sendToTia(t, env, telegramToTia(t, env, bot, "cap:retry:1"))
-	require.Equal(t, outboundmessages.Sent, seed.Outcome)
-	env.Unscoped.Unsubscribe.DeleteOneID(fixtures.UnsubscribeLacunaStoppedID).ExecX(ctx)
+	bot := env.DomTelegram(t)
+	tia := func(key string) outboundmessages.Request {
+		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
+	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
-	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:retry:2"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:retry"))
 	require.Error(t, err)
 
-	retry := sendToTia(t, env, telegramToTia(t, env, bot, "cap:retry:2"))
+	retry := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:retry"))
 
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 	chats := lo.Map(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
-	assert.Equal(t, []string{tiaChat, tiaOtherChat, tiaOtherChat}, chats, "the retry does not reach the chat at its cap")
-	n := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat)
+	assert.Equal(t, []string{tiaOtherChat, tiaOtherChat}, chats, "neither the failed send nor the retry reaches the chat at its cap")
+	n := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaChat)
 	assert.Equal(t, 1, n)
 }
 
@@ -259,23 +268,21 @@ func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	bot := env.LacunaTelegram(t)
-	env.Unscoped.FrequencyCap.UpdateOneID(fixtures.FrequencyCapLacunaTelegramID).SetMaxMessages(1).SetPeriodMinutes(1440).ExecX(ctx)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination(tiaOtherChat).ExecX(ctx)
-	seed := sendToTia(t, env, telegramToTia(t, env, bot, "cap:gone:1"))
-	require.Equal(t, outboundmessages.Sent, seed.Outcome)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination("77407").ExecX(ctx)
+	bot := env.DomTelegram(t)
+	tia := func(key string) outboundmessages.Request {
+		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
+	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusInternalServerError, Description: "Internal Server Error"})
-	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.LacunaID), telegramToTia(t, env, bot, "cap:gone:2"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:gone"))
 	require.Error(t, err)
-	env.Unscoped.Unsubscribe.UpdateOneID(fixtures.UnsubscribeLacunaStoppedID).SetDestination(tiaOtherChat).ExecX(ctx)
+	stopTia(t, env, tiaOtherChat)
 
-	retry := sendToTia(t, env, telegramToTia(t, env, bot, "cap:gone:2"))
+	retry := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:gone"))
 
 	assert.Equal(t, outboundmessages.Skipped, retry.Outcome)
 	assert.Equal(t, skipreason.NoDestination, retry.SkippedReason)
 	chats := lo.Map(env.Telegram.RequestsOf(telegramtest.SendMessage), func(r telegramtest.Request, _ int) string { return r.String("chat_id") })
-	assert.Equal(t, []string{tiaChat, tiaOtherChat}, chats, "the retry reaches neither chat")
-	n := counted(t, env, fixtures.LacunaID, channels.Telegram, tiaChat)
+	assert.Equal(t, []string{tiaOtherChat}, chats, "only the failed send reached a chat: the retry reaches neither")
+	n := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaChat)
 	assert.Equal(t, 1, n)
 }

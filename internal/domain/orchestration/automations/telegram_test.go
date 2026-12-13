@@ -27,23 +27,24 @@ func telegramVia(id *int64, text string) automationstep.Telegram {
 	return automationstep.Telegram{IntegrationID: id, Text: text}
 }
 
+// Nobot has a Telegram bot and no default one; AutomationNobotWinBack is its draft.
 func TestPublishIsRefusedForATelegramStepThatCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.NobotID)
 	m := testhelper.Module[*automations.Module](env)
-	email := int64(fixtures.IntegrationAcmeDefaultID)
+	email := int64(fixtures.IntegrationNobotDefaultID)
 	cases := map[string]*int64{
 		"no default Telegram Integration":   nil,
 		"an Integration of another Channel": &email,
 	}
 	for name, integration := range cases {
 		t.Run(name, func(t *testing.T) {
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
+			_, err := m.Update(t.Context(), s, fixtures.AutomationNobotWinBackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationNobotWinBackID)),
 				Steps: steps(telegramVia(integration, "Hi")),
 			})
 			require.NoError(t, err, "a draft may name it")
 
-			_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+			_, err = m.Publish(t.Context(), s, fixtures.AutomationNobotWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationNobotWinBackID))
 
 			require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
 		})
@@ -97,17 +98,21 @@ func TestTelegramBoundTriggersExitsAndCompletesButTelegramSentDoesNot(t *testing
 	m := testhelper.Module[*automations.Module](env)
 	goal := systemevent.TelegramUnbound
 
+	// test writes: the Create under test: it accepts telegram.bound as a Trigger, an exit and a goal
 	created, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Bound", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.TelegramUnsubscribed}}, GoalEvent: &eventmatcher.Matcher{Action: goal},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, created.ID)
 
+	// test writes: the Create under test: it refuses telegram.sent as a Trigger
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Sent", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramSent}}, ExitEvents: []eventmatcher.Matcher{}})
 	require.ErrorIs(t, err, automations.ErrInvalidTrigger)
+	// test writes: the Create under test: it refuses telegram.sent as an exit
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.TelegramSent}}})
 	require.ErrorIs(t, err, automations.ErrInvalidExitEvent)
 	sent := systemevent.TelegramSent
+	// test writes: the Create under test: it refuses telegram.sent as a goal
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.TelegramBound}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: sent}})
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
 }

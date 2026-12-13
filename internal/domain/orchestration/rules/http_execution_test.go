@@ -96,14 +96,9 @@ func TestHTTPExecutionRecordsAGivenUpCallAsFailed(t *testing.T) {
 
 func TestHTTPExecutionRejectsAnInvalidRenderedBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
-	version := env.Unscoped.RuleVersion.GetX(t.Context(), fixtures.RuleHTTPExecutionVersionID)
-	actions := version.Actions
-	actions[0].Body = `{"n":{{ event.properties.n | default: 0 }}}`
-	err := env.Unscoped.RuleVersion.UpdateOneID(version.ID).SetActions(actions).Exec(t.Context())
-	require.NoError(t, err)
+	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPInvalidBodyPendingID)
 
-	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
+	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), httpResponse{status: http.StatusOK}, executionNow).ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)
@@ -129,14 +124,14 @@ func TestHTTPExecutionDoesNotRepeatADecidedAction(t *testing.T) {
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Succeeded}}, stored.Results)
 }
 
+// A queued attempt whose Firing is gone, as a Contact's Erasure leaves it (it deletes its Firings by their
+// cascading foreign key), does nothing: erasedFiringID names no Firing.
 func TestHTTPExecutionOfAnErasedFiringDoesNothing(t *testing.T) {
+	const erasedFiringID = 938999
 	env := testhelper.Setup(t)
-	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	// The Contact's Erasure deletes its Firings by their cascading foreign key.
-	env.Unscoped.RuleFiring.DeleteOneID(f.ID).ExecX(t.Context())
 
-	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), httpResponse{status: http.StatusServiceUnavailable}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: f.ID, Index: 0, Attempt: executionAttempt()})
+	decision, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), httpResponse{status: http.StatusServiceUnavailable}, executionNow).ExecuteHTTP(t.Context(), s, rules.ExecuteHTTPInput{FiringID: erasedFiringID, Index: 0, Attempt: executionAttempt()})
 
 	require.NoError(t, err)
 	assert.Equal(t, jobrun.Outcome{}, decision)

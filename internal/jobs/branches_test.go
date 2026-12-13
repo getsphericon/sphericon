@@ -36,8 +36,7 @@ func systemMailRecipients(env *testhelper.TestEnv) []string {
 func TestRunStepOutcomes(t *testing.T) {
 	t.Run("a finished run stays finished and the step ends quietly", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		id := int64(fixtures.AutomationRunJobsEmptyStepsID)
-		env.Unscoped.AutomationRun.UpdateOneID(id).SetProgressState(automationrun.ProgressStateFailed).ExecX(t.Context())
+		id := int64(fixtures.AutomationRunGoneFailedID)
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
@@ -68,10 +67,9 @@ func TestRunStepOutcomes(t *testing.T) {
 
 	t.Run("a held workspace waits and asks again later", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		id := int64(fixtures.AutomationRunJobsPendingID)
+		// JtHeld is suspended by the system in the fixtures, and its Enrollment stands on an email step.
+		id := int64(fixtures.AutomationRunJtHeldID)
 		queueStep(t, env, id)
-		_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
-		require.NoError(t, err)
 		fs := &fakeSender{}
 		ran := env.RunNextStep(t, stepperOf(env, resolvingTo(fs)))
 		require.True(t, ran)
@@ -103,6 +101,7 @@ func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
 
 	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
+	// test writes: the trigger Event enrolling Bob, in the active Automation only, is the operation under test.
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}})
 	require.NoError(t, err)
 
@@ -120,6 +119,7 @@ func TestOwnerNoticeIsRetriedWhenTheSystemSenderFails(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.SystemMail.SetErr(errors.New("smtp down"))
+	// test writes: the suspension is what queues the owners' notice, and the notice failing, then retried, is the subject.
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
 	require.NoError(t, err)
 	assert.Empty(t, env.SystemMail.Messages(), "the send failed")
@@ -138,21 +138,20 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.Module](env), time.Now))
 
-	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	err := testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
 	require.NoError(t, err)
 	alerted := systemMailRecipients(env)
-	require.Equal(t, []string{fixtures.OwnerJohnEmail}, alerted)
+	require.Equal(t, []string{fixtures.GoneOwnerEmail}, alerted)
 
 	// Already unverified now: no second alert.
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneAID})
 	require.NoError(t, err)
 	alertedAgain := systemMailRecipients(env)
-	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alertedAgain)
+	assert.Equal(t, []string{fixtures.GoneOwnerEmail}, alertedAgain)
 
-	// A failing send on a fresh flip leaves the check done.
-	env.Unscoped.SendingDomain.UpdateOneID(fixtures.SendingDomainVerifiedID).SetVerifiedAt(time.Now()).ClearVerificationLostAt().ExecX(ctx)
+	// A failing send on a fresh flip (the other Domain, still verified) leaves the check done.
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: fixtures.SendingDomainVerifiedID})
+	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GoneID, SendingDomainID: fixtures.SendingDomainGoneBID})
 	require.NoError(t, err)
 
 	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})

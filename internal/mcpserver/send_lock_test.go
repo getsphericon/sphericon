@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -288,28 +287,13 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 	}
 }
 
-// waitingForAPurchase publishes in Halcyon an Automation triggered on halcyon_trial whose one Step
+// waitingForAPurchase reads Halcyon's fixture Automation triggered on halcyon_trial whose one Step
 // waits an hour for halcyon_bought, tagging `buyer` on arrived and `reminded` on timed out: its id
 // and its stored Wait for event.
 func waitingForAPurchase(t *testing.T, env *testhelper.TestEnv) (int64, automationstep.Step) {
 	t.Helper()
-	ctx := t.Context()
-	halcyon := env.DB.Scoped(fixtures.HalcyonID)
-	m := testhelper.Module[*automations.Module](env)
-	a, err := m.Create(ctx, halcyon, automations.CreateInput{
-		Name: "Waits for a purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "halcyon_trial"}},
-		Steps: new(automationstep.Root(automationstep.New(automationstep.WaitForEvent{
-			Name: "purchase", TimeoutSeconds: 3600,
-			Awaits:   automationstep.AwaitedEvent{Matchers: []eventmatcher.Matcher{{Action: "halcyon_bought"}}},
-			Arrived:  automationstep.Root(automationstep.New(automationstep.ApplyTag{Tag: "buyer"})),
-			TimedOut: automationstep.Root(automationstep.New(automationstep.ApplyTag{Tag: "reminded"})),
-		}))),
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, halcyon, a.ID, testhelper.AutomationRevisionIn(ctx, t, halcyon, a.ID))
-	require.NoError(t, err)
-	live, err := m.Get(ctx, halcyon, a.ID)
+	live, err := testhelper.Module[*automations.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.HalcyonID), fixtures.AutomationHalcyonPurchaseID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
-	return a.ID, version.Steps.Steps[0]
+	return fixtures.AutomationHalcyonPurchaseID, version.Steps.Steps[0]
 }

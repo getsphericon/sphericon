@@ -20,14 +20,20 @@ import (
 
 func listAutomations(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 	t.Helper()
-	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		PageSize:    siteapi.NewOptInt32(100),
-		Archived:    siteapi.NewOptBool(archived),
-	})
-	require.NoError(t, err)
-	list := res
-	return lo.Map(list.Items, func(a siteapi.SiteAutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
+	var ids []int64
+	for page := int32(1); ; page++ {
+		res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			Page:        siteapi.NewOptInt32(page),
+			PageSize:    siteapi.NewOptInt32(100),
+			Archived:    siteapi.NewOptBool(archived),
+		})
+		require.NoError(t, err)
+		ids = append(ids, lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) int64 { return testhelper.Key(a.ID) })...)
+		if len(res.Items) < 100 {
+			return ids
+		}
+	}
 }
 
 func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationResource, error) {
@@ -177,19 +183,19 @@ func TestSiteAutomationsArchiveIsAudited(t *testing.T) {
 }
 
 // An archived Automation no Enrollment stands on is not live work: it no longer holds the default
-// Integration.
+// Integration. Fixture: Archiving, whose one Broadcast is sent.
 func TestArchivedAutomationDoesNotUseTheDefaultIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
-	meridian := env.DB.Scoped(fixtures.MeridianID)
+	c := env.SiteActor(t, fixtures.ArchivingOwnerEmail)
+	archiving := env.DB.Scoped(fixtures.ArchivingID)
 	del := func() error {
-		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID), fixtures.IntegrationMeridianDefaultID)
+		return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.ArchivingID), fixtures.IntegrationArchivingDefaultID)
 	}
-	sendMeridianBroadcasts(t, meridian)
 	refused := testhelper.SiteRefusal(t, del(), http.StatusConflict)
-	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationMeridianWelcomeName}}, usedBy(refused))
+	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindAutomation: {fixtures.AutomationArchivingWelcomeName}}, usedBy(refused))
 
-	require.NoError(t, meridian.Automation().Archive(t.Context(), fixtures.AutomationMeridianWelcomeID, time.Now()))
+	// test writes: the archive is the transition under test, the Integration is refused before it and deleted after it
+	require.NoError(t, archiving.Automation().Archive(t.Context(), fixtures.AutomationArchivingWelcomeID, time.Now()))
 
 	assert.NoError(t, del())
 }

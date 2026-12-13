@@ -101,19 +101,15 @@ func TestAnAddressIssuedBeforeTheBaseChangesKeepsServing(t *testing.T) {
 // image route lists neither host as new, though no send made them known: they are the Workspace's
 // own picture hosts. Another host stays new.
 func TestTheMediaAndInstanceHostsAreNeverNew(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MediaURL = mediaOrigin }))
-	id := int64(fixtures.BroadcastDraftID)
-	key := fixtures.ImageGlobexLogoKey
-	writeBody(t, env, id, `<p><img src="`+mediaOrigin+"/"+key+`"><img src="`+onAppRoute(env, key)+`">`+
-		`<img src="https://cdn.shopfront.io/logo.png"></p>`)
-	appHost, err := url.Parse(env.AppURL)
-	require.NoError(t, err)
+	// The fixture draft's body names the Instance's own image route at this origin and the media origin below.
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MediaURL = mediaOrigin; c.AppURL = "http://127.0.0.1:3300" }))
+	id := int64(fixtures.BroadcastReviewMediaID)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
 	assert.ElementsMatch(t, []reviewedHost{
 		{Host: "cdn.shopfront.io", New: true, Uses: imageUse},
-		{Host: appHost.Hostname(), New: false, Uses: imageUse},
+		{Host: "127.0.0.1", New: false, Uses: imageUse},
 		{Host: "media.example.test", New: false, Uses: imageUse},
 	}, got)
 }

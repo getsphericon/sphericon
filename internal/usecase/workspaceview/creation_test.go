@@ -21,6 +21,7 @@ import (
 func TestCreateAnswersTheWorkspaceItsOwnerReads(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the Workspace creation is the operation under test
 	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: " Fresh "})
 	require.NoError(t, err)
 
@@ -33,6 +34,7 @@ func TestCreateAnswersTheWorkspaceItsOwnerReads(t *testing.T) {
 func TestCreateRefusesAnEmptyName(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the Workspace creation is the operation under test
 	_, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "  "})
 
 	require.ErrorIs(t, err, validation.ErrNameBlank)
@@ -41,6 +43,7 @@ func TestCreateRefusesAnEmptyName(t *testing.T) {
 func TestCreateRefusesAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the Workspace creation is the operation under test
 	_, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.FreshUnverifiedUserID, Name: "Fresh"})
 
 	require.ErrorIs(t, err, users.ErrEmailNotVerified)
@@ -50,9 +53,11 @@ func TestCreateRefusesAnUnverifiedUser(t *testing.T) {
 // created.
 func TestCreateStartsTheWorkspaceWithTheDefaultSendCap(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the Instance's default Send cap is one setting every test reads, so a fixture value would change them all; this test needs it at 500
 	_, err := testhelper.Module[*suspension.DefaultSendCap](env).SetIn(t.Context(), env.DB, new(500))
 	require.NoError(t, err)
 
+	// test writes: the Workspace creation is the operation under test
 	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "Capped"})
 	require.NoError(t, err)
 
@@ -63,9 +68,11 @@ func TestCreateStartsTheWorkspaceWithTheDefaultSendCap(t *testing.T) {
 // (say, from a restored dump).
 func TestCreateOnAnInstanceWithoutSendCapsStartsTheWorkspaceWithNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
+	// test writes: the Instance's default Send cap is one setting every test reads, so a fixture value would change them all; this test needs a stored 500 on an Instance without Send caps
 	_, err := suspension.NewDefaultSendCap(env.DB, true).SetIn(t.Context(), env.DB, new(500))
 	require.NoError(t, err)
 
+	// test writes: the Workspace creation is the operation under test
 	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.MemberMaryID, Name: "Uncapped"})
 	require.NoError(t, err)
 

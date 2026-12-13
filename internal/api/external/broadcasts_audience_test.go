@@ -192,15 +192,15 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 // the preview gives for its audience on its Channel, which leaves a suppressed Contact out.
 func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, audienceScopes...)
-	env.SuppressDestination(t.Context(), fixtures.ContactLiamEmail)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, audienceScopes...))
 	preview, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
 		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, proPlanCondition)),
 		Channel:   externalapi.NewOptBroadcastChannel(externalapi.BroadcastChannelEmail),
 	})
 	require.NoError(t, err)
-	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
-	id := entityIDString(fixtures.BroadcastProSegmentID)
+	require.EqualValues(t, 2, preview.Count, "Reach has two pro Contacts")
+	require.EqualValues(t, 1, preview.Recipients.Value, "the suppressed pro Contact is matched but not reached")
+	id := entityIDString(fixtures.BroadcastReachProDraftID)
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
 
@@ -216,12 +216,8 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 // plan would fail.
 func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, audienceScopes...)
-	broken := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`
-	brokenCondition := testhelper.SegmentCondition(t, broken)
-	err := env.Unscoped.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(brokenCondition).Exec(t.Context())
-	require.NoError(t, err)
-	id := entityIDString(fixtures.BroadcastProSegmentID)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CrackedID, audienceScopes...))
+	id := entityIDString(fixtures.BroadcastCrackedDraftID)
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.BroadcastsGetParams{ID: id})
 	require.NoError(t, err)
 

@@ -12,7 +12,6 @@ import (
 
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -34,10 +33,7 @@ func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 
 func TestStaffCanWriteInstanceSettingsWithoutTheReadGrant(t *testing.T) {
 	h := newHarness(t)
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffAlsoCustomerID).
-		SetPermissions([]staffpermission.Permission{staffpermission.InstanceSettingsWrite}).
-		ExecX(t.Context())
-	session := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	session := h.session(t, fixtures.StaffSettingsWriterEmail, fixtures.StaffSettingsWriterPassword, fixtures.StaffSettingsWriterTotpSecret)
 	writer := h.env.StaffWithToken(t, session.Value)
 
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)

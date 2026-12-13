@@ -3,6 +3,7 @@ package workspaceoversight_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -66,6 +67,11 @@ func hostChangeFacts(entries []serviceapi.ServiceTrackingHostChange) []hostChang
 	})
 }
 
+// hostChangesOf is hostChangeFacts of the entries of the named hosts only, in the feed's order.
+func hostChangesOf(entries []serviceapi.ServiceTrackingHostChange, hosts ...string) []hostChange {
+	return lo.Filter(hostChangeFacts(entries), func(c hostChange, _ int) bool { return slices.Contains(hosts, c.host) })
+}
+
 func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 	t.Helper()
 	return h.env.ServiceClient(t, domainsOnly)
@@ -75,8 +81,8 @@ func domainsReader(t *testing.T, h *harness) *serviceapi.Client {
 // The fixture rows themselves are loaded without the log's hook.
 func setTracking(t *testing.T, h *harness, ws, id int64, state trackingdomain.ServingState) {
 	t.Helper()
-	// test writes: the hook fires on this write
 	h.env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the host feed's hook fires on this state change
 		return tx.Scoped(ws).TrackingDomain().UpdateOneID(id).
 			SetServingState(state).Exec(t.Context())
 	})
@@ -90,8 +96,9 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 	entries, _ := hostChangesFrom(t, domainsReader(t, h), "")
 	require.Equal(t, []hostChange{
 		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
-	}, hostChangeFacts(entries), "a pending claim of another Workspace is not listed")
-	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.AcmeID), entries[0].WorkspaceId)
+	}, hostChangesOf(entries, fixtures.TrackingDomainAcmeHost, fixtures.TrackingDomainClaimHost), "a pending claim of another Workspace is not listed")
+	acme, _ := lo.Find(entries, func(e serviceapi.ServiceTrackingHostChange) bool { return e.Host == fixtures.TrackingDomainAcmeHost })
+	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.AcmeID), acme.WorkspaceId)
 }
 
 func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {
@@ -102,18 +109,20 @@ func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {
 	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
 
 	first := hostChanges(t, c, "", 1)
-	require.Equal(t, []hostChange{
-		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
-	}, hostChangeFacts(first.Items))
 	require.True(t, first.HasMore)
-
 	replayed := hostChanges(t, c, "", 1)
 	assert.Equal(t, first, replayed)
-	rest, end := hostChangesFrom(t, c, first.NextCursor)
+
+	// The pages after the first one, and the first, are the whole feed in order; this Workspace's
+	// changes are among its entries in the order they were written.
+	all, _ := hostChangesFrom(t, c, "")
 	assert.Equal(t, []hostChange{
+		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
 		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateServing},
 		{host: fixtures.TrackingDomainDNSVerifiedHost, state: serviceapi.ServiceTrackingHostStateRemoved},
-	}, hostChangeFacts(rest))
+	}, hostChangesOf(all, fixtures.TrackingDomainAcmeHost, fixtures.TrackingDomainDNSVerifiedHost))
+	rest, end := hostChangesFrom(t, c, first.NextCursor)
+	assert.Equal(t, hostChangeFacts(all), slices.Concat(hostChangeFacts(first.Items), hostChangeFacts(rest)), "the first page and the rest are the feed")
 	empty := hostChanges(t, c, end, 10)
 	assert.Empty(t, empty.Items)
 	assert.Equal(t, end, empty.NextCursor, "an empty page keeps the cursor")
@@ -126,6 +135,7 @@ func TestAHostThatLeavesTheVerifiedStatesIsReportedRemoved(t *testing.T) {
 
 	setTracking(t, h, fixtures.InitechID, fixtures.TrackingDomainDNSVerifiedID, trackingdomain.ServingStatePending)
 	h.env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the host feed's hook fires on this delete of a Tracking domain, which the feed reports as its host removed
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})
@@ -161,8 +171,8 @@ func TestRetiringAHostIsNotReported(t *testing.T) {
 	c := domainsReader(t, h)
 	_, saved := hostChangesFrom(t, c, "")
 
-	// test writes: the hook fires on this write
 	h.env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the host feed's hook fires on this retirement, which it does not report
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
 	})

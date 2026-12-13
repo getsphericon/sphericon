@@ -56,7 +56,7 @@ func TestSESOnlySuppressesTheRecipientWithFiveQualifyingBounces(t *testing.T) {
 	for i := range fallbacks {
 		clock.Set(env.FixturesNow().Add(time.Duration(i) * 2 * 24 * time.Hour))
 		body := snsNotification(t, "run-"+strconv.Itoa(i+1))
-		rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, body)
+		rec := postSNS(t, env, fixtures.IntegrationAcmeSesLiveIngestKey, body)
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		facts := failuresFor(t, env, "subtype@example.com")
 		statusCodes := lo.Map(facts, func(fact events.EmailDelivery, _ int) string { return fact.StatusCode })

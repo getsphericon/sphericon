@@ -14,14 +14,18 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/suppression"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // recipientIDs are the ids of the Broadcast's recipient rows.
@@ -32,17 +36,15 @@ func (d *delivery) recipientIDs(id int64) []int64 {
 }
 
 // requireScheduledAudience fails the test unless the schedule holds one send for each recipient row
-// of the Broadcast, Alice's, Carol's and Liam's among them: enough sends to space apart.
-func (d *delivery) requireScheduledAudience(sched *recordingScheduler, id int64) {
+// of the Broadcast, and the rows are the given Contacts': three sends to space apart.
+func (d *delivery) requireScheduledAudience(sched *recordingScheduler, id int64, contacts ...int64) {
 	d.t.Helper()
 	rows, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).All(d.t.Context())
 	require.NoError(d.t, err)
 	rowIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
 	scheduled := sched.recipientIDs()
 	require.ElementsMatch(d.t, rowIDs, scheduled, "one send for each recipient")
-	contactIDs := lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
-	require.Subset(d.t, contactIDs, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
-		"the audience holds enough Contacts to pace")
+	require.ElementsMatch(d.t, contacts, lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }), "the audience is the three Contacts of the Workspace")
 }
 
 // fixedNow is the clock of every pacing test: Pace is handed the time, and a plan starts at Outbound
@@ -140,46 +142,49 @@ func TestPlanLeavesOutAContactWithoutADestination(t *testing.T) {
 // time, before any recipient row exists, not failed: it keeps its status, records why, and
 // plans again once the domain is verified.
 func TestPlanHoldsOnUnverifiedFromDomain(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	// news.acme.com exists as an *unverified* sending domain (fixture id 2).
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetFromEmail("noreply@news.acme.com").ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
+	// Relay's draft is from news.relay.test, an *unverified* sending domain.
+	draft := int64(fixtures.BroadcastBcRelayDraftNewsID)
 
-	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	_, err := d.del.Plan(d.t.Context(), d.s, draft)
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.UnverifiedDomain, held.Reason)
 
-	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), draft)
 	assert.Equal(t, broadcast.SendStateDraft, got.SendState, "a hold is not a failure: the status is unchanged")
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.UnverifiedDomain, *got.HoldReason)
-	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	planned := d.recipientIDs(draft)
 	assert.Empty(t, planned, "no recipient rows while held")
 
 	// Reversible: once the From is on a verified domain the same plan goes through and the
 	// hold is cleared.
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetFromEmail("noreply@mail.acme.com").ExecX(d.t.Context())
-	ids, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	ctx := d.t.Context()
+	// test writes: the From moving to a verified domain is the transition under test: the same plan then goes through and the hold clears
+	_, err = testhelper.Module[*broadcasts.Module](d.env).UpdateOn(ctx, d.s, broadcasts.OnChannel{Channel: channels.Email, ID: draft},
+		broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, d.s, draft)), Content: broadcasts.EmailContentPatch{FromEmail: patch.Set("noreply@" + fixtures.SendingDomainBcRelayDomain)}})
+	require.NoError(t, err)
+	ids, err := d.del.Plan(d.t.Context(), d.s, draft)
 	require.NoError(t, err)
 	assert.NotEmpty(t, ids)
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), draft).HoldReason
 	assert.Nil(t, hold)
 }
 
 // A template that cannot render affects every recipient, so it is caught at plan time
 // (ADR 0015): the Broadcast fails as a whole, before any recipient row exists.
 func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetSubject("{% if %}broken").ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftBrokenID)
 
 	require.Error(t, err)
 	require.NotErrorIs(t, err, outboundmessages.ErrInProgress)
-	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Equal(t, broadcast.SendStateFailed, b.SendState)
 	assert.NotNil(t, b.FailedAt, "the move to failed stamps when it failed")
-	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	planned := d.recipientIDs(fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Empty(t, planned, "no recipient rows for a Broadcast that cannot render")
 }
 
@@ -190,6 +195,7 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 		// No Broadcast can point at another Workspace's Segment: the database refuses the write,
 		// whatever client makes it (ADR 0017's composite foreign keys), so no plan meets one.
 		d := newDelivery(t, time.Now)
+		// test writes: the write is under test: the database refuses a Segment of another Workspace, whatever client writes it.
 		err := d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetSegmentID(fixtures.SegmentGlobexID).Exec(d.t.Context())
 
 		require.Error(t, err)
@@ -197,13 +203,12 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 	})
 
 	t.Run("sending broadcast whose condition was never copied", func(t *testing.T) {
-		d := newDelivery(t, time.Now)
-		d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).ClearCondition().ExecX(d.t.Context())
+		d := newRelayDelivery(t, time.Now)
 
-		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastSendingID)
+		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelaySendingNoConditionID)
 
 		require.Error(t, err)
-		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID).SendState
+		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelaySendingNoConditionID).SendState
 		assert.Equal(t, broadcast.SendStateFailed, status)
 	})
 }
@@ -228,14 +233,14 @@ func TestEmptyAudienceFinalizes(t *testing.T) {
 // Finalizing a sent Broadcast again is a no-op: sent_at stays put across concurrent or
 // repeated finalizers.
 func TestFinalizeIsIdempotent(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	first := d.broadcastRow()
 	require.Equal(t, broadcast.SendStateSent, first.SendState)
 	require.NotNil(t, first.SentAt)
 
-	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, fixtures.BroadcastSendingID))
+	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, d.broadcastID))
 
 	assert.True(t, first.SentAt.Equal(*d.broadcastRow().SentAt))
 }
@@ -244,21 +249,20 @@ func TestFinalizeIsIdempotent(t *testing.T) {
 // the sends are spread 500ms apart from now by Outbound send's clock, and the last time is
 // recorded for the estimate.
 func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(d.t.Context())
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcPacerID, fixtures.BroadcastBcPacerDraftID) // Pacer's default Integration is limited to 2 per second
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcPacerDraftID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcPacerDraftID, fixtures.ContactBcPacerAliceID, fixtures.ContactBcPacerCarolID, fixtures.ContactBcPacerLiamID)
 	times := sched.times()
-	assert.EqualValues(t, fixtures.BroadcastDraftID, sched.broadcastID)
-	assert.EqualValues(t, fixtures.AcmeID, sched.workspaceID, "the sends are named by the Broadcast's Workspace")
+	assert.EqualValues(t, fixtures.BroadcastBcPacerDraftID, sched.broadcastID)
+	assert.EqualValues(t, fixtures.BcPacerID, sched.workspaceID, "the sends are named by the Broadcast's Workspace")
 	assert.True(t, fixedNow.Equal(times[0]), "starts now")
 	for i := 1; i < len(times); i++ {
 		assert.Equal(t, 500*time.Millisecond, times[i].Sub(times[i-1]), "one over the rate")
 	}
-	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcPacerDraftID)
 	require.NotNil(t, b.LastScheduledAt)
 	assert.WithinDuration(t, times[len(times)-1], *b.LastScheduledAt, time.Millisecond)
 	assert.Equal(t, broadcast.SendStateSending, b.SendState, "pacing adds no status")
@@ -266,14 +270,12 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 
 // A Broadcast that names an Integration is paced by that Integration's limit, not the default's.
 func TestPaceUsesTheBroadcastsOwnIntegration(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetMaxPerSecond(2).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now) // Relay's draft names the Integration limited to 2 per second
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftSlow2ID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftSlow2ID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	times := sched.times()
 	gap := times[1].Sub(times[0])
 	assert.Equal(t, 500*time.Millisecond, gap)
@@ -282,11 +284,9 @@ func TestPaceUsesTheBroadcastsOwnIntegration(t *testing.T) {
 // The plan's Preflight asks about the Broadcast's own Integration: one that is disabled holds
 // the plan rather than falling back to the default.
 func TestPlanIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	_, err := d.run(fixtures.BroadcastDraftID)
+	_, err := d.run(fixtures.BroadcastBcRelayDraftOffID)
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
@@ -296,31 +296,27 @@ func TestPlanIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
 // A ceiling discovered from the provider paces a Broadcast just like a manual one: the
 // effective rate is the lower of the two (ADR 0023).
 func TestPaceByTheProviderDiscoveredRate(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(100).ExecX(d.t.Context())
-	d.env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).SetProviderMaxPerSecond(4).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now) // Relay's draft names the Integration limited to 100 per second, the provider's ceiling 4
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftFastID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftFastID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	times := sched.times()
 	assert.Equal(t, 250*time.Millisecond, times[1].Sub(times[0]), "one over the provider's 4 per second")
-	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).LastScheduledAt
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftFastID).LastScheduledAt
 	assert.NotNil(t, last)
 }
 
 // A Broadcast scheduled for later starts pacing at its scheduled time, not at now.
 func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(86400).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now) // Relay's draft is scheduled for 12:00 on 2030-03-04, through the Integration limited to 86400 a day
 	start := fixedNow.Add(2 * time.Hour)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetScheduledAt(start).ExecX(d.t.Context())
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftDailyID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftDailyID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	times := sched.times()
 	assert.True(t, start.Equal(times[0]))
 	assert.Equal(t, time.Second, times[1].Sub(times[0]), "86400 a day is one a second")
@@ -328,25 +324,25 @@ func TestPaceStartsAtTheScheduledTimeWhenLater(t *testing.T) {
 
 // With no limit the Broadcast is planned unpaced: every send at once, no pacing recorded.
 func TestPaceLeavesAnUnlimitedBroadcastUnpaced(t *testing.T) {
-	d := newDelivery(t, time.Now)
+	d := newRelayDelivery(t, time.Now)
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftID)
 	require.NoError(t, err)
 
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
 	for _, send := range sched.sends {
 		assert.True(t, send.At.IsZero(), "as soon as possible")
 	}
-	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).LastScheduledAt
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).LastScheduledAt
 	assert.Nil(t, last)
 }
 
-// Another Workspace's limit never paces this one: the ceiling lives on the Integration.
+// Another Workspace's limit never paces this one: the ceiling lives on the Integration (Throttle's
+// default is limited to 1 per second, Relay's is not).
 func TestAnotherWorkspacesLimitDoesNotPaceThisBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationGlobexID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastDraftID, make([]int64, 50))
+	times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftID, make([]int64, 50))
 
 	require.NoError(t, err)
 	assert.Nil(t, times)
@@ -355,10 +351,7 @@ func TestAnotherWorkspacesLimitDoesNotPaceThisBroadcast(t *testing.T) {
 // The progress estimate and the planner pace by the same interval: with the planned jobs
 // behind us, the estimate is the remaining recipients at the planner's step.
 func TestProgressEstimateUsesThePlannersInterval(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(d.t.Context())
-	d.recipient(fixtures.ContactAliceID)
-	d.recipient(fixtures.ContactBobID)
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcPacerID, fixtures.BroadcastBcPacerSendingID) // Pacer's default is limited to 2 per second
 	now := fixedNow
 
 	detail, err := d.detail()
@@ -371,11 +364,7 @@ func TestProgressEstimateUsesThePlannersInterval(t *testing.T) {
 
 // The estimate follows the Broadcast's own Integration too, not the default's.
 func TestProgressEstimateUsesTheBroadcastsOwnIntegration(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetMaxPerSecond(2).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
-	d.recipient(fixtures.ContactAliceID)
-	d.recipient(fixtures.ContactBobID)
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelaySlow2ID) // Relay's default is unlimited, the Integration it names 2 per second
 
 	detail, err := d.detail()
 
@@ -386,28 +375,33 @@ func TestProgressEstimateUsesTheBroadcastsOwnIntegration(t *testing.T) {
 }
 
 // A Workspace freeze holds the plan: the Broadcast keeps its status, records why and no
-// recipient row exists; it resumes once the freeze lifts (story 6).
+// recipient row exists; it resumes once the freeze lifts (story 6). OrRelayFrozen is suspended by
+// its fixture: only the lift is made by the test.
 func TestPlanHoldsOnAWorkspaceFreezeAndResumes(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newDeliveryOf(t, time.Now, fixtures.OrRelayFrozenID, fixtures.BroadcastOrRelayFrozenDraftID)
 
-	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastOrRelayFrozenDraftID)
 
 	var held *broadcasts.HeldError
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
-	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
+	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastOrRelayFrozenDraftID)
 	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
-	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	planned := d.recipientIDs(fixtures.BroadcastOrRelayFrozenDraftID)
 	assert.Empty(t, planned)
 
-	d.env.UnsuspendWorkspace(d.t.Context(), fixtures.AcmeID)
-	ids, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastDraftID)
+	// test writes: the lift of the freeze is the operation under test: the same plan holds before it and goes through after it
+	_, err = testhelper.Module[*suspension.Suspender](d.env).Unsuspend(d.t.Context(), fixtures.OrRelayFrozenID, suspension.System)
 	require.NoError(t, err)
-	assert.NotEmpty(t, ids)
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
+	ids, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastOrRelayFrozenDraftID)
+	require.NoError(t, err)
+	rows, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.IDIn(ids...)).All(d.t.Context())
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []int64{fixtures.ContactOrRelayFrozenAliceID, fixtures.ContactOrRelayFrozenCarolID, fixtures.ContactOrRelayFrozenLiamID},
+		lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }), "Alice, Carol and Liam")
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastOrRelayFrozenDraftID).HoldReason
 	assert.Nil(t, hold, "the hold clears once the plan goes through")
 }
 
@@ -431,33 +425,30 @@ func TestPlanHoldsWithNoIntegration(t *testing.T) {
 // A plan that fails the Broadcast is recorded once and finishes cleanly: Run returns nil, so
 // no queue retries it, and the Broadcast is failed with no recipient row.
 func TestRunFinishesCleanlyWhenThePlanFailsTheBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetSubject("{% if %}broken").ExecX(d.t.Context())
+	d := newRelayDelivery(t, time.Now)
 
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftBrokenID)
 
 	require.NoError(t, err)
 	assert.Empty(t, sched.sends)
-	status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).SendState
+	status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftBrokenID).SendState
 	assert.Equal(t, broadcast.SendStateFailed, status)
-	planned := d.recipientIDs(fixtures.BroadcastDraftID)
+	planned := d.recipientIDs(fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Empty(t, planned)
 
-	again, err := d.run(fixtures.BroadcastDraftID)
+	again, err := d.run(fixtures.BroadcastBcRelayDraftBrokenID)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition, "a re-run of the failed Broadcast is a stale job")
 	assert.Empty(t, again.sends)
 }
 
 // A plan that was refused leaves a held Broadcast's hold alone: a stale job records nothing.
 func TestStalePlanLeavesTheHoldReasonAlone(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSentID).SetHoldReason(holdreason.NoIntegration).ExecX(d.t.Context())
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newFrozenDelivery(t)
 
-	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastSentID)
+	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastFrozenSentHeldID)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSentID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastFrozenSentHeldID).HoldReason
 	require.NotNil(t, hold)
 	assert.Equal(t, holdreason.NoIntegration, *hold)
 }
@@ -465,15 +456,17 @@ func TestStalePlanLeavesTheHoldReasonAlone(t *testing.T) {
 // Pacing only decides when a send runs: an unsubscribe or Suppression that lands after
 // planning is honoured when the send runs, and the recipient is skipped, never mailed.
 func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
-	_, err := d.run(fixtures.BroadcastDraftID)
+	d := newDeliveryOf(t, time.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleDraftID) // Throttle's default is limited to 1 per second
+	_, err := d.run(fixtures.BroadcastBcThrottleDraftID)
 	require.NoError(t, err)
 
-	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
-	d.env.SuppressDestination(d.t.Context(), *alice.Email)
+	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactBcThrottleAliceID)
+	// test writes: the Suppression lands after the plan wrote Alice's Recipient and before her send, the race this test
+	// checks; a fixture Suppression would keep her out of the plan altogether.
+	err = d.s.Suppression().Create().SetChannel(channels.Email).SetDestination(*alice.Email).SetReason(suppression.ReasonManual).Exec(d.t.Context())
+	require.NoError(t, err)
 	rec := d.env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID), broadcastrecipient.ContactID(alice.ID)).OnlyX(d.t.Context())
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastBcThrottleDraftID), broadcastrecipient.ContactID(alice.ID)).OnlyX(d.t.Context())
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, rec.ID))
 
@@ -487,11 +480,12 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 // already planned are deferred instead of exceeding the new ceiling. The token bucket reads
 // Outbound send's clock, which stands still between the sends.
 func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	sched, err := d.run(fixtures.BroadcastDraftID) // planned unlimited: every send due now
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftID)
+	sched, err := d.run(fixtures.BroadcastBcRelayDraftID) // planned unlimited: every send due now
 	require.NoError(t, err)
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcRelayDraftID, fixtures.ContactBcRelayAliceID, fixtures.ContactBcRelayCarolID, fixtures.ContactBcRelayLiamID)
+	// test writes: the limit is lowered after the plan, before the sends, the change this test checks.
+	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationBcRelayDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
 
 	results := make([]error, len(sched.sends))
 	for i, send := range sched.sends {
@@ -506,7 +500,7 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 	first := d.env.Unscoped.Contact.GetX(d.t.Context(), d.recipientRow(sched.sends[0].RecipientID).ContactID)
 	sentTo := d.box.recipients()
 	assert.Equal(t, []string{*first.Email}, sentTo, "one second's worth went out")
-	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).HoldReason
+	hold := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftID).HoldReason
 	assert.Nil(t, hold, "busy is not a hold")
 }
 
@@ -514,11 +508,10 @@ func TestLoweringTheLimitMidSendDefersTheRemainingRecipients(t *testing.T) {
 // asleep on its own Deferral is not queueing for a token, so it must not stretch the wait
 // of later ones (ADR 0023, "scaled by the backlog ahead"). On a clock that stands still, as above.
 func TestDeferralBacklogIgnoresRecipientsAsleepOnTheirOwnDeferral(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	sched, err := d.run(fixtures.BroadcastDraftID)
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleDraftID) // Throttle's default is limited to 1 per second
+	sched, err := d.run(fixtures.BroadcastBcThrottleDraftID)
 	require.NoError(t, err)
-	d.requireScheduledAudience(sched, fixtures.BroadcastDraftID)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d.requireScheduledAudience(sched, fixtures.BroadcastBcThrottleDraftID, fixtures.ContactBcThrottleAliceID, fixtures.ContactBcThrottleCarolID, fixtures.ContactBcThrottleLiamID)
 	ids := make([]int64, len(sched.sends))
 	for i, send := range sched.sends {
 		ids[i] = send.RecipientID
@@ -536,26 +529,78 @@ func TestDeferralBacklogIgnoresRecipientsAsleepOnTheirOwnDeferral(t *testing.T) 
 	assert.LessOrEqual(t, second.Delay, 1300*time.Millisecond)
 }
 
-// Whatever the rate, the start and the number of sends, pacing starts at the start, puts the
-// sends exactly one step (one over the rate) apart and records the last one on the Broadcast.
-func TestPaceSpreadsEverySendOneStepApartFromTheStart(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
+// pacedDraft is a draft of BcRelay that names an Integration limited to perSecond sends a second.
+type pacedDraft struct {
+	id        int64
+	perSecond int
+}
+
+// checkPacing paces n recipients of the draft from start and checks the sends are one step (one over the rate)
+// apart from it, the last one recorded on the Broadcast.
+func checkPacing(rt *rapid.T, d *delivery, draft pacedDraft, n int, start time.Time) {
+	step := time.Second / time.Duration(draft.perSecond)
+
+	times, err := d.del.Pace(d.t.Context(), d.s, draft.id, make([]int64, n))
+
+	require.NoError(rt, err)
+	require.Equal(rt, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, start))
+	last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), draft.id).LastScheduledAt
+	require.NotNil(rt, last)
+	assert.WithinDuration(rt, times[n-1], *last, time.Microsecond)
+}
+
+// Whatever the rate (some, like 3 and 7, do not divide a second, so the step is rounded), the start and the
+// number of sends, pacing starts now, puts the sends exactly one step (one over the rate) apart and records
+// the last one on the Broadcast.
+func TestPaceSpreadsEverySendOneStepApartFromNow(t *testing.T) {
+	clock := testhelper.NewClock(fixedNow)
+	d := newDeliveryOf(t, clock.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftSlow1ID)
+	// Relay's drafts that name an Integration limited to each rate that matters for how the step rounds: 1, 2 and 40
+	// divide a second, the others (3, 6, 7, 13, 99, 250, 999) do not, and 1000 is the highest.
+	drafts := []pacedDraft{
+		{fixtures.BroadcastBcRelayDraftSlow1ID, 1},
+		{fixtures.BroadcastBcRelayDraftSlow2ID, 2},
+		{fixtures.BroadcastBcRelayDraftRate3ID, 3},
+		{fixtures.BroadcastBcRelayDraftRate6ID, 6},
+		{fixtures.BroadcastBcRelayDraftRate7ID, 7},
+		{fixtures.BroadcastBcRelayDraftRate13ID, 13},
+		{fixtures.BroadcastBcRelayDraftSlow40ID, 40},
+		{fixtures.BroadcastBcRelayDraftRate99ID, 99},
+		{fixtures.BroadcastBcRelayDraftRate250ID, 250},
+		{fixtures.BroadcastBcRelayDraftRate999ID, 999},
+		{fixtures.BroadcastBcRelayDraftRate1000ID, 1000},
+	}
 	rapid.Check(t, func(rt *rapid.T) {
 		n := rapid.IntRange(1, 500).Draw(rt, "n")
-		perSecond := rapid.IntRange(1, 1000).Draw(rt, "perSecond")
+		draft := rapid.SampledFrom(drafts).Draw(rt, "draft")
 		later := time.Duration(rapid.Int64Range(0, int64(24*time.Hour/time.Microsecond)).Draw(rt, "later")) * time.Microsecond
 		start := fixedNow.Add(later)
-		d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(perSecond).ExecX(d.t.Context())
-		d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetScheduledAt(start).ExecX(d.t.Context())
-		step := time.Second / time.Duration(perSecond)
+		clock.Set(start)
 
-		times, err := d.del.Pace(d.t.Context(), d.s, fixtures.BroadcastDraftID, make([]int64, n))
+		checkPacing(rt, d, draft, n, start)
+	})
+}
 
-		require.NoError(rt, err)
-		require.Equal(rt, lo.Times(n, func(i int) time.Duration { return time.Duration(i) * step }), sinceStart(times, start))
-		last := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).LastScheduledAt
-		require.NotNil(rt, last)
-		assert.WithinDuration(rt, times[n-1], *last, time.Microsecond)
+// scheduledStart is the moment the two scheduled drafts of BcRelay start at (scheduled_at in broadcasts.yml), a
+// day and two hours after fixedNow.
+var scheduledStart = time.Date(2030, time.March, 5, 12, 0, 0, 0, time.UTC)
+
+// A Broadcast scheduled for a moment later than now is paced from that moment, whatever the rate (3 does not
+// divide a second) and the number of sends.
+func TestPaceSpreadsEverySendOneStepApartFromTheScheduledStart(t *testing.T) {
+	clock := testhelper.NewClock(fixedNow)
+	d := newDeliveryOf(t, clock.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftScheduled3ID)
+	drafts := []pacedDraft{
+		{fixtures.BroadcastBcRelayDraftScheduled3ID, 3},
+		{fixtures.BroadcastBcRelayDraftScheduled1000ID, 1000},
+	}
+	rapid.Check(t, func(rt *rapid.T) {
+		n := rapid.IntRange(1, 500).Draw(rt, "n")
+		draft := rapid.SampledFrom(drafts).Draw(rt, "draft")
+		early := time.Duration(rapid.Int64Range(0, int64(24*time.Hour/time.Microsecond)).Draw(rt, "early")) * time.Microsecond
+		clock.Set(fixedNow.Add(early))
+
+		checkPacing(rt, d, draft, n, scheduledStart)
 	})
 }
 

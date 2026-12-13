@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -78,16 +77,17 @@ func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
 }
 
 func TestAUsedLinkIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, fake := signinEnv(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
 	first := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 	require.NoError(t, first)
 	// The same address signs up again as a new User; the old link is bound to the old id.
-	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: production Sign-up cannot make a password-less User, the successor of a provider-only User under test; a provider sign-in flow is a far heavier setup than the one row
-		return tx.User.Create().SetName("Pia Again").SetEmail(fixtures.ProviderOnlyPiaEmail).SetEmailVerifiedAt(time.Now()).Exec(t.Context())
-	})
+	// The same address comes back through a Sign-in provider, which gives it no password, as the first Pia had none.
+	browser := env.NewRedirectBrowser(t)
+	pending := pendingToken(t, signInHolding(t, fake, browser, testhelper.SigninIdentity{Subject: "pia-again-subject", Email: fixtures.ProviderOnlyPiaEmail, EmailVerified: true, HostedDomain: "hooli.test", Name: "Pia Again"}, ""))
+	answered := submitPending(t, browser, pending, termsTicked)
+	require.Equal(t, http.StatusNoContent, answered.StatusCode, answered.Body)
 	again := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
 	err := deleteUser(t, again, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
@@ -127,10 +127,11 @@ func TestALinkDiesWhenTheUserSignsOutEverywhere(t *testing.T) {
 	env := testhelper.Setup(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
-	require.NoError(t, env.DB.User.UpdateOneID(fixtures.ProviderOnlyPiaID).AddSessionEpoch(1).Exec(t.Context()))
+	_, err := pia.SiteUserSignOutEverywhere(t.Context())
+	require.NoError(t, err)
 	fresh := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
-	err := deleteUser(t, fresh, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err = deleteUser(t, fresh, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }

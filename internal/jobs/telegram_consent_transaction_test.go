@@ -12,12 +12,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -47,7 +45,7 @@ func TestTelegramResumeFailureRollsBackTokenBindingConsentAndReceipt(t *testing.
 	require.Equal(t, http.StatusInternalServerError, failed.Code)
 	token := env.Unscoped.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
 	assert.Nil(t, token.UsedAt)
-	bound := env.Unscoped.Binding.Query().Where(binding.Destination("4101")).ExistX(t.Context())
+	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.AcmeID), binding.Destination("4101")).ExistX(t.Context())
 	assert.False(t, bound)
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
@@ -81,11 +79,8 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	user := mustInt(t, fixtures.BindingLiamDestination)
-	// The fixture's parked message has been received through this bot in this scenario.
-	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
-		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingLiamDestination).
-		SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
+	// The message the buttons are on is the fixture OutboundMessageTelegramLiamStop (message 77), received
+	// through this bot.
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
@@ -140,7 +135,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.ContactLiamID}, unsubscribed)
 	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
-	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID}, attributedMessages)
+	assert.Equal(t, []int64{fixtures.OutboundMessageTelegramLiamStopID}, attributedMessages)
 	observations := testhelper.Queued[*events.TelegramStopObserved](t, env, events.NameTelegramStopObserved)
 	observedUpdates := lo.Map(observations, func(e *events.TelegramStopObserved, _ int) int64 { return e.Sequence })
 	assert.Equal(t, []int64{5}, observedUpdates)

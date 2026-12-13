@@ -110,3 +110,50 @@
   totp_confirmed_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# A Staff member whose only grant is suspending sending (TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata
+# logs in as it): it can suspend a Workspace, and cannot read one or lift the suspension.
+- id: 980001 # fixture: StaffSuspender
+  email: staff-suspender@sphericon.test
+  permissions:
+    - workspace_sending.suspend
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "KRSXG5CTMVRXEZLU"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The console tests that need a Staff member with exactly the grants of its name: none, the Workspaces read grant alone, the Instance settings write grant alone.
+- id: 946951 # fixture: StaffNoGrant
+  email: staffnogrant@sphericon.test
+  permissions: []
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJQ"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946952 # fixture: StaffWorkspacesReader
+  email: staffworkspacesreader@sphericon.test
+  permissions:
+    - workspaces.read
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJR"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946953 # fixture: StaffSettingsWriter
+  email: staffsettingswriter@sphericon.test
+  permissions:
+    - instance_settings.write
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJS"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 946954 # fixture: StaffDualing
+  email: member@dualing.test
+  permissions:
+    - workspaces.read
+  password_hash: '{{argonHash "password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJT"}}'
+  totp_confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

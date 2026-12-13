@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -23,13 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// orderOver100 is the Event matcher of an order.completed whose total is over 100.
-func orderOver100(t *testing.T) eventmatcher.Matcher {
-	t.Helper()
-	return eventmatcher.Matcher{Action: "order.completed", Filter: &conditiontree.EventFilter{Group: groupOf(t,
-		`{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}`)}}
-}
 
 // groupOf is the group whose entries are the leaves written as JSON, all of which must hold.
 func groupOf(t *testing.T, entries ...string) conditiontree.Group {
@@ -51,14 +43,15 @@ func waitCondition(t *testing.T, entries ...string) *conditiontree.WaitForEvent 
 // order is order.completed of the Contact, of the total, occurred now.
 func (w waiting) order(t *testing.T, c *ent.Contact, total float64) {
 	t.Helper()
+	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
 	handStored(t, w.env, c.ID, "order.completed", collected(c.ID, "order.completed", w.clock.Now(), map[string]any{"total": total}))
 }
 
 // With the matcher order.completed where total is over 100, an order of 50 leaves the Contact
 // waiting and a later order of 150 takes `arrived` (ADR 0180).
 func TestAWaitForEventArrivesOnlyOnAnEventItsMatchersFilterPasses(t *testing.T) {
-	w := awaiting(t, "trial.started", automationstep.AwaitedEvent{Matchers: []eventmatcher.Matcher{orderOver100(t)}}, nil)
-	c, runID := w.enroll(t, "trial.started")
+	w := waitOn(t, fixtures.AutomationRunWaitsForBigOrderID)
+	c, runID := w.contact, w.runID
 
 	w.clock.Advance(time.Minute)
 	w.order(t, c, 50)
@@ -80,14 +73,13 @@ func TestAWaitForEventAwaitingTwoMatchersArrivesOnEither(t *testing.T) {
 		},
 		"a booked call": func(t *testing.T, w waiting, c *ent.Contact) {
 			t.Helper()
+			// test writes: the booked call's arrival is the operation under test
 			handStored(t, w.env, c.ID, "call.booked", collected(c.ID, "call.booked", w.clock.Now(), nil))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-				Matchers: []eventmatcher.Matcher{orderOver100(t), {Action: "call.booked"}},
-			}, nil)
-			c, runID := w.enroll(t, "trial.started")
+			w := waitOn(t, fixtures.AutomationRunWaitsForBigOrderOrCallID)
+			c, runID := w.contact, w.runID
 
 			w.clock.Advance(time.Minute)
 			record(t, w, c)
@@ -102,27 +94,18 @@ func TestAWaitForEventAwaitingTwoMatchersArrivesOnEither(t *testing.T) {
 // began with when the awaited Event is handled: a matching Event arrives only when it holds.
 func TestAWaitForEventArrivesOnlyWhenItsConditionHolds(t *testing.T) {
 	for name, c := range map[string]struct {
-		condition string
-		takes     func(w waiting) automationstep.ID
+		run   int64
+		takes func(w waiting) automationstep.ID
 	}{
-		"has a tag it lacks": {`{"kind":"tag","name":"vip","operator":"has"}`, func(w waiting) automationstep.ID { return w.wait }},
-		"lacks that tag":     {`{"kind":"tag","name":"vip","operator":"doesNotHave"}`, func(w waiting) automationstep.ID { return w.arrived }},
-		"its trigger's plan": {
-			`{"kind":"property","of":{"kind":"trigger"},"key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}`,
-			func(w waiting) automationstep.ID { return w.arrived },
-		},
-		"another plan": {
-			`{"kind":"property","of":{"kind":"trigger"},"key":"plan","test":{"kind":"text","operator":"eq","value":"team"}}`,
-			func(w waiting) automationstep.ID { return w.wait },
-		},
+		"has a tag it lacks": {fixtures.AutomationRunWaitsWhileVipID, func(w waiting) automationstep.ID { return w.wait }},
+		"lacks that tag":     {fixtures.AutomationRunWaitsUnlessVipID, func(w waiting) automationstep.ID { return w.arrived }},
+		"its trigger's plan": {fixtures.AutomationRunWaitsOnProPlanID, func(w waiting) automationstep.ID { return w.arrived }},
+		"another plan":       {fixtures.AutomationRunWaitsOnTeamPlanID, func(w waiting) automationstep.ID { return w.wait }},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-				Matchers: []eventmatcher.Matcher{{Action: "order.completed"}}, Condition: waitCondition(t, c.condition),
-			}, nil)
-			contact := enrollable(t, w.env.DB.Scoped(fixtures.AcmeID), 0)
-			handStored(t, w.env, contact.ID, "trial.started", collected(contact.ID, "trial.started", w.clock.Now(), map[string]any{"plan": "pro"}))
-			runID := runOf(t, w.env, w.automationID, contact.ID)
+			// Each fixture Enrollment was begun by its trigger with the plan `pro`.
+			w := waitOn(t, c.run)
+			contact, runID := w.contact, w.runID
 
 			w.clock.Advance(time.Minute)
 			w.order(t, contact, 10)
@@ -137,19 +120,12 @@ func TestAWaitForEventArrivesOnlyWhenItsConditionHolds(t *testing.T) {
 // unknown for a Contact whose address refused tracking (ADR 0123), so a Condition that holds for any
 // tracked Contact, opened or not, holds for the tracked one and leaves the untracked one waiting.
 func TestAWaitForEventsUnknownConditionLeavesTheContactWaiting(t *testing.T) {
-	openedOrNot := `{"kind":"group","combinator":"or","entries":[` +
-		`{"kind":"event","action":"email.opened","operator":"atLeast","times":1},` +
-		`{"kind":"event","action":"email.opened","operator":"atMost","times":0}]}`
-	w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-		Matchers: []eventmatcher.Matcher{{Action: "order.completed"}}, Condition: waitCondition(t, openedOrNot),
-	}, nil)
-	ctx := t.Context()
-	tracked, trackedRun := w.enroll(t, "trial.started")
-	untracked, untrackedRun := w.enroll(t, "trial.started")
-	_, err := testhelper.Module[*engagementtracking.Module](w.env).Record(ctx, w.env.DB.Scoped(fixtures.AcmeID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: lo.FromPtr(untracked.Email), State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
-	})
+	w := waitOn(t, fixtures.AutomationRunWaitsOnOpensTrackedID)
+	tracked, trackedRun := w.contact, w.runID
+	// Ruth's address refused tracking in the fixtures, and her Enrollment stands on the same Wait for event.
+	untracked, err := w.env.Unscoped.Contact.Get(t.Context(), fixtures.ContactOrScenariosRuthID)
 	require.NoError(t, err)
+	untrackedRun := int64(fixtures.AutomationRunWaitsOnOpensUntrackedID)
 
 	w.clock.Advance(time.Minute)
 	w.order(t, tracked, 10)
@@ -166,24 +142,23 @@ func TestAWaitForEventsUnknownConditionLeavesTheContactWaiting(t *testing.T) {
 // Event both pass takes `arrived`.
 func TestTheTimeoutSkipsAnEventThatFailsTheFilterOrTheCondition(t *testing.T) {
 	for name, c := range map[string]struct {
-		condition string
-		total     float64
-		takes     func(w waiting) automationstep.ID
+		run   int64
+		total float64
+		takes func(w waiting) automationstep.ID
 	}{
-		"a large order":         {`{"kind":"tag","name":"vip","operator":"doesNotHave"}`, 150, func(w waiting) automationstep.ID { return w.arrived }},
-		"a small order":         {`{"kind":"tag","name":"vip","operator":"doesNotHave"}`, 50, func(w waiting) automationstep.ID { return w.timedOut }},
-		"its condition failing": {`{"kind":"tag","name":"vip","operator":"has"}`, 150, func(w waiting) automationstep.ID { return w.timedOut }},
+		"a large order":         {fixtures.AutomationRunWaitsForBigOrderUnlessVipID, 150, func(w waiting) automationstep.ID { return w.arrived }},
+		"a small order":         {fixtures.AutomationRunWaitsForBigOrderUnlessVipID, 50, func(w waiting) automationstep.ID { return w.timedOut }},
+		"its condition failing": {fixtures.AutomationRunWaitsForBigOrderWhileVipID, 150, func(w waiting) automationstep.ID { return w.timedOut }},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-				Matchers: []eventmatcher.Matcher{orderOver100(t)}, Condition: waitCondition(t, c.condition),
-			}, nil)
-			contact, runID := w.enroll(t, "trial.started")
+			w := waitOn(t, c.run)
+			contact, runID := w.contact, w.runID
 			deadline := w.clock.Now().Add(waitTimeout)
 
 			w.clock.Set(deadline.Add(5 * time.Minute))
 			// Recorded within the window, its trigger job not yet run.
 			order := collected(contact.ID, "order.completed", deadline.Add(-time.Minute), map[string]any{"total": c.total})
+			// test writes: the order recorded within the window, which the timeout's job finds, is the operation under test
 			require.NoError(t, w.env.Publisher().Publish(t.Context(), order))
 			w.timeout(t, runID)
 
@@ -211,22 +186,22 @@ func TestTheTimeoutTakesNoEventWhoseConditionFailedWhenItWasHandled(t *testing.T
 				t.Helper()
 				// Recorded within the window, its trigger job not yet run.
 				late := collected(contact.ID, "order.completed", deadline.Add(-time.Minute), map[string]any{"total": 20})
+				// test writes: the order recorded late, which the timeout's job reads, is the operation under test
 				require.NoError(t, w.env.Publisher().Publish(t.Context(), late))
 			},
 			func(w waiting) automationstep.ID { return w.arrived },
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-				Matchers: []eventmatcher.Matcher{{Action: "order.completed"}}, Condition: waitCondition(t, `{"kind":"tag","name":"vip","operator":"has"}`),
-			}, nil)
-			contact, runID := w.enroll(t, "trial.started")
+			w := waitOn(t, fixtures.AutomationRunWaitsWhileVipID)
+			contact, runID := w.contact, w.runID
 			deadline := w.clock.Now().Add(waitTimeout)
 
 			w.clock.Advance(time.Minute)
 			w.order(t, contact, 10)
 			handled := w.standsOn(t, runID)
-			_, err := testhelper.Module[*contacts.Module](w.env).ApplyTag(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), contact.ID, "vip")
+			// test writes: the Tag arriving after the order was handled is the change under test
+			_, err := testhelper.Module[*contacts.Module](w.env).ApplyTag(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), contact.ID, "waits-vip")
 			require.NoError(t, err)
 			w.clock.Set(deadline.Add(5 * time.Minute))
 			c.recordLate(t, w, contact, deadline)
@@ -260,22 +235,18 @@ func TestAWaitForEventsFilterNamingAnUnknownBroadcastIsRefusedNamingTheStep(t *t
 // are: a Step record that declined more Events than a statement takes parameters still times out,
 // and still arrives on an Event recorded late that it never declined.
 func TestTheTimeoutReadsAnyNumberOfDeclinedEvents(t *testing.T) {
-	w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-		Matchers: []eventmatcher.Matcher{{Action: "order.completed"}}, Condition: waitCondition(t, `{"kind":"tag","name":"vip","operator":"doesNotHave"}`),
-	}, nil)
-	contact, runID := w.enroll(t, "trial.started")
-	deadline := w.clock.Now().Add(waitTimeout)
-	// More declined Events than the 65,535 parameters a statement takes, none of them recorded.
-	declined := lo.RangeFrom(int64(1_000_000_000), 70_000)
-	err := w.env.DB.Scoped(fixtures.AcmeID).AutomationStepRecord().Update().
-		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(w.wait)).
-		SetDeclinedEventIds(declined).
-		Exec(t.Context())
+	w := waitOn(t, fixtures.AutomationRunDeclinedManyID)
+	runID := w.runID
+	record, err := w.env.Unscoped.AutomationStepRecord.Get(t.Context(), fixtures.AutomationStepRecordDeclinedManyID)
 	require.NoError(t, err)
+	// More declined Events than the 65,535 parameters a statement takes, none of them recorded.
+	require.Contains(t, record.DeclinedEventIds, int64(1_000_070_000), "the record names the 70,001 ids from 1,000,000,000 on")
+	deadline := lo.FromPtr(record.DueAt)
 
 	w.clock.Set(deadline.Add(5 * time.Minute))
 	// Recorded within the window, its trigger job not yet run.
-	require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(contact.ID, "order.completed", deadline.Add(-time.Minute), nil)))
+	// test writes: the order recorded late, which the timeout's job finds, is the operation under test
+	require.NoError(t, w.env.Publisher().Publish(t.Context(), collected(w.contact.ID, "order.completed", deadline.Add(-time.Minute), nil)))
 	w.timeout(t, runID)
 
 	standsOn := w.standsOn(t, runID)
@@ -286,29 +257,20 @@ func TestTheTimeoutReadsAnyNumberOfDeclinedEvents(t *testing.T) {
 // (ADR 0124): once the Contact grants tracking and the Condition holds, the timeout does not take
 // `arrived` on it.
 func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testing.T) {
-	openedOrNot := `{"kind":"group","combinator":"or","entries":[` +
-		`{"kind":"event","action":"email.opened","operator":"atLeast","times":1},` +
-		`{"kind":"event","action":"email.opened","operator":"atMost","times":0}]}`
-	w := awaiting(t, "trial.started", automationstep.AwaitedEvent{
-		Matchers: []eventmatcher.Matcher{{Action: "order.completed"}}, Condition: waitCondition(t, openedOrNot),
-	}, nil)
-	ctx, s := t.Context(), w.env.DB.Scoped(fixtures.AcmeID)
-	contact, runID := w.enroll(t, "trial.started")
+	// Ruth's address refused tracking in the fixtures.
+	w := waitOn(t, fixtures.AutomationRunWaitsOnOpensUntrackedID)
+	contact, runID := w.contact, w.runID
 	deadline := w.clock.Now().Add(waitTimeout)
-	tracking := testhelper.Module[*engagementtracking.Module](w.env)
-	record := func(state engagementtracking.State, from engagementtracking.Provenance) {
-		_, err := tracking.Record(ctx, s, engagementtracking.RecordInput{
-			Channel: channels.Email, Destination: lo.FromPtr(contact.Email), State: state, Provenance: from,
-		})
-		require.NoError(t, err)
-	}
-	record(engagementtracking.Denied, engagementtracking.Manual)
 
 	w.clock.Advance(time.Minute)
 	w.order(t, contact, 10)
 	handled := w.standsOn(t, runID)
 	// The person lifts the refusal on their own page.
-	record(engagementtracking.Granted, engagementtracking.Page)
+	// test writes: the person lifting the refusal is the change under test
+	_, err := testhelper.Module[*engagementtracking.Module](w.env).Record(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), engagementtracking.RecordInput{
+		Channel: channels.Email, Destination: lo.FromPtr(contact.Email), State: engagementtracking.Granted, Provenance: engagementtracking.Page,
+	})
+	require.NoError(t, err)
 	w.clock.Set(deadline.Add(5 * time.Minute))
 	w.timeout(t, runID)
 
