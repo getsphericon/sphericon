@@ -25,6 +25,10 @@ func TestZZStartupProfile(t *testing.T) {
 	require.NoError(t, err)
 	step("config.Load")
 
+	_, err = process()
+	require.NoError(t, err)
+	step("process() (template build+lease+clone+fixtures)")
+
 	shared, err := sharedDatabaseURL()
 	require.NoError(t, err)
 	// Find the schema template (builds it if missing) by leasing through a cleaner without setup.
@@ -63,11 +67,12 @@ func TestZZStartupProfile(t *testing.T) {
 	err = loadFixtures(ctx, db, cfg, projectRoot())
 	require.NoError(t, err)
 	step("loadFixtures (second)")
-
 	lap = time.Now()
-	_, err = process()
+	_, err = conn.Exec(ctx, `DROP DATABASE `+clone+` WITH (FORCE)`)
 	require.NoError(t, err)
-	step("process() (lease+fixtures)")
+	_, err = conn.Exec(ctx, `CREATE DATABASE `+clone+` TEMPLATE `+pgx.Identifier{tpl}.Sanitize()+` STRATEGY FILE_COPY`)
+	require.NoError(t, err)
+	step("drop+clone again")
 
 	t.Run("first Setup", func(t *testing.T) { lap = time.Now(); Setup(t); step("Setup #1") })
 	t.Run("second Setup", func(t *testing.T) { lap = time.Now(); Setup(t); step("Setup #2") })
