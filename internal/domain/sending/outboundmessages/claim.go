@@ -66,7 +66,7 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, req Request, dest str
 		}
 		existing = n.holder
 	}
-	if existing.Status != outboundmessage.StatusPending {
+	if existing.DeliveryState != outboundmessage.DeliveryStatePending {
 		r := replayResult(existing)
 		return claimed{}, &r, nil
 	}
@@ -269,7 +269,7 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 		}
 		existing = holder
 	}
-	if existing.Status != outboundmessage.StatusPending {
+	if existing.DeliveryState != outboundmessage.DeliveryStatePending {
 		return replayResult(existing), nil
 	}
 	msg, replay, err := m.adopt(ctx, s, req, existing)
@@ -282,7 +282,7 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 // decidedSkipped is the Result of a Skipped row written before any claim, once written: the source's
 // stop is asked (Request.Stopped), and a stopped source has the row withdrawn.
 func decidedSkipped(ctx context.Context, s *ent.Scoped, req Request, id int64, reason skipreason.Reason) (Result, error) {
-	withdrawn, err := withdrawIfStopped(ctx, s, req.Stopped, id, outboundmessage.StatusEQ(outboundmessage.StatusSkipped))
+	withdrawn, err := withdrawIfStopped(ctx, s, req.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped))
 	if err != nil || withdrawn {
 		return lo.FromPtr(withdrawnResult(withdrawn)), err
 	}
@@ -291,7 +291,7 @@ func decidedSkipped(ctx context.Context, s *ent.Scoped, req Request, id int64, r
 
 // skippedMessage is the new Outbound message of req decided Skipped with reason before any claim.
 func (m *Module) skippedMessage(s *ent.Scoped, req Request, dest string, g gateResult, reason skipreason.Reason) *ent.OutboundMessageScopedCreate {
-	return m.newMessage(s, req, dest, g).SetStatus(outboundmessage.StatusSkipped).SetSkippedReason(reason)
+	return m.newMessage(s, req, dest, g).SetDeliveryState(outboundmessage.DeliveryStateSkipped).SetSkippedReason(reason)
 }
 
 // newMessage is the new Outbound message of req under its key, as a claim and a Skipped decided
@@ -462,7 +462,7 @@ func (m *Module) claimTime() time.Time { return m.now().Truncate(time.Microsecon
 func ownsClaim(msg *ent.OutboundMessage) []predicate.OutboundMessage {
 	return append([]predicate.OutboundMessage{
 		outboundmessage.ID(msg.ID),
-		outboundmessage.StatusEQ(outboundmessage.StatusPending),
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
 	}, claimFence(msg)...)
 }
 
@@ -494,7 +494,7 @@ func (m *Module) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 // skip records the claimed message Skipped with its reason.
 func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	// A lost fence means the claim was taken over while we worked.
-	if err := moveOrStale(ctx, s, msg, outboundmessage.StatusSkipped, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) }); err != nil {
+	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateSkipped, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Skipped, SkippedReason: reason, MessageID: msg.ID}, nil
@@ -502,7 +502,7 @@ func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessa
 
 // fail records the claimed message Failed with what it failed with.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) (Result, error) {
-	if err := moveOrStale(ctx, s, msg, outboundmessage.StatusFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
+	if err := moveOrStale(ctx, s, msg, outboundmessage.DeliveryStateFailed, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil

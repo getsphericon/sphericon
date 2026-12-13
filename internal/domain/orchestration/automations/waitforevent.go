@@ -363,7 +363,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 		return nil // an Event with no stored row satisfies no wait
 	}
 	runs, err := s.AutomationRun().Query().
-		Where(automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepIDNotNil()).
+		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
 		WithVersion(func(q *ent.AutomationVersionQuery) { q.Select(versionHead...) }).
 		All(ctx)
 	if err != nil {

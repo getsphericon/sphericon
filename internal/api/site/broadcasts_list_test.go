@@ -27,8 +27,8 @@ func TestTheListNarrowsToStatusesAndPutsTheSoonestScheduleFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	ids := listedBroadcastIDs(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.SiteBroadcastsListParams{
-		Status: []siteapi.BroadcastStatus{siteapi.BroadcastStatusScheduled, siteapi.BroadcastStatusSending},
-		Order:  siteapi.NewOptSiteBroadcastsOrder(siteapi.SiteBroadcastsOrderScheduledSoonest),
+		SendState: []siteapi.BroadcastSendState{siteapi.BroadcastSendStateScheduled, siteapi.BroadcastSendStateSending},
+		Order:     siteapi.NewOptSiteBroadcastsOrder(siteapi.SiteBroadcastsOrderScheduledSoonest),
 	})
 
 	assert.Equal(t, []siteapi.EntityId{
@@ -42,9 +42,9 @@ func TestTheListPutsTheLastSentFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	ids := listedBroadcastIDs(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.SiteBroadcastsListParams{
-		Status:   []siteapi.BroadcastStatus{siteapi.BroadcastStatusSent},
-		Order:    siteapi.NewOptSiteBroadcastsOrder(siteapi.SiteBroadcastsOrderSentLatest),
-		PageSize: siteapi.NewOptInt32(3),
+		SendState: []siteapi.BroadcastSendState{siteapi.BroadcastSendStateSent},
+		Order:     siteapi.NewOptSiteBroadcastsOrder(siteapi.SiteBroadcastsOrderSentLatest),
+		PageSize:  siteapi.NewOptInt32(3),
 	})
 
 	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentUntrackedID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID), testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentNineDaysAgoID)}, ids)

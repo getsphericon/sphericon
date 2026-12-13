@@ -67,7 +67,7 @@ func TestCancelPendingSettlesABroadcastLeftWithNothingPending(t *testing.T) {
 	require.NoError(t, err)
 
 	solo := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingSoloID)
-	assert.Equal(t, broadcast.StatusSent, solo.Status)
+	assert.Equal(t, broadcast.SendStateSent, solo.SendState)
 	shared := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastInitechSendingID)
-	assert.Equal(t, broadcast.StatusSending, shared.Status, "a pending recipient keeps the Broadcast sending")
+	assert.Equal(t, broadcast.SendStateSending, shared.SendState, "a pending recipient keeps the Broadcast sending")
 }

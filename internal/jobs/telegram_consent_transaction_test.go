@@ -83,7 +83,7 @@ func TestTelegramButtonRollbackRetryAndDuplicateAcknowledgement(t *testing.T) {
 	user := mustInt(t, fixtures.BindingLiamDestination)
 	// The fixture's parked message has been received through this bot in this scenario.
 	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
+		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactLiamID).SetDestination(fixtures.BindingLiamDestination).
 		SetIntegrationID(testhelper.Key(bot.Integration.ID)).SetProviderMessageID("77").ExecX(t.Context())
 	fail := true

@@ -224,7 +224,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 		return nil
 	}
 	run, err := s.AutomationRun().Query().
-		Where(automationrun.ID(*msg.AutomationRunID), automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive), automationrun.CurrentStepIDNotNil()).
+		Where(automationrun.ID(*msg.AutomationRunID), automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive), automationrun.CurrentStepIDNotNil()).
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil

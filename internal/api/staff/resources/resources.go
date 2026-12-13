@@ -71,7 +71,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	StaffInvitationToResource(source *ent.StaffInvitation) staffapi.StaffInvitationResource
 	// goverter:enum:transform value
-	StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryStatus) staffapi.StaffInvitationDeliveryStatus
+	StaffInvitationDeliveryStateToResource(source staffinvitation.DeliveryState) staffapi.StaffInvitationDeliveryState
 	// goverter:useEmptyOnNil:slice
 	StaffInvitationsToResources(source []*ent.StaffInvitation) []staffapi.StaffInvitationResource
 	// goverter:map . Delivery | invitationDelivery

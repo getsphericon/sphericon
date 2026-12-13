@@ -102,7 +102,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		stored, err := env.Unscoped.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
-		assert.Equal(t, broadcast.StatusSending, stored.Status)
+		assert.Equal(t, broadcast.SendStateSending, stored.SendState)
 	})
 }
 

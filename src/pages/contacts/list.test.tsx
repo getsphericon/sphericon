@@ -42,7 +42,7 @@ beforeEach(() => {
 })
 
 test('uploads a CSV and shows its result in a dialog over the filtered list', async () => {
-  const imp = contactImport({ state: 'done' })
+  const imp = contactImport({ progressState: 'done' })
   worker.use(
     handleSiteContactsList({ body: page([]) }),
     handleSiteContactImportsUpload(() => HttpResponse.json(imp)),

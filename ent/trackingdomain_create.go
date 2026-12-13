@@ -69,22 +69,22 @@ func (_c *TrackingDomainCreate) SetOwnershipToken(v string) *TrackingDomainCreat
 	return _c
 }
 
-// SetRole sets the "role" field.
-func (_c *TrackingDomainCreate) SetRole(v trackingdomain.Role) *TrackingDomainCreate {
-	_c.mutation.SetRole(v)
+// SetRotationState sets the "rotation_state" field.
+func (_c *TrackingDomainCreate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainCreate {
+	_c.mutation.SetRotationState(v)
 	return _c
 }
 
-// SetState sets the "state" field.
-func (_c *TrackingDomainCreate) SetState(v trackingdomain.State) *TrackingDomainCreate {
-	_c.mutation.SetState(v)
+// SetServingState sets the "serving_state" field.
+func (_c *TrackingDomainCreate) SetServingState(v trackingdomain.ServingState) *TrackingDomainCreate {
+	_c.mutation.SetServingState(v)
 	return _c
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableState(v *trackingdomain.State) *TrackingDomainCreate {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (_c *TrackingDomainCreate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainCreate {
 	if v != nil {
-		_c.SetState(*v)
+		_c.SetServingState(*v)
 	}
 	return _c
 }
@@ -131,16 +131,16 @@ func (_c *TrackingDomainCreate) SetNillableReason(v *trackingdomain.Reason) *Tra
 	return _c
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (_c *TrackingDomainCreate) SetStateChangedAt(v time.Time) *TrackingDomainCreate {
-	_c.mutation.SetStateChangedAt(v)
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (_c *TrackingDomainCreate) SetServingStateChangedAt(v time.Time) *TrackingDomainCreate {
+	_c.mutation.SetServingStateChangedAt(v)
 	return _c
 }
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (_c *TrackingDomainCreate) SetNillableStateChangedAt(v *time.Time) *TrackingDomainCreate {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (_c *TrackingDomainCreate) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainCreate {
 	if v != nil {
-		_c.SetStateChangedAt(*v)
+		_c.SetServingStateChangedAt(*v)
 	}
 	return _c
 }
@@ -199,9 +199,9 @@ func (_c *TrackingDomainCreate) defaults() {
 		v := trackingdomain.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.State(); !ok {
-		v := trackingdomain.DefaultState
-		_c.mutation.SetState(v)
+	if _, ok := _c.mutation.ServingState(); !ok {
+		v := trackingdomain.DefaultServingState
+		_c.mutation.SetServingState(v)
 	}
 }
 
@@ -232,20 +232,20 @@ func (_c *TrackingDomainCreate) check() error {
 			return &ValidationError{Name: "ownership_token", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.ownership_token": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Role(); !ok {
-		return &ValidationError{Name: "role", err: errors.New(`ent: missing required field "TrackingDomain.role"`)}
+	if _, ok := _c.mutation.RotationState(); !ok {
+		return &ValidationError{Name: "rotation_state", err: errors.New(`ent: missing required field "TrackingDomain.rotation_state"`)}
 	}
-	if v, ok := _c.mutation.Role(); ok {
-		if err := trackingdomain.RoleValidator(v); err != nil {
-			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.role": %w`, err)}
+	if v, ok := _c.mutation.RotationState(); ok {
+		if err := trackingdomain.RotationStateValidator(v); err != nil {
+			return &ValidationError{Name: "rotation_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.rotation_state": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.State(); !ok {
-		return &ValidationError{Name: "state", err: errors.New(`ent: missing required field "TrackingDomain.state"`)}
+	if _, ok := _c.mutation.ServingState(); !ok {
+		return &ValidationError{Name: "serving_state", err: errors.New(`ent: missing required field "TrackingDomain.serving_state"`)}
 	}
-	if v, ok := _c.mutation.State(); ok {
-		if err := trackingdomain.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.state": %w`, err)}
+	if v, ok := _c.mutation.ServingState(); ok {
+		if err := trackingdomain.ServingStateValidator(v); err != nil {
+			return &ValidationError{Name: "serving_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.serving_state": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.Reason(); ok {
@@ -305,13 +305,13 @@ func (_c *TrackingDomainCreate) createSpec() (*TrackingDomain, *sqlgraph.CreateS
 		_spec.SetField(trackingdomain.FieldOwnershipToken, field.TypeString, value)
 		_node.OwnershipToken = value
 	}
-	if value, ok := _c.mutation.Role(); ok {
-		_spec.SetField(trackingdomain.FieldRole, field.TypeEnum, value)
-		_node.Role = value
+	if value, ok := _c.mutation.RotationState(); ok {
+		_spec.SetField(trackingdomain.FieldRotationState, field.TypeEnum, value)
+		_node.RotationState = value
 	}
-	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(trackingdomain.FieldState, field.TypeEnum, value)
-		_node.State = value
+	if value, ok := _c.mutation.ServingState(); ok {
+		_spec.SetField(trackingdomain.FieldServingState, field.TypeEnum, value)
+		_node.ServingState = value
 	}
 	if value, ok := _c.mutation.ServedAt(); ok {
 		_spec.SetField(trackingdomain.FieldServedAt, field.TypeTime, value)
@@ -325,9 +325,9 @@ func (_c *TrackingDomainCreate) createSpec() (*TrackingDomain, *sqlgraph.CreateS
 		_spec.SetField(trackingdomain.FieldReason, field.TypeEnum, value)
 		_node.Reason = &value
 	}
-	if value, ok := _c.mutation.StateChangedAt(); ok {
-		_spec.SetField(trackingdomain.FieldStateChangedAt, field.TypeTime, value)
-		_node.StateChangedAt = &value
+	if value, ok := _c.mutation.ServingStateChangedAt(); ok {
+		_spec.SetField(trackingdomain.FieldServingStateChangedAt, field.TypeTime, value)
+		_node.ServingStateChangedAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -410,27 +410,27 @@ func (u *TrackingDomainUpsert) UpdateUpdatedAt() *TrackingDomainUpsert {
 	return u
 }
 
-// SetRole sets the "role" field.
-func (u *TrackingDomainUpsert) SetRole(v trackingdomain.Role) *TrackingDomainUpsert {
-	u.Set(trackingdomain.FieldRole, v)
+// SetRotationState sets the "rotation_state" field.
+func (u *TrackingDomainUpsert) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpsert {
+	u.Set(trackingdomain.FieldRotationState, v)
 	return u
 }
 
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *TrackingDomainUpsert) UpdateRole() *TrackingDomainUpsert {
-	u.SetExcluded(trackingdomain.FieldRole)
+// UpdateRotationState sets the "rotation_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsert) UpdateRotationState() *TrackingDomainUpsert {
+	u.SetExcluded(trackingdomain.FieldRotationState)
 	return u
 }
 
-// SetState sets the "state" field.
-func (u *TrackingDomainUpsert) SetState(v trackingdomain.State) *TrackingDomainUpsert {
-	u.Set(trackingdomain.FieldState, v)
+// SetServingState sets the "serving_state" field.
+func (u *TrackingDomainUpsert) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpsert {
+	u.Set(trackingdomain.FieldServingState, v)
 	return u
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *TrackingDomainUpsert) UpdateState() *TrackingDomainUpsert {
-	u.SetExcluded(trackingdomain.FieldState)
+// UpdateServingState sets the "serving_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsert) UpdateServingState() *TrackingDomainUpsert {
+	u.SetExcluded(trackingdomain.FieldServingState)
 	return u
 }
 
@@ -488,21 +488,21 @@ func (u *TrackingDomainUpsert) ClearReason() *TrackingDomainUpsert {
 	return u
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (u *TrackingDomainUpsert) SetStateChangedAt(v time.Time) *TrackingDomainUpsert {
-	u.Set(trackingdomain.FieldStateChangedAt, v)
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsert) SetServingStateChangedAt(v time.Time) *TrackingDomainUpsert {
+	u.Set(trackingdomain.FieldServingStateChangedAt, v)
 	return u
 }
 
-// UpdateStateChangedAt sets the "state_changed_at" field to the value that was provided on create.
-func (u *TrackingDomainUpsert) UpdateStateChangedAt() *TrackingDomainUpsert {
-	u.SetExcluded(trackingdomain.FieldStateChangedAt)
+// UpdateServingStateChangedAt sets the "serving_state_changed_at" field to the value that was provided on create.
+func (u *TrackingDomainUpsert) UpdateServingStateChangedAt() *TrackingDomainUpsert {
+	u.SetExcluded(trackingdomain.FieldServingStateChangedAt)
 	return u
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (u *TrackingDomainUpsert) ClearStateChangedAt() *TrackingDomainUpsert {
-	u.SetNull(trackingdomain.FieldStateChangedAt)
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsert) ClearServingStateChangedAt() *TrackingDomainUpsert {
+	u.SetNull(trackingdomain.FieldServingStateChangedAt)
 	return u
 }
 
@@ -580,31 +580,31 @@ func (u *TrackingDomainUpsertOne) UpdateUpdatedAt() *TrackingDomainUpsertOne {
 	})
 }
 
-// SetRole sets the "role" field.
-func (u *TrackingDomainUpsertOne) SetRole(v trackingdomain.Role) *TrackingDomainUpsertOne {
+// SetRotationState sets the "rotation_state" field.
+func (u *TrackingDomainUpsertOne) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetRole(v)
+		s.SetRotationState(v)
 	})
 }
 
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *TrackingDomainUpsertOne) UpdateRole() *TrackingDomainUpsertOne {
+// UpdateRotationState sets the "rotation_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsertOne) UpdateRotationState() *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateRole()
+		s.UpdateRotationState()
 	})
 }
 
-// SetState sets the "state" field.
-func (u *TrackingDomainUpsertOne) SetState(v trackingdomain.State) *TrackingDomainUpsertOne {
+// SetServingState sets the "serving_state" field.
+func (u *TrackingDomainUpsertOne) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetState(v)
+		s.SetServingState(v)
 	})
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *TrackingDomainUpsertOne) UpdateState() *TrackingDomainUpsertOne {
+// UpdateServingState sets the "serving_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsertOne) UpdateServingState() *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateState()
+		s.UpdateServingState()
 	})
 }
 
@@ -671,24 +671,24 @@ func (u *TrackingDomainUpsertOne) ClearReason() *TrackingDomainUpsertOne {
 	})
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (u *TrackingDomainUpsertOne) SetStateChangedAt(v time.Time) *TrackingDomainUpsertOne {
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsertOne) SetServingStateChangedAt(v time.Time) *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetStateChangedAt(v)
+		s.SetServingStateChangedAt(v)
 	})
 }
 
-// UpdateStateChangedAt sets the "state_changed_at" field to the value that was provided on create.
-func (u *TrackingDomainUpsertOne) UpdateStateChangedAt() *TrackingDomainUpsertOne {
+// UpdateServingStateChangedAt sets the "serving_state_changed_at" field to the value that was provided on create.
+func (u *TrackingDomainUpsertOne) UpdateServingStateChangedAt() *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateStateChangedAt()
+		s.UpdateServingStateChangedAt()
 	})
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (u *TrackingDomainUpsertOne) ClearStateChangedAt() *TrackingDomainUpsertOne {
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsertOne) ClearServingStateChangedAt() *TrackingDomainUpsertOne {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.ClearStateChangedAt()
+		s.ClearServingStateChangedAt()
 	})
 }
 
@@ -932,31 +932,31 @@ func (u *TrackingDomainUpsertBulk) UpdateUpdatedAt() *TrackingDomainUpsertBulk {
 	})
 }
 
-// SetRole sets the "role" field.
-func (u *TrackingDomainUpsertBulk) SetRole(v trackingdomain.Role) *TrackingDomainUpsertBulk {
+// SetRotationState sets the "rotation_state" field.
+func (u *TrackingDomainUpsertBulk) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetRole(v)
+		s.SetRotationState(v)
 	})
 }
 
-// UpdateRole sets the "role" field to the value that was provided on create.
-func (u *TrackingDomainUpsertBulk) UpdateRole() *TrackingDomainUpsertBulk {
+// UpdateRotationState sets the "rotation_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsertBulk) UpdateRotationState() *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateRole()
+		s.UpdateRotationState()
 	})
 }
 
-// SetState sets the "state" field.
-func (u *TrackingDomainUpsertBulk) SetState(v trackingdomain.State) *TrackingDomainUpsertBulk {
+// SetServingState sets the "serving_state" field.
+func (u *TrackingDomainUpsertBulk) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetState(v)
+		s.SetServingState(v)
 	})
 }
 
-// UpdateState sets the "state" field to the value that was provided on create.
-func (u *TrackingDomainUpsertBulk) UpdateState() *TrackingDomainUpsertBulk {
+// UpdateServingState sets the "serving_state" field to the value that was provided on create.
+func (u *TrackingDomainUpsertBulk) UpdateServingState() *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateState()
+		s.UpdateServingState()
 	})
 }
 
@@ -1023,24 +1023,24 @@ func (u *TrackingDomainUpsertBulk) ClearReason() *TrackingDomainUpsertBulk {
 	})
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (u *TrackingDomainUpsertBulk) SetStateChangedAt(v time.Time) *TrackingDomainUpsertBulk {
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsertBulk) SetServingStateChangedAt(v time.Time) *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.SetStateChangedAt(v)
+		s.SetServingStateChangedAt(v)
 	})
 }
 
-// UpdateStateChangedAt sets the "state_changed_at" field to the value that was provided on create.
-func (u *TrackingDomainUpsertBulk) UpdateStateChangedAt() *TrackingDomainUpsertBulk {
+// UpdateServingStateChangedAt sets the "serving_state_changed_at" field to the value that was provided on create.
+func (u *TrackingDomainUpsertBulk) UpdateServingStateChangedAt() *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.UpdateStateChangedAt()
+		s.UpdateServingStateChangedAt()
 	})
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (u *TrackingDomainUpsertBulk) ClearStateChangedAt() *TrackingDomainUpsertBulk {
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (u *TrackingDomainUpsertBulk) ClearServingStateChangedAt() *TrackingDomainUpsertBulk {
 	return u.Update(func(s *TrackingDomainUpsert) {
-		s.ClearStateChangedAt()
+		s.ClearServingStateChangedAt()
 	})
 }
 

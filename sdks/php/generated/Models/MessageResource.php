@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
+ * One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
 */
 class MessageResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -108,6 +108,18 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the deliveryState property value. Where the message is in its delivery
+     * @return MessageDeliveryState|null
+    */
+    public function getDeliveryState(): ?MessageDeliveryState {
+        $val = $this->getBackingStore()->get('deliveryState');
+        if (is_null($val) || $val instanceof MessageDeliveryState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'deliveryState'");
+    }
+
+    /**
      * Gets the destination property value. The normalized destination address; null once an Erasure anonymized the message
      * @return MessageResource_destination|null
     */
@@ -120,7 +132,7 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the failure property value. What a `failed` message failed with, in the provider's or the renderer's words; null on every other status
+     * Gets the failure property value. What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state
      * @return MessageResource_failure|null
     */
     public function getFailure(): ?MessageResource_failure {
@@ -142,12 +154,12 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getStringValue()),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'deliveredAt' => fn(ParseNode $n) => $o->setDeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'deliveryState' => fn(ParseNode $n) => $o->setDeliveryState($n->getEnumValue(MessageDeliveryState::class)),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getObjectValue([MessageResource_destination::class, 'createFromDiscriminatorValue'])),
             'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([MessageResource_failure::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'skippedReason' => fn(ParseNode $n) => $o->setSkippedReason($n->getEnumValue(SkippedReason::class)),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(MessageStatus::class)),
             'templateId' => fn(ParseNode $n) => $o->setTemplateId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -177,7 +189,7 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the skippedReason property value. Why a `skipped` message was skipped; null on every other status
+     * Gets the skippedReason property value. Why a `skipped` message was skipped; null on every other delivery state
      * @return SkippedReason|null
     */
     public function getSkippedReason(): ?SkippedReason {
@@ -186,18 +198,6 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'skippedReason'");
-    }
-
-    /**
-     * Gets the status property value. Where the message is in its delivery
-     * @return MessageStatus|null
-    */
-    public function getStatus(): ?MessageStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof MessageStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
     }
 
     /**
@@ -221,12 +221,12 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('deliveredAt', $this->getDeliveredAt());
+        $writer->writeEnumValue('deliveryState', $this->getDeliveryState());
         $writer->writeObjectValue('destination', $this->getDestination());
         $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeEnumValue('skippedReason', $this->getSkippedReason());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeObjectValue('templateId', $this->getTemplateId());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -280,6 +280,14 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the deliveryState property value. Where the message is in its delivery
+     * @param MessageDeliveryState|null $value Value to set for the deliveryState property.
+    */
+    public function setDeliveryState(?MessageDeliveryState $value): void {
+        $this->getBackingStore()->set('deliveryState', $value);
+    }
+
+    /**
      * Sets the destination property value. The normalized destination address; null once an Erasure anonymized the message
      * @param MessageResource_destination|null $value Value to set for the destination property.
     */
@@ -288,7 +296,7 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the failure property value. What a `failed` message failed with, in the provider's or the renderer's words; null on every other status
+     * Sets the failure property value. What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state
      * @param MessageResource_failure|null $value Value to set for the failure property.
     */
     public function setFailure(?MessageResource_failure $value): void {
@@ -312,19 +320,11 @@ class MessageResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the skippedReason property value. Why a `skipped` message was skipped; null on every other status
+     * Sets the skippedReason property value. Why a `skipped` message was skipped; null on every other delivery state
      * @param SkippedReason|null $value Value to set for the skippedReason property.
     */
     public function setSkippedReason(?SkippedReason $value): void {
         $this->getBackingStore()->set('skippedReason', $value);
-    }
-
-    /**
-     * Sets the status property value. Where the message is in its delivery
-     * @param MessageStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?MessageStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

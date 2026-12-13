@@ -7591,45 +7591,45 @@ func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
 }
 
-// Broadcast lifecycle status.
-// Ref: #/components/schemas/BroadcastStatus
-type BroadcastStatus string
+// Where a Broadcast is in its sending.
+// Ref: #/components/schemas/BroadcastSendState
+type BroadcastSendState string
 
 const (
-	BroadcastStatusDraft     BroadcastStatus = "draft"
-	BroadcastStatusScheduled BroadcastStatus = "scheduled"
-	BroadcastStatusSending   BroadcastStatus = "sending"
-	BroadcastStatusSent      BroadcastStatus = "sent"
-	BroadcastStatusFailed    BroadcastStatus = "failed"
-	BroadcastStatusCancelled BroadcastStatus = "cancelled"
+	BroadcastSendStateDraft     BroadcastSendState = "draft"
+	BroadcastSendStateScheduled BroadcastSendState = "scheduled"
+	BroadcastSendStateSending   BroadcastSendState = "sending"
+	BroadcastSendStateSent      BroadcastSendState = "sent"
+	BroadcastSendStateFailed    BroadcastSendState = "failed"
+	BroadcastSendStateCancelled BroadcastSendState = "cancelled"
 )
 
-// AllValues returns all BroadcastStatus values.
-func (BroadcastStatus) AllValues() []BroadcastStatus {
-	return []BroadcastStatus{
-		BroadcastStatusDraft,
-		BroadcastStatusScheduled,
-		BroadcastStatusSending,
-		BroadcastStatusSent,
-		BroadcastStatusFailed,
-		BroadcastStatusCancelled,
+// AllValues returns all BroadcastSendState values.
+func (BroadcastSendState) AllValues() []BroadcastSendState {
+	return []BroadcastSendState{
+		BroadcastSendStateDraft,
+		BroadcastSendStateScheduled,
+		BroadcastSendStateSending,
+		BroadcastSendStateSent,
+		BroadcastSendStateFailed,
+		BroadcastSendStateCancelled,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s BroadcastStatus) MarshalText() ([]byte, error) {
+func (s BroadcastSendState) MarshalText() ([]byte, error) {
 	switch s {
-	case BroadcastStatusDraft:
+	case BroadcastSendStateDraft:
 		return []byte(s), nil
-	case BroadcastStatusScheduled:
+	case BroadcastSendStateScheduled:
 		return []byte(s), nil
-	case BroadcastStatusSending:
+	case BroadcastSendStateSending:
 		return []byte(s), nil
-	case BroadcastStatusSent:
+	case BroadcastSendStateSent:
 		return []byte(s), nil
-	case BroadcastStatusFailed:
+	case BroadcastSendStateFailed:
 		return []byte(s), nil
-	case BroadcastStatusCancelled:
+	case BroadcastSendStateCancelled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -7637,25 +7637,25 @@ func (s BroadcastStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *BroadcastStatus) UnmarshalText(data []byte) error {
-	switch BroadcastStatus(data) {
-	case BroadcastStatusDraft:
-		*s = BroadcastStatusDraft
+func (s *BroadcastSendState) UnmarshalText(data []byte) error {
+	switch BroadcastSendState(data) {
+	case BroadcastSendStateDraft:
+		*s = BroadcastSendStateDraft
 		return nil
-	case BroadcastStatusScheduled:
-		*s = BroadcastStatusScheduled
+	case BroadcastSendStateScheduled:
+		*s = BroadcastSendStateScheduled
 		return nil
-	case BroadcastStatusSending:
-		*s = BroadcastStatusSending
+	case BroadcastSendStateSending:
+		*s = BroadcastSendStateSending
 		return nil
-	case BroadcastStatusSent:
-		*s = BroadcastStatusSent
+	case BroadcastSendStateSent:
+		*s = BroadcastSendStateSent
 		return nil
-	case BroadcastStatusFailed:
-		*s = BroadcastStatusFailed
+	case BroadcastSendStateFailed:
+		*s = BroadcastSendStateFailed
 		return nil
-	case BroadcastStatusCancelled:
-		*s = BroadcastStatusCancelled
+	case BroadcastSendStateCancelled:
+		*s = BroadcastSendStateCancelled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -9740,8 +9740,8 @@ type ContactExportOutboundMessage struct {
 	SendingDomain NilString `json:"sendingDomain"`
 	// The provider's message id.
 	ProviderMessageId NilString `json:"providerMessageId"`
-	// Delivery status.
-	Status string `json:"status"`
+	// Where the message is in its delivery.
+	DeliveryState string `json:"deliveryState"`
 	// Why a skipped message was skipped.
 	SkippedReason NilSkippedReason `json:"skippedReason"`
 	// What a failed message failed with.
@@ -9829,9 +9829,9 @@ func (s *ContactExportOutboundMessage) GetProviderMessageId() NilString {
 	return s.ProviderMessageId
 }
 
-// GetStatus returns the value of Status.
-func (s *ContactExportOutboundMessage) GetStatus() string {
-	return s.Status
+// GetDeliveryState returns the value of DeliveryState.
+func (s *ContactExportOutboundMessage) GetDeliveryState() string {
+	return s.DeliveryState
 }
 
 // GetSkippedReason returns the value of SkippedReason.
@@ -9974,9 +9974,9 @@ func (s *ContactExportOutboundMessage) SetProviderMessageId(val NilString) {
 	s.ProviderMessageId = val
 }
 
-// SetStatus sets the value of Status.
-func (s *ContactExportOutboundMessage) SetStatus(val string) {
-	s.Status = val
+// SetDeliveryState sets the value of DeliveryState.
+func (s *ContactExportOutboundMessage) SetDeliveryState(val string) {
+	s.DeliveryState = val
 }
 
 // SetSkippedReason sets the value of SkippedReason.
@@ -13136,6 +13136,78 @@ func (s *ContactImportPreviewRow) SetWarnings(val []ContactImportWarning) {
 	s.Warnings = val
 }
 
+// Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its job
+// writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
+// Ref: #/components/schemas/ContactImportProgressState
+type ContactImportProgressState string
+
+const (
+	ContactImportProgressStateUploaded  ContactImportProgressState = "uploaded"
+	ContactImportProgressStateReady     ContactImportProgressState = "ready"
+	ContactImportProgressStateRunning   ContactImportProgressState = "running"
+	ContactImportProgressStateCancelled ContactImportProgressState = "cancelled"
+	ContactImportProgressStateFailed    ContactImportProgressState = "failed"
+	ContactImportProgressStateDone      ContactImportProgressState = "done"
+)
+
+// AllValues returns all ContactImportProgressState values.
+func (ContactImportProgressState) AllValues() []ContactImportProgressState {
+	return []ContactImportProgressState{
+		ContactImportProgressStateUploaded,
+		ContactImportProgressStateReady,
+		ContactImportProgressStateRunning,
+		ContactImportProgressStateCancelled,
+		ContactImportProgressStateFailed,
+		ContactImportProgressStateDone,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactImportProgressState) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactImportProgressStateUploaded:
+		return []byte(s), nil
+	case ContactImportProgressStateReady:
+		return []byte(s), nil
+	case ContactImportProgressStateRunning:
+		return []byte(s), nil
+	case ContactImportProgressStateCancelled:
+		return []byte(s), nil
+	case ContactImportProgressStateFailed:
+		return []byte(s), nil
+	case ContactImportProgressStateDone:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactImportProgressState) UnmarshalText(data []byte) error {
+	switch ContactImportProgressState(data) {
+	case ContactImportProgressStateUploaded:
+		*s = ContactImportProgressStateUploaded
+		return nil
+	case ContactImportProgressStateReady:
+		*s = ContactImportProgressStateReady
+		return nil
+	case ContactImportProgressStateRunning:
+		*s = ContactImportProgressStateRunning
+		return nil
+	case ContactImportProgressStateCancelled:
+		*s = ContactImportProgressStateCancelled
+		return nil
+	case ContactImportProgressStateFailed:
+		*s = ContactImportProgressStateFailed
+		return nil
+	case ContactImportProgressStateDone:
+		*s = ContactImportProgressStateDone
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts` (not on
 // SMS, where a person stops everything), recorded as imported, which only the person can lift; or a
 // Suppression of the `manual` reason, which needs `suppressions:manage`.
@@ -13443,78 +13515,6 @@ func (s *ContactImportRefusalValueInput) SetValue(val string) {
 // SetRefusal sets the value of Refusal.
 func (s *ContactImportRefusalValueInput) SetRefusal(val ContactImportRefusal) {
 	s.Refusal = val
-}
-
-// Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its job
-// writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
-// Ref: #/components/schemas/ContactImportState
-type ContactImportState string
-
-const (
-	ContactImportStateUploaded  ContactImportState = "uploaded"
-	ContactImportStateReady     ContactImportState = "ready"
-	ContactImportStateRunning   ContactImportState = "running"
-	ContactImportStateCancelled ContactImportState = "cancelled"
-	ContactImportStateFailed    ContactImportState = "failed"
-	ContactImportStateDone      ContactImportState = "done"
-)
-
-// AllValues returns all ContactImportState values.
-func (ContactImportState) AllValues() []ContactImportState {
-	return []ContactImportState{
-		ContactImportStateUploaded,
-		ContactImportStateReady,
-		ContactImportStateRunning,
-		ContactImportStateCancelled,
-		ContactImportStateFailed,
-		ContactImportStateDone,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ContactImportState) MarshalText() ([]byte, error) {
-	switch s {
-	case ContactImportStateUploaded:
-		return []byte(s), nil
-	case ContactImportStateReady:
-		return []byte(s), nil
-	case ContactImportStateRunning:
-		return []byte(s), nil
-	case ContactImportStateCancelled:
-		return []byte(s), nil
-	case ContactImportStateFailed:
-		return []byte(s), nil
-	case ContactImportStateDone:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ContactImportState) UnmarshalText(data []byte) error {
-	switch ContactImportState(data) {
-	case ContactImportStateUploaded:
-		*s = ContactImportStateUploaded
-		return nil
-	case ContactImportStateReady:
-		*s = ContactImportStateReady
-		return nil
-	case ContactImportStateRunning:
-		*s = ContactImportStateRunning
-		return nil
-	case ContactImportStateCancelled:
-		*s = ContactImportStateCancelled
-		return nil
-	case ContactImportStateFailed:
-		*s = ContactImportStateFailed
-		return nil
-	case ContactImportStateDone:
-		*s = ContactImportStateDone
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted.
@@ -17425,6 +17425,70 @@ func NewOnceEnrollmentOccurrenceEnrollmentOccurrenceSum(v OnceEnrollmentOccurren
 	return s
 }
 
+// Where a Contact is in an Automation.
+// Ref: #/components/schemas/EnrollmentProgressState
+type EnrollmentProgressState string
+
+const (
+	EnrollmentProgressStateActive      EnrollmentProgressState = "active"
+	EnrollmentProgressStateCompleted   EnrollmentProgressState = "completed"
+	EnrollmentProgressStateFailed      EnrollmentProgressState = "failed"
+	EnrollmentProgressStateExited      EnrollmentProgressState = "exited"
+	EnrollmentProgressStateGoalReached EnrollmentProgressState = "goal_reached"
+)
+
+// AllValues returns all EnrollmentProgressState values.
+func (EnrollmentProgressState) AllValues() []EnrollmentProgressState {
+	return []EnrollmentProgressState{
+		EnrollmentProgressStateActive,
+		EnrollmentProgressStateCompleted,
+		EnrollmentProgressStateFailed,
+		EnrollmentProgressStateExited,
+		EnrollmentProgressStateGoalReached,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollmentProgressState) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollmentProgressStateActive:
+		return []byte(s), nil
+	case EnrollmentProgressStateCompleted:
+		return []byte(s), nil
+	case EnrollmentProgressStateFailed:
+		return []byte(s), nil
+	case EnrollmentProgressStateExited:
+		return []byte(s), nil
+	case EnrollmentProgressStateGoalReached:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollmentProgressState) UnmarshalText(data []byte) error {
+	switch EnrollmentProgressState(data) {
+	case EnrollmentProgressStateActive:
+		*s = EnrollmentProgressStateActive
+		return nil
+	case EnrollmentProgressStateCompleted:
+		*s = EnrollmentProgressStateCompleted
+		return nil
+	case EnrollmentProgressStateFailed:
+		*s = EnrollmentProgressStateFailed
+		return nil
+	case EnrollmentProgressStateExited:
+		*s = EnrollmentProgressStateExited
+		return nil
+	case EnrollmentProgressStateGoalReached:
+		*s = EnrollmentProgressStateGoalReached
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One Contact's progress through an Automation. Erased with the Contact.
 // Ref: #/components/schemas/EnrollmentResource
 type EnrollmentResource struct {
@@ -17435,7 +17499,7 @@ type EnrollmentResource struct {
 	// The enrolled Contact.
 	ContactId EntityId `json:"contactId"`
 	// Where the Enrollment is.
-	Status EnrollmentStatus `json:"status"`
+	ProgressState EnrollmentProgressState `json:"progressState"`
 	// Which of the contact's enrollments in the automation it is: 1 for the first, plus one for each after
 	// it, an enrollment that ended as it was made included.
 	Ordinal int32 `json:"ordinal"`
@@ -17487,9 +17551,9 @@ func (s *EnrollmentResource) GetContactId() EntityId {
 	return s.ContactId
 }
 
-// GetStatus returns the value of Status.
-func (s *EnrollmentResource) GetStatus() EnrollmentStatus {
-	return s.Status
+// GetProgressState returns the value of ProgressState.
+func (s *EnrollmentResource) GetProgressState() EnrollmentProgressState {
+	return s.ProgressState
 }
 
 // GetOrdinal returns the value of Ordinal.
@@ -17567,9 +17631,9 @@ func (s *EnrollmentResource) SetContactId(val EntityId) {
 	s.ContactId = val
 }
 
-// SetStatus sets the value of Status.
-func (s *EnrollmentResource) SetStatus(val EnrollmentStatus) {
-	s.Status = val
+// SetProgressState sets the value of ProgressState.
+func (s *EnrollmentResource) SetProgressState(val EnrollmentProgressState) {
+	s.ProgressState = val
 }
 
 // SetOrdinal sets the value of Ordinal.
@@ -17630,70 +17694,6 @@ func (s *EnrollmentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
-}
-
-// Where a Contact is in an Automation.
-// Ref: #/components/schemas/EnrollmentStatus
-type EnrollmentStatus string
-
-const (
-	EnrollmentStatusActive      EnrollmentStatus = "active"
-	EnrollmentStatusCompleted   EnrollmentStatus = "completed"
-	EnrollmentStatusFailed      EnrollmentStatus = "failed"
-	EnrollmentStatusExited      EnrollmentStatus = "exited"
-	EnrollmentStatusGoalReached EnrollmentStatus = "goal_reached"
-)
-
-// AllValues returns all EnrollmentStatus values.
-func (EnrollmentStatus) AllValues() []EnrollmentStatus {
-	return []EnrollmentStatus{
-		EnrollmentStatusActive,
-		EnrollmentStatusCompleted,
-		EnrollmentStatusFailed,
-		EnrollmentStatusExited,
-		EnrollmentStatusGoalReached,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EnrollmentStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case EnrollmentStatusActive:
-		return []byte(s), nil
-	case EnrollmentStatusCompleted:
-		return []byte(s), nil
-	case EnrollmentStatusFailed:
-		return []byte(s), nil
-	case EnrollmentStatusExited:
-		return []byte(s), nil
-	case EnrollmentStatusGoalReached:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EnrollmentStatus) UnmarshalText(data []byte) error {
-	switch EnrollmentStatus(data) {
-	case EnrollmentStatusActive:
-		*s = EnrollmentStatusActive
-		return nil
-	case EnrollmentStatusCompleted:
-		*s = EnrollmentStatusCompleted
-		return nil
-	case EnrollmentStatusFailed:
-		*s = EnrollmentStatusFailed
-		return nil
-	case EnrollmentStatusExited:
-		*s = EnrollmentStatusExited
-		return nil
-	case EnrollmentStatusGoalReached:
-		*s = EnrollmentStatusGoalReached
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 type EntityId string
@@ -26958,38 +26958,38 @@ func (o OptEnrollmentOccurrence) Ptr() *EnrollmentOccurrence {
 	return &v
 }
 
-// NewOptEnrollmentStatus returns new OptEnrollmentStatus with value set to v.
-func NewOptEnrollmentStatus(v EnrollmentStatus) OptEnrollmentStatus {
-	return OptEnrollmentStatus{
+// NewOptEnrollmentProgressState returns new OptEnrollmentProgressState with value set to v.
+func NewOptEnrollmentProgressState(v EnrollmentProgressState) OptEnrollmentProgressState {
+	return OptEnrollmentProgressState{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptEnrollmentStatus is optional EnrollmentStatus.
-type OptEnrollmentStatus struct {
-	Value EnrollmentStatus
+// OptEnrollmentProgressState is optional EnrollmentProgressState.
+type OptEnrollmentProgressState struct {
+	Value EnrollmentProgressState
 	Set   bool
 }
 
-// IsSet returns true if OptEnrollmentStatus was set.
-func (o OptEnrollmentStatus) IsSet() bool { return o.Set }
+// IsSet returns true if OptEnrollmentProgressState was set.
+func (o OptEnrollmentProgressState) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptEnrollmentStatus) Reset() {
-	var v EnrollmentStatus
+func (o *OptEnrollmentProgressState) Reset() {
+	var v EnrollmentProgressState
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptEnrollmentStatus) SetTo(v EnrollmentStatus) {
+func (o *OptEnrollmentProgressState) SetTo(v EnrollmentProgressState) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptEnrollmentStatus) Get() (v EnrollmentStatus, ok bool) {
+func (o OptEnrollmentProgressState) Get() (v EnrollmentProgressState, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -26997,25 +26997,25 @@ func (o OptEnrollmentStatus) Get() (v EnrollmentStatus, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptEnrollmentStatus) Or(d EnrollmentStatus) EnrollmentStatus {
+func (o OptEnrollmentProgressState) Or(d EnrollmentProgressState) EnrollmentProgressState {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptEnrollmentStatusFromPtr returns new OptEnrollmentStatus with value set to *v.
+// NewOptEnrollmentProgressStateFromPtr returns new OptEnrollmentProgressState with value set to *v.
 //
 // A nil v is not set.
-func NewOptEnrollmentStatusFromPtr(v *EnrollmentStatus) OptEnrollmentStatus {
+func NewOptEnrollmentProgressStateFromPtr(v *EnrollmentProgressState) OptEnrollmentProgressState {
 	if v == nil {
-		return OptEnrollmentStatus{}
+		return OptEnrollmentProgressState{}
 	}
-	return NewOptEnrollmentStatus(*v)
+	return NewOptEnrollmentProgressState(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEnrollmentStatus) Ptr() *EnrollmentStatus {
+func (o OptEnrollmentProgressState) Ptr() *EnrollmentProgressState {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -43357,8 +43357,8 @@ type SiteBroadcastSummary struct {
 	Channel BroadcastChannel `json:"channel"`
 	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0202).
 	SegmentId NilEntityId `json:"segmentId"`
-	// Lifecycle status.
-	Status BroadcastStatus `json:"status"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send.
@@ -43409,9 +43409,9 @@ func (s *SiteBroadcastSummary) GetSegmentId() NilEntityId {
 	return s.SegmentId
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteBroadcastSummary) GetStatus() BroadcastStatus {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteBroadcastSummary) GetSendState() BroadcastSendState {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -43489,9 +43489,9 @@ func (s *SiteBroadcastSummary) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteBroadcastSummary) SetStatus(val BroadcastStatus) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteBroadcastSummary) SetSendState(val BroadcastSendState) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -44509,8 +44509,8 @@ func (s *SiteContactHoldings) SetTrackingRefusals(val []SiteHeldTrackingRefusal)
 // Ref: #/components/schemas/SiteContactImport
 type SiteContactImport struct {
 	// Unique identifier.
-	ID    EntityId           `json:"id"`
-	State ContactImportState `json:"state"`
+	ID            EntityId                   `json:"id"`
+	ProgressState ContactImportProgressState `json:"progressState"`
 	// The character the file's cells are separated by.
 	Delimiter ContactImportDelimiter `json:"delimiter"`
 	// The file's header, a name per column; a blank name stays blank.
@@ -44543,9 +44543,9 @@ func (s *SiteContactImport) GetID() EntityId {
 	return s.ID
 }
 
-// GetState returns the value of State.
-func (s *SiteContactImport) GetState() ContactImportState {
-	return s.State
+// GetProgressState returns the value of ProgressState.
+func (s *SiteContactImport) GetProgressState() ContactImportProgressState {
+	return s.ProgressState
 }
 
 // GetDelimiter returns the value of Delimiter.
@@ -44608,9 +44608,9 @@ func (s *SiteContactImport) SetID(val EntityId) {
 	s.ID = val
 }
 
-// SetState sets the value of State.
-func (s *SiteContactImport) SetState(val ContactImportState) {
-	s.State = val
+// SetProgressState sets the value of ProgressState.
+func (s *SiteContactImport) SetProgressState(val ContactImportProgressState) {
+	s.ProgressState = val
 }
 
 // SetDelimiter sets the value of Delimiter.
@@ -48131,8 +48131,8 @@ func (s *SiteEmailBroadcastFigures) SetMailboxProviders(val []MailboxProviderFig
 type SiteEmailBroadcastResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// Lifecycle status.
-	Status BroadcastStatus `json:"status"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send.
@@ -48178,9 +48178,9 @@ func (s *SiteEmailBroadcastResource) GetID() EntityId {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteEmailBroadcastResource) GetStatus() BroadcastStatus {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteEmailBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -48263,9 +48263,9 @@ func (s *SiteEmailBroadcastResource) SetID(val EntityId) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteEmailBroadcastResource) SetStatus(val BroadcastStatus) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteEmailBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -58647,8 +58647,8 @@ func (s *SiteSmsBroadcastFigures) SetDeliveryRate(val float32) {
 type SiteSmsBroadcastResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// Lifecycle status.
-	Status BroadcastStatus `json:"status"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send.
@@ -58691,9 +58691,9 @@ func (s *SiteSmsBroadcastResource) GetID() EntityId {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteSmsBroadcastResource) GetStatus() BroadcastStatus {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteSmsBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -58771,9 +58771,9 @@ func (s *SiteSmsBroadcastResource) SetID(val EntityId) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteSmsBroadcastResource) SetStatus(val BroadcastStatus) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteSmsBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -59905,8 +59905,8 @@ func (s *SiteTelegramBroadcastFigures) SetRevenuePerRecipient(val RevenuePerReci
 type SiteTelegramBroadcastResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
-	// Lifecycle status.
-	Status BroadcastStatus `json:"status"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
 	// Why sending is currently held, when it is.
 	HoldReason NilHoldReason `json:"holdReason"`
 	// When the broadcast is scheduled to send.
@@ -59949,9 +59949,9 @@ func (s *SiteTelegramBroadcastResource) GetID() EntityId {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteTelegramBroadcastResource) GetStatus() BroadcastStatus {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteTelegramBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -60029,9 +60029,9 @@ func (s *SiteTelegramBroadcastResource) SetID(val EntityId) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteTelegramBroadcastResource) SetStatus(val BroadcastStatus) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteTelegramBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -60659,6 +60659,63 @@ func (s *SiteTransactionalEmailChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// Outcome of a transactional send.
+// Ref: #/components/schemas/SiteTransactionalEmailDeliveryState
+type SiteTransactionalEmailDeliveryState string
+
+const (
+	SiteTransactionalEmailDeliveryStatePending    SiteTransactionalEmailDeliveryState = "pending"
+	SiteTransactionalEmailDeliveryStateSent       SiteTransactionalEmailDeliveryState = "sent"
+	SiteTransactionalEmailDeliveryStateSuppressed SiteTransactionalEmailDeliveryState = "suppressed"
+	SiteTransactionalEmailDeliveryStateFailed     SiteTransactionalEmailDeliveryState = "failed"
+)
+
+// AllValues returns all SiteTransactionalEmailDeliveryState values.
+func (SiteTransactionalEmailDeliveryState) AllValues() []SiteTransactionalEmailDeliveryState {
+	return []SiteTransactionalEmailDeliveryState{
+		SiteTransactionalEmailDeliveryStatePending,
+		SiteTransactionalEmailDeliveryStateSent,
+		SiteTransactionalEmailDeliveryStateSuppressed,
+		SiteTransactionalEmailDeliveryStateFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTransactionalEmailDeliveryState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTransactionalEmailDeliveryStatePending:
+		return []byte(s), nil
+	case SiteTransactionalEmailDeliveryStateSent:
+		return []byte(s), nil
+	case SiteTransactionalEmailDeliveryStateSuppressed:
+		return []byte(s), nil
+	case SiteTransactionalEmailDeliveryStateFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTransactionalEmailDeliveryState) UnmarshalText(data []byte) error {
+	switch SiteTransactionalEmailDeliveryState(data) {
+	case SiteTransactionalEmailDeliveryStatePending:
+		*s = SiteTransactionalEmailDeliveryStatePending
+		return nil
+	case SiteTransactionalEmailDeliveryStateSent:
+		*s = SiteTransactionalEmailDeliveryStateSent
+		return nil
+	case SiteTransactionalEmailDeliveryStateSuppressed:
+		*s = SiteTransactionalEmailDeliveryStateSuppressed
+		return nil
+	case SiteTransactionalEmailDeliveryStateFailed:
+		*s = SiteTransactionalEmailDeliveryStateFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One transactional send: the durable, read-only trace of an `/api/emails` call.
 // Ref: #/components/schemas/SiteTransactionalEmailResource
 type SiteTransactionalEmailResource struct {
@@ -60674,8 +60731,8 @@ type SiteTransactionalEmailResource struct {
 	// The contact this destination resolved to, when one existed.
 	ContactId NilEntityId `json:"contactId"`
 	// Outcome of the send.
-	Status SiteTransactionalEmailStatus `json:"status"`
-	// Provider error message, present when status is `failed`.
+	DeliveryState SiteTransactionalEmailDeliveryState `json:"deliveryState"`
+	// Provider error message, present when the delivery state is `failed`.
 	Error NilString `json:"error"`
 	// True when the send went through a Test inbox: captured, not delivered.
 	Captured bool `json:"captured"`
@@ -60708,9 +60765,9 @@ func (s *SiteTransactionalEmailResource) GetContactId() NilEntityId {
 	return s.ContactId
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteTransactionalEmailResource) GetStatus() SiteTransactionalEmailStatus {
-	return s.Status
+// GetDeliveryState returns the value of DeliveryState.
+func (s *SiteTransactionalEmailResource) GetDeliveryState() SiteTransactionalEmailDeliveryState {
+	return s.DeliveryState
 }
 
 // GetError returns the value of Error.
@@ -60753,9 +60810,9 @@ func (s *SiteTransactionalEmailResource) SetContactId(val NilEntityId) {
 	s.ContactId = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteTransactionalEmailResource) SetStatus(val SiteTransactionalEmailStatus) {
-	s.Status = val
+// SetDeliveryState sets the value of DeliveryState.
+func (s *SiteTransactionalEmailResource) SetDeliveryState(val SiteTransactionalEmailDeliveryState) {
+	s.DeliveryState = val
 }
 
 // SetError sets the value of Error.
@@ -60771,63 +60828,6 @@ func (s *SiteTransactionalEmailResource) SetCaptured(val bool) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteTransactionalEmailResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// Outcome of a transactional send.
-// Ref: #/components/schemas/SiteTransactionalEmailStatus
-type SiteTransactionalEmailStatus string
-
-const (
-	SiteTransactionalEmailStatusPending    SiteTransactionalEmailStatus = "pending"
-	SiteTransactionalEmailStatusSent       SiteTransactionalEmailStatus = "sent"
-	SiteTransactionalEmailStatusSuppressed SiteTransactionalEmailStatus = "suppressed"
-	SiteTransactionalEmailStatusFailed     SiteTransactionalEmailStatus = "failed"
-)
-
-// AllValues returns all SiteTransactionalEmailStatus values.
-func (SiteTransactionalEmailStatus) AllValues() []SiteTransactionalEmailStatus {
-	return []SiteTransactionalEmailStatus{
-		SiteTransactionalEmailStatusPending,
-		SiteTransactionalEmailStatusSent,
-		SiteTransactionalEmailStatusSuppressed,
-		SiteTransactionalEmailStatusFailed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteTransactionalEmailStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteTransactionalEmailStatusPending:
-		return []byte(s), nil
-	case SiteTransactionalEmailStatusSent:
-		return []byte(s), nil
-	case SiteTransactionalEmailStatusSuppressed:
-		return []byte(s), nil
-	case SiteTransactionalEmailStatusFailed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTransactionalEmailStatus) UnmarshalText(data []byte) error {
-	switch SiteTransactionalEmailStatus(data) {
-	case SiteTransactionalEmailStatusPending:
-		*s = SiteTransactionalEmailStatusPending
-		return nil
-	case SiteTransactionalEmailStatusSent:
-		*s = SiteTransactionalEmailStatusSent
-		return nil
-	case SiteTransactionalEmailStatusSuppressed:
-		*s = SiteTransactionalEmailStatusSuppressed
-		return nil
-	case SiteTransactionalEmailStatusFailed:
-		*s = SiteTransactionalEmailStatusFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // Paginated response.
@@ -62037,8 +62037,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	Content SiteEmailBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
-	// The resource's `status` as read: taken and ignored.
-	Status jx.Raw `json:"status"`
+	// The resource's `sendState` as read: taken and ignored.
+	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `scheduledAt` as read: taken and ignored.
@@ -62088,9 +62088,9 @@ func (s *SiteUpdateEmailBroadcastInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteUpdateEmailBroadcastInput) GetStatus() jx.Raw {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteUpdateEmailBroadcastInput) GetSendState() jx.Raw {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -62173,9 +62173,9 @@ func (s *SiteUpdateEmailBroadcastInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteUpdateEmailBroadcastInput) SetStatus(val jx.Raw) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteUpdateEmailBroadcastInput) SetSendState(val jx.Raw) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -63045,8 +63045,8 @@ type SiteUpdateSmsBroadcastInput struct {
 	Content SiteSmsBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
-	// The resource's `status` as read: taken and ignored.
-	Status jx.Raw `json:"status"`
+	// The resource's `sendState` as read: taken and ignored.
+	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `scheduledAt` as read: taken and ignored.
@@ -63094,9 +63094,9 @@ func (s *SiteUpdateSmsBroadcastInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteUpdateSmsBroadcastInput) GetStatus() jx.Raw {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteUpdateSmsBroadcastInput) GetSendState() jx.Raw {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -63174,9 +63174,9 @@ func (s *SiteUpdateSmsBroadcastInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteUpdateSmsBroadcastInput) SetStatus(val jx.Raw) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteUpdateSmsBroadcastInput) SetSendState(val jx.Raw) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -63248,8 +63248,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	Content SiteTelegramBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
-	// The resource's `status` as read: taken and ignored.
-	Status jx.Raw `json:"status"`
+	// The resource's `sendState` as read: taken and ignored.
+	SendState jx.Raw `json:"sendState"`
 	// The resource's `holdReason` as read: taken and ignored.
 	HoldReason jx.Raw `json:"holdReason"`
 	// The resource's `scheduledAt` as read: taken and ignored.
@@ -63297,9 +63297,9 @@ func (s *SiteUpdateTelegramBroadcastInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteUpdateTelegramBroadcastInput) GetStatus() jx.Raw {
-	return s.Status
+// GetSendState returns the value of SendState.
+func (s *SiteUpdateTelegramBroadcastInput) GetSendState() jx.Raw {
+	return s.SendState
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -63377,9 +63377,9 @@ func (s *SiteUpdateTelegramBroadcastInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteUpdateTelegramBroadcastInput) SetStatus(val jx.Raw) {
-	s.Status = val
+// SetSendState sets the value of SendState.
+func (s *SiteUpdateTelegramBroadcastInput) SetSendState(val jx.Raw) {
+	s.SendState = val
 }
 
 // SetHoldReason sets the value of HoldReason.
@@ -68713,9 +68713,9 @@ type TrackingDomainResource struct {
 	// The host, lower case with IDN as punycode, e.g. "t.example.com".
 	Host string `json:"host"`
 	// What the host does for the Workspace.
-	Role TrackingDomainRole `json:"role"`
-	// Where the host's verification stands.
-	State TrackingState `json:"state"`
+	RotationState TrackingDomainRotationState `json:"rotationState"`
+	// Where the host is on its way to serving.
+	ServingState TrackingDomainServingState `json:"servingState"`
 	// Why the host is not advancing; absent when nothing holds it back.
 	Reason OptTrackingReason `json:"reason"`
 	// The CNAME to publish.
@@ -68727,8 +68727,8 @@ type TrackingDomainResource struct {
 	ServedAt NilTimestamp `json:"servedAt"`
 	// When the host was most recently checked (null = never).
 	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
-	// When the state most recently changed (null = never).
-	StateChangedAt NilTimestamp `json:"stateChangedAt"`
+	// When the serving state most recently changed (null = never).
+	ServingStateChangedAt NilTimestamp `json:"servingStateChangedAt"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -68745,14 +68745,14 @@ func (s *TrackingDomainResource) GetHost() string {
 	return s.Host
 }
 
-// GetRole returns the value of Role.
-func (s *TrackingDomainResource) GetRole() TrackingDomainRole {
-	return s.Role
+// GetRotationState returns the value of RotationState.
+func (s *TrackingDomainResource) GetRotationState() TrackingDomainRotationState {
+	return s.RotationState
 }
 
-// GetState returns the value of State.
-func (s *TrackingDomainResource) GetState() TrackingState {
-	return s.State
+// GetServingState returns the value of ServingState.
+func (s *TrackingDomainResource) GetServingState() TrackingDomainServingState {
+	return s.ServingState
 }
 
 // GetReason returns the value of Reason.
@@ -68780,9 +68780,9 @@ func (s *TrackingDomainResource) GetLastCheckedAt() NilTimestamp {
 	return s.LastCheckedAt
 }
 
-// GetStateChangedAt returns the value of StateChangedAt.
-func (s *TrackingDomainResource) GetStateChangedAt() NilTimestamp {
-	return s.StateChangedAt
+// GetServingStateChangedAt returns the value of ServingStateChangedAt.
+func (s *TrackingDomainResource) GetServingStateChangedAt() NilTimestamp {
+	return s.ServingStateChangedAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -68805,14 +68805,14 @@ func (s *TrackingDomainResource) SetHost(val string) {
 	s.Host = val
 }
 
-// SetRole sets the value of Role.
-func (s *TrackingDomainResource) SetRole(val TrackingDomainRole) {
-	s.Role = val
+// SetRotationState sets the value of RotationState.
+func (s *TrackingDomainResource) SetRotationState(val TrackingDomainRotationState) {
+	s.RotationState = val
 }
 
-// SetState sets the value of State.
-func (s *TrackingDomainResource) SetState(val TrackingState) {
-	s.State = val
+// SetServingState sets the value of ServingState.
+func (s *TrackingDomainResource) SetServingState(val TrackingDomainServingState) {
+	s.ServingState = val
 }
 
 // SetReason sets the value of Reason.
@@ -68840,9 +68840,9 @@ func (s *TrackingDomainResource) SetLastCheckedAt(val NilTimestamp) {
 	s.LastCheckedAt = val
 }
 
-// SetStateChangedAt sets the value of StateChangedAt.
-func (s *TrackingDomainResource) SetStateChangedAt(val NilTimestamp) {
-	s.StateChangedAt = val
+// SetServingStateChangedAt sets the value of ServingStateChangedAt.
+func (s *TrackingDomainResource) SetServingStateChangedAt(val NilTimestamp) {
+	s.ServingStateChangedAt = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -68858,32 +68858,32 @@ func (s *TrackingDomainResource) SetUpdatedAt(val Timestamp) {
 // What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
 // snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
 // the links already sent and the snippet already installed on it, until its CNAME leaves the edge.
-// Ref: #/components/schemas/TrackingDomainRole
-type TrackingDomainRole string
+// Ref: #/components/schemas/TrackingDomainRotationState
+type TrackingDomainRotationState string
 
 const (
-	TrackingDomainRoleCurrent     TrackingDomainRole = "current"
-	TrackingDomainRoleReplacement TrackingDomainRole = "replacement"
-	TrackingDomainRoleRetired     TrackingDomainRole = "retired"
+	TrackingDomainRotationStateCurrent     TrackingDomainRotationState = "current"
+	TrackingDomainRotationStateReplacement TrackingDomainRotationState = "replacement"
+	TrackingDomainRotationStateRetired     TrackingDomainRotationState = "retired"
 )
 
-// AllValues returns all TrackingDomainRole values.
-func (TrackingDomainRole) AllValues() []TrackingDomainRole {
-	return []TrackingDomainRole{
-		TrackingDomainRoleCurrent,
-		TrackingDomainRoleReplacement,
-		TrackingDomainRoleRetired,
+// AllValues returns all TrackingDomainRotationState values.
+func (TrackingDomainRotationState) AllValues() []TrackingDomainRotationState {
+	return []TrackingDomainRotationState{
+		TrackingDomainRotationStateCurrent,
+		TrackingDomainRotationStateReplacement,
+		TrackingDomainRotationStateRetired,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s TrackingDomainRole) MarshalText() ([]byte, error) {
+func (s TrackingDomainRotationState) MarshalText() ([]byte, error) {
 	switch s {
-	case TrackingDomainRoleCurrent:
+	case TrackingDomainRotationStateCurrent:
 		return []byte(s), nil
-	case TrackingDomainRoleReplacement:
+	case TrackingDomainRotationStateReplacement:
 		return []byte(s), nil
-	case TrackingDomainRoleRetired:
+	case TrackingDomainRotationStateRetired:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -68891,16 +68891,68 @@ func (s TrackingDomainRole) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TrackingDomainRole) UnmarshalText(data []byte) error {
-	switch TrackingDomainRole(data) {
-	case TrackingDomainRoleCurrent:
-		*s = TrackingDomainRoleCurrent
+func (s *TrackingDomainRotationState) UnmarshalText(data []byte) error {
+	switch TrackingDomainRotationState(data) {
+	case TrackingDomainRotationStateCurrent:
+		*s = TrackingDomainRotationStateCurrent
 		return nil
-	case TrackingDomainRoleReplacement:
-		*s = TrackingDomainRoleReplacement
+	case TrackingDomainRotationStateReplacement:
+		*s = TrackingDomainRotationStateReplacement
 		return nil
-	case TrackingDomainRoleRetired:
-		*s = TrackingDomainRoleRetired
+	case TrackingDomainRotationStateRetired:
+		*s = TrackingDomainRotationStateRetired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at
+// the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may
+// provision), `serving` once HTTPS on the host answers.
+// Ref: #/components/schemas/TrackingDomainServingState
+type TrackingDomainServingState string
+
+const (
+	TrackingDomainServingStatePending     TrackingDomainServingState = "pending"
+	TrackingDomainServingStateDNSVerified TrackingDomainServingState = "dns_verified"
+	TrackingDomainServingStateServing     TrackingDomainServingState = "serving"
+)
+
+// AllValues returns all TrackingDomainServingState values.
+func (TrackingDomainServingState) AllValues() []TrackingDomainServingState {
+	return []TrackingDomainServingState{
+		TrackingDomainServingStatePending,
+		TrackingDomainServingStateDNSVerified,
+		TrackingDomainServingStateServing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TrackingDomainServingState) MarshalText() ([]byte, error) {
+	switch s {
+	case TrackingDomainServingStatePending:
+		return []byte(s), nil
+	case TrackingDomainServingStateDNSVerified:
+		return []byte(s), nil
+	case TrackingDomainServingStateServing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TrackingDomainServingState) UnmarshalText(data []byte) error {
+	switch TrackingDomainServingState(data) {
+	case TrackingDomainServingStatePending:
+		*s = TrackingDomainServingStatePending
+		return nil
+	case TrackingDomainServingStateDNSVerified:
+		*s = TrackingDomainServingStateDNSVerified
+		return nil
+	case TrackingDomainServingStateServing:
+		*s = TrackingDomainServingStateServing
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -68938,58 +68990,6 @@ func (s *TrackingReason) UnmarshalText(data []byte) error {
 	switch TrackingReason(data) {
 	case TrackingReasonHostTaken:
 		*s = TrackingReasonHostTaken
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the
-// ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS
-// on the host answers.
-// Ref: #/components/schemas/TrackingState
-type TrackingState string
-
-const (
-	TrackingStatePending     TrackingState = "pending"
-	TrackingStateDNSVerified TrackingState = "dns_verified"
-	TrackingStateServing     TrackingState = "serving"
-)
-
-// AllValues returns all TrackingState values.
-func (TrackingState) AllValues() []TrackingState {
-	return []TrackingState{
-		TrackingStatePending,
-		TrackingStateDNSVerified,
-		TrackingStateServing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TrackingState) MarshalText() ([]byte, error) {
-	switch s {
-	case TrackingStatePending:
-		return []byte(s), nil
-	case TrackingStateDNSVerified:
-		return []byte(s), nil
-	case TrackingStateServing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TrackingState) UnmarshalText(data []byte) error {
-	switch TrackingState(data) {
-	case TrackingStatePending:
-		*s = TrackingStatePending
-		return nil
-	case TrackingStateDNSVerified:
-		*s = TrackingStateDNSVerified
-		return nil
-	case TrackingStateServing:
-		*s = TrackingStateServing
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

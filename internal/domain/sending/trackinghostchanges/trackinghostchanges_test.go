@@ -37,7 +37,7 @@ func TestAHostThatFallsBackToPendingIsRemoved(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
-			SetState(trackingdomain.StatePending).Exec(t.Context())
+			SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
 	})
 
 	serving := logged(t, env, fixtures.TrackingDomainServingHost)
@@ -65,12 +65,12 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the hook fires on this write
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().
-			SetHost("new-pending.kramerica.test").SetRole(trackingdomain.RoleCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
+			SetHost("new-pending.kramerica.test").SetRotationState(trackingdomain.RotationStateCurrent).SetOwnershipToken("pending-token").Exec(t.Context())
 	})
 	env.Feed(t, func(tx *ent.Client) error {
 		// test writes: the hook fires on this write
 		return tx.Scoped(fixtures.KramericaID).TrackingDomain().Create().SetHost("new-dns.kramerica.test").
-			SetRole(trackingdomain.RoleRetired).SetState(trackingdomain.StateDNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
+			SetRotationState(trackingdomain.RotationStateRetired).SetServingState(trackingdomain.ServingStateDNSVerified).SetOwnershipToken("dns-token").Exec(t.Context())
 	})
 
 	pending := logged(t, env, "new-pending.kramerica.test")
@@ -87,7 +87,7 @@ func TestRetiringAServingHostLogsNothing(t *testing.T) {
 	env.Feed(t, func(tx *ent.Client) error {
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
-			SetRole(trackingdomain.RoleRetired).Exec(t.Context())
+			SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
 	})
 
 	serving := logged(t, env, fixtures.TrackingDomainServingHost)
@@ -101,7 +101,7 @@ func TestPlainClientRefusesAChangeToAVerifiedHost(t *testing.T) {
 	client := testhelper.Setup(t).DB
 
 	err := testhelper.UnscopedOf(client).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).
-		SetState(trackingdomain.StatePending).Exec(t.Context())
+		SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 
 	err = testhelper.UnscopedOf(client).TrackingDomain.DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
@@ -136,7 +136,7 @@ func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
-	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx)
+	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetServingState(trackingdomain.ServingStatePending).Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()
 	require.NoError(t, err)

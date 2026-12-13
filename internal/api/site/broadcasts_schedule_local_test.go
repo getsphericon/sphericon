@@ -27,7 +27,7 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
 }
 
@@ -61,7 +61,7 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/scheduledAt")
-	assert.Equal(t, broadcast.StatusDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
 // Send now asks the share outside the Sending window without a time: it is now. Lacuna's texters

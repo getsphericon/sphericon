@@ -134,7 +134,7 @@ import (
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastChannelPtrIn
-// goverter:extend enrollmentStatusIn
+// goverter:extend enrollmentProgressStateIn
 // goverter:extend automationsSortIn
 // goverter:extend sortDirectionIn
 // goverter:extend timeIn
@@ -315,9 +315,9 @@ type Inputs interface {
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
-	// The list's filter; the statuses go member by member (BroadcastStatuses), the order by BroadcastsOrder
+	// The list's filter; the send states go member by member (BroadcastSendStates), the order by BroadcastsOrder
 	// (the contract declares its default).
-	// goverter:map Status Statuses
+	// goverter:map SendState SendStates
 	// goverter:map Channel Channels
 	// goverter:map Order.Value Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
@@ -353,12 +353,12 @@ type Inputs interface {
 	// goverter:map ScheduledAt | localDateTimeIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
-	// goverter:enum:map SiteTransactionalEmailStatusSent StatusSent
-	// goverter:enum:map SiteTransactionalEmailStatusFailed StatusFailed
-	// goverter:enum:map SiteTransactionalEmailStatusPending StatusPending
-	// goverter:enum:map SiteTransactionalEmailStatusSuppressed StatusSkipped
-	TransactionalStatus(source siteapi.SiteTransactionalEmailStatus) outboundmessage.Status
-	// goverter:map Status Statuses
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSent DeliveryStateSent
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateFailed DeliveryStateFailed
+	// goverter:enum:map SiteTransactionalEmailDeliveryStatePending DeliveryStatePending
+	// goverter:enum:map SiteTransactionalEmailDeliveryStateSuppressed DeliveryStateSkipped
+	TransactionalStatus(source siteapi.SiteTransactionalEmailDeliveryState) outboundmessage.DeliveryState
+	// goverter:map DeliveryState DeliveryStates
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
@@ -588,15 +588,15 @@ type Inputs interface {
 	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
 	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
 	AutomationReportPeriod(source siteapi.AutomationReportPeriod) automations.ReportPeriod
-	// ent's Status has a Default constant beside StatusDraft, so every member is mapped.
-	// goverter:enum:map BroadcastStatusDraft StatusDraft
-	// goverter:enum:map BroadcastStatusScheduled StatusScheduled
-	// goverter:enum:map BroadcastStatusSending StatusSending
-	// goverter:enum:map BroadcastStatusSent StatusSent
-	// goverter:enum:map BroadcastStatusFailed StatusFailed
-	// goverter:enum:map BroadcastStatusCancelled StatusCancelled
-	BroadcastStatus(source siteapi.BroadcastStatus) broadcast.Status
-	BroadcastStatuses(source []siteapi.BroadcastStatus) []broadcast.Status
+	// ent's SendState has a Default constant beside SendStateDraft, so every member is mapped.
+	// goverter:enum:map BroadcastSendStateDraft SendStateDraft
+	// goverter:enum:map BroadcastSendStateScheduled SendStateScheduled
+	// goverter:enum:map BroadcastSendStateSending SendStateSending
+	// goverter:enum:map BroadcastSendStateSent SendStateSent
+	// goverter:enum:map BroadcastSendStateFailed SendStateFailed
+	// goverter:enum:map BroadcastSendStateCancelled SendStateCancelled
+	BroadcastSendState(source siteapi.BroadcastSendState) broadcast.SendState
+	BroadcastSendStates(source []siteapi.BroadcastSendState) []broadcast.SendState
 	// goverter:enum:transform value
 	BroadcastsOrder(source siteapi.SiteBroadcastsOrder) broadcasts.Order
 	// goverter:enum:transform value
@@ -1369,8 +1369,8 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 	return convert.PtrVia(o, c.BroadcastChannel)
 }
 
-// enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
-func enrollmentStatusIn(o siteapi.OptEnrollmentStatus) string { return string(o.Or("")) }
+// enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
+func enrollmentProgressStateIn(o siteapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
 
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {

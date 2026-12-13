@@ -433,7 +433,7 @@ func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationste
 // click read it alike.
 func sentMessageOf(msg *ent.OutboundMessage) condition.SentMessage {
 	return condition.SentMessage{
-		Tracked: msg.Status == outboundmessage.StatusSent && outboundmessages.IsTracked(msg),
+		Tracked: msg.DeliveryState == outboundmessage.DeliveryStateSent && outboundmessages.IsTracked(msg),
 		Opened:  msg.OpenedAt != nil,
 		Clicked: msg.ClickedAt != nil,
 	}

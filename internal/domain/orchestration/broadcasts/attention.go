@@ -21,7 +21,7 @@ import (
 func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
 		Where(
-			broadcast.StatusIn(broadcast.StatusScheduled, broadcast.StatusSending),
+			broadcast.SendStateIn(broadcast.SendStateScheduled, broadcast.SendStateSending),
 			broadcast.HoldReasonIn(holdreason.Source()...),
 		).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -33,7 +33,7 @@ func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, err
 // and the moment it failed.
 func (m *Module) FailedSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
-		Where(broadcast.StatusEQ(broadcast.StatusFailed), broadcast.FailedAtGTE(since)).
+		Where(broadcast.SendStateEQ(broadcast.SendStateFailed), broadcast.FailedAtGTE(since)).
 		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFailedAt).
 		All(ctx)
 }
@@ -65,7 +65,7 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 	now := m.out.Now()
 	scheduled, err := s.Broadcast().Query().
 		Where(
-			broadcast.StatusEQ(broadcast.StatusScheduled),
+			broadcast.SendStateEQ(broadcast.SendStateScheduled),
 			broadcast.HoldReasonIsNil(),
 			broadcast.ScheduledAtLTE(now.Add(overSendCapWindow)),
 		).

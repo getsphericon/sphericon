@@ -65,8 +65,8 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
   return {
     id: testId(1),
     host,
-    role: 'current',
-    state: 'pending',
+    rotationState: 'current',
+    servingState: 'pending',
     record: { type: 'CNAME', host, target: 'edge.sphericon.test' },
     ownershipRecord: {
       type: 'TXT',
@@ -75,7 +75,7 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
     },
     servedAt: null,
     lastCheckedAt: null,
-    stateChangedAt: null,
+    servingStateChangedAt: null,
     ...TIMESTAMPS,
     ...over,
   }
@@ -141,7 +141,9 @@ test('the Tracking domain is set up on Domains, which the page links to', async 
 })
 
 test('builds the snippet and the test command on the current Tracking domain once it serves', async () => {
-  serveTrackingDomains([trackingDomain({ state: 'serving', servedAt: '2026-01-02T00:00:00Z' })])
+  serveTrackingDomains([
+    trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
+  ])
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
@@ -154,7 +156,7 @@ test('builds the snippet and the test command on the current Tracking domain onc
 })
 
 test('keeps the snippet on the tracker origin while the current Tracking domain does not serve', async () => {
-  serveTrackingDomains([trackingDomain({ state: 'dns_verified' })])
+  serveTrackingDomains([trackingDomain({ servingState: 'dns_verified' })])
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 

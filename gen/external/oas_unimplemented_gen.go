@@ -354,7 +354,7 @@ func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSen
 
 // BroadcastsUnarchive implements Broadcasts_unarchive operation.
 //
-// Bring an archived broadcast back to the list, in the status it had.
+// Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /broadcasts/{id}/unarchive
 func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (r *BroadcastSummaryHeaders, _ error) {
@@ -845,7 +845,7 @@ func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateI
 
 // MessagesGet implements Messages_get operation.
 //
-// Read one Message with its current status. A Message of another Workspace answers 404.
+// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 //
 // GET /messages/{id}
 func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetParams) (r *MessageResource, _ error) {

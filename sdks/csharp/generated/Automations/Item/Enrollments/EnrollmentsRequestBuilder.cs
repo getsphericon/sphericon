@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", pathParameters)
+        public EnrollmentsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", pathParameters)
         {
         }
         /// <summary>
@@ -43,7 +43,7 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", rawUrl)
+        public EnrollmentsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", rawUrl)
         {
         }
         /// <summary>
@@ -116,20 +116,20 @@ namespace Sphericon.Generated.Automations.Item.Enrollments
             /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
-            /// <summary>Only Enrollments in this status</summary>
-            [Obsolete("This property is deprecated, use StatusAsEnrollmentStatus instead")]
+            /// <summary>Only Enrollments in this progress state</summary>
+            [Obsolete("This property is deprecated, use ProgressStateAsEnrollmentProgressState instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            [QueryParameter("status")]
-            public string? Status { get; set; }
+            [QueryParameter("progressState")]
+            public string? ProgressState { get; set; }
 #nullable restore
 #else
-            [QueryParameter("status")]
-            public string Status { get; set; }
+            [QueryParameter("progressState")]
+            public string ProgressState { get; set; }
 #endif
-            /// <summary>Only Enrollments in this status</summary>
-            [QueryParameter("status")]
-            public global::Sphericon.Generated.Models.EnrollmentStatus? StatusAsEnrollmentStatus { get; set; }
+            /// <summary>Only Enrollments in this progress state</summary>
+            [QueryParameter("progressState")]
+            public global::Sphericon.Generated.Models.EnrollmentProgressState? ProgressStateAsEnrollmentProgressState { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

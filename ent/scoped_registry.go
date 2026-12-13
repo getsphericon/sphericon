@@ -652,8 +652,8 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.AutomationOccurrenceCursor().Create()
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
-				b.SetSpanStart(src.SpanStart)
-				b.SetDecidedThrough(src.DecidedThrough)
+				b.SetSpanStartedAt(src.SpanStartedAt)
+				b.SetDecidedThroughAt(src.DecidedThroughAt)
 				if src.WorkspaceZone != nil {
 					b.SetWorkspaceZone(*src.WorkspaceZone)
 				}
@@ -715,7 +715,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				b.SetVersionID(remap("version", "AutomationVersion", src.VersionID))
-				b.SetStatus(src.Status)
+				b.SetProgressState(src.ProgressState)
 				b.SetBeganAt(src.BeganAt)
 				if src.EventAction != nil {
 					b.SetEventAction(*src.EventAction)
@@ -1303,7 +1303,7 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetIntegrationID(to)
 					}
 				}
-				b.SetStatus(src.Status)
+				b.SetSendState(src.SendState)
 				if src.ScheduledAt != nil {
 					b.SetScheduledAt(*src.ScheduledAt)
 				}
@@ -2020,7 +2020,7 @@ func ScopedEntities() []*ScopedEntity {
 					}
 				}
 				b.SetMemberName(src.MemberName)
-				b.SetState(src.State)
+				b.SetProgressState(src.ProgressState)
 				b.SetDelimiter(src.Delimiter)
 				b.SetHeader(src.Header)
 				b.SetSize(src.Size)
@@ -4281,7 +4281,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ProviderMessageID != nil {
 					b.SetProviderMessageID(*src.ProviderMessageID)
 				}
-				b.SetStatus(src.Status)
+				b.SetDeliveryState(src.DeliveryState)
 				if src.SkippedReason != nil {
 					b.SetSkippedReason(*src.SkippedReason)
 				}
@@ -5829,8 +5829,8 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.TrackingDomain().Create()
 				b.SetHost(src.Host + "-replanted")
 				b.SetOwnershipToken(src.OwnershipToken)
-				b.SetRole(src.Role)
-				b.SetState(src.State)
+				b.SetRotationState(src.RotationState)
+				b.SetServingState(src.ServingState)
 				if src.ServedAt != nil {
 					b.SetServedAt(*src.ServedAt)
 				}
@@ -5840,8 +5840,8 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Reason != nil {
 					b.SetReason(*src.Reason)
 				}
-				if src.StateChangedAt != nil {
-					b.SetStateChangedAt(*src.StateChangedAt)
+				if src.ServingStateChangedAt != nil {
+					b.SetServingStateChangedAt(*src.ServingStateChangedAt)
 				}
 				switch via {
 				case ReplantBulk:

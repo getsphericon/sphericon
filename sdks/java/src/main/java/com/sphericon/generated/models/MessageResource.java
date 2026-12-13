@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
+ * One email the Workspace sent or tried to send: the record of a transactional send, which`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the deliverydoes: `pending`, then `sent`, then `delivered` or `bounced`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class MessageResource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -94,6 +94,14 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("deliveredAt");
     }
     /**
+     * Gets the deliveryState property value. Where the message is in its delivery
+     * @return a {@link MessageDeliveryState}
+     */
+    @jakarta.annotation.Nullable
+    public MessageDeliveryState getDeliveryState() {
+        return this.backingStore.get("deliveryState");
+    }
+    /**
      * Gets the destination property value. The normalized destination address; null once an Erasure anonymized the message
      * @return a {@link MessageResourceDestination}
      */
@@ -102,7 +110,7 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("destination");
     }
     /**
-     * Gets the failure property value. What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other status
+     * Gets the failure property value. What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other delivery state
      * @return a {@link MessageResourceFailure}
      */
     @jakarta.annotation.Nullable
@@ -120,12 +128,12 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("deliveredAt", (n) -> { this.setDeliveredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("deliveryState", (n) -> { this.setDeliveryState(n.getEnumValue(MessageDeliveryState::forValue)); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getObjectValue(MessageResourceDestination::createFromDiscriminatorValue)); });
         deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(MessageResourceFailure::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedReason", (n) -> { this.setSkippedReason(n.getEnumValue(SkippedReason::forValue)); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(MessageStatus::forValue)); });
         deserializerMap.put("templateId", (n) -> { this.setTemplateId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -146,20 +154,12 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("sentAt");
     }
     /**
-     * Gets the skippedReason property value. Why a `skipped` message was skipped; null on every other status
+     * Gets the skippedReason property value. Why a `skipped` message was skipped; null on every other delivery state
      * @return a {@link SkippedReason}
      */
     @jakarta.annotation.Nullable
     public SkippedReason getSkippedReason() {
         return this.backingStore.get("skippedReason");
-    }
-    /**
-     * Gets the status property value. Where the message is in its delivery
-     * @return a {@link MessageStatus}
-     */
-    @jakarta.annotation.Nullable
-    public MessageStatus getStatus() {
-        return this.backingStore.get("status");
     }
     /**
      * Gets the templateId property value. The Template the send referenced
@@ -179,12 +179,12 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeStringValue("channel", this.getChannel());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("deliveredAt", this.getDeliveredAt());
+        writer.writeEnumValue("deliveryState", this.getDeliveryState());
         writer.writeObjectValue("destination", this.getDestination());
         writer.writeObjectValue("failure", this.getFailure());
         writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("sentAt", this.getSentAt());
         writer.writeEnumValue("skippedReason", this.getSkippedReason());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeObjectValue("templateId", this.getTemplateId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -232,6 +232,13 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("deliveredAt", value);
     }
     /**
+     * Sets the deliveryState property value. Where the message is in its delivery
+     * @param value Value to set for the deliveryState property.
+     */
+    public void setDeliveryState(@jakarta.annotation.Nullable final MessageDeliveryState value) {
+        this.backingStore.set("deliveryState", value);
+    }
+    /**
      * Sets the destination property value. The normalized destination address; null once an Erasure anonymized the message
      * @param value Value to set for the destination property.
      */
@@ -239,7 +246,7 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("destination", value);
     }
     /**
-     * Sets the failure property value. What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other status
+     * Sets the failure property value. What a `failed` message failed with, in the provider&apos;s or the renderer&apos;s words; null on every other delivery state
      * @param value Value to set for the failure property.
      */
     public void setFailure(@jakarta.annotation.Nullable final MessageResourceFailure value) {
@@ -260,18 +267,11 @@ public class MessageResource implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("sentAt", value);
     }
     /**
-     * Sets the skippedReason property value. Why a `skipped` message was skipped; null on every other status
+     * Sets the skippedReason property value. Why a `skipped` message was skipped; null on every other delivery state
      * @param value Value to set for the skippedReason property.
      */
     public void setSkippedReason(@jakarta.annotation.Nullable final SkippedReason value) {
         this.backingStore.set("skippedReason", value);
-    }
-    /**
-     * Sets the status property value. Where the message is in its delivery
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final MessageStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the templateId property value. The Template the send referenced

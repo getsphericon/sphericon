@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Unarchive
         {
         }
         /// <summary>
-        /// Bring an archived broadcast back to the list, in the status it had
+        /// Bring an archived broadcast back to the list, in the send state it had
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastSummary"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Unarchive
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastSummary>(requestInfo, global::Sphericon.Generated.Models.BroadcastSummary.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Bring an archived broadcast back to the list, in the status it had
+        /// Bring an archived broadcast back to the list, in the send state it had
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

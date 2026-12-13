@@ -108,7 +108,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 
 	// Broadcast is marked sent with accurate counters.
 	done := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusSent, done.Status)
+	assert.Equal(t, broadcast.SendStateSent, done.SendState)
 	figures := figuresOf(t, env, fixtures.BroadcastDraftID)
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 	require.NotNil(t, done.SentAt)
@@ -191,7 +191,7 @@ func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	env.UnsubscribeFromBroadcasts(ctx, emailcase.Of(*c.Email))
 
 	require.NoError(t, deliverRecipient(ctx, env, mod, id))
-	assert.Equal(t, outboundmessage.StatusSkipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
 	for _, m := range fs.sent {
 		assert.NotEqual(t, *c.Email, m.To, "an unsubscribed destination is never sent to")
 	}
@@ -383,10 +383,10 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)
 	require.NoError(t, resumed)
 	settled := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, broadcast.StatusSent, settled.Status)
+	assert.Equal(t, broadcast.SendStateSent, settled.SendState)
 	assert.Nil(t, settled.HoldReason, "the save lifts the hold")
 	sent := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.StatusEQ(outboundmessage.StatusSent)).AllX(ctx)
+		Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent)).AllX(ctx)
 	assert.ElementsMatch(t, audience, lo.Map(sent, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) }),
 		"every recipient is sent once the hold lifts")
 }
@@ -404,7 +404,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 
 	require.NoError(t, err)
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, broadcast.StatusSent, b.Status)
+	assert.Equal(t, broadcast.SendStateSent, b.SendState)
 	assert.Nil(t, b.HoldReason)
 	route, err := mod.Route(ctx, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
 	require.NoError(t, err)
@@ -412,7 +412,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 	msgs := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastScheduledID)).AllX(ctx)
 	require.NotEmpty(t, msgs)
 	for _, m := range msgs {
-		assert.Equal(t, outboundmessage.StatusFailed, m.Status)
+		assert.Equal(t, outboundmessage.DeliveryStateFailed, m.DeliveryState)
 		assert.True(t, strings.HasPrefix(lo.FromPtr(m.Failure), outboundmessages.ReasonMessageRefused+":"), "failed alone: %v", lo.FromPtr(m.Failure))
 	}
 	failedTo := messageDestinations(t, env, fixtures.BroadcastScheduledID)
@@ -429,7 +429,7 @@ func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(sender)), fixtures.BroadcastScheduledID)
 
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Status)
+	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).SendState)
 	const audience = 31 // Acme's Contacts with an address the Broadcast may reach
 	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcasts.Stats{Recipients: audience, Failed: audience}, figures)
@@ -446,7 +446,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	require.NoError(t, err)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID)
-	assert.Equal(t, broadcast.StatusSent, got.Status, "broadcast finalizes even when every send fails")
+	assert.Equal(t, broadcast.SendStateSent, got.SendState, "broadcast finalizes even when every send fails")
 	require.NotNil(t, got.SentAt)
 
 	recs, err := env.Unscoped.BroadcastRecipient.Query().
@@ -465,7 +465,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	messaged := lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) })
 	assert.ElementsMatch(t, recipientIDs, messaged, "every recipient ends with one message, each failed with its cause")
 	for _, m := range msgs {
-		assert.Equal(t, outboundmessage.StatusFailed, m.Status)
+		assert.Equal(t, outboundmessage.DeliveryStateFailed, m.DeliveryState)
 		require.NotNil(t, m.Failure)
 	}
 
@@ -483,7 +483,7 @@ func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.NotEqual(t, broadcast.StatusFailed, got.Status)
+	assert.NotEqual(t, broadcast.SendStateFailed, got.SendState)
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.NoIntegration, *got.HoldReason)
 }
@@ -506,7 +506,7 @@ func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	require.NoError(t, err)
 
 	got := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusSent, got.Status)
+	assert.Equal(t, broadcast.SendStateSent, got.SendState)
 	assert.NotNil(t, got.LastScheduledAt, "paced like production")
 	recipients := fs.recipients()
 	published := sentEmailsOf(t, env, fixtures.BroadcastDraftID)
@@ -545,7 +545,7 @@ func TestAPlanJobOfASentBroadcastSendsNothing(t *testing.T) {
 	err := env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(fs)))
 
 	require.NoError(t, err, "a stale plan job ends quietly")
-	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID).Status)
+	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID).SendState)
 	assert.Empty(t, fs.sent)
 }
 

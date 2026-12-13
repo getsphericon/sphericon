@@ -380,24 +380,24 @@ func MemberNameContainsFold(v string) predicate.ContactImport {
 	return predicate.ContactImport(sql.FieldContainsFold(FieldMemberName, v))
 }
 
-// StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v State) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldEQ(FieldState, v))
+// ProgressStateEQ applies the EQ predicate on the "progress_state" field.
+func ProgressStateEQ(v ProgressState) predicate.ContactImport {
+	return predicate.ContactImport(sql.FieldEQ(FieldProgressState, v))
 }
 
-// StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v State) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNEQ(FieldState, v))
+// ProgressStateNEQ applies the NEQ predicate on the "progress_state" field.
+func ProgressStateNEQ(v ProgressState) predicate.ContactImport {
+	return predicate.ContactImport(sql.FieldNEQ(FieldProgressState, v))
 }
 
-// StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...State) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldIn(FieldState, vs...))
+// ProgressStateIn applies the In predicate on the "progress_state" field.
+func ProgressStateIn(vs ...ProgressState) predicate.ContactImport {
+	return predicate.ContactImport(sql.FieldIn(FieldProgressState, vs...))
 }
 
-// StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...State) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNotIn(FieldState, vs...))
+// ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
+func ProgressStateNotIn(vs ...ProgressState) predicate.ContactImport {
+	return predicate.ContactImport(sql.FieldNotIn(FieldProgressState, vs...))
 }
 
 // DelimiterEQ applies the EQ predicate on the "delimiter" field.

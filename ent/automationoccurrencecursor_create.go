@@ -64,15 +64,15 @@ func (_c *AutomationOccurrenceCursorCreate) SetAutomationID(v int64) *Automation
 	return _c
 }
 
-// SetSpanStart sets the "span_start" field.
-func (_c *AutomationOccurrenceCursorCreate) SetSpanStart(v time.Time) *AutomationOccurrenceCursorCreate {
-	_c.mutation.SetSpanStart(v)
+// SetSpanStartedAt sets the "span_started_at" field.
+func (_c *AutomationOccurrenceCursorCreate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorCreate {
+	_c.mutation.SetSpanStartedAt(v)
 	return _c
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (_c *AutomationOccurrenceCursorCreate) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorCreate {
-	_c.mutation.SetDecidedThrough(v)
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (_c *AutomationOccurrenceCursorCreate) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorCreate {
+	_c.mutation.SetDecidedThroughAt(v)
 	return _c
 }
 
@@ -179,11 +179,11 @@ func (_c *AutomationOccurrenceCursorCreate) check() error {
 	if _, ok := _c.mutation.AutomationID(); !ok {
 		return &ValidationError{Name: "automation_id", err: errors.New(`ent: missing required field "AutomationOccurrenceCursor.automation_id"`)}
 	}
-	if _, ok := _c.mutation.SpanStart(); !ok {
-		return &ValidationError{Name: "span_start", err: errors.New(`ent: missing required field "AutomationOccurrenceCursor.span_start"`)}
+	if _, ok := _c.mutation.SpanStartedAt(); !ok {
+		return &ValidationError{Name: "span_started_at", err: errors.New(`ent: missing required field "AutomationOccurrenceCursor.span_started_at"`)}
 	}
-	if _, ok := _c.mutation.DecidedThrough(); !ok {
-		return &ValidationError{Name: "decided_through", err: errors.New(`ent: missing required field "AutomationOccurrenceCursor.decided_through"`)}
+	if _, ok := _c.mutation.DecidedThroughAt(); !ok {
+		return &ValidationError{Name: "decided_through_at", err: errors.New(`ent: missing required field "AutomationOccurrenceCursor.decided_through_at"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "AutomationOccurrenceCursor.workspace"`)}
@@ -232,13 +232,13 @@ func (_c *AutomationOccurrenceCursorCreate) createSpec() (*AutomationOccurrenceC
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.SpanStart(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSpanStart, field.TypeTime, value)
-		_node.SpanStart = value
+	if value, ok := _c.mutation.SpanStartedAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)
+		_node.SpanStartedAt = value
 	}
-	if value, ok := _c.mutation.DecidedThrough(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldDecidedThrough, field.TypeTime, value)
-		_node.DecidedThrough = value
+	if value, ok := _c.mutation.DecidedThroughAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldDecidedThroughAt, field.TypeTime, value)
+		_node.DecidedThroughAt = value
 	}
 	if value, ok := _c.mutation.WorkspaceZone(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldWorkspaceZone, field.TypeString, value)
@@ -346,27 +346,27 @@ func (u *AutomationOccurrenceCursorUpsert) UpdateUpdatedAt() *AutomationOccurren
 	return u
 }
 
-// SetSpanStart sets the "span_start" field.
-func (u *AutomationOccurrenceCursorUpsert) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpsert {
-	u.Set(automationoccurrencecursor.FieldSpanStart, v)
+// SetSpanStartedAt sets the "span_started_at" field.
+func (u *AutomationOccurrenceCursorUpsert) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpsert {
+	u.Set(automationoccurrencecursor.FieldSpanStartedAt, v)
 	return u
 }
 
-// UpdateSpanStart sets the "span_start" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsert) UpdateSpanStart() *AutomationOccurrenceCursorUpsert {
-	u.SetExcluded(automationoccurrencecursor.FieldSpanStart)
+// UpdateSpanStartedAt sets the "span_started_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsert) UpdateSpanStartedAt() *AutomationOccurrenceCursorUpsert {
+	u.SetExcluded(automationoccurrencecursor.FieldSpanStartedAt)
 	return u
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (u *AutomationOccurrenceCursorUpsert) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorUpsert {
-	u.Set(automationoccurrencecursor.FieldDecidedThrough, v)
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (u *AutomationOccurrenceCursorUpsert) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpsert {
+	u.Set(automationoccurrencecursor.FieldDecidedThroughAt, v)
 	return u
 }
 
-// UpdateDecidedThrough sets the "decided_through" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsert) UpdateDecidedThrough() *AutomationOccurrenceCursorUpsert {
-	u.SetExcluded(automationoccurrencecursor.FieldDecidedThrough)
+// UpdateDecidedThroughAt sets the "decided_through_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsert) UpdateDecidedThroughAt() *AutomationOccurrenceCursorUpsert {
+	u.SetExcluded(automationoccurrencecursor.FieldDecidedThroughAt)
 	return u
 }
 
@@ -477,31 +477,31 @@ func (u *AutomationOccurrenceCursorUpsertOne) UpdateUpdatedAt() *AutomationOccur
 	})
 }
 
-// SetSpanStart sets the "span_start" field.
-func (u *AutomationOccurrenceCursorUpsertOne) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpsertOne {
+// SetSpanStartedAt sets the "span_started_at" field.
+func (u *AutomationOccurrenceCursorUpsertOne) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSpanStart(v)
+		s.SetSpanStartedAt(v)
 	})
 }
 
-// UpdateSpanStart sets the "span_start" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertOne) UpdateSpanStart() *AutomationOccurrenceCursorUpsertOne {
+// UpdateSpanStartedAt sets the "span_started_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsertOne) UpdateSpanStartedAt() *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSpanStart()
+		s.UpdateSpanStartedAt()
 	})
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (u *AutomationOccurrenceCursorUpsertOne) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorUpsertOne {
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (u *AutomationOccurrenceCursorUpsertOne) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetDecidedThrough(v)
+		s.SetDecidedThroughAt(v)
 	})
 }
 
-// UpdateDecidedThrough sets the "decided_through" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertOne) UpdateDecidedThrough() *AutomationOccurrenceCursorUpsertOne {
+// UpdateDecidedThroughAt sets the "decided_through_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsertOne) UpdateDecidedThroughAt() *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateDecidedThrough()
+		s.UpdateDecidedThroughAt()
 	})
 }
 
@@ -784,31 +784,31 @@ func (u *AutomationOccurrenceCursorUpsertBulk) UpdateUpdatedAt() *AutomationOccu
 	})
 }
 
-// SetSpanStart sets the "span_start" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
+// SetSpanStartedAt sets the "span_started_at" field.
+func (u *AutomationOccurrenceCursorUpsertBulk) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSpanStart(v)
+		s.SetSpanStartedAt(v)
 	})
 }
 
-// UpdateSpanStart sets the "span_start" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertBulk) UpdateSpanStart() *AutomationOccurrenceCursorUpsertBulk {
+// UpdateSpanStartedAt sets the "span_started_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsertBulk) UpdateSpanStartedAt() *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSpanStart()
+		s.UpdateSpanStartedAt()
 	})
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (u *AutomationOccurrenceCursorUpsertBulk) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetDecidedThrough(v)
+		s.SetDecidedThroughAt(v)
 	})
 }
 
-// UpdateDecidedThrough sets the "decided_through" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertBulk) UpdateDecidedThrough() *AutomationOccurrenceCursorUpsertBulk {
+// UpdateDecidedThroughAt sets the "decided_through_at" field to the value that was provided on create.
+func (u *AutomationOccurrenceCursorUpsertBulk) UpdateDecidedThroughAt() *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateDecidedThrough()
+		s.UpdateDecidedThroughAt()
 	})
 }
 

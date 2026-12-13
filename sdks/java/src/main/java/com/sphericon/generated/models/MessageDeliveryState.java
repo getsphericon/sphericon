@@ -7,7 +7,7 @@ import java.util.Objects;
  * Where a Message is in its delivery. Open: a client accepts a value it does not know.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public enum MessageStatus implements ValuedEnum {
+public enum MessageDeliveryState implements ValuedEnum {
     Pending("pending"),
     Sent("sent"),
     Delivered("delivered"),
@@ -15,13 +15,13 @@ public enum MessageStatus implements ValuedEnum {
     Skipped("skipped"),
     Failed("failed");
     public final String value;
-    MessageStatus(final String value) {
+    MessageDeliveryState(final String value) {
         this.value = value;
     }
     @jakarta.annotation.Nonnull
     public String getValue() { return this.value; }
     @jakarta.annotation.Nullable
-    public static MessageStatus forValue(@jakarta.annotation.Nonnull final String searchValue) {
+    public static MessageDeliveryState forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "pending": return Pending;

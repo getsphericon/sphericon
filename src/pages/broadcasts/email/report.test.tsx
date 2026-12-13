@@ -69,7 +69,7 @@ const BROADCAST = {
   id: testId(5),
   name: 'Big news',
   content: { channel: 'email', subject: 'Read this', body: '<p></p>' },
-  status: 'sent',
+  sendState: 'sent',
   stats: STATS,
 }
 
@@ -161,7 +161,7 @@ test('leaves out a subject that starts with the name', async () => {
 // A draft is edited from its Channel's page (ADR 0210); one past draft, or archived, shows what it sends instead.
 test('a draft links to its edit page and offers no preview', async () => {
   worker.use(
-    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, status: 'draft' })),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, sendState: 'draft' })),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
@@ -265,7 +265,7 @@ test('says no click is recorded while none is', async () => {
 test('shows the hold alert when the broadcast is on hold', async () => {
   worker.use(
     handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, status: 'sending', holdReason: 'no_integration' }),
+      HttpResponse.json({ ...BROADCAST, sendState: 'sending', holdReason: 'no_integration' }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
@@ -282,13 +282,17 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
   const cancelled: unknown[] = []
   worker.use(
     handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, status: 'sending', stats: { ...STATS, pendingCount: 42 } }),
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'sending',
+        stats: { ...STATS, pendingCount: 42 },
+      }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsCancel(({ params }) => {
       cancelled.push(params.id)
       return HttpResponse.json(
-        broadcastSummary({ id: BROADCAST.id, status: 'cancelled', unsent: 41 }),
+        broadcastSummary({ id: BROADCAST.id, sendState: 'cancelled', unsent: 41 }),
       )
     }),
   )
@@ -315,7 +319,7 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
-        status: 'cancelled',
+        sendState: 'cancelled',
         stats: { ...STATS, cancelledCount: 37 },
       }),
     ),
@@ -337,7 +341,7 @@ test('shows how far a sending broadcast has got', async () => {
     handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
-        status: 'sending',
+        sendState: 'sending',
         progress: { processedCount: 120, remainingCount: 80, limitedBy: null },
       }),
     ),
@@ -387,7 +391,7 @@ test('shows no orders or revenue until the first order sets the reporting curren
 test('names the segment a scheduled broadcast took its audience from, archived since', async () => {
   worker.use(
     handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...BROADCAST, status: 'scheduled', segmentId: testId(7) }),
+      HttpResponse.json({ ...BROADCAST, sendState: 'scheduled', segmentId: testId(7) }),
     ),
     handleSiteSegmentsGet(() =>
       HttpResponse.json({

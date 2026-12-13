@@ -61,7 +61,7 @@ func settle(t *testing.T, env *testhelper.TestEnv, key string, when time.Time) {
 	t.Helper()
 	require.NoError(t, env.DB.Scoped(fixtures.MeterID).OutboundMessage().Update().
 		Where(outboundmessage.IdempotencyKey("meter:"+key)).
-		SetStatus(outboundmessage.StatusSent).SetSentAt(when).Exec(t.Context()))
+		SetDeliveryState(outboundmessage.DeliveryStateSent).SetSentAt(when).Exec(t.Context()))
 }
 
 // figure is Meter's emails_sent figure of the period, failing when there is none.

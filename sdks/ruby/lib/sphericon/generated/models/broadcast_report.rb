@@ -176,6 +176,15 @@ module Sphericon
           @backing_store.set("revenuePerRecipient", value)
         end
 
+        # Where the broadcast is in its sending
+        def send_state
+          @backing_store.get("sendState")
+        end
+
+        def send_state=(value)
+          @backing_store.set("sendState", value)
+        end
+
         # Messages handed to the provider
         def sent_count
           @backing_store.get("sentCount")
@@ -210,15 +219,6 @@ module Sphericon
 
         def skipped_count=(value)
           @backing_store.set("skippedCount", value)
-        end
-
-        # Lifecycle status
-        def status
-          @backing_store.get("status")
-        end
-
-        def status=(value)
-          @backing_store.set("status", value)
         end
 
         # Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
@@ -294,11 +294,11 @@ module Sphericon
             "recipientsTotal" => ->(n) { @backing_store.set("recipientsTotal", n.get_number_value) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
+            "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentCount" => ->(n) { @backing_store.set("sentCount", n.get_number_value) },
             "singleZoneCount" => ->(n) { @backing_store.set("singleZoneCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportSingleZoneCount.create_from_discriminator_value(pn) })) },
             "skippedByReason" => ->(n) { @backing_store.set("skippedByReason", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SkippedReasonCount.create_from_discriminator_value(pn) })) },
             "skippedCount" => ->(n) { @backing_store.set("skippedCount", n.get_number_value) },
-            "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::BroadcastStatus)) },
             "undeliveredCount" => ->(n) { @backing_store.set("undeliveredCount", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastReportUndeliveredCount.create_from_discriminator_value(pn) })) },
             "unsubscribedCount" => ->(n) { @backing_store.set("unsubscribedCount", n.get_number_value) },
             "untrackedCount" => ->(n) { @backing_store.set("untrackedCount", n.get_number_value) },
@@ -329,11 +329,11 @@ module Sphericon
           writer.write_number_value("recipientsTotal", @backing_store.get("recipientsTotal"))
           writer.write_object_value("revenue", @backing_store.get("revenue"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
+          writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_number_value("sentCount", @backing_store.get("sentCount"))
           writer.write_object_value("singleZoneCount", @backing_store.get("singleZoneCount"))
           writer.write_collection_of_object_values("skippedByReason", @backing_store.get("skippedByReason"))
           writer.write_number_value("skippedCount", @backing_store.get("skippedCount"))
-          writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_object_value("undeliveredCount", @backing_store.get("undeliveredCount"))
           writer.write_number_value("unsubscribedCount", @backing_store.get("unsubscribedCount"))
           writer.write_number_value("untrackedCount", @backing_store.get("untrackedCount"))

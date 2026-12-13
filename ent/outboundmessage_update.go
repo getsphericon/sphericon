@@ -180,16 +180,16 @@ func (_u *OutboundMessageUpdate) ClearProviderMessageID() *OutboundMessageUpdate
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *OutboundMessageUpdate) SetStatus(v outboundmessage.Status) *OutboundMessageUpdate {
-	_u.mutation.SetStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_u *OutboundMessageUpdate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpdate {
+	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageUpdate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageUpdate {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetDeliveryState(*v)
 	}
 	return _u
 }
@@ -830,9 +830,9 @@ func (_u *OutboundMessageUpdate) check() error {
 			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := outboundmessage.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.status": %w`, err)}
+	if v, ok := _u.mutation.DeliveryState(); ok {
+		if err := outboundmessage.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.delivery_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SkippedReason(); ok {
@@ -915,8 +915,8 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.ProviderMessageIDCleared() {
 		_spec.ClearField(outboundmessage.FieldProviderMessageID, field.TypeString)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(outboundmessage.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.DeliveryState(); ok {
+		_spec.SetField(outboundmessage.FieldDeliveryState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.SkippedReason(); ok {
 		_spec.SetField(outboundmessage.FieldSkippedReason, field.TypeEnum, value)
@@ -1427,16 +1427,16 @@ func (_u *OutboundMessageUpdateOne) ClearProviderMessageID() *OutboundMessageUpd
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *OutboundMessageUpdateOne) SetStatus(v outboundmessage.Status) *OutboundMessageUpdateOne {
-	_u.mutation.SetStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_u *OutboundMessageUpdateOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpdateOne {
+	_u.mutation.SetDeliveryState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageUpdateOne {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageUpdateOne {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetDeliveryState(*v)
 	}
 	return _u
 }
@@ -2090,9 +2090,9 @@ func (_u *OutboundMessageUpdateOne) check() error {
 			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Status(); ok {
-		if err := outboundmessage.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.status": %w`, err)}
+	if v, ok := _u.mutation.DeliveryState(); ok {
+		if err := outboundmessage.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.delivery_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.SkippedReason(); ok {
@@ -2192,8 +2192,8 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	if _u.mutation.ProviderMessageIDCleared() {
 		_spec.ClearField(outboundmessage.FieldProviderMessageID, field.TypeString)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(outboundmessage.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.DeliveryState(); ok {
+		_spec.SetField(outboundmessage.FieldDeliveryState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.SkippedReason(); ok {
 		_spec.SetField(outboundmessage.FieldSkippedReason, field.TypeEnum, value)

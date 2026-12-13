@@ -50,6 +50,8 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
     created_at: Optional[datetime.datetime] = None
     # When the provider first reported the message delivered
     delivered_at: Optional[Timestamp] = None
+    # Where the message is in its delivery
+    delivery_state: Optional[str] = None
     # Address the message was sent to
     destination: Optional[str] = None
     # Every address a message rendered once for several went to (a Telegram message to thecontact's chats), `destination` among them; null for a message to one
@@ -72,8 +74,6 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
     sent_at: Optional[Timestamp] = None
     # Why a skipped message was skipped
     skipped_reason: Optional[SkippedReason] = None
-    # Delivery status
-    status: Optional[str] = None
     # Template the message was rendered from
     template_id: Optional[EntityId] = None
     # Whether the message went out tracked: with an open pixel and its links rewritten, or itslinks made Short tracked links (ADR 0120). False for a message no render decided (skippedbefore its render, or not rendered yet)
@@ -137,6 +137,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
             "complainedAt": lambda n : setattr(self, 'complained_at', n.get_object_value(Timestamp)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "deliveredAt": lambda n : setattr(self, 'delivered_at', n.get_object_value(Timestamp)),
+            "deliveryState": lambda n : setattr(self, 'delivery_state', n.get_str_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
             "destinations": lambda n : setattr(self, 'destinations', n.get_object_value(ContactExportOutboundMessage_destinations)),
             "failure": lambda n : setattr(self, 'failure', n.get_object_value(ContactExportOutboundMessage_failure)),
@@ -148,7 +149,6 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "skippedReason": lambda n : setattr(self, 'skipped_reason', n.get_enum_value(SkippedReason)),
-            "status": lambda n : setattr(self, 'status', n.get_str_value()),
             "templateId": lambda n : setattr(self, 'template_id', n.get_object_value(EntityId)),
             "tracked": lambda n : setattr(self, 'tracked', n.get_bool_value()),
             "trackingDecidedAt": lambda n : setattr(self, 'tracking_decided_at', n.get_object_value(Timestamp)),
@@ -177,6 +177,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("complainedAt", self.complained_at)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("deliveredAt", self.delivered_at)
+        writer.write_str_value("deliveryState", self.delivery_state)
         writer.write_str_value("destination", self.destination)
         writer.write_object_value("destinations", self.destinations)
         writer.write_object_value("failure", self.failure)
@@ -188,7 +189,6 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_enum_value("skippedReason", self.skipped_reason)
-        writer.write_str_value("status", self.status)
         writer.write_object_value("templateId", self.template_id)
         writer.write_bool_value("tracked", self.tracked)
         writer.write_object_value("trackingDecidedAt", self.tracking_decided_at)

@@ -68,7 +68,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, "invitee@example.com", issued.Invitation.Email)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryCopy, issued.Delivery)
-	assert.Equal(t, staffapi.StaffInvitationDeliveryStatusCopy, issued.Invitation.DeliveryStatus)
+	assert.Equal(t, staffapi.StaffInvitationDeliveryStateCopy, issued.Invitation.DeliveryState)
 	expires := time.Time(issued.Invitation.ExpiresAt)
 	expectedExpiry := h.clock.Now().Add(24 * time.Hour).Truncate(time.Second)
 	assert.WithinDuration(t, expectedExpiry, expires, 0)
@@ -276,7 +276,7 @@ func TestStaffInvitationsMailOnlyTheCurrentLink(t *testing.T) {
 	const email = "invitation-mail@example.com"
 	issued := invite(t, inviter, email)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryEmail, issued.Delivery)
-	assert.Equal(t, staffapi.StaffInvitationDeliveryStatusQueued, issued.Invitation.DeliveryStatus)
+	assert.Equal(t, staffapi.StaffInvitationDeliveryStateQueued, issued.Invitation.DeliveryState)
 	assert.False(t, issued.ActivationUrl.IsSet())
 	first := staffInvitationMailToken(t, h, email)
 
@@ -351,7 +351,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	pendingFailure, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
 	failed := issued.Invitation
-	failed.DeliveryStatus = staffapi.StaffInvitationDeliveryStatusFailed
+	failed.DeliveryState = staffapi.StaffInvitationDeliveryStateFailed
 	assert.Equal(t, []staffapi.StaffInvitationResource{failed}, pendingFailure.Items)
 
 	list, err := operator.StaffJobsList(t.Context(), staffapi.StaffJobsListParams{State: staffapi.NewOptString("retryable")})
@@ -377,7 +377,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	pending, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
 	sent := issued.Invitation
-	sent.DeliveryStatus = staffapi.StaffInvitationDeliveryStatusSent
+	sent.DeliveryState = staffapi.StaffInvitationDeliveryStateSent
 	assert.Equal(t, []staffapi.StaffInvitationResource{sent}, pending.Items)
 }
 

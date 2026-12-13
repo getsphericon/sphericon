@@ -55,7 +55,7 @@ enum ContactImportDelimiter {
  * Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its
  * job writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote.
  */
-enum ContactImportState {
+enum ContactImportProgressState {
   uploaded,
   ready,
   running,
@@ -399,7 +399,7 @@ model SiteContactImport {
   /** Unique identifier */
   id: EntityId;
 
-  state: ContactImportState;
+  progressState: ContactImportProgressState;
 
   /** The character the file's cells are separated by */
   delimiter: ContactImportDelimiter;
@@ -588,7 +588,7 @@ namespace SiteContactImports {
     @body body: bytes,
   ): SiteContactImport | Problem;
 
-  /** Read an import: its state, its mapping and how far its run is */
+  /** Read an import: its progress state, its mapping and how far its run is */
   @get
   @route("/{importId}")
   @requiresPermissions(#[Permission.contactsImport])

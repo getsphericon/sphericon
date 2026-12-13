@@ -8,7 +8,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
+import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
@@ -318,7 +318,7 @@ export function BroadcastEditor({
         <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
       <Group gap="lg">
-        <BroadcastStatusBadge status={broadcast.status} />
+        <BroadcastSendStateBadge sendState={broadcast.sendState} />
       </Group>
       <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
         {children({ open, onOpen: setOpen, sendRow })}

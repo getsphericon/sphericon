@@ -23,9 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id int64) automationrun.Status {
+func runStatus(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id int64) automationrun.ProgressState {
 	t.Helper()
-	return env.Unscoped.AutomationRun.GetX(ctx, id).Status
+	return env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState
 }
 
 // systemMailRecipients is the address of every message the System sender sent, in order.
@@ -37,11 +37,11 @@ func TestRunStepOutcomes(t *testing.T) {
 	t.Run("a finished run stays finished and the step ends quietly", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		id := int64(fixtures.AutomationRunJobsEmptyStepsID)
-		env.Unscoped.AutomationRun.UpdateOneID(id).SetStatus(automationrun.StatusFailed).ExecX(t.Context())
+		env.Unscoped.AutomationRun.UpdateOneID(id).SetProgressState(automationrun.ProgressStateFailed).ExecX(t.Context())
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.StatusFailed, status)
+		assert.Equal(t, automationrun.ProgressStateFailed, status)
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
 	})
@@ -52,7 +52,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		queueStep(t, env, id)
 		env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.StatusCompleted, status)
+		assert.Equal(t, automationrun.ProgressStateCompleted, status)
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
 	})
@@ -63,7 +63,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		err := stepOnce(t, env, stepperOf(env, resolvingTo(&fakeSender{})), id)
 		require.Error(t, err)
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.StatusFailed, status)
+		assert.Equal(t, automationrun.ProgressStateFailed, status)
 	})
 
 	t.Run("a held workspace waits and asks again later", func(t *testing.T) {
@@ -83,7 +83,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		assert.True(t, schedules[0].After(time.Now().Add(10*time.Minute)))
 		assert.Empty(t, fs.sent)
 		status := runStatus(t.Context(), t, env, id)
-		assert.Equal(t, automationrun.StatusActive, status, "the enrollment is unchanged")
+		assert.Equal(t, automationrun.ProgressStateActive, status, "the enrollment is unchanged")
 	})
 
 	// A run that is gone was erased with its Contact (ADR 0021) after its job was

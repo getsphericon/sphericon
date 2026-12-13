@@ -7,7 +7,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .broadcast_status import BroadcastStatus
+    from .broadcast_send_state import BroadcastSendState
     from .entity_id import EntityId
     from .sms_broadcast_content import SmsBroadcastContent
     from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
@@ -43,10 +43,10 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     scheduled_at: Optional[Timestamp] = None
     # Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
     segment_id: Optional[EntityId] = None
+    # Where the broadcast is in its sending. Broadcasts created here are always drafts.
+    send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
     sent_at: Optional[Timestamp] = None
-    # Lifecycle status. Broadcasts created here are always drafts.
-    status: Optional[BroadcastStatus] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -66,13 +66,13 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .broadcast_status import BroadcastStatus
+        from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .sms_broadcast_content import SmsBroadcastContent
         from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
         from .timestamp import Timestamp
 
-        from .broadcast_status import BroadcastStatus
+        from .broadcast_send_state import BroadcastSendState
         from .entity_id import EntityId
         from .sms_broadcast_content import SmsBroadcastContent
         from .sms_broadcast_resource_channel import SmsBroadcastResource_channel
@@ -89,8 +89,8 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_object_value(Timestamp)),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
+            "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
-            "status": lambda n : setattr(self, 'status', n.get_enum_value(BroadcastStatus)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -113,8 +113,8 @@ class SmsBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("scheduledAt", self.scheduled_at)
         writer.write_object_value("segmentId", self.segment_id)
+        writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
-        writer.write_enum_value("status", self.status)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

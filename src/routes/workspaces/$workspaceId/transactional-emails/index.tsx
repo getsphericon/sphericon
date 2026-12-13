@@ -1,7 +1,7 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { zSiteTransactionalEmailStatus } from '../../../../generated/site/zod.gen.ts'
+import { zSiteTransactionalEmailDeliveryState } from '../../../../generated/site/zod.gen.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { transactionalEmailsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
@@ -9,7 +9,7 @@ import { preload } from '../../../../utils/preload.ts'
 export const Route = createFileRoute('/workspaces/$workspaceId/transactional-emails/')({
   // The grid state of the list, its query as it is.
   validateSearch: pagedSearch.extend(listTextSearch.shape).extend({
-    status: z.array(zSiteTransactionalEmailStatus).optional().catch(undefined),
+    deliveryState: z.array(zSiteTransactionalEmailDeliveryState).optional().catch(undefined),
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,

@@ -114,7 +114,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 	if cur == nil {
 		return resetCursor(ctx, s, a.ID, now)
 	}
-	watermark := cur.DecidedThrough
+	watermark := cur.DecidedThroughAt
 	if !now.After(watermark) {
 		return nil
 	}
@@ -132,7 +132,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 	if err := m.decideWindow(ctx, s, reached, nil); err != nil {
 		return err
 	}
-	floor := later(now.Add(-lateBound), cur.SpanStart)
+	floor := later(now.Add(-lateBound), cur.SpanStartedAt)
 	if !floor.After(watermark) {
 		late := base
 		late.window, late.late = window{from: floor, to: watermark}, true
@@ -144,7 +144,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 			return err
 		}
 	}
-	err = moveCursor(ctx, s, cur.ID, cursorTick, positionOf(cur), cursorPosition(cur.SpanStart, now), observed{workspaceZone: ws.Timezone, contactsSeen: seen})
+	err = moveCursor(ctx, s, cur.ID, cursorTick, positionOf(cur), cursorPosition(cur.SpanStartedAt, now), observed{workspaceZone: ws.Timezone, contactsSeen: seen})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil // a Publish reset the cursor meanwhile: it stands where the Publish put it
 	}

@@ -119,7 +119,7 @@ func activeEnrollment(c entryCase) (automationskippedentry.Reason, bool) {
 	for _, run := range c.others {
 		begun := !run.BeganAt.After(c.at)
 		ongoing := run.EndedAt == nil || c.at.Before(*run.EndedAt)
-		if run.Status == automationrun.StatusActive || begun && ongoing {
+		if run.ProgressState == automationrun.ProgressStateActive || begun && ongoing {
 			return automationskippedentry.ReasonActiveEnrollment, true
 		}
 	}
@@ -142,7 +142,7 @@ func ceiling(c entryCase) (automationskippedentry.Reason, bool) {
 	if !c.keyed {
 		return "", false
 	}
-	active := lo.CountBy(c.all, func(run *ent.AutomationRun) bool { return run.Status == automationrun.StatusActive })
+	active := lo.CountBy(c.all, func(run *ent.AutomationRun) bool { return run.ProgressState == automationrun.ProgressStateActive })
 	recent := lo.CountBy(c.all, func(run *ent.AutomationRun) bool { return c.at.Sub(run.BeganAt).Abs() < ceilingWindow })
 	if active >= enrollmentCeiling || recent >= enrollmentCeiling {
 		return automationskippedentry.ReasonEnrollmentCeiling, true
@@ -185,7 +185,7 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 		// What the checks, the ordinal and cause.made read: not the kept Event or the chain, which a
 		// Contact's every Enrollment in the Automation would bring along.
 		Select(
-			automationrun.FieldOrdinal, automationrun.FieldStatus, automationrun.FieldBeganAt, automationrun.FieldEndedAt,
+			automationrun.FieldOrdinal, automationrun.FieldProgressState, automationrun.FieldBeganAt, automationrun.FieldEndedAt,
 			automationrun.FieldKeyValue, automationrun.FieldTriggerSourceID, automationrun.FieldFiringID, automationrun.FieldOccurrence,
 		).
 		All(ctx)

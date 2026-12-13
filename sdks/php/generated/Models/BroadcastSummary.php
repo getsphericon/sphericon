@@ -125,9 +125,9 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'stats' => fn(ParseNode $n) => $o->setStats($n->getObjectValue([BroadcastFigures::class, 'createFromDiscriminatorValue'])),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(BroadcastStatus::class)),
             'unsent' => fn(ParseNode $n) => $o->setUnsent($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -218,6 +218,18 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @return BroadcastSendState|null
+    */
+    public function getSendState(): ?BroadcastSendState {
+        $val = $this->getBackingStore()->get('sendState');
+        if (is_null($val) || $val instanceof BroadcastSendState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sendState'");
+    }
+
+    /**
      * Gets the sentAt property value. When the broadcast finished sending
      * @return Timestamp|null
     */
@@ -239,18 +251,6 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'stats'");
-    }
-
-    /**
-     * Gets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @return BroadcastStatus|null
-    */
-    public function getStatus(): ?BroadcastStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof BroadcastStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
     }
 
     /**
@@ -293,9 +293,9 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('scheduledAt', $this->getScheduledAt());
         $writer->writeObjectValue('segmentId', $this->getSegmentId());
+        $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
         $writer->writeObjectValue('stats', $this->getStats());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeIntegerValue('unsent', $this->getUnsent());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -406,6 +406,14 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @param BroadcastSendState|null $value Value to set for the sendState property.
+    */
+    public function setSendState(?BroadcastSendState $value): void {
+        $this->getBackingStore()->set('sendState', $value);
+    }
+
+    /**
      * Sets the sentAt property value. When the broadcast finished sending
      * @param Timestamp|null $value Value to set for the sentAt property.
     */
@@ -419,14 +427,6 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setStats(?BroadcastFigures $value): void {
         $this->getBackingStore()->set('stats', $value);
-    }
-
-    /**
-     * Sets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @param BroadcastStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?BroadcastStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

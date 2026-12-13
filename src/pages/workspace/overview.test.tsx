@@ -116,7 +116,7 @@ const overview: SiteAnalyticsOverview = {
 }
 
 const broadcast = (
-  b: Pick<SiteBroadcastSummary, 'status'> & Partial<SiteBroadcastSummary>,
+  b: Pick<SiteBroadcastSummary, 'sendState'> & Partial<SiteBroadcastSummary>,
 ): SiteBroadcastSummary =>
   broadcastSummary({
     id: testId(1),
@@ -251,15 +251,15 @@ test('a finished checklist is not shown', async () => {
 test('one table lists what is going out soonest first, then what went out last with its click rate', async () => {
   const asked: string[] = []
   const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
-    ['sentLatest', [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
+    ['sentLatest', [broadcast({ sendState: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
     [
       'scheduledSoonest',
       [
-        broadcast({ id: testId(3), name: 'Flash sale', status: 'sending' }),
+        broadcast({ id: testId(3), name: 'Flash sale', sendState: 'sending' }),
         broadcast({
           id: testId(2),
           name: 'Autumn sale',
-          status: 'scheduled',
+          sendState: 'scheduled',
           scheduledAt: '2026-11-03T09:00:00Z',
         }),
       ],
@@ -268,7 +268,7 @@ test('one table lists what is going out soonest first, then what went out last w
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       const query = new URL(request.url).searchParams
-      asked.push(`${query.getAll('status').join('+')} by ${query.get('order')}`)
+      asked.push(`${query.getAll('sendState').join('+')} by ${query.get('order')}`)
       return HttpResponse.json({ items: answerOf(byOrder, query.get('order')), totalItems: 2 })
     }),
   )
@@ -299,7 +299,7 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
         broadcast({
           id: testId(10 + index),
           name: `Sent ${channel}`,
-          status: 'sent',
+          sendState: 'sent',
           channel,
           sentAt: '2026-10-27T08:09:00Z',
         }),
@@ -311,7 +311,7 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
         broadcast({
           id: testId(20 + index),
           name: `Sending ${channel}`,
-          status: 'sending',
+          sendState: 'sending',
           channel,
         }),
       ),

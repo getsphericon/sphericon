@@ -45,7 +45,7 @@ func TestATelegramStepDoesNotReachAContactThroughAClaimedVisitorsChat(t *testing
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 }
 
 // A Visitor's chat with no Contact is nobody's to send to.
@@ -62,7 +62,7 @@ func TestAVisitorBindingWithNoContactReachesNobody(t *testing.T) {
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 }
 

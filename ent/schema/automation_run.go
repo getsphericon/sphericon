@@ -52,7 +52,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// exited: the enrollment left early (e.g. an unsubscribe, a suppression or an exit
 		// event mid-run) — distinct from completing the sequence. goal_reached: the Contact
 		// did what the Automation was for (its goal event) before the steps ran out.
-		field.Enum("status").
+		field.Enum("progress_state").
 			Annotations(Machine()).
 			Values("active", "completed", "failed", "exited", "goal_reached").
 			Default("active"),
@@ -60,7 +60,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// the Event a Rule fired on when a Rule's Action enrolled. An exit or goal Event ends it
 		// only when it occurred at this moment or later, so loaded or late history does not.
 		field.Time("began_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Default(time.Now).
 			Immutable().
 			Annotations(entsql.Default("CURRENT_TIMESTAMP")),
@@ -130,12 +130,12 @@ func (AutomationRun) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		// When the Enrollment left `active` (#753): written by the one move out of it
-		// (internal/automations, runstate.go), together with the terminal status, and never again.
+		// (internal/automations, runstate.go), together with the terminal progress state, and never again.
 		// An exit or goal Event ends it when that Event occurred, on began_at's clock; a step or an
 		// unsubscribe ends it at its caller's clock. Null while it is active. The Automation report
 		// counts an outcome on the Report day of this moment and measures a duration from began_at.
 		field.Time("ended_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// The id of the Step of its version the Enrollment stands on, the Step its next job
@@ -149,7 +149,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// When the wait the Enrollment stands on is due: a wait Step's due moment, or, while its send
 		// Step is deferred, when the send is tried again (ADR 0178).
 		field.Time("resume_at").
-			Annotations(Attribute("the wake-up time of a waiting run, written with its status by its machine")).
+			Annotations(Attribute("the wake-up time of a waiting run, written with its progress state by its machine")).
 			Optional().
 			Nillable(),
 		// Since when and why the send of the Step it stands on waits (ADR 0178): the moment of the
@@ -215,7 +215,7 @@ func (AutomationRun) Indexes() []ent.Index {
 		// lock before they make one.
 		index.Fields("workspace_id", "automation_id", "contact_id", "key_value").
 			Unique().
-			Annotations(entsql.IndexWhere("status = 'active'"), entsql.IndexNullsNotDistinct()).
+			Annotations(entsql.IndexWhere("progress_state = 'active'"), entsql.IndexNullsNotDistinct()).
 			StorageKey(ActiveEnrollmentIndex),
 		// The Contact's Enrollments in the Automation, numbered: the entry checks read them, and
 		// one ordinal is one Enrollment.

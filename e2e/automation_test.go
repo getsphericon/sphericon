@@ -138,7 +138,7 @@ func TestAKeyedSeriesSendsOneMessagePerOrderAndACancelEndsOnlyItsOwn(t *testing.
 
 	w.RecordEventWith(to, "e2e.order_cancelled", map[string]string{"order_id": "A-1"})
 
-	want := map[string]externalapi.EnrollmentStatus{"A-1": externalapi.EnrollmentStatusExited, "B-2": externalapi.EnrollmentStatusActive}
+	want := map[string]externalapi.EnrollmentProgressState{"A-1": externalapi.EnrollmentProgressStateExited, "B-2": externalapi.EnrollmentProgressStateActive}
 	eventually(t, func() (bool, error) {
 		got := w.EnrollmentsByKey(automationID)
 		return got["A-1"] == want["A-1"] && got["B-2"] == want["B-2"], nil

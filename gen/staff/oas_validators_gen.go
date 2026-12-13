@@ -822,7 +822,7 @@ func (s StaffInvitationDelivery) Validate() error {
 	}
 }
 
-func (s StaffInvitationDeliveryStatus) Validate() error {
+func (s StaffInvitationDeliveryState) Validate() error {
 	switch s {
 	case "copy":
 		return nil
@@ -1042,13 +1042,13 @@ func (s *StaffInvitationResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.DeliveryStatus.Validate(); err != nil {
+		if err := s.DeliveryState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "deliveryStatus",
+			Name:  "deliveryState",
 			Error: err,
 		})
 	}

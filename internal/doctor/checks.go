@@ -273,7 +273,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	}
 	current := in.Config.AppURL
 	origins, err := in.Ent.OutboundMessage.Query().
-		Where(outboundmessage.AppOriginNotNil(), outboundmessage.StatusEQ(outboundmessage.StatusSent),
+		Where(outboundmessage.AppOriginNotNil(), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessage.HasWorkspaceWith(workspaces.Live())).
 		Order(ent.Desc(outboundmessage.FieldID)).
 		Limit(recentMail).

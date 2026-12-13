@@ -172,7 +172,7 @@ func Pending() predicate.BroadcastRecipient {
 		sel.Where(sql.NotExists(
 			sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
 				sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
-				sql.NEQ(m.C(outboundmessage.FieldStatus), string(outboundmessage.StatusPending)),
+				sql.NEQ(m.C(outboundmessage.FieldDeliveryState), string(outboundmessage.DeliveryStatePending)),
 			)),
 		))
 	}
@@ -182,7 +182,7 @@ func Pending() predicate.BroadcastRecipient {
 // have to send: what they draw from the Send cap bucket before a Broadcast that has yet to start.
 func (m *Module) pendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.BroadcastRecipient().Query().
-		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusSending), broadcast.HoldReasonIsNil())).
+		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateSending), broadcast.HoldReasonIsNil())).
 		Count(ctx)
 }
 
@@ -263,19 +263,19 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	}
 
 	var messages []struct {
-		BroadcastID int64                  `json:"broadcast_id"`
-		Status      outboundmessage.Status `json:"status"`
-		Count       int                    `json:"count"`
-		Delivered   int                    `json:"delivered"`
-		Undelivered int                    `json:"undelivered"`
-		Bounced     int                    `json:"bounced"`
-		Complained  int                    `json:"complained"`
-		Captured    int                    `json:"captured"`
-		SingleZone  int                    `json:"single_zone"`
+		BroadcastID   int64                         `json:"broadcast_id"`
+		DeliveryState outboundmessage.DeliveryState `json:"delivery_state"`
+		Count         int                           `json:"count"`
+		Delivered     int                           `json:"delivered"`
+		Undelivered   int                           `json:"undelivered"`
+		Bounced       int                           `json:"bounced"`
+		Complained    int                           `json:"complained"`
+		Captured      int                           `json:"captured"`
+		SingleZone    int                           `json:"single_zone"`
 	}
 	if err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...)).
-		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldStatus).
+		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldDeliveryState).
 		Aggregate(
 			ent.As(ent.Count(), "count"),
 			aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered"),
@@ -295,14 +295,14 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Bounced += row.Bounced
 		st.Complained += row.Complained
 		st.Captured += row.Captured
-		switch row.Status {
-		case outboundmessage.StatusSent:
+		switch row.DeliveryState {
+		case outboundmessage.DeliveryStateSent:
 			st.Sent, st.SingleZone = row.Count, row.SingleZone
-		case outboundmessage.StatusSkipped:
+		case outboundmessage.DeliveryStateSkipped:
 			st.Skipped = row.Count
-		case outboundmessage.StatusFailed:
+		case outboundmessage.DeliveryStateFailed:
 			st.Failed = row.Count
-		case outboundmessage.StatusPending:
+		case outboundmessage.DeliveryStatePending:
 			// still claimed: not ended, so it stays in Pending
 		}
 	}
@@ -322,7 +322,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	if err := s.BroadcastRecipient().Query().
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
-			broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusCancelled)),
+			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateCancelled)),
 			unclaimed(),
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
@@ -349,7 +349,7 @@ func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[
 		Count       int               `json:"count"`
 	}
 	if err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).
+		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).
 		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &rows); err != nil {
@@ -379,7 +379,7 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*S
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.DeferralCauseNotNil(),
-			broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusSending)),
+			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateSending)),
 			Pending(),
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldDeferralCause).
@@ -427,7 +427,7 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 	if err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.BroadcastIDIn(ids...),
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessages.UntrackedMessages(),
 		).
 		GroupBy(outboundmessage.FieldBroadcastID).

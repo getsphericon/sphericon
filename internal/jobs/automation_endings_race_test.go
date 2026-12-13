@@ -113,6 +113,6 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)
 
-	assert.Equal(t, automationrun.StatusGoalReached, after.Status)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, after.ProgressState)
 	assert.Empty(t, fs.sent, "the first step sends no recovery mail to a payer")
 }

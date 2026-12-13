@@ -5,7 +5,7 @@
 // A Workspace uses one host at a time (the current one), may have a replacement that takes over once
 // it serves, and keeps retired hosts serving what was sent and installed on them until their CNAME
 // leaves the edge or the Owner forgets them. Set, Remove, Verify and the job's Recheck are the only
-// ways in; the role and the state each move through a lifecycle table (ADR 0046) whose write is a
+// ways in; the rotation state and the serving state each move through a lifecycle table (ADR 0046) whose write is a
 // compare-and-swap.
 //
 // It holds the raw client for the job's side only: Due lists the verified hosts of every Workspace,
@@ -72,7 +72,7 @@ var errHostTaken = errors.New("trackingdomains: another workspace holds the host
 var constraints = db.Declare(
 	db.Refusal("trackingdomain_host", errHostTaken),
 	db.Fault("trackingdomain_workspace_id_host", "a host is added under the Workspace lock, after the Workspace's hosts are read"),
-	db.Fault("trackingdomain_workspace_id_role",
+	db.Fault("trackingdomain_workspace_id_rotation_state",
 		"the current and replacement roles are moved under the Workspace lock, after the Workspace's hosts are read"),
 )
 
@@ -195,15 +195,17 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]View, error) {
 	if err != nil {
 		return nil, err
 	}
-	slices.SortStableFunc(rows, func(a, b *ent.TrackingDomain) int { return roleRank(a.Role) - roleRank(b.Role) })
+	slices.SortStableFunc(rows, func(a, b *ent.TrackingDomain) int {
+		return rotationRank(a.RotationState) - rotationRank(b.RotationState)
+	})
 	return lo.Map(rows, func(d *ent.TrackingDomain, _ int) View { return m.view(d) }), nil
 }
 
-func roleRank(r trackingdomain.Role) int {
+func rotationRank(r trackingdomain.RotationState) int {
 	switch r {
-	case trackingdomain.RoleCurrent:
+	case trackingdomain.RotationStateCurrent:
 		return 0
-	case trackingdomain.RoleReplacement:
+	case trackingdomain.RotationStateReplacement:
 		return 1
 	default:
 		return 2
@@ -233,7 +235,7 @@ func (m *Module) ServingHost(ctx context.Context, s *ent.Scoped) (string, error)
 		return "", nil
 	}
 	row, err := s.TrackingDomain().Query().
-		Where(trackingdomain.RoleEQ(trackingdomain.RoleCurrent), trackingdomain.StateEQ(trackingdomain.StateServing)).
+		Where(trackingdomain.RotationStateEQ(trackingdomain.RotationStateCurrent), trackingdomain.ServingStateEQ(trackingdomain.ServingStateServing)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return "", nil
@@ -255,7 +257,7 @@ func (m *Module) ServingHosts(ctx context.Context, workspaceIDs []int64) (map[in
 	rows, err := m.client.TrackingDomain.Query().
 		Where(
 			trackingdomain.WorkspaceIDIn(workspaceIDs...),
-			trackingdomain.RoleEQ(trackingdomain.RoleCurrent), trackingdomain.StateEQ(trackingdomain.StateServing),
+			trackingdomain.RotationStateEQ(trackingdomain.RotationStateCurrent), trackingdomain.ServingStateEQ(trackingdomain.ServingStateServing),
 		).
 		All(ctx)
 	if err != nil {
@@ -268,7 +270,7 @@ func (m *Module) ServingHosts(ctx context.Context, workspaceIDs []int64) (map[in
 }
 
 // HostWorkspace is the id of the Workspace a host is served for (ADR 0038): a Tracking domain whose
-// DNS is verified (trackinghostchanges.Serving, in any role: a retired host still serves what was
+// DNS is verified (trackinghostchanges.Serving, in any rotation state: a retired host still serves what was
 // sent on it), of a live Workspace. It reads the Instance-wide host index before any scope exists:
 // the host gate of the public listener and the edge's on-demand TLS question ask it. It is 0, with
 // a nil error, for a host that is served for none; the partial unique index makes a served host one
@@ -342,9 +344,9 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		if err != nil {
 			return err
 		}
-		cur, rep := byRole(rows, trackingdomain.RoleCurrent), byRole(rows, trackingdomain.RoleReplacement)
+		cur, rep := byRotationState(rows, trackingdomain.RotationStateCurrent), byRotationState(rows, trackingdomain.RotationStateReplacement)
 		existing := byHost(rows, host)
-		if existing != nil && existing.Role != trackingdomain.RoleRetired {
+		if existing != nil && existing.RotationState != trackingdomain.RotationStateRetired {
 			row = existing
 			return nil
 		}
@@ -353,27 +355,27 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 				return err
 			}
 		}
-		role := trackingdomain.RoleCurrent
+		rotation := trackingdomain.RotationStateCurrent
 		switch {
-		case cur != nil && cur.State == trackingdomain.StateServing:
-			role = trackingdomain.RoleReplacement
+		case cur != nil && cur.ServingState == trackingdomain.ServingStateServing:
+			rotation = trackingdomain.RotationStateReplacement
 		case cur != nil:
 			if err := m.stepDown(ctx, ts, cur); err != nil {
 				return err
 			}
 		}
 		if existing != nil {
-			if err := roleMachine(ts, existing).FireCtx(ctx, role); err != nil {
+			if err := rotationMachine(ts, existing).FireCtx(ctx, rotation); err != nil {
 				return err
 			}
-		} else if err := ts.TrackingDomain().Create().SetHost(host).SetRole(role).SetOwnershipToken(newOwnershipToken()).Exec(ctx); err != nil {
+		} else if err := ts.TrackingDomain().Create().SetHost(host).SetRotationState(rotation).SetOwnershipToken(newOwnershipToken()).Exec(ctx); err != nil {
 			return err
 		}
 		row, err = ts.TrackingDomain().Query().Where(trackingdomain.Host(host)).Only(ctx)
 		if err != nil {
 			return err
 		}
-		if role == trackingdomain.RoleReplacement && row.State == trackingdomain.StateServing {
+		if rotation == trackingdomain.RotationStateReplacement && row.ServingState == trackingdomain.ServingStateServing {
 			// A retired host brought back that still serves takes over at once.
 			promoted, err = m.promote(ctx, ts, pub, row)
 		}
@@ -388,7 +390,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 	return row, nil
 }
 
-// Remove takes the Tracking domain out by its role: the current one stops being used (retired when
+// Remove takes the Tracking domain out by its rotation state: the current one stops being used (retired when
 // it served, deleted otherwise) and a pending replacement becomes current; a replacement is
 // cancelled; a retired host is forgotten, so links sent on it stop working. An unknown id is
 // ErrNotFound.
@@ -399,20 +401,20 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		if row.Role != trackingdomain.RoleCurrent {
+		if row.RotationState != trackingdomain.RotationStateCurrent {
 			return ts.TrackingDomain().DeleteOneID(id).Exec(ctx)
 		}
 		if err := m.stepDown(ctx, ts, row); err != nil {
 			return err
 		}
-		rep, err := ts.TrackingDomain().Query().Where(trackingdomain.RoleEQ(trackingdomain.RoleReplacement)).Only(ctx)
+		rep, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackingdomain.RotationStateReplacement)).Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		return roleMachine(ts, rep).FireCtx(ctx, trackingdomain.RoleCurrent)
+		return rotationMachine(ts, rep).FireCtx(ctx, trackingdomain.RotationStateCurrent)
 	})
 }
 
@@ -420,7 +422,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 // links sent on it keep working, deleted otherwise.
 func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.TrackingDomain) error {
 	if row.ServedAt != nil && trackinghostchanges.Serves(row) {
-		return roleMachine(ts, row).FireCtx(ctx, trackingdomain.RoleRetired)
+		return rotationMachine(ts, row).FireCtx(ctx, trackingdomain.RotationStateRetired)
 	}
 	return ts.TrackingDomain().DeleteOneID(row.ID).Exec(ctx)
 }
@@ -429,7 +431,7 @@ func (m *Module) stepDown(ctx context.Context, ts *ent.Scoped, row *ent.Tracking
 // the new current row. Replacing a current host publishes events.TrackingDomainReplaced on pub,
 // which tells the Owners.
 func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publisher, rep *ent.TrackingDomain) (*ent.TrackingDomain, error) {
-	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RoleEQ(trackingdomain.RoleCurrent)).Only(ctx)
+	replaced, err := ts.TrackingDomain().Query().Where(trackingdomain.RotationStateEQ(trackingdomain.RotationStateCurrent)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
@@ -438,7 +440,7 @@ func (m *Module) promote(ctx context.Context, ts *ent.Scoped, pub events.Publish
 			return nil, err
 		}
 	}
-	if err := roleMachine(ts, rep).FireCtx(ctx, trackingdomain.RoleCurrent); err != nil {
+	if err := rotationMachine(ts, rep).FireCtx(ctx, trackingdomain.RotationStateCurrent); err != nil {
 		return nil, err
 	}
 	now, err := ts.TrackingDomain().Get(ctx, rep.ID)
@@ -500,15 +502,15 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.TrackingDomain, err
 // states (ADR 0038); a replacement that reaches serving takes over. A stale answer (the row moved
 // meanwhile) and a host another Workspace holds are not errors: retrying cannot change them.
 func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain) error {
-	if row.Role == trackingdomain.RoleRetired {
+	if row.RotationState == trackingdomain.RotationStateRetired {
 		return m.checkRetired(ctx, s, row)
 	}
 	next, err := m.check.next(ctx, row)
 	if err != nil {
 		return err
 	}
-	moves, err := lifecycle.Decide(ctx, func(write lifecycle.Write[trackingdomain.State]) *stateless.StateMachine {
-		return stateTable(row, lifecycle.Storage[trackingdomain.State]{Write: write})
+	moves, err := lifecycle.Decide(ctx, func(write lifecycle.Write[trackingdomain.ServingState]) *stateless.StateMachine {
+		return servingTable(row, lifecycle.Storage[trackingdomain.ServingState]{Write: write})
 	}, next)
 	if err != nil {
 		return err
@@ -519,17 +521,17 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 		if !moves {
 			return ts.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(now).ClearReason().Exec(ctx)
 		}
-		if err := constraints.Write(ctx, ts, func() error { return stateMachine(ts, row, now).FireCtx(ctx, next) }); err != nil {
+		if err := constraints.Write(ctx, ts, func() error { return servingMachine(ts, row, now).FireCtx(ctx, next) }); err != nil {
 			return err
 		}
 		if err := pub.Publish(ctx, &events.TrackingDomainChanged{
 			WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host,
-			From: string(row.State), To: string(next),
-			Regressed: row.Role == trackingdomain.RoleCurrent && stateRank(next) < stateRank(row.State),
+			From: string(row.ServingState), To: string(next),
+			Regressed: row.RotationState == trackingdomain.RotationStateCurrent && servingRank(next) < servingRank(row.ServingState),
 		}); err != nil {
 			return err
 		}
-		if row.Role != trackingdomain.RoleReplacement || next != trackingdomain.StateServing {
+		if row.RotationState != trackingdomain.RotationStateReplacement || next != trackingdomain.ServingStateServing {
 			return nil
 		}
 		_, err := m.promote(ctx, ts, pub, row)
@@ -563,11 +565,11 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 	}
 	if ok {
 		return notFoundIsStale(s.TrackingDomain().UpdateOneID(row.ID).
-			Where(trackingdomain.RoleEQ(trackingdomain.RoleRetired)).SetCheckedAt(m.now()).Exec(ctx))
+			Where(trackingdomain.RotationStateEQ(trackingdomain.RotationStateRetired)).SetCheckedAt(m.now()).Exec(ctx))
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		gone, err := ts.TrackingDomain().Delete().
-			Where(trackingdomain.ID(row.ID), trackingdomain.RoleEQ(trackingdomain.RoleRetired)).Exec(ctx)
+			Where(trackingdomain.ID(row.ID), trackingdomain.RotationStateEQ(trackingdomain.RotationStateRetired)).Exec(ctx)
 		if err != nil || gone == 0 {
 			return err
 		}
@@ -587,23 +589,23 @@ func notFoundIsStale(err error) error {
 // without the row's ownership TXT, dns_verified with both, serving once the probe passes. Without an
 // HTTP client nothing is promoted past what the row has. A resolver failure other than not-found is
 // returned, so the row keeps its state.
-func (c *Checker) next(ctx context.Context, row *ent.TrackingDomain) (trackingdomain.State, error) {
+func (c *Checker) next(ctx context.Context, row *ent.TrackingDomain) (trackingdomain.ServingState, error) {
 	ok, err := c.held(ctx, row)
 	if err != nil {
 		return "", err
 	}
 	switch {
 	case !ok:
-		return trackingdomain.StatePending, nil
+		return trackingdomain.ServingStatePending, nil
 	case c.HTTP == nil:
-		if row.State != trackingdomain.StatePending {
-			return row.State, nil
+		if row.ServingState != trackingdomain.ServingStatePending {
+			return row.ServingState, nil
 		}
-		return trackingdomain.StateDNSVerified, nil
+		return trackingdomain.ServingStateDNSVerified, nil
 	case c.probe(ctx, row.Host):
-		return trackingdomain.StateServing, nil
+		return trackingdomain.ServingStateServing, nil
 	default:
-		return trackingdomain.StateDNSVerified, nil
+		return trackingdomain.ServingStateDNSVerified, nil
 	}
 }
 
@@ -687,9 +689,9 @@ func ProbeValue(secret, host string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-func byRole(rows []*ent.TrackingDomain, role trackingdomain.Role) *ent.TrackingDomain {
+func byRotationState(rows []*ent.TrackingDomain, rotation trackingdomain.RotationState) *ent.TrackingDomain {
 	for _, r := range rows {
-		if r.Role == role {
+		if r.RotationState == rotation {
 			return r
 		}
 	}
@@ -705,24 +707,24 @@ func byHost(rows []*ent.TrackingDomain, host string) *ent.TrackingDomain {
 	return nil
 }
 
-// stateRank orders the states from least to most verified.
-func stateRank(s trackingdomain.State) int {
+// servingRank orders the serving states from least to most verified.
+func servingRank(s trackingdomain.ServingState) int {
 	switch s {
-	case trackingdomain.StateServing:
+	case trackingdomain.ServingStateServing:
 		return 2
-	case trackingdomain.StateDNSVerified:
+	case trackingdomain.ServingStateDNSVerified:
 		return 1
 	default:
 		return 0
 	}
 }
 
-// stateTable is the state's lifecycle (ADR 0046) of row as read, over the write of storage (its
+// servingTable is the serving state's lifecycle (ADR 0046) of row as read, over the write of storage (its
 // Read is not called): every state can move to each of the others, and a check that finds the state
 // the row has moves nothing. A trigger is the state it moves to. Fire it once.
-func stateTable(row *ent.TrackingDomain, storage lifecycle.Storage[trackingdomain.State]) *stateless.StateMachine {
-	m, _ := lifecycle.Loaded(row.State, storage.Write)
-	states := []trackingdomain.State{trackingdomain.StatePending, trackingdomain.StateDNSVerified, trackingdomain.StateServing}
+func servingTable(row *ent.TrackingDomain, storage lifecycle.Storage[trackingdomain.ServingState]) *stateless.StateMachine {
+	m, _ := lifecycle.Loaded(row.ServingState, storage.Write)
+	states := []trackingdomain.ServingState{trackingdomain.ServingStatePending, trackingdomain.ServingStateDNSVerified, trackingdomain.ServingStateServing}
 	for _, from := range states {
 		cfg := m.Configure(from)
 		for _, to := range states {
@@ -736,15 +738,15 @@ func stateTable(row *ent.TrackingDomain, storage lifecycle.Storage[trackingdomai
 	return m
 }
 
-// stateMachine is stateTable written through ts: a compare-and-swap from the state the check read,
+// servingMachine is servingTable written through ts: a compare-and-swap from the state the check read,
 // which stamps served_at the first time the host serves.
-func stateMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *stateless.StateMachine {
-	return stateTable(row, lifecycle.Storage[trackingdomain.State]{
-		Write: func(ctx context.Context, from, to trackingdomain.State) (bool, error) {
+func servingMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *stateless.StateMachine {
+	return servingTable(row, lifecycle.Storage[trackingdomain.ServingState]{
+		Write: func(ctx context.Context, from, to trackingdomain.ServingState) (bool, error) {
 			upd := ts.TrackingDomain().Update().
-				Where(trackingdomain.ID(row.ID), trackingdomain.StateEQ(from), trackingdomain.RoleEQ(row.Role)).
-				SetCheckedAt(now).ClearReason().SetState(to).SetStateChangedAt(now)
-			if to == trackingdomain.StateServing && row.ServedAt == nil {
+				Where(trackingdomain.ID(row.ID), trackingdomain.ServingStateEQ(from), trackingdomain.RotationStateEQ(row.RotationState)).
+				SetCheckedAt(now).ClearReason().SetServingState(to).SetServingStateChangedAt(now)
+			if to == trackingdomain.ServingStateServing && row.ServedAt == nil {
 				upd.SetServedAt(now)
 			}
 			n, err := upd.Save(ctx)
@@ -753,23 +755,23 @@ func stateMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *state
 	})
 }
 
-// roleMachine is the role's lifecycle (ADR 0046, ADR 0071). A trigger is the role it moves to: a
+// rotationMachine is the rotation state's lifecycle (ADR 0046, ADR 0071). A trigger is the rotation state it moves to: a
 // current host is retired, a replacement becomes current, and a retired host is brought back as
 // current or replacement. Deleting a row is not a move.
-func roleMachine(ts *ent.Scoped, row *ent.TrackingDomain) *stateless.StateMachine {
-	m := lifecycle.New(lifecycle.Storage[trackingdomain.Role]{
-		Read: func(context.Context) (trackingdomain.Role, error) { return row.Role, nil },
-		Write: func(ctx context.Context, from, to trackingdomain.Role) (bool, error) {
+func rotationMachine(ts *ent.Scoped, row *ent.TrackingDomain) *stateless.StateMachine {
+	m := lifecycle.New(lifecycle.Storage[trackingdomain.RotationState]{
+		Read: func(context.Context) (trackingdomain.RotationState, error) { return row.RotationState, nil },
+		Write: func(ctx context.Context, from, to trackingdomain.RotationState) (bool, error) {
 			n, err := ts.TrackingDomain().Update().
-				Where(trackingdomain.ID(row.ID), trackingdomain.RoleEQ(from)).
-				SetRole(to).Save(ctx)
+				Where(trackingdomain.ID(row.ID), trackingdomain.RotationStateEQ(from)).
+				SetRotationState(to).Save(ctx)
 			return n == 1, err
 		},
 	})
-	m.Configure(trackingdomain.RoleCurrent).Permit(trackingdomain.RoleRetired, trackingdomain.RoleRetired)
-	m.Configure(trackingdomain.RoleReplacement).Permit(trackingdomain.RoleCurrent, trackingdomain.RoleCurrent)
-	m.Configure(trackingdomain.RoleRetired).
-		Permit(trackingdomain.RoleCurrent, trackingdomain.RoleCurrent).
-		Permit(trackingdomain.RoleReplacement, trackingdomain.RoleReplacement)
+	m.Configure(trackingdomain.RotationStateCurrent).Permit(trackingdomain.RotationStateRetired, trackingdomain.RotationStateRetired)
+	m.Configure(trackingdomain.RotationStateReplacement).Permit(trackingdomain.RotationStateCurrent, trackingdomain.RotationStateCurrent)
+	m.Configure(trackingdomain.RotationStateRetired).
+		Permit(trackingdomain.RotationStateCurrent, trackingdomain.RotationStateCurrent).
+		Permit(trackingdomain.RotationStateReplacement, trackingdomain.RotationStateReplacement)
 	return m
 }

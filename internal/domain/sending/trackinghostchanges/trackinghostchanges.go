@@ -48,10 +48,10 @@ func changesHosts(m ent.Mutation) bool {
 	}
 	switch {
 	case mu.Op().Is(ent.OpCreate):
-		state, set := mu.State()
+		state, set := mu.ServingState()
 		return set && active(state)
 	case mu.Op().Is(ent.OpUpdate | ent.OpUpdateOne):
-		_, state := mu.State()
+		_, state := mu.ServingState()
 		return state
 	}
 	return mu.Op().Is(ent.OpDelete | ent.OpDeleteOne)
@@ -80,7 +80,7 @@ func logChange(next ent.Mutator) ent.Mutator {
 			}
 			workspaceID, _ := mu.WorkspaceID()
 			host, _ := mu.Host()
-			state, _ := mu.State()
+			state, _ := mu.ServingState()
 			return v, record(ctx, c, change{workspaceID: workspaceID, host: host, state: trackinghostchange.State(state)})
 		}
 
@@ -121,12 +121,12 @@ type change struct {
 }
 
 // servingStates are the states in which a Tracking domain's host is verified.
-var servingStates = []trackingdomain.State{
-	trackingdomain.StateDNSVerified,
-	trackingdomain.StateServing,
+var servingStates = []trackingdomain.ServingState{
+	trackingdomain.ServingStateDNSVerified,
+	trackingdomain.ServingStateServing,
 }
 
-func active(s trackingdomain.State) bool {
+func active(s trackingdomain.ServingState) bool {
 	return slices.Contains(servingStates, s)
 }
 
@@ -134,12 +134,12 @@ func active(s trackingdomain.State) bool {
 // It is the query form of Serves; the host gate and the recheck job use it, so there is one
 // definition.
 func Serving() predicate.TrackingDomain {
-	return trackingdomain.StateIn(servingStates...)
+	return trackingdomain.ServingStateIn(servingStates...)
 }
 
 // Serves reports whether the row is a verified host: the row form of Serving.
 func Serves(d *entclient.TrackingDomain) bool {
-	return d != nil && active(d.State)
+	return d != nil && active(d.ServingState)
 }
 
 // diff is the log entries one row's change produces; now is nil when the row is gone.
@@ -148,8 +148,8 @@ func diff(old, now *entclient.TrackingDomain) []change {
 	if Serves(old) && !Serves(now) {
 		out = append(out, change{workspaceID: old.WorkspaceID, host: old.Host, state: trackinghostchange.StateRemoved})
 	}
-	if Serves(now) && (!Serves(old) || now.State != old.State) {
-		out = append(out, change{workspaceID: now.WorkspaceID, host: now.Host, state: trackinghostchange.State(now.State)})
+	if Serves(now) && (!Serves(old) || now.ServingState != old.ServingState) {
+		out = append(out, change{workspaceID: now.WorkspaceID, host: now.Host, state: trackinghostchange.State(now.ServingState)})
 	}
 	return out
 }

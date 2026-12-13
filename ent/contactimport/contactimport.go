@@ -25,8 +25,8 @@ const (
 	FieldMembershipID = "membership_id"
 	// FieldMemberName holds the string denoting the member_name field in the database.
 	FieldMemberName = "member_name"
-	// FieldState holds the string denoting the state field in the database.
-	FieldState = "state"
+	// FieldProgressState holds the string denoting the progress_state field in the database.
+	FieldProgressState = "progress_state"
 	// FieldDelimiter holds the string denoting the delimiter field in the database.
 	FieldDelimiter = "delimiter"
 	// FieldHeader holds the string denoting the header field in the database.
@@ -123,7 +123,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldMembershipID,
 	FieldMemberName,
-	FieldState,
+	FieldProgressState,
 	FieldDelimiter,
 	FieldHeader,
 	FieldSize,
@@ -197,33 +197,33 @@ var (
 	DefaultSuppressed int
 )
 
-// State defines the type for the "state" enum field.
-type State string
+// ProgressState defines the type for the "progress_state" enum field.
+type ProgressState string
 
-// StateUploaded is the default value of the State enum.
-const DefaultState = StateUploaded
+// ProgressStateUploaded is the default value of the ProgressState enum.
+const DefaultProgressState = ProgressStateUploaded
 
-// State values.
+// ProgressState values.
 const (
-	StateUploaded  State = "uploaded"
-	StateReady     State = "ready"
-	StateRunning   State = "running"
-	StateCancelled State = "cancelled"
-	StateFailed    State = "failed"
-	StateDone      State = "done"
+	ProgressStateUploaded  ProgressState = "uploaded"
+	ProgressStateReady     ProgressState = "ready"
+	ProgressStateRunning   ProgressState = "running"
+	ProgressStateCancelled ProgressState = "cancelled"
+	ProgressStateFailed    ProgressState = "failed"
+	ProgressStateDone      ProgressState = "done"
 )
 
-func (s State) String() string {
-	return string(s)
+func (ps ProgressState) String() string {
+	return string(ps)
 }
 
-// StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
-func StateValidator(s State) error {
-	switch s {
-	case StateUploaded, StateReady, StateRunning, StateCancelled, StateFailed, StateDone:
+// ProgressStateValidator is a validator for the "progress_state" field enum values. It is called by the builders before save.
+func ProgressStateValidator(ps ProgressState) error {
+	switch ps {
+	case ProgressStateUploaded, ProgressStateReady, ProgressStateRunning, ProgressStateCancelled, ProgressStateFailed, ProgressStateDone:
 		return nil
 	default:
-		return fmt.Errorf("contactimport: invalid enum value for state field: %q", s)
+		return fmt.Errorf("contactimport: invalid enum value for progress_state field: %q", ps)
 	}
 }
 
@@ -284,9 +284,9 @@ func ByMemberName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMemberName, opts...).ToFunc()
 }
 
-// ByState orders the results by the state field.
-func ByState(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldState, opts...).ToFunc()
+// ByProgressState orders the results by the progress_state field.
+func ByProgressState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgressState, opts...).ToFunc()
 }
 
 // ByDelimiter orders the results by the delimiter field.
@@ -488,8 +488,8 @@ const (
 	ReadsOf_ByReportRows      = "ContactImportReportRow"
 )
 
-// Values is every value of the State enum, in the schema's order.
-func (State) Values() []string {
+// Values is every value of the ProgressState enum, in the schema's order.
+func (ProgressState) Values() []string {
 	return []string{"uploaded", "ready", "running", "cancelled", "failed", "done"}
 }
 

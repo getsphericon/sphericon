@@ -160,7 +160,7 @@ func TestDeleteLeavesTheSentMessageWithoutATemplate(t *testing.T) {
 
 	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
 	assert.Nil(t, msg.TemplateID)
-	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 }
 
 func TestDelete(t *testing.T) {

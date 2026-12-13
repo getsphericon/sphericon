@@ -18,8 +18,8 @@ type Mutation struct {
 	typ                   string
 	created_at            *time.Time
 	updated_at            *time.Time
-	span_start            *time.Time
-	decided_through       *time.Time
+	span_started_at       *time.Time
+	decided_through_at    *time.Time
 	workspace_zone        *string
 	contacts_seen_through *time.Time
 	clearedFields         map[string]struct{}
@@ -120,42 +120,42 @@ func (m *Mutation) ResetAutomationID() {
 	m.automation = nil
 }
 
-// SetSpanStart sets the "span_start" field.
-func (m *Mutation) SetSpanStart(t time.Time) {
-	m.span_start = &t
+// SetSpanStartedAt sets the "span_started_at" field.
+func (m *Mutation) SetSpanStartedAt(t time.Time) {
+	m.span_started_at = &t
 }
 
-// SpanStart returns the value of the "span_start" field in the mutation.
-func (m *Mutation) SpanStart() (r time.Time, exists bool) {
-	v := m.span_start
+// SpanStartedAt returns the value of the "span_started_at" field in the mutation.
+func (m *Mutation) SpanStartedAt() (r time.Time, exists bool) {
+	v := m.span_started_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetSpanStart resets all changes to the "span_start" field.
-func (m *Mutation) ResetSpanStart() {
-	m.span_start = nil
+// ResetSpanStartedAt resets all changes to the "span_started_at" field.
+func (m *Mutation) ResetSpanStartedAt() {
+	m.span_started_at = nil
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (m *Mutation) SetDecidedThrough(t time.Time) {
-	m.decided_through = &t
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (m *Mutation) SetDecidedThroughAt(t time.Time) {
+	m.decided_through_at = &t
 }
 
-// DecidedThrough returns the value of the "decided_through" field in the mutation.
-func (m *Mutation) DecidedThrough() (r time.Time, exists bool) {
-	v := m.decided_through
+// DecidedThroughAt returns the value of the "decided_through_at" field in the mutation.
+func (m *Mutation) DecidedThroughAt() (r time.Time, exists bool) {
+	v := m.decided_through_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetDecidedThrough resets all changes to the "decided_through" field.
-func (m *Mutation) ResetDecidedThrough() {
-	m.decided_through = nil
+// ResetDecidedThroughAt resets all changes to the "decided_through_at" field.
+func (m *Mutation) ResetDecidedThroughAt() {
+	m.decided_through_at = nil
 }
 
 // SetWorkspaceZone sets the "workspace_zone" field.
@@ -323,11 +323,11 @@ func (m *Mutation) Fields() []string {
 	if m.automation != nil {
 		fields = append(fields, FieldAutomationID)
 	}
-	if m.span_start != nil {
-		fields = append(fields, FieldSpanStart)
+	if m.span_started_at != nil {
+		fields = append(fields, FieldSpanStartedAt)
 	}
-	if m.decided_through != nil {
-		fields = append(fields, FieldDecidedThrough)
+	if m.decided_through_at != nil {
+		fields = append(fields, FieldDecidedThroughAt)
 	}
 	if m.workspace_zone != nil {
 		fields = append(fields, FieldWorkspaceZone)
@@ -351,10 +351,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldAutomationID:
 		return m.AutomationID()
-	case FieldSpanStart:
-		return m.SpanStart()
-	case FieldDecidedThrough:
-		return m.DecidedThrough()
+	case FieldSpanStartedAt:
+		return m.SpanStartedAt()
+	case FieldDecidedThroughAt:
+		return m.DecidedThroughAt()
 	case FieldWorkspaceZone:
 		return m.WorkspaceZone()
 	case FieldContactsSeenThrough:
@@ -403,19 +403,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationID(v)
 		return nil
-	case FieldSpanStart:
+	case FieldSpanStartedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSpanStart(v)
+		m.SetSpanStartedAt(v)
 		return nil
-	case FieldDecidedThrough:
+	case FieldDecidedThroughAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDecidedThrough(v)
+		m.SetDecidedThroughAt(v)
 		return nil
 	case FieldWorkspaceZone:
 		v, ok := value.(string)
@@ -510,11 +510,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAutomationID:
 		m.ResetAutomationID()
 		return nil
-	case FieldSpanStart:
-		m.ResetSpanStart()
+	case FieldSpanStartedAt:
+		m.ResetSpanStartedAt()
 		return nil
-	case FieldDecidedThrough:
-		m.ResetDecidedThrough()
+	case FieldDecidedThroughAt:
+		m.ResetDecidedThroughAt()
 		return nil
 	case FieldWorkspaceZone:
 		m.ResetWorkspaceZone()

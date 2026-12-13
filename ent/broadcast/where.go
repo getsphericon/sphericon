@@ -1182,24 +1182,24 @@ func IntegrationIDNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldIntegrationID))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldEQ(FieldStatus, v))
+// SendStateEQ applies the EQ predicate on the "send_state" field.
+func SendStateEQ(v SendState) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldSendState, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNEQ(FieldStatus, v))
+// SendStateNEQ applies the NEQ predicate on the "send_state" field.
+func SendStateNEQ(v SendState) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldSendState, v))
 }
 
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldIn(FieldStatus, vs...))
+// SendStateIn applies the In predicate on the "send_state" field.
+func SendStateIn(vs ...SendState) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldSendState, vs...))
 }
 
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.Broadcast {
-	return predicate.Broadcast(sql.FieldNotIn(FieldStatus, vs...))
+// SendStateNotIn applies the NotIn predicate on the "send_state" field.
+func SendStateNotIn(vs ...SendState) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldSendState, vs...))
 }
 
 // ScheduledAtEQ applies the EQ predicate on the "scheduled_at" field.

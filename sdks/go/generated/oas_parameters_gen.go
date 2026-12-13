@@ -443,8 +443,8 @@ type EnrollmentsListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
-	// Only Enrollments in this status.
-	Status OptEnrollmentStatus `json:",omitempty,omitzero"`
+	// Only Enrollments in this progress state.
+	ProgressState OptEnrollmentProgressState `json:",omitempty,omitzero"`
 }
 
 // EventActionsListParams is parameters of EventActions_list operation.

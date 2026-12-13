@@ -20,7 +20,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/broadcasts/{id}/unarchive")
             end
 
-            # Bring an archived broadcast back to the list, in the status it had
+            # Bring an archived broadcast back to the list, in the send state it had
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of broadcast_summary
             def post(request_configuration = nil)
@@ -30,7 +30,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::BroadcastSummary.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Bring an archived broadcast back to the list, in the status it had
+            # Bring an archived broadcast back to the list, in the send state it had
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_post_request_information(request_configuration = nil)

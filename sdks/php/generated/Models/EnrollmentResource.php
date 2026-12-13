@@ -178,8 +178,8 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'keyValue' => fn(ParseNode $n) => $o->setKeyValue($n->getStringValue()),
             'occurrence' => fn(ParseNode $n) => $o->setOccurrence($n->getObjectValue([EnrollmentOccurrence::class, 'createFromDiscriminatorValue'])),
             'ordinal' => fn(ParseNode $n) => $o->setOrdinal($n->getIntegerValue()),
+            'progressState' => fn(ParseNode $n) => $o->setProgressState($n->getEnumValue(EnrollmentProgressState::class)),
             'resumeAt' => fn(ParseNode $n) => $o->setResumeAt($n->getDateTimeValue()),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(EnrollmentStatus::class)),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -247,6 +247,18 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the progressState property value. Where the Enrollment is
+     * @return EnrollmentProgressState|null
+    */
+    public function getProgressState(): ?EnrollmentProgressState {
+        $val = $this->getBackingStore()->get('progressState');
+        if (is_null($val) || $val instanceof EnrollmentProgressState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'progressState'");
+    }
+
+    /**
      * Gets the resumeAt property value. When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
      * @return DateTime|null
     */
@@ -256,18 +268,6 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'resumeAt'");
-    }
-
-    /**
-     * Gets the status property value. Where the Enrollment is
-     * @return EnrollmentStatus|null
-    */
-    public function getStatus(): ?EnrollmentStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof EnrollmentStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
     }
 
     /**
@@ -300,8 +300,8 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('keyValue', $this->getKeyValue());
         $writer->writeObjectValue('occurrence', $this->getOccurrence());
         $writer->writeIntegerValue('ordinal', $this->getOrdinal());
+        $writer->writeEnumValue('progressState', $this->getProgressState());
         $writer->writeDateTimeValue('resumeAt', $this->getResumeAt());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -427,19 +427,19 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the progressState property value. Where the Enrollment is
+     * @param EnrollmentProgressState|null $value Value to set for the progressState property.
+    */
+    public function setProgressState(?EnrollmentProgressState $value): void {
+        $this->getBackingStore()->set('progressState', $value);
+    }
+
+    /**
      * Sets the resumeAt property value. When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
      * @param DateTime|null $value Value to set for the resumeAt property.
     */
     public function setResumeAt(?DateTime $value): void {
         $this->getBackingStore()->set('resumeAt', $value);
-    }
-
-    /**
-     * Sets the status property value. Where the Enrollment is
-     * @param EnrollmentStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?EnrollmentStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

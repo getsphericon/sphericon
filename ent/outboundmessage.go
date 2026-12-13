@@ -56,8 +56,8 @@ type OutboundMessage struct {
 	SendingDomain *string `json:"sending_domain,omitempty"`
 	// ProviderMessageID holds the value of the "provider_message_id" field.
 	ProviderMessageID *string `json:"provider_message_id,omitempty"`
-	// Status holds the value of the "status" field.
-	Status outboundmessage.Status `json:"status,omitempty"`
+	// DeliveryState holds the value of the "delivery_state" field.
+	DeliveryState outboundmessage.DeliveryState `json:"delivery_state,omitempty"`
 	// SkippedReason holds the value of the "skipped_reason" field.
 	SkippedReason *skipreason.Reason `json:"skipped_reason,omitempty"`
 	// Failure holds the value of the "failure" field.
@@ -281,7 +281,7 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
-		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldStatus, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
+		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
 			values[i] = new(sql.NullString)
 		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
@@ -384,11 +384,11 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 				_m.ProviderMessageID = new(string)
 				*_m.ProviderMessageID = value.String
 			}
-		case outboundmessage.FieldStatus:
+		case outboundmessage.FieldDeliveryState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
+				return fmt.Errorf("unexpected type %T for field delivery_state", values[i])
 			} else if value.Valid {
-				_m.Status = outboundmessage.Status(value.String)
+				_m.DeliveryState = outboundmessage.DeliveryState(value.String)
 			}
 		case outboundmessage.FieldSkippedReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -724,8 +724,8 @@ func (_m *OutboundMessage) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString("delivery_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.DeliveryState))
 	builder.WriteString(", ")
 	if v := _m.SkippedReason; v != nil {
 		builder.WriteString("skipped_reason=")

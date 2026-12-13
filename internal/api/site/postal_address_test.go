@@ -53,7 +53,7 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 	stored, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	// The console reads every field of the layout, a blank one as '' (ADR 0206); /api leaves it out.
@@ -206,7 +206,7 @@ func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region)
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }
 
 func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T) {
@@ -225,5 +225,5 @@ func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T)
 		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
 }

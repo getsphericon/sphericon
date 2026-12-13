@@ -599,7 +599,7 @@ export type StaffInvitationDelivery = typeof StaffInvitationDelivery[keyof typeo
 /**
  * Delivery state for the current invitation link.
  */
-export const StaffInvitationDeliveryStatus = {
+export const StaffInvitationDeliveryState = {
   COPY: 'copy',
   QUEUED: 'queued',
   SENT: 'sent',
@@ -609,7 +609,7 @@ export const StaffInvitationDeliveryStatus = {
 /**
  * Delivery state for the current invitation link.
  */
-export type StaffInvitationDeliveryStatus = typeof StaffInvitationDeliveryStatus[keyof typeof StaffInvitationDeliveryStatus];
+export type StaffInvitationDeliveryState = typeof StaffInvitationDeliveryState[keyof typeof StaffInvitationDeliveryState];
 
 /**
  * An email address and the initial Staff permissions to grant after activation.
@@ -648,7 +648,7 @@ export type StaffInvitationResource = {
   email: EmailAddress;
   permissions: Array<StaffPermission>;
   expiresAt: Timestamp;
-  deliveryStatus: StaffInvitationDeliveryStatus;
+  deliveryState: StaffInvitationDeliveryState;
 };
 
 /**

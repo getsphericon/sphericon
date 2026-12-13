@@ -436,7 +436,7 @@ type Converter interface {
 	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
 	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
 	// goverter:enum:transform value
-	DeliveryStatusToResource(source outboundmessages.DeliveryStatus) externalapi.MessageStatus
+	DeliveryStateToResource(source outboundmessages.DeliveryState) externalapi.MessageDeliveryState
 	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
 	// goverter:enum:transform value
@@ -840,10 +840,10 @@ type Converter interface {
 	// goverter:map . Params | maskedParams
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
-	// A Message is the delivery record of one send: its status folds in what the provider reported.
+	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
 	// goverter:map ClaimedAt CreatedAt
 	// goverter:map TemplateID TemplateId | nilEntityID
-	// goverter:map . Status | messageStatus
+	// goverter:map . DeliveryState | messageDeliveryState
 	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
@@ -1221,7 +1221,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	AutomationActivityStateToResource(source automation.ActivityState) externalapi.AutomationActivityState
 	// goverter:enum:transform value
-	BroadcastStatusToResource(source broadcast.Status) externalapi.BroadcastStatus
+	BroadcastSendStateToResource(source broadcast.SendState) externalapi.BroadcastSendState
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) externalapi.BroadcastChannel
 	// goverter:enum:transform value
@@ -1239,7 +1239,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) externalapi.EnrollmentFailureKind
 	// goverter:enum:transform value
-	EnrollmentStatusToResource(source automationrun.Status) externalapi.EnrollmentStatus
+	EnrollmentProgressStateToResource(source automationrun.ProgressState) externalapi.EnrollmentProgressState
 	// goverter:enum:transform value
 	SkippedEntryReasonToResource(source automationskippedentry.Reason) externalapi.SkippedEntryReason
 	// goverter:enum:transform value
@@ -1290,9 +1290,9 @@ type Converter interface {
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) externalapi.DeferralCauseCount
 	// goverter:enum:transform value
-	TrackingStateToResource(source trackingdomain.State) externalapi.TrackingState
+	TrackingDomainServingStateToResource(source trackingdomain.ServingState) externalapi.TrackingDomainServingState
 	// goverter:enum:transform value
-	TrackingDomainRoleToResource(source trackingdomain.Role) externalapi.TrackingDomainRole
+	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) externalapi.TrackingDomainRotationState
 	// goverter:enum:transform value
 	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) externalapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
@@ -1654,9 +1654,9 @@ func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.N
 	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
 }
 
-// messageStatus is where the message is in its delivery, which the Outbound messages module decides.
-func messageStatus(c Converter, m *ent.OutboundMessage) externalapi.MessageStatus {
-	return c.DeliveryStatusToResource(outboundmessages.DeliveryStatusOf(m))
+// messageDeliveryState is where the message is in its delivery, which the Outbound messages module decides.
+func messageDeliveryState(c Converter, m *ent.OutboundMessage) externalapi.MessageDeliveryState {
+	return c.DeliveryStateToResource(outboundmessages.DeliveryStateOf(m))
 }
 
 // nilSkippedReason is absent on every message but a skipped one.

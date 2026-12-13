@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Models;
 
 use Microsoft\Kiota\Abstractions\Enum;
 
-class MessageStatus extends Enum {
+class MessageDeliveryState extends Enum {
     public const PENDING = "pending";
     public const SENT = "sent";
     public const DELIVERED = "delivered";

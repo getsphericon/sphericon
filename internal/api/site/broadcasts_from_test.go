@@ -108,7 +108,7 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 	require.Contains(t, details, "/content/fromEmail")
 	assert.Contains(t, details["/content/fromEmail"][0], "hello@lost.acme.com")
 	row := env.Unscoped.Broadcast.GetX(ctx, id)
-	assert.Equal(t, broadcast.StatusDraft, row.Status)
+	assert.Equal(t, broadcast.SendStateDraft, row.SendState)
 }
 
 // Send arms a Broadcast as Schedule does (ADR 0233): a Send route that cannot send is refused (it
@@ -132,6 +132,6 @@ func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	testhelper.SiteRefusal(t, blank, http.StatusBadRequest, "the SMS with nothing to send")
 	emailRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	smsRow := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSmsBlankDraftID)
-	assert.Equal(t, broadcast.StatusDraft, emailRow.Status)
-	assert.Equal(t, broadcast.StatusDraft, smsRow.Status)
+	assert.Equal(t, broadcast.SendStateDraft, emailRow.SendState)
+	assert.Equal(t, broadcast.SendStateDraft, smsRow.SendState)
 }

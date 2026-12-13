@@ -27,7 +27,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}")
+              super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}")
             end
 
             # List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
@@ -74,8 +74,22 @@ module Sphericon
               # Most items on the page: 25 when absent, at most 100; a larger limit is refused
               attr_accessor :limit
 
-              # Only Enrollments in this status
-              attr_accessor :status
+              # Only Enrollments in this progress state
+              attr_accessor :progress_state
+
+              # Maps the query parameters names to their encoded names for the URI template parsing.
+              # @param original_name The original query parameter name in the class.
+              # @return a string
+              def get_query_parameter(original_name)
+                raise StandardError, "original_name cannot be null" if original_name.nil?
+
+                case original_name
+                when "progress_state"
+                  "progressState"
+                else
+                  original_name
+                end
+              end
             end
           end
         end

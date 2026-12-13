@@ -102,7 +102,7 @@ func (env *TestEnv) PlaceRecipient(ctx context.Context, broadcastID, contactID i
 		SetIdempotencyKey(parked.IdempotencyKey).
 		SetChannel(parked.Channel).
 		SetDestination(parked.Destination).
-		SetStatus(parked.Status).
+		SetDeliveryState(parked.DeliveryState).
 		SetNillableContactID(parked.ContactID).
 		SetClaimedAt(parked.ClaimedAt).
 		SetCreatedAt(parked.CreatedAt).

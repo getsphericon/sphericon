@@ -131,7 +131,7 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	require.NoError(t, err)
 	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
 
-	require.Equal(t, siteapi.ContactImportStateDone, done.State)
+	require.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Equal(t, customfield.TypeString, types["plan"])
 	assert.Equal(t, customfield.TypeNumber, types["courses_completed"])
 	assert.Equal(t, customfield.TypeBool, types["is_trial"])
@@ -265,7 +265,7 @@ func TestAnExportsDateColumnsSaveUnchanged(t *testing.T) {
 	require.NoError(t, err)
 	types := lo.SliceToMap(fields, func(f *ent.CustomField) (string, customfield.Type) { return f.Key, f.Type })
 
-	assert.Equal(t, siteapi.ContactImportStateDone, done.State)
+	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Zero(t, done.ReportRows, "no value is dropped")
 	assert.Equal(t, map[string]customfield.Type{"seen_at": customfield.TypeDatetime, "met_on": customfield.TypeDatetime}, types)
 	require.NotNil(t, ann)

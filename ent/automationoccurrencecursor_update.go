@@ -35,30 +35,30 @@ func (_u *AutomationOccurrenceCursorUpdate) SetUpdatedAt(v time.Time) *Automatio
 	return _u
 }
 
-// SetSpanStart sets the "span_start" field.
-func (_u *AutomationOccurrenceCursorUpdate) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpdate {
-	_u.mutation.SetSpanStart(v)
+// SetSpanStartedAt sets the "span_started_at" field.
+func (_u *AutomationOccurrenceCursorUpdate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpdate {
+	_u.mutation.SetSpanStartedAt(v)
 	return _u
 }
 
-// SetNillableSpanStart sets the "span_start" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableSpanStart(v *time.Time) *AutomationOccurrenceCursorUpdate {
+// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
+func (_u *AutomationOccurrenceCursorUpdate) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
 	if v != nil {
-		_u.SetSpanStart(*v)
+		_u.SetSpanStartedAt(*v)
 	}
 	return _u
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (_u *AutomationOccurrenceCursorUpdate) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorUpdate {
-	_u.mutation.SetDecidedThrough(v)
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (_u *AutomationOccurrenceCursorUpdate) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpdate {
+	_u.mutation.SetDecidedThroughAt(v)
 	return _u
 }
 
-// SetNillableDecidedThrough sets the "decided_through" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableDecidedThrough(v *time.Time) *AutomationOccurrenceCursorUpdate {
+// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
+func (_u *AutomationOccurrenceCursorUpdate) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
 	if v != nil {
-		_u.SetDecidedThrough(*v)
+		_u.SetDecidedThroughAt(*v)
 	}
 	return _u
 }
@@ -176,11 +176,11 @@ func (_u *AutomationOccurrenceCursorUpdate) sqlSave(ctx context.Context) (_node 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.SpanStart(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSpanStart, field.TypeTime, value)
+	if value, ok := _u.mutation.SpanStartedAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.DecidedThrough(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldDecidedThrough, field.TypeTime, value)
+	if value, ok := _u.mutation.DecidedThroughAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldDecidedThroughAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.WorkspaceZone(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldWorkspaceZone, field.TypeString, value)
@@ -222,30 +222,30 @@ func (_u *AutomationOccurrenceCursorUpdateOne) SetUpdatedAt(v time.Time) *Automa
 	return _u
 }
 
-// SetSpanStart sets the "span_start" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetSpanStart(v time.Time) *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.SetSpanStart(v)
+// SetSpanStartedAt sets the "span_started_at" field.
+func (_u *AutomationOccurrenceCursorUpdateOne) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
+	_u.mutation.SetSpanStartedAt(v)
 	return _u
 }
 
-// SetNillableSpanStart sets the "span_start" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableSpanStart(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
+// SetNillableSpanStartedAt sets the "span_started_at" field if the given value is not nil.
+func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableSpanStartedAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
 	if v != nil {
-		_u.SetSpanStart(*v)
+		_u.SetSpanStartedAt(*v)
 	}
 	return _u
 }
 
-// SetDecidedThrough sets the "decided_through" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetDecidedThrough(v time.Time) *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.SetDecidedThrough(v)
+// SetDecidedThroughAt sets the "decided_through_at" field.
+func (_u *AutomationOccurrenceCursorUpdateOne) SetDecidedThroughAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
+	_u.mutation.SetDecidedThroughAt(v)
 	return _u
 }
 
-// SetNillableDecidedThrough sets the "decided_through" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableDecidedThrough(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
+// SetNillableDecidedThroughAt sets the "decided_through_at" field if the given value is not nil.
+func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableDecidedThroughAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
 	if v != nil {
-		_u.SetDecidedThrough(*v)
+		_u.SetDecidedThroughAt(*v)
 	}
 	return _u
 }
@@ -393,11 +393,11 @@ func (_u *AutomationOccurrenceCursorUpdateOne) sqlSave(ctx context.Context) (_no
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.SpanStart(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSpanStart, field.TypeTime, value)
+	if value, ok := _u.mutation.SpanStartedAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.DecidedThrough(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldDecidedThrough, field.TypeTime, value)
+	if value, ok := _u.mutation.DecidedThroughAt(); ok {
+		_spec.SetField(automationoccurrencecursor.FieldDecidedThroughAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.WorkspaceZone(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldWorkspaceZone, field.TypeString, value)

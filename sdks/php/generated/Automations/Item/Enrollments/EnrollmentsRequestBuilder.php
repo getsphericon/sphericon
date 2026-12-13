@@ -34,7 +34,7 @@ class EnrollmentsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {

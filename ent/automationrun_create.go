@@ -83,16 +83,16 @@ func (_c *AutomationRunCreate) SetVersionID(v int64) *AutomationRunCreate {
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *AutomationRunCreate) SetStatus(v automationrun.Status) *AutomationRunCreate {
-	_c.mutation.SetStatus(v)
+// SetProgressState sets the "progress_state" field.
+func (_c *AutomationRunCreate) SetProgressState(v automationrun.ProgressState) *AutomationRunCreate {
+	_c.mutation.SetProgressState(v)
 	return _c
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *AutomationRunCreate) SetNillableStatus(v *automationrun.Status) *AutomationRunCreate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableProgressState(v *automationrun.ProgressState) *AutomationRunCreate {
 	if v != nil {
-		_c.SetStatus(*v)
+		_c.SetProgressState(*v)
 	}
 	return _c
 }
@@ -400,9 +400,9 @@ func (_c *AutomationRunCreate) defaults() {
 		v := automationrun.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := automationrun.DefaultStatus
-		_c.mutation.SetStatus(v)
+	if _, ok := _c.mutation.ProgressState(); !ok {
+		v := automationrun.DefaultProgressState
+		_c.mutation.SetProgressState(v)
 	}
 	if _, ok := _c.mutation.BeganAt(); !ok {
 		v := automationrun.DefaultBeganAt()
@@ -434,12 +434,12 @@ func (_c *AutomationRunCreate) check() error {
 	if _, ok := _c.mutation.VersionID(); !ok {
 		return &ValidationError{Name: "version_id", err: errors.New(`ent: missing required field "AutomationRun.version_id"`)}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "AutomationRun.status"`)}
+	if _, ok := _c.mutation.ProgressState(); !ok {
+		return &ValidationError{Name: "progress_state", err: errors.New(`ent: missing required field "AutomationRun.progress_state"`)}
 	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := automationrun.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.status": %w`, err)}
+	if v, ok := _c.mutation.ProgressState(); ok {
+		if err := automationrun.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "AutomationRun.progress_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.BeganAt(); !ok {
@@ -514,9 +514,9 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(automationrun.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
+	if value, ok := _c.mutation.ProgressState(); ok {
+		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
+		_node.ProgressState = value
 	}
 	if value, ok := _c.mutation.BeganAt(); ok {
 		_spec.SetField(automationrun.FieldBeganAt, field.TypeTime, value)
@@ -759,15 +759,15 @@ func (u *AutomationRunUpsert) UpdateContactID() *AutomationRunUpsert {
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationRunUpsert) SetStatus(v automationrun.Status) *AutomationRunUpsert {
-	u.Set(automationrun.FieldStatus, v)
+// SetProgressState sets the "progress_state" field.
+func (u *AutomationRunUpsert) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsert {
+	u.Set(automationrun.FieldProgressState, v)
 	return u
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationRunUpsert) UpdateStatus() *AutomationRunUpsert {
-	u.SetExcluded(automationrun.FieldStatus)
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateProgressState() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldProgressState)
 	return u
 }
 
@@ -1036,17 +1036,17 @@ func (u *AutomationRunUpsertOne) UpdateContactID() *AutomationRunUpsertOne {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationRunUpsertOne) SetStatus(v automationrun.Status) *AutomationRunUpsertOne {
+// SetProgressState sets the "progress_state" field.
+func (u *AutomationRunUpsertOne) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetStatus(v)
+		s.SetProgressState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationRunUpsertOne) UpdateStatus() *AutomationRunUpsertOne {
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateProgressState() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateStatus()
+		s.UpdateProgressState()
 	})
 }
 
@@ -1506,17 +1506,17 @@ func (u *AutomationRunUpsertBulk) UpdateContactID() *AutomationRunUpsertBulk {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationRunUpsertBulk) SetStatus(v automationrun.Status) *AutomationRunUpsertBulk {
+// SetProgressState sets the "progress_state" field.
+func (u *AutomationRunUpsertBulk) SetProgressState(v automationrun.ProgressState) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetStatus(v)
+		s.SetProgressState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationRunUpsertBulk) UpdateStatus() *AutomationRunUpsertBulk {
+// UpdateProgressState sets the "progress_state" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateProgressState() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateStatus()
+		s.UpdateProgressState()
 	})
 }
 

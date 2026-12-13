@@ -133,7 +133,7 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 			assert.Contains(t, sent[0].Text, c.prints)
 			status := statusOf(t, f.env, runID)
 			assert.Equal(t, c.dropped, record.HTTPDropped)
-			assert.Equal(t, automationrun.StatusCompleted, status, "a dropped body moves the Enrollment on all the same")
+			assert.Equal(t, automationrun.ProgressStateCompleted, status, "a dropped body moves the Enrollment on all the same")
 		})
 	}
 }
@@ -221,7 +221,7 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 
 			afterTheEnd := f.record(t, runID, f.call)
 			status := statusOf(t, f.env, runID)
-			assert.Equal(t, automationrun.StatusCompleted, status)
+			assert.Equal(t, automationrun.ProgressStateCompleted, status)
 			assert.Equal(t, int32(http.StatusOK), lo.FromPtr(whileRunning.HTTPStatus), "kept while it runs")
 			assert.Nil(t, afterTheEnd.HTTPStatus, "the status is cleared when it ends")
 			assert.Nil(t, afterTheEnd.HTTPBody, "the body is cleared when it ends")
@@ -241,7 +241,7 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 
 	record := f.record(t, runID, f.call)
 	status := statusOf(t, f.env, runID)
-	assert.Equal(t, automationrun.StatusCompleted, status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, status)
 	assert.Nil(t, record.HTTPStatus)
 	assert.Nil(t, record.HTTPBody)
 }

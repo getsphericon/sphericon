@@ -81,10 +81,10 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         deserializerMap.put("ownershipRecord", (n) -> { this.setOwnershipRecord(n.getObjectValue(DnsRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("reason", (n) -> { this.setReason(n.getEnumValue(TrackingReason::forValue)); });
         deserializerMap.put("record", (n) -> { this.setRecord(n.getObjectValue(CnameRecord::createFromDiscriminatorValue)); });
-        deserializerMap.put("role", (n) -> { this.setRole(n.getEnumValue(TrackingDomainRole::forValue)); });
+        deserializerMap.put("rotationState", (n) -> { this.setRotationState(n.getEnumValue(TrackingDomainRotationState::forValue)); });
         deserializerMap.put("servedAt", (n) -> { this.setServedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
-        deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(TrackingState::forValue)); });
-        deserializerMap.put("stateChangedAt", (n) -> { this.setStateChangedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("servingState", (n) -> { this.setServingState(n.getEnumValue(TrackingDomainServingState::forValue)); });
+        deserializerMap.put("servingStateChangedAt", (n) -> { this.setServingStateChangedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -137,12 +137,12 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("record");
     }
     /**
-     * Gets the role property value. What the host does for the Workspace
-     * @return a {@link TrackingDomainRole}
+     * Gets the rotationState property value. What the host does for the Workspace
+     * @return a {@link TrackingDomainRotationState}
      */
     @jakarta.annotation.Nullable
-    public TrackingDomainRole getRole() {
-        return this.backingStore.get("role");
+    public TrackingDomainRotationState getRotationState() {
+        return this.backingStore.get("rotationState");
     }
     /**
      * Gets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
@@ -153,20 +153,20 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("servedAt");
     }
     /**
-     * Gets the state property value. Where the host&apos;s verification stands
-     * @return a {@link TrackingState}
+     * Gets the servingState property value. Where the host is on its way to serving
+     * @return a {@link TrackingDomainServingState}
      */
     @jakarta.annotation.Nullable
-    public TrackingState getState() {
-        return this.backingStore.get("state");
+    public TrackingDomainServingState getServingState() {
+        return this.backingStore.get("servingState");
     }
     /**
-     * Gets the stateChangedAt property value. When the state most recently changed (null = never)
+     * Gets the servingStateChangedAt property value. When the serving state most recently changed (null = never)
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
-    public Timestamp getStateChangedAt() {
-        return this.backingStore.get("stateChangedAt");
+    public Timestamp getServingStateChangedAt() {
+        return this.backingStore.get("servingStateChangedAt");
     }
     /**
      * Gets the updatedAt property value. Last update timestamp
@@ -189,10 +189,10 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         writer.writeObjectValue("ownershipRecord", this.getOwnershipRecord());
         writer.writeEnumValue("reason", this.getReason());
         writer.writeObjectValue("record", this.getRecord());
-        writer.writeEnumValue("role", this.getRole());
+        writer.writeEnumValue("rotationState", this.getRotationState());
         writer.writeObjectValue("servedAt", this.getServedAt());
-        writer.writeEnumValue("state", this.getState());
-        writer.writeObjectValue("stateChangedAt", this.getStateChangedAt());
+        writer.writeEnumValue("servingState", this.getServingState());
+        writer.writeObjectValue("servingStateChangedAt", this.getServingStateChangedAt());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -261,11 +261,11 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         this.backingStore.set("record", value);
     }
     /**
-     * Sets the role property value. What the host does for the Workspace
-     * @param value Value to set for the role property.
+     * Sets the rotationState property value. What the host does for the Workspace
+     * @param value Value to set for the rotationState property.
      */
-    public void setRole(@jakarta.annotation.Nullable final TrackingDomainRole value) {
-        this.backingStore.set("role", value);
+    public void setRotationState(@jakarta.annotation.Nullable final TrackingDomainRotationState value) {
+        this.backingStore.set("rotationState", value);
     }
     /**
      * Sets the servedAt property value. When the host first served (null = never): only a host that served is retired rather than deleted
@@ -275,18 +275,18 @@ public class TrackingDomainResource implements AdditionalDataHolder, BackedModel
         this.backingStore.set("servedAt", value);
     }
     /**
-     * Sets the state property value. Where the host&apos;s verification stands
-     * @param value Value to set for the state property.
+     * Sets the servingState property value. Where the host is on its way to serving
+     * @param value Value to set for the servingState property.
      */
-    public void setState(@jakarta.annotation.Nullable final TrackingState value) {
-        this.backingStore.set("state", value);
+    public void setServingState(@jakarta.annotation.Nullable final TrackingDomainServingState value) {
+        this.backingStore.set("servingState", value);
     }
     /**
-     * Sets the stateChangedAt property value. When the state most recently changed (null = never)
-     * @param value Value to set for the stateChangedAt property.
+     * Sets the servingStateChangedAt property value. When the serving state most recently changed (null = never)
+     * @param value Value to set for the servingStateChangedAt property.
      */
-    public void setStateChangedAt(@jakarta.annotation.Nullable final Timestamp value) {
-        this.backingStore.set("stateChangedAt", value);
+    public void setServingStateChangedAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("servingStateChangedAt", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

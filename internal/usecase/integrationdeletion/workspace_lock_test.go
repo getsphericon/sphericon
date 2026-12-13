@@ -31,7 +31,7 @@ func TestADeleteOfAnIntegrationQueuedFirstRefusesTheScheduleThroughIt(t *testing
 	require.NoError(t, errs["delete"])
 	require.ErrorIs(t, errs["schedule"], outboundmessages.ErrRouteHeld)
 	b := r.broadcast(t)
-	assert.Equal(t, broadcast.StatusDraft, b.Status)
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 }
 
 func TestAScheduleQueuedFirstRefusesTheDeleteOfTheIntegrationItSendsThrough(t *testing.T) {
@@ -44,7 +44,7 @@ func TestAScheduleQueuedFirstRefusesTheDeleteOfTheIntegrationItSendsThrough(t *t
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
 	assert.Equal(t, []liveuse.User{{Kind: liveuse.Broadcast, ID: b.ID, Name: b.Name}}, used.Users)
-	assert.Equal(t, broadcast.StatusScheduled, b.Status)
+	assert.Equal(t, broadcast.SendStateScheduled, b.SendState)
 }
 
 // integrationRace is a draft Broadcast that sends through an Integration, with a writer that

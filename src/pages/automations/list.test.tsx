@@ -133,7 +133,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...NURTURE, status: 'active' })
+      return HttpResponse.json({ ...NURTURE, activityState: 'active' })
     }),
   )
 
@@ -184,7 +184,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
     handleSiteAutomationsGet({ body: NURTURE }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...NURTURE, status: 'active' })
+      return HttpResponse.json({ ...NURTURE, activityState: 'active' })
     }),
   )
 

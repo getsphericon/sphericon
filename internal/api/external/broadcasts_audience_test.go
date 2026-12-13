@@ -231,5 +231,5 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 
 	require.NoError(t, getErr)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "audience cannot be counted")
-	assert.Equal(t, externalapi.BroadcastStatusDraft, after.Status)
+	assert.Equal(t, externalapi.BroadcastSendStateDraft, after.SendState)
 }

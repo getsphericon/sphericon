@@ -174,16 +174,16 @@ func (_c *OutboundMessageCreate) SetNillableProviderMessageID(v *string) *Outbou
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *OutboundMessageCreate) SetStatus(v outboundmessage.Status) *OutboundMessageCreate {
-	_c.mutation.SetStatus(v)
+// SetDeliveryState sets the "delivery_state" field.
+func (_c *OutboundMessageCreate) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageCreate {
+	_c.mutation.SetDeliveryState(v)
 	return _c
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableStatus(v *outboundmessage.Status) *OutboundMessageCreate {
+// SetNillableDeliveryState sets the "delivery_state" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableDeliveryState(v *outboundmessage.DeliveryState) *OutboundMessageCreate {
 	if v != nil {
-		_c.SetStatus(*v)
+		_c.SetDeliveryState(*v)
 	}
 	return _c
 }
@@ -722,9 +722,9 @@ func (_c *OutboundMessageCreate) defaults() {
 		v := outboundmessage.DefaultChannel
 		_c.mutation.SetChannel(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := outboundmessage.DefaultStatus
-		_c.mutation.SetStatus(v)
+	if _, ok := _c.mutation.DeliveryState(); !ok {
+		v := outboundmessage.DefaultDeliveryState
+		_c.mutation.SetDeliveryState(v)
 	}
 	if _, ok := _c.mutation.WindowZones(); !ok {
 		v := outboundmessage.DefaultWindowZones
@@ -784,12 +784,12 @@ func (_c *OutboundMessageCreate) check() error {
 			return &ValidationError{Name: "sending_source", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.sending_source": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "OutboundMessage.status"`)}
+	if _, ok := _c.mutation.DeliveryState(); !ok {
+		return &ValidationError{Name: "delivery_state", err: errors.New(`ent: missing required field "OutboundMessage.delivery_state"`)}
 	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := outboundmessage.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.status": %w`, err)}
+	if v, ok := _c.mutation.DeliveryState(); ok {
+		if err := outboundmessage.DeliveryStateValidator(v); err != nil {
+			return &ValidationError{Name: "delivery_state", err: fmt.Errorf(`ent: validator failed for field "OutboundMessage.delivery_state": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.SkippedReason(); ok {
@@ -895,9 +895,9 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldProviderMessageID, field.TypeString, value)
 		_node.ProviderMessageID = &value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(outboundmessage.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
+	if value, ok := _c.mutation.DeliveryState(); ok {
+		_spec.SetField(outboundmessage.FieldDeliveryState, field.TypeEnum, value)
+		_node.DeliveryState = value
 	}
 	if value, ok := _c.mutation.SkippedReason(); ok {
 		_spec.SetField(outboundmessage.FieldSkippedReason, field.TypeEnum, value)
@@ -1356,15 +1356,15 @@ func (u *OutboundMessageUpsert) ClearProviderMessageID() *OutboundMessageUpsert 
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *OutboundMessageUpsert) SetStatus(v outboundmessage.Status) *OutboundMessageUpsert {
-	u.Set(outboundmessage.FieldStatus, v)
+// SetDeliveryState sets the "delivery_state" field.
+func (u *OutboundMessageUpsert) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldDeliveryState, v)
 	return u
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *OutboundMessageUpsert) UpdateStatus() *OutboundMessageUpsert {
-	u.SetExcluded(outboundmessage.FieldStatus)
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateDeliveryState() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldDeliveryState)
 	return u
 }
 
@@ -2005,17 +2005,17 @@ func (u *OutboundMessageUpsertOne) ClearProviderMessageID() *OutboundMessageUpse
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *OutboundMessageUpsertOne) SetStatus(v outboundmessage.Status) *OutboundMessageUpsertOne {
+// SetDeliveryState sets the "delivery_state" field.
+func (u *OutboundMessageUpsertOne) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetStatus(v)
+		s.SetDeliveryState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *OutboundMessageUpsertOne) UpdateStatus() *OutboundMessageUpsertOne {
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateDeliveryState() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateStatus()
+		s.UpdateDeliveryState()
 	})
 }
 
@@ -2890,17 +2890,17 @@ func (u *OutboundMessageUpsertBulk) ClearProviderMessageID() *OutboundMessageUps
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *OutboundMessageUpsertBulk) SetStatus(v outboundmessage.Status) *OutboundMessageUpsertBulk {
+// SetDeliveryState sets the "delivery_state" field.
+func (u *OutboundMessageUpsertBulk) SetDeliveryState(v outboundmessage.DeliveryState) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetStatus(v)
+		s.SetDeliveryState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *OutboundMessageUpsertBulk) UpdateStatus() *OutboundMessageUpsertBulk {
+// UpdateDeliveryState sets the "delivery_state" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateDeliveryState() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateStatus()
+		s.UpdateDeliveryState()
 	})
 }
 

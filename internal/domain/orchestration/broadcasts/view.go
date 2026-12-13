@@ -109,7 +109,7 @@ func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (V
 // read builds the view of the one Broadcast b as its own read shows it: its figures, its Progress,
 // its machine opens, what it earned, its split by Mailbox provider and, on a draft, its lint.
 func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
-	if b.Status == broadcast.StatusDraft {
+	if b.SendState == broadcast.SendStateDraft {
 		return v.draft(ctx, s, b)
 	}
 	view, err := v.detailed(ctx, s, b)

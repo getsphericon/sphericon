@@ -225,7 +225,7 @@ func setUpStaffInvitationSecrets(t *testing.T, env *testhelper.TestEnv, now time
 		Email: rotationDeliveryEmail, Permissions: []staffapi.StaffPermission{},
 	})
 	require.NoError(t, err)
-	assert.Equal(t, staffapi.StaffInvitationDeliveryStatusQueued, queued.Invitation.DeliveryStatus)
+	assert.Equal(t, staffapi.StaffInvitationDeliveryStateQueued, queued.Invitation.DeliveryState)
 
 	return staffInvitationSecrets{
 		activationID: testhelper.Key(issued.Invitation.ID),

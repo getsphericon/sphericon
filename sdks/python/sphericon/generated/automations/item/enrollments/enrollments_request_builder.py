@@ -15,7 +15,7 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ....models.enrollment_list import EnrollmentList
-    from ....models.enrollment_status import EnrollmentStatus
+    from ....models.enrollment_progress_state import EnrollmentProgressState
     from ....models.problem_details import ProblemDetails
     from .item.with_enrollment_item_request_builder import WithEnrollmentItemRequestBuilder
 
@@ -30,7 +30,7 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,status}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automation%2Did}/enrollments{?cursor,limit,progressState}", path_parameters)
     
     def by_enrollment_id(self,enrollment_id: str) -> WithEnrollmentItemRequestBuilder:
         """
@@ -92,14 +92,30 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         """
         List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
         """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "progress_state":
+                return "progressState"
+            if original_name == "cursor":
+                return "cursor"
+            if original_name == "limit":
+                return "limit"
+            return original_name
+        
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None
 
         # Most items on the page: 25 when absent, at most 100; a larger limit is refused
         limit: Optional[int] = None
 
-        # Only Enrollments in this status
-        status: Optional[EnrollmentStatus] = None
+        # Only Enrollments in this progress state
+        progress_state: Optional[EnrollmentProgressState] = None
 
     
     @dataclass

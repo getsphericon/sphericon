@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
+import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
@@ -17,7 +17,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
-  BroadcastStatus,
+  BroadcastSendState,
   EntityId,
   SiteBroadcastFields,
   SiteBroadcastFigures,
@@ -40,11 +40,11 @@ import { useCancelBroadcast } from './cancelBroadcast.tsx'
 function BroadcastAudience({
   workspaceId,
   segmentId: chosen,
-  status,
+  sendState,
 }: {
   workspaceId: string
   segmentId: EntityId | null
-  status: BroadcastStatus
+  sendState: BroadcastSendState
 }) {
   const { t } = useTranslation()
   const segmentId = chosen ?? ''
@@ -70,7 +70,7 @@ function BroadcastAudience({
           </Badge>
         )}
       </Group>
-      {status !== 'draft' && (
+      {sendState !== 'draft' && (
         <Text size="sm" c="dimmed">
           {t(($) => $.broadcasts.audience.copied)}
         </Text>
@@ -147,7 +147,7 @@ export function BroadcastReportView({
   })
   const path = { workspaceId, id: broadcastId }
   // A scheduled or sending Broadcast is not archived, as in its row's menu.
-  const archivable = broadcast.status !== 'scheduled' && broadcast.status !== 'sending'
+  const archivable = broadcast.sendState !== 'scheduled' && broadcast.sendState !== 'sending'
   const kind = useBroadcastKind(channel)
   const { edit } = broadcastRoutes[channel]
 
@@ -157,7 +157,7 @@ export function BroadcastReportView({
         <Button.Group>
           {/* Only a draft is edited (ADR 0100 keeps an archived one read-only); past it, the page
               shows what the Broadcast sends. */}
-          {broadcast.status === 'draft' && !broadcast.archivedAt ? (
+          {broadcast.sendState === 'draft' && !broadcast.archivedAt ? (
             <EditLink target={{ to: edit, params: { workspaceId, broadcastId } }} />
           ) : (
             preview
@@ -165,7 +165,7 @@ export function BroadcastReportView({
           {/* The menu holds what the row's menu offers besides Edit (docs/standards/ui.md, "Page
               header"): Archive or Restore, undone by each other, and Cancel, which stops a send
               for good, so it is red and never in view. */}
-          {broadcast.status === 'sending' || archivable ? (
+          {broadcast.sendState === 'sending' || archivable ? (
             <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
               {archivable && broadcast.archivedAt ? (
                 <Menu.Item
@@ -185,7 +185,7 @@ export function BroadcastReportView({
                   {t(($) => $.actions.archive)}
                 </Menu.Item>
               ) : null}
-              {broadcast.status === 'sending' ? (
+              {broadcast.sendState === 'sending' ? (
                 <Menu.Item
                   color="red"
                   leftSection={<IconX size={16} />}
@@ -200,7 +200,7 @@ export function BroadcastReportView({
       </PageHeader>
       {/* What the Broadcast is now, its status first; its Channel is in the header. */}
       <Group gap="lg" c="dimmed">
-        <BroadcastStatusBadge status={broadcast.status} />
+        <BroadcastSendStateBadge sendState={broadcast.sendState} />
         {details}
         {broadcast.sentAt && (
           <Text size="sm">
@@ -210,7 +210,7 @@ export function BroadcastReportView({
         <BroadcastAudience
           workspaceId={workspaceId}
           segmentId={broadcast.segmentId}
-          status={broadcast.status}
+          sendState={broadcast.sendState}
         />
       </Group>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
@@ -230,7 +230,7 @@ export function BroadcastReportView({
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
           <BroadcastFigureTable
-            status={broadcast.status}
+            sendState={broadcast.sendState}
             stats={stats}
             channel={figures}
             send={{ broadcastId, channel }}

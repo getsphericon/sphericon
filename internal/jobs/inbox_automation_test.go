@@ -40,7 +40,7 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 
 	env.RunQueuedSteps(t, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)))
 
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	kept := env.Unscoped.CapturedMessage.Query().
 		Where(capturedmessage.Recipient(*liam.Email), capturedmessage.SurfaceEQ(capturedmessage.SurfaceAutomation)).
 		OnlyX(ctx)
@@ -48,6 +48,6 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 	assert.Equal(t, "Hi "+*liam.FirstName, kept.Subject)
 	require.NotNil(t, kept.OutboundMessageID)
 	sent := env.Unscoped.OutboundMessage.GetX(ctx, *kept.OutboundMessageID)
-	assert.Equal(t, outboundmessage.StatusSent, sent.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, sent.DeliveryState)
 	assert.True(t, sent.Captured)
 }

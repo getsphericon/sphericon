@@ -48,7 +48,7 @@ func TestExternalEmailsSend(t *testing.T) {
 			}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSent, res.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, res.DeliveryState)
 	assert.Equal(t, "customer@example.com", res.Destination.Value, "destination normalized")
 	assert.NotEmpty(t, res.ID, "the durable send record id is returned")
 
@@ -128,7 +128,7 @@ func TestExternalEmailsSendSuppressed(t *testing.T) {
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, res.DeliveryState)
 	assert.Empty(t, env.CustomerMail.Messages(), "suppressed destination is not sent to")
 }
 
@@ -145,7 +145,7 @@ func TestExternalEmailsSendIgnoresUnsubscribe(t *testing.T) {
 		Destination: fixtures.UnsubscribeEverythingNoContactDestination,
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSent, res.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, res.DeliveryState)
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.UnsubscribeEverythingNoContactDestination}, recipients)
@@ -211,7 +211,7 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 
 	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, testhelper.Key(sentMessage.ID))
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.StatusSent, rec.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, rec.DeliveryState)
 	assert.Equal(t, outboundmessage.KindTransactional, rec.Kind)
 	assert.Equal(t, fixtures.ContactAliceEmail, rec.Destination)
 	require.NotNil(t, rec.TemplateID)
@@ -243,7 +243,7 @@ func TestExternalEmailsSendIdempotentReplay(t *testing.T) {
 	second := send()
 
 	assert.Equal(t, first.ID, second.ID, "same key replays the same record")
-	assert.Equal(t, externalapi.MessageStatusSent, second.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, second.DeliveryState)
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{"once@example.com"}, recipients, "the email is sent exactly once")
@@ -267,12 +267,12 @@ func TestExternalEmailsSendSuppressedRecordsNoEvent(t *testing.T) {
 		Destination: fixtures.SuppressionGhostBounceDestination,
 	}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("sup-1")})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, res.DeliveryState)
 
 	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination(fixtures.SuppressionGhostBounceDestination)).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.StatusSkipped, rec.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, rec.DeliveryState)
 
 	sent := env.QueuedMatching(t, systemevent.EmailSent, map[string]any{"email": fixtures.SuppressionGhostBounceDestination})
 	assert.Empty(t, sent, "no send happened, so no email.sent")
@@ -290,12 +290,12 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 		TemplateId: templateID(tmpl), Destination: "follow@example.com",
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
-	require.Equal(t, externalapi.MessageStatusSent, sent.Status)
+	require.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
 
 	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sent.ID, read.ID)
-	assert.Equal(t, externalapi.MessageStatusSent, read.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, read.DeliveryState)
 	assert.Equal(t, "follow@example.com", read.Destination.Value)
 	assert.Equal(t, templateID(tmpl), read.TemplateId.Value)
 	assert.False(t, read.SentAt.Null, "the provider accepted it")
@@ -305,13 +305,13 @@ func TestExternalMessagesGetFollowsTheDeliveryOfASend(t *testing.T) {
 	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.ID)).SetDeliveredAt(delivered).Exec(ctx))
 	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusDelivered, read.Status, "its status moved with the delivery")
+	assert.Equal(t, externalapi.MessageDeliveryStateDelivered, read.DeliveryState, "its status moved with the delivery")
 	assert.False(t, read.DeliveredAt.Null)
 
 	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).OutboundMessage().UpdateOneID(testhelper.Key(sent.ID)).SetBouncedAt(delivered).Exec(ctx))
 	read, err = c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusBounced, read.Status, "a bounce is final")
+	assert.Equal(t, externalapi.MessageDeliveryStateBounced, read.DeliveryState, "a bounce is final")
 }
 
 // A suppressed destination answers a skipped Message with the reason.
@@ -327,7 +327,7 @@ func TestExternalMessagesGetReadsASkippedSendWithItsReason(t *testing.T) {
 
 	read, err := c.MessagesGet(ctx, externalapi.MessagesGetParams{ID: sent.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageStatusSkipped, read.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, read.DeliveryState)
 	assert.Equal(t, externalapi.SkippedReasonSuppressed, read.SkippedReason.Value)
 }
 

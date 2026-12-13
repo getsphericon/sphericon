@@ -32,7 +32,7 @@ func TestTheSendingRulesWaitsAndSkipsNeedNoAttention(t *testing.T) {
 		ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()},
 	}))
 	require.NoError(t, acme.AutomationRun().Update().
-		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.StatusEQ(automationrun.StatusActive)).
+		Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
 		SetDeferredSince(time.Now()).SetDeferralCause(deferralcause.FrequencyCap).Exec(ctx))
 	require.NoError(t, acme.OutboundMessage().UpdateOneID(fixtures.OutboundMessageSkippedID).
 		SetSkippedReason(skipreason.FrequencyCap).Exec(ctx))

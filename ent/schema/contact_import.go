@@ -42,7 +42,7 @@ func (ContactImport) Fields() []ent.Field {
 			Immutable(),
 		// uploaded until a mapping is saved, ready to run, running while its job writes the rows,
 		// then done; cancelled and failed end it early. Moved only by the module's machine.
-		field.Enum("state").
+		field.Enum("progress_state").
 			Annotations(Machine()).
 			Values("uploaded", "ready", "running", "cancelled", "failed", "done").
 			Default("uploaded"),
@@ -109,11 +109,11 @@ func (ContactImport) Fields() []ent.Field {
 			Default(0),
 		// When the run began and ended, written by the machine's moves.
 		field.Time("started_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.Time("ended_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When a Member asked the running import to stop; the job reads it between batches.
@@ -148,11 +148,11 @@ func (ContactImport) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "membership_id"),
 		// The imports of a Workspace in a state: the running one, the uploads to expire.
-		index.Fields("workspace_id", "state"),
+		index.Fields("workspace_id", "progress_state"),
 		// One import runs per Workspace at a time (ADR 0138).
 		index.Fields("workspace_id").
 			Unique().
 			StorageKey("contact_imports_one_running").
-			Annotations(entsql.IndexWhere("state = 'running'")),
+			Annotations(entsql.IndexWhere("progress_state = 'running'")),
 	}
 }

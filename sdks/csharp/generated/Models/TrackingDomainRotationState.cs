@@ -5,7 +5,7 @@ namespace Sphericon.Generated.Models
 {
     /// <summary>What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and thesnippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves onlythe links already sent and the snippet already installed on it, until its CNAME leaves the edge</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum TrackingDomainRole
+    public enum TrackingDomainRotationState
     {
         [EnumMember(Value = "current")]
         #pragma warning disable CS1591

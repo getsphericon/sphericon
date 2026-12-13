@@ -36,7 +36,7 @@ public class MessagesItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/messages/{id}", rawUrl);
     }
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @return a {@link MessageResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -45,7 +45,7 @@ public class MessagesItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link MessageResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -58,7 +58,7 @@ public class MessagesItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, MessageResource::createFromDiscriminatorValue);
     }
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -66,7 +66,7 @@ public class MessagesItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Read one Message with its current status. A Message of another Workspace answers 404.
+     * Read one Message with its current delivery state. A Message of another Workspace answers 404.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

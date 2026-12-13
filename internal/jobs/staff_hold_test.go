@@ -80,7 +80,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	ran := env.RunNextStep(t, held)
 	require.True(t, ran)
 	run := env.Unscoped.AutomationRun.GetX(ctx, enrolled.ID)
-	assert.Equal(t, automationrun.StatusActive, run.Status)
+	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
 	firstStep := env.StepIDAt(t, enrolled.ID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
 	firstStepJob := stepJob(t, env, enrolled.ID, 0)

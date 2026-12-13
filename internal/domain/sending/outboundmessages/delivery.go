@@ -140,7 +140,7 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 	if err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		u := s.OutboundMessage().Update().
 			Where(
-				outboundmessage.ID(id), outboundmessage.StatusEQ(outboundmessage.StatusSent),
+				outboundmessage.ID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 				outboundmessage.DeliveredAtIsNil(), outboundmessage.UndeliveredAtIsNil(),
 			)
 		if result == ResultDelivered {

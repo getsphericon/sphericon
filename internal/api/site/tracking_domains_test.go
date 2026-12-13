@@ -41,10 +41,10 @@ func TestSiteTrackingDomainsListsThemCurrentFirstWithTheRecordToPublish(t *testi
 	list := listTrackingDomains(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	hosts := trackingHosts(list)
 	require.Equal(t, []string{fixtures.TrackingDomainGlobexHost, fixtures.TrackingDomainGlobexReplacementHost}, hosts)
-	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, list[0].Role)
-	assert.Equal(t, siteapi.TrackingStateDNSVerified, list[0].State)
+	assert.Equal(t, siteapi.TrackingDomainRotationStateCurrent, list[0].RotationState)
+	assert.Equal(t, siteapi.TrackingDomainServingStateDNSVerified, list[0].ServingState)
 	assert.True(t, list[0].ServedAt.IsNull())
-	assert.Equal(t, siteapi.TrackingDomainRoleReplacement, list[1].Role)
+	assert.Equal(t, siteapi.TrackingDomainRotationStateReplacement, list[1].RotationState)
 
 	rec := list[0].Record
 	assert.Equal(t, siteapi.CnameRecordTypeCNAME, rec.Type)
@@ -68,8 +68,8 @@ func TestSiteTrackingDomainsSetReplacesAHostThatDoesNotServe(t *testing.T) {
 	got, err := setTrackingDomain(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Links.Acme.com")
 	require.NoError(t, err)
 	assert.Equal(t, "links.acme.com", got.Host)
-	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, got.Role)
-	assert.Equal(t, siteapi.TrackingStatePending, got.State)
+	assert.Equal(t, siteapi.TrackingDomainRotationStateCurrent, got.RotationState)
+	assert.Equal(t, siteapi.TrackingDomainServingStatePending, got.ServingState)
 
 	list := listTrackingDomains(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	hosts := trackingHosts(list)
@@ -121,7 +121,7 @@ func TestSiteTrackingDomainsRemovePromotesTheReplacementThenCancelsIt(t *testing
 	list := listTrackingDomains(t, c, testhelper.EID[siteapi.EntityId](fixtures.GlobexID))
 	hosts := trackingHosts(list)
 	require.Equal(t, []string{fixtures.TrackingDomainGlobexReplacementHost}, hosts)
-	assert.Equal(t, siteapi.TrackingDomainRoleCurrent, list[0].Role)
+	assert.Equal(t, siteapi.TrackingDomainRotationStateCurrent, list[0].RotationState)
 
 	err = remove(fixtures.TrackingDomainGlobexReplacementID)
 	require.NoError(t, err)

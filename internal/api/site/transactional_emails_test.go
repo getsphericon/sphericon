@@ -35,17 +35,17 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteTransactionalEmailsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		Search:      siteapi.NewOptString("ETHAN.DATA"),
-		Status:      []siteapi.SiteTransactionalEmailStatus{siteapi.SiteTransactionalEmailStatusSuppressed},
+		WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		Search:        siteapi.NewOptString("ETHAN.DATA"),
+		DeliveryState: []siteapi.SiteTransactionalEmailDeliveryState{siteapi.SiteTransactionalEmailDeliveryStateSuppressed},
 	}
 	res, err := c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
 	emailIDs := lo.Map(res.Items, func(item siteapi.SiteTransactionalEmailResource, _ int) siteapi.EntityId { return item.ID })
 	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.OutboundMessageSkippedID)}, emailIDs)
-	assert.Equal(t, siteapi.SiteTransactionalEmailStatusSuppressed, res.Items[0].Status)
+	assert.Equal(t, siteapi.SiteTransactionalEmailDeliveryStateSuppressed, res.Items[0].DeliveryState)
 	assert.Equal(t, fixtures.OutboundMessageSkippedDestination, res.Items[0].Destination)
-	params.Status = []siteapi.SiteTransactionalEmailStatus{siteapi.SiteTransactionalEmailStatusSent}
+	params.DeliveryState = []siteapi.SiteTransactionalEmailDeliveryState{siteapi.SiteTransactionalEmailDeliveryStateSent}
 	res, err = c.SiteTransactionalEmailsList(t.Context(), params)
 	require.NoError(t, err)
 	assert.Empty(t, res.Items)

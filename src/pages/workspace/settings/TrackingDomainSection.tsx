@@ -24,7 +24,7 @@ import {
 import type {
   SetTrackingDomainInput,
   TrackingDomainResource,
-  TrackingState as TrackingStateValue,
+  TrackingDomainServingState,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
@@ -33,7 +33,7 @@ import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
-const stateColor: Record<TrackingStateValue, string> = {
+const stateColor: Record<TrackingDomainServingState, string> = {
   pending: 'gray',
   dns_verified: 'yellow',
   serving: 'teal',
@@ -42,7 +42,7 @@ const stateColor: Record<TrackingStateValue, string> = {
 // TrackingState shows where a host's verification stands and, when something holds it back, why.
 function TrackingState({ domain }: { domain: TrackingDomainResource }) {
   const { t } = useTranslation()
-  const labels: Record<TrackingStateValue, string> = {
+  const labels: Record<TrackingDomainServingState, string> = {
     pending: t(($) => $.settings.trackingDomain.state.pending),
     dns_verified: t(($) => $.settings.trackingDomain.state.dnsVerified),
     serving: t(($) => $.settings.trackingDomain.state.serving),
@@ -50,8 +50,8 @@ function TrackingState({ domain }: { domain: TrackingDomainResource }) {
   return (
     <Group gap="sm">
       <Text fw={600}>{domain.host}</Text>
-      <Badge color={stateColor[domain.state]} variant="light">
-        {labels[domain.state]}
+      <Badge color={stateColor[domain.servingState]} variant="light">
+        {labels[domain.servingState]}
       </Badge>
     </Group>
   )
@@ -149,9 +149,9 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const replacementTitleId = useId()
   const [changeOpened, { open: openChange, close: closeChange }] = useDisclosure(false)
   const domains = useSuspenseQuery(siteTrackingDomainsListOptions({ path: { workspaceId } })).data
-  const current = domains.find((domain) => domain.role === 'current')
-  const replacement = domains.find((domain) => domain.role === 'replacement')
-  const retired = domains.filter((domain) => domain.role === 'retired')
+  const current = domains.find((domain) => domain.rotationState === 'current')
+  const replacement = domains.find((domain) => domain.rotationState === 'replacement')
+  const retired = domains.filter((domain) => domain.rotationState === 'retired')
 
   const verifyMutation = useResourceMutation({
     mutation: siteTrackingDomainsVerifyMutation(),
@@ -177,7 +177,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   // A current host that served (and is still verified) is retired, so the links sent on it keep
   // working; one that never served is deleted. A pending replacement takes its place either way.
   const onRemoveCurrent = (domain: TrackingDomainResource) => {
-    const retires = Boolean(domain.servedAt) && domain.state !== 'pending'
+    const retires = Boolean(domain.servedAt) && domain.servingState !== 'pending'
     const outcome = retires
       ? t(($) => $.settings.trackingDomain.removeRetires, {
           host: domain.host,

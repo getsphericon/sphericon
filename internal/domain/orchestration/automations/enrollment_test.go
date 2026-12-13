@@ -59,7 +59,7 @@ func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
 	require.True(t, enrolled)
 	run, err := s.AutomationRun().Get(ctx, runOf(t, env, fixtures.AutomationWelcomeSeriesID, c.ID))
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusActive, run.Status)
+	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
 
 	again, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
@@ -85,7 +85,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	assert.True(t, exited)
 	run, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusExited, run.Status)
+	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 	assert.Nil(t, run.ResumeAt)
 
 	again, err := env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, c.ID)
@@ -110,10 +110,10 @@ func TestExitEndsOneEnrollmentOfTheAutomation(t *testing.T) {
 	assert.True(t, exited)
 	run, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusExited, run.Status)
+	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 	other, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingLaterID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusActive, other.Status, "another Enrollment of the Automation goes on")
+	assert.Equal(t, automationrun.ProgressStateActive, other.ProgressState, "another Enrollment of the Automation goes on")
 }
 
 // A step job for an Enrollment that has left `active` neither completes nor fails it, and queues
@@ -133,7 +133,7 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 
 	run, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusExited, run.Status)
+	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 	assert.Equal(t, waiting.CurrentStepID, run.CurrentStepID)
 	assert.Nil(t, run.FailureKind)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
@@ -167,7 +167,7 @@ func TestAStepJobForAnotherStepLeavesTheEnrollmentWhereItStands(t *testing.T) {
 
 	after, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
-	assert.Equal(t, automationrun.StatusActive, after.Status)
+	assert.Equal(t, automationrun.ProgressStateActive, after.ProgressState)
 	assert.Equal(t, before.CurrentStepID, after.CurrentStepID)
 	assert.Equal(t, before.ResumeAt, after.ResumeAt)
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())

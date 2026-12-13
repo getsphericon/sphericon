@@ -115,10 +115,10 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>What the host does for the Workspace</summary>
-        public global::Sphericon.Generated.Models.TrackingDomainRole? Role
+        public global::Sphericon.Generated.Models.TrackingDomainRotationState? RotationState
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TrackingDomainRole?>("role"); }
-            set { BackingStore?.Set("role", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TrackingDomainRotationState?>("rotationState"); }
+            set { BackingStore?.Set("rotationState", value); }
         }
         /// <summary>When the host first served (null = never): only a host that served is retired rather than deleted</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -136,26 +136,26 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("servedAt", value); }
         }
 #endif
-        /// <summary>Where the host&apos;s verification stands</summary>
-        public global::Sphericon.Generated.Models.TrackingState? State
+        /// <summary>Where the host is on its way to serving</summary>
+        public global::Sphericon.Generated.Models.TrackingDomainServingState? ServingState
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TrackingState?>("state"); }
-            set { BackingStore?.Set("state", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TrackingDomainServingState?>("servingState"); }
+            set { BackingStore?.Set("servingState", value); }
         }
-        /// <summary>When the state most recently changed (null = never)</summary>
+        /// <summary>When the serving state most recently changed (null = never)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.Timestamp? StateChangedAt
+        public global::Sphericon.Generated.Models.Timestamp? ServingStateChangedAt
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("stateChangedAt"); }
-            set { BackingStore?.Set("stateChangedAt", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("servingStateChangedAt"); }
+            set { BackingStore?.Set("servingStateChangedAt", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.Timestamp StateChangedAt
+        public global::Sphericon.Generated.Models.Timestamp ServingStateChangedAt
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("stateChangedAt"); }
-            set { BackingStore?.Set("stateChangedAt", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("servingStateChangedAt"); }
+            set { BackingStore?.Set("servingStateChangedAt", value); }
         }
 #endif
         /// <summary>Last update timestamp</summary>
@@ -197,10 +197,10 @@ namespace Sphericon.Generated.Models
                 { "ownershipRecord", n => { OwnershipRecord = n.GetObjectValue<global::Sphericon.Generated.Models.DnsRecord>(global::Sphericon.Generated.Models.DnsRecord.CreateFromDiscriminatorValue); } },
                 { "reason", n => { Reason = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingReason>(); } },
                 { "record", n => { Record = n.GetObjectValue<global::Sphericon.Generated.Models.CnameRecord>(global::Sphericon.Generated.Models.CnameRecord.CreateFromDiscriminatorValue); } },
-                { "role", n => { Role = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingDomainRole>(); } },
+                { "rotationState", n => { RotationState = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingDomainRotationState>(); } },
                 { "servedAt", n => { ServedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
-                { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingState>(); } },
-                { "stateChangedAt", n => { StateChangedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "servingState", n => { ServingState = n.GetEnumValue<global::Sphericon.Generated.Models.TrackingDomainServingState>(); } },
+                { "servingStateChangedAt", n => { ServingStateChangedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -218,10 +218,10 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.DnsRecord>("ownershipRecord", OwnershipRecord);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingReason>("reason", Reason);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CnameRecord>("record", Record);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingDomainRole>("role", Role);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingDomainRotationState>("rotationState", RotationState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("servedAt", ServedAt);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingState>("state", State);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("stateChangedAt", StateChangedAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TrackingDomainServingState>("servingState", ServingState);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("servingStateChangedAt", ServingStateChangedAt);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

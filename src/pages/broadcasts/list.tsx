@@ -5,7 +5,7 @@ import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@t
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
+import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -16,7 +16,7 @@ import {
   siteBroadcastsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
-import { zBroadcastChannel, zBroadcastStatus } from '../../generated/site/zod.gen.ts'
+import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -79,8 +79,8 @@ export function BroadcastsListPage() {
                 }))}
               />
               <DataGrid.SelectFilter
-                column="status"
-                data={zBroadcastStatus.options.map((value) => ({
+                column="sendState"
+                data={zBroadcastSendState.options.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.status[value]),
                 }))}
@@ -108,14 +108,14 @@ export function BroadcastsListPage() {
             cell: ({ row }) => t(($) => $.broadcasts.channels[row.original.channel]),
           },
           {
-            accessorKey: 'status',
+            accessorKey: 'sendState',
             header: t(($) => $.broadcasts.statusLabel),
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
               <Group gap="xs">
-                <BroadcastStatusBadge status={record.status} />
+                <BroadcastSendStateBadge sendState={record.sendState} />
                 {record.holdReason && <BroadcastHoldBadge />}
-                {record.status === 'cancelled' && (
+                {record.sendState === 'cancelled' && (
                   <Text size="sm" c="dimmed">
                     {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}
                   </Text>
@@ -152,13 +152,13 @@ export function BroadcastsListPage() {
                 </MenuItemLink>
                 <MenuItemLink
                   leftSection={<IconPencil size={16} />}
-                  disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
+                  disabled={record.sendState !== 'draft' || Boolean(record.archivedAt)}
                   to={broadcastRoutes[record.channel].edit}
                   params={{ workspaceId, broadcastId: record.id }}
                 >
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
-                {record.status === 'sending' && (
+                {record.sendState === 'sending' && (
                   <Menu.Item
                     leftSection={<IconX size={16} />}
                     color="red"
@@ -167,8 +167,8 @@ export function BroadcastsListPage() {
                     {t(($) => $.broadcasts.cancel.action)}
                   </Menu.Item>
                 )}
-                {record.status !== 'scheduled' &&
-                  record.status !== 'sending' &&
+                {record.sendState !== 'scheduled' &&
+                  record.sendState !== 'sending' &&
                   (record.archivedAt ? (
                     <Menu.Item
                       leftSection={<IconArchiveOff size={16} />}

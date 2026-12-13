@@ -152,8 +152,8 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	answer := res.Text
 	assert.Contains(t, answer, "HTTP 409 Conflict")
 	assert.Contains(t, answer, `"postal_address_required"`)
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status
-	assert.Equal(t, broadcast.StatusDraft, status)
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState
+	assert.Equal(t, broadcast.SendStateDraft, status)
 }
 
 func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
@@ -168,7 +168,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	assert.Contains(t, res.Text, "mcp:send")
 	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusDraft, b.Status, "the refused call changed nothing")
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState, "the refused call changed nothing")
 
 	// mcp:send without the /api scope: passes the MCP lock, refused by /api.
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend))
@@ -183,13 +183,13 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusScheduled, b.Status)
+	assert.Equal(t, broadcast.SendStateScheduled, b.SendState)
 
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, broadcast.StatusDraft, b.Status)
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 }
 
 // Publishing an Automation or a Rule is send-class (ADR 0065): the publish scope alone is refused
@@ -240,10 +240,10 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 
 	assert.Contains(t, toolNames(listed), "broadcasts_cancel")
 	require.False(t, res.IsError, res.Text)
-	assert.Contains(t, res.Text, `"status":"cancelled"`)
+	assert.Contains(t, res.Text, `"sendState":"cancelled"`)
 	assert.Contains(t, res.Text, `"unsent":0`)
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).Status
-	assert.Equal(t, broadcast.StatusCancelled, status)
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).SendState
+	assert.Equal(t, broadcast.SendStateCancelled, status)
 }
 
 // Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an

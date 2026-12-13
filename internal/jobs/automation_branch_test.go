@@ -151,7 +151,7 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 			assert.Equal(t, tc.outcomes, rec.PathOutcomes)
 			afterRec := recordOf(t, env, runID, after.ID)
 			assert.NotNil(t, afterRec.LeftAt, "the Step after the Branch ran")
-			assert.Equal(t, automationrun.StatusCompleted, run.Status)
+			assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
 		})
 	}
 }

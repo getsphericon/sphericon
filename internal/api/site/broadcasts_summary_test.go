@@ -67,16 +67,16 @@ func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 			Revision: review.Revision, ScheduledAt: testhelper.SiteLocal(time.Now().Add(24 * time.Hour)),
 		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "schedule %d", id)
-		assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status, "broadcast %d", id)
+		assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState, "broadcast %d", id)
 		assert.True(t, scheduled.Recipients.Set, "schedule of %d counts its recipients", id)
 
 		sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: scheduled.Revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "send %d", id)
-		assert.Equal(t, siteapi.BroadcastStatusSending, sent.Status, "broadcast %d", id)
+		assert.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState, "broadcast %d", id)
 
 		cancelled, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "cancel %d", id)
-		assert.Equal(t, siteapi.BroadcastStatusCancelled, cancelled.Status, "broadcast %d", id)
+		assert.Equal(t, siteapi.BroadcastSendStateCancelled, cancelled.SendState, "broadcast %d", id)
 		assert.True(t, cancelled.Unsent.Set, "cancel of %d counts the unsent", id)
 
 		archived, err := c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
@@ -86,6 +86,6 @@ func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		restored, err := c.SiteBroadcastsUnarchive(ctx, siteapi.SiteBroadcastsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "unarchive %d", id)
 		assert.True(t, restored.ArchivedAt.Null, "broadcast %d is kept again", id)
-		assert.Equal(t, siteapi.BroadcastStatusCancelled, restored.Status, "broadcast %d keeps its status", id)
+		assert.Equal(t, siteapi.BroadcastSendStateCancelled, restored.SendState, "broadcast %d keeps its status", id)
 	}
 }

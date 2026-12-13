@@ -32,7 +32,7 @@ type Mutation struct {
 	sending_source               *sendingsource.Kind
 	sending_domain               *string
 	provider_message_id          *string
-	status                       *Status
+	delivery_state               *DeliveryState
 	skipped_reason               *skipreason.Reason
 	failure                      *string
 	deferred_since               *time.Time
@@ -420,23 +420,23 @@ func (m *Mutation) ResetProviderMessageID() {
 	delete(m.clearedFields, FieldProviderMessageID)
 }
 
-// SetStatus sets the "status" field.
-func (m *Mutation) SetStatus(o Status) {
-	m.status = &o
+// SetDeliveryState sets the "delivery_state" field.
+func (m *Mutation) SetDeliveryState(os DeliveryState) {
+	m.delivery_state = &os
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *Mutation) Status() (r Status, exists bool) {
-	v := m.status
+// DeliveryState returns the value of the "delivery_state" field in the mutation.
+func (m *Mutation) DeliveryState() (r DeliveryState, exists bool) {
+	v := m.delivery_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *Mutation) ResetStatus() {
-	m.status = nil
+// ResetDeliveryState resets all changes to the "delivery_state" field.
+func (m *Mutation) ResetDeliveryState() {
+	m.delivery_state = nil
 }
 
 // SetSkippedReason sets the "skipped_reason" field.
@@ -1758,8 +1758,8 @@ func (m *Mutation) Fields() []string {
 	if m.provider_message_id != nil {
 		fields = append(fields, FieldProviderMessageID)
 	}
-	if m.status != nil {
-		fields = append(fields, FieldStatus)
+	if m.delivery_state != nil {
+		fields = append(fields, FieldDeliveryState)
 	}
 	if m.skipped_reason != nil {
 		fields = append(fields, FieldSkippedReason)
@@ -1880,8 +1880,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SendingDomain()
 	case FieldProviderMessageID:
 		return m.ProviderMessageID()
-	case FieldStatus:
-		return m.Status()
+	case FieldDeliveryState:
+		return m.DeliveryState()
 	case FieldSkippedReason:
 		return m.SkippedReason()
 	case FieldFailure:
@@ -2040,12 +2040,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetProviderMessageID(v)
 		return nil
-	case FieldStatus:
-		v, ok := value.(Status)
+	case FieldDeliveryState:
+		v, ok := value.(DeliveryState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetDeliveryState(v)
 		return nil
 	case FieldSkippedReason:
 		v, ok := value.(skipreason.Reason)
@@ -2539,8 +2539,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldProviderMessageID:
 		m.ResetProviderMessageID()
 		return nil
-	case FieldStatus:
-		m.ResetStatus()
+	case FieldDeliveryState:
+		m.ResetDeliveryState()
 		return nil
 	case FieldSkippedReason:
 		m.ResetSkippedReason()

@@ -72,7 +72,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	env.RunQueuedSteps(t, stepper)
 
 	ended := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, automationrun.StatusCompleted, ended.Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
 	assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "at its moment the email after the Wait until is sent")
 }
 
@@ -104,7 +104,7 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			records := stepRecordsOf(t, env, runID)
 			steps := []automationstep.ID{env.StepIDAt(t, runID, 0), env.StepIDAt(t, runID, 1)}
 			require.Equal(t, steps, recordStepIDs(records))
-			assert.Equal(t, automationrun.StatusCompleted, ended.Status)
+			assert.Equal(t, automationrun.ProgressStateCompleted, ended.ProgressState)
 			assert.Equal(t, []string{fixtures.ContactLiamEmail}, fs.recipients(), "the email after the Wait until is sent at once")
 			assert.Equal(t, &tc.want, records[0].WentOn)
 			assert.Nil(t, records[0].DueAt, "no moment to wait for")

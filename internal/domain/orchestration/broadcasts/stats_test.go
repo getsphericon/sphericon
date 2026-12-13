@@ -52,7 +52,7 @@ func TestFiguresAreLiveWhileSending(t *testing.T) {
 
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Pending: 1}, d.stats())
 	assert.Equal(t, 1, d.stats().Processed())
-	assert.Equal(t, broadcast.StatusSending, d.broadcastRow().Status)
+	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState)
 }
 
 // A recipient is pending until its message leaves pending: no message, or one still claimed.
@@ -79,11 +79,11 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 	d.claim(second, 0)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, first))
-	assert.Equal(t, broadcast.StatusSending, d.broadcastRow().Status, "a claimed send is still pending")
+	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState, "a claimed send is still pending")
 
-	d.env.Unscoped.OutboundMessage.Update().Where(outboundmessage.BroadcastRecipientID(second)).SetStatus(outboundmessage.StatusSent).ExecX(d.t.Context()) // the claimed send ends
+	d.env.Unscoped.OutboundMessage.Update().Where(outboundmessage.BroadcastRecipientID(second)).SetDeliveryState(outboundmessage.DeliveryStateSent).ExecX(d.t.Context()) // the claimed send ends
 	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, fixtures.BroadcastSendingID))
-	assert.Equal(t, broadcast.StatusSent, d.broadcastRow().Status)
+	assert.Equal(t, broadcast.SendStateSent, d.broadcastRow().SendState)
 	assert.NotNil(t, d.broadcastRow().SentAt)
 }
 

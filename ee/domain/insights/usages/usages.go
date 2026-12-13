@@ -81,7 +81,7 @@ var metrics = []struct {
 // still in flight are never in it: they are the separate InFlightSends figure.
 func measureEmailsSent(ctx context.Context, s *ent.Scoped, p Period, _ bool, _ *ent.Usage) (int64, error) {
 	n, err := s.OutboundMessage().Query().Where(
-		outboundmessage.StatusEQ(outboundmessage.StatusSent),
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 		outboundmessage.SentAtGTE(p.Start), outboundmessage.SentAtLT(p.End),
 	).Count(ctx)
 	return int64(n), err
@@ -95,7 +95,7 @@ func measureInFlightSends(ctx context.Context, s *ent.Scoped, p Period, open boo
 		return 0, nil
 	}
 	n, err := s.OutboundMessage().Query().Where(
-		outboundmessage.StatusEQ(outboundmessage.StatusPending),
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStatePending),
 		outboundmessage.ClaimedAtGTE(p.Start), outboundmessage.ClaimedAtLT(p.End),
 	).Count(ctx)
 	return int64(n), err

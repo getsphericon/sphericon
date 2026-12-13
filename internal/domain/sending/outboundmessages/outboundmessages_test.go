@@ -189,7 +189,7 @@ func TestTransactionalSendRecordsMessageAndEvent(t *testing.T) {
 	assert.NotContains(t, msgs[0].HTML, "unsubscribe")
 
 	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
-	assert.Equal(t, outboundmessage.StatusSent, row.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, row.DeliveryState)
 	assert.Equal(t, outboundmessage.KindTransactional, row.Kind)
 	require.NotNil(t, row.SendingDomain)
 	assert.Equal(t, "codebasics.dev", *row.SendingDomain)
@@ -227,7 +227,7 @@ func TestSuppressedDestinationIsSkippedEvenForTransactional(t *testing.T) {
 	assert.Equal(t, skipreason.Suppressed, res.SkippedReason)
 	assert.Empty(t, env.CustomerMail.Messages())
 	row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
-	assert.Equal(t, outboundmessage.StatusSkipped, row.Status, "the skip is recorded")
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, row.DeliveryState, "the skip is recorded")
 	sent := sentEvents(t, env, res.MessageID)
 	assert.Empty(t, sent)
 }
@@ -289,7 +289,7 @@ func TestRenderErrorIsAPermanentFailureOfThatMessage(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)
 	assert.Empty(t, env.CustomerMail.Messages(), "the raw template is never sent")
-	assert.Equal(t, outboundmessage.StatusFailed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID).DeliveryState)
 }
 
 func TestSuspendedWorkspaceIsHeldNotConsumed(t *testing.T) {
@@ -428,7 +428,7 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
 	require.Error(t, err)
 	row := byKey(t, env, "tx:retry")
-	assert.Equal(t, outboundmessage.StatusPending, row.Status)
+	assert.Equal(t, outboundmessage.DeliveryStatePending, row.DeliveryState)
 
 	env.CustomerMail.SetErr(nil)
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
@@ -498,7 +498,7 @@ func TestMarkFailedOnlyTouchesPendingClaims(t *testing.T) {
 	require.Error(t, err)
 	require.NoError(t, m.MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), "tx:giveup", errors.New("retries exhausted")))
 	row := byKey(t, env, "tx:giveup")
-	assert.Equal(t, outboundmessage.StatusFailed, row.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, row.DeliveryState)
 	require.NotNil(t, row.Failure)
 	assert.Equal(t, "retries exhausted", *row.Failure)
 }
@@ -581,7 +581,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	require.NoError(t, secondErr)
 	assert.Equal(t, outboundmessages.Sent, second.Outcome)
 	row := byKey(t, env, "tx:fence")
-	assert.Equal(t, outboundmessage.StatusSent, row.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, row.DeliveryState)
 	sentEvent(t, env, row.ID) // one email.sent Event, not two
 }
 

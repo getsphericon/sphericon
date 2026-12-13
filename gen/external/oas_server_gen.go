@@ -256,7 +256,7 @@ type Handler interface {
 	BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
 	// BroadcastsUnarchive implements Broadcasts_unarchive operation.
 	//
-	// Bring an archived broadcast back to the list, in the status it had.
+	// Bring an archived broadcast back to the list, in the send state it had.
 	//
 	// POST /broadcasts/{id}/unarchive
 	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
@@ -612,7 +612,7 @@ type Handler interface {
 	IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
 	// MessagesGet implements Messages_get operation.
 	//
-	// Read one Message with its current status. A Message of another Workspace answers 404.
+	// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 	//
 	// GET /messages/{id}
 	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)

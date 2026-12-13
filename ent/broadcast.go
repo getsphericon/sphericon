@@ -72,8 +72,8 @@ type Broadcast struct {
 	Condition *conditiontree.Segment `json:"condition,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
 	IntegrationID *int64 `json:"integration_id,omitempty"`
-	// Status holds the value of the "status" field.
-	Status broadcast.Status `json:"status,omitempty"`
+	// SendState holds the value of the "send_state" field.
+	SendState broadcast.SendState `json:"send_state,omitempty"`
 	// ScheduledAt holds the value of the "scheduled_at" field.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
 	// SendingStartedAt holds the value of the "sending_started_at" field.
@@ -162,7 +162,7 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID:
 			values[i] = new(sql.NullInt64)
-		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldStatus, broadcast.FieldHoldReason:
+		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
 		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt:
 			values[i] = new(sql.NullTime)
@@ -344,11 +344,11 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.IntegrationID = new(int64)
 				*_m.IntegrationID = value.Int64
 			}
-		case broadcast.FieldStatus:
+		case broadcast.FieldSendState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
+				return fmt.Errorf("unexpected type %T for field send_state", values[i])
 			} else if value.Valid {
-				_m.Status = broadcast.Status(value.String)
+				_m.SendState = broadcast.SendState(value.String)
 			}
 		case broadcast.FieldScheduledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -546,8 +546,8 @@ func (_m *Broadcast) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString("send_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SendState))
 	builder.WriteString(", ")
 	if v := _m.ScheduledAt; v != nil {
 		builder.WriteString("scheduled_at=")

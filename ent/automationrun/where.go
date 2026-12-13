@@ -314,24 +314,24 @@ func VersionIDNotIn(vs ...int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotIn(FieldVersionID, vs...))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldEQ(FieldStatus, v))
+// ProgressStateEQ applies the EQ predicate on the "progress_state" field.
+func ProgressStateEQ(v ProgressState) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldEQ(FieldProgressState, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNEQ(FieldStatus, v))
+// ProgressStateNEQ applies the NEQ predicate on the "progress_state" field.
+func ProgressStateNEQ(v ProgressState) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNEQ(FieldProgressState, v))
 }
 
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldIn(FieldStatus, vs...))
+// ProgressStateIn applies the In predicate on the "progress_state" field.
+func ProgressStateIn(vs ...ProgressState) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldIn(FieldProgressState, vs...))
 }
 
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNotIn(FieldStatus, vs...))
+// ProgressStateNotIn applies the NotIn predicate on the "progress_state" field.
+func ProgressStateNotIn(vs ...ProgressState) predicate.AutomationRun {
+	return predicate.AutomationRun(sql.FieldNotIn(FieldProgressState, vs...))
 }
 
 // BeganAtEQ applies the EQ predicate on the "began_at" field.

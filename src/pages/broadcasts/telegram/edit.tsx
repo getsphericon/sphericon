@@ -44,7 +44,7 @@ function TelegramBroadcastEdit() {
   const { data } = useSuspenseQuery(
     siteTelegramBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
-  if (data.status !== 'draft' || data.archivedAt) {
+  if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate
         to={broadcastRoutes.telegram.report}

@@ -57,7 +57,7 @@ func TestAnEnrollmentEndedByASendLockedEventEnrollsNoOneElsewhere(t *testing.T) 
 				Ints(ctx)
 			require.NoError(t, err)
 
-			assert.Equal(t, automationrun.StatusExited, exited.Status)
+			assert.Equal(t, automationrun.ProgressStateExited, exited.ProgressState)
 			assert.ElementsMatch(t, c.want, enrolled, "the Contacts enrolled after the exit")
 		})
 	}

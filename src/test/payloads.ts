@@ -448,7 +448,7 @@ export function contactImport({
 } = {}): SiteContactImport {
   return {
     id: testId(7),
-    state: 'uploaded',
+    progressState: 'uploaded',
     delimiter: 'comma',
     header: ['email'],
     rows: 1,
@@ -551,7 +551,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     name: 'Launch',
     channel: 'email',
     segmentId: null,
-    status: 'draft',
+    sendState: 'draft',
     holdReason: null,
     scheduledAt: null,
     sentAt: null,
@@ -570,7 +570,7 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
   return {
     id: testId(7),
     name: 'Launch',
-    status: 'draft',
+    sendState: 'draft',
     holdReason: null,
     scheduledAt: null,
     sentAt: null,

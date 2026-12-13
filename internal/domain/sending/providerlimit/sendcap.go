@@ -56,7 +56,7 @@ func (st SendCapStatus) Spent() bool {
 func (m *Module) SentLast24h(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.OutboundMessage().Query().
 		Where(
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessage.SentAtGT(m.now().Add(-window)),
 		).
 		Count(ctx)
@@ -76,7 +76,7 @@ func (m *Module) SentLast24hOf(ctx context.Context, workspaceIDs []int64) (map[i
 	err := m.unscoped.OutboundMessage.Query().
 		Where(
 			outboundmessage.WorkspaceIDIn(workspaceIDs...),
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
+			outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
 			outboundmessage.SentAtGT(m.now().Add(-window)),
 		).
 		GroupBy(outboundmessage.FieldWorkspaceID).

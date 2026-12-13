@@ -36,7 +36,7 @@ func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *te
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
 	aliceRun := env.Unscoped.AutomationRun.GetX(t.Context(), alice)
-	assert.Equal(t, automationrun.StatusCompleted, aliceRun.Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, aliceRun.ProgressState)
 	assert.Equal(t, end.ID, lo.FromPtr(aliceRun.CurrentStepID), "it ended on the End inside the path")
 	aliceEnd := recordOf(t, env, alice, end.ID)
 	assert.NotNil(t, aliceEnd.LeftAt, "the End is left as it completes the Enrollment")
@@ -63,7 +63,7 @@ type kept struct {
 
 // place is where the Enrollment stands and what it kept of every Step it reached.
 type place struct {
-	status  automationrun.Status
+	status  automationrun.ProgressState
 	current automationstep.ID
 	records []kept
 	queued  []map[string]any
@@ -76,7 +76,7 @@ func placeOf(t *testing.T, env *testhelper.TestEnv, runID int64) place {
 	records := lo.Map(stepRecordsOf(t, env, runID), func(r *ent.AutomationStepRecord, _ int) kept {
 		return kept{r.StepID, lo.FromPtr(r.PathID), r.PathOutcomes, r.ReachedAt, lo.FromPtr(r.LeftAt)}
 	})
-	return place{run.Status, lo.FromPtr(run.CurrentStepID), records, queuedSteps(t, env)}
+	return place{run.ProgressState, lo.FromPtr(run.CurrentStepID), records, queuedSteps(t, env)}
 }
 
 // holding is a Wait that keeps the Enrollment on its path while a test delivers the fork's job

@@ -148,11 +148,11 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         deserializerMap.put("recipientsTotal", (n) -> { this.setRecipientsTotal(n.getIntegerValue()); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
+        deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentCount", (n) -> { this.setSentCount(n.getIntegerValue()); });
         deserializerMap.put("singleZoneCount", (n) -> { this.setSingleZoneCount(n.getObjectValue(BroadcastReportSingleZoneCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedByReason", (n) -> { this.setSkippedByReason(n.getCollectionOfObjectValues(SkippedReasonCount::createFromDiscriminatorValue)); });
         deserializerMap.put("skippedCount", (n) -> { this.setSkippedCount(n.getIntegerValue()); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
         deserializerMap.put("undeliveredCount", (n) -> { this.setUndeliveredCount(n.getObjectValue(BroadcastReportUndeliveredCount::createFromDiscriminatorValue)); });
         deserializerMap.put("unsubscribedCount", (n) -> { this.setUnsubscribedCount(n.getIntegerValue()); });
         deserializerMap.put("untrackedCount", (n) -> { this.setUntrackedCount(n.getIntegerValue()); });
@@ -232,6 +232,14 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("revenuePerRecipient");
     }
     /**
+     * Gets the sendState property value. Where the broadcast is in its sending
+     * @return a {@link BroadcastSendState}
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastSendState getSendState() {
+        return this.backingStore.get("sendState");
+    }
+    /**
      * Gets the sentCount property value. Messages handed to the provider
      * @return a {@link Integer}
      */
@@ -262,14 +270,6 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public Integer getSkippedCount() {
         return this.backingStore.get("skippedCount");
-    }
-    /**
-     * Gets the status property value. Lifecycle status
-     * @return a {@link BroadcastStatus}
-     */
-    @jakarta.annotation.Nullable
-    public BroadcastStatus getStatus() {
-        return this.backingStore.get("status");
     }
     /**
      * Gets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
@@ -326,11 +326,11 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         writer.writeIntegerValue("recipientsTotal", this.getRecipientsTotal());
         writer.writeObjectValue("revenue", this.getRevenue());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
+        writer.writeEnumValue("sendState", this.getSendState());
         writer.writeIntegerValue("sentCount", this.getSentCount());
         writer.writeObjectValue("singleZoneCount", this.getSingleZoneCount());
         writer.writeCollectionOfObjectValues("skippedByReason", this.getSkippedByReason());
         writer.writeIntegerValue("skippedCount", this.getSkippedCount());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeObjectValue("undeliveredCount", this.getUndeliveredCount());
         writer.writeIntegerValue("unsubscribedCount", this.getUnsubscribedCount());
         writer.writeIntegerValue("untrackedCount", this.getUntrackedCount());
@@ -472,6 +472,13 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("revenuePerRecipient", value);
     }
     /**
+     * Sets the sendState property value. Where the broadcast is in its sending
+     * @param value Value to set for the sendState property.
+     */
+    public void setSendState(@jakarta.annotation.Nullable final BroadcastSendState value) {
+        this.backingStore.set("sendState", value);
+    }
+    /**
      * Sets the sentCount property value. Messages handed to the provider
      * @param value Value to set for the sentCount property.
      */
@@ -498,13 +505,6 @@ public class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setSkippedCount(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("skippedCount", value);
-    }
-    /**
-     * Sets the status property value. Lifecycle status
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final BroadcastStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the undeliveredCount property value. Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none

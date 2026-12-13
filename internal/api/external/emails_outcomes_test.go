@@ -35,7 +35,7 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 	rec, err := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.Destination("render@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessage.StatusFailed, rec.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, rec.DeliveryState)
 
 	replayed := testhelper.ExternalRefusal(t, send(), http.StatusBadRequest, "the key replays the first answer")
 	assert.Equal(t, first.Detail, replayed.Detail)

@@ -244,8 +244,8 @@ model ContactExportOutboundMessage {
   /** The provider's message id */
   providerMessageId: string | null;
 
-  /** Delivery status */
-  status: string;
+  /** Where the message is in its delivery */
+  deliveryState: string;
 
   /** Why a skipped message was skipped */
   skippedReason: SkippedReason | null;

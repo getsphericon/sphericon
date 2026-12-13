@@ -7216,8 +7216,8 @@ type EnrollmentsListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
-	// Only Enrollments in this status.
-	Status OptEnrollmentStatus `json:",omitempty,omitzero"`
+	// Only Enrollments in this progress state.
+	ProgressState OptEnrollmentProgressState `json:",omitempty,omitzero"`
 }
 
 func unpackEnrollmentsListParams(packed middleware.Parameters) (params EnrollmentsListParams) {
@@ -7248,11 +7248,11 @@ func unpackEnrollmentsListParams(packed middleware.Parameters) (params Enrollmen
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "status",
+			Name: "progressState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.(OptEnrollmentStatus)
+			params.ProgressState = v.(OptEnrollmentProgressState)
 		}
 	}
 	return params
@@ -7432,17 +7432,17 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 			Err:  err,
 		}
 	}
-	// Decode query: status.
+	// Decode query: progressState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "status",
+			Name:    "progressState",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotStatusVal EnrollmentStatus
+				var paramsDotProgressStateVal EnrollmentProgressState
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7454,18 +7454,18 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotStatusVal = EnrollmentStatus(c)
+					paramsDotProgressStateVal = EnrollmentProgressState(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Status.SetTo(paramsDotStatusVal)
+				params.ProgressState.SetTo(paramsDotProgressStateVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Status.Get(); ok {
+				if value, ok := params.ProgressState.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -7483,7 +7483,7 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "status",
+			Name: "progressState",
 			In:   "query",
 			Err:  err,
 		}

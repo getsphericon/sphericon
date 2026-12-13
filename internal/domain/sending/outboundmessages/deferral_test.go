@@ -100,5 +100,5 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 	c.Advance(time.Millisecond)
 	require.NoError(t, m.MarkFailed(ctx, acme(env), "bc:perm", err))
 	failed := byKey(t, env, "bc:perm")
-	assert.Equal(t, outboundmessage.StatusFailed, failed.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, failed.DeliveryState)
 }

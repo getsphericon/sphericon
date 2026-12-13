@@ -20,18 +20,18 @@ func TestAFinalMessageIsNeverMarkedFailed(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	for _, status := range []outboundmessage.Status{
-		outboundmessage.StatusSent, outboundmessage.StatusSkipped, outboundmessage.StatusFailed,
+	for _, status := range []outboundmessage.DeliveryState{
+		outboundmessage.DeliveryStateSent, outboundmessage.DeliveryStateSkipped, outboundmessage.DeliveryStateFailed,
 	} {
 		before := s.OutboundMessage().Query().
-			Where(outboundmessage.StatusEQ(status)).
+			Where(outboundmessage.DeliveryStateEQ(status)).
 			Order(ent.Asc(outboundmessage.FieldID)).
 			FirstX(ctx)
 
 		require.NoError(t, newModule(env).MarkFailed(ctx, s, before.IdempotencyKey, errors.New("gave up")))
 
 		after := s.OutboundMessage().Query().Where(outboundmessage.ID(before.ID)).OnlyX(ctx)
-		assert.Equal(t, status, after.Status)
+		assert.Equal(t, status, after.DeliveryState)
 		assert.Equal(t, before.SkippedReason, after.SkippedReason)
 		assert.Equal(t, before.Failure, after.Failure)
 	}

@@ -14,8 +14,8 @@ namespace SiteEnrollments {
     @path automationId: EntityId,
     ...PageQuery,
 
-    /** Only Enrollments in this status */
-    @query status?: EnrollmentStatus,
+    /** Only Enrollments in this progress state */
+    @query progressState?: EnrollmentProgressState,
 
     /** Only enrollments for this contact ID. */
     @query search?: string,

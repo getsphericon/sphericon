@@ -199,7 +199,7 @@ import (
 // goverter:extend ruleActions
 // goverter:extend emailVerified
 // goverter:extend transactionalChannel
-// goverter:extend transactionalStatus
+// goverter:extend transactionalDeliveryState
 // goverter:extend transactionalError
 // goverter:extend openCount
 // goverter:extend openRate
@@ -794,7 +794,7 @@ type Converter interface {
 	ContactImportToResource(source contactimports.View) siteapi.SiteContactImport
 	ContactImportCounts(source *ent.ContactImport) siteapi.ContactImportCounts
 	// goverter:enum:transform value
-	ContactImportState(source contactimport.State) siteapi.ContactImportState
+	ContactImportState(source contactimport.ProgressState) siteapi.ContactImportProgressState
 	// goverter:enum:transform value
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
@@ -889,7 +889,7 @@ type Converter interface {
 	// (ADR 0015). A message skipped by Send-eligibility is shown as "suppressed" (the
 	// only reason a transactional send is skipped); the reason column is the error
 	// text only for a failed send.
-	// goverter:map . Status | transactionalStatus
+	// goverter:map . DeliveryState | transactionalDeliveryState
 	// goverter:map . Error | transactionalError
 	// goverter:map TemplateID TemplateId | nilEntityID
 	TransactionalMessageToResource(source *ent.OutboundMessage) siteapi.SiteTransactionalEmailResource
@@ -1234,7 +1234,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	AutomationActivityStateToResource(source automation.ActivityState) siteapi.AutomationActivityState
 	// goverter:enum:transform value
-	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
+	BroadcastSendStateToResource(source broadcast.SendState) siteapi.BroadcastSendState
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
 	// goverter:enum:transform value
@@ -1252,7 +1252,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EnrollmentFailureKindToResource(source automationrun.FailureKind) siteapi.EnrollmentFailureKind
 	// goverter:enum:transform value
-	EnrollmentStatusToResource(source automationrun.Status) siteapi.EnrollmentStatus
+	EnrollmentProgressStateToResource(source automationrun.ProgressState) siteapi.EnrollmentProgressState
 	// goverter:enum:transform value
 	SkippedEntryReasonToResource(source automationskippedentry.Reason) siteapi.SkippedEntryReason
 	// goverter:enum:transform value
@@ -1316,9 +1316,9 @@ type Converter interface {
 	// goverter:map Member Cause
 	DeferralCauseCountToResource(source closedset.Count[deferralcause.Cause]) siteapi.DeferralCauseCount
 	// goverter:enum:transform value
-	TrackingStateToResource(source trackingdomain.State) siteapi.TrackingState
+	TrackingDomainServingStateToResource(source trackingdomain.ServingState) siteapi.TrackingDomainServingState
 	// goverter:enum:transform value
-	TrackingDomainRoleToResource(source trackingdomain.Role) siteapi.TrackingDomainRole
+	TrackingDomainRotationStateToResource(source trackingdomain.RotationState) siteapi.TrackingDomainRotationState
 	// goverter:enum:transform value
 	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) siteapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
@@ -1591,24 +1591,24 @@ func transactionalChannel(channels.Channel) siteapi.SiteTransactionalEmailChanne
 	return siteapi.SiteTransactionalEmailChannelEmail
 }
 
-// transactionalStatus maps an Outbound message's status onto the transactional
+// transactionalDeliveryState maps an Outbound message's delivery state onto the transactional
 // send status enum.
-func transactionalStatus(m *ent.OutboundMessage) siteapi.SiteTransactionalEmailStatus {
-	switch m.Status {
-	case outboundmessage.StatusSent:
-		return siteapi.SiteTransactionalEmailStatusSent
-	case outboundmessage.StatusSkipped:
-		return siteapi.SiteTransactionalEmailStatusSuppressed
-	case outboundmessage.StatusFailed:
-		return siteapi.SiteTransactionalEmailStatusFailed
+func transactionalDeliveryState(m *ent.OutboundMessage) siteapi.SiteTransactionalEmailDeliveryState {
+	switch m.DeliveryState {
+	case outboundmessage.DeliveryStateSent:
+		return siteapi.SiteTransactionalEmailDeliveryStateSent
+	case outboundmessage.DeliveryStateSkipped:
+		return siteapi.SiteTransactionalEmailDeliveryStateSuppressed
+	case outboundmessage.DeliveryStateFailed:
+		return siteapi.SiteTransactionalEmailDeliveryStateFailed
 	default:
-		return siteapi.SiteTransactionalEmailStatusPending
+		return siteapi.SiteTransactionalEmailDeliveryStatePending
 	}
 }
 
 // transactionalError exposes the failure text only for a failed send.
 func transactionalError(m *ent.OutboundMessage) siteapi.NilString {
-	if m.Status != outboundmessage.StatusFailed || m.Failure == nil {
+	if m.DeliveryState != outboundmessage.DeliveryStateFailed || m.Failure == nil {
 		return siteapi.NilString{Null: true}
 	}
 	return siteapi.NewNilString(*m.Failure)

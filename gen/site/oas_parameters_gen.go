@@ -7595,8 +7595,8 @@ type SiteBroadcastsListParams struct {
 	Archived OptBool `json:",omitempty,omitzero"`
 	// Keeps the broadcasts whose name contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`
-	// Only the broadcasts in one of these statuses; every status when absent.
-	Status []BroadcastStatus `json:",omitempty"`
+	// Only the broadcasts in one of these send states; every send state when absent.
+	SendState []BroadcastSendState `json:",omitempty"`
 	// Only the broadcasts on one of these Channels; every Channel when absent.
 	Channel []BroadcastChannel `json:",omitempty"`
 	// The order of the list.
@@ -7649,11 +7649,11 @@ func unpackSiteBroadcastsListParams(packed middleware.Parameters) (params SiteBr
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "status",
+			Name: "sendState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.([]BroadcastStatus)
+			params.SendState = v.([]BroadcastSendState)
 		}
 	}
 	{
@@ -7963,19 +7963,19 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 			Err:  err,
 		}
 	}
-	// Decode query: status.
+	// Decode query: sendState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "status",
+			Name:    "sendState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.Status = nil
+				params.SendState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotStatusVal BroadcastStatus
+					var paramsDotSendStateVal BroadcastSendState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -7987,12 +7987,12 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 							return err
 						}
 
-						paramsDotStatusVal = BroadcastStatus(c)
+						paramsDotSendStateVal = BroadcastSendState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.Status = append(params.Status, paramsDotStatusVal)
+					params.SendState = append(params.SendState, paramsDotSendStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -8000,7 +8000,7 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.Status {
+				for i, elem := range params.SendState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -8024,7 +8024,7 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "status",
+			Name: "sendState",
 			In:   "query",
 			Err:  err,
 		}
@@ -15065,8 +15065,8 @@ type SiteEnrollmentsListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
-	// Only Enrollments in this status.
-	Status OptEnrollmentStatus `json:",omitempty,omitzero"`
+	// Only Enrollments in this progress state.
+	ProgressState OptEnrollmentProgressState `json:",omitempty,omitzero"`
 	// Only enrollments for this contact ID.
 	Search OptString `json:",omitempty,omitzero"`
 	// Only enrollments with a recorded HTTP failure.
@@ -15108,11 +15108,11 @@ func unpackSiteEnrollmentsListParams(packed middleware.Parameters) (params SiteE
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "status",
+			Name: "progressState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.(OptEnrollmentStatus)
+			params.ProgressState = v.(OptEnrollmentProgressState)
 		}
 	}
 	{
@@ -15400,17 +15400,17 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 			Err:  err,
 		}
 	}
-	// Decode query: status.
+	// Decode query: progressState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "status",
+			Name:    "progressState",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotStatusVal EnrollmentStatus
+				var paramsDotProgressStateVal EnrollmentProgressState
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15422,18 +15422,18 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotStatusVal = EnrollmentStatus(c)
+					paramsDotProgressStateVal = EnrollmentProgressState(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Status.SetTo(paramsDotStatusVal)
+				params.ProgressState.SetTo(paramsDotProgressStateVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Status.Get(); ok {
+				if value, ok := params.ProgressState.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -15451,7 +15451,7 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "status",
+			Name: "progressState",
 			In:   "query",
 			Err:  err,
 		}
@@ -31591,7 +31591,7 @@ type SiteTransactionalEmailsListParams struct {
 	// Only sends whose normalized recipient address contains this text.
 	Search OptString `json:",omitempty,omitzero"`
 	// Only sends with one of these outcomes; every outcome when absent.
-	Status []SiteTransactionalEmailStatus `json:",omitempty"`
+	DeliveryState []SiteTransactionalEmailDeliveryState `json:",omitempty"`
 }
 
 func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (params SiteTransactionalEmailsListParams) {
@@ -31631,11 +31631,11 @@ func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (para
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "status",
+			Name: "deliveryState",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Status = v.([]SiteTransactionalEmailStatus)
+			params.DeliveryState = v.([]SiteTransactionalEmailDeliveryState)
 		}
 	}
 	return params
@@ -31886,19 +31886,19 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
-	// Decode query: status.
+	// Decode query: deliveryState.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "status",
+			Name:    "deliveryState",
 			Style:   uri.QueryStyleForm,
 			Explode: true,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.Status = nil
+				params.DeliveryState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotStatusVal SiteTransactionalEmailStatus
+					var paramsDotDeliveryStateVal SiteTransactionalEmailDeliveryState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -31910,12 +31910,12 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 							return err
 						}
 
-						paramsDotStatusVal = SiteTransactionalEmailStatus(c)
+						paramsDotDeliveryStateVal = SiteTransactionalEmailDeliveryState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.Status = append(params.Status, paramsDotStatusVal)
+					params.DeliveryState = append(params.DeliveryState, paramsDotDeliveryStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -31923,7 +31923,7 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.Status {
+				for i, elem := range params.DeliveryState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -31947,7 +31947,7 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "status",
+			Name: "deliveryState",
 			In:   "query",
 			Err:  err,
 		}

@@ -26,7 +26,7 @@ namespace SiteTrackingDomains {
     | TrackingDomainResource
     | Problem;
 
-  /** Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
+  /** Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working. */
   @delete
   @route("/{id}")
   @requiresPermissions(#[Permission.trackingDomainsManage])

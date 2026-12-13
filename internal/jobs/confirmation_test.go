@@ -35,7 +35,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	require.True(t, validation.IsRefusal(out.Err), "the refusal ends the job")
 	msg := env.Unscoped.OutboundMessage.Query().
 		Where(outboundmessage.Destination(fixtures.ContactAliceEmail), outboundmessage.KindEQ(outboundmessage.KindConfirmation)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
 }
 
 // A provider that refuses the account holds the confirmation email instead of failing it (ADR
@@ -54,6 +54,6 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	assert.Positive(t, out.Wait, "the job waits on the hold")
 	require.NoError(t, out.Err)
 	failed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactAliceEmail),
-		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.StatusEQ(outboundmessage.StatusFailed)).ExistX(ctx)
+		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed)).ExistX(ctx)
 	assert.False(t, failed)
 }

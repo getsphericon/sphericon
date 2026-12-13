@@ -3,8 +3,8 @@
 module Sphericon
   module Generated
     module Models
-      # Broadcast lifecycle status
-      BroadcastStatus = {
+      # Where a Broadcast is in its sending
+      BroadcastSendState = {
         Draft: "draft",
         Scheduled: "scheduled",
         Sending: "sending",

@@ -59,16 +59,16 @@ func (_u *ContactImportUpdate) ClearMembershipID() *ContactImportUpdate {
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *ContactImportUpdate) SetState(v contactimport.State) *ContactImportUpdate {
-	_u.mutation.SetState(v)
+// SetProgressState sets the "progress_state" field.
+func (_u *ContactImportUpdate) SetProgressState(v contactimport.ProgressState) *ContactImportUpdate {
+	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *ContactImportUpdate) SetNillableState(v *contactimport.State) *ContactImportUpdate {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_u *ContactImportUpdate) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportUpdate {
 	if v != nil {
-		_u.SetState(*v)
+		_u.SetProgressState(*v)
 	}
 	return _u
 }
@@ -579,9 +579,9 @@ func (_u *ContactImportUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ContactImportUpdate) check() error {
-	if v, ok := _u.mutation.State(); ok {
-		if err := contactimport.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.state": %w`, err)}
+	if v, ok := _u.mutation.ProgressState(); ok {
+		if err := contactimport.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.progress_state": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
@@ -611,8 +611,8 @@ func (_u *ContactImportUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimport.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(contactimport.FieldState, field.TypeEnum, value)
+	if value, ok := _u.mutation.ProgressState(); ok {
+		_spec.SetField(contactimport.FieldProgressState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Mapping(); ok {
 		_spec.SetField(contactimport.FieldMapping, field.TypeJSON, value)
@@ -889,16 +889,16 @@ func (_u *ContactImportUpdateOne) ClearMembershipID() *ContactImportUpdateOne {
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *ContactImportUpdateOne) SetState(v contactimport.State) *ContactImportUpdateOne {
-	_u.mutation.SetState(v)
+// SetProgressState sets the "progress_state" field.
+func (_u *ContactImportUpdateOne) SetProgressState(v contactimport.ProgressState) *ContactImportUpdateOne {
+	_u.mutation.SetProgressState(v)
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *ContactImportUpdateOne) SetNillableState(v *contactimport.State) *ContactImportUpdateOne {
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (_u *ContactImportUpdateOne) SetNillableProgressState(v *contactimport.ProgressState) *ContactImportUpdateOne {
 	if v != nil {
-		_u.SetState(*v)
+		_u.SetProgressState(*v)
 	}
 	return _u
 }
@@ -1422,9 +1422,9 @@ func (_u *ContactImportUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ContactImportUpdateOne) check() error {
-	if v, ok := _u.mutation.State(); ok {
-		if err := contactimport.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.state": %w`, err)}
+	if v, ok := _u.mutation.ProgressState(); ok {
+		if err := contactimport.ProgressStateValidator(v); err != nil {
+			return &ValidationError{Name: "progress_state", err: fmt.Errorf(`ent: validator failed for field "ContactImport.progress_state": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
@@ -1471,8 +1471,8 @@ func (_u *ContactImportUpdateOne) sqlSave(ctx context.Context) (_node *ContactIm
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimport.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(contactimport.FieldState, field.TypeEnum, value)
+	if value, ok := _u.mutation.ProgressState(); ok {
+		_spec.SetField(contactimport.FieldProgressState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Mapping(); ok {
 		_spec.SetField(contactimport.FieldMapping, field.TypeJSON, value)

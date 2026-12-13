@@ -1,9 +1,9 @@
-// The Broadcast write bodies, its content and status: /site and /api take and show the same.
+// The Broadcast write bodies, its content and send state: /site and /api take and show the same.
 
 namespace Sphericon;
 
-/** Broadcast lifecycle status */
-enum BroadcastStatus {
+/** Where a Broadcast is in its sending */
+enum BroadcastSendState {
   draft,
   scheduled,
   sending,

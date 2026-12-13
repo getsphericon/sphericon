@@ -6,7 +6,7 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** Outcome of a transactional send */
-enum SiteTransactionalEmailStatus {
+enum SiteTransactionalEmailDeliveryState {
   /** Claimed but not yet completed (in flight, or left behind by a crash) */
   pending,
 
@@ -47,9 +47,9 @@ model SiteTransactionalEmailResource {
   contactId: EntityId | null;
 
   /** Outcome of the send */
-  status: SiteTransactionalEmailStatus;
+  deliveryState: SiteTransactionalEmailDeliveryState;
 
-  /** Provider error message, present when status is `failed` */
+  /** Provider error message, present when the delivery state is `failed` */
   error: string | null;
 
   /** True when the send went through a Test inbox: captured, not delivered */
@@ -75,6 +75,7 @@ namespace SiteTransactionalEmails {
     @query search?: string,
 
     /** Only sends with one of these outcomes; every outcome when absent */
-    @query(#{ explode: true }) status?: SiteTransactionalEmailStatus[],
+    @query(#{ explode: true })
+    deliveryState?: SiteTransactionalEmailDeliveryState[],
   ): Page<SiteTransactionalEmailResource> | Problem;
 }

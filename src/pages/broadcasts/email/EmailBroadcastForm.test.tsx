@@ -47,7 +47,7 @@ const mount = routeMount(emailEditRoute, { workspaceId: '101', broadcastId: test
 const DRAFT = {
   id: testId(7),
   name: 'Launch',
-  status: 'draft',
+  sendState: 'draft',
   revision: 1,
   segmentId: EVERYONE.id,
   integrationId: null,

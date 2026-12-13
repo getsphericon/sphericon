@@ -1,6 +1,6 @@
 from enum import Enum
 
-class BroadcastStatus(str, Enum):
+class BroadcastSendState(str, Enum):
     Draft = "draft",
     Scheduled = "scheduled",
     Sending = "sending",

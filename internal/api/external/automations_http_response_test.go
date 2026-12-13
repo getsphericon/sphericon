@@ -198,7 +198,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return testhelper.Key(e.ID) })
 	require.Equal(t, []int64{runID}, listedIDs)
 	assert.Equal(t, running.HTTP, listed.Items[0].HTTP, "the list returns it too")
-	assert.Equal(t, externalapi.EnrollmentStatusExited, ended.Status)
+	assert.Equal(t, externalapi.EnrollmentProgressStateExited, ended.ProgressState)
 	assert.Empty(t, ended.HTTP, "cleared when it ended")
 }
 

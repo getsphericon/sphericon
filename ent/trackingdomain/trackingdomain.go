@@ -25,18 +25,18 @@ const (
 	FieldHost = "host"
 	// FieldOwnershipToken holds the string denoting the ownership_token field in the database.
 	FieldOwnershipToken = "ownership_token"
-	// FieldRole holds the string denoting the role field in the database.
-	FieldRole = "role"
-	// FieldState holds the string denoting the state field in the database.
-	FieldState = "state"
+	// FieldRotationState holds the string denoting the rotation_state field in the database.
+	FieldRotationState = "rotation_state"
+	// FieldServingState holds the string denoting the serving_state field in the database.
+	FieldServingState = "serving_state"
 	// FieldServedAt holds the string denoting the served_at field in the database.
 	FieldServedAt = "served_at"
 	// FieldCheckedAt holds the string denoting the checked_at field in the database.
 	FieldCheckedAt = "checked_at"
 	// FieldReason holds the string denoting the reason field in the database.
 	FieldReason = "reason"
-	// FieldStateChangedAt holds the string denoting the state_changed_at field in the database.
-	FieldStateChangedAt = "state_changed_at"
+	// FieldServingStateChangedAt holds the string denoting the serving_state_changed_at field in the database.
+	FieldServingStateChangedAt = "serving_state_changed_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the trackingdomain in the database.
@@ -58,12 +58,12 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldHost,
 	FieldOwnershipToken,
-	FieldRole,
-	FieldState,
+	FieldRotationState,
+	FieldServingState,
 	FieldServedAt,
 	FieldCheckedAt,
 	FieldReason,
-	FieldStateChangedAt,
+	FieldServingStateChangedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -89,54 +89,54 @@ var (
 	OwnershipTokenValidator func(string) error
 )
 
-// Role defines the type for the "role" enum field.
-type Role string
+// RotationState defines the type for the "rotation_state" enum field.
+type RotationState string
 
-// Role values.
+// RotationState values.
 const (
-	RoleCurrent     Role = "current"
-	RoleReplacement Role = "replacement"
-	RoleRetired     Role = "retired"
+	RotationStateCurrent     RotationState = "current"
+	RotationStateReplacement RotationState = "replacement"
+	RotationStateRetired     RotationState = "retired"
 )
 
-func (r Role) String() string {
-	return string(r)
+func (rs RotationState) String() string {
+	return string(rs)
 }
 
-// RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
-func RoleValidator(r Role) error {
-	switch r {
-	case RoleCurrent, RoleReplacement, RoleRetired:
+// RotationStateValidator is a validator for the "rotation_state" field enum values. It is called by the builders before save.
+func RotationStateValidator(rs RotationState) error {
+	switch rs {
+	case RotationStateCurrent, RotationStateReplacement, RotationStateRetired:
 		return nil
 	default:
-		return fmt.Errorf("trackingdomain: invalid enum value for role field: %q", r)
+		return fmt.Errorf("trackingdomain: invalid enum value for rotation_state field: %q", rs)
 	}
 }
 
-// State defines the type for the "state" enum field.
-type State string
+// ServingState defines the type for the "serving_state" enum field.
+type ServingState string
 
-// StatePending is the default value of the State enum.
-const DefaultState = StatePending
+// ServingStatePending is the default value of the ServingState enum.
+const DefaultServingState = ServingStatePending
 
-// State values.
+// ServingState values.
 const (
-	StatePending     State = "pending"
-	StateDNSVerified State = "dns_verified"
-	StateServing     State = "serving"
+	ServingStatePending     ServingState = "pending"
+	ServingStateDNSVerified ServingState = "dns_verified"
+	ServingStateServing     ServingState = "serving"
 )
 
-func (s State) String() string {
-	return string(s)
+func (ss ServingState) String() string {
+	return string(ss)
 }
 
-// StateValidator is a validator for the "state" field enum values. It is called by the builders before save.
-func StateValidator(s State) error {
-	switch s {
-	case StatePending, StateDNSVerified, StateServing:
+// ServingStateValidator is a validator for the "serving_state" field enum values. It is called by the builders before save.
+func ServingStateValidator(ss ServingState) error {
+	switch ss {
+	case ServingStatePending, ServingStateDNSVerified, ServingStateServing:
 		return nil
 	default:
-		return fmt.Errorf("trackingdomain: invalid enum value for state field: %q", s)
+		return fmt.Errorf("trackingdomain: invalid enum value for serving_state field: %q", ss)
 	}
 }
 
@@ -195,14 +195,14 @@ func ByOwnershipToken(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOwnershipToken, opts...).ToFunc()
 }
 
-// ByRole orders the results by the role field.
-func ByRole(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRole, opts...).ToFunc()
+// ByRotationState orders the results by the rotation_state field.
+func ByRotationState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRotationState, opts...).ToFunc()
 }
 
-// ByState orders the results by the state field.
-func ByState(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldState, opts...).ToFunc()
+// ByServingState orders the results by the serving_state field.
+func ByServingState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldServingState, opts...).ToFunc()
 }
 
 // ByServedAt orders the results by the served_at field.
@@ -220,9 +220,9 @@ func ByReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReason, opts...).ToFunc()
 }
 
-// ByStateChangedAt orders the results by the state_changed_at field.
-func ByStateChangedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStateChangedAt, opts...).ToFunc()
+// ByServingStateChangedAt orders the results by the serving_state_changed_at field.
+func ByServingStateChangedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldServingStateChangedAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.
@@ -247,13 +247,13 @@ const (
 	ReadsOf_ByWorkspaceField = "Workspace"
 )
 
-// Values is every value of the Role enum, in the schema's order.
-func (Role) Values() []string {
+// Values is every value of the RotationState enum, in the schema's order.
+func (RotationState) Values() []string {
 	return []string{"current", "replacement", "retired"}
 }
 
-// Values is every value of the State enum, in the schema's order.
-func (State) Values() []string {
+// Values is every value of the ServingState enum, in the schema's order.
+func (ServingState) Values() []string {
 	return []string{"pending", "dns_verified", "serving"}
 }
 

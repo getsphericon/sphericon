@@ -186,9 +186,9 @@ func TestAConfirmationRecordedThroughAnAgentConnectionStartsASendOnlyWithMCPSend
 // mcp:send still ends an active Enrollment as its goal or as an exit. Fixture: Ida's Enrollment
 // in Halcyon's course, whose exit is halcyon_left and whose goal is halcyon_paid.
 func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollment(t *testing.T) {
-	for action, want := range map[string]automationrun.Status{
-		"halcyon_paid": automationrun.StatusGoalReached,
-		"halcyon_left": automationrun.StatusExited,
+	for action, want := range map[string]automationrun.ProgressState{
+		"halcyon_paid": automationrun.ProgressStateGoalReached,
+		"halcyon_left": automationrun.ProgressStateExited,
 	} {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -201,7 +201,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendStillEndsAnEnrollm
 			run, err := env.Unscoped.AutomationRun.Get(t.Context(), fixtures.AutomationRunHalcyonCourseIdaID)
 			require.NoError(t, err)
 
-			assert.Equal(t, want, run.Status)
+			assert.Equal(t, want, run.ProgressState)
 		})
 	}
 }

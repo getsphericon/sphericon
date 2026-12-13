@@ -210,7 +210,7 @@ func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.En
 	eventually(w.t, func() (bool, error) {
 		doc, found, err := w.contactExport(email)
 		return found && lo.ContainsBy(doc.OutboundMessages, func(m externalapi.ContactExportOutboundMessage) bool {
-			return m.Status == "skipped" && m.SkippedReason == externalapi.NewNilSkippedReason(reason) &&
+			return m.DeliveryState == "skipped" && m.SkippedReason == externalapi.NewNilSkippedReason(reason) &&
 				m.SendingSource.Value.Kind == externalapi.SendingSourceKindAutomation &&
 				m.SendingSource.Value.AutomationId == externalapi.NewOptEntityId(automationID)
 		}), err

@@ -14567,8 +14567,8 @@ func (s *BroadcastReport) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
 	}
 	{
 		e.FieldStart("holdReason")
@@ -14689,7 +14689,7 @@ func (s *BroadcastReport) encodeFields(e *jx.Encoder) {
 }
 
 var jsonFieldsNameOfBroadcastReport = [26]string{
-	0:  "status",
+	0:  "sendState",
 	1:  "holdReason",
 	2:  "recipientsTotal",
 	3:  "sentCount",
@@ -14726,15 +14726,15 @@ func (s *BroadcastReport) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "status":
+		case "sendState":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.SendState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"sendState\"")
 			}
 		case "holdReason":
 			requiredBitSet[0] |= 1 << 1
@@ -15178,8 +15178,8 @@ func (s BroadcastResourceSum) encodeFields(e *jx.Encoder) {
 				s.SegmentId.Encode(e)
 			}
 			{
-				e.FieldStart("status")
-				s.Status.Encode(e)
+				e.FieldStart("sendState")
+				s.SendState.Encode(e)
 			}
 			{
 				e.FieldStart("scheduledAt")
@@ -15232,8 +15232,8 @@ func (s BroadcastResourceSum) encodeFields(e *jx.Encoder) {
 				s.SegmentId.Encode(e)
 			}
 			{
-				e.FieldStart("status")
-				s.Status.Encode(e)
+				e.FieldStart("sendState")
+				s.SendState.Encode(e)
 			}
 			{
 				e.FieldStart("scheduledAt")
@@ -15286,8 +15286,8 @@ func (s BroadcastResourceSum) encodeFields(e *jx.Encoder) {
 				s.SegmentId.Encode(e)
 			}
 			{
-				e.FieldStart("status")
-				s.Status.Encode(e)
+				e.FieldStart("sendState")
+				s.SendState.Encode(e)
 			}
 			{
 				e.FieldStart("scheduledAt")
@@ -15563,50 +15563,50 @@ func (s *BroadcastReview) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes BroadcastStatus as json.
-func (s BroadcastStatus) Encode(e *jx.Encoder) {
+// Encode encodes BroadcastSendState as json.
+func (s BroadcastSendState) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes BroadcastStatus from json.
-func (s *BroadcastStatus) Decode(d *jx.Decoder) error {
+// Decode decodes BroadcastSendState from json.
+func (s *BroadcastSendState) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode BroadcastStatus to nil")
+		return errors.New("invalid: unable to decode BroadcastSendState to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch BroadcastStatus(v) {
-	case BroadcastStatusDraft:
-		*s = BroadcastStatusDraft
-	case BroadcastStatusScheduled:
-		*s = BroadcastStatusScheduled
-	case BroadcastStatusSending:
-		*s = BroadcastStatusSending
-	case BroadcastStatusSent:
-		*s = BroadcastStatusSent
-	case BroadcastStatusFailed:
-		*s = BroadcastStatusFailed
-	case BroadcastStatusCancelled:
-		*s = BroadcastStatusCancelled
+	switch BroadcastSendState(v) {
+	case BroadcastSendStateDraft:
+		*s = BroadcastSendStateDraft
+	case BroadcastSendStateScheduled:
+		*s = BroadcastSendStateScheduled
+	case BroadcastSendStateSending:
+		*s = BroadcastSendStateSending
+	case BroadcastSendStateSent:
+		*s = BroadcastSendStateSent
+	case BroadcastSendStateFailed:
+		*s = BroadcastSendStateFailed
+	case BroadcastSendStateCancelled:
+		*s = BroadcastSendStateCancelled
 	default:
-		*s = BroadcastStatus(v)
+		*s = BroadcastSendState(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s BroadcastStatus) MarshalJSON() ([]byte, error) {
+func (s BroadcastSendState) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *BroadcastStatus) UnmarshalJSON(data []byte) error {
+func (s *BroadcastSendState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -15637,8 +15637,8 @@ func (s *BroadcastSummary) encodeFields(e *jx.Encoder) {
 		s.SegmentId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
 	}
 	{
 		e.FieldStart("scheduledAt")
@@ -15695,7 +15695,7 @@ var jsonFieldsNameOfBroadcastSummary = [16]string{
 	1:  "name",
 	2:  "channel",
 	3:  "segmentId",
-	4:  "status",
+	4:  "sendState",
 	5:  "scheduledAt",
 	6:  "sentAt",
 	7:  "failedAt",
@@ -15760,15 +15760,15 @@ func (s *BroadcastSummary) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
-		case "status":
+		case "sendState":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.SendState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"sendState\"")
 			}
 		case "scheduledAt":
 			requiredBitSet[0] |= 1 << 5
@@ -21057,8 +21057,8 @@ func (s *ContactExportOutboundMessage) encodeFields(e *jx.Encoder) {
 		s.ProviderMessageId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		e.Str(s.Status)
+		e.FieldStart("deliveryState")
+		e.Str(s.DeliveryState)
 	}
 	{
 		e.FieldStart("skippedReason")
@@ -21151,7 +21151,7 @@ var jsonFieldsNameOfContactExportOutboundMessage = [29]string{
 	5:  "sendingSource",
 	6:  "sendingDomain",
 	7:  "providerMessageId",
-	8:  "status",
+	8:  "deliveryState",
 	9:  "skippedReason",
 	10: "failure",
 	11: "claimedAt",
@@ -21287,17 +21287,17 @@ func (s *ContactExportOutboundMessage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"providerMessageId\"")
 			}
-		case "status":
+		case "deliveryState":
 			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Status = string(v)
+				s.DeliveryState = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"deliveryState\"")
 			}
 		case "skippedReason":
 			requiredBitSet[1] |= 1 << 1
@@ -31670,8 +31670,8 @@ func (s *EmailBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.SegmentId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
 	}
 	{
 		e.FieldStart("scheduledAt")
@@ -31709,7 +31709,7 @@ var jsonFieldsNameOfEmailBroadcastResource = [13]string{
 	2:  "name",
 	3:  "content",
 	4:  "segmentId",
-	5:  "status",
+	5:  "sendState",
 	6:  "scheduledAt",
 	7:  "sentAt",
 	8:  "failedAt",
@@ -31780,15 +31780,15 @@ func (s *EmailBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
-		case "status":
+		case "sendState":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.SendState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"sendState\"")
 			}
 		case "scheduledAt":
 			requiredBitSet[0] |= 1 << 6
@@ -35154,6 +35154,52 @@ func (s *EnrollmentOccurrenceSum) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes EnrollmentProgressState as json.
+func (s EnrollmentProgressState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EnrollmentProgressState from json.
+func (s *EnrollmentProgressState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EnrollmentProgressState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EnrollmentProgressState(v) {
+	case EnrollmentProgressStateActive:
+		*s = EnrollmentProgressStateActive
+	case EnrollmentProgressStateCompleted:
+		*s = EnrollmentProgressStateCompleted
+	case EnrollmentProgressStateFailed:
+		*s = EnrollmentProgressStateFailed
+	case EnrollmentProgressStateExited:
+		*s = EnrollmentProgressStateExited
+	case EnrollmentProgressStateGoalReached:
+		*s = EnrollmentProgressStateGoalReached
+	default:
+		*s = EnrollmentProgressState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EnrollmentProgressState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EnrollmentProgressState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *EnrollmentResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -35176,8 +35222,8 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 		s.ContactId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("progressState")
+		s.ProgressState.Encode(e)
 	}
 	{
 		e.FieldStart("ordinal")
@@ -35255,7 +35301,7 @@ var jsonFieldsNameOfEnrollmentResource = [16]string{
 	0:  "id",
 	1:  "automationId",
 	2:  "contactId",
-	3:  "status",
+	3:  "progressState",
 	4:  "ordinal",
 	5:  "keyValue",
 	6:  "occurrence",
@@ -35309,15 +35355,15 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contactId\"")
 			}
-		case "status":
+		case "progressState":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.ProgressState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"progressState\"")
 			}
 		case "ordinal":
 			requiredBitSet[0] |= 1 << 4
@@ -35510,52 +35556,6 @@ func (s *EnrollmentResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EnrollmentResource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes EnrollmentStatus as json.
-func (s EnrollmentStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes EnrollmentStatus from json.
-func (s *EnrollmentStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode EnrollmentStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch EnrollmentStatus(v) {
-	case EnrollmentStatusActive:
-		*s = EnrollmentStatusActive
-	case EnrollmentStatusCompleted:
-		*s = EnrollmentStatusCompleted
-	case EnrollmentStatusFailed:
-		*s = EnrollmentStatusFailed
-	case EnrollmentStatusExited:
-		*s = EnrollmentStatusExited
-	case EnrollmentStatusGoalReached:
-		*s = EnrollmentStatusGoalReached
-	default:
-		*s = EnrollmentStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s EnrollmentStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EnrollmentStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -44530,6 +44530,54 @@ func (s *MaxPerSecond) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes MessageDeliveryState as json.
+func (s MessageDeliveryState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes MessageDeliveryState from json.
+func (s *MessageDeliveryState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode MessageDeliveryState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch MessageDeliveryState(v) {
+	case MessageDeliveryStatePending:
+		*s = MessageDeliveryStatePending
+	case MessageDeliveryStateSent:
+		*s = MessageDeliveryStateSent
+	case MessageDeliveryStateDelivered:
+		*s = MessageDeliveryStateDelivered
+	case MessageDeliveryStateBounced:
+		*s = MessageDeliveryStateBounced
+	case MessageDeliveryStateSkipped:
+		*s = MessageDeliveryStateSkipped
+	case MessageDeliveryStateFailed:
+		*s = MessageDeliveryStateFailed
+	default:
+		*s = MessageDeliveryState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s MessageDeliveryState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *MessageDeliveryState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes MessageEngagement as json.
 func (s MessageEngagement) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -44588,8 +44636,8 @@ func (s *MessageResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Channel)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("deliveryState")
+		s.DeliveryState.Encode(e)
 	}
 	{
 		e.FieldStart("destination")
@@ -44628,7 +44676,7 @@ func (s *MessageResource) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfMessageResource = [11]string{
 	0:  "id",
 	1:  "channel",
-	2:  "status",
+	2:  "deliveryState",
 	3:  "destination",
 	4:  "templateId",
 	5:  "skippedReason",
@@ -44670,15 +44718,15 @@ func (s *MessageResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"channel\"")
 			}
-		case "status":
+		case "deliveryState":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.DeliveryState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"deliveryState\"")
 			}
 		case "destination":
 			requiredBitSet[0] |= 1 << 3
@@ -44981,54 +45029,6 @@ func (s MessageSender) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *MessageSender) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes MessageStatus as json.
-func (s MessageStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes MessageStatus from json.
-func (s *MessageStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode MessageStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch MessageStatus(v) {
-	case MessageStatusPending:
-		*s = MessageStatusPending
-	case MessageStatusSent:
-		*s = MessageStatusSent
-	case MessageStatusDelivered:
-		*s = MessageStatusDelivered
-	case MessageStatusBounced:
-		*s = MessageStatusBounced
-	case MessageStatusSkipped:
-		*s = MessageStatusSkipped
-	case MessageStatusFailed:
-		*s = MessageStatusFailed
-	default:
-		*s = MessageStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s MessageStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *MessageStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -68560,8 +68560,8 @@ func (s *SmsBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.SegmentId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
 	}
 	{
 		e.FieldStart("scheduledAt")
@@ -68599,7 +68599,7 @@ var jsonFieldsNameOfSmsBroadcastResource = [13]string{
 	2:  "name",
 	3:  "content",
 	4:  "segmentId",
-	5:  "status",
+	5:  "sendState",
 	6:  "scheduledAt",
 	7:  "sentAt",
 	8:  "failedAt",
@@ -68670,15 +68670,15 @@ func (s *SmsBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
-		case "status":
+		case "sendState":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.SendState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"sendState\"")
 			}
 		case "scheduledAt":
 			requiredBitSet[0] |= 1 << 6
@@ -73489,8 +73489,8 @@ func (s *TelegramBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.SegmentId.Encode(e)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("sendState")
+		s.SendState.Encode(e)
 	}
 	{
 		e.FieldStart("scheduledAt")
@@ -73528,7 +73528,7 @@ var jsonFieldsNameOfTelegramBroadcastResource = [13]string{
 	2:  "name",
 	3:  "content",
 	4:  "segmentId",
-	5:  "status",
+	5:  "sendState",
 	6:  "scheduledAt",
 	7:  "sentAt",
 	8:  "failedAt",
@@ -73599,15 +73599,15 @@ func (s *TelegramBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
-		case "status":
+		case "sendState":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.SendState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"sendState\"")
 			}
 		case "scheduledAt":
 			requiredBitSet[0] |= 1 << 6
@@ -76584,12 +76584,12 @@ func (s *TrackingDomainResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Host)
 	}
 	{
-		e.FieldStart("role")
-		s.Role.Encode(e)
+		e.FieldStart("rotationState")
+		s.RotationState.Encode(e)
 	}
 	{
-		e.FieldStart("state")
-		s.State.Encode(e)
+		e.FieldStart("servingState")
+		s.ServingState.Encode(e)
 	}
 	{
 		if s.Reason.Set {
@@ -76614,8 +76614,8 @@ func (s *TrackingDomainResource) encodeFields(e *jx.Encoder) {
 		s.LastCheckedAt.Encode(e)
 	}
 	{
-		e.FieldStart("stateChangedAt")
-		s.StateChangedAt.Encode(e)
+		e.FieldStart("servingStateChangedAt")
+		s.ServingStateChangedAt.Encode(e)
 	}
 	{
 		e.FieldStart("createdAt")
@@ -76630,14 +76630,14 @@ func (s *TrackingDomainResource) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfTrackingDomainResource = [12]string{
 	0:  "id",
 	1:  "host",
-	2:  "role",
-	3:  "state",
+	2:  "rotationState",
+	3:  "servingState",
 	4:  "reason",
 	5:  "record",
 	6:  "ownershipRecord",
 	7:  "servedAt",
 	8:  "lastCheckedAt",
-	9:  "stateChangedAt",
+	9:  "servingStateChangedAt",
 	10: "createdAt",
 	11: "updatedAt",
 }
@@ -76673,25 +76673,25 @@ func (s *TrackingDomainResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"host\"")
 			}
-		case "role":
+		case "rotationState":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Role.Decode(d); err != nil {
+				if err := s.RotationState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"role\"")
+				return errors.Wrap(err, "decode field \"rotationState\"")
 			}
-		case "state":
+		case "servingState":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.State.Decode(d); err != nil {
+				if err := s.ServingState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"state\"")
+				return errors.Wrap(err, "decode field \"servingState\"")
 			}
 		case "reason":
 			if err := func() error {
@@ -76743,15 +76743,15 @@ func (s *TrackingDomainResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"lastCheckedAt\"")
 			}
-		case "stateChangedAt":
+		case "servingStateChangedAt":
 			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
-				if err := s.StateChangedAt.Decode(d); err != nil {
+				if err := s.ServingStateChangedAt.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stateChangedAt\"")
+				return errors.Wrap(err, "decode field \"servingStateChangedAt\"")
 			}
 		case "createdAt":
 			requiredBitSet[1] |= 1 << 2
@@ -76830,44 +76830,86 @@ func (s *TrackingDomainResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes TrackingDomainRole as json.
-func (s TrackingDomainRole) Encode(e *jx.Encoder) {
+// Encode encodes TrackingDomainRotationState as json.
+func (s TrackingDomainRotationState) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes TrackingDomainRole from json.
-func (s *TrackingDomainRole) Decode(d *jx.Decoder) error {
+// Decode decodes TrackingDomainRotationState from json.
+func (s *TrackingDomainRotationState) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode TrackingDomainRole to nil")
+		return errors.New("invalid: unable to decode TrackingDomainRotationState to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch TrackingDomainRole(v) {
-	case TrackingDomainRoleCurrent:
-		*s = TrackingDomainRoleCurrent
-	case TrackingDomainRoleReplacement:
-		*s = TrackingDomainRoleReplacement
-	case TrackingDomainRoleRetired:
-		*s = TrackingDomainRoleRetired
+	switch TrackingDomainRotationState(v) {
+	case TrackingDomainRotationStateCurrent:
+		*s = TrackingDomainRotationStateCurrent
+	case TrackingDomainRotationStateReplacement:
+		*s = TrackingDomainRotationStateReplacement
+	case TrackingDomainRotationStateRetired:
+		*s = TrackingDomainRotationStateRetired
 	default:
-		*s = TrackingDomainRole(v)
+		*s = TrackingDomainRotationState(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s TrackingDomainRole) MarshalJSON() ([]byte, error) {
+func (s TrackingDomainRotationState) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TrackingDomainRole) UnmarshalJSON(data []byte) error {
+func (s *TrackingDomainRotationState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes TrackingDomainServingState as json.
+func (s TrackingDomainServingState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes TrackingDomainServingState from json.
+func (s *TrackingDomainServingState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TrackingDomainServingState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch TrackingDomainServingState(v) {
+	case TrackingDomainServingStatePending:
+		*s = TrackingDomainServingStatePending
+	case TrackingDomainServingStateDNSVerified:
+		*s = TrackingDomainServingStateDNSVerified
+	case TrackingDomainServingStateServing:
+		*s = TrackingDomainServingStateServing
+	default:
+		*s = TrackingDomainServingState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TrackingDomainServingState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TrackingDomainServingState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -76906,48 +76948,6 @@ func (s TrackingReason) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *TrackingReason) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes TrackingState as json.
-func (s TrackingState) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes TrackingState from json.
-func (s *TrackingState) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode TrackingState to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch TrackingState(v) {
-	case TrackingStatePending:
-		*s = TrackingStatePending
-	case TrackingStateDNSVerified:
-		*s = TrackingStateDNSVerified
-	case TrackingStateServing:
-		*s = TrackingStateServing
-	default:
-		*s = TrackingState(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s TrackingState) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *TrackingState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

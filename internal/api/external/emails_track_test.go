@@ -115,7 +115,7 @@ func TestTrackedTransactionalSendToASuppressedAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res := sendLinked(t, env, fixtures.SuppressionGhostBounceDestination, externalapi.NewOptBool(true))
-	assert.Equal(t, externalapi.MessageStatusSkipped, res.Status)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, res.DeliveryState)
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 

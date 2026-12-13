@@ -45,7 +45,7 @@ function SmsBroadcastEdit() {
   const { data } = useSuspenseQuery(
     siteSmsBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
-  if (data.status !== 'draft' || data.archivedAt) {
+  if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate to={broadcastRoutes.sms.report} params={{ workspaceId, broadcastId }} replace />
     )

@@ -168,6 +168,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("deliveredAt", value); }
         }
 #endif
+        /// <summary>Where the message is in its delivery</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? DeliveryState
+        {
+            get { return BackingStore?.Get<string?>("deliveryState"); }
+            set { BackingStore?.Set("deliveryState", value); }
+        }
+#nullable restore
+#else
+        public string DeliveryState
+        {
+            get { return BackingStore?.Get<string>("deliveryState"); }
+            set { BackingStore?.Set("deliveryState", value); }
+        }
+#endif
         /// <summary>Address the message was sent to</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -334,22 +350,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SkippedReason?>("skippedReason"); }
             set { BackingStore?.Set("skippedReason", value); }
         }
-        /// <summary>Delivery status</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Status
-        {
-            get { return BackingStore?.Get<string?>("status"); }
-            set { BackingStore?.Set("status", value); }
-        }
-#nullable restore
-#else
-        public string Status
-        {
-            get { return BackingStore?.Get<string>("status"); }
-            set { BackingStore?.Set("status", value); }
-        }
-#endif
         /// <summary>Template the message was rendered from</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -473,6 +473,7 @@ namespace Sphericon.Generated.Models
                 { "complainedAt", n => { ComplainedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "deliveredAt", n => { DeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "deliveryState", n => { DeliveryState = n.GetStringValue(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
                 { "destinations", n => { Destinations = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations.CreateFromDiscriminatorValue); } },
                 { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure>(global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure.CreateFromDiscriminatorValue); } },
@@ -484,7 +485,6 @@ namespace Sphericon.Generated.Models
                 { "sendingSource", n => { SendingSource = n.GetObjectValue<global::Sphericon.Generated.Models.SendingSource>(global::Sphericon.Generated.Models.SendingSource.CreateFromDiscriminatorValue); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "skippedReason", n => { SkippedReason = n.GetEnumValue<global::Sphericon.Generated.Models.SkippedReason>(); } },
-                { "status", n => { Status = n.GetStringValue(); } },
                 { "templateId", n => { TemplateId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "tracked", n => { Tracked = n.GetBoolValue(); } },
                 { "trackingDecidedAt", n => { TrackingDecidedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
@@ -511,6 +511,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("complainedAt", ComplainedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("deliveredAt", DeliveredAt);
+            writer.WriteStringValue("deliveryState", DeliveryState);
             writer.WriteStringValue("destination", Destination);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_destinations>("destinations", Destinations);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportOutboundMessage.ContactExportOutboundMessage_failure>("failure", Failure);
@@ -522,7 +523,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SendingSource>("sendingSource", SendingSource);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SkippedReason>("skippedReason", SkippedReason);
-            writer.WriteStringValue("status", Status);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("templateId", TemplateId);
             writer.WriteBoolValue("tracked", Tracked);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("trackingDecidedAt", TrackingDecidedAt);

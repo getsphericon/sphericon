@@ -21,7 +21,7 @@ type Mutation struct {
 	typ                 string
 	created_at          *time.Time
 	updated_at          *time.Time
-	status              *Status
+	progress_state      *ProgressState
 	began_at            *time.Time
 	event_action        *string
 	event_properties    *map[string]interface{}
@@ -187,23 +187,23 @@ func (m *Mutation) ResetVersionID() {
 	m.version = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *Mutation) SetStatus(a Status) {
-	m.status = &a
+// SetProgressState sets the "progress_state" field.
+func (m *Mutation) SetProgressState(as ProgressState) {
+	m.progress_state = &as
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *Mutation) Status() (r Status, exists bool) {
-	v := m.status
+// ProgressState returns the value of the "progress_state" field in the mutation.
+func (m *Mutation) ProgressState() (r ProgressState, exists bool) {
+	v := m.progress_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *Mutation) ResetStatus() {
-	m.status = nil
+// ResetProgressState resets all changes to the "progress_state" field.
+func (m *Mutation) ResetProgressState() {
+	m.progress_state = nil
 }
 
 // SetBeganAt sets the "began_at" field.
@@ -1030,8 +1030,8 @@ func (m *Mutation) Fields() []string {
 	if m.version != nil {
 		fields = append(fields, FieldVersionID)
 	}
-	if m.status != nil {
-		fields = append(fields, FieldStatus)
+	if m.progress_state != nil {
+		fields = append(fields, FieldProgressState)
 	}
 	if m.began_at != nil {
 		fields = append(fields, FieldBeganAt)
@@ -1104,8 +1104,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ContactID()
 	case FieldVersionID:
 		return m.VersionID()
-	case FieldStatus:
-		return m.Status()
+	case FieldProgressState:
+		return m.ProgressState()
 	case FieldBeganAt:
 		return m.BeganAt()
 	case FieldEventAction:
@@ -1198,12 +1198,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetVersionID(v)
 		return nil
-	case FieldStatus:
-		v, ok := value.(Status)
+	case FieldProgressState:
+		v, ok := value.(ProgressState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetProgressState(v)
 		return nil
 	case FieldBeganAt:
 		v, ok := value.(time.Time)
@@ -1517,8 +1517,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldVersionID:
 		m.ResetVersionID()
 		return nil
-	case FieldStatus:
-		m.ResetStatus()
+	case FieldProgressState:
+		m.ResetProgressState()
 		return nil
 	case FieldBeganAt:
 		m.ResetBeganAt()

@@ -127,7 +127,7 @@ func TestSiteSMSReadFindsAnArchivedBroadcast(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, read.ArchivedAt.Null, "it is read as archived")
-	assert.Equal(t, siteapi.BroadcastStatusSent, read.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateSent, read.SendState)
 }
 
 // Krusty's Segment "Bay Area numbers" holds two numbers, only Tess's confirmed.
@@ -150,7 +150,7 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactKrustyBayConfirmedPhone}, textedTo, "the Segment's other phone has no Confirmation")
 	assert.Equal(t, "Hi Tess, 20% off today", texts[0].Body)
-	assert.Equal(t, siteapi.BroadcastStatusSent, read.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateSent, read.SendState)
 	st := read.Stats
 	assert.Equal(t, int32(1), st.RecipientsTotal)
 	assert.Equal(t, int32(1), st.SentCount)

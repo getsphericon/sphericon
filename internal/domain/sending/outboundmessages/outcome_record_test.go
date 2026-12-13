@@ -33,11 +33,11 @@ func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	require.NoError(t, err)
 
 	skipped := byKey(t, env, "tx:skip")
-	assert.Equal(t, outboundmessage.StatusSkipped, skipped.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, skipped.DeliveryState)
 	assert.Equal(t, skipreason.Suppressed, lo.FromPtr(skipped.SkippedReason))
 	assert.Nil(t, skipped.Failure)
 	failed := byKey(t, env, "tx:broken")
-	assert.Equal(t, outboundmessage.StatusFailed, failed.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, failed.DeliveryState)
 	assert.NotEmpty(t, lo.FromPtr(failed.Failure))
 	assert.Nil(t, failed.SkippedReason)
 }
@@ -57,7 +57,7 @@ func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
-		SetStatus(outboundmessage.StatusSkipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
+		SetDeliveryState(outboundmessage.DeliveryStateSkipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
 
 	require.Error(t, err)
 	assert.True(t, ent.IsValidationError(err), "got %v", err)

@@ -34,7 +34,7 @@ func TestExportMessagesReadsDeliveryMetadataWithoutContent(t *testing.T) {
 	assert.Equal(t, "broadcast", broadcast["kind"])
 	assert.Equal(t, "email", broadcast["channel"])
 	assert.Equal(t, fixtures.OutboundMessageErasableBroadcastDestination, broadcast["destination"])
-	assert.Equal(t, "sent", broadcast["status"])
+	assert.Equal(t, "sent", broadcast["deliveryState"])
 	assert.Equal(t, "mail.initech.test", broadcast["sendingDomain"])
 	assert.NotNil(t, broadcast["contactId"])
 	assert.NotNil(t, broadcast["broadcastId"])
@@ -46,21 +46,21 @@ func TestExportMessagesReadsDeliveryMetadataWithoutContent(t *testing.T) {
 	assert.Nil(t, stranger["contactId"])
 }
 
-func TestExportMessagesDeliversAStatusChangeAgain(t *testing.T) {
+func TestExportMessagesDeliversADeliveryStateChangeAgain(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := exportClient(t, env, fixtures.GlobexID)
 	before := readExportMessages(t, c, "")
-	require.Equal(t, "pending", before.row(fixtures.OutboundMessageGlobexID)["status"])
+	require.Equal(t, "pending", before.row(fixtures.OutboundMessageGlobexID)["deliveryState"])
 
 	require.NoError(t, env.DB.Scoped(fixtures.GlobexID).OutboundMessage().
 		UpdateOneID(fixtures.OutboundMessageGlobexID).
-		SetStatus(outboundmessage.StatusSent).
+		SetDeliveryState(outboundmessage.DeliveryStateSent).
 		Exec(t.Context()))
 
 	after := readExportMessages(t, c, before.cursor)
 	changed := after.row(fixtures.OutboundMessageGlobexID)
 	require.NotNil(t, changed, "the changed row comes again from the cursor taken before")
-	assert.Equal(t, "sent", changed["status"])
+	assert.Equal(t, "sent", changed["deliveryState"])
 }
 
 func TestExportMessagesDeliversAnErasedDestinationAnonymized(t *testing.T) {
@@ -131,13 +131,13 @@ func TestExportMessagesCarriesTheSkippedReasonAndTheFailureApart(t *testing.T) {
 
 	skipped := page.row(fixtures.OutboundMessageSkippedID)
 	require.NotNil(t, skipped)
-	assert.Equal(t, "skipped", skipped["status"])
+	assert.Equal(t, "skipped", skipped["deliveryState"])
 	assert.Equal(t, "suppressed", skipped["skippedReason"])
 	assert.Contains(t, skipped, "failure")
 	assert.Nil(t, skipped["failure"])
 	failed := page.row(fixtures.OutboundMessageFailedID)
 	require.NotNil(t, failed)
-	assert.Equal(t, "failed", failed["status"])
+	assert.Equal(t, "failed", failed["deliveryState"])
 	assert.Equal(t, "provider timeout", failed["failure"])
 	assert.Contains(t, failed, "skippedReason")
 	assert.Nil(t, failed["skippedReason"])

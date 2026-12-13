@@ -2668,36 +2668,36 @@ func (s *StaffInvitationDelivery) UnmarshalText(data []byte) error {
 }
 
 // Delivery state for the current invitation link.
-// Ref: #/components/schemas/StaffInvitationDeliveryStatus
-type StaffInvitationDeliveryStatus string
+// Ref: #/components/schemas/StaffInvitationDeliveryState
+type StaffInvitationDeliveryState string
 
 const (
-	StaffInvitationDeliveryStatusCopy   StaffInvitationDeliveryStatus = "copy"
-	StaffInvitationDeliveryStatusQueued StaffInvitationDeliveryStatus = "queued"
-	StaffInvitationDeliveryStatusSent   StaffInvitationDeliveryStatus = "sent"
-	StaffInvitationDeliveryStatusFailed StaffInvitationDeliveryStatus = "failed"
+	StaffInvitationDeliveryStateCopy   StaffInvitationDeliveryState = "copy"
+	StaffInvitationDeliveryStateQueued StaffInvitationDeliveryState = "queued"
+	StaffInvitationDeliveryStateSent   StaffInvitationDeliveryState = "sent"
+	StaffInvitationDeliveryStateFailed StaffInvitationDeliveryState = "failed"
 )
 
-// AllValues returns all StaffInvitationDeliveryStatus values.
-func (StaffInvitationDeliveryStatus) AllValues() []StaffInvitationDeliveryStatus {
-	return []StaffInvitationDeliveryStatus{
-		StaffInvitationDeliveryStatusCopy,
-		StaffInvitationDeliveryStatusQueued,
-		StaffInvitationDeliveryStatusSent,
-		StaffInvitationDeliveryStatusFailed,
+// AllValues returns all StaffInvitationDeliveryState values.
+func (StaffInvitationDeliveryState) AllValues() []StaffInvitationDeliveryState {
+	return []StaffInvitationDeliveryState{
+		StaffInvitationDeliveryStateCopy,
+		StaffInvitationDeliveryStateQueued,
+		StaffInvitationDeliveryStateSent,
+		StaffInvitationDeliveryStateFailed,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s StaffInvitationDeliveryStatus) MarshalText() ([]byte, error) {
+func (s StaffInvitationDeliveryState) MarshalText() ([]byte, error) {
 	switch s {
-	case StaffInvitationDeliveryStatusCopy:
+	case StaffInvitationDeliveryStateCopy:
 		return []byte(s), nil
-	case StaffInvitationDeliveryStatusQueued:
+	case StaffInvitationDeliveryStateQueued:
 		return []byte(s), nil
-	case StaffInvitationDeliveryStatusSent:
+	case StaffInvitationDeliveryStateSent:
 		return []byte(s), nil
-	case StaffInvitationDeliveryStatusFailed:
+	case StaffInvitationDeliveryStateFailed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2705,19 +2705,19 @@ func (s StaffInvitationDeliveryStatus) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *StaffInvitationDeliveryStatus) UnmarshalText(data []byte) error {
-	switch StaffInvitationDeliveryStatus(data) {
-	case StaffInvitationDeliveryStatusCopy:
-		*s = StaffInvitationDeliveryStatusCopy
+func (s *StaffInvitationDeliveryState) UnmarshalText(data []byte) error {
+	switch StaffInvitationDeliveryState(data) {
+	case StaffInvitationDeliveryStateCopy:
+		*s = StaffInvitationDeliveryStateCopy
 		return nil
-	case StaffInvitationDeliveryStatusQueued:
-		*s = StaffInvitationDeliveryStatusQueued
+	case StaffInvitationDeliveryStateQueued:
+		*s = StaffInvitationDeliveryStateQueued
 		return nil
-	case StaffInvitationDeliveryStatusSent:
-		*s = StaffInvitationDeliveryStatusSent
+	case StaffInvitationDeliveryStateSent:
+		*s = StaffInvitationDeliveryStateSent
 		return nil
-	case StaffInvitationDeliveryStatusFailed:
-		*s = StaffInvitationDeliveryStatusFailed
+	case StaffInvitationDeliveryStateFailed:
+		*s = StaffInvitationDeliveryStateFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2837,11 +2837,11 @@ func (s *StaffInvitationRecipient) SetEmail(val EmailAddress) {
 // A pending Staff invitation, including invitations that expired before activation.
 // Ref: #/components/schemas/StaffInvitationResource
 type StaffInvitationResource struct {
-	ID             EntityId                      `json:"id"`
-	Email          EmailAddress                  `json:"email"`
-	Permissions    []StaffPermission             `json:"permissions"`
-	ExpiresAt      Timestamp                     `json:"expiresAt"`
-	DeliveryStatus StaffInvitationDeliveryStatus `json:"deliveryStatus"`
+	ID            EntityId                     `json:"id"`
+	Email         EmailAddress                 `json:"email"`
+	Permissions   []StaffPermission            `json:"permissions"`
+	ExpiresAt     Timestamp                    `json:"expiresAt"`
+	DeliveryState StaffInvitationDeliveryState `json:"deliveryState"`
 }
 
 // GetID returns the value of ID.
@@ -2864,9 +2864,9 @@ func (s *StaffInvitationResource) GetExpiresAt() Timestamp {
 	return s.ExpiresAt
 }
 
-// GetDeliveryStatus returns the value of DeliveryStatus.
-func (s *StaffInvitationResource) GetDeliveryStatus() StaffInvitationDeliveryStatus {
-	return s.DeliveryStatus
+// GetDeliveryState returns the value of DeliveryState.
+func (s *StaffInvitationResource) GetDeliveryState() StaffInvitationDeliveryState {
+	return s.DeliveryState
 }
 
 // SetID sets the value of ID.
@@ -2889,9 +2889,9 @@ func (s *StaffInvitationResource) SetExpiresAt(val Timestamp) {
 	s.ExpiresAt = val
 }
 
-// SetDeliveryStatus sets the value of DeliveryStatus.
-func (s *StaffInvitationResource) SetDeliveryStatus(val StaffInvitationDeliveryStatus) {
-	s.DeliveryStatus = val
+// SetDeliveryState sets the value of DeliveryState.
+func (s *StaffInvitationResource) SetDeliveryState(val StaffInvitationDeliveryState) {
+	s.DeliveryState = val
 }
 
 // StaffInvitationsCancelNoContent is response for StaffInvitationsCancel operation.

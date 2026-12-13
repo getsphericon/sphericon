@@ -433,7 +433,7 @@ func (m *Module) Exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 		Where(
 			automationrun.AutomationID(automationID),
 			automationrun.ContactID(contactID),
-			automationrun.StatusEQ(automationrun.StatusActive),
+			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
 		).
 		IDs(ctx)
 	if err != nil {
@@ -484,7 +484,7 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 		return err // a Contact erased since has no Enrollment left to end
 	}
 	runs, err := s.AutomationRun().Query().
-		Where(automationrun.ContactID(contactID), automationrun.StatusEQ(automationrun.StatusActive)).
+		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
 		// What endingFor reads of the version: its goal, exits and Enrollment key, not its steps.
 		WithVersion(func(q *ent.AutomationVersionQuery) {
 			q.Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey)

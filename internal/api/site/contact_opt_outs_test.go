@@ -108,8 +108,8 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 	after, err := member.SiteEnrollmentsGet(ctx, enrollment)
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.EnrollmentStatusActive, before.Status)
-	assert.Equal(t, siteapi.EnrollmentStatusExited, after.Status)
+	assert.Equal(t, siteapi.EnrollmentProgressStateActive, before.ProgressState)
+	assert.Equal(t, siteapi.EnrollmentProgressStateExited, after.ProgressState)
 }
 
 // The page offers only the Workspace's unarchived Automations that send email, and the operation

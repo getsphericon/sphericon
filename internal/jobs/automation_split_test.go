@@ -117,7 +117,7 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	bobAfter := recordOf(t, env, bob, after.ID)
 	assert.NotNil(t, bobAfter.LeftAt, "the holdout goes on to the Step after the Split")
 	bobRun := env.Unscoped.AutomationRun.GetX(t.Context(), bob)
-	assert.Equal(t, automationrun.StatusCompleted, bobRun.Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, bobRun.ProgressState)
 }
 
 // The path is a draw of the Contact, the Split and the Enrollment's ordinal, with no random state:

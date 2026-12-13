@@ -42,7 +42,7 @@ func (m *Module) Detail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (D
 		return Detail{}, err
 	}
 	d := Detail{Stats: figures[b.ID]}
-	if b.Status != broadcast.StatusSending {
+	if b.SendState != broadcast.SendStateSending {
 		return d, nil
 	}
 	d.Progress, err = m.progressOf(ctx, s, b, d.Stats, m.out.Now())

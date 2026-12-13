@@ -153,13 +153,13 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.NotNil(t, msg.SentAt)
 	sentTo := d.box.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
 	b := d.broadcastRow()
 	assert.Nil(t, b.HoldReason, "a send clears the hold reason")
-	assert.Equal(t, broadcast.StatusSent, b.Status, "the last pending recipient settles the Broadcast")
+	assert.Equal(t, broadcast.SendStateSent, b.SendState, "the last pending recipient settles the Broadcast")
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Sent: 1}, d.stats())
 }
 
@@ -187,7 +187,7 @@ func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 	assert.Empty(t, d.box.sent)
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status, "every recipient ends with exactly one message")
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState, "every recipient ends with exactly one message")
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
 	assert.EqualValues(t, fixtures.BroadcastSendingID, *msg.BroadcastID)
 }
@@ -200,7 +200,7 @@ func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Equal(t, outboundmessage.StatusSkipped, d.messageOf(id).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(id).DeliveryState)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.Suppressed: 1}}, d.stats())
 	assert.Empty(t, d.box.sent)
 }
@@ -215,7 +215,7 @@ func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.ControlGroup, *msg.SkippedReason)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.ControlGroup: 1}}, d.stats())
 	assert.Empty(t, d.box.sent)
@@ -229,7 +229,7 @@ func TestRecipientThatCannotRenderFails(t *testing.T) {
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
-	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
 	assert.NotNil(t, msg.Failure)
 }
 
@@ -277,7 +277,7 @@ func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
 	b := d.broadcastRow()
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
-	assert.Equal(t, broadcast.StatusSending, b.Status, "a hold keeps the status")
+	assert.Equal(t, broadcast.SendStateSending, b.SendState, "a hold keeps the status")
 }
 
 // A recipient that finds the Provider limit spent is deferred: it stays pending, sleeps until a
@@ -330,7 +330,7 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).ClearMaxPerSecond().ExecX(d.t.Context())
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
-	assert.Equal(t, outboundmessage.StatusSent, d.messageOf(id).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
 	rec := d.recipientRow(id)
 	assert.Nil(t, rec.DeferredUntil)
 	assert.Nil(t, rec.DeferralCause)

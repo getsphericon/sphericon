@@ -35,30 +35,30 @@ func (_u *TrackingDomainUpdate) SetUpdatedAt(v time.Time) *TrackingDomainUpdate 
 	return _u
 }
 
-// SetRole sets the "role" field.
-func (_u *TrackingDomainUpdate) SetRole(v trackingdomain.Role) *TrackingDomainUpdate {
-	_u.mutation.SetRole(v)
+// SetRotationState sets the "rotation_state" field.
+func (_u *TrackingDomainUpdate) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpdate {
+	_u.mutation.SetRotationState(v)
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableRole(v *trackingdomain.Role) *TrackingDomainUpdate {
+// SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
+func (_u *TrackingDomainUpdate) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainUpdate {
 	if v != nil {
-		_u.SetRole(*v)
+		_u.SetRotationState(*v)
 	}
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *TrackingDomainUpdate) SetState(v trackingdomain.State) *TrackingDomainUpdate {
-	_u.mutation.SetState(v)
+// SetServingState sets the "serving_state" field.
+func (_u *TrackingDomainUpdate) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpdate {
+	_u.mutation.SetServingState(v)
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableState(v *trackingdomain.State) *TrackingDomainUpdate {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (_u *TrackingDomainUpdate) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainUpdate {
 	if v != nil {
-		_u.SetState(*v)
+		_u.SetServingState(*v)
 	}
 	return _u
 }
@@ -123,23 +123,23 @@ func (_u *TrackingDomainUpdate) ClearReason() *TrackingDomainUpdate {
 	return _u
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (_u *TrackingDomainUpdate) SetStateChangedAt(v time.Time) *TrackingDomainUpdate {
-	_u.mutation.SetStateChangedAt(v)
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (_u *TrackingDomainUpdate) SetServingStateChangedAt(v time.Time) *TrackingDomainUpdate {
+	_u.mutation.SetServingStateChangedAt(v)
 	return _u
 }
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (_u *TrackingDomainUpdate) SetNillableStateChangedAt(v *time.Time) *TrackingDomainUpdate {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (_u *TrackingDomainUpdate) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainUpdate {
 	if v != nil {
-		_u.SetStateChangedAt(*v)
+		_u.SetServingStateChangedAt(*v)
 	}
 	return _u
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (_u *TrackingDomainUpdate) ClearStateChangedAt() *TrackingDomainUpdate {
-	_u.mutation.ClearStateChangedAt()
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (_u *TrackingDomainUpdate) ClearServingStateChangedAt() *TrackingDomainUpdate {
+	_u.mutation.ClearServingStateChangedAt()
 	return _u
 }
 
@@ -186,14 +186,14 @@ func (_u *TrackingDomainUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrackingDomainUpdate) check() error {
-	if v, ok := _u.mutation.Role(); ok {
-		if err := trackingdomain.RoleValidator(v); err != nil {
-			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.role": %w`, err)}
+	if v, ok := _u.mutation.RotationState(); ok {
+		if err := trackingdomain.RotationStateValidator(v); err != nil {
+			return &ValidationError{Name: "rotation_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.rotation_state": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.State(); ok {
-		if err := trackingdomain.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.state": %w`, err)}
+	if v, ok := _u.mutation.ServingState(); ok {
+		if err := trackingdomain.ServingStateValidator(v); err != nil {
+			return &ValidationError{Name: "serving_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.serving_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Reason(); ok {
@@ -228,11 +228,11 @@ func (_u *TrackingDomainUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackingdomain.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(trackingdomain.FieldRole, field.TypeEnum, value)
+	if value, ok := _u.mutation.RotationState(); ok {
+		_spec.SetField(trackingdomain.FieldRotationState, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(trackingdomain.FieldState, field.TypeEnum, value)
+	if value, ok := _u.mutation.ServingState(); ok {
+		_spec.SetField(trackingdomain.FieldServingState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ServedAt(); ok {
 		_spec.SetField(trackingdomain.FieldServedAt, field.TypeTime, value)
@@ -252,11 +252,11 @@ func (_u *TrackingDomainUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.ReasonCleared() {
 		_spec.ClearField(trackingdomain.FieldReason, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.StateChangedAt(); ok {
-		_spec.SetField(trackingdomain.FieldStateChangedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.ServingStateChangedAt(); ok {
+		_spec.SetField(trackingdomain.FieldServingStateChangedAt, field.TypeTime, value)
 	}
-	if _u.mutation.StateChangedAtCleared() {
-		_spec.ClearField(trackingdomain.FieldStateChangedAt, field.TypeTime)
+	if _u.mutation.ServingStateChangedAtCleared() {
+		_spec.ClearField(trackingdomain.FieldServingStateChangedAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -286,30 +286,30 @@ func (_u *TrackingDomainUpdateOne) SetUpdatedAt(v time.Time) *TrackingDomainUpda
 	return _u
 }
 
-// SetRole sets the "role" field.
-func (_u *TrackingDomainUpdateOne) SetRole(v trackingdomain.Role) *TrackingDomainUpdateOne {
-	_u.mutation.SetRole(v)
+// SetRotationState sets the "rotation_state" field.
+func (_u *TrackingDomainUpdateOne) SetRotationState(v trackingdomain.RotationState) *TrackingDomainUpdateOne {
+	_u.mutation.SetRotationState(v)
 	return _u
 }
 
-// SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableRole(v *trackingdomain.Role) *TrackingDomainUpdateOne {
+// SetNillableRotationState sets the "rotation_state" field if the given value is not nil.
+func (_u *TrackingDomainUpdateOne) SetNillableRotationState(v *trackingdomain.RotationState) *TrackingDomainUpdateOne {
 	if v != nil {
-		_u.SetRole(*v)
+		_u.SetRotationState(*v)
 	}
 	return _u
 }
 
-// SetState sets the "state" field.
-func (_u *TrackingDomainUpdateOne) SetState(v trackingdomain.State) *TrackingDomainUpdateOne {
-	_u.mutation.SetState(v)
+// SetServingState sets the "serving_state" field.
+func (_u *TrackingDomainUpdateOne) SetServingState(v trackingdomain.ServingState) *TrackingDomainUpdateOne {
+	_u.mutation.SetServingState(v)
 	return _u
 }
 
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableState(v *trackingdomain.State) *TrackingDomainUpdateOne {
+// SetNillableServingState sets the "serving_state" field if the given value is not nil.
+func (_u *TrackingDomainUpdateOne) SetNillableServingState(v *trackingdomain.ServingState) *TrackingDomainUpdateOne {
 	if v != nil {
-		_u.SetState(*v)
+		_u.SetServingState(*v)
 	}
 	return _u
 }
@@ -374,23 +374,23 @@ func (_u *TrackingDomainUpdateOne) ClearReason() *TrackingDomainUpdateOne {
 	return _u
 }
 
-// SetStateChangedAt sets the "state_changed_at" field.
-func (_u *TrackingDomainUpdateOne) SetStateChangedAt(v time.Time) *TrackingDomainUpdateOne {
-	_u.mutation.SetStateChangedAt(v)
+// SetServingStateChangedAt sets the "serving_state_changed_at" field.
+func (_u *TrackingDomainUpdateOne) SetServingStateChangedAt(v time.Time) *TrackingDomainUpdateOne {
+	_u.mutation.SetServingStateChangedAt(v)
 	return _u
 }
 
-// SetNillableStateChangedAt sets the "state_changed_at" field if the given value is not nil.
-func (_u *TrackingDomainUpdateOne) SetNillableStateChangedAt(v *time.Time) *TrackingDomainUpdateOne {
+// SetNillableServingStateChangedAt sets the "serving_state_changed_at" field if the given value is not nil.
+func (_u *TrackingDomainUpdateOne) SetNillableServingStateChangedAt(v *time.Time) *TrackingDomainUpdateOne {
 	if v != nil {
-		_u.SetStateChangedAt(*v)
+		_u.SetServingStateChangedAt(*v)
 	}
 	return _u
 }
 
-// ClearStateChangedAt clears the value of the "state_changed_at" field.
-func (_u *TrackingDomainUpdateOne) ClearStateChangedAt() *TrackingDomainUpdateOne {
-	_u.mutation.ClearStateChangedAt()
+// ClearServingStateChangedAt clears the value of the "serving_state_changed_at" field.
+func (_u *TrackingDomainUpdateOne) ClearServingStateChangedAt() *TrackingDomainUpdateOne {
+	_u.mutation.ClearServingStateChangedAt()
 	return _u
 }
 
@@ -450,14 +450,14 @@ func (_u *TrackingDomainUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *TrackingDomainUpdateOne) check() error {
-	if v, ok := _u.mutation.Role(); ok {
-		if err := trackingdomain.RoleValidator(v); err != nil {
-			return &ValidationError{Name: "role", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.role": %w`, err)}
+	if v, ok := _u.mutation.RotationState(); ok {
+		if err := trackingdomain.RotationStateValidator(v); err != nil {
+			return &ValidationError{Name: "rotation_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.rotation_state": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.State(); ok {
-		if err := trackingdomain.StateValidator(v); err != nil {
-			return &ValidationError{Name: "state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.state": %w`, err)}
+	if v, ok := _u.mutation.ServingState(); ok {
+		if err := trackingdomain.ServingStateValidator(v); err != nil {
+			return &ValidationError{Name: "serving_state", err: fmt.Errorf(`ent: validator failed for field "TrackingDomain.serving_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Reason(); ok {
@@ -509,11 +509,11 @@ func (_u *TrackingDomainUpdateOne) sqlSave(ctx context.Context) (_node *Tracking
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(trackingdomain.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(trackingdomain.FieldRole, field.TypeEnum, value)
+	if value, ok := _u.mutation.RotationState(); ok {
+		_spec.SetField(trackingdomain.FieldRotationState, field.TypeEnum, value)
 	}
-	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(trackingdomain.FieldState, field.TypeEnum, value)
+	if value, ok := _u.mutation.ServingState(); ok {
+		_spec.SetField(trackingdomain.FieldServingState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ServedAt(); ok {
 		_spec.SetField(trackingdomain.FieldServedAt, field.TypeTime, value)
@@ -533,11 +533,11 @@ func (_u *TrackingDomainUpdateOne) sqlSave(ctx context.Context) (_node *Tracking
 	if _u.mutation.ReasonCleared() {
 		_spec.ClearField(trackingdomain.FieldReason, field.TypeEnum)
 	}
-	if value, ok := _u.mutation.StateChangedAt(); ok {
-		_spec.SetField(trackingdomain.FieldStateChangedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.ServingStateChangedAt(); ok {
+		_spec.SetField(trackingdomain.FieldServingStateChangedAt, field.TypeTime, value)
 	}
-	if _u.mutation.StateChangedAtCleared() {
-		_spec.ClearField(trackingdomain.FieldStateChangedAt, field.TypeTime)
+	if _u.mutation.ServingStateChangedAtCleared() {
+		_spec.ClearField(trackingdomain.FieldServingStateChangedAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TrackingDomain{config: _u.config}

@@ -75,7 +75,7 @@ func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *tes
 		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
 		"only the Contacts bound on this bot (not Sid, who stopped, nor Cal, on the other bot), once each however many Bindings")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env), "one message per Binding")
-	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, id).Status)
+	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).AllX(ctx)
 	messaged := lo.Map(messages, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.ContactID) })
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
@@ -105,7 +105,7 @@ func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozenAndALostBindingIsSkipp
 	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
 		frozen, "Sid stopped, so he is not a recipient; Tia, Ben, Eve and Fay are")
 	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, eveChat, fayChat}, chatsSentTo(env))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(ctx)
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(ctx)
 	assert.Equal(t, int64(fixtures.ContactLacunaBenID), lo.FromPtr(skipped.ContactID))
 	assert.Equal(t, skipreason.NoDestination, *skipped.SkippedReason)
 	figures := figuresOf(t, env, id)
@@ -233,7 +233,7 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	require.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, textChats, "the text-only Broadcast's message per Binding")
 	sends := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
-	assert.Equal(t, broadcast.StatusSent, env.Unscoped.Broadcast.GetX(ctx, id).Status)
+	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 }
 
 // A caption over 1024 once rendered fails that message alone, as it does in a step: Lacuna's draft
@@ -250,7 +250,7 @@ func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing
 
 	assert.Empty(t, requestsTo(env.Telegram.RequestsOf(telegramtest.SendPhoto), benChat))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx)
-	assert.Equal(t, outboundmessage.StatusFailed, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
 	assert.Equal(t, outboundmessages.ReasonContentTooLong, *msg.Failure)
 }
 

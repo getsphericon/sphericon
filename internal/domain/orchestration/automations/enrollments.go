@@ -12,12 +12,12 @@ import (
 )
 
 // EnrollmentsFilter names the Automation whose Enrollments are listed and, optionally, the one
-// status they are in (empty for all).
+// progress state they are in (empty for all).
 type EnrollmentsFilter struct {
-	WithFailure  bool
-	AutomationID int64
-	Status       string
-	Search       string
+	WithFailure   bool
+	AutomationID  int64
+	ProgressState string
+	Search        string
 }
 
 // Enrollments returns one page of an Automation's Enrollments, newest first, optionally only those
@@ -49,8 +49,8 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	q := withKept(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
-	if f.Status != "" {
-		q = q.Where(automationrun.StatusEQ(automationrun.Status(f.Status)))
+	if f.ProgressState != "" {
+		q = q.Where(automationrun.ProgressStateEQ(automationrun.ProgressState(f.ProgressState)))
 	}
 	if f.WithFailure {
 		q.Where(automationrun.FailureKindNotNil())

@@ -38,7 +38,7 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusDraft, stored.Status, "nothing is sent")
+	assert.Equal(t, broadcast.SendStateDraft, stored.SendState, "nothing is sent")
 	assert.Equal(t, int64(fixtures.SegmentProPlanID), *stored.SegmentID)
 }
 
@@ -69,7 +69,7 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code)
 	stored := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	assert.Equal(t, "Second", stored.Name)
-	assert.Equal(t, broadcast.StatusDraft, stored.Status)
+	assert.Equal(t, broadcast.SendStateDraft, stored.SendState)
 	assert.EqualValues(t, saved.Revision, stored.Revision)
 }
 

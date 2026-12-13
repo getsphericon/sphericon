@@ -277,7 +277,7 @@ type Invoker interface {
 	BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (BroadcastsTestSendRes, error)
 	// BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 	//
-	// Bring an archived broadcast back to the list, in the status it had.
+	// Bring an archived broadcast back to the list, in the send state it had.
 	//
 	// POST /broadcasts/{id}/unarchive
 	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
@@ -633,7 +633,7 @@ type Invoker interface {
 	IntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
 	// MessagesGet invokes Messages_get operation.
 	//
-	// Read one Message with its current status. A Message of another Workspace answers 404.
+	// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 	//
 	// GET /messages/{id}
 	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)
@@ -5738,7 +5738,7 @@ func (c *Client) sendBroadcastsTestSend(ctx context.Context, request *TestSendBr
 
 // BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 //
-// Bring an archived broadcast back to the list, in the status it had.
+// Bring an archived broadcast back to the list, in the send state it had.
 //
 // POST /broadcasts/{id}/unarchive
 func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error) {
@@ -10196,15 +10196,15 @@ func (c *Client) sendEnrollmentsList(ctx context.Context, params EnrollmentsList
 		}
 	}
 	{
-		// Encode "status" parameter.
+		// Encode "progressState" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "status",
+			Name:    "progressState",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Status.Get(); ok {
+			if val, ok := params.ProgressState.Get(); ok {
 				return e.EncodeValue(conv.StringToString(string(val)))
 			}
 			return nil
@@ -12187,7 +12187,7 @@ func (c *Client) sendIntegrationsUpdate(ctx context.Context, request *UpdateInte
 
 // MessagesGet invokes Messages_get operation.
 //
-// Read one Message with its current status. A Message of another Workspace answers 404.
+// Read one Message with its current delivery state. A Message of another Workspace answers 404.
 //
 // GET /messages/{id}
 func (c *Client) MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error) {

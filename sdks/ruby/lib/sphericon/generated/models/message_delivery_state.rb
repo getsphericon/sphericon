@@ -4,7 +4,7 @@ module Sphericon
   module Generated
     module Models
       # Where a Message is in its delivery. Open: a client accepts a value it does not know.
-      MessageStatus = {
+      MessageDeliveryState = {
         Pending: "pending",
         Sent: "sent",
         Delivered: "delivered",

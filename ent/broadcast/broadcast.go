@@ -63,8 +63,8 @@ const (
 	FieldCondition = "condition"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldSendState holds the string denoting the send_state field in the database.
+	FieldSendState = "send_state"
 	// FieldScheduledAt holds the string denoting the scheduled_at field in the database.
 	FieldScheduledAt = "scheduled_at"
 	// FieldSendingStartedAt holds the string denoting the sending_started_at field in the database.
@@ -145,7 +145,7 @@ var Columns = []string{
 	FieldSegmentID,
 	FieldCondition,
 	FieldIntegrationID,
-	FieldStatus,
+	FieldSendState,
 	FieldScheduledAt,
 	FieldSendingStartedAt,
 	FieldSentAt,
@@ -194,33 +194,33 @@ func ChannelValidator(c channels.Channel) error {
 	}
 }
 
-// Status defines the type for the "status" enum field.
-type Status string
+// SendState defines the type for the "send_state" enum field.
+type SendState string
 
-// StatusDraft is the default value of the Status enum.
-const DefaultStatus = StatusDraft
+// SendStateDraft is the default value of the SendState enum.
+const DefaultSendState = SendStateDraft
 
-// Status values.
+// SendState values.
 const (
-	StatusDraft     Status = "draft"
-	StatusScheduled Status = "scheduled"
-	StatusSending   Status = "sending"
-	StatusSent      Status = "sent"
-	StatusFailed    Status = "failed"
-	StatusCancelled Status = "cancelled"
+	SendStateDraft     SendState = "draft"
+	SendStateScheduled SendState = "scheduled"
+	SendStateSending   SendState = "sending"
+	SendStateSent      SendState = "sent"
+	SendStateFailed    SendState = "failed"
+	SendStateCancelled SendState = "cancelled"
 )
 
-func (s Status) String() string {
-	return string(s)
+func (ss SendState) String() string {
+	return string(ss)
 }
 
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusDraft, StatusScheduled, StatusSending, StatusSent, StatusFailed, StatusCancelled:
+// SendStateValidator is a validator for the "send_state" field enum values. It is called by the builders before save.
+func SendStateValidator(ss SendState) error {
+	switch ss {
+	case SendStateDraft, SendStateScheduled, SendStateSending, SendStateSent, SendStateFailed, SendStateCancelled:
 		return nil
 	default:
-		return fmt.Errorf("broadcast: invalid enum value for status field: %q", s)
+		return fmt.Errorf("broadcast: invalid enum value for send_state field: %q", ss)
 	}
 }
 
@@ -337,9 +337,9 @@ func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationID, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+// BySendState orders the results by the send_state field.
+func BySendState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSendState, opts...).ToFunc()
 }
 
 // ByScheduledAt orders the results by the scheduled_at field.
@@ -458,7 +458,7 @@ const (
 	ReadsOf_ByIntegrationField = "Integration"
 )
 
-// Values is every value of the Status enum, in the schema's order.
-func (Status) Values() []string {
+// Values is every value of the SendState enum, in the schema's order.
+func (SendState) Values() []string {
 	return []string{"draft", "scheduled", "sending", "sent", "failed", "cancelled"}
 }

@@ -31,7 +31,7 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	res := created
 	assert.EqualValues(t, "Spring sale", res.Name)
 	assert.Equal(t, "Big news", res.Content.Subject)
-	assert.Equal(t, siteapi.BroadcastStatusDraft, res.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, res.SendState)
 	assert.Equal(t, int32(0), res.Stats.RecipientsTotal)
 
 	// Fetch the created broadcast back by id (selection by key).
@@ -55,14 +55,14 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	schedRes := sched
-	assert.Equal(t, siteapi.BroadcastStatusScheduled, schedRes.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, schedRes.SendState)
 	assert.False(t, schedRes.ScheduledAt.Null)
 
 	// Send moves it into the sending state.
 	sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	sentRes := sent
-	assert.Equal(t, siteapi.BroadcastStatusSending, sentRes.Status)
+	assert.Equal(t, siteapi.BroadcastSendStateSending, sentRes.SendState)
 
 	// Sending an already-sending broadcast is rejected with 409: its state takes no send.
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: res.ID})

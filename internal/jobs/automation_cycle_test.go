@@ -105,7 +105,7 @@ func TestAnAutomationsOwnTagIsSkippedAsACycleRatherThanAnActiveEnrollment(t *tes
 	enrolled := enrollmentOf(t, env, selfTagger, fixtures.ContactOuroborosUmaID)
 	skips := skipsOf(t, env, selfTagger, fixtures.ContactOuroborosUmaID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), enrolled)
-	assert.Equal(t, automationrun.StatusActive, run.Status, "the Enrollment waits after its Tag")
+	assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState, "the Enrollment waits after its Tag")
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
 
@@ -160,7 +160,7 @@ func TestARulesEnrollBackIntoTheAutomationItsEventCameFromIsSkippedAsACycle(t *t
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), enrolled)
 	skips := skipsOf(t, env, goal, fixtures.ContactOuroborosUmaID)
 	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleOuroborosEnrollOnGoalID)).Only(t.Context())
-	assert.Equal(t, automationrun.StatusGoalReached, run.Status)
+	assert.Equal(t, automationrun.ProgressStateGoalReached, run.ProgressState)
 	require.NoError(t, err, "the Rule fired on the goal")
 	assert.Equal(t, int64(fixtures.ContactOuroborosUmaID), firing.ContactID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)

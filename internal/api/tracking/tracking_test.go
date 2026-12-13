@@ -371,7 +371,7 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
-	assert.Equal(t, automationrun.StatusExited, env.Unscoped.AutomationRun.GetX(ctx, run.ID).Status,
+	assert.Equal(t, automationrun.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState,
 		"the active enrollment is exited")
 }
 
@@ -411,7 +411,7 @@ func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
 
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	for _, id := range []int64{fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.StatusExited, env.Unscoped.AutomationRun.GetX(ctx, id).Status, "the Enrollment %d is exited", id)
+		assert.Equal(t, automationrun.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d is exited", id)
 	}
 }
 

@@ -300,28 +300,28 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	const cancelled, upgraded = "subscription.cancelled", "plan.upgraded"
 	for name, c := range map[string]struct {
 		end  func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64)
-		ends automationrun.Status
+		ends automationrun.ProgressState
 	}{
 		"an exit event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			handStored(t, f.env, c.ID, cancelled, collected(c.ID, cancelled, f.clock.Now(), nil))
-		}, automationrun.StatusExited},
+		}, automationrun.ProgressStateExited},
 		"the goal event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			handStored(t, f.env, c.ID, upgraded, collected(c.ID, upgraded, f.clock.Now(), nil))
-		}, automationrun.StatusGoalReached},
+		}, automationrun.ProgressStateGoalReached},
 		"a refused call": {func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
 			f.callHook(t, runID, http.StatusNotFound)
-		}, automationrun.StatusFailed},
+		}, automationrun.ProgressStateFailed},
 		"the last step done": {func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(2 * time.Hour)
 			f.run(t)
 			f.callHook(t, runID, http.StatusOK)
-		}, automationrun.StatusCompleted},
+		}, automationrun.ProgressStateCompleted},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env, clock := awaitedEnv(t)
@@ -357,7 +357,7 @@ func TestAWaitForEventThatCompletesTheEnrollmentKeepsNoCopy(t *testing.T) {
 	f.order(t, contact, "Lamp")
 
 	status := statusOf(t, f.env, runID)
-	assert.Equal(t, automationrun.StatusCompleted, status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, status)
 	kept, path := f.keptOf(t, runID)
 	assert.Nil(t, kept)
 	arrivedPath := f.arrivedPath(t)

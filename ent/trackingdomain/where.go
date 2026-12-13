@@ -90,9 +90,9 @@ func CheckedAt(v time.Time) predicate.TrackingDomain {
 	return predicate.TrackingDomain(sql.FieldEQ(FieldCheckedAt, v))
 }
 
-// StateChangedAt applies equality check predicate on the "state_changed_at" field. It's identical to StateChangedAtEQ.
-func StateChangedAt(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldStateChangedAt, v))
+// ServingStateChangedAt applies equality check predicate on the "serving_state_changed_at" field. It's identical to ServingStateChangedAtEQ.
+func ServingStateChangedAt(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldEQ(FieldServingStateChangedAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -325,44 +325,44 @@ func OwnershipTokenContainsFold(v string) predicate.TrackingDomain {
 	return predicate.TrackingDomain(sql.FieldContainsFold(FieldOwnershipToken, v))
 }
 
-// RoleEQ applies the EQ predicate on the "role" field.
-func RoleEQ(v Role) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldRole, v))
+// RotationStateEQ applies the EQ predicate on the "rotation_state" field.
+func RotationStateEQ(v RotationState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldEQ(FieldRotationState, v))
 }
 
-// RoleNEQ applies the NEQ predicate on the "role" field.
-func RoleNEQ(v Role) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldRole, v))
+// RotationStateNEQ applies the NEQ predicate on the "rotation_state" field.
+func RotationStateNEQ(v RotationState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldRotationState, v))
 }
 
-// RoleIn applies the In predicate on the "role" field.
-func RoleIn(vs ...Role) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldRole, vs...))
+// RotationStateIn applies the In predicate on the "rotation_state" field.
+func RotationStateIn(vs ...RotationState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldIn(FieldRotationState, vs...))
 }
 
-// RoleNotIn applies the NotIn predicate on the "role" field.
-func RoleNotIn(vs ...Role) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldRole, vs...))
+// RotationStateNotIn applies the NotIn predicate on the "rotation_state" field.
+func RotationStateNotIn(vs ...RotationState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldRotationState, vs...))
 }
 
-// StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v State) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldState, v))
+// ServingStateEQ applies the EQ predicate on the "serving_state" field.
+func ServingStateEQ(v ServingState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldEQ(FieldServingState, v))
 }
 
-// StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v State) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldState, v))
+// ServingStateNEQ applies the NEQ predicate on the "serving_state" field.
+func ServingStateNEQ(v ServingState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldServingState, v))
 }
 
-// StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...State) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldState, vs...))
+// ServingStateIn applies the In predicate on the "serving_state" field.
+func ServingStateIn(vs ...ServingState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldIn(FieldServingState, vs...))
 }
 
-// StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...State) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldState, vs...))
+// ServingStateNotIn applies the NotIn predicate on the "serving_state" field.
+func ServingStateNotIn(vs ...ServingState) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldServingState, vs...))
 }
 
 // ServedAtEQ applies the EQ predicate on the "served_at" field.
@@ -495,54 +495,54 @@ func ReasonNotNil() predicate.TrackingDomain {
 	return predicate.TrackingDomain(sql.FieldNotNull(FieldReason))
 }
 
-// StateChangedAtEQ applies the EQ predicate on the "state_changed_at" field.
-func StateChangedAtEQ(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldEQ(FieldStateChangedAt, v))
+// ServingStateChangedAtEQ applies the EQ predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtEQ(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldEQ(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtNEQ applies the NEQ predicate on the "state_changed_at" field.
-func StateChangedAtNEQ(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNEQ(FieldStateChangedAt, v))
+// ServingStateChangedAtNEQ applies the NEQ predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtNEQ(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNEQ(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtIn applies the In predicate on the "state_changed_at" field.
-func StateChangedAtIn(vs ...time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIn(FieldStateChangedAt, vs...))
+// ServingStateChangedAtIn applies the In predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtIn(vs ...time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldIn(FieldServingStateChangedAt, vs...))
 }
 
-// StateChangedAtNotIn applies the NotIn predicate on the "state_changed_at" field.
-func StateChangedAtNotIn(vs ...time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotIn(FieldStateChangedAt, vs...))
+// ServingStateChangedAtNotIn applies the NotIn predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtNotIn(vs ...time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNotIn(FieldServingStateChangedAt, vs...))
 }
 
-// StateChangedAtGT applies the GT predicate on the "state_changed_at" field.
-func StateChangedAtGT(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldGT(FieldStateChangedAt, v))
+// ServingStateChangedAtGT applies the GT predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtGT(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldGT(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtGTE applies the GTE predicate on the "state_changed_at" field.
-func StateChangedAtGTE(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldGTE(FieldStateChangedAt, v))
+// ServingStateChangedAtGTE applies the GTE predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtGTE(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldGTE(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtLT applies the LT predicate on the "state_changed_at" field.
-func StateChangedAtLT(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldLT(FieldStateChangedAt, v))
+// ServingStateChangedAtLT applies the LT predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtLT(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldLT(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtLTE applies the LTE predicate on the "state_changed_at" field.
-func StateChangedAtLTE(v time.Time) predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldLTE(FieldStateChangedAt, v))
+// ServingStateChangedAtLTE applies the LTE predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtLTE(v time.Time) predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldLTE(FieldServingStateChangedAt, v))
 }
 
-// StateChangedAtIsNil applies the IsNil predicate on the "state_changed_at" field.
-func StateChangedAtIsNil() predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldIsNull(FieldStateChangedAt))
+// ServingStateChangedAtIsNil applies the IsNil predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtIsNil() predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldIsNull(FieldServingStateChangedAt))
 }
 
-// StateChangedAtNotNil applies the NotNil predicate on the "state_changed_at" field.
-func StateChangedAtNotNil() predicate.TrackingDomain {
-	return predicate.TrackingDomain(sql.FieldNotNull(FieldStateChangedAt))
+// ServingStateChangedAtNotNil applies the NotNil predicate on the "serving_state_changed_at" field.
+func ServingStateChangedAtNotNil() predicate.TrackingDomain {
+	return predicate.TrackingDomain(sql.FieldNotNull(FieldServingStateChangedAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

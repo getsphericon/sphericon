@@ -298,16 +298,16 @@ func (_c *BroadcastCreate) SetNillableIntegrationID(v *int64) *BroadcastCreate {
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *BroadcastCreate) SetStatus(v broadcast.Status) *BroadcastCreate {
-	_c.mutation.SetStatus(v)
+// SetSendState sets the "send_state" field.
+func (_c *BroadcastCreate) SetSendState(v broadcast.SendState) *BroadcastCreate {
+	_c.mutation.SetSendState(v)
 	return _c
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *BroadcastCreate) SetNillableStatus(v *broadcast.Status) *BroadcastCreate {
+// SetNillableSendState sets the "send_state" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableSendState(v *broadcast.SendState) *BroadcastCreate {
 	if v != nil {
-		_c.SetStatus(*v)
+		_c.SetSendState(*v)
 	}
 	return _c
 }
@@ -501,9 +501,9 @@ func (_c *BroadcastCreate) defaults() {
 		v := broadcast.DefaultLinkTracking
 		_c.mutation.SetLinkTracking(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := broadcast.DefaultStatus
-		_c.mutation.SetStatus(v)
+	if _, ok := _c.mutation.SendState(); !ok {
+		v := broadcast.DefaultSendState
+		_c.mutation.SetSendState(v)
 	}
 }
 
@@ -548,12 +548,12 @@ func (_c *BroadcastCreate) check() error {
 	if _, ok := _c.mutation.LinkTracking(); !ok {
 		return &ValidationError{Name: "link_tracking", err: errors.New(`ent: missing required field "Broadcast.link_tracking"`)}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Broadcast.status"`)}
+	if _, ok := _c.mutation.SendState(); !ok {
+		return &ValidationError{Name: "send_state", err: errors.New(`ent: missing required field "Broadcast.send_state"`)}
 	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := broadcast.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Broadcast.status": %w`, err)}
+	if v, ok := _c.mutation.SendState(); ok {
+		if err := broadcast.SendStateValidator(v); err != nil {
+			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.HoldReason(); ok {
@@ -677,9 +677,9 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldCondition, field.TypeJSON, value)
 		_node.Condition = value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(broadcast.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
+	if value, ok := _c.mutation.SendState(); ok {
+		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
+		_node.SendState = value
 	}
 	if value, ok := _c.mutation.ScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldScheduledAt, field.TypeTime, value)
@@ -1164,15 +1164,15 @@ func (u *BroadcastUpsert) ClearIntegrationID() *BroadcastUpsert {
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *BroadcastUpsert) SetStatus(v broadcast.Status) *BroadcastUpsert {
-	u.Set(broadcast.FieldStatus, v)
+// SetSendState sets the "send_state" field.
+func (u *BroadcastUpsert) SetSendState(v broadcast.SendState) *BroadcastUpsert {
+	u.Set(broadcast.FieldSendState, v)
 	return u
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *BroadcastUpsert) UpdateStatus() *BroadcastUpsert {
-	u.SetExcluded(broadcast.FieldStatus)
+// UpdateSendState sets the "send_state" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateSendState() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldSendState)
 	return u
 }
 
@@ -1751,17 +1751,17 @@ func (u *BroadcastUpsertOne) ClearIntegrationID() *BroadcastUpsertOne {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *BroadcastUpsertOne) SetStatus(v broadcast.Status) *BroadcastUpsertOne {
+// SetSendState sets the "send_state" field.
+func (u *BroadcastUpsertOne) SetSendState(v broadcast.SendState) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.SetStatus(v)
+		s.SetSendState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *BroadcastUpsertOne) UpdateStatus() *BroadcastUpsertOne {
+// UpdateSendState sets the "send_state" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateSendState() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateStatus()
+		s.UpdateSendState()
 	})
 }
 
@@ -2527,17 +2527,17 @@ func (u *BroadcastUpsertBulk) ClearIntegrationID() *BroadcastUpsertBulk {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *BroadcastUpsertBulk) SetStatus(v broadcast.Status) *BroadcastUpsertBulk {
+// SetSendState sets the "send_state" field.
+func (u *BroadcastUpsertBulk) SetSendState(v broadcast.SendState) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.SetStatus(v)
+		s.SetSendState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *BroadcastUpsertBulk) UpdateStatus() *BroadcastUpsertBulk {
+// UpdateSendState sets the "send_state" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateSendState() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
-		s.UpdateStatus()
+		s.UpdateSendState()
 	})
 }
 

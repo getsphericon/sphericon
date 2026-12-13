@@ -2,7 +2,7 @@ import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { siteIntegrationsListOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
-import { zBroadcastChannel, zBroadcastStatus } from '../../../../generated/site/zod.gen.ts'
+import { zBroadcastChannel, zBroadcastSendState } from '../../../../generated/site/zod.gen.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
 import { broadcastsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
@@ -12,7 +12,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/')({
   // list of every Channel and status.
   validateSearch: archivableSearch.extend(listTextSearch.shape).extend({
     channel: z.array(zBroadcastChannel).optional().catch(undefined),
-    status: z.array(zBroadcastStatus).optional().catch(undefined),
+    sendState: z.array(zBroadcastSendState).optional().catch(undefined),
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,

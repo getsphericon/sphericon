@@ -6,7 +6,7 @@ namespace Sphericon;
 /**
  * One row of the Outbound messages stream: the delivery record of one send, whichever
  * surface asked for it. It carries provenance and outcome only, never a subject or a body.
- * A row is delivered again whenever it changes (a status change, an Erasure clearing the
+ * A row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the
  * destination and the Contact, a withdrawal of its tracking).
  */
 model ExportMessageRow {
@@ -23,12 +23,12 @@ model ExportMessageRow {
   destination: string | null;
 
   /** `pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed` */
-  status: string;
+  deliveryState: string;
 
-  /** Why a `skipped` message was skipped; absent on every other status */
+  /** Why a `skipped` message was skipped; absent on every other delivery state */
   skippedReason: SkippedReason | null;
 
-  /** What a `failed` message failed with, in the provider's or the renderer's words; absent on every other status */
+  /** What a `failed` message failed with, in the provider's or the renderer's words; absent on every other delivery state */
   failure: string | null;
 
   /** The Contact the destination resolved to; absent for a stranger or after an Erasure */

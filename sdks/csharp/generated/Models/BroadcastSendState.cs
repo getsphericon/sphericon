@@ -3,33 +3,33 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Where a Message is in its delivery. Open: a client accepts a value it does not know.</summary>
+    /// <summary>Where a Broadcast is in its sending</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum MessageStatus
+    public enum BroadcastSendState
     {
-        [EnumMember(Value = "pending")]
+        [EnumMember(Value = "draft")]
         #pragma warning disable CS1591
-        Pending,
+        Draft,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "scheduled")]
+        #pragma warning disable CS1591
+        Scheduled,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "sending")]
+        #pragma warning disable CS1591
+        Sending,
         #pragma warning restore CS1591
         [EnumMember(Value = "sent")]
         #pragma warning disable CS1591
         Sent,
         #pragma warning restore CS1591
-        [EnumMember(Value = "delivered")]
-        #pragma warning disable CS1591
-        Delivered,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "bounced")]
-        #pragma warning disable CS1591
-        Bounced,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "skipped")]
-        #pragma warning disable CS1591
-        Skipped,
-        #pragma warning restore CS1591
         [EnumMember(Value = "failed")]
         #pragma warning disable CS1591
         Failed,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "cancelled")]
+        #pragma warning disable CS1591
+        Cancelled,
         #pragma warning restore CS1591
     }
 }

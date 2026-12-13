@@ -181,7 +181,7 @@ func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 	subjects := lo.Map(env.CustomerMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	assert.Equal(t, []string{"Still here"}, subjects)
@@ -199,7 +199,7 @@ func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	runSteps(t, env)
 
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).OnlyX(t.Context())
+	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSkipped)).OnlyX(t.Context())
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 }
 
@@ -446,7 +446,7 @@ func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByBlock, "automationId": automationID})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusSent, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.Equal(t, "4102", msg.Destination, "the first Binding that accepted it, not the blocked one")
 }
 
@@ -462,7 +462,7 @@ func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, outboundmessage.StatusSkipped, msg.Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedEverything, *msg.SkippedReason)
 }
 
@@ -523,7 +523,7 @@ func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID i
 	if broadcastID != 0 {
 		// The parked recipient has received its message in this scenario.
 		msg = env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-			SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
+			SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
 			SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).SaveX(t.Context())
 	}
 	if automationID != 0 {
@@ -579,7 +579,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	bot := boundBob(t, env)
 	// The parked recipient has received its message in this scenario.
 	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).
+		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
 		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
@@ -628,7 +628,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 	bot := boundBob(t, env)
 	// The parked recipient has received its message through the bot in this scenario.
 	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).SetIntegrationID(testhelper.Key(bot.Integration.ID)).
+		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).SetIntegrationID(testhelper.Key(bot.Integration.ID)).
 		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),

@@ -75,7 +75,7 @@ func TestAnUndeliveredOrFailedReportStampsTheTextWithTheErrorCodeAndRecordsSmsUn
 			assert.NotNil(t, got.UndeliveredAt)
 			assert.Equal(t, "30003", lo.FromPtr(got.UndeliveredCode))
 			assert.Nil(t, got.DeliveredAt)
-			assert.Equal(t, outboundmessage.StatusSent, got.Status, "Twilio accepted it: it stays Sent")
+			assert.Equal(t, outboundmessage.DeliveryStateSent, got.DeliveryState, "Twilio accepted it: it stays Sent")
 			env.QueuedOne(t, systemevent.SmsUndelivered, map[string]any{
 				"contactId": fixtures.ContactTexterID, "outboundMessageId": msg.ID, "errorCode": "30003",
 			})

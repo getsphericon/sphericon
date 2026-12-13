@@ -2617,38 +2617,38 @@ func (m *AutomationOccurrenceCursorMutation) OldAutomationID(ctx context.Context
 	return oldValue.AutomationID, nil
 }
 
-// OldSpanStart returns the old "span_start" field's value of the AutomationOccurrenceCursor entity.
+// OldSpanStartedAt returns the old "span_started_at" field's value of the AutomationOccurrenceCursor entity.
 // If the AutomationOccurrenceCursor object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationOccurrenceCursorMutation) OldSpanStart(ctx context.Context) (v time.Time, err error) {
+func (m *AutomationOccurrenceCursorMutation) OldSpanStartedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSpanStart is only allowed on UpdateOne operations")
+		return v, errors.New("OldSpanStartedAt is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSpanStart requires an ID field in the mutation")
+		return v, errors.New("OldSpanStartedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSpanStart: %w", err)
+		return v, fmt.Errorf("querying old value for OldSpanStartedAt: %w", err)
 	}
-	return oldValue.SpanStart, nil
+	return oldValue.SpanStartedAt, nil
 }
 
-// OldDecidedThrough returns the old "decided_through" field's value of the AutomationOccurrenceCursor entity.
+// OldDecidedThroughAt returns the old "decided_through_at" field's value of the AutomationOccurrenceCursor entity.
 // If the AutomationOccurrenceCursor object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationOccurrenceCursorMutation) OldDecidedThrough(ctx context.Context) (v time.Time, err error) {
+func (m *AutomationOccurrenceCursorMutation) OldDecidedThroughAt(ctx context.Context) (v time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDecidedThrough is only allowed on UpdateOne operations")
+		return v, errors.New("OldDecidedThroughAt is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDecidedThrough requires an ID field in the mutation")
+		return v, errors.New("OldDecidedThroughAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDecidedThrough: %w", err)
+		return v, fmt.Errorf("querying old value for OldDecidedThroughAt: %w", err)
 	}
-	return oldValue.DecidedThrough, nil
+	return oldValue.DecidedThroughAt, nil
 }
 
 // OldWorkspaceZone returns the old "workspace_zone" field's value of the AutomationOccurrenceCursor entity.
@@ -2698,10 +2698,10 @@ func (m *AutomationOccurrenceCursorMutation) OldField(ctx context.Context, name 
 		return m.OldWorkspaceID(ctx)
 	case automationoccurrencecursor.FieldAutomationID:
 		return m.OldAutomationID(ctx)
-	case automationoccurrencecursor.FieldSpanStart:
-		return m.OldSpanStart(ctx)
-	case automationoccurrencecursor.FieldDecidedThrough:
-		return m.OldDecidedThrough(ctx)
+	case automationoccurrencecursor.FieldSpanStartedAt:
+		return m.OldSpanStartedAt(ctx)
+	case automationoccurrencecursor.FieldDecidedThroughAt:
+		return m.OldDecidedThroughAt(ctx)
 	case automationoccurrencecursor.FieldWorkspaceZone:
 		return m.OldWorkspaceZone(ctx)
 	case automationoccurrencecursor.FieldContactsSeenThrough:
@@ -2923,21 +2923,21 @@ func (m *AutomationRunMutation) OldVersionID(ctx context.Context) (v int64, err 
 	return oldValue.VersionID, nil
 }
 
-// OldStatus returns the old "status" field's value of the AutomationRun entity.
+// OldProgressState returns the old "progress_state" field's value of the AutomationRun entity.
 // If the AutomationRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationRunMutation) OldStatus(ctx context.Context) (v automationrun.Status, err error) {
+func (m *AutomationRunMutation) OldProgressState(ctx context.Context) (v automationrun.ProgressState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldProgressState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldProgressState: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.ProgressState, nil
 }
 
 // OldBeganAt returns the old "began_at" field's value of the AutomationRun entity.
@@ -3246,8 +3246,8 @@ func (m *AutomationRunMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldContactID(ctx)
 	case automationrun.FieldVersionID:
 		return m.OldVersionID(ctx)
-	case automationrun.FieldStatus:
-		return m.OldStatus(ctx)
+	case automationrun.FieldProgressState:
+		return m.OldProgressState(ctx)
 	case automationrun.FieldBeganAt:
 		return m.OldBeganAt(ctx)
 	case automationrun.FieldEventAction:
@@ -5718,21 +5718,21 @@ func (m *BroadcastMutation) OldIntegrationID(ctx context.Context) (v *int64, err
 	return oldValue.IntegrationID, nil
 }
 
-// OldStatus returns the old "status" field's value of the Broadcast entity.
+// OldSendState returns the old "send_state" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *BroadcastMutation) OldStatus(ctx context.Context) (v broadcast.Status, err error) {
+func (m *BroadcastMutation) OldSendState(ctx context.Context) (v broadcast.SendState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldSendState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldSendState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldSendState: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.SendState, nil
 }
 
 // OldScheduledAt returns the old "scheduled_at" field's value of the Broadcast entity.
@@ -5905,8 +5905,8 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCondition(ctx)
 	case broadcast.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
-	case broadcast.FieldStatus:
-		return m.OldStatus(ctx)
+	case broadcast.FieldSendState:
+		return m.OldSendState(ctx)
 	case broadcast.FieldScheduledAt:
 		return m.OldScheduledAt(ctx)
 	case broadcast.FieldSendingStartedAt:
@@ -8905,21 +8905,21 @@ func (m *ContactImportMutation) OldMemberName(ctx context.Context) (v string, er
 	return oldValue.MemberName, nil
 }
 
-// OldState returns the old "state" field's value of the ContactImport entity.
+// OldProgressState returns the old "progress_state" field's value of the ContactImport entity.
 // If the ContactImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactImportMutation) OldState(ctx context.Context) (v contactimport.State, err error) {
+func (m *ContactImportMutation) OldProgressState(ctx context.Context) (v contactimport.ProgressState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldState is only allowed on UpdateOne operations")
+		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldState requires an ID field in the mutation")
+		return v, errors.New("OldProgressState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldState: %w", err)
+		return v, fmt.Errorf("querying old value for OldProgressState: %w", err)
 	}
-	return oldValue.State, nil
+	return oldValue.ProgressState, nil
 }
 
 // OldDelimiter returns the old "delimiter" field's value of the ContactImport entity.
@@ -9345,8 +9345,8 @@ func (m *ContactImportMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldMembershipID(ctx)
 	case contactimport.FieldMemberName:
 		return m.OldMemberName(ctx)
-	case contactimport.FieldState:
-		return m.OldState(ctx)
+	case contactimport.FieldProgressState:
+		return m.OldProgressState(ctx)
 	case contactimport.FieldDelimiter:
 		return m.OldDelimiter(ctx)
 	case contactimport.FieldHeader:
@@ -20873,21 +20873,21 @@ func (m *OutboundMessageMutation) OldProviderMessageID(ctx context.Context) (v *
 	return oldValue.ProviderMessageID, nil
 }
 
-// OldStatus returns the old "status" field's value of the OutboundMessage entity.
+// OldDeliveryState returns the old "delivery_state" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OutboundMessageMutation) OldStatus(ctx context.Context) (v outboundmessage.Status, err error) {
+func (m *OutboundMessageMutation) OldDeliveryState(ctx context.Context) (v outboundmessage.DeliveryState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldDeliveryState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldDeliveryState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldDeliveryState: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.DeliveryState, nil
 }
 
 // OldSkippedReason returns the old "skipped_reason" field's value of the OutboundMessage entity.
@@ -21412,8 +21412,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSendingDomain(ctx)
 	case outboundmessage.FieldProviderMessageID:
 		return m.OldProviderMessageID(ctx)
-	case outboundmessage.FieldStatus:
-		return m.OldStatus(ctx)
+	case outboundmessage.FieldDeliveryState:
+		return m.OldDeliveryState(ctx)
 	case outboundmessage.FieldSkippedReason:
 		return m.OldSkippedReason(ctx)
 	case outboundmessage.FieldFailure:
@@ -28369,21 +28369,21 @@ func (m *StaffInvitationMutation) OldActivationURLEncrypted(ctx context.Context)
 	return oldValue.ActivationURLEncrypted, nil
 }
 
-// OldDeliveryStatus returns the old "delivery_status" field's value of the StaffInvitation entity.
+// OldDeliveryState returns the old "delivery_state" field's value of the StaffInvitation entity.
 // If the StaffInvitation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StaffInvitationMutation) OldDeliveryStatus(ctx context.Context) (v staffinvitation.DeliveryStatus, err error) {
+func (m *StaffInvitationMutation) OldDeliveryState(ctx context.Context) (v staffinvitation.DeliveryState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDeliveryStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldDeliveryState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDeliveryStatus requires an ID field in the mutation")
+		return v, errors.New("OldDeliveryState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeliveryStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldDeliveryState: %w", err)
 	}
-	return oldValue.DeliveryStatus, nil
+	return oldValue.DeliveryState, nil
 }
 
 // OldExpiresAt returns the old "expires_at" field's value of the StaffInvitation entity.
@@ -28488,8 +28488,8 @@ func (m *StaffInvitationMutation) OldField(ctx context.Context, name string) (en
 		return m.OldTokenHash(ctx)
 	case staffinvitation.FieldActivationURLEncrypted:
 		return m.OldActivationURLEncrypted(ctx)
-	case staffinvitation.FieldDeliveryStatus:
-		return m.OldDeliveryStatus(ctx)
+	case staffinvitation.FieldDeliveryState:
+		return m.OldDeliveryState(ctx)
 	case staffinvitation.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
 	case staffinvitation.FieldChallengeHash:
@@ -30718,38 +30718,38 @@ func (m *TrackingDomainMutation) OldOwnershipToken(ctx context.Context) (v strin
 	return oldValue.OwnershipToken, nil
 }
 
-// OldRole returns the old "role" field's value of the TrackingDomain entity.
+// OldRotationState returns the old "rotation_state" field's value of the TrackingDomain entity.
 // If the TrackingDomain object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TrackingDomainMutation) OldRole(ctx context.Context) (v trackingdomain.Role, err error) {
+func (m *TrackingDomainMutation) OldRotationState(ctx context.Context) (v trackingdomain.RotationState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldRole is only allowed on UpdateOne operations")
+		return v, errors.New("OldRotationState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldRole requires an ID field in the mutation")
+		return v, errors.New("OldRotationState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRole: %w", err)
+		return v, fmt.Errorf("querying old value for OldRotationState: %w", err)
 	}
-	return oldValue.Role, nil
+	return oldValue.RotationState, nil
 }
 
-// OldState returns the old "state" field's value of the TrackingDomain entity.
+// OldServingState returns the old "serving_state" field's value of the TrackingDomain entity.
 // If the TrackingDomain object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TrackingDomainMutation) OldState(ctx context.Context) (v trackingdomain.State, err error) {
+func (m *TrackingDomainMutation) OldServingState(ctx context.Context) (v trackingdomain.ServingState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldState is only allowed on UpdateOne operations")
+		return v, errors.New("OldServingState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldState requires an ID field in the mutation")
+		return v, errors.New("OldServingState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldState: %w", err)
+		return v, fmt.Errorf("querying old value for OldServingState: %w", err)
 	}
-	return oldValue.State, nil
+	return oldValue.ServingState, nil
 }
 
 // OldServedAt returns the old "served_at" field's value of the TrackingDomain entity.
@@ -30803,21 +30803,21 @@ func (m *TrackingDomainMutation) OldReason(ctx context.Context) (v *trackingdoma
 	return oldValue.Reason, nil
 }
 
-// OldStateChangedAt returns the old "state_changed_at" field's value of the TrackingDomain entity.
+// OldServingStateChangedAt returns the old "serving_state_changed_at" field's value of the TrackingDomain entity.
 // If the TrackingDomain object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TrackingDomainMutation) OldStateChangedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *TrackingDomainMutation) OldServingStateChangedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStateChangedAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldServingStateChangedAt is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStateChangedAt requires an ID field in the mutation")
+		return v, errors.New("OldServingStateChangedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStateChangedAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldServingStateChangedAt: %w", err)
 	}
-	return oldValue.StateChangedAt, nil
+	return oldValue.ServingStateChangedAt, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -30835,18 +30835,18 @@ func (m *TrackingDomainMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldHost(ctx)
 	case trackingdomain.FieldOwnershipToken:
 		return m.OldOwnershipToken(ctx)
-	case trackingdomain.FieldRole:
-		return m.OldRole(ctx)
-	case trackingdomain.FieldState:
-		return m.OldState(ctx)
+	case trackingdomain.FieldRotationState:
+		return m.OldRotationState(ctx)
+	case trackingdomain.FieldServingState:
+		return m.OldServingState(ctx)
 	case trackingdomain.FieldServedAt:
 		return m.OldServedAt(ctx)
 	case trackingdomain.FieldCheckedAt:
 		return m.OldCheckedAt(ctx)
 	case trackingdomain.FieldReason:
 		return m.OldReason(ctx)
-	case trackingdomain.FieldStateChangedAt:
-		return m.OldStateChangedAt(ctx)
+	case trackingdomain.FieldServingStateChangedAt:
+		return m.OldServingStateChangedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrackingDomain field %s", name)
 }

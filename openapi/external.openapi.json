@@ -1360,12 +1360,12 @@
             "explode": false
           },
           {
-            "name": "status",
+            "name": "progressState",
             "in": "query",
             "required": false,
-            "description": "Only Enrollments in this status",
+            "description": "Only Enrollments in this progress state",
             "schema": {
-              "$ref": "#/components/schemas/EnrollmentStatus"
+              "$ref": "#/components/schemas/EnrollmentProgressState"
             },
             "explode": false
           }
@@ -4023,7 +4023,7 @@
     "/broadcasts/{id}/unarchive": {
       "post": {
         "operationId": "Broadcasts_unarchive",
-        "description": "Bring an archived broadcast back to the list, in the status it had",
+        "description": "Bring an archived broadcast back to the list, in the send state it had",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -9015,7 +9015,7 @@
     "/messages/{id}": {
       "get": {
         "operationId": "Messages_get",
-        "description": "Read one Message with its current status. A Message of another Workspace answers 404.",
+        "description": "Read one Message with its current delivery state. A Message of another Workspace answers 404.",
         "parameters": [
           {
             "$ref": "#/components/parameters/MessageResourceKey"
@@ -18606,7 +18606,7 @@
       "BroadcastLifecycle": {
         "type": "object",
         "required": [
-          "status",
+          "sendState",
           "scheduledAt",
           "sentAt",
           "failedAt",
@@ -18616,9 +18616,9 @@
           "updatedAt"
         ],
         "properties": {
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status. Broadcasts created here are always drafts."
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
           "scheduledAt": {
             "anyOf": [
@@ -18710,7 +18710,7 @@
                 "name": "Spring sale",
                 "channel": "email",
                 "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-                "status": "sent",
+                "sendState": "sent",
                 "scheduledAt": "2026-03-20T08:00:00Z",
                 "sentAt": "2026-03-20T08:05:00Z",
                 "failedAt": null,
@@ -18802,7 +18802,7 @@
       "BroadcastReport": {
         "type": "object",
         "required": [
-          "status",
+          "sendState",
           "holdReason",
           "recipientsTotal",
           "sentCount",
@@ -18830,9 +18830,9 @@
           "mailboxProviders"
         ],
         "properties": {
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -19040,7 +19040,7 @@
         "description": "Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does\nnot report is null, never zero: Telegram reports no delivered, opened, bounced or complained\ncount and so no open rate; SMS reports delivered and undelivered, and no opened, bounced or\ncomplained count or open rate; only SMS reports undelivered.",
         "examples": [
           {
-            "status": "sent",
+            "sendState": "sent",
             "holdReason": null,
             "recipientsTotal": 1200,
             "sentCount": 1197,
@@ -19251,10 +19251,10 @@
           }
         ]
       },
-      "BroadcastStatus": {
+      "BroadcastSendState": {
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
-        "description": "Broadcast lifecycle status"
+        "description": "Where a Broadcast is in its sending"
       },
       "BroadcastSummary": {
         "type": "object",
@@ -19263,7 +19263,7 @@
           "name",
           "channel",
           "segmentId",
-          "status",
+          "sendState",
           "scheduledAt",
           "sentAt",
           "failedAt",
@@ -19298,9 +19298,9 @@
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status. Broadcasts created here are always drafts."
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
           "scheduledAt": {
             "anyOf": [
@@ -19391,7 +19391,7 @@
             "name": "Spring sale",
             "channel": "email",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "status": "sent",
+            "sendState": "sent",
             "scheduledAt": "2026-03-20T08:00:00Z",
             "sentAt": "2026-03-20T08:05:00Z",
             "failedAt": null,
@@ -21429,7 +21429,7 @@
           "sendingSource",
           "sendingDomain",
           "providerMessageId",
-          "status",
+          "deliveryState",
           "skippedReason",
           "failure",
           "claimedAt",
@@ -21515,9 +21515,9 @@
             ],
             "description": "The provider's message id"
           },
-          "status": {
+          "deliveryState": {
             "type": "string",
-            "description": "Delivery status"
+            "description": "Where the message is in its delivery"
           },
           "skippedReason": {
             "anyOf": [
@@ -24629,7 +24629,7 @@
           "name",
           "content",
           "segmentId",
-          "status",
+          "sendState",
           "scheduledAt",
           "sentAt",
           "failedAt",
@@ -24667,9 +24667,9 @@
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status. Broadcasts created here are always drafts."
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
           "scheduledAt": {
             "anyOf": [
@@ -24767,7 +24767,7 @@
               ]
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "status": "draft",
+            "sendState": "draft",
             "scheduledAt": null,
             "sentAt": null,
             "failedAt": null,
@@ -26298,7 +26298,7 @@
                 "id": "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
                 "automationId": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
                 "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-                "status": "active",
+                "progressState": "active",
                 "ordinal": 1,
                 "awaited": [],
                 "http": [],
@@ -26329,13 +26329,18 @@
         },
         "description": "The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a\ncontact is enrolled at most once per occurrence"
       },
+      "EnrollmentProgressState": {
+        "type": "string",
+        "enum": ["active", "completed", "failed", "exited", "goal_reached"],
+        "description": "Where a Contact is in an Automation"
+      },
       "EnrollmentResource": {
         "type": "object",
         "required": [
           "id",
           "automationId",
           "contactId",
-          "status",
+          "progressState",
           "ordinal",
           "awaited",
           "http",
@@ -26355,8 +26360,8 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The enrolled Contact"
           },
-          "status": {
-            "$ref": "#/components/schemas/EnrollmentStatus",
+          "progressState": {
+            "$ref": "#/components/schemas/EnrollmentProgressState",
             "description": "Where the Enrollment is"
           },
           "ordinal": {
@@ -26422,7 +26427,7 @@
             "id": "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
             "automationId": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
             "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-            "status": "active",
+            "progressState": "active",
             "ordinal": 1,
             "awaited": [],
             "http": [],
@@ -26430,11 +26435,6 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
-      },
-      "EnrollmentStatus": {
-        "type": "string",
-        "enum": ["active", "completed", "failed", "exited", "goal_reached"],
-        "description": "Where a Contact is in an Automation"
       },
       "EnrollmentWebhookData": {
         "type": "object",
@@ -27463,7 +27463,7 @@
           "kind",
           "channel",
           "destination",
-          "status",
+          "deliveryState",
           "skippedReason",
           "failure",
           "contactId",
@@ -27516,7 +27516,7 @@
             ],
             "description": "Lower-cased destination address; absent once an Erasure anonymized the row"
           },
-          "status": {
+          "deliveryState": {
             "type": "string",
             "description": "`pending` (claimed, provider not yet answered), `sent`, `skipped` or `failed`"
           },
@@ -27529,7 +27529,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why a `skipped` message was skipped; absent on every other status"
+            "description": "Why a `skipped` message was skipped; absent on every other delivery state"
           },
           "failure": {
             "anyOf": [
@@ -27540,7 +27540,7 @@
                 "type": "null"
               }
             ],
-            "description": "What a `failed` message failed with, in the provider's or the renderer's words; absent on every other status"
+            "description": "What a `failed` message failed with, in the provider's or the renderer's words; absent on every other delivery state"
           },
           "contactId": {
             "anyOf": [
@@ -27795,7 +27795,7 @@
             "description": "Last change timestamp: the cursor column and the version of the row"
           }
         },
-        "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a status change, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
+        "description": "One row of the Outbound messages stream: the delivery record of one send, whichever\nsurface asked for it. It carries provenance and outcome only, never a subject or a body.\nA row is delivered again whenever it changes (a change of its delivery state, an Erasure clearing the\ndestination and the Contact, a withdrawal of its tracking)."
       },
       "FieldProblem": {
         "type": "object",
@@ -29301,6 +29301,11 @@
         "maximum": 10000,
         "description": "A per-second Provider limit the caller may set"
       },
+      "MessageDeliveryState": {
+        "type": "string",
+        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed"],
+        "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
+      },
       "MessageEngagement": {
         "type": "string",
         "enum": ["opened", "clicked"],
@@ -29311,7 +29316,7 @@
         "required": [
           "id",
           "channel",
-          "status",
+          "deliveryState",
           "destination",
           "templateId",
           "skippedReason",
@@ -29330,8 +29335,8 @@
             "type": "string",
             "description": "The delivery channel"
           },
-          "status": {
-            "$ref": "#/components/schemas/MessageStatus",
+          "deliveryState": {
+            "$ref": "#/components/schemas/MessageDeliveryState",
             "description": "Where the message is in its delivery"
           },
           "destination": {
@@ -29365,7 +29370,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why a `skipped` message was skipped; null on every other status"
+            "description": "Why a `skipped` message was skipped; null on every other delivery state"
           },
           "failure": {
             "anyOf": [
@@ -29376,7 +29381,7 @@
                 "type": "null"
               }
             ],
-            "description": "What a `failed` message failed with, in the provider's or the renderer's words; null on every other status"
+            "description": "What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -29416,12 +29421,12 @@
             "description": "When the provider first reported the message bounced"
           }
         },
-        "description": "One email the Workspace sent or tried to send: the record of a transactional send, which\n`POST /emails` answers and `GET /messages/{id}` reads again. Its `status` moves as the delivery\ndoes: `pending`, then `sent`, then `delivered` or `bounced`.",
+        "description": "One email the Workspace sent or tried to send: the record of a transactional send, which\n`POST /emails` answers and `GET /messages/{id}` reads again. Its `deliveryState` moves as the delivery\ndoes: `pending`, then `sent`, then `delivered` or `bounced`.",
         "examples": [
           {
             "id": "8101",
             "channel": "email",
-            "status": "delivered",
+            "deliveryState": "delivered",
             "destination": "ann@example.com",
             "templateId": "7001",
             "skippedReason": null,
@@ -29554,11 +29559,6 @@
           }
         },
         "description": "The data of `telegram.sent` and `sms.sent`"
-      },
-      "MessageStatus": {
-        "type": "string",
-        "enum": ["pending", "sent", "delivered", "bounced", "skipped", "failed"],
-        "description": "Where a Message is in its delivery. Open: a client accepts a value it does not know."
       },
       "MessageStyle": {
         "type": "object",
@@ -33374,7 +33374,7 @@
           "name",
           "content",
           "segmentId",
-          "status",
+          "sendState",
           "scheduledAt",
           "sentAt",
           "failedAt",
@@ -33412,9 +33412,9 @@
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status. Broadcasts created here are always drafts."
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
           "scheduledAt": {
             "anyOf": [
@@ -33485,7 +33485,7 @@
               "linkTracking": true
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "status": "draft",
+            "sendState": "draft",
             "scheduledAt": null,
             "sentAt": null,
             "failedAt": null,
@@ -35076,7 +35076,7 @@
           "name",
           "content",
           "segmentId",
-          "status",
+          "sendState",
           "scheduledAt",
           "sentAt",
           "failedAt",
@@ -35114,9 +35114,9 @@
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status. Broadcasts created here are always drafts."
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending. Broadcasts created here are always drafts."
           },
           "scheduledAt": {
             "anyOf": [
@@ -35195,7 +35195,7 @@
               "unsubscribeButton": null
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-            "status": "draft",
+            "sendState": "draft",
             "scheduledAt": null,
             "sentAt": null,
             "failedAt": null,
@@ -36297,8 +36297,8 @@
               {
                 "id": "5301",
                 "host": "t.example.com",
-                "role": "current",
-                "state": "serving",
+                "rotationState": "current",
+                "servingState": "serving",
                 "record": {
                   "type": "CNAME",
                   "host": "t.example.com",
@@ -36311,7 +36311,7 @@
                 },
                 "servedAt": "2026-03-02T12:00:00Z",
                 "lastCheckedAt": "2026-03-14T09:30:00Z",
-                "stateChangedAt": "2026-03-02T12:00:00Z",
+                "servingStateChangedAt": "2026-03-02T12:00:00Z",
                 "createdAt": "2026-03-01T10:00:00Z",
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
@@ -36324,13 +36324,13 @@
         "required": [
           "id",
           "host",
-          "role",
-          "state",
+          "rotationState",
+          "servingState",
           "record",
           "ownershipRecord",
           "servedAt",
           "lastCheckedAt",
-          "stateChangedAt",
+          "servingStateChangedAt",
           "createdAt",
           "updatedAt"
         ],
@@ -36343,13 +36343,13 @@
             "type": "string",
             "description": "The host, lower case with IDN as punycode, e.g. \"t.example.com\""
           },
-          "role": {
-            "$ref": "#/components/schemas/TrackingDomainRole",
+          "rotationState": {
+            "$ref": "#/components/schemas/TrackingDomainRotationState",
             "description": "What the host does for the Workspace"
           },
-          "state": {
-            "$ref": "#/components/schemas/TrackingState",
-            "description": "Where the host's verification stands"
+          "servingState": {
+            "$ref": "#/components/schemas/TrackingDomainServingState",
+            "description": "Where the host is on its way to serving"
           },
           "reason": {
             "$ref": "#/components/schemas/TrackingReason",
@@ -36385,7 +36385,7 @@
             ],
             "description": "When the host was most recently checked (null = never)"
           },
-          "stateChangedAt": {
+          "servingStateChangedAt": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
@@ -36394,7 +36394,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the state most recently changed (null = never)"
+            "description": "When the serving state most recently changed (null = never)"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -36410,8 +36410,8 @@
           {
             "id": "5301",
             "host": "t.example.com",
-            "role": "current",
-            "state": "serving",
+            "rotationState": "current",
+            "servingState": "serving",
             "record": {
               "type": "CNAME",
               "host": "t.example.com",
@@ -36424,26 +36424,26 @@
             },
             "servedAt": "2026-03-02T12:00:00Z",
             "lastCheckedAt": "2026-03-14T09:30:00Z",
-            "stateChangedAt": "2026-03-02T12:00:00Z",
+            "servingStateChangedAt": "2026-03-02T12:00:00Z",
             "createdAt": "2026-03-01T10:00:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
       },
-      "TrackingDomainRole": {
+      "TrackingDomainRotationState": {
         "type": "string",
         "enum": ["current", "replacement", "retired"],
         "description": "What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the\nsnippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only\nthe links already sent and the snippet already installed on it, until its CNAME leaves the edge"
+      },
+      "TrackingDomainServingState": {
+        "type": "string",
+        "enum": ["pending", "dns_verified", "serving"],
+        "description": "Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers"
       },
       "TrackingReason": {
         "type": "string",
         "enum": ["host_taken"],
         "description": "Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)"
-      },
-      "TrackingState": {
-        "type": "string",
-        "enum": ["pending", "dns_verified", "serving"],
-        "description": "State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers"
       },
       "TriggerSource": {
         "type": "object",

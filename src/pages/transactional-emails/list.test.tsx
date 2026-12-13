@@ -20,7 +20,7 @@ const SENT: SiteTransactionalEmailResource = {
   channel: 'email' as const,
   templateId: testId(1),
   destination: 'alice@example.com',
-  status: 'sent' as const,
+  deliveryState: 'sent' as const,
   captured: false,
   contactId: testId(4),
   error: null,
@@ -31,7 +31,7 @@ const FAILED: SiteTransactionalEmailResource = {
   channel: 'email' as const,
   templateId: testId(1),
   destination: 'bob@example.com',
-  status: 'failed' as const,
+  deliveryState: 'failed' as const,
   captured: false,
   contactId: null,
   error: 'mailbox full',
@@ -80,12 +80,14 @@ test('filters the collection by recipient and outcome and clears each from the U
   worker.use(
     handleSiteTransactionalEmailsList(({ request }) => {
       const query = new URL(request.url).searchParams
-      return HttpResponse.json(answerOf(lists, `${query.get('search')} / ${query.get('status')}`))
+      return HttpResponse.json(
+        answerOf(lists, `${query.get('search')} / ${query.get('deliveryState')}`),
+      )
     }),
   )
   const { screen, router } = await renderWithRouter(
     <TransactionalEmailsListPage />,
-    withSearch(LIST_ROUTE, { search: 'bob', status: JSON.stringify(['failed']) }),
+    withSearch(LIST_ROUTE, { search: 'bob', deliveryState: JSON.stringify(['failed']) }),
   )
   await expect.element(screen.getByText('mailbox full')).toBeVisible()
   const searchField = screen.getByRole('textbox', { name: 'Search by email' })

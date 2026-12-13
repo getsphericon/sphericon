@@ -29,6 +29,8 @@ func (Thing) Fields() []ent.Field {
 		field.Bool("enabled"),
 		field.Time("seen_at"),
 		field.Enum("status").Values("on", "off"),
+		field.Enum("send_state").Values("draft", "sent"),
+		field.Enum("delivery_status").Values("queued", "sent"),
 		field.String("note"),
 	}
 }

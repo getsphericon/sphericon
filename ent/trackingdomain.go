@@ -28,18 +28,18 @@ type TrackingDomain struct {
 	Host string `json:"host,omitempty"`
 	// OwnershipToken holds the value of the "ownership_token" field.
 	OwnershipToken string `json:"ownership_token,omitempty"`
-	// Role holds the value of the "role" field.
-	Role trackingdomain.Role `json:"role,omitempty"`
-	// State holds the value of the "state" field.
-	State trackingdomain.State `json:"state,omitempty"`
+	// RotationState holds the value of the "rotation_state" field.
+	RotationState trackingdomain.RotationState `json:"rotation_state,omitempty"`
+	// ServingState holds the value of the "serving_state" field.
+	ServingState trackingdomain.ServingState `json:"serving_state,omitempty"`
 	// ServedAt holds the value of the "served_at" field.
 	ServedAt *time.Time `json:"served_at,omitempty"`
 	// CheckedAt holds the value of the "checked_at" field.
 	CheckedAt *time.Time `json:"checked_at,omitempty"`
 	// Reason holds the value of the "reason" field.
 	Reason *trackingdomain.Reason `json:"reason,omitempty"`
-	// StateChangedAt holds the value of the "state_changed_at" field.
-	StateChangedAt *time.Time `json:"state_changed_at,omitempty"`
+	// ServingStateChangedAt holds the value of the "serving_state_changed_at" field.
+	ServingStateChangedAt *time.Time `json:"serving_state_changed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the TrackingDomainQuery when eager-loading is set.
 	Edges        TrackingDomainEdges `json:"edges"`
@@ -73,9 +73,9 @@ func (*TrackingDomain) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case trackingdomain.FieldID, trackingdomain.FieldWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case trackingdomain.FieldHost, trackingdomain.FieldOwnershipToken, trackingdomain.FieldRole, trackingdomain.FieldState, trackingdomain.FieldReason:
+		case trackingdomain.FieldHost, trackingdomain.FieldOwnershipToken, trackingdomain.FieldRotationState, trackingdomain.FieldServingState, trackingdomain.FieldReason:
 			values[i] = new(sql.NullString)
-		case trackingdomain.FieldCreatedAt, trackingdomain.FieldUpdatedAt, trackingdomain.FieldServedAt, trackingdomain.FieldCheckedAt, trackingdomain.FieldStateChangedAt:
+		case trackingdomain.FieldCreatedAt, trackingdomain.FieldUpdatedAt, trackingdomain.FieldServedAt, trackingdomain.FieldCheckedAt, trackingdomain.FieldServingStateChangedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -128,17 +128,17 @@ func (_m *TrackingDomain) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OwnershipToken = value.String
 			}
-		case trackingdomain.FieldRole:
+		case trackingdomain.FieldRotationState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field role", values[i])
+				return fmt.Errorf("unexpected type %T for field rotation_state", values[i])
 			} else if value.Valid {
-				_m.Role = trackingdomain.Role(value.String)
+				_m.RotationState = trackingdomain.RotationState(value.String)
 			}
-		case trackingdomain.FieldState:
+		case trackingdomain.FieldServingState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field state", values[i])
+				return fmt.Errorf("unexpected type %T for field serving_state", values[i])
 			} else if value.Valid {
-				_m.State = trackingdomain.State(value.String)
+				_m.ServingState = trackingdomain.ServingState(value.String)
 			}
 		case trackingdomain.FieldServedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -161,12 +161,12 @@ func (_m *TrackingDomain) assignValues(columns []string, values []any) error {
 				_m.Reason = new(trackingdomain.Reason)
 				*_m.Reason = trackingdomain.Reason(value.String)
 			}
-		case trackingdomain.FieldStateChangedAt:
+		case trackingdomain.FieldServingStateChangedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field state_changed_at", values[i])
+				return fmt.Errorf("unexpected type %T for field serving_state_changed_at", values[i])
 			} else if value.Valid {
-				_m.StateChangedAt = new(time.Time)
-				*_m.StateChangedAt = value.Time
+				_m.ServingStateChangedAt = new(time.Time)
+				*_m.ServingStateChangedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -224,11 +224,11 @@ func (_m *TrackingDomain) String() string {
 	builder.WriteString("ownership_token=")
 	builder.WriteString(_m.OwnershipToken)
 	builder.WriteString(", ")
-	builder.WriteString("role=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Role))
+	builder.WriteString("rotation_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RotationState))
 	builder.WriteString(", ")
-	builder.WriteString("state=")
-	builder.WriteString(fmt.Sprintf("%v", _m.State))
+	builder.WriteString("serving_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ServingState))
 	builder.WriteString(", ")
 	if v := _m.ServedAt; v != nil {
 		builder.WriteString("served_at=")
@@ -245,8 +245,8 @@ func (_m *TrackingDomain) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	if v := _m.StateChangedAt; v != nil {
-		builder.WriteString("state_changed_at=")
+	if v := _m.ServingStateChangedAt; v != nil {
+		builder.WriteString("serving_state_changed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

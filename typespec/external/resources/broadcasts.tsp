@@ -9,8 +9,8 @@ namespace Sphericon;
 
 /** Where a broadcast is in its lifecycle: what its summary and its resource show of it */
 model BroadcastLifecycle {
-  /** Lifecycle status. Broadcasts created here are always drafts. */
-  status: BroadcastStatus;
+  /** Where the broadcast is in its sending. Broadcasts created here are always drafts. */
+  sendState: BroadcastSendState;
 
   /** When the broadcast is scheduled to send */
   scheduledAt: Timestamp | null;
@@ -313,7 +313,7 @@ union TestSendBroadcastInput {
  * complained count or open rate; only SMS reports undelivered.
  */
 @example(#{
-  status: BroadcastStatus.sent,
+  sendState: BroadcastSendState.sent,
   holdReason: null,
   recipientsTotal: 1200,
   sentCount: 1197,
@@ -356,8 +356,8 @@ union TestSendBroadcastInput {
   ],
 })
 model BroadcastReport {
-  /** Lifecycle status */
-  status: BroadcastStatus;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
 
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
@@ -520,7 +520,7 @@ interface Broadcasts {
     | ETagged<BroadcastSummary>
     | ApiProblem;
 
-  /** Bring an archived broadcast back to the list, in the status it had */
+  /** Bring an archived broadcast back to the list, in the send state it had */
   @action("unarchive")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
@@ -596,7 +596,7 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   name: "Spring sale",
   channel: BroadcastChannel.email,
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  status: BroadcastStatus.sent,
+  sendState: BroadcastSendState.sent,
   scheduledAt: "2026-03-20T08:00:00Z",
   sentAt: "2026-03-20T08:05:00Z",
   failedAt: null,
@@ -630,7 +630,7 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
     doc: EXAMPLE_EMAIL_DOC,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  status: BroadcastStatus.draft,
+  sendState: BroadcastSendState.draft,
   scheduledAt: null,
   sentAt: null,
   failedAt: null,
@@ -651,7 +651,7 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
     linkTracking: true,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  status: BroadcastStatus.draft,
+  sendState: BroadcastSendState.draft,
   scheduledAt: null,
   sentAt: null,
   failedAt: null,
@@ -675,7 +675,7 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
     unsubscribeButton: null,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
-  status: BroadcastStatus.draft,
+  sendState: BroadcastSendState.draft,
   scheduledAt: null,
   sentAt: null,
   failedAt: null,

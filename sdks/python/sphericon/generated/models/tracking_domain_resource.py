@@ -10,9 +10,9 @@ if TYPE_CHECKING:
     from .cname_record import CnameRecord
     from .dns_record import DnsRecord
     from .timestamp import Timestamp
-    from .tracking_domain_role import TrackingDomainRole
+    from .tracking_domain_rotation_state import TrackingDomainRotationState
+    from .tracking_domain_serving_state import TrackingDomainServingState
     from .tracking_reason import TrackingReason
-    from .tracking_state import TrackingState
 
 @dataclass
 class TrackingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -39,13 +39,13 @@ class TrackingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
     # The CNAME to publish
     record: Optional[CnameRecord] = None
     # What the host does for the Workspace
-    role: Optional[TrackingDomainRole] = None
+    rotation_state: Optional[TrackingDomainRotationState] = None
     # When the host first served (null = never): only a host that served is retired rather than deleted
     served_at: Optional[Timestamp] = None
-    # Where the host's verification stands
-    state: Optional[TrackingState] = None
-    # When the state most recently changed (null = never)
-    state_changed_at: Optional[Timestamp] = None
+    # Where the host is on its way to serving
+    serving_state: Optional[TrackingDomainServingState] = None
+    # When the serving state most recently changed (null = never)
+    serving_state_changed_at: Optional[Timestamp] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -68,16 +68,16 @@ class TrackingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         from .cname_record import CnameRecord
         from .dns_record import DnsRecord
         from .timestamp import Timestamp
-        from .tracking_domain_role import TrackingDomainRole
+        from .tracking_domain_rotation_state import TrackingDomainRotationState
+        from .tracking_domain_serving_state import TrackingDomainServingState
         from .tracking_reason import TrackingReason
-        from .tracking_state import TrackingState
 
         from .cname_record import CnameRecord
         from .dns_record import DnsRecord
         from .timestamp import Timestamp
-        from .tracking_domain_role import TrackingDomainRole
+        from .tracking_domain_rotation_state import TrackingDomainRotationState
+        from .tracking_domain_serving_state import TrackingDomainServingState
         from .tracking_reason import TrackingReason
-        from .tracking_state import TrackingState
 
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
@@ -87,10 +87,10 @@ class TrackingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
             "ownershipRecord": lambda n : setattr(self, 'ownership_record', n.get_object_value(DnsRecord)),
             "reason": lambda n : setattr(self, 'reason', n.get_enum_value(TrackingReason)),
             "record": lambda n : setattr(self, 'record', n.get_object_value(CnameRecord)),
-            "role": lambda n : setattr(self, 'role', n.get_enum_value(TrackingDomainRole)),
+            "rotationState": lambda n : setattr(self, 'rotation_state', n.get_enum_value(TrackingDomainRotationState)),
             "servedAt": lambda n : setattr(self, 'served_at', n.get_object_value(Timestamp)),
-            "state": lambda n : setattr(self, 'state', n.get_enum_value(TrackingState)),
-            "stateChangedAt": lambda n : setattr(self, 'state_changed_at', n.get_object_value(Timestamp)),
+            "servingState": lambda n : setattr(self, 'serving_state', n.get_enum_value(TrackingDomainServingState)),
+            "servingStateChangedAt": lambda n : setattr(self, 'serving_state_changed_at', n.get_object_value(Timestamp)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -110,10 +110,10 @@ class TrackingDomainResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("ownershipRecord", self.ownership_record)
         writer.write_enum_value("reason", self.reason)
         writer.write_object_value("record", self.record)
-        writer.write_enum_value("role", self.role)
+        writer.write_enum_value("rotationState", self.rotation_state)
         writer.write_object_value("servedAt", self.served_at)
-        writer.write_enum_value("state", self.state)
-        writer.write_object_value("stateChangedAt", self.state_changed_at)
+        writer.write_enum_value("servingState", self.serving_state)
+        writer.write_object_value("servingStateChangedAt", self.serving_state_changed_at)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

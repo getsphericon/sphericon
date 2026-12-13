@@ -255,7 +255,7 @@ func (env *TestEnv) SendBroadcastThrough(t *testing.T, mod *outboundmessages.Mod
 // Broadcast already sending, directly.
 func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 	t.Helper()
-	if b.Status == broadcast.StatusSending {
+	if b.SendState == broadcast.SendStateSending {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}

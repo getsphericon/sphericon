@@ -43,8 +43,8 @@ const (
 	FieldSendingDomain = "sending_domain"
 	// FieldProviderMessageID holds the string denoting the provider_message_id field in the database.
 	FieldProviderMessageID = "provider_message_id"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldDeliveryState holds the string denoting the delivery_state field in the database.
+	FieldDeliveryState = "delivery_state"
 	// FieldSkippedReason holds the string denoting the skipped_reason field in the database.
 	FieldSkippedReason = "skipped_reason"
 	// FieldFailure holds the string denoting the failure field in the database.
@@ -221,7 +221,7 @@ var Columns = []string{
 	FieldSendingSource,
 	FieldSendingDomain,
 	FieldProviderMessageID,
-	FieldStatus,
+	FieldDeliveryState,
 	FieldSkippedReason,
 	FieldFailure,
 	FieldDeferredSince,
@@ -327,31 +327,31 @@ func SendingSourceValidator(ss sendingsource.Kind) error {
 	}
 }
 
-// Status defines the type for the "status" enum field.
-type Status string
+// DeliveryState defines the type for the "delivery_state" enum field.
+type DeliveryState string
 
-// StatusPending is the default value of the Status enum.
-const DefaultStatus = StatusPending
+// DeliveryStatePending is the default value of the DeliveryState enum.
+const DefaultDeliveryState = DeliveryStatePending
 
-// Status values.
+// DeliveryState values.
 const (
-	StatusPending Status = "pending"
-	StatusSent    Status = "sent"
-	StatusSkipped Status = "skipped"
-	StatusFailed  Status = "failed"
+	DeliveryStatePending DeliveryState = "pending"
+	DeliveryStateSent    DeliveryState = "sent"
+	DeliveryStateSkipped DeliveryState = "skipped"
+	DeliveryStateFailed  DeliveryState = "failed"
 )
 
-func (s Status) String() string {
-	return string(s)
+func (ds DeliveryState) String() string {
+	return string(ds)
 }
 
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusPending, StatusSent, StatusSkipped, StatusFailed:
+// DeliveryStateValidator is a validator for the "delivery_state" field enum values. It is called by the builders before save.
+func DeliveryStateValidator(ds DeliveryState) error {
+	switch ds {
+	case DeliveryStatePending, DeliveryStateSent, DeliveryStateSkipped, DeliveryStateFailed:
 		return nil
 	default:
-		return fmt.Errorf("outboundmessage: invalid enum value for status field: %q", s)
+		return fmt.Errorf("outboundmessage: invalid enum value for delivery_state field: %q", ds)
 	}
 }
 
@@ -466,9 +466,9 @@ func ByProviderMessageID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProviderMessageID, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+// ByDeliveryState orders the results by the delivery_state field.
+func ByDeliveryState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeliveryState, opts...).ToFunc()
 }
 
 // BySkippedReason orders the results by the skipped_reason field.
@@ -829,8 +829,8 @@ func (Kind) Values() []string {
 	return []string{"broadcast", "automation", "transactional", "confirmation"}
 }
 
-// Values is every value of the Status enum, in the schema's order.
-func (Status) Values() []string {
+// Values is every value of the DeliveryState enum, in the schema's order.
+func (DeliveryState) Values() []string {
 	return []string{"pending", "sent", "skipped", "failed"}
 }
 

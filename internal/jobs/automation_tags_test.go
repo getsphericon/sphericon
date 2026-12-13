@@ -32,5 +32,5 @@ func TestAutomationTagSteps(t *testing.T) {
 		Strings(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"engaged", "newsletter"}, names)
-	assert.Equal(t, automationrun.StatusCompleted, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).Status)
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState)
 }

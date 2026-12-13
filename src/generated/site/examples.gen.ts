@@ -466,7 +466,7 @@ export function enrollmentResourceExample() {
     id: 'enr_01HZXA2B3C4D5E6F7G8H9J0K1M',
     automationId: 'aut_01HZX9A1B2C3D4E5F6G7H8J9K0',
     contactId: 'ct_01HZX8K2M4N6P8Q0R2S4T6V8W0',
-    status: 'active',
+    progressState: 'active',
     ordinal: 1,
     awaited: [],
     http: [],
@@ -609,8 +609,8 @@ export function trackingDomainResourceExample() {
   return {
     id: '5301',
     host: 't.example.com',
-    role: 'current',
-    state: 'serving',
+    rotationState: 'current',
+    servingState: 'serving',
     record: {
       type: 'CNAME',
       host: 't.example.com',
@@ -623,7 +623,7 @@ export function trackingDomainResourceExample() {
     },
     servedAt: '2026-03-02T12:00:00Z',
     lastCheckedAt: '2026-03-14T09:30:00Z',
-    stateChangedAt: '2026-03-02T12:00:00Z',
+    servingStateChangedAt: '2026-03-02T12:00:00Z',
     createdAt: '2026-03-01T10:00:00Z',
     updatedAt: '2026-03-14T09:30:00Z'
   };

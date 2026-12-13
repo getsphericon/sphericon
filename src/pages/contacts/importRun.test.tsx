@@ -16,7 +16,7 @@ import { ContactImportPage } from './importPage.tsx'
 
 // An import that ended: it wrote what its counts say, recorded refusals and reported a row.
 const ENDED = contactImport({
-  state: 'done',
+  progressState: 'done',
   header: ['email', 'status'],
   rows: 3,
   malformedRows: 1,
@@ -58,7 +58,7 @@ test('an ended import shows its counts, and a report link refused says why', asy
 test('a cancelled import says what stays, and offers no report it does not have', async () => {
   const { screen } = await renderImport({
     ...ENDED,
-    state: 'cancelled',
+    progressState: 'cancelled',
     malformedRows: 0,
     reportRows: 0,
     counts: { ...ENDED.counts, optedOut: 0, suppressed: 0 },
@@ -77,7 +77,7 @@ test('a cancelled import says what stays, and offers no report it does not have'
 test('a running import of no rows shows its progress', async () => {
   const { screen } = await renderImport({
     ...ENDED,
-    state: 'running',
+    progressState: 'running',
     rows: 0,
     endedAt: null,
     counts: { ...ENDED.counts, processed: 0 },

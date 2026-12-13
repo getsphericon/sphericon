@@ -28,8 +28,8 @@ const (
 	FieldContactID = "contact_id"
 	// FieldVersionID holds the string denoting the version_id field in the database.
 	FieldVersionID = "version_id"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldProgressState holds the string denoting the progress_state field in the database.
+	FieldProgressState = "progress_state"
 	// FieldBeganAt holds the string denoting the began_at field in the database.
 	FieldBeganAt = "began_at"
 	// FieldEventAction holds the string denoting the event_action field in the database.
@@ -131,7 +131,7 @@ var Columns = []string{
 	FieldAutomationID,
 	FieldContactID,
 	FieldVersionID,
-	FieldStatus,
+	FieldProgressState,
 	FieldBeganAt,
 	FieldEventAction,
 	FieldEventProperties,
@@ -174,32 +174,32 @@ var (
 	DefaultChain []int64
 )
 
-// Status defines the type for the "status" enum field.
-type Status string
+// ProgressState defines the type for the "progress_state" enum field.
+type ProgressState string
 
-// StatusActive is the default value of the Status enum.
-const DefaultStatus = StatusActive
+// ProgressStateActive is the default value of the ProgressState enum.
+const DefaultProgressState = ProgressStateActive
 
-// Status values.
+// ProgressState values.
 const (
-	StatusActive      Status = "active"
-	StatusCompleted   Status = "completed"
-	StatusFailed      Status = "failed"
-	StatusExited      Status = "exited"
-	StatusGoalReached Status = "goal_reached"
+	ProgressStateActive      ProgressState = "active"
+	ProgressStateCompleted   ProgressState = "completed"
+	ProgressStateFailed      ProgressState = "failed"
+	ProgressStateExited      ProgressState = "exited"
+	ProgressStateGoalReached ProgressState = "goal_reached"
 )
 
-func (s Status) String() string {
-	return string(s)
+func (ps ProgressState) String() string {
+	return string(ps)
 }
 
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusActive, StatusCompleted, StatusFailed, StatusExited, StatusGoalReached:
+// ProgressStateValidator is a validator for the "progress_state" field enum values. It is called by the builders before save.
+func ProgressStateValidator(ps ProgressState) error {
+	switch ps {
+	case ProgressStateActive, ProgressStateCompleted, ProgressStateFailed, ProgressStateExited, ProgressStateGoalReached:
 		return nil
 	default:
-		return fmt.Errorf("automationrun: invalid enum value for status field: %q", s)
+		return fmt.Errorf("automationrun: invalid enum value for progress_state field: %q", ps)
 	}
 }
 
@@ -277,9 +277,9 @@ func ByVersionID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersionID, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+// ByProgressState orders the results by the progress_state field.
+func ByProgressState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgressState, opts...).ToFunc()
 }
 
 // ByBeganAt orders the results by the began_at field.
@@ -472,8 +472,8 @@ const (
 	ReadsOf_ByStepRecords      = "AutomationStepRecord"
 )
 
-// Values is every value of the Status enum, in the schema's order.
-func (Status) Values() []string {
+// Values is every value of the ProgressState enum, in the schema's order.
+func (ProgressState) Values() []string {
 	return []string{"active", "completed", "failed", "exited", "goal_reached"}
 }
 

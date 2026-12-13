@@ -55,6 +55,6 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Or(""), "cannot send")
-	status := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status
-	assert.Equal(t, broadcast.StatusDraft, status)
+	status := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState
+	assert.Equal(t, broadcast.SendStateDraft, status)
 }

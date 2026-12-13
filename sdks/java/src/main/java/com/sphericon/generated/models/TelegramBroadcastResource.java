@@ -116,8 +116,8 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("scheduledAt", (n) -> { this.setScheduledAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(BroadcastStatus::forValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -162,20 +162,20 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         return this.backingStore.get("segmentId");
     }
     /**
+     * Gets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @return a {@link BroadcastSendState}
+     */
+    @jakarta.annotation.Nullable
+    public BroadcastSendState getSendState() {
+        return this.backingStore.get("sendState");
+    }
+    /**
      * Gets the sentAt property value. When the broadcast finished sending
      * @return a {@link Timestamp}
      */
     @jakarta.annotation.Nullable
     public Timestamp getSentAt() {
         return this.backingStore.get("sentAt");
-    }
-    /**
-     * Gets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @return a {@link BroadcastStatus}
-     */
-    @jakarta.annotation.Nullable
-    public BroadcastStatus getStatus() {
-        return this.backingStore.get("status");
     }
     /**
      * Gets the updatedAt property value. Last update timestamp
@@ -201,8 +201,8 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("scheduledAt", this.getScheduledAt());
         writer.writeObjectValue("segmentId", this.getSegmentId());
+        writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -292,18 +292,18 @@ public class TelegramBroadcastResource implements AdditionalDataHolder, BackedMo
         this.backingStore.set("segmentId", value);
     }
     /**
+     * Sets the sendState property value. Where the broadcast is in its sending. Broadcasts created here are always drafts.
+     * @param value Value to set for the sendState property.
+     */
+    public void setSendState(@jakarta.annotation.Nullable final BroadcastSendState value) {
+        this.backingStore.set("sendState", value);
+    }
+    /**
      * Sets the sentAt property value. When the broadcast finished sending
      * @param value Value to set for the sentAt property.
      */
     public void setSentAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("sentAt", value);
-    }
-    /**
-     * Sets the status property value. Lifecycle status. Broadcasts created here are always drafts.
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final BroadcastStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

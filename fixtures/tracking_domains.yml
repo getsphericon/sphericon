@@ -10,26 +10,26 @@
 - id: 1 # fixture: TrackingDomainAcme
   host: t.acme.com
   ownership_token: fixture-t.acme.com
-  role: current
-  state: pending
+  rotation_state: current
+  serving_state: pending
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 - id: 2 # fixture: TrackingDomainGlobexReplacement
   host: mailfrom.mail.globex.test
   ownership_token: fixture-mailfrom.mail.globex.test
-  role: replacement
-  state: pending
+  rotation_state: replacement
+  serving_state: pending
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 3 # fixture: TrackingDomainGlobex
   host: t.globex.test
   ownership_token: fixture-t.globex.test
-  role: current
-  state: dns_verified
+  rotation_state: current
+  serving_state: dns_verified
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 2}}'
+  serving_state_changed_at: '{{daysAgo 2}}'
   workspace_id: 2
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 1}}'
@@ -41,38 +41,38 @@
 - id: 10 # fixture: TrackingDomainServing
   host: t.umbrella.test
   ownership_token: fixture-t.umbrella.test
-  role: current
-  state: serving
+  rotation_state: current
+  serving_state: serving
   served_at: '{{daysAgo 3}}'
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 3}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
   workspace_id: 4
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
 - id: 11 # fixture: TrackingDomainReplacement
   host: go.umbrella.test
   ownership_token: fixture-go.umbrella.test
-  role: replacement
-  state: pending
+  rotation_state: replacement
+  serving_state: pending
   workspace_id: 4
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 12 # fixture: TrackingDomainRetired
   host: track.umbrella.test
   ownership_token: fixture-track.umbrella.test
-  role: retired
-  state: serving
+  rotation_state: retired
+  serving_state: serving
   served_at: '{{daysAgo 60}}'
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 60}}'
+  serving_state_changed_at: '{{daysAgo 60}}'
   workspace_id: 4
   created_at: '{{daysAgo 61}}'
   updated_at: '{{daysAgo 5}}'
 - id: 20 # fixture: TrackingDomainClaim
   host: t.umbrella.test
   ownership_token: fixture-wayne-claim
-  role: current
-  state: pending
+  rotation_state: current
+  serving_state: pending
   workspace_id: 9
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -81,10 +81,10 @@
 - id: 30 # fixture: TrackingDomainDNSVerified
   host: t.initech.test
   ownership_token: fixture-t.initech.test
-  role: current
-  state: dns_verified
+  rotation_state: current
+  serving_state: dns_verified
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 2}}'
+  serving_state_changed_at: '{{daysAgo 2}}'
   workspace_id: 3
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
@@ -94,33 +94,33 @@
 - id: 40 # fixture: TrackingDomainPiedPiper
   host: t.piedpiper.test
   ownership_token: fixture-t.piedpiper.test
-  role: current
-  state: serving
+  rotation_state: current
+  serving_state: serving
   served_at: '{{daysAgo 3}}'
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 3}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
   workspace_id: 10
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
 - id: 41 # fixture: TrackingDomainAviato
   host: t.aviato.test
   ownership_token: fixture-t.aviato.test
-  role: current
-  state: serving
+  rotation_state: current
+  serving_state: serving
   served_at: '{{daysAgo 3}}'
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 3}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
   workspace_id: 11
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
 - id: 42 # fixture: TrackingDomainCyberdyne
   host: t.cyberdyne.test
   ownership_token: fixture-t.cyberdyne.test
-  role: current
-  state: serving
+  rotation_state: current
+  serving_state: serving
   served_at: '{{daysAgo 3}}'
   checked_at: '{{daysAgo 1}}'
-  state_changed_at: '{{daysAgo 3}}'
+  serving_state_changed_at: '{{daysAgo 3}}'
   workspace_id: 13
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 1}}'
@@ -130,10 +130,10 @@
 - id: 20001
   host: t.brightpath.localhost
   ownership_token: fixture-t.brightpath.localhost
-  role: current
-  state: dns_verified
+  rotation_state: current
+  serving_state: dns_verified
   checked_at: '{{hoursAgo 1}}'
-  state_changed_at: '{{daysAgo 20}}'
+  serving_state_changed_at: '{{daysAgo 20}}'
   workspace_id: 20
   created_at: '{{daysAgo 21}}'
   updated_at: '{{hoursAgo 1}}'

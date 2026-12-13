@@ -28,7 +28,7 @@ import (
 // Its figures are read from its recipients and their Outbound messages (ADR 0015), at any age (ADR
 // 0215). Its content, name, Segment and
 // Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
-// approves it (ADR 0132); its lifecycle fields (status, schedule, the copied Condition, archive) are
+// approves it (ADR 0132); its lifecycle fields (send state, schedule, the copied Condition, archive) are
 // not.
 type Broadcast struct {
 	ent.Schema
@@ -138,34 +138,34 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
-		field.Enum("status").
+		field.Enum("send_state").
 			Annotations(Machine()).
 			Values("draft", "scheduled", "sending", "sent", "failed", "cancelled").
 			Default("draft"),
 		field.Time("scheduled_at").
-			Annotations(Attribute("the planned send time, written with its status by its machine")).
+			Annotations(Attribute("the planned send time, written with its send state by its machine")).
 			Optional().
 			Nillable(),
 		// When the Broadcast began sending, set in the write that moves it to sending: one without it
 		// has no machine open yet (ADR 0189).
 		field.Time("sending_started_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.Time("sent_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When the Broadcast failed, set in the write that moves it to failed: Needs attention
 		// reads a recent failure from it, so a later edit of the row does not move its age.
 		field.Time("failed_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When the Broadcast was cancelled (ADR 0150), set in the write that moves it to cancelled:
 		// a cancelled Broadcast is finished, as a sent or failed one is.
 		field.Time("cancelled_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// No delivery figures are stored: they are derived from the recipients and their
@@ -173,7 +173,7 @@ func (Broadcast) Fields() []ent.Field {
 		// Why the broadcast is currently held (ADR 0015): a reversible, per-source
 		// hold — Workspace suspension, an unverified Sending domain, no Integration —
 		// not a failure. Set while any recipient is held, cleared when one sends; the
-		// status stays "sending" and the pending recipients wait for the hold to lift. The
+		// send state stays "sending" and the pending recipients wait for the hold to lift. The
 		// reasons are holdreason's, the one list Outbound send holds a send for; a Staff hold's own
 		// reason code is never one of them.
 		field.Enum("hold_reason").

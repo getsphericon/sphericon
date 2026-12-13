@@ -4,7 +4,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
+import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { headerControl } from '../../components/headerControl.ts'
@@ -27,7 +27,7 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 const LIMIT = 5
 
 // when is the moment a row is about: when it went out, or when it is due to go.
-const when = (b: SiteBroadcastSummary) => (b.status === 'sent' ? b.sentAt : b.scheduledAt)
+const when = (b: SiteBroadcastSummary) => (b.sendState === 'sent' ? b.sentAt : b.scheduledAt)
 
 // SendsTable is what is going out and what went out last, as one table: the Broadcasts sending or
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel
@@ -51,11 +51,11 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
     queries: [
       siteBroadcastsListOptions({
         path: { workspaceId },
-        query: { status: ['sending', 'scheduled'], order: 'scheduledSoonest', pageSize: LIMIT },
+        query: { sendState: ['sending', 'scheduled'], order: 'scheduledSoonest', pageSize: LIMIT },
       }),
       siteBroadcastsListOptions({
         path: { workspaceId },
-        query: { status: ['sent'], order: 'sentLatest', pageSize: LIMIT },
+        query: { sendState: ['sent'], order: 'sentLatest', pageSize: LIMIT },
       }),
       siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
     ],
@@ -73,13 +73,13 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
   // recipients is how many a Broadcast is for; while it sends, how far it is; before it starts,
   // nothing, as the audience is counted at the send.
   const recipients = (b: SiteBroadcastSummary) => {
-    if (b.status === 'sending') {
+    if (b.sendState === 'sending') {
       return t(($) => $.overview.sends.progress, {
         sent: b.stats.sentCount,
         total: b.stats.recipientsTotal,
       })
     }
-    return b.status === 'scheduled' ? '-' : formatNumber(b.stats.recipientsTotal)
+    return b.sendState === 'scheduled' ? '-' : formatNumber(b.stats.recipientsTotal)
   }
 
   return (
@@ -104,10 +104,10 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
               cell: ({ row: { original: b } }) => <ChannelIcon channel={b.channel} />,
             },
             {
-              accessorKey: 'status',
+              accessorKey: 'sendState',
               header: t(($) => $.overview.sends.status),
               cell: ({ row: { original: b } }) => (
-                <BroadcastStatusBadge status={b.status} size="sm" />
+                <BroadcastSendStateBadge sendState={b.sendState} size="sm" />
               ),
             },
             {
@@ -129,7 +129,7 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
               header: t(($) => $.overview.sends.clickRate),
               meta: { align: 'end' },
               cell: ({ row: { original: b } }) =>
-                b.status === 'sent' ? formatPercent(b.stats.clickRate) : '-',
+                b.sendState === 'sent' ? formatPercent(b.stats.clickRate) : '-',
             },
           ]}
         />

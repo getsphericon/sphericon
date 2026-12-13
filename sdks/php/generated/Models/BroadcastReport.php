@@ -179,11 +179,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             'recipientsTotal' => fn(ParseNode $n) => $o->setRecipientsTotal($n->getIntegerValue()),
             'revenue' => fn(ParseNode $n) => $o->setRevenue($n->getObjectValue([MessageRevenue::class, 'createFromDiscriminatorValue'])),
             'revenuePerRecipient' => fn(ParseNode $n) => $o->setRevenuePerRecipient($n->getObjectValue([RevenuePerRecipient::class, 'createFromDiscriminatorValue'])),
+            'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentCount' => fn(ParseNode $n) => $o->setSentCount($n->getIntegerValue()),
             'singleZoneCount' => fn(ParseNode $n) => $o->setSingleZoneCount($n->getObjectValue([BroadcastReport_singleZoneCount::class, 'createFromDiscriminatorValue'])),
             'skippedByReason' => fn(ParseNode $n) => $o->setSkippedByReason($n->getCollectionOfObjectValues([SkippedReasonCount::class, 'createFromDiscriminatorValue'])),
             'skippedCount' => fn(ParseNode $n) => $o->setSkippedCount($n->getIntegerValue()),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(BroadcastStatus::class)),
             'undeliveredCount' => fn(ParseNode $n) => $o->setUndeliveredCount($n->getObjectValue([BroadcastReport_undeliveredCount::class, 'createFromDiscriminatorValue'])),
             'unsubscribedCount' => fn(ParseNode $n) => $o->setUnsubscribedCount($n->getIntegerValue()),
             'untrackedCount' => fn(ParseNode $n) => $o->setUntrackedCount($n->getIntegerValue()),
@@ -302,6 +302,18 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the sendState property value. Where the broadcast is in its sending
+     * @return BroadcastSendState|null
+    */
+    public function getSendState(): ?BroadcastSendState {
+        $val = $this->getBackingStore()->get('sendState');
+        if (is_null($val) || $val instanceof BroadcastSendState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'sendState'");
+    }
+
+    /**
      * Gets the sentCount property value. Messages handed to the provider
      * @return int|null
     */
@@ -349,18 +361,6 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'skippedCount'");
-    }
-
-    /**
-     * Gets the status property value. Lifecycle status
-     * @return BroadcastStatus|null
-    */
-    public function getStatus(): ?BroadcastStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof BroadcastStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
     }
 
     /**
@@ -435,11 +435,11 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('recipientsTotal', $this->getRecipientsTotal());
         $writer->writeObjectValue('revenue', $this->getRevenue());
         $writer->writeObjectValue('revenuePerRecipient', $this->getRevenuePerRecipient());
+        $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeIntegerValue('sentCount', $this->getSentCount());
         $writer->writeObjectValue('singleZoneCount', $this->getSingleZoneCount());
         $writer->writeCollectionOfObjectValues('skippedByReason', $this->getSkippedByReason());
         $writer->writeIntegerValue('skippedCount', $this->getSkippedCount());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeObjectValue('undeliveredCount', $this->getUndeliveredCount());
         $writer->writeIntegerValue('unsubscribedCount', $this->getUnsubscribedCount());
         $writer->writeIntegerValue('untrackedCount', $this->getUntrackedCount());
@@ -600,6 +600,14 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the sendState property value. Where the broadcast is in its sending
+     * @param BroadcastSendState|null $value Value to set for the sendState property.
+    */
+    public function setSendState(?BroadcastSendState $value): void {
+        $this->getBackingStore()->set('sendState', $value);
+    }
+
+    /**
      * Sets the sentCount property value. Messages handed to the provider
      * @param int|null $value Value to set for the sentCount property.
     */
@@ -629,14 +637,6 @@ class BroadcastReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSkippedCount(?int $value): void {
         $this->getBackingStore()->set('skippedCount', $value);
-    }
-
-    /**
-     * Sets the status property value. Lifecycle status
-     * @param BroadcastStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?BroadcastStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

@@ -4,10 +4,13 @@
 - ORM is **ent**; schemas live in `ent/schema/*.go`, generated code in `ent/`. After a schema or
   `ent/template` edit `mise run generate:ent` regenerates `ent/` alone, in seconds; the full
   `mise run generate` is for a TypeSpec change too.
-- A new `_at` field, `status` or `state` enum or bool declares its form, `Annotations(Machine())`,
-  `Annotations(Latch())` or `Annotations(Attribute("<why no move depends on it>"))` (`state.go`,
-  ADR 0109, review rule 7); the generation (`internal/entgen`, `mise run generate:ent`) fails without it
-  and brings the `statemoment` analyzer's list (`ent/stateform.go`) up to date.
+- A new `_at` field, enum named `status`, `state`, `<x>_status` or `<x>_state`, or bool declares its
+  form, `Annotations(Machine())`, `Annotations(Latch())` or
+  `Annotations(Attribute("<why no move depends on it>"))` (`state.go`, ADR 0109, review rule 7); the
+  generation (`internal/entgen`, `mise run generate:ent`) fails without it and brings the
+  `statemoment` analyzer's list (`ent/stateform.go`) up to date. A machine is named after the state
+  it tracks (ADR 0243): an enum `<x>_state` (`delivery_state`), a moment `<x>_at`, never a bool; the
+  generation refuses one named otherwise.
 - **An entity's kind comes from its mixins.** `WorkspaceMixin` (Workspace-owned), `ArchiveMixin`,
   `DiscardMixin`, `VersionedMixin` and `RevisionMixin` each declare their kind with a marker
   (`kinds.go`), and a singleton is a whole unique index on `workspace_id` alone. `internal/entgen`

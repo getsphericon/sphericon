@@ -57,7 +57,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 // armedWithCondition returns the armed Broadcasts that hold a copied Condition, in id order.
 func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Broadcast, error) {
 	return l.Broadcast().Query().
-		Where(broadcast.StatusIn(broadcast.StatusScheduled, broadcast.StatusSending), broadcast.ConditionNotNil()).
+		Where(broadcast.SendStateIn(broadcast.SendStateScheduled, broadcast.SendStateSending), broadcast.ConditionNotNil()).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
 }
@@ -68,7 +68,7 @@ func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Bro
 // history.
 func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveuse.Send, error) {
 	live, err := l.Broadcast().Query().
-		Where(broadcast.StatusIn(broadcast.StatusScheduled, broadcast.StatusSending)).
+		Where(broadcast.SendStateIn(broadcast.SendStateScheduled, broadcast.SendStateSending)).
 		Order(ent.Asc(broadcast.FieldID)).
 		All(ctx)
 	if err != nil {

@@ -69,10 +69,10 @@ func keyed(orderID any) map[string]any {
 
 // statusByKey is the status of each of the Contact's Enrollments in the Automation, by its key
 // value.
-func statusByKey(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) map[string]automationrun.Status {
+func statusByKey(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) map[string]automationrun.ProgressState {
 	t.Helper()
-	return lo.SliceToMap(runsOf(t, env, automationID, contactID), func(r *ent.AutomationRun) (string, automationrun.Status) {
-		return lo.FromPtr(r.KeyValue), r.Status
+	return lo.SliceToMap(runsOf(t, env, automationID, contactID), func(r *ent.AutomationRun) (string, automationrun.ProgressState) {
+		return lo.FromPtr(r.KeyValue), r.ProgressState
 	})
 }
 
@@ -119,12 +119,12 @@ func TestEachOrderRunsItsOwnEnrollmentAndACancelEndsItsOwnOnly(t *testing.T) {
 	afterCancellingA := statusByKey(t, env, automationID, c.ID)
 	order(t, env, c.ID, orderCancelled, moment(20), map[string]any{"reason": "account closed"})
 
-	active := automationrun.StatusActive
-	assert.Equal(t, map[string]automationrun.Status{"A": active, "B": active, "C": active}, afterTheOrders)
-	assert.Equal(t, map[string]automationrun.Status{"A": automationrun.StatusExited, "B": active, "C": active}, afterCancellingA)
-	exited := automationrun.StatusExited
+	active := automationrun.ProgressStateActive
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": active, "B": active, "C": active}, afterTheOrders)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": automationrun.ProgressStateExited, "B": active, "C": active}, afterCancellingA)
+	exited := automationrun.ProgressStateExited
 	afterTheCancels := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"A": exited, "B": exited, "C": exited}, afterTheCancels)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": exited, "B": exited, "C": exited}, afterTheCancels)
 	skipped := skippedOf(t, env, automationID, c.ID)
 	assert.Empty(t, skipped)
 }
@@ -140,7 +140,7 @@ func TestAGoalEventWithTheKeyReachesTheGoalOfItsOwnEnrollmentOnly(t *testing.T) 
 	order(t, env, c.ID, orderPaid, moment(30), keyed("B"))
 
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"A": automationrun.StatusActive, "B": automationrun.StatusGoalReached}, statuses)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": automationrun.ProgressStateActive, "B": automationrun.ProgressStateGoalReached}, statuses)
 }
 
 // The module's Exit, which an unsubscribe from the Automation runs, ends every active Enrollment of
@@ -157,7 +157,7 @@ func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, exited)
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"A": automationrun.StatusExited, "B": automationrun.StatusExited}, statuses)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": automationrun.ProgressStateExited, "B": automationrun.ProgressStateExited}, statuses)
 }
 
 // Under `once`, the same order never starts the series again, recording `once`, while a new order
@@ -173,7 +173,7 @@ func TestOnceCountsPerKeyValue(t *testing.T) {
 	order(t, env, c.ID, orderPlaced, moment(20), keyed("C"))
 
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"A": automationrun.StatusExited, "C": automationrun.StatusActive}, statuses)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": automationrun.ProgressStateExited, "C": automationrun.ProgressStateActive}, statuses)
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce}, reasons)
 	runs := byOrdinal(t, env, automationID, c.ID)
@@ -199,7 +199,7 @@ func TestTheActiveEnrollmentAndTheCooldownCountPerKeyValue(t *testing.T) {
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment, automationskippedentry.ReasonCooldown}, reasons)
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"A": automationrun.StatusExited, "B": automationrun.StatusActive}, statuses)
+	assert.Equal(t, map[string]automationrun.ProgressState{"A": automationrun.ProgressStateExited, "B": automationrun.ProgressStateActive}, statuses)
 }
 
 // A keyed Automation allows a Contact 10 active Enrollments: the 11th concurrent order records
@@ -214,9 +214,9 @@ func TestTheEleventhConcurrentOrderRecordsTheCeiling(t *testing.T) {
 
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("eleventh"))
 
-	want := map[string]automationrun.Status{}
+	want := map[string]automationrun.ProgressState{}
 	for i := range 10 {
-		want[strconv.Itoa(i)] = automationrun.StatusActive
+		want[strconv.Itoa(i)] = automationrun.ProgressStateActive
 	}
 	statuses := statusByKey(t, env, automationID, c.ID)
 	assert.Equal(t, want, statuses)
@@ -240,13 +240,13 @@ func TestTheEleventhOrderBegunInADayRecordsTheCeiling(t *testing.T) {
 
 	reasons := reasonsOf(t, env, automationID, c.ID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonEnrollmentCeiling}, reasons)
-	want := map[string]automationrun.Status{"next day": automationrun.StatusActive}
+	want := map[string]automationrun.ProgressState{"next day": automationrun.ProgressStateActive}
 	for i := range 10 {
-		want[strconv.Itoa(i)] = automationrun.StatusExited
+		want[strconv.Itoa(i)] = automationrun.ProgressStateExited
 	}
 	byKey := statusByKey(t, env, automationID, c.ID)
 	assert.Equal(t, want, byKey)
-	assert.Equal(t, automationrun.StatusActive, byKey["next day"])
+	assert.Equal(t, automationrun.ProgressStateActive, byKey["next day"])
 }
 
 // The key's value is the property's string form, exact for a number however large: two orders
@@ -261,8 +261,8 @@ func TestANumericKeyIsKeptExactly(t *testing.T) {
 	order(t, env, c.ID, orderCancelled, moment(30), keyed(int64(9007199254740993)))
 
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{
-		"9007199254740993": automationrun.StatusExited, "9007199254740992": automationrun.StatusActive,
+	assert.Equal(t, map[string]automationrun.ProgressState{
+		"9007199254740993": automationrun.ProgressStateExited, "9007199254740992": automationrun.ProgressStateActive,
 	}, statuses)
 }
 
@@ -281,8 +281,8 @@ func TestACancelOfAnotherOrderRecordedBeforeTheEntryDoesNotEndIt(t *testing.T) {
 	order(t, env, c.ID, orderPlaced, moment(25), keyed("C"))
 
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{
-		"A": automationrun.StatusExited, "B": automationrun.StatusExited, "C": automationrun.StatusExited,
+	assert.Equal(t, map[string]automationrun.ProgressState{
+		"A": automationrun.ProgressStateExited, "B": automationrun.ProgressStateExited, "C": automationrun.ProgressStateExited,
 	}, statuses)
 	runs := byOrdinal(t, env, automationID, c.ID)
 	keys := runKeys(runs)
@@ -317,7 +317,7 @@ func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 	assert.Equal(t, automations.EnrollOnRuleResult{Enrolled: true}, made)
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonNoEnrollmentKey}, refused)
 	statuses := statusByKey(t, env, automationID, c.ID)
-	assert.Equal(t, map[string]automationrun.Status{"R": automationrun.StatusActive}, statuses)
+	assert.Equal(t, map[string]automationrun.ProgressState{"R": automationrun.ProgressStateActive}, statuses)
 }
 
 // The Enrollment key is part of the definition: an edit of it alone writes the draft, a key is

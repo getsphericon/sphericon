@@ -6268,12 +6268,12 @@
             "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
-            "name": "status",
+            "name": "progressState",
             "in": "query",
             "required": false,
-            "description": "Only Enrollments in this status",
+            "description": "Only Enrollments in this progress state",
             "schema": {
-              "$ref": "#/components/schemas/EnrollmentStatus"
+              "$ref": "#/components/schemas/EnrollmentProgressState"
             },
             "explode": false
           },
@@ -7399,7 +7399,7 @@
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.search"
           },
           {
-            "$ref": "#/components/parameters/SiteBroadcastsListFilter.status"
+            "$ref": "#/components/parameters/SiteBroadcastsListFilter.sendState"
           },
           {
             "$ref": "#/components/parameters/SiteBroadcastsListFilter.channel"
@@ -8860,7 +8860,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/unarchive": {
       "post": {
         "operationId": "SiteBroadcasts_unarchive",
-        "description": "Bring an archived broadcast back to the list, in the status it had",
+        "description": "Bring an archived broadcast back to the list, in the send state it had",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -9645,7 +9645,7 @@
     "/workspaces/{workspaceId}/contact-imports/{importId}": {
       "get": {
         "operationId": "SiteContactImports_get",
-        "description": "Read an import: its state, its mapping and how far its run is",
+        "description": "Read an import: its progress state, its mapping and how far its run is",
         "parameters": [
           {
             "name": "workspaceId",
@@ -18565,7 +18565,7 @@
     "/workspaces/{workspaceId}/tracking-domains/{id}": {
       "delete": {
         "operationId": "SiteTrackingDomains_remove",
-        "description": "Remove a Tracking domain by its role (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.",
+        "description": "Remove a Tracking domain by its rotation state (owner and admin only). The current one stops being used: it is retired when it served (links already sent on it keep working while its CNAME points at the edge), deleted otherwise, and a replacement becomes current. A replacement is cancelled. A retired one is forgotten: links sent on it stop working.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -18724,14 +18724,14 @@
             "explode": false
           },
           {
-            "name": "status",
+            "name": "deliveryState",
             "in": "query",
             "required": false,
             "description": "Only sends with one of these outcomes; every outcome when absent",
             "schema": {
               "type": "array",
               "items": {
-                "$ref": "#/components/schemas/SiteTransactionalEmailStatus"
+                "$ref": "#/components/schemas/SiteTransactionalEmailDeliveryState"
               }
             }
           }
@@ -19684,15 +19684,15 @@
         },
         "explode": false
       },
-      "SiteBroadcastsListFilter.status": {
-        "name": "status",
+      "SiteBroadcastsListFilter.sendState": {
+        "name": "sendState",
         "in": "query",
         "required": false,
-        "description": "Only the broadcasts in one of these statuses; every status when absent",
+        "description": "Only the broadcasts in one of these send states; every send state when absent",
         "schema": {
           "type": "array",
           "items": {
-            "$ref": "#/components/schemas/BroadcastStatus"
+            "$ref": "#/components/schemas/BroadcastSendState"
           }
         }
       },
@@ -22697,10 +22697,10 @@
           }
         ]
       },
-      "BroadcastStatus": {
+      "BroadcastSendState": {
         "type": "string",
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
-        "description": "Broadcast lifecycle status"
+        "description": "Where a Broadcast is in its sending"
       },
       "CapturedMessageSurface": {
         "type": "string",
@@ -23738,7 +23738,7 @@
           "sendingSource",
           "sendingDomain",
           "providerMessageId",
-          "status",
+          "deliveryState",
           "skippedReason",
           "failure",
           "claimedAt",
@@ -23824,9 +23824,9 @@
             ],
             "description": "The provider's message id"
           },
-          "status": {
+          "deliveryState": {
             "type": "string",
-            "description": "Delivery status"
+            "description": "Where the message is in its delivery"
           },
           "skippedReason": {
             "anyOf": [
@@ -25004,6 +25004,11 @@
         },
         "description": "A row of the file as the import would write it"
       },
+      "ContactImportProgressState": {
+        "type": "string",
+        "enum": ["uploaded", "ready", "running", "cancelled", "failed", "done"],
+        "description": "Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its\njob writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote."
+      },
       "ContactImportRefusal": {
         "type": "string",
         "enum": ["unsubscribeEverything", "unsubscribeBroadcasts", "suppression"],
@@ -25093,11 +25098,6 @@
         },
         "description": "A cell value of a refusal column and what it records",
         "additionalProperties": false
-      },
-      "ContactImportState": {
-        "type": "string",
-        "enum": ["uploaded", "ready", "running", "cancelled", "failed", "done"],
-        "description": "Where an import stands: `uploaded` until a mapping is saved, `ready` to run, `running` while its\njob writes the rows, then `done`; `cancelled` and `failed` end it early, keeping what it wrote."
       },
       "ContactImportTagsColumn": {
         "type": "object",
@@ -27162,13 +27162,18 @@
         },
         "description": "The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a\ncontact is enrolled at most once per occurrence"
       },
+      "EnrollmentProgressState": {
+        "type": "string",
+        "enum": ["active", "completed", "failed", "exited", "goal_reached"],
+        "description": "Where a Contact is in an Automation"
+      },
       "EnrollmentResource": {
         "type": "object",
         "required": [
           "id",
           "automationId",
           "contactId",
-          "status",
+          "progressState",
           "ordinal",
           "awaited",
           "http",
@@ -27188,8 +27193,8 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The enrolled Contact"
           },
-          "status": {
-            "$ref": "#/components/schemas/EnrollmentStatus",
+          "progressState": {
+            "$ref": "#/components/schemas/EnrollmentProgressState",
             "description": "Where the Enrollment is"
           },
           "ordinal": {
@@ -27255,7 +27260,7 @@
             "id": "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
             "automationId": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
             "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
-            "status": "active",
+            "progressState": "active",
             "ordinal": 1,
             "awaited": [],
             "http": [],
@@ -27263,11 +27268,6 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
-      },
-      "EnrollmentStatus": {
-        "type": "string",
-        "enum": ["active", "completed", "failed", "exited", "goal_reached"],
-        "description": "Where a Contact is in an Automation"
       },
       "EntityId": {
         "type": "string",
@@ -33541,7 +33541,7 @@
       "SiteBroadcastLifecycle": {
         "type": "object",
         "required": [
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -33552,9 +33552,9 @@
           "updatedAt"
         ],
         "properties": {
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -33750,7 +33750,7 @@
         "type": "object",
         "required": [
           "id",
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -33766,9 +33766,9 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -33858,7 +33858,7 @@
           "name",
           "channel",
           "segmentId",
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -33893,9 +33893,9 @@
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)"
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -34669,7 +34669,7 @@
         "type": "object",
         "required": [
           "id",
-          "state",
+          "progressState",
           "delimiter",
           "header",
           "rows",
@@ -34687,8 +34687,8 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
-          "state": {
-            "$ref": "#/components/schemas/ContactImportState"
+          "progressState": {
+            "$ref": "#/components/schemas/ContactImportProgressState"
           },
           "delimiter": {
             "$ref": "#/components/schemas/ContactImportDelimiter",
@@ -36314,7 +36314,7 @@
         "type": "object",
         "required": [
           "id",
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -36335,9 +36335,9 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -40566,7 +40566,7 @@
         "type": "object",
         "required": [
           "id",
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -40587,9 +40587,9 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -41069,7 +41069,7 @@
         "type": "object",
         "required": [
           "id",
-          "status",
+          "sendState",
           "holdReason",
           "scheduledAt",
           "sentAt",
@@ -41090,9 +41090,9 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "Unique identifier"
           },
-          "status": {
-            "$ref": "#/components/schemas/BroadcastStatus",
-            "description": "Lifecycle status"
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the broadcast is in its sending"
           },
           "holdReason": {
             "anyOf": [
@@ -41343,6 +41343,11 @@
         "enum": ["email"],
         "description": "The channel a transactional send went out on (email today; sms reserved)"
       },
+      "SiteTransactionalEmailDeliveryState": {
+        "type": "string",
+        "enum": ["pending", "sent", "suppressed", "failed"],
+        "description": "Outcome of a transactional send"
+      },
       "SiteTransactionalEmailResource": {
         "type": "object",
         "required": [
@@ -41351,7 +41356,7 @@
           "destination",
           "templateId",
           "contactId",
-          "status",
+          "deliveryState",
           "error",
           "captured",
           "createdAt"
@@ -41391,8 +41396,8 @@
             ],
             "description": "The contact this destination resolved to, when one existed"
           },
-          "status": {
-            "$ref": "#/components/schemas/SiteTransactionalEmailStatus",
+          "deliveryState": {
+            "$ref": "#/components/schemas/SiteTransactionalEmailDeliveryState",
             "description": "Outcome of the send"
           },
           "error": {
@@ -41404,7 +41409,7 @@
                 "type": "null"
               }
             ],
-            "description": "Provider error message, present when status is `failed`"
+            "description": "Provider error message, present when the delivery state is `failed`"
           },
           "captured": {
             "type": "boolean",
@@ -41416,11 +41421,6 @@
           }
         },
         "description": "One transactional send: the durable, read-only trace of an `/api/emails` call"
-      },
-      "SiteTransactionalEmailStatus": {
-        "type": "string",
-        "enum": ["pending", "sent", "suppressed", "failed"],
-        "description": "Outcome of a transactional send"
       },
       "SiteTwilioApiKeyConfig": {
         "type": "object",
@@ -41873,8 +41873,8 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
+          "sendState": {
+            "description": "The resource's `sendState` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -42256,8 +42256,8 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
+          "sendState": {
+            "description": "The resource's `sendState` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -42330,8 +42330,8 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
+          "sendState": {
+            "description": "The resource's `sendState` as read: taken and ignored"
           },
           "holdReason": {
             "description": "The resource's `holdReason` as read: taken and ignored"
@@ -44395,13 +44395,13 @@
         "required": [
           "id",
           "host",
-          "role",
-          "state",
+          "rotationState",
+          "servingState",
           "record",
           "ownershipRecord",
           "servedAt",
           "lastCheckedAt",
-          "stateChangedAt",
+          "servingStateChangedAt",
           "createdAt",
           "updatedAt"
         ],
@@ -44414,13 +44414,13 @@
             "type": "string",
             "description": "The host, lower case with IDN as punycode, e.g. \"t.example.com\""
           },
-          "role": {
-            "$ref": "#/components/schemas/TrackingDomainRole",
+          "rotationState": {
+            "$ref": "#/components/schemas/TrackingDomainRotationState",
             "description": "What the host does for the Workspace"
           },
-          "state": {
-            "$ref": "#/components/schemas/TrackingState",
-            "description": "Where the host's verification stands"
+          "servingState": {
+            "$ref": "#/components/schemas/TrackingDomainServingState",
+            "description": "Where the host is on its way to serving"
           },
           "reason": {
             "$ref": "#/components/schemas/TrackingReason",
@@ -44456,7 +44456,7 @@
             ],
             "description": "When the host was most recently checked (null = never)"
           },
-          "stateChangedAt": {
+          "servingStateChangedAt": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Timestamp"
@@ -44465,7 +44465,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the state most recently changed (null = never)"
+            "description": "When the serving state most recently changed (null = never)"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -44481,8 +44481,8 @@
           {
             "id": "5301",
             "host": "t.example.com",
-            "role": "current",
-            "state": "serving",
+            "rotationState": "current",
+            "servingState": "serving",
             "record": {
               "type": "CNAME",
               "host": "t.example.com",
@@ -44495,26 +44495,26 @@
             },
             "servedAt": "2026-03-02T12:00:00Z",
             "lastCheckedAt": "2026-03-14T09:30:00Z",
-            "stateChangedAt": "2026-03-02T12:00:00Z",
+            "servingStateChangedAt": "2026-03-02T12:00:00Z",
             "createdAt": "2026-03-01T10:00:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
       },
-      "TrackingDomainRole": {
+      "TrackingDomainRotationState": {
         "type": "string",
         "enum": ["current", "replacement", "retired"],
         "description": "What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the\nsnippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only\nthe links already sent and the snippet already installed on it, until its CNAME leaves the edge"
+      },
+      "TrackingDomainServingState": {
+        "type": "string",
+        "enum": ["pending", "dns_verified", "serving"],
+        "description": "Where a Tracking domain is on its way to serving (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers"
       },
       "TrackingReason": {
         "type": "string",
         "enum": ["host_taken"],
         "description": "Why a Tracking domain is held back although its records may be right: `host_taken` means another Workspace already has this host verified (ADR 0038)"
-      },
-      "TrackingState": {
-        "type": "string",
-        "enum": ["pending", "dns_verified", "serving"],
-        "description": "State of a Tracking domain (ADR 0038): `pending` until the CNAME is found at the edge host with the ownership TXT beside it, `dns_verified` once both are (the edge may provision), `serving` once HTTPS on the host answers"
       },
       "TriggerSource": {
         "type": "object",

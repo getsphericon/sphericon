@@ -4180,13 +4180,13 @@ func (s *BroadcastReport) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "sendState",
 			Error: err,
 		})
 	}
@@ -4547,7 +4547,7 @@ func (s *BroadcastReview) Validate() error {
 	return nil
 }
 
-func (s BroadcastStatus) Validate() error {
+func (s BroadcastSendState) Validate() error {
 	switch s {
 	case "draft":
 		return nil
@@ -4613,13 +4613,13 @@ func (s *BroadcastSummary) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "sendState",
 			Error: err,
 		})
 	}
@@ -10334,13 +10334,13 @@ func (s *EmailBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "sendState",
 			Error: err,
 		})
 	}
@@ -11305,6 +11305,23 @@ func (s EnrollmentOccurrenceSum) Validate() error {
 	}
 }
 
+func (s EnrollmentProgressState) Validate() error {
+	switch s {
+	case "active":
+		return nil
+	case "completed":
+		return nil
+	case "failed":
+		return nil
+	case "exited":
+		return nil
+	case "goal_reached":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *EnrollmentResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -11345,13 +11362,13 @@ func (s *EnrollmentResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.ProgressState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "progressState",
 			Error: err,
 		})
 	}
@@ -11452,23 +11469,6 @@ func (s *EnrollmentResource) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s EnrollmentStatus) Validate() error {
-	switch s {
-	case "active":
-		return nil
-	case "completed":
-		return nil
-	case "failed":
-		return nil
-	case "exited":
-		return nil
-	case "goal_reached":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s EntityId) Validate() error {
@@ -14254,6 +14254,25 @@ func (s MaxPerSecond) Validate() error {
 	return nil
 }
 
+func (s MessageDeliveryState) Validate() error {
+	switch s {
+	case "pending":
+		return nil
+	case "sent":
+		return nil
+	case "delivered":
+		return nil
+	case "bounced":
+		return nil
+	case "skipped":
+		return nil
+	case "failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s MessageEngagement) Validate() error {
 	switch s {
 	case "opened":
@@ -14283,13 +14302,13 @@ func (s *MessageResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.DeliveryState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "deliveryState",
 			Error: err,
 		})
 	}
@@ -14370,25 +14389,6 @@ func (s MessageSender) Validate() error {
 	case "broadcast":
 		return nil
 	case "automation":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s MessageStatus) Validate() error {
-	switch s {
-	case "pending":
-		return nil
-	case "sent":
-		return nil
-	case "delivered":
-		return nil
-	case "bounced":
-		return nil
-	case "skipped":
-		return nil
-	case "failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -20301,13 +20301,13 @@ func (s *SmsBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "sendState",
 			Error: err,
 		})
 	}
@@ -21634,13 +21634,13 @@ func (s *TelegramBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "sendState",
 			Error: err,
 		})
 	}
@@ -22350,24 +22350,24 @@ func (s *TrackingDomainResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Role.Validate(); err != nil {
+		if err := s.RotationState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "role",
+			Name:  "rotationState",
 			Error: err,
 		})
 	}
 	if err := func() error {
-		if err := s.State.Validate(); err != nil {
+		if err := s.ServingState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "state",
+			Name:  "servingState",
 			Error: err,
 		})
 	}
@@ -22440,7 +22440,7 @@ func (s *TrackingDomainResourceHeaders) Validate() error {
 	return nil
 }
 
-func (s TrackingDomainRole) Validate() error {
+func (s TrackingDomainRotationState) Validate() error {
 	switch s {
 	case "current":
 		return nil
@@ -22453,22 +22453,22 @@ func (s TrackingDomainRole) Validate() error {
 	}
 }
 
-func (s TrackingReason) Validate() error {
-	switch s {
-	case "host_taken":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TrackingState) Validate() error {
+func (s TrackingDomainServingState) Validate() error {
 	switch s {
 	case "pending":
 		return nil
 	case "dns_verified":
 		return nil
 	case "serving":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s TrackingReason) Validate() error {
+	switch s {
+	case "host_taken":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

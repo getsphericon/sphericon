@@ -27,10 +27,10 @@ type AutomationOccurrenceCursor struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID int64 `json:"automation_id,omitempty"`
-	// SpanStart holds the value of the "span_start" field.
-	SpanStart time.Time `json:"span_start,omitempty"`
-	// DecidedThrough holds the value of the "decided_through" field.
-	DecidedThrough time.Time `json:"decided_through,omitempty"`
+	// SpanStartedAt holds the value of the "span_started_at" field.
+	SpanStartedAt time.Time `json:"span_started_at,omitempty"`
+	// DecidedThroughAt holds the value of the "decided_through_at" field.
+	DecidedThroughAt time.Time `json:"decided_through_at,omitempty"`
 	// WorkspaceZone holds the value of the "workspace_zone" field.
 	WorkspaceZone *string `json:"workspace_zone,omitempty"`
 	// ContactsSeenThrough holds the value of the "contacts_seen_through" field.
@@ -83,7 +83,7 @@ func (*AutomationOccurrenceCursor) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case automationoccurrencecursor.FieldWorkspaceZone:
 			values[i] = new(sql.NullString)
-		case automationoccurrencecursor.FieldCreatedAt, automationoccurrencecursor.FieldUpdatedAt, automationoccurrencecursor.FieldSpanStart, automationoccurrencecursor.FieldDecidedThrough, automationoccurrencecursor.FieldContactsSeenThrough:
+		case automationoccurrencecursor.FieldCreatedAt, automationoccurrencecursor.FieldUpdatedAt, automationoccurrencecursor.FieldSpanStartedAt, automationoccurrencecursor.FieldDecidedThroughAt, automationoccurrencecursor.FieldContactsSeenThrough:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -130,17 +130,17 @@ func (_m *AutomationOccurrenceCursor) assignValues(columns []string, values []an
 			} else if value.Valid {
 				_m.AutomationID = value.Int64
 			}
-		case automationoccurrencecursor.FieldSpanStart:
+		case automationoccurrencecursor.FieldSpanStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field span_start", values[i])
+				return fmt.Errorf("unexpected type %T for field span_started_at", values[i])
 			} else if value.Valid {
-				_m.SpanStart = value.Time
+				_m.SpanStartedAt = value.Time
 			}
-		case automationoccurrencecursor.FieldDecidedThrough:
+		case automationoccurrencecursor.FieldDecidedThroughAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field decided_through", values[i])
+				return fmt.Errorf("unexpected type %T for field decided_through_at", values[i])
 			} else if value.Valid {
-				_m.DecidedThrough = value.Time
+				_m.DecidedThroughAt = value.Time
 			}
 		case automationoccurrencecursor.FieldWorkspaceZone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -214,11 +214,11 @@ func (_m *AutomationOccurrenceCursor) String() string {
 	builder.WriteString("automation_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AutomationID))
 	builder.WriteString(", ")
-	builder.WriteString("span_start=")
-	builder.WriteString(_m.SpanStart.Format(time.ANSIC))
+	builder.WriteString("span_started_at=")
+	builder.WriteString(_m.SpanStartedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("decided_through=")
-	builder.WriteString(_m.DecidedThrough.Format(time.ANSIC))
+	builder.WriteString("decided_through_at=")
+	builder.WriteString(_m.DecidedThroughAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	if v := _m.WorkspaceZone; v != nil {
 		builder.WriteString("workspace_zone=")

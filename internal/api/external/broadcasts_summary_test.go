@@ -76,12 +76,12 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 			ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
 		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), ID: id})
 		require.NoError(t, err, "schedule %d", id)
-		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Response.Status, "broadcast %d", id)
+		assert.Equal(t, externalapi.BroadcastSendStateScheduled, scheduled.Response.SendState, "broadcast %d", id)
 		assert.True(t, scheduled.Response.Recipients.Set, "schedule of %d counts its recipients", id)
 
 		unscheduled, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: id})
 		require.NoError(t, err, "unschedule %d", id)
-		assert.Equal(t, externalapi.BroadcastStatusDraft, unscheduled.Response.Status, "broadcast %d", id)
+		assert.Equal(t, externalapi.BroadcastSendStateDraft, unscheduled.Response.SendState, "broadcast %d", id)
 
 		archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: id})
 		require.NoError(t, err, "archive %d", id)
@@ -90,7 +90,7 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{ID: id})
 		require.NoError(t, err, "unarchive %d", id)
 		assert.True(t, restored.Response.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
-		assert.Equal(t, externalapi.BroadcastStatusDraft, restored.Response.Status, "broadcast %d keeps its status", id)
+		assert.Equal(t, externalapi.BroadcastSendStateDraft, restored.Response.SendState, "broadcast %d keeps its status", id)
 	}
 }
 

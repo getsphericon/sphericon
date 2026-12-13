@@ -52,7 +52,7 @@ func (m *Module) ReportLink(ctx context.Context, s *ent.Scoped, id int64, sessio
 	if err != nil {
 		return ReportLink{}, err
 	}
-	if !ended(v.Import.State) {
+	if !ended(v.Import.ProgressState) {
 		return ReportLink{}, ErrReportPending
 	}
 	if v.ReportRows == 0 {
@@ -74,8 +74,8 @@ type reportPayload struct {
 var ErrReportLinkInvalid = validation.InvalidReference("contactimports: the link names another import's report", i18n.ErrorsDownloadLinkInvalid)
 
 // ended reports whether an import's run is over.
-func ended(state contactimport.State) bool {
-	return lo.Contains([]contactimport.State{contactimport.StateDone, contactimport.StateCancelled, contactimport.StateFailed}, state)
+func ended(state contactimport.ProgressState) bool {
+	return lo.Contains([]contactimport.ProgressState{contactimport.ProgressStateDone, contactimport.ProgressStateCancelled, contactimport.ProgressStateFailed}, state)
 }
 
 // ReportInput is a followed link to an import's report: the import the route names, the link's

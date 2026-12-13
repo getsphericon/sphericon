@@ -93,13 +93,13 @@ func (d *delivery) run(id int64) (*recordingScheduler, error) {
 func TestPlanIsRefusedFromSentAndFailed(t *testing.T) {
 	d := newDelivery(t, time.Now)
 
-	for id, want := range map[int64]broadcast.Status{
-		fixtures.BroadcastSentID:   broadcast.StatusSent,
-		fixtures.BroadcastFailedID: broadcast.StatusFailed,
+	for id, want := range map[int64]broadcast.SendState{
+		fixtures.BroadcastSentID:   broadcast.SendStateSent,
+		fixtures.BroadcastFailedID: broadcast.SendStateFailed,
 	} {
 		_, err := d.del.Plan(d.t.Context(), d.s, id)
 		require.ErrorIs(t, err, lifecycle.ErrInvalidTransition, "broadcast %d", id)
-		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), id).Status
+		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), id).SendState
 		assert.Equal(t, want, status, "broadcast %d", id)
 	}
 }
@@ -112,7 +112,7 @@ func TestPlanCreatesOnePendingRecipientPerEligibleContact(t *testing.T) {
 
 	require.NotEmpty(t, ids)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusSending, b.Status)
+	assert.Equal(t, broadcast.SendStateSending, b.SendState)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.ElementsMatch(t, ids, planned)
 
@@ -150,7 +150,7 @@ func TestPlanHoldsOnUnverifiedFromDomain(t *testing.T) {
 	assert.Equal(t, holdreason.UnverifiedDomain, held.Reason)
 
 	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusDraft, got.Status, "a hold is not a failure: the status is unchanged")
+	assert.Equal(t, broadcast.SendStateDraft, got.SendState, "a hold is not a failure: the status is unchanged")
 	require.NotNil(t, got.HoldReason)
 	assert.Equal(t, holdreason.UnverifiedDomain, *got.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
@@ -177,7 +177,7 @@ func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
 	require.Error(t, err)
 	require.NotErrorIs(t, err, outboundmessages.ErrInProgress)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusFailed, b.Status)
+	assert.Equal(t, broadcast.SendStateFailed, b.SendState)
 	assert.NotNil(t, b.FailedAt, "the move to failed stamps when it failed")
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned, "no recipient rows for a Broadcast that cannot render")
@@ -203,8 +203,8 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastSendingID)
 
 		require.Error(t, err)
-		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID).Status
-		assert.Equal(t, broadcast.StatusFailed, status)
+		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID).SendState
+		assert.Equal(t, broadcast.SendStateFailed, status)
 	})
 }
 
@@ -218,7 +218,7 @@ func TestEmptyAudienceFinalizes(t *testing.T) {
 
 	assert.Empty(t, sched.sends, "nothing to schedule")
 	got := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastEmptyAudienceID)
-	assert.Equal(t, broadcast.StatusSent, got.Status)
+	assert.Equal(t, broadcast.SendStateSent, got.SendState)
 	figures, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastEmptyAudienceID)
 	require.NoError(t, err)
 	assert.Zero(t, figures[fixtures.BroadcastEmptyAudienceID])
@@ -232,7 +232,7 @@ func TestFinalizeIsIdempotent(t *testing.T) {
 	id := d.recipient(fixtures.ContactAliceID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	first := d.broadcastRow()
-	require.Equal(t, broadcast.StatusSent, first.Status)
+	require.Equal(t, broadcast.SendStateSent, first.SendState)
 	require.NotNil(t, first.SentAt)
 
 	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, fixtures.BroadcastSendingID))
@@ -261,7 +261,7 @@ func TestPaceSpreadsSendsAtTheEffectiveRate(t *testing.T) {
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
 	require.NotNil(t, b.LastScheduledAt)
 	assert.WithinDuration(t, times[len(times)-1], *b.LastScheduledAt, time.Millisecond)
-	assert.Equal(t, broadcast.StatusSending, b.Status, "pacing adds no status")
+	assert.Equal(t, broadcast.SendStateSending, b.SendState, "pacing adds no status")
 }
 
 // A Broadcast that names an Integration is paced by that Integration's limit, not the default's.
@@ -397,7 +397,7 @@ func TestPlanHoldsOnAWorkspaceFreezeAndResumes(t *testing.T) {
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.WorkspaceSuspended, held.Reason)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusDraft, b.Status)
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 	require.NotNil(t, b.HoldReason)
 	assert.Equal(t, holdreason.WorkspaceSuspended, *b.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
@@ -422,7 +422,7 @@ func TestPlanHoldsWithNoIntegration(t *testing.T) {
 	require.ErrorAs(t, err, &held)
 	assert.Equal(t, holdreason.NoIntegration, held.Reason)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID)
-	assert.Equal(t, broadcast.StatusDraft, b.Status)
+	assert.Equal(t, broadcast.SendStateDraft, b.SendState)
 	require.NotNil(t, b.HoldReason)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned)
@@ -438,8 +438,8 @@ func TestRunFinishesCleanlyWhenThePlanFailsTheBroadcast(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Empty(t, sched.sends)
-	status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).Status
-	assert.Equal(t, broadcast.StatusFailed, status)
+	status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastDraftID).SendState
+	assert.Equal(t, broadcast.SendStateFailed, status)
 	planned := d.recipientIDs(fixtures.BroadcastDraftID)
 	assert.Empty(t, planned)
 
@@ -477,7 +477,7 @@ func TestSuppressionDuringPacingIsHonouredAtSendTime(t *testing.T) {
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, rec.ID))
 
-	assert.Equal(t, outboundmessage.StatusSkipped, d.messageOf(rec.ID).Status)
+	assert.Equal(t, outboundmessage.DeliveryStateSkipped, d.messageOf(rec.ID).DeliveryState)
 	for _, m := range d.box.sent {
 		assert.NotEqual(t, *alice.Email, m.To)
 	}
