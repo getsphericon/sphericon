@@ -368,7 +368,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:         Kinds["Automation"],
 			Name:         "Automation",
 			Wrapper:      reflect.TypeFor[*AutomationScoped](),
-			AuditActions: []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive"},
+			AuditActions: []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Automation.Query().Where(automation.WorkspaceID(ws)).Order(Asc(automation.FieldID)).IDs(ctx)
 			},
@@ -396,15 +396,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ArchivedAt != nil {
 					b.SetArchivedAt(*src.ArchivedAt)
 				}
-				b.SetStatus(src.Status)
+				b.SetActivityState(src.ActivityState)
 				if src.ActivatedAt != nil {
 					b.SetActivatedAt(*src.ActivatedAt)
-				}
-				if src.LiveVersionID != nil {
-					b.SetLiveVersionID(remap("AutomationVersion", *src.LiveVersionID))
-				}
-				if src.DraftVersionID != nil {
-					b.SetDraftVersionID(remap("AutomationVersion", *src.DraftVersionID))
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
@@ -419,18 +413,6 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "versions", Target: "AutomationVersion",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "live_version", Target: "AutomationVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Automation().UpdateOneID(id).SetLiveVersionID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "draft_version", Target: "AutomationVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Automation().UpdateOneID(id).SetDraftVersionID(target).Exec(ctx)
 					},
 				},
 				{
@@ -825,6 +807,7 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.AutomationVersion().Create()
 				b.SetAutomationID(remap("Automation", src.AutomationID))
 				b.SetVersion(src.Version)
+				b.SetPublicationState(src.PublicationState)
 				b.SetSteps(src.Steps)
 				b.SetTriggerAction(src.TriggerAction)
 				if !reflect.ValueOf(src.TriggerFilter).IsZero() {
@@ -3514,7 +3497,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:         Kinds["Rule"],
 			Name:         "Rule",
 			Wrapper:      reflect.TypeFor[*RuleScoped](),
-			AuditActions: []string{"rule.create", "rule.update", "rule.delete", "rule.discard"},
+			AuditActions: []string{"rule.create", "rule.update", "rule.delete", "rule.discard", "rule.publish", "rule.revert", "rule.deactivate"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
 				return c.Rule.Query().Where(rule.WorkspaceID(ws)).Order(Asc(rule.FieldID)).IDs(ctx)
 			},
@@ -3542,15 +3525,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.DiscardedAt != nil {
 					b.SetDiscardedAt(*src.DiscardedAt)
 				}
-				b.SetStatus(src.Status)
+				b.SetActivityState(src.ActivityState)
 				if src.ActivatedAt != nil {
 					b.SetActivatedAt(*src.ActivatedAt)
-				}
-				if src.LiveVersionID != nil {
-					b.SetLiveVersionID(remap("RuleVersion", *src.LiveVersionID))
-				}
-				if src.DraftVersionID != nil {
-					b.SetDraftVersionID(remap("RuleVersion", *src.DraftVersionID))
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
@@ -3565,18 +3542,6 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "versions", Target: "RuleVersion",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Rule().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "live_version", Target: "RuleVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Rule().UpdateOneID(id).SetLiveVersionID(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "draft_version", Target: "RuleVersion",
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Rule().UpdateOneID(id).SetDraftVersionID(target).Exec(ctx)
 					},
 				},
 				{
@@ -3741,6 +3706,7 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.RuleVersion().Create()
 				b.SetRuleID(remap("Rule", src.RuleID))
 				b.SetVersion(src.Version)
+				b.SetPublicationState(src.PublicationState)
 				b.SetCondition(src.Condition)
 				b.SetActions(src.Actions)
 				created, err := b.Save(ctx)

@@ -612,16 +612,16 @@ type Converter interface {
 	LintFindingsToResource(source []emailrender.Finding) []siteapi.LintFinding
 
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
-	// goverter:map Edges.LiveVersion Live | automationVersionOrNull
-	// goverter:map Edges.DraftVersion Draft | automationVersionOrNull
+	// goverter:map LiveVersion Live | automationVersionOrNull
+	// goverter:map DraftVersion Draft | automationVersionOrNull
 	// An Automation read as a row has no lint warnings of its email steps to show.
 	// goverter:map Warnings | noStepWarnings
 	AutomationToResource(source *ent.Automation) (siteapi.SiteAutomationResource, error)
 	// An Automation as its editor reads or saves it, with the lint warnings of its email steps
 	// (ADR 0040), which read the Brand kit.
 	// goverter:autoMap Automation
-	// goverter:map Automation.Edges.LiveVersion Live | automationVersionOrNull
-	// goverter:map Automation.Edges.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
+	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	EditedAutomationToResource(source automations.EditorView) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepId
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
@@ -934,8 +934,8 @@ type Converter interface {
 	// The live version and the draft are the edges the rules module loads (ADR 0065). The Trigger
 	// events, Condition and Actions are the version an edit starts from: the draft, else the live
 	// version.
-	// goverter:map Edges.LiveVersion Live | ruleVersionOrNull
-	// goverter:map Edges.DraftVersion Draft | ruleVersionOrNull
+	// goverter:map LiveVersion Live | ruleVersionOrNull
+	// goverter:map DraftVersion Draft | ruleVersionOrNull
 	// goverter:map . TriggerEvents | ruleEditedTriggerEvents
 	// goverter:map . Condition | ruleEditedCondition
 	// goverter:map . Actions | ruleEditedActions
@@ -1232,7 +1232,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	EventSourcePlatformToResource(source eventsource.Platform) siteapi.EventSourcePlatform
 	// goverter:enum:transform value
-	AutomationStatusToResource(source automation.Status) siteapi.AutomationStatus
+	AutomationActivityStateToResource(source automation.ActivityState) siteapi.AutomationActivityState
 	// goverter:enum:transform value
 	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
 	// goverter:enum:transform value
@@ -1294,7 +1294,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) siteapi.RuleDryRunOutcome
 	// goverter:enum:transform value
-	RuleStatusToResource(source rule.Status) siteapi.RuleStatus
+	RuleActivityStateToResource(source rule.ActivityState) siteapi.RuleActivityState
 	// goverter:enum:transform value
 	SetupStepStatusToResource(source setupchecklist.Status) siteapi.SiteSetupStepStatus
 	// goverter:enum:transform value
@@ -2270,10 +2270,10 @@ func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilSiteRuleVers
 // ruleEdited is the version an edit of the Rule starts from: its draft, else its live version. A
 // Rule always has one of them (its draft from its creation on).
 func ruleEdited(r *ent.Rule) *ent.RuleVersion {
-	if r.Edges.DraftVersion != nil {
-		return r.Edges.DraftVersion
+	if r.DraftVersion() != nil {
+		return r.DraftVersion()
 	}
-	return r.Edges.LiveVersion
+	return r.LiveVersion()
 }
 
 // ruleEditedTriggerEvents are the Trigger events of the version an edit of the Rule starts from.

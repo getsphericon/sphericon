@@ -85,7 +85,7 @@ func TestSiteDefaultIntegrationArchiveRefusedWhileLiveWorkUsesIt(t *testing.T) {
 
 	// Only history uses it now: the Broadcasts are sent and the Automation is inactive.
 	sendMeridianBroadcasts(t, meridian)
-	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetStatus(automation.StatusInactive).Exec(ctx))
+	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetActivityState(automation.ActivityStateInactive).Exec(ctx))
 
 	require.NoError(t, del())
 }
@@ -147,7 +147,7 @@ func TestSiteSendingDomainDeleteRefusedThroughTheConfiguredFrom(t *testing.T) {
 	}, usedBy(refused))
 
 	sendMeridianBroadcasts(t, meridian)
-	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetStatus(automation.StatusInactive).Exec(ctx))
+	require.NoError(t, meridian.Automation().UpdateOneID(fixtures.AutomationMeridianWelcomeID).SetActivityState(automation.ActivityStateInactive).Exec(ctx))
 	require.NoError(t, del())
 }
 

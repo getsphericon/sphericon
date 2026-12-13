@@ -29,14 +29,20 @@ through `Refusing`. An edit that sets nothing writes nothing: it checks the revi
 wrappers have no `SetRevision` or `AddRevision`: only `entclient.Revision` moves a revision on an
 update. A Versioned definition
 (`VersionedMixin` on the object, `VersionMixin` on its versions: the Automation and the Rule, ADR 0065)
-also gets `<N>Pointers` (`ent/template/scoped_versioned.tmpl`, `ent.VersionedStore`), the moves of its
-live and draft pointers and its status. `internal/domain/orchestration/versioneddefinition` declares their
+also gets `<N>VersionedStore` (`ent/template/scoped_versioned.tmpl`, `ent.VersionedStore`), the moves of its
+activity state and of its versions' publication state (`draft`, `live`, `superseded`: the version
+says which it is, the object keeps no pointer, and two partial unique indexes keep one live version
+and one draft per object). Its readers get the live version and the draft from what the template
+generates beside the store: `WithLiveVersion`, `WithLiveAndDraftVersions`, `LiveVersion`,
+`DraftVersion` and the owner package's `HasLiveVersionWith` and `HasDraftVersionWith`. `internal/domain/orchestration/versioneddefinition` declares their
 activity transitions with `lifecycle`: active and inactive. Versions and deletion markers are
 guards and transition data. Edit, Revert and Publish of an already active object use stateless
 `InternalTransition`, so they run no activity exit or entry callbacks. These actions explicitly call
 the same persistence adapter as the external storage writer; stateless does not call that writer for
-an internal transition. The generated `CompareAndSwap` is the one position writer (`forbidigo`). It compares the status, both pointers, deletion markers and `updated_at`, and writes
-the new position in one conditional update. This also fences an edit of an existing draft before
+an internal transition. The generated `CompareAndSwap` is the one position writer (`forbidigo`). It compares the activity state,
+the deletion markers and the revision in one conditional update of the object, then, in the same
+transaction, demotes the old live version to `superseded` before it promotes the draft to `live`, and
+names the Audit entry after the move (`publish`, `revert`, `deactivate`, `archive`, ...). This also fences an edit of an existing draft before
 its body is rewritten: a stale edit cannot rewrite a version that another move published. There is
 no separate `FOR UPDATE` read; the Workspace lock remains where reference checks and Live use need
 it (ADR 0109). An entity with `ArchiveMixin` gets `Archive`, `Unarchive`,

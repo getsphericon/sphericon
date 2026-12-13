@@ -2,8 +2,6 @@ package versioneddefinition_test
 
 import (
 	"context"
-	"maps"
-	"slices"
 	"testing"
 	"time"
 
@@ -95,7 +93,7 @@ func automationView(a *ent.Automation, err error) (view, error) {
 	live, draft := versioneddefinition.LiveAndDraft(a)
 	return view{
 		name:   a.Name,
-		active: a.Status == automation.StatusActive, archived: a.ArchivedAt != nil, activatedAt: a.ActivatedAt, updatedAt: a.UpdatedAt,
+		active: a.ActivityState == automation.ActivityStateActive, archived: a.ArchivedAt != nil, activatedAt: a.ActivatedAt, updatedAt: a.UpdatedAt,
 		live: automationVersion(live), draft: automationVersion(draft),
 	}, nil
 }
@@ -159,7 +157,7 @@ func ruleView(r *ent.Rule, err error) (view, error) {
 	live, draft := versioneddefinition.LiveAndDraft(r)
 	return view{
 		name:   r.Name,
-		active: r.Status == rule.StatusActive, discarded: r.DiscardedAt != nil, activatedAt: r.ActivatedAt, updatedAt: r.UpdatedAt,
+		active: r.ActivityState == rule.ActivityStateActive, discarded: r.DiscardedAt != nil, activatedAt: r.ActivatedAt, updatedAt: r.UpdatedAt,
 		live: ruleVersion(live), draft: ruleVersion(draft),
 	}, nil
 }
@@ -313,7 +311,7 @@ func TestAnEditOfALiveObjectMakesADraftAndLeavesLive(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, version{number: 1, mark: k.liveMark}, got.live, "the live version is never rewritten")
 			assert.Equal(t, version{number: 2, mark: "drafts-edited"}, got.draft, "the draft is the version above the newest")
-			assert.True(t, got.active, "an edit leaves the status alone")
+			assert.True(t, got.active, "an edit leaves the activity state alone")
 		})
 	}
 }
@@ -502,8 +500,9 @@ func TestAnotherWorkspacesObjectIsNotFound(t *testing.T) {
 	}
 }
 
-// Making a draft, publishing it and reverting the next one move the object's pointers, so each is an
-// audited write of the object (the versions are not audited themselves).
+// Making a draft, publishing it and reverting the next one are audited writes of the object, each
+// under the action its owner sees (the versions are not audited themselves, and no column of the
+// object says which version is live).
 func TestTheMovesAreAudited(t *testing.T) {
 	for _, row := range kinds {
 		t.Run(row.name, func(t *testing.T) {
@@ -524,14 +523,11 @@ func TestTheMovesAreAudited(t *testing.T) {
 			entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
 				return e.TargetType == k.target && e.TargetID == testhelper.ID(k.live)
 			})
-			changed := lo.Map(entries, func(e *events.AuditEntry, _ int) []string { return slices.Sorted(maps.Keys(e.Diff)) })
+			actions := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
 
-			require.Equal(t, [][]string{
-				{automation.FieldDraftVersionID},
-				{automation.FieldDraftVersionID, automation.FieldLiveVersionID},
-				{automation.FieldDraftVersionID},
-				{automation.FieldDraftVersionID},
-			}, changed, "the draft made, published, made again and reverted")
+			require.Equal(t, []string{
+				k.target + ".update", k.target + ".publish", k.target + ".update", k.target + ".revert",
+			}, actions, "the draft made, published, made again and reverted")
 		})
 	}
 }

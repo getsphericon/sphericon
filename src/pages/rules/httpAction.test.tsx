@@ -32,7 +32,7 @@ const STORED: SiteRuleResource = ruleRead({
   discardedAt: null,
   id: testId(7),
   name: 'Call Slack',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,

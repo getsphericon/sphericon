@@ -25,7 +25,7 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { rulesListQuery } from '../../utils/listQueries.ts'
-import { RuleStatusBadge } from './RuleStatusBadge.tsx'
+import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 export function RulesListPage() {
@@ -104,7 +104,7 @@ export function RulesListPage() {
           {
             accessorKey: 'status',
             header: t(($) => $.rules.statusLabel),
-            cell: ({ row: { original: record } }) => <RuleStatusBadge rule={record} />,
+            cell: ({ row: { original: record } }) => <RuleActivityStateBadge rule={record} />,
           },
           {
             id: 'actions',
@@ -119,7 +119,7 @@ export function RulesListPage() {
                 >
                   {t(($) => $.actions.view)}
                 </MenuItemLink>
-                {record.status === 'active' ? (
+                {record.activityState === 'active' ? (
                   <Menu.Item
                     leftSection={<IconPlayerPause size={16} />}
                     onClick={() =>

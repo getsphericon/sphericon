@@ -1997,21 +1997,21 @@ func (m *AutomationMutation) OldArchivedAt(ctx context.Context) (v *time.Time, e
 	return oldValue.ArchivedAt, nil
 }
 
-// OldStatus returns the old "status" field's value of the Automation entity.
+// OldActivityState returns the old "activity_state" field's value of the Automation entity.
 // If the Automation object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationMutation) OldStatus(ctx context.Context) (v automation.Status, err error) {
+func (m *AutomationMutation) OldActivityState(ctx context.Context) (v automation.ActivityState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldActivityState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldActivityState: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.ActivityState, nil
 }
 
 // OldActivatedAt returns the old "activated_at" field's value of the Automation entity.
@@ -2029,40 +2029,6 @@ func (m *AutomationMutation) OldActivatedAt(ctx context.Context) (v *time.Time, 
 		return v, fmt.Errorf("querying old value for OldActivatedAt: %w", err)
 	}
 	return oldValue.ActivatedAt, nil
-}
-
-// OldLiveVersionID returns the old "live_version_id" field's value of the Automation entity.
-// If the Automation object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationMutation) OldLiveVersionID(ctx context.Context) (v *int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLiveVersionID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLiveVersionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLiveVersionID: %w", err)
-	}
-	return oldValue.LiveVersionID, nil
-}
-
-// OldDraftVersionID returns the old "draft_version_id" field's value of the Automation entity.
-// If the Automation object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationMutation) OldDraftVersionID(ctx context.Context) (v *int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDraftVersionID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDraftVersionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDraftVersionID: %w", err)
-	}
-	return oldValue.DraftVersionID, nil
 }
 
 // OldRevision returns the old "revision" field's value of the Automation entity.
@@ -2112,14 +2078,10 @@ func (m *AutomationMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldWorkspaceID(ctx)
 	case automation.FieldArchivedAt:
 		return m.OldArchivedAt(ctx)
-	case automation.FieldStatus:
-		return m.OldStatus(ctx)
+	case automation.FieldActivityState:
+		return m.OldActivityState(ctx)
 	case automation.FieldActivatedAt:
 		return m.OldActivatedAt(ctx)
-	case automation.FieldLiveVersionID:
-		return m.OldLiveVersionID(ctx)
-	case automation.FieldDraftVersionID:
-		return m.OldDraftVersionID(ctx)
 	case automation.FieldRevision:
 		return m.OldRevision(ctx)
 	case automation.FieldName:
@@ -4349,6 +4311,23 @@ func (m *AutomationVersionMutation) OldVersion(ctx context.Context) (v int, err 
 	return oldValue.Version, nil
 }
 
+// OldPublicationState returns the old "publication_state" field's value of the AutomationVersion entity.
+// If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationVersionMutation) OldPublicationState(ctx context.Context) (v automationversion.PublicationState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublicationState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicationState: %w", err)
+	}
+	return oldValue.PublicationState, nil
+}
+
 // OldSteps returns the old "steps" field's value of the AutomationVersion entity.
 // If the AutomationVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4517,6 +4496,8 @@ func (m *AutomationVersionMutation) OldField(ctx context.Context, name string) (
 		return m.OldAutomationID(ctx)
 	case automationversion.FieldVersion:
 		return m.OldVersion(ctx)
+	case automationversion.FieldPublicationState:
+		return m.OldPublicationState(ctx)
 	case automationversion.FieldSteps:
 		return m.OldSteps(ctx)
 	case automationversion.FieldTriggerAction:
@@ -23350,21 +23331,21 @@ func (m *RuleMutation) OldDiscardedAt(ctx context.Context) (v *time.Time, err er
 	return oldValue.DiscardedAt, nil
 }
 
-// OldStatus returns the old "status" field's value of the Rule entity.
+// OldActivityState returns the old "activity_state" field's value of the Rule entity.
 // If the Rule object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleMutation) OldStatus(ctx context.Context) (v rule.Status, err error) {
+func (m *RuleMutation) OldActivityState(ctx context.Context) (v rule.ActivityState, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldActivityState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldActivityState: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.ActivityState, nil
 }
 
 // OldActivatedAt returns the old "activated_at" field's value of the Rule entity.
@@ -23382,40 +23363,6 @@ func (m *RuleMutation) OldActivatedAt(ctx context.Context) (v *time.Time, err er
 		return v, fmt.Errorf("querying old value for OldActivatedAt: %w", err)
 	}
 	return oldValue.ActivatedAt, nil
-}
-
-// OldLiveVersionID returns the old "live_version_id" field's value of the Rule entity.
-// If the Rule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleMutation) OldLiveVersionID(ctx context.Context) (v *int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldLiveVersionID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldLiveVersionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLiveVersionID: %w", err)
-	}
-	return oldValue.LiveVersionID, nil
-}
-
-// OldDraftVersionID returns the old "draft_version_id" field's value of the Rule entity.
-// If the Rule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RuleMutation) OldDraftVersionID(ctx context.Context) (v *int64, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDraftVersionID is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDraftVersionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDraftVersionID: %w", err)
-	}
-	return oldValue.DraftVersionID, nil
 }
 
 // OldRevision returns the old "revision" field's value of the Rule entity.
@@ -23465,14 +23412,10 @@ func (m *RuleMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldWorkspaceID(ctx)
 	case rule.FieldDiscardedAt:
 		return m.OldDiscardedAt(ctx)
-	case rule.FieldStatus:
-		return m.OldStatus(ctx)
+	case rule.FieldActivityState:
+		return m.OldActivityState(ctx)
 	case rule.FieldActivatedAt:
 		return m.OldActivatedAt(ctx)
-	case rule.FieldLiveVersionID:
-		return m.OldLiveVersionID(ctx)
-	case rule.FieldDraftVersionID:
-		return m.OldDraftVersionID(ctx)
 	case rule.FieldRevision:
 		return m.OldRevision(ctx)
 	case rule.FieldName:
@@ -24354,6 +24297,23 @@ func (m *RuleVersionMutation) OldVersion(ctx context.Context) (v int, err error)
 	return oldValue.Version, nil
 }
 
+// OldPublicationState returns the old "publication_state" field's value of the RuleVersion entity.
+// If the RuleVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RuleVersionMutation) OldPublicationState(ctx context.Context) (v ruleversion.PublicationState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublicationState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicationState: %w", err)
+	}
+	return oldValue.PublicationState, nil
+}
+
 // OldCondition returns the old "condition" field's value of the RuleVersion entity.
 // If the RuleVersion object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -24403,6 +24363,8 @@ func (m *RuleVersionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldRuleID(ctx)
 	case ruleversion.FieldVersion:
 		return m.OldVersion(ctx)
+	case ruleversion.FieldPublicationState:
+		return m.OldPublicationState(ctx)
 	case ruleversion.FieldCondition:
 		return m.OldCondition(ctx)
 	case ruleversion.FieldActions:

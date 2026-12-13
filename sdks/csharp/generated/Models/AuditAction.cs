@@ -179,6 +179,18 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         AutomationUnarchive,
         #pragma warning restore CS1591
+        [EnumMember(Value = "automation.publish")]
+        #pragma warning disable CS1591
+        AutomationPublish,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "automation.revert")]
+        #pragma warning disable CS1591
+        AutomationRevert,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "automation.deactivate")]
+        #pragma warning disable CS1591
+        AutomationDeactivate,
+        #pragma warning restore CS1591
         [EnumMember(Value = "brand_kit.create")]
         #pragma warning disable CS1591
         Brand_kitCreate,
@@ -314,6 +326,18 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "rule.discard")]
         #pragma warning disable CS1591
         RuleDiscard,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "rule.publish")]
+        #pragma warning disable CS1591
+        RulePublish,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "rule.revert")]
+        #pragma warning disable CS1591
+        RuleRevert,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "rule.deactivate")]
+        #pragma warning disable CS1591
+        RuleDeactivate,
         #pragma warning restore CS1591
         [EnumMember(Value = "segment.create")]
         #pragma warning disable CS1591

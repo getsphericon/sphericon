@@ -39,6 +39,18 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the activityState property value. Whether it acts: active enrolls Contacts, inactive enrolls nobody
+     * @return AutomationActivityState|null
+    */
+    public function getActivityState(): ?AutomationActivityState {
+        $val = $this->getBackingStore()->get('activityState');
+        if (is_null($val) || $val instanceof AutomationActivityState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'activityState'");
+    }
+
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return array<string, mixed>|null
     */
@@ -102,6 +114,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'activityState' => fn(ParseNode $n) => $o->setActivityState($n->getEnumValue(AutomationActivityState::class)),
             'archivedAt' => fn(ParseNode $n) => $o->setArchivedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
@@ -109,7 +122,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(AutomationStatus::class)),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -163,18 +175,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the status property value. Lifecycle status
-     * @return AutomationStatus|null
-    */
-    public function getStatus(): ?AutomationStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof AutomationStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
-    }
-
-    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return DateTime|null
     */
@@ -191,6 +191,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeEnumValue('activityState', $this->getActivityState());
         $writer->writeObjectValue('archivedAt', $this->getArchivedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('draft', $this->getDraft());
@@ -198,9 +199,16 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('live', $this->getLive());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the activityState property value. Whether it acts: active enrolls Contacts, inactive enrolls nobody
+     * @param AutomationActivityState|null $value Value to set for the activityState property.
+    */
+    public function setActivityState(?AutomationActivityState $value): void {
+        $this->getBackingStore()->set('activityState', $value);
     }
 
     /**
@@ -273,14 +281,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
-    }
-
-    /**
-     * Sets the status property value. Lifecycle status
-     * @param AutomationStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?AutomationStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

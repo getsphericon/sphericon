@@ -262,12 +262,10 @@ var auditSensitiveAutomation = map[string]bool{}
 // auditFields maps every audited field of the Automation to its value.
 func (e *Automation) auditFields() map[string]any {
 	return map[string]any{
-		"archived_at":      derefAudit(e.ArchivedAt),
-		"status":           e.Status,
-		"activated_at":     derefAudit(e.ActivatedAt),
-		"live_version_id":  derefAudit(e.LiveVersionID),
-		"draft_version_id": derefAudit(e.DraftVersionID),
-		"name":             e.Name,
+		"archived_at":    derefAudit(e.ArchivedAt),
+		"activity_state": e.ActivityState,
+		"activated_at":   derefAudit(e.ActivatedAt),
+		"name":           e.Name,
 	}
 }
 
@@ -745,12 +743,10 @@ var auditSensitiveRule = map[string]bool{}
 // auditFields maps every audited field of the Rule to its value.
 func (e *Rule) auditFields() map[string]any {
 	return map[string]any{
-		"discarded_at":     derefAudit(e.DiscardedAt),
-		"status":           e.Status,
-		"activated_at":     derefAudit(e.ActivatedAt),
-		"live_version_id":  derefAudit(e.LiveVersionID),
-		"draft_version_id": derefAudit(e.DraftVersionID),
-		"name":             e.Name,
+		"discarded_at":   derefAudit(e.DiscardedAt),
+		"activity_state": e.ActivityState,
+		"activated_at":   derefAudit(e.ActivatedAt),
+		"name":           e.Name,
 	}
 }
 

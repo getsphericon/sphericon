@@ -4,10 +4,8 @@
 - id: 100 # fixture: RuleTagClicked
   revision: 1
   name: Tag a Contact who clicked
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 100
-  draft_version_id: 120
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -15,17 +13,15 @@
 - id: 101 # fixture: RuleVipOnly
   revision: 1
   name: Tag a vip who did it
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 101
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
 - id: 102 # fixture: RuleInactive
   revision: 1
   name: Inactive rule
-  status: inactive
-  draft_version_id: 102
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
@@ -33,9 +29,8 @@
 - id: 103 # fixture: RuleMultiTrigger
   revision: 1
   name: Either of two events
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 103
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -44,9 +39,8 @@
 - id: 104 # fixture: RuleFailThenTag
   revision: 1
   name: A failing action then a tag
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 104
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -54,9 +48,8 @@
 - id: 105 # fixture: RuleActivatedLater
   revision: 1
   name: Published later
-  status: active
+  activity_state: active
   activated_at: '{{hoursAhead 1}}'
-  live_version_id: 105
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -64,9 +57,8 @@
 - id: 110 # fixture: RuleUrlPricing
   revision: 1
   name: Tag a pricing visit
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 110
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -75,27 +67,24 @@
 - id: 106 # fixture: RuleEnrollGreeting
   revision: 1
   name: Enroll in the greeting
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 106
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
 - id: 107 # fixture: RuleEnrollInactiveAutomation
   revision: 1
   name: Enroll in an inactive automation
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 107
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
 - id: 108 # fixture: RuleEnrollSingleEmail
   revision: 1
   name: Enroll in the single-email automation
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 108
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -104,9 +93,8 @@
 - id: 111 # fixture: RuleSecondRevisit
   revision: 1
   name: Tag a second revisit
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 111
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -114,9 +102,8 @@
 - id: 130 # fixture: RulePromoters
   revision: 1
   name: Tag a promoter
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 130
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -124,9 +111,8 @@
 - id: 109 # fixture: RuleEnrollWaitFirst
   revision: 1
   name: Enroll in the wait-first automation
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 109
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -135,9 +121,8 @@
 - id: 112 # fixture: RuleEnrollRecovery
   revision: 1
   name: Enroll in payment recovery
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 112
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -146,9 +131,8 @@
 - id: 900 # fixture: RuleGlobex
   revision: 1
   name: Globex rule
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 900
   workspace_id: 2
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -157,9 +141,8 @@
 - id: 300 # fixture: RuleInitech
   revision: 1
   name: Initech rule
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 300
   workspace_id: 3
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -168,26 +151,23 @@
 - id: 21001
   revision: 1
   name: 'Tag who looks at pricing'
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 40}}'
-  live_version_id: 21001
   workspace_id: 20
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 40}}'
 - id: 21002
   revision: 1
   name: 'Welcome series after sign-up'
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 40}}'
-  live_version_id: 21002
   workspace_id: 20
   created_at: '{{daysAgo 50}}'
   updated_at: '{{daysAgo 40}}'
 - id: 21003
   revision: 1
   name: 'Tag a buyer, drop the trial tag'
-  status: inactive
-  draft_version_id: 21003
+  activity_state: inactive
   workspace_id: 20
   created_at: '{{daysAgo 6}}'
   updated_at: '{{daysAgo 6}}'
@@ -196,9 +176,8 @@
 - id: 140 # fixture: RuleHTTPExecution
   revision: 1
   name: Execute HTTP actions
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 2}}'
-  live_version_id: 140
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
@@ -207,8 +186,7 @@
 - id: 7300 # fixture: RuleNoActions
   revision: 1
   name: Draft with no actions
-  status: inactive
-  draft_version_id: 7300
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
@@ -218,8 +196,7 @@
 - id: 7310 # fixture: RuleSealedDraft
   revision: 1
   name: Sealed draft
-  status: inactive
-  draft_version_id: 7310
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
@@ -228,9 +205,8 @@
 - id: 7400 # fixture: RuleEnrollmentCompleted
   revision: 1
   name: Tag a Contact who completed an Automation
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 12}}'
-  live_version_id: 7400
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -240,9 +216,8 @@
 - id: 7650 # fixture: RuleQuahogHook
   revision: 1
   name: Call the hook
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 2}}'
-  live_version_id: 7650
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
@@ -252,8 +227,7 @@
 - id: 8410 # fixture: RuleBabelHook
   revision: 1
   name: Call the partner
-  status: inactive
-  live_version_id: 8410
+  activity_state: inactive
   workspace_id: 84
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 2}}'
@@ -262,9 +236,8 @@
 - id: 9900 # fixture: RuleHalcyonAgentWrites
   revision: 1
   name: React to what is written
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 12}}'
-  live_version_id: 9900
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -273,9 +246,8 @@
 - id: 15530 # fixture: RuleOuroborosEnrollOnGoal
   revision: 1
   name: Enroll on a goal
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 12}}'
-  live_version_id: 15530
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -284,9 +256,8 @@
 - id: 5800 # fixture: RuleMassiveUnengaged
   revision: 1
   name: Tag the unengaged
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 30}}'
-  live_version_id: 5800
   workspace_id: 58
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
@@ -295,8 +266,7 @@
 - id: 25001
   revision: 1
   name: Tag newsletter readers at signup
-  status: inactive
-  live_version_id: 25001
+  activity_state: inactive
   activated_at: '{{daysAgo 105}}'
   discarded_at: '{{daysAgo 90}}'
   workspace_id: 20

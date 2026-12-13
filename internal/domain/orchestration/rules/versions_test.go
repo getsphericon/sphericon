@@ -47,7 +47,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	assert.Equal(t, []string{"signed_up"}, rules.Triggers(draft))
 	tags := appliedTags(t, draft)
 	assert.Equal(t, []string{"fresh"}, tags)
-	assert.Equal(t, rule.StatusInactive, r.Status)
+	assert.Equal(t, rule.ActivityStateInactive, r.ActivityState)
 }
 
 // #748: an edit of an active Rule writes a draft above its live version, and the Rule keeps firing
@@ -73,7 +73,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	assert.EqualValues(t, fixtures.RuleVipOnlyID, live.ID, "the live version is untouched")
 	liveTags := appliedTags(t, live)
 	assert.Equal(t, []string{"rule-vip-seen"}, liveTags)
-	assert.Equal(t, rule.StatusActive, r.Status)
+	assert.Equal(t, rule.ActivityStateActive, r.ActivityState)
 
 	// Alice has the vip Tag and Bob has not: the live Condition still decides, and the draft's
 	// Trigger event fires nothing.

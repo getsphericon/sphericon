@@ -74,6 +74,20 @@ func (_c *RuleVersionCreate) SetVersion(v int) *RuleVersionCreate {
 	return _c
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (_c *RuleVersionCreate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionCreate {
+	_c.mutation.SetPublicationState(v)
+	return _c
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_c *RuleVersionCreate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionCreate {
+	if v != nil {
+		_c.SetPublicationState(*v)
+	}
+	return _c
+}
+
 // SetCondition sets the "condition" field.
 func (_c *RuleVersionCreate) SetCondition(v conditiontree.Rule) *RuleVersionCreate {
 	_c.mutation.SetCondition(v)
@@ -183,6 +197,10 @@ func (_c *RuleVersionCreate) defaults() {
 		v := ruleversion.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.PublicationState(); !ok {
+		v := ruleversion.DefaultPublicationState
+		_c.mutation.SetPublicationState(v)
+	}
 	if _, ok := _c.mutation.Condition(); !ok {
 		v := ruleversion.DefaultCondition
 		_c.mutation.SetCondition(v)
@@ -213,6 +231,14 @@ func (_c *RuleVersionCreate) check() error {
 	if v, ok := _c.mutation.Version(); ok {
 		if err := ruleversion.VersionValidator(v); err != nil {
 			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "RuleVersion.version": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.PublicationState(); !ok {
+		return &ValidationError{Name: "publication_state", err: errors.New(`ent: missing required field "RuleVersion.publication_state"`)}
+	}
+	if v, ok := _c.mutation.PublicationState(); ok {
+		if err := ruleversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "RuleVersion.publication_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Condition(); !ok {
@@ -271,6 +297,10 @@ func (_c *RuleVersionCreate) createSpec() (*RuleVersion, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(ruleversion.FieldVersion, field.TypeInt, value)
 		_node.Version = value
+	}
+	if value, ok := _c.mutation.PublicationState(); ok {
+		_spec.SetField(ruleversion.FieldPublicationState, field.TypeEnum, value)
+		_node.PublicationState = value
 	}
 	if value, ok := _c.mutation.Condition(); ok {
 		_spec.SetField(ruleversion.FieldCondition, field.TypeJSON, value)
@@ -434,6 +464,18 @@ func (u *RuleVersionUpsert) UpdateRuleID() *RuleVersionUpsert {
 	return u
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (u *RuleVersionUpsert) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpsert {
+	u.Set(ruleversion.FieldPublicationState, v)
+	return u
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *RuleVersionUpsert) UpdatePublicationState() *RuleVersionUpsert {
+	u.SetExcluded(ruleversion.FieldPublicationState)
+	return u
+}
+
 // SetCondition sets the "condition" field.
 func (u *RuleVersionUpsert) SetCondition(v conditiontree.Rule) *RuleVersionUpsert {
 	u.Set(ruleversion.FieldCondition, v)
@@ -551,6 +593,20 @@ func (u *RuleVersionUpsertOne) SetRuleID(v int64) *RuleVersionUpsertOne {
 func (u *RuleVersionUpsertOne) UpdateRuleID() *RuleVersionUpsertOne {
 	return u.Update(func(s *RuleVersionUpsert) {
 		s.UpdateRuleID()
+	})
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (u *RuleVersionUpsertOne) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpsertOne {
+	return u.Update(func(s *RuleVersionUpsert) {
+		s.SetPublicationState(v)
+	})
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *RuleVersionUpsertOne) UpdatePublicationState() *RuleVersionUpsertOne {
+	return u.Update(func(s *RuleVersionUpsert) {
+		s.UpdatePublicationState()
 	})
 }
 
@@ -841,6 +897,20 @@ func (u *RuleVersionUpsertBulk) SetRuleID(v int64) *RuleVersionUpsertBulk {
 func (u *RuleVersionUpsertBulk) UpdateRuleID() *RuleVersionUpsertBulk {
 	return u.Update(func(s *RuleVersionUpsert) {
 		s.UpdateRuleID()
+	})
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (u *RuleVersionUpsertBulk) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpsertBulk {
+	return u.Update(func(s *RuleVersionUpsert) {
+		s.SetPublicationState(v)
+	})
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *RuleVersionUpsertBulk) UpdatePublicationState() *RuleVersionUpsertBulk {
+	return u.Update(func(s *RuleVersionUpsert) {
+		s.UpdatePublicationState()
 	})
 }
 

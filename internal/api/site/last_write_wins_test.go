@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/rule"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -179,15 +180,15 @@ func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t 
 
 	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", []string{"rule_click", "rule_tap"}
 	_, edited := c.SiteRulesUpdate(ctx, &second, params)
-	drafted := env.DB.Rule.GetX(ctx, id)
+	drafted := env.DB.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
 	_, reverted := c.SiteRulesRevert(ctx, siteapi.SiteRulesRevertParams(params))
 
 	require.NoError(t, edited)
 	require.NoError(t, reverted)
 	assert.Equal(t, "Second", drafted.Name)
-	assert.NotNil(t, drafted.DraftVersionID, "the edit wrote a draft")
-	stored := env.DB.Rule.GetX(ctx, id)
-	assert.Nil(t, stored.DraftVersionID, "the Revert dropped it")
+	assert.NotNil(t, drafted.DraftVersion(), "the edit wrote a draft")
+	stored := env.DB.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().OnlyX(ctx)
+	assert.Nil(t, stored.DraftVersion(), "the Revert dropped it")
 }
 
 // An edit of an Automation, a Versioned definition too.

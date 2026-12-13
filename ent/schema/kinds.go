@@ -23,11 +23,12 @@ const (
 	// CreatedColumn and UpdatedColumn are TimeMixin's moments.
 	CreatedColumn = "created_at"
 	UpdatedColumn = "updated_at"
-	// VersionsEdge, LiveVersionEdge and DraftVersionEdge are VersionedMixin's edges into the
-	// definition's versions.
-	VersionsEdge     = "versions"
-	LiveVersionEdge  = "live_version"
-	DraftVersionEdge = "draft_version"
+	// VersionsEdge is VersionedMixin's edge into the definition's versions.
+	VersionsEdge = "versions"
+	// ActivityStateColumn is VersionedMixin's machine: whether the definition acts.
+	ActivityStateColumn = "activity_state"
+	// PublicationStateColumn is VersionMixin's machine: which of its owner's versions a version is.
+	PublicationStateColumn = "publication_state"
 )
 
 // Kind is what the schema makes of an entity: the kinds its mixins declare with their markers, and

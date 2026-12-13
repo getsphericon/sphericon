@@ -150,7 +150,7 @@ function RuleEdit() {
       <PageHeader title={data.name} kind={kind}>
         <DraftActions
           pending={hasLive && data.draft !== null}
-          publishable={data.draft !== null || (hasLive && data.status !== 'active')}
+          publishable={data.draft !== null || (hasLive && data.activityState !== 'active')}
           publishing={publish.isPending || publishReview.reading}
           reverting={revert.isPending}
           disabled={changed || writing}

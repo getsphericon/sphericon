@@ -80,16 +80,6 @@ func ActivatedAt(v time.Time) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldActivatedAt, v))
 }
 
-// LiveVersionID applies equality check predicate on the "live_version_id" field. It's identical to LiveVersionIDEQ.
-func LiveVersionID(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldEQ(FieldLiveVersionID, v))
-}
-
-// DraftVersionID applies equality check predicate on the "draft_version_id" field. It's identical to DraftVersionIDEQ.
-func DraftVersionID(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldEQ(FieldDraftVersionID, v))
-}
-
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
 func Revision(v int64) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldRevision, v))
@@ -250,24 +240,24 @@ func ArchivedAtNotNil() predicate.Automation {
 	return predicate.Automation(sql.FieldNotNull(FieldArchivedAt))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.Automation {
-	return predicate.Automation(sql.FieldEQ(FieldStatus, v))
+// ActivityStateEQ applies the EQ predicate on the "activity_state" field.
+func ActivityStateEQ(v ActivityState) predicate.Automation {
+	return predicate.Automation(sql.FieldEQ(FieldActivityState, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.Automation {
-	return predicate.Automation(sql.FieldNEQ(FieldStatus, v))
+// ActivityStateNEQ applies the NEQ predicate on the "activity_state" field.
+func ActivityStateNEQ(v ActivityState) predicate.Automation {
+	return predicate.Automation(sql.FieldNEQ(FieldActivityState, v))
 }
 
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.Automation {
-	return predicate.Automation(sql.FieldIn(FieldStatus, vs...))
+// ActivityStateIn applies the In predicate on the "activity_state" field.
+func ActivityStateIn(vs ...ActivityState) predicate.Automation {
+	return predicate.Automation(sql.FieldIn(FieldActivityState, vs...))
 }
 
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.Automation {
-	return predicate.Automation(sql.FieldNotIn(FieldStatus, vs...))
+// ActivityStateNotIn applies the NotIn predicate on the "activity_state" field.
+func ActivityStateNotIn(vs ...ActivityState) predicate.Automation {
+	return predicate.Automation(sql.FieldNotIn(FieldActivityState, vs...))
 }
 
 // ActivatedAtEQ applies the EQ predicate on the "activated_at" field.
@@ -318,66 +308,6 @@ func ActivatedAtIsNil() predicate.Automation {
 // ActivatedAtNotNil applies the NotNil predicate on the "activated_at" field.
 func ActivatedAtNotNil() predicate.Automation {
 	return predicate.Automation(sql.FieldNotNull(FieldActivatedAt))
-}
-
-// LiveVersionIDEQ applies the EQ predicate on the "live_version_id" field.
-func LiveVersionIDEQ(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldEQ(FieldLiveVersionID, v))
-}
-
-// LiveVersionIDNEQ applies the NEQ predicate on the "live_version_id" field.
-func LiveVersionIDNEQ(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldNEQ(FieldLiveVersionID, v))
-}
-
-// LiveVersionIDIn applies the In predicate on the "live_version_id" field.
-func LiveVersionIDIn(vs ...int64) predicate.Automation {
-	return predicate.Automation(sql.FieldIn(FieldLiveVersionID, vs...))
-}
-
-// LiveVersionIDNotIn applies the NotIn predicate on the "live_version_id" field.
-func LiveVersionIDNotIn(vs ...int64) predicate.Automation {
-	return predicate.Automation(sql.FieldNotIn(FieldLiveVersionID, vs...))
-}
-
-// LiveVersionIDIsNil applies the IsNil predicate on the "live_version_id" field.
-func LiveVersionIDIsNil() predicate.Automation {
-	return predicate.Automation(sql.FieldIsNull(FieldLiveVersionID))
-}
-
-// LiveVersionIDNotNil applies the NotNil predicate on the "live_version_id" field.
-func LiveVersionIDNotNil() predicate.Automation {
-	return predicate.Automation(sql.FieldNotNull(FieldLiveVersionID))
-}
-
-// DraftVersionIDEQ applies the EQ predicate on the "draft_version_id" field.
-func DraftVersionIDEQ(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldEQ(FieldDraftVersionID, v))
-}
-
-// DraftVersionIDNEQ applies the NEQ predicate on the "draft_version_id" field.
-func DraftVersionIDNEQ(v int64) predicate.Automation {
-	return predicate.Automation(sql.FieldNEQ(FieldDraftVersionID, v))
-}
-
-// DraftVersionIDIn applies the In predicate on the "draft_version_id" field.
-func DraftVersionIDIn(vs ...int64) predicate.Automation {
-	return predicate.Automation(sql.FieldIn(FieldDraftVersionID, vs...))
-}
-
-// DraftVersionIDNotIn applies the NotIn predicate on the "draft_version_id" field.
-func DraftVersionIDNotIn(vs ...int64) predicate.Automation {
-	return predicate.Automation(sql.FieldNotIn(FieldDraftVersionID, vs...))
-}
-
-// DraftVersionIDIsNil applies the IsNil predicate on the "draft_version_id" field.
-func DraftVersionIDIsNil() predicate.Automation {
-	return predicate.Automation(sql.FieldIsNull(FieldDraftVersionID))
-}
-
-// DraftVersionIDNotNil applies the NotNil predicate on the "draft_version_id" field.
-func DraftVersionIDNotNil() predicate.Automation {
-	return predicate.Automation(sql.FieldNotNull(FieldDraftVersionID))
 }
 
 // RevisionEQ applies the EQ predicate on the "revision" field.
@@ -531,52 +461,6 @@ func HasVersionsWith(preds ...predicate.AutomationVersion) predicate.Automation 
 	})
 }
 
-// HasLiveVersion applies the HasEdge predicate on the "live_version" edge.
-func HasLiveVersion() predicate.Automation {
-	return predicate.Automation(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, LiveVersionTable, LiveVersionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasLiveVersionWith applies the HasEdge predicate on the "live_version" edge with a given conditions (other predicates).
-func HasLiveVersionWith(preds ...predicate.AutomationVersion) predicate.Automation {
-	return predicate.Automation(func(s *sql.Selector) {
-		step := newLiveVersionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasDraftVersion applies the HasEdge predicate on the "draft_version" edge.
-func HasDraftVersion() predicate.Automation {
-	return predicate.Automation(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, DraftVersionTable, DraftVersionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasDraftVersionWith applies the HasEdge predicate on the "draft_version" edge with a given conditions (other predicates).
-func HasDraftVersionWith(preds ...predicate.AutomationVersion) predicate.Automation {
-	return predicate.Automation(func(s *sql.Selector) {
-		step := newDraftVersionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasRuns applies the HasEdge predicate on the "runs" edge.
 func HasRuns() predicate.Automation {
 	return predicate.Automation(func(s *sql.Selector) {
@@ -637,3 +521,31 @@ func Or(predicates ...predicate.Automation) predicate.Automation {
 func Not(p predicate.Automation) predicate.Automation {
 	return predicate.Automation(sql.NotPredicates(p))
 }
+
+// HasLiveVersion reports whether the Automation has a live version.
+func HasLiveVersion() predicate.Automation {
+	return HasVersionsWith(predicate.AutomationVersion(sql.FieldEQ("publication_state", "live")))
+}
+
+// HasLiveVersionWith reports whether the Automation's live version meets preds.
+func HasLiveVersionWith(preds ...predicate.AutomationVersion) predicate.Automation {
+	return HasVersionsWith(append(preds, predicate.AutomationVersion(sql.FieldEQ("publication_state", "live")))...)
+}
+
+// HasDraftVersion reports whether the Automation has a draft.
+func HasDraftVersion() predicate.Automation {
+	return HasVersionsWith(predicate.AutomationVersion(sql.FieldEQ("publication_state", "draft")))
+}
+
+// HasDraftVersionWith reports whether the Automation's draft meets preds.
+func HasDraftVersionWith(preds ...predicate.AutomationVersion) predicate.Automation {
+	return HasVersionsWith(append(preds, predicate.AutomationVersion(sql.FieldEQ("publication_state", "draft")))...)
+}
+
+// ReadsOf_<function> names the entities the helpers above read besides the Automation.
+const (
+	ReadsOf_HasLiveVersion      = "AutomationVersion"
+	ReadsOf_HasLiveVersionWith  = "AutomationVersion"
+	ReadsOf_HasDraftVersion     = "AutomationVersion"
+	ReadsOf_HasDraftVersionWith = "AutomationVersion"
+)

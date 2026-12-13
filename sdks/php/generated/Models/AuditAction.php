@@ -48,6 +48,9 @@ class AuditAction extends Enum {
     public const AUTOMATION_DELETE = "automation.delete";
     public const AUTOMATION_ARCHIVE = "automation.archive";
     public const AUTOMATION_UNARCHIVE = "automation.unarchive";
+    public const AUTOMATION_PUBLISH = "automation.publish";
+    public const AUTOMATION_REVERT = "automation.revert";
+    public const AUTOMATION_DEACTIVATE = "automation.deactivate";
     public const BRAND_KIT_CREATE = "brand_kit.create";
     public const BRAND_KIT_UPDATE = "brand_kit.update";
     public const BRAND_KIT_DELETE = "brand_kit.delete";
@@ -82,6 +85,9 @@ class AuditAction extends Enum {
     public const RULE_UPDATE = "rule.update";
     public const RULE_DELETE = "rule.delete";
     public const RULE_DISCARD = "rule.discard";
+    public const RULE_PUBLISH = "rule.publish";
+    public const RULE_REVERT = "rule.revert";
+    public const RULE_DEACTIVATE = "rule.deactivate";
     public const SEGMENT_CREATE = "segment.create";
     public const SEGMENT_UPDATE = "segment.update";
     public const SEGMENT_DELETE = "segment.delete";

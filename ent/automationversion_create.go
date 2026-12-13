@@ -75,6 +75,20 @@ func (_c *AutomationVersionCreate) SetVersion(v int) *AutomationVersionCreate {
 	return _c
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (_c *AutomationVersionCreate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionCreate {
+	_c.mutation.SetPublicationState(v)
+	return _c
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_c *AutomationVersionCreate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionCreate {
+	if v != nil {
+		_c.SetPublicationState(*v)
+	}
+	return _c
+}
+
 // SetSteps sets the "steps" field.
 func (_c *AutomationVersionCreate) SetSteps(v automationstep.Path) *AutomationVersionCreate {
 	_c.mutation.SetSteps(v)
@@ -227,6 +241,10 @@ func (_c *AutomationVersionCreate) defaults() {
 		v := automationversion.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.PublicationState(); !ok {
+		v := automationversion.DefaultPublicationState
+		_c.mutation.SetPublicationState(v)
+	}
 	if _, ok := _c.mutation.Exits(); !ok {
 		v := automationversion.DefaultExits
 		_c.mutation.SetExits(v)
@@ -261,6 +279,14 @@ func (_c *AutomationVersionCreate) check() error {
 	if v, ok := _c.mutation.Version(); ok {
 		if err := automationversion.VersionValidator(v); err != nil {
 			return &ValidationError{Name: "version", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.version": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.PublicationState(); !ok {
+		return &ValidationError{Name: "publication_state", err: errors.New(`ent: missing required field "AutomationVersion.publication_state"`)}
+	}
+	if v, ok := _c.mutation.PublicationState(); ok {
+		if err := automationversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.publication_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Steps(); !ok {
@@ -333,6 +359,10 @@ func (_c *AutomationVersionCreate) createSpec() (*AutomationVersion, *sqlgraph.C
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(automationversion.FieldVersion, field.TypeInt, value)
 		_node.Version = value
+	}
+	if value, ok := _c.mutation.PublicationState(); ok {
+		_spec.SetField(automationversion.FieldPublicationState, field.TypeEnum, value)
+		_node.PublicationState = value
 	}
 	if value, ok := _c.mutation.Steps(); ok {
 		_spec.SetField(automationversion.FieldSteps, field.TypeJSON, value)
@@ -505,6 +535,18 @@ func (u *AutomationVersionUpsert) SetAutomationID(v int64) *AutomationVersionUps
 // UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
 func (u *AutomationVersionUpsert) UpdateAutomationID() *AutomationVersionUpsert {
 	u.SetExcluded(automationversion.FieldAutomationID)
+	return u
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (u *AutomationVersionUpsert) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpsert {
+	u.Set(automationversion.FieldPublicationState, v)
+	return u
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *AutomationVersionUpsert) UpdatePublicationState() *AutomationVersionUpsert {
+	u.SetExcluded(automationversion.FieldPublicationState)
 	return u
 }
 
@@ -739,6 +781,20 @@ func (u *AutomationVersionUpsertOne) SetAutomationID(v int64) *AutomationVersion
 func (u *AutomationVersionUpsertOne) UpdateAutomationID() *AutomationVersionUpsertOne {
 	return u.Update(func(s *AutomationVersionUpsert) {
 		s.UpdateAutomationID()
+	})
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (u *AutomationVersionUpsertOne) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpsertOne {
+	return u.Update(func(s *AutomationVersionUpsert) {
+		s.SetPublicationState(v)
+	})
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *AutomationVersionUpsertOne) UpdatePublicationState() *AutomationVersionUpsertOne {
+	return u.Update(func(s *AutomationVersionUpsert) {
+		s.UpdatePublicationState()
 	})
 }
 
@@ -1162,6 +1218,20 @@ func (u *AutomationVersionUpsertBulk) SetAutomationID(v int64) *AutomationVersio
 func (u *AutomationVersionUpsertBulk) UpdateAutomationID() *AutomationVersionUpsertBulk {
 	return u.Update(func(s *AutomationVersionUpsert) {
 		s.UpdateAutomationID()
+	})
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (u *AutomationVersionUpsertBulk) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpsertBulk {
+	return u.Update(func(s *AutomationVersionUpsert) {
+		s.SetPublicationState(v)
+	})
+}
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *AutomationVersionUpsertBulk) UpdatePublicationState() *AutomationVersionUpsertBulk {
+	return u.Update(func(s *AutomationVersionUpsert) {
+		s.UpdatePublicationState()
 	})
 }
 

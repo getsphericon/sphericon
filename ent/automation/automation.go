@@ -23,14 +23,10 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldArchivedAt holds the string denoting the archived_at field in the database.
 	FieldArchivedAt = "archived_at"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldActivityState holds the string denoting the activity_state field in the database.
+	FieldActivityState = "activity_state"
 	// FieldActivatedAt holds the string denoting the activated_at field in the database.
 	FieldActivatedAt = "activated_at"
-	// FieldLiveVersionID holds the string denoting the live_version_id field in the database.
-	FieldLiveVersionID = "live_version_id"
-	// FieldDraftVersionID holds the string denoting the draft_version_id field in the database.
-	FieldDraftVersionID = "draft_version_id"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
@@ -39,10 +35,6 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeVersions holds the string denoting the versions edge name in mutations.
 	EdgeVersions = "versions"
-	// EdgeLiveVersion holds the string denoting the live_version edge name in mutations.
-	EdgeLiveVersion = "live_version"
-	// EdgeDraftVersion holds the string denoting the draft_version edge name in mutations.
-	EdgeDraftVersion = "draft_version"
 	// EdgeRuns holds the string denoting the runs edge name in mutations.
 	EdgeRuns = "runs"
 	// EdgeOccurrenceCursor holds the string denoting the occurrence_cursor edge name in mutations.
@@ -63,20 +55,6 @@ const (
 	VersionsInverseTable = "automation_versions"
 	// VersionsColumn is the table column denoting the versions relation/edge.
 	VersionsColumn = "automation_id"
-	// LiveVersionTable is the table that holds the live_version relation/edge.
-	LiveVersionTable = "automations"
-	// LiveVersionInverseTable is the table name for the AutomationVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "automationversion" package.
-	LiveVersionInverseTable = "automation_versions"
-	// LiveVersionColumn is the table column denoting the live_version relation/edge.
-	LiveVersionColumn = "live_version_id"
-	// DraftVersionTable is the table that holds the draft_version relation/edge.
-	DraftVersionTable = "automations"
-	// DraftVersionInverseTable is the table name for the AutomationVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "automationversion" package.
-	DraftVersionInverseTable = "automation_versions"
-	// DraftVersionColumn is the table column denoting the draft_version relation/edge.
-	DraftVersionColumn = "draft_version_id"
 	// RunsTable is the table that holds the runs relation/edge.
 	RunsTable = "automation_runs"
 	// RunsInverseTable is the table name for the AutomationRun entity.
@@ -100,10 +78,8 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldArchivedAt,
-	FieldStatus,
+	FieldActivityState,
 	FieldActivatedAt,
-	FieldLiveVersionID,
-	FieldDraftVersionID,
 	FieldRevision,
 	FieldName,
 }
@@ -133,29 +109,29 @@ var (
 	NameValidator func(string) error
 )
 
-// Status defines the type for the "status" enum field.
-type Status string
+// ActivityState defines the type for the "activity_state" enum field.
+type ActivityState string
 
-// StatusInactive is the default value of the Status enum.
-const DefaultStatus = StatusInactive
+// ActivityStateInactive is the default value of the ActivityState enum.
+const DefaultActivityState = ActivityStateInactive
 
-// Status values.
+// ActivityState values.
 const (
-	StatusActive   Status = "active"
-	StatusInactive Status = "inactive"
+	ActivityStateActive   ActivityState = "active"
+	ActivityStateInactive ActivityState = "inactive"
 )
 
-func (s Status) String() string {
-	return string(s)
+func (as ActivityState) String() string {
+	return string(as)
 }
 
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusActive, StatusInactive:
+// ActivityStateValidator is a validator for the "activity_state" field enum values. It is called by the builders before save.
+func ActivityStateValidator(as ActivityState) error {
+	switch as {
+	case ActivityStateActive, ActivityStateInactive:
 		return nil
 	default:
-		return fmt.Errorf("automation: invalid enum value for status field: %q", s)
+		return fmt.Errorf("automation: invalid enum value for activity_state field: %q", as)
 	}
 }
 
@@ -187,24 +163,14 @@ func ByArchivedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldArchivedAt, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+// ByActivityState orders the results by the activity_state field.
+func ByActivityState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityState, opts...).ToFunc()
 }
 
 // ByActivatedAt orders the results by the activated_at field.
 func ByActivatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivatedAt, opts...).ToFunc()
-}
-
-// ByLiveVersionID orders the results by the live_version_id field.
-func ByLiveVersionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLiveVersionID, opts...).ToFunc()
-}
-
-// ByDraftVersionID orders the results by the draft_version_id field.
-func ByDraftVersionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDraftVersionID, opts...).ToFunc()
 }
 
 // ByRevision orders the results by the revision field.
@@ -235,20 +201,6 @@ func ByVersionsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByLiveVersionField orders the results by live_version field.
-func ByLiveVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newLiveVersionStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByDraftVersionField orders the results by draft_version field.
-func ByDraftVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newDraftVersionStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -286,20 +238,6 @@ func newVersionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, VersionsTable, VersionsColumn),
 	)
 }
-func newLiveVersionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(LiveVersionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, LiveVersionTable, LiveVersionColumn),
-	)
-}
-func newDraftVersionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(DraftVersionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, DraftVersionTable, DraftVersionColumn),
-	)
-}
 func newRunsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -325,12 +263,6 @@ const (
 	ReadsOf_HasVersionsWith         = "AutomationVersion"
 	ReadsOf_ByVersionsCount         = "AutomationVersion"
 	ReadsOf_ByVersions              = "AutomationVersion"
-	ReadsOf_HasLiveVersion          = ""
-	ReadsOf_HasLiveVersionWith      = "AutomationVersion"
-	ReadsOf_ByLiveVersionField      = "AutomationVersion"
-	ReadsOf_HasDraftVersion         = ""
-	ReadsOf_HasDraftVersionWith     = "AutomationVersion"
-	ReadsOf_ByDraftVersionField     = "AutomationVersion"
 	ReadsOf_HasRuns                 = "AutomationRun"
 	ReadsOf_HasRunsWith             = "AutomationRun"
 	ReadsOf_ByRunsCount             = "AutomationRun"
@@ -340,7 +272,7 @@ const (
 	ReadsOf_ByOccurrenceCursorField = "AutomationOccurrenceCursor"
 )
 
-// Values is every value of the Status enum, in the schema's order.
-func (Status) Values() []string {
+// Values is every value of the ActivityState enum, in the schema's order.
+func (ActivityState) Values() []string {
 	return []string{"active", "inactive"}
 }

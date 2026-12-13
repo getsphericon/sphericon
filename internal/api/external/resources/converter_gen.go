@@ -349,6 +349,19 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
+func (c *ConverterImpl) AutomationActivityStateToResource(source automation.ActivityState) external.AutomationActivityState {
+	var externalapiAutomationActivityState external.AutomationActivityState
+	switch source {
+	case automation.ActivityStateActive:
+		externalapiAutomationActivityState = external.AutomationActivityStateActive
+	case automation.ActivityStateInactive:
+		externalapiAutomationActivityState = external.AutomationActivityStateInactive
+	// Skipped DefaultActivityState(inactive) -> AutomationActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> AutomationActivityStateInactive(inactive)
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAutomationActivityState
+}
 func (c *ConverterImpl) AutomationCreated(source *ent.Automation) (external.AutomationResourceHeaders, error) {
 	var externalapiAutomationResourceHeaders external.AutomationResourceHeaders
 	if source != nil {
@@ -510,31 +523,18 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	}
 	return externalapiAutomationResults
 }
-func (c *ConverterImpl) AutomationStatusToResource(source automation.Status) external.AutomationStatus {
-	var externalapiAutomationStatus external.AutomationStatus
-	switch source {
-	case automation.DefaultStatus:
-		externalapiAutomationStatus = external.AutomationStatusInactive
-	case automation.StatusActive:
-		externalapiAutomationStatus = external.AutomationStatusActive
-	// Skipped StatusInactive(inactive) -> AutomationStatusInactive(inactive) because it duplicates DefaultStatus(inactive) -> AutomationStatusInactive(inactive)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiAutomationStatus
-}
 func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.AutomationResource, error) {
 	var externalapiAutomationResource external.AutomationResource
 	if source != nil {
 		externalapiAutomationResource.ID = EntityID((*source).ID)
 		externalapiAutomationResource.Name = (*source).Name
-		externalapiAutomationResource.Status = c.AutomationStatusToResource((*source).Status)
-		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).Edges.LiveVersion)
+		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return externalapiAutomationResource, err
 		}
 		externalapiAutomationResource.Live = externalapiNilAutomationVersion
-		externalapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).Edges.DraftVersion)
+		externalapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return externalapiAutomationResource, err
 		}
@@ -2628,6 +2628,19 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
+func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) external.RuleActivityState {
+	var externalapiRuleActivityState external.RuleActivityState
+	switch source {
+	case rule.ActivityStateActive:
+		externalapiRuleActivityState = external.RuleActivityStateActive
+	case rule.ActivityStateInactive:
+		externalapiRuleActivityState = external.RuleActivityStateInactive
+	// Skipped DefaultActivityState(inactive) -> RuleActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> RuleActivityStateInactive(inactive)
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiRuleActivityState
+}
 func (c *ConverterImpl) RuleCreated(source *ent.Rule) (external.RuleResourceHeaders, error) {
 	var externalapiRuleResourceHeaders external.RuleResourceHeaders
 	if source != nil {
@@ -2737,31 +2750,18 @@ func (c *ConverterImpl) RuleList(source pagination.NewestPage[*ent.Rule]) (*exte
 	externalapiRuleList.NextCursor = omitEmpty(source.Next)
 	return &externalapiRuleList, nil
 }
-func (c *ConverterImpl) RuleStatusToResource(source rule.Status) external.RuleStatus {
-	var externalapiRuleStatus external.RuleStatus
-	switch source {
-	case rule.DefaultStatus:
-		externalapiRuleStatus = external.RuleStatusInactive
-	case rule.StatusActive:
-		externalapiRuleStatus = external.RuleStatusActive
-	// Skipped StatusInactive(inactive) -> RuleStatusInactive(inactive) because it duplicates DefaultStatus(inactive) -> RuleStatusInactive(inactive)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiRuleStatus
-}
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource, error) {
 	var externalapiRuleResource external.RuleResource
 	if source != nil {
 		externalapiRuleResource.ID = EntityID((*source).ID)
 		externalapiRuleResource.Name = (*source).Name
-		externalapiRuleResource.Status = c.RuleStatusToResource((*source).Status)
-		externalapiNilRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
+		externalapiRuleResource.ActivityState = c.RuleActivityStateToResource((*source).ActivityState)
+		externalapiNilRuleVersion, err := ruleVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return externalapiRuleResource, err
 		}
 		externalapiRuleResource.Live = externalapiNilRuleVersion
-		externalapiNilRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
+		externalapiNilRuleVersion2, err := ruleVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return externalapiRuleResource, err
 		}

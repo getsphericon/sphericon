@@ -26,6 +26,8 @@ const (
 	FieldAutomationID = "automation_id"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
+	// FieldPublicationState holds the string denoting the publication_state field in the database.
+	FieldPublicationState = "publication_state"
 	// FieldSteps holds the string denoting the steps field in the database.
 	FieldSteps = "steps"
 	// FieldTriggerAction holds the string denoting the trigger_action field in the database.
@@ -83,6 +85,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldAutomationID,
 	FieldVersion,
+	FieldPublicationState,
 	FieldSteps,
 	FieldTriggerAction,
 	FieldTriggerFilter,
@@ -118,6 +121,33 @@ var (
 	// DefaultCooldownSeconds holds the default value on creation for the "cooldown_seconds" field.
 	DefaultCooldownSeconds int
 )
+
+// PublicationState defines the type for the "publication_state" enum field.
+type PublicationState string
+
+// PublicationStateDraft is the default value of the PublicationState enum.
+const DefaultPublicationState = PublicationStateDraft
+
+// PublicationState values.
+const (
+	PublicationStateDraft      PublicationState = "draft"
+	PublicationStateLive       PublicationState = "live"
+	PublicationStateSuperseded PublicationState = "superseded"
+)
+
+func (ps PublicationState) String() string {
+	return string(ps)
+}
+
+// PublicationStateValidator is a validator for the "publication_state" field enum values. It is called by the builders before save.
+func PublicationStateValidator(ps PublicationState) error {
+	switch ps {
+	case PublicationStateDraft, PublicationStateLive, PublicationStateSuperseded:
+		return nil
+	default:
+		return fmt.Errorf("automationversion: invalid enum value for publication_state field: %q", ps)
+	}
+}
 
 // EntryPolicy defines the type for the "entry_policy" enum field.
 type EntryPolicy string
@@ -176,6 +206,11 @@ func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
 // ByVersion orders the results by the version field.
 func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
+}
+
+// ByPublicationState orders the results by the publication_state field.
+func ByPublicationState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicationState, opts...).ToFunc()
 }
 
 // ByTriggerAction orders the results by the trigger_action field.
@@ -261,6 +296,11 @@ const (
 	ReadsOf_ByRunsCount       = "AutomationRun"
 	ReadsOf_ByRuns            = "AutomationRun"
 )
+
+// Values is every value of the PublicationState enum, in the schema's order.
+func (PublicationState) Values() []string {
+	return []string{"draft", "live", "superseded"}
+}
 
 // Values is every value of the EntryPolicy enum, in the schema's order.
 func (EntryPolicy) Values() []string {

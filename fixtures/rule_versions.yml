@@ -5,6 +5,7 @@
 - id: 100 # fixture: RuleTagClickedLiveVersion
   rule_id: 100
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"rule-clicked"}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -14,6 +15,7 @@
 - id: 120 # fixture: RuleTagClickedDraftVersion
   rule_id: 100
   version: 2
+  publication_state: draft
   actions: '[{"type":"apply_tag","tag":"rule-clicked-v2"}]'
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -21,6 +23,7 @@
 - id: 101
   rule_id: 101
   version: 1
+  publication_state: live
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}'
   actions: '[{"type":"apply_tag","tag":"rule-vip-seen"}]'
   workspace_id: 1
@@ -29,6 +32,7 @@
 - id: 102
   rule_id: 102
   version: 1
+  publication_state: draft
   actions: '[{"type":"apply_tag","tag":"rule-inactive"}]'
   workspace_id: 1
   created_at: '{{daysAgo 20}}'
@@ -36,6 +40,7 @@
 - id: 103
   rule_id: 103
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"rule-multi"},{"type":"remove_tag","tag":"vip"}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -43,6 +48,7 @@
 - id: 104
   rule_id: 104
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":""},{"type":"apply_tag","tag":"rule-after-failure"}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -50,6 +56,7 @@
 - id: 105
   rule_id: 105
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"rule-later"}]'
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
@@ -57,6 +64,7 @@
 - id: 110
   rule_id: 110
   version: 1
+  publication_state: live
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"contains","value":"pricing"}}]}'
   actions: '[{"type":"apply_tag","tag":"rule-pricing"}]'
   workspace_id: 1
@@ -65,6 +73,7 @@
 - id: 111
   rule_id: 111
   version: 1
+  publication_state: live
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"rule_revisit","operator":"atLeast","times":2,"withinDays":7}]}'
   actions: '[{"type":"apply_tag","tag":"rule-revisited"}]'
   workspace_id: 1
@@ -73,6 +82,7 @@
 - id: 130
   rule_id: 130
   version: 1
+  publication_state: live
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"trigger"},"key":"score","test":{"kind":"number","operator":"gte","value":9}}]}'
   actions: '[{"type":"apply_tag","tag":"promoter"}]'
   workspace_id: 1
@@ -81,6 +91,7 @@
 - id: 106
   rule_id: 106
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":5560}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -88,6 +99,7 @@
 - id: 107
   rule_id: 107
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":5566}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -95,6 +107,7 @@
 - id: 108
   rule_id: 108
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":5561}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -102,6 +115,7 @@
 - id: 109
   rule_id: 109
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":5562}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -109,6 +123,7 @@
 - id: 112
   rule_id: 112
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":108}]'
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -118,6 +133,7 @@
 - id: 900
   rule_id: 900
   version: 2
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"globex-rule"}]'
   workspace_id: 2
   created_at: '{{daysAgo 35}}'
@@ -125,6 +141,7 @@
 - id: 901
   rule_id: 900
   version: 1
+  publication_state: superseded
   actions: '[{"type":"apply_tag","tag":"globex-rule"}]'
   workspace_id: 2
   created_at: '{{daysAgo 40}}'
@@ -132,6 +149,7 @@
 - id: 300
   rule_id: 300
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"initech-rule"}]'
   workspace_id: 3
   created_at: '{{daysAgo 40}}'
@@ -139,6 +157,7 @@
 - id: 21001
   rule_id: 21001
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"pricing-interest"}]'
   workspace_id: 20
   created_at: '{{daysAgo 50}}'
@@ -146,6 +165,7 @@
 - id: 21002
   rule_id: 21002
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":20001}]'
   workspace_id: 20
   created_at: '{{daysAgo 50}}'
@@ -153,6 +173,7 @@
 - id: 21003
   rule_id: 21003
   version: 1
+  publication_state: draft
   actions: '[{"type":"apply_tag","tag":"customer"},{"type":"remove_tag","tag":"trial"}]'
   workspace_id: 20
   created_at: '{{daysAgo 6}}'
@@ -161,6 +182,7 @@
 - id: 140 # fixture: RuleHTTPExecutionVersion
   rule_id: 140
   version: 2
+  publication_state: live
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"}]'
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -169,6 +191,7 @@
 - id: 141 # fixture: RuleHTTPExecutionTwoActionsVersion
   rule_id: 140
   version: 1
+  publication_state: superseded
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"},{"type":"http","id":"01J00000000000000000000002","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{}"}]'
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
@@ -177,6 +200,7 @@
 - id: 7300
   rule_id: 7300
   version: 1
+  publication_state: draft
   actions: '[]'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -185,6 +209,7 @@
 - id: 7310 # fixture: RuleSealedDraftVersion
   rule_id: 7310
   version: 1
+  publication_state: draft
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/sealed" }}","body":"{\"v\":1}"}]'
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
@@ -193,6 +218,7 @@
 - id: 7400 # fixture: RuleEnrollmentCompletedVersion
   rule_id: 7400
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"completed-an-automation"}]'
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -203,6 +229,7 @@
 - id: 7650 # fixture: RuleQuahogHookVersion
   rule_id: 7650
   version: 1
+  publication_state: live
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "http://hooks.quahog.test/notify" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer hunter2" }}"}],"body":"{}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"},{"type":"apply_tag","tag":"after-hook"}]'
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
@@ -211,6 +238,7 @@
 - id: 7651 # fixture: RuleQuahogHookEventVersion
   rule_id: 7650
   version: 2
+  publication_state: superseded
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "http://hooks.quahog.test/notify" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer hunter2" }}"}],"body":"{\"email\":\"{{ "{{ email }}" }}\",\"event\":\"{{ "{{ event.action }}" }}\",\"plan\":\"{{ "{{ event.properties.plan }}" }}\",\"missing\":\"[{{ "{{ event.properties.nope }}" }}]\"}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"},{"type":"apply_tag","tag":"after-hook"}]'
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
@@ -219,6 +247,7 @@
 - id: 7652 # fixture: RuleQuahogHookNumberVersion
   rule_id: 7650
   version: 3
+  publication_state: superseded
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "http://hooks.quahog.test/notify" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer hunter2" }}"}],"body":"{\"n\":{{ "{{ event.properties.n | default: 0 }}" }}}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"},{"type":"apply_tag","tag":"after-hook"}]'
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
@@ -228,6 +257,7 @@
 - id: 8410 # fixture: RuleBabelHookVersion
   rule_id: 8410
   version: 1
+  publication_state: live
   actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "http://hooks.babel.test/partner" }}","body":"{}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"}]'
   workspace_id: 84
   created_at: '{{daysAgo 3}}'
@@ -237,6 +267,7 @@
 - id: 9900 # fixture: RuleHalcyonAgentWritesVersion
   rule_id: 9900
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"reacted"}]'
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
@@ -246,6 +277,7 @@
 - id: 15530 # fixture: RuleOuroborosEnrollOnGoalVersion
   rule_id: 15530
   version: 1
+  publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":15537}]'
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
@@ -255,6 +287,7 @@
 - id: 5800
   rule_id: 5800
   version: 1
+  publication_state: live
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.opened","operator":"atMost","times":0,"withinDays":90}]}'
   actions: '[{"type":"apply_tag","tag":"unengaged"}]'
   workspace_id: 58
@@ -264,6 +297,7 @@
 - id: 25001
   rule_id: 25001
   version: 1
+  publication_state: live
   actions: '[{"type":"apply_tag","tag":"newsletter"}]'
   workspace_id: 20
   created_at: '{{daysAgo 106}}'

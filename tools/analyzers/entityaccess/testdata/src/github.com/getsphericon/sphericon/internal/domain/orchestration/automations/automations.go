@@ -6,7 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 )
 
-// The owner binds its pointers, the store the lifecycle writes through.
-func store(s *ent.Scoped) *ent.AutomationPointers { return s.Automation().Pointers() }
+// The owner binds its store, the one the lifecycle writes through.
+func store(s *ent.Scoped) *ent.AutomationVersionedStore { return s.Automation().VersionedStore() }
 
 func draft(ctx context.Context, s *ent.Scoped) error { return store(s).CompareAndSwap(ctx, 1, 2) }

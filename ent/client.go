@@ -2056,38 +2056,6 @@ func (c *AutomationClient) QueryVersions(_m *Automation) *AutomationVersionQuery
 	return query
 }
 
-// QueryLiveVersion queries the live_version edge of a Automation.
-func (c *AutomationClient) QueryLiveVersion(_m *Automation) *AutomationVersionQuery {
-	query := (&AutomationVersionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automation.Table, automation.FieldID, id),
-			sqlgraph.To(automationversion.Table, automationversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automation.LiveVersionTable, automation.LiveVersionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDraftVersion queries the draft_version edge of a Automation.
-func (c *AutomationClient) QueryDraftVersion(_m *Automation) *AutomationVersionQuery {
-	query := (&AutomationVersionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automation.Table, automation.FieldID, id),
-			sqlgraph.To(automationversion.Table, automationversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automation.DraftVersionTable, automation.DraftVersionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryRuns queries the runs edge of a Automation.
 func (c *AutomationClient) QueryRuns(_m *Automation) *AutomationRunQuery {
 	query := (&AutomationRunClient{config: c.config}).Query()
@@ -13787,38 +13755,6 @@ func (c *RuleClient) QueryVersions(_m *Rule) *RuleVersionQuery {
 			sqlgraph.From(rule.Table, rule.FieldID, id),
 			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, rule.VersionsTable, rule.VersionsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryLiveVersion queries the live_version edge of a Rule.
-func (c *RuleClient) QueryLiveVersion(_m *Rule) *RuleVersionQuery {
-	query := (&RuleVersionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rule.Table, rule.FieldID, id),
-			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rule.LiveVersionTable, rule.LiveVersionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDraftVersion queries the draft_version edge of a Rule.
-func (c *RuleClient) QueryDraftVersion(_m *Rule) *RuleVersionQuery {
-	query := (&RuleVersionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rule.Table, rule.FieldID, id),
-			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rule.DraftVersionTable, rule.DraftVersionColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

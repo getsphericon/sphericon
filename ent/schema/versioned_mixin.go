@@ -12,10 +12,12 @@ import (
 
 // VersionedMixin makes an entity a Versioned definition (ADR 0065, GLOSSARY: Versioned definition):
 // its definition lives in versions of its own type (Version, which embeds VersionMixin), and the
-// owner row keeps the two pointers into them and the state Publish moves. The live version is
-// what the object does, the draft the unpublished one above it; only internal/domain/orchestration/versioneddefinition writes the
-// pointers, through the operations ent/template/scoped_versioned.tmpl generates for every entity of
-// the Versioned kind (the scoped client's <Owner>Pointers).
+// owner row keeps whether it acts. Which version is live and which is the draft is each version's
+// own publication_state (VersionMixin), not a pointer of the owner: the version carries its owner,
+// so it cannot name another owner's version, and the database keeps one live and one draft per
+// owner. Only internal/domain/orchestration/versioneddefinition moves either state, through the
+// operations ent/template/scoped_versioned.tmpl generates for every entity of the Versioned kind
+// (the scoped client's <Owner>VersionedStore).
 type VersionedMixin struct {
 	mixin.Schema
 
@@ -28,12 +30,13 @@ func (VersionedMixin) Annotations() []schema.Annotation {
 	return []schema.Annotation{Versioned{}}
 }
 
-// Fields are the pointers and the state.
+// Fields are the activity state and the moment it last became active.
 func (VersionedMixin) Fields() []ent.Field {
 	return []ent.Field{
 		// active: acts (enrolls Contacts, fires); inactive: acts on nothing. Publish makes the
-		// object active, Deactivate and Archive inactive (ADR 0065).
-		field.Enum("status").
+		// object active, Deactivate and Archive inactive (ADR 0065). Independent of which version
+		// is live: Deactivate keeps the live version live.
+		field.Enum(ActivityStateColumn).
 			Annotations(Machine()).
 			Values("active", "inactive").
 			Default("inactive"),
@@ -41,16 +44,7 @@ func (VersionedMixin) Fields() []ent.Field {
 		// inactive. A Rule acts only on Events recorded at or after it, so publishing never
 		// replays history.
 		field.Time("activated_at").
-			Annotations(Attribute("when the definition last became active, written with its status by its machine")).
-			Optional().
-			Nillable(),
-		// What the object does: its live version. Nil until it is first published.
-		field.Int64("live_version_id").
-			Optional().
-			Nillable(),
-		// The unpublished changes: the one version above live, rewritten in place until it is
-		// published or reverted. Nil when there are none.
-		field.Int64("draft_version_id").
+			Annotations(Attribute("when the definition last became active, written with its activity state by its machine")).
 			Optional().
 			Nillable(),
 	}
@@ -61,30 +55,12 @@ func (m VersionedMixin) Edges() []ent.Edge {
 		// Purging the object (only one with no history, ADR 0049) purges its versions with it.
 		edge.To(VersionsEdge, m.Version).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
-		// The two pointers into the object's own versions. SET NULL breaks the circle of keys
-		// between the object and its versions: a purge cascades to the versions, Workspace
-		// erasure deletes them first.
-		edge.To(LiveVersionEdge, m.Version).
-			Field("live_version_id").
-			Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
-		edge.To(DraftVersionEdge, m.Version).
-			Field("draft_version_id").
-			Unique().
-			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 
-func (VersionedMixin) Indexes() []ent.Index {
-	return []ent.Index{
-		index.Fields("workspace_id", "live_version_id"),
-		index.Fields("workspace_id", "draft_version_id"),
-	}
-}
-
-// VersionMixin is the version side of a Versioned definition: the owner it belongs to and its
-// number, unique within the owner. The body (what the version defines) stays in the version's own
-// schema.
+// VersionMixin is the version side of a Versioned definition: the owner it belongs to, its number,
+// unique within the owner, and its publication state. The body (what the version defines) stays in
+// the version's own schema.
 type VersionMixin struct {
 	mixin.Schema
 
@@ -92,7 +68,7 @@ type VersionMixin struct {
 	Owner string
 	// OwnerType is the owner entity's type (Automation.Type).
 	OwnerType any
-	// Table is the version table, which names the unique index.
+	// Table is the version table, which names the unique indexes.
 	Table string
 }
 
@@ -103,6 +79,15 @@ func (m VersionMixin) Fields() []ent.Field {
 		field.Int("version").
 			Positive().
 			Immutable(),
+		// Which of its owner's versions this one is (ADR 0065): draft, the one version above
+		// live, rewritten in place until Publish makes it live or Revert deletes it; live, what
+		// the owner does; superseded, a former live version a Publish replaced, kept because the
+		// Enrollments and Firings that began on it finish there. Every version is written as the
+		// draft, since an edit always writes the draft.
+		field.Enum(PublicationStateColumn).
+			Annotations(Machine()).
+			Values("draft", "live", "superseded").
+			Default("draft"),
 	}
 }
 
@@ -121,5 +106,15 @@ func (m VersionMixin) Indexes() []ent.Index {
 		index.Fields("workspace_id", m.Owner+"_id", "version").
 			Unique().
 			StorageKey(m.Table + "_workspace_id_" + m.Owner + "_id_version"),
+		// At most one live and one draft per owner, under a race too: Publish demotes the old
+		// live version before it promotes the draft, since each statement is checked.
+		index.Fields("workspace_id", m.Owner+"_id").
+			Unique().
+			Annotations(entsql.IndexWhere(PublicationStateColumn + " = 'live'")).
+			StorageKey(m.Table + "_one_live"),
+		index.Fields("workspace_id", m.Owner+"_id").
+			Unique().
+			Annotations(entsql.IndexWhere(PublicationStateColumn + " = 'draft'")).
+			StorageKey(m.Table + "_one_draft"),
 	}
 }

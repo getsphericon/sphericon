@@ -66,7 +66,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
-	assert.Equal(t, siteapi.RuleStatusInactive, res.Status)
+	assert.Equal(t, siteapi.RuleActivityStateInactive, res.ActivityState)
 	assert.True(t, res.Live.Null, "a new Rule is not live")
 	draft, drafted := res.Draft.Get()
 	require.True(t, drafted)
@@ -83,7 +83,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	act, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	actRes := act
-	assert.Equal(t, siteapi.RuleStatusActive, actRes.Status)
+	assert.Equal(t, siteapi.RuleActivityStateActive, actRes.ActivityState)
 	_, activated = actRes.ActivatedAt.Get()
 	assert.True(t, activated)
 	published, isLive := actRes.Live.Get()
@@ -106,12 +106,12 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 		"an update that resends the actions as read keeps them")
 	stillLive, _ := updRes.Live.Get()
 	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, stillLive.TriggerEvents, "the live version is untouched")
-	assert.Equal(t, siteapi.RuleStatusActive, updRes.Status)
+	assert.Equal(t, siteapi.RuleActivityStateActive, updRes.ActivityState)
 
 	deact, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	deactRes := deact
-	assert.Equal(t, siteapi.RuleStatusInactive, deactRes.Status)
+	assert.Equal(t, siteapi.RuleActivityStateInactive, deactRes.ActivityState)
 
 	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)

@@ -34,7 +34,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
 import { ruleDraftActions } from './draftActions.ts'
-import { RuleStatusBadge } from './RuleStatusBadge.tsx'
+import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 const resultColor = {
@@ -142,7 +142,7 @@ function RuleDetail() {
                 is not acted on later); it is in the menu like a Broadcast's Cancel, and Delete,
                 destructive, is last and red behind a divider (docs/standards/ui.md, "Page header"). */}
             <ResourceActionsChevron label={t(($) => $.rules.actions)}>
-              {rule.status === 'active' ? (
+              {rule.activityState === 'active' ? (
                 <>
                   <Menu.Item
                     leftSection={<IconPlayerPause size={16} />}
@@ -179,7 +179,7 @@ function RuleDetail() {
             {t(($) => $.rules.statusDeleted)}
           </Badge>
         ) : (
-          <RuleStatusBadge rule={rule} />
+          <RuleActivityStateBadge rule={rule} />
         )}
       </Group>
 

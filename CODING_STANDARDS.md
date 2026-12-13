@@ -195,11 +195,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `ent/schema` differ or an owner's directory is gone, so a moved package updates the map). A write is a
   call of a method the manifest of roles says starts one: a mutation of the raw
   client, a transaction or the scoped wrappers, an upsert, a soft-delete move or a Versioned definition's
-  `Pointers` and their moves, counted once per receiver chain; a generic function instantiated with a type
+  `<N>VersionedStore` and its moves, counted once per receiver chain; a generic function instantiated with a type
   whose kind builds a write writes that type's entity where it is instantiated. The one writer besides the owner is the
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
   Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
-  read as writes: the store is the owner's `Pointers`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. Not
+  read as writes: the store is the owner's `<N>VersionedStore`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. Not
   read: `ent/`, test files, `internal/testhelper` and `e2e/` (test code). The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the

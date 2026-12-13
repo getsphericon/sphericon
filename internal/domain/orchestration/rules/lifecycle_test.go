@@ -52,7 +52,7 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 	got, err := m.Get(ctx, acme(env), fixtures.RuleTagClickedID)
 	require.NoError(t, err, "a deleted Rule is still read by id")
 	assert.NotNil(t, got.DiscardedAt)
-	assert.Equal(t, rule.StatusInactive, got.Status)
+	assert.Equal(t, rule.ActivityStateInactive, got.ActivityState)
 	after, err := m.Firings(ctx, acme(env), page, filter)
 	require.NoError(t, err)
 	assert.Equal(t, before.TotalItems, after.TotalItems, "its Firings stay readable")
@@ -111,7 +111,7 @@ func TestPublishingAndDeletingARuleAtOnceNeverLeaveItDeletedAndActive(t *testing
 
 	got, err := m.Get(t.Context(), s, fixtures.RuleTagClickedID)
 	require.NoError(t, err)
-	assert.False(t, got.DiscardedAt != nil && got.Status == rule.StatusActive, "deleted and active (publish: %v, delete: %v)", publishErr, deleteErr)
+	assert.False(t, got.DiscardedAt != nil && got.ActivityState == rule.ActivityStateActive, "deleted and active (publish: %v, delete: %v)", publishErr, deleteErr)
 }
 
 // Delete discards a Rule that never fired too: there is no purge for a row without history yet
@@ -286,8 +286,8 @@ func TestRuleChangesAreAudited(t *testing.T) {
 		assert.NotContains(t, fmt.Sprint(e.Diff), "secretish")
 	}
 	// Create inserts the Rule and moves it onto its draft; update, publish and deactivate each move
-	// it once more, and delete discards it.
-	assert.Equal(t, []string{"rule.create", "rule.update", "rule.update", "rule.update", "rule.update", "rule.discard"}, seen,
+	// it once more, each under its own action, and delete discards it.
+	assert.Equal(t, []string{"rule.create", "rule.update", "rule.update", "rule.publish", "rule.deactivate", "rule.discard"}, seen,
 		"update, publish, deactivate and delete each wrote one")
 }
 

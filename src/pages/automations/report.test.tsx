@@ -63,7 +63,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
         archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
-        status: 'active',
+        activityState: 'active',
         live: {
           number: 1,
           trigger: {
@@ -137,7 +137,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
-        status: 'active',
+        activityState: 'active',
         live: {
           number: 1,
           trigger: {
@@ -238,7 +238,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
         archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
-        status: 'active',
+        activityState: 'active',
         live: {
           number: 1,
           trigger: {
@@ -295,7 +295,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
         archivedAt: null,
         id: testId(1),
         name: 'Welcome series',
-        status: 'active',
+        activityState: 'active',
         live: {
           number: 1,
           trigger: {
@@ -345,7 +345,7 @@ const PENDING: SiteAutomationResource = {
   archivedAt: null,
   id: testId(1),
   name: 'Welcome series',
-  status: 'active',
+  activityState: 'active',
   live: {
     number: 1,
     trigger: {
@@ -617,7 +617,7 @@ test('the automation actions menu deactivates after a confirmation and archives 
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsDeactivate(({ params }) => {
       deactivated.push(params.id)
-      current = { ...PUBLISHED, status: 'inactive' }
+      current = { ...PUBLISHED, activityState: 'inactive' }
       return HttpResponse.json(current)
     }),
     handleSiteAutomationsArchive(({ params }) => {
@@ -1034,7 +1034,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
       body: {
         id: testId(1),
         name: 'Old referral nudge',
-        status: 'inactive',
+        activityState: 'inactive',
         live: null,
         draft: {
           number: 1,

@@ -61,8 +61,8 @@ func TestResumingAnAutomationIsRefusedOnceItsIntegrationCannotSend(t *testing.T)
 	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
-	status := env.DB.Automation.GetX(ctx, fixtures.AutomationHoldDemoID).Status
-	assert.Equal(t, automation.StatusInactive, status)
+	status := env.DB.Automation.GetX(ctx, fixtures.AutomationHoldDemoID).ActivityState
+	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 
 // An Automation with no send step sends through no Integration, so no route is asked and nothing

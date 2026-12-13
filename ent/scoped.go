@@ -4146,8 +4146,6 @@ func (s *Scoped) writeAutomation(ctx context.Context, verb string, where []predi
 func (s *Scoped) checkAutomation(ctx context.Context, ms ...*AutomationMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "versions", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).VersionsIDs)},
-		scopedRef{name: "live_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).LiveVersionIDs)},
-		scopedRef{name: "draft_version", entity: "AutomationVersion", table: "automation_versions", ids: refIDs(ms, (*AutomationMutation).DraftVersionIDs)},
 		scopedRef{name: "runs", entity: "AutomationRun", table: "automation_runs", ids: refIDs(ms, (*AutomationMutation).RunsIDs)},
 		scopedRef{name: "occurrence_cursor", entity: "AutomationOccurrenceCursor", table: "automation_occurrence_cursors", ids: refIDs(ms, (*AutomationMutation).OccurrenceCursorIDs)},
 	)
@@ -4337,23 +4335,23 @@ func (x *AutomationScopedCreate) SetNillableArchivedAt(v *time.Time) *Automation
 
 const RoleOf_AutomationScopedCreate_SetNillableArchivedAt = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *AutomationScopedCreate) SetStatus(v automation.Status) *AutomationScopedCreate {
-	x.set = append(x.set, func(b *AutomationCreate) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *AutomationScopedCreate) SetActivityState(v automation.ActivityState) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_AutomationScopedCreate_SetStatus = RoleStep
+const RoleOf_AutomationScopedCreate_SetActivityState = RoleStep
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationScopedCreate) SetNillableStatus(v *automation.Status) *AutomationScopedCreate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *AutomationScopedCreate) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedCreate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationScopedCreate_SetNillableStatus = RoleStep
+const RoleOf_AutomationScopedCreate_SetNillableActivityState = RoleStep
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *AutomationScopedCreate) SetActivatedAt(v time.Time) *AutomationScopedCreate {
@@ -4372,42 +4370,6 @@ func (x *AutomationScopedCreate) SetNillableActivatedAt(v *time.Time) *Automatio
 }
 
 const RoleOf_AutomationScopedCreate_SetNillableActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *AutomationScopedCreate) SetLiveVersionID(v int64) *AutomationScopedCreate {
-	x.set = append(x.set, func(b *AutomationCreate) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *AutomationScopedCreate) SetNillableLiveVersionID(v *int64) *AutomationScopedCreate {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetNillableLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *AutomationScopedCreate) SetDraftVersionID(v int64) *AutomationScopedCreate {
-	x.set = append(x.set, func(b *AutomationCreate) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *AutomationScopedCreate) SetNillableDraftVersionID(v *int64) *AutomationScopedCreate {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetNillableDraftVersionID = RoleStep
 
 // SetRevision sets the "revision" field.
 func (x *AutomationScopedCreate) SetRevision(v int64) *AutomationScopedCreate {
@@ -4450,22 +4412,6 @@ func (x *AutomationScopedCreate) AddVersions(v ...*AutomationVersion) *Automatio
 }
 
 const RoleOf_AutomationScopedCreate_AddVersions = RoleStep
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedCreate) SetLiveVersion(v *AutomationVersion) *AutomationScopedCreate {
-	x.set = append(x.set, func(b *AutomationCreate) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedCreate) SetDraftVersion(v *AutomationVersion) *AutomationScopedCreate {
-	x.set = append(x.set, func(b *AutomationCreate) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedCreate_SetDraftVersion = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedCreate) AddRunIDs(ids ...int64) *AutomationScopedCreate {
@@ -4672,25 +4618,25 @@ const RoleOf_AutomationScopedUpsert_ClearArchivedAt = RoleStep
 
 const ClearsState_AutomationScopedUpsert_ClearArchivedAt = "ArchivedAt"
 
-// SetStatus sets the "status" field.
-func (u *AutomationScopedUpsert) SetStatus(v automation.Status) *AutomationScopedUpsert {
-	u.u.Set(automation.FieldStatus, v)
+// SetActivityState sets the "activity_state" field.
+func (u *AutomationScopedUpsert) SetActivityState(v automation.ActivityState) *AutomationScopedUpsert {
+	u.u.Set(automation.FieldActivityState, v)
 	return u
 }
 
-const RoleOf_AutomationScopedUpsert_SetStatus = RoleStep
+const RoleOf_AutomationScopedUpsert_SetActivityState = RoleStep
 
-const SetsState_AutomationScopedUpsert_SetStatus = "Status"
+const SetsState_AutomationScopedUpsert_SetActivityState = "ActivityState"
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationScopedUpsert) UpdateStatus() *AutomationScopedUpsert {
-	u.u.SetExcluded(automation.FieldStatus)
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *AutomationScopedUpsert) UpdateActivityState() *AutomationScopedUpsert {
+	u.u.SetExcluded(automation.FieldActivityState)
 	return u
 }
 
-const RoleOf_AutomationScopedUpsert_UpdateStatus = RoleStep
+const RoleOf_AutomationScopedUpsert_UpdateActivityState = RoleStep
 
-const SetsState_AutomationScopedUpsert_UpdateStatus = "Status"
+const SetsState_AutomationScopedUpsert_UpdateActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (u *AutomationScopedUpsert) SetActivatedAt(v time.Time) *AutomationScopedUpsert {
@@ -4715,38 +4661,6 @@ func (u *AutomationScopedUpsert) ClearActivatedAt() *AutomationScopedUpsert {
 }
 
 const RoleOf_AutomationScopedUpsert_ClearActivatedAt = RoleStep
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *AutomationScopedUpsert) UpdateLiveVersionID() *AutomationScopedUpsert {
-	u.u.SetExcluded(automation.FieldLiveVersionID)
-	return u
-}
-
-const RoleOf_AutomationScopedUpsert_UpdateLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *AutomationScopedUpsert) ClearLiveVersionID() *AutomationScopedUpsert {
-	u.u.SetNull(automation.FieldLiveVersionID)
-	return u
-}
-
-const RoleOf_AutomationScopedUpsert_ClearLiveVersionID = RoleStep
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *AutomationScopedUpsert) UpdateDraftVersionID() *AutomationScopedUpsert {
-	u.u.SetExcluded(automation.FieldDraftVersionID)
-	return u
-}
-
-const RoleOf_AutomationScopedUpsert_UpdateDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *AutomationScopedUpsert) ClearDraftVersionID() *AutomationScopedUpsert {
-	u.u.SetNull(automation.FieldDraftVersionID)
-	return u
-}
-
-const RoleOf_AutomationScopedUpsert_ClearDraftVersionID = RoleStep
 
 // SetRevision sets the "revision" field.
 func (u *AutomationScopedUpsert) SetRevision(v int64) *AutomationScopedUpsert {
@@ -5021,27 +4935,27 @@ const RoleOf_AutomationScopedUpdateOne_ClearArchivedAt = RoleStep
 
 const ClearsState_AutomationScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
 
-// SetStatus sets the "status" field.
-func (x *AutomationScopedUpdateOne) SetStatus(v automation.Status) *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *AutomationScopedUpdateOne) SetActivityState(v automation.ActivityState) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_AutomationScopedUpdateOne_SetStatus = RoleStep
+const RoleOf_AutomationScopedUpdateOne_SetActivityState = RoleStep
 
-const SetsState_AutomationScopedUpdateOne_SetStatus = "Status"
+const SetsState_AutomationScopedUpdateOne_SetActivityState = "ActivityState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationScopedUpdateOne) SetNillableStatus(v *automation.Status) *AutomationScopedUpdateOne {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *AutomationScopedUpdateOne) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedUpdateOne {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationScopedUpdateOne_SetNillableStatus = RoleStep
+const RoleOf_AutomationScopedUpdateOne_SetNillableActivityState = RoleStep
 
-const SetsState_AutomationScopedUpdateOne_SetNillableStatus = "Status"
+const SetsState_AutomationScopedUpdateOne_SetNillableActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *AutomationScopedUpdateOne) SetActivatedAt(v time.Time) *AutomationScopedUpdateOne {
@@ -5068,58 +4982,6 @@ func (x *AutomationScopedUpdateOne) ClearActivatedAt() *AutomationScopedUpdateOn
 }
 
 const RoleOf_AutomationScopedUpdateOne_ClearActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *AutomationScopedUpdateOne) SetLiveVersionID(v int64) *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *AutomationScopedUpdateOne) SetNillableLiveVersionID(v *int64) *AutomationScopedUpdateOne {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetNillableLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (x *AutomationScopedUpdateOne) ClearLiveVersionID() *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearLiveVersionID() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_ClearLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *AutomationScopedUpdateOne) SetDraftVersionID(v int64) *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *AutomationScopedUpdateOne) SetNillableDraftVersionID(v *int64) *AutomationScopedUpdateOne {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetNillableDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (x *AutomationScopedUpdateOne) ClearDraftVersionID() *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearDraftVersionID() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_ClearDraftVersionID = RoleStep
 
 // SetName sets the "name" field.
 func (x *AutomationScopedUpdateOne) SetName(v string) *AutomationScopedUpdateOne {
@@ -5178,38 +5040,6 @@ func (x *AutomationScopedUpdateOne) RemoveVersions(v ...*AutomationVersion) *Aut
 }
 
 const RoleOf_AutomationScopedUpdateOne_RemoveVersions = RoleStep
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdateOne) SetLiveVersion(v *AutomationVersion) *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetLiveVersion = RoleStep
-
-// ClearLiveVersion clears the "live_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdateOne) ClearLiveVersion() *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearLiveVersion() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_ClearLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdateOne) SetDraftVersion(v *AutomationVersion) *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_SetDraftVersion = RoleStep
-
-// ClearDraftVersion clears the "draft_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdateOne) ClearDraftVersion() *AutomationScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearDraftVersion() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdateOne_ClearDraftVersion = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdateOne) AddRunIDs(ids ...int64) *AutomationScopedUpdateOne {
@@ -5290,7 +5120,7 @@ func (x *AutomationScopedUpdateOne) Save(ctx context.Context) (*Automation, erro
 	return x.save(ctx, "update", skipUnchanged)
 }
 
-// move writes the Automation's position for its pointers (scoped_versioned.tmpl) under the verb of the
+// move writes the Automation's position for its VersionedStore (scoped_versioned.tmpl) under the verb of the
 // move, and records its update even when no audited field of the row changed: an edit of the draft
 // rewrites only the version rows, which are not audited, so the update is the one trace of it.
 func (x *AutomationScopedUpdateOne) move(ctx context.Context, verb string) (*Automation, error) {
@@ -5415,27 +5245,27 @@ const RoleOf_AutomationScopedUpdate_ClearArchivedAt = RoleStep
 
 const ClearsState_AutomationScopedUpdate_ClearArchivedAt = "ArchivedAt"
 
-// SetStatus sets the "status" field.
-func (x *AutomationScopedUpdate) SetStatus(v automation.Status) *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *AutomationScopedUpdate) SetActivityState(v automation.ActivityState) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_AutomationScopedUpdate_SetStatus = RoleStep
+const RoleOf_AutomationScopedUpdate_SetActivityState = RoleStep
 
-const SetsState_AutomationScopedUpdate_SetStatus = "Status"
+const SetsState_AutomationScopedUpdate_SetActivityState = "ActivityState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *AutomationScopedUpdate) SetNillableStatus(v *automation.Status) *AutomationScopedUpdate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *AutomationScopedUpdate) SetNillableActivityState(v *automation.ActivityState) *AutomationScopedUpdate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_AutomationScopedUpdate_SetNillableStatus = RoleStep
+const RoleOf_AutomationScopedUpdate_SetNillableActivityState = RoleStep
 
-const SetsState_AutomationScopedUpdate_SetNillableStatus = "Status"
+const SetsState_AutomationScopedUpdate_SetNillableActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *AutomationScopedUpdate) SetActivatedAt(v time.Time) *AutomationScopedUpdate {
@@ -5462,58 +5292,6 @@ func (x *AutomationScopedUpdate) ClearActivatedAt() *AutomationScopedUpdate {
 }
 
 const RoleOf_AutomationScopedUpdate_ClearActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *AutomationScopedUpdate) SetLiveVersionID(v int64) *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *AutomationScopedUpdate) SetNillableLiveVersionID(v *int64) *AutomationScopedUpdate {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetNillableLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (x *AutomationScopedUpdate) ClearLiveVersionID() *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearLiveVersionID() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_ClearLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *AutomationScopedUpdate) SetDraftVersionID(v int64) *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *AutomationScopedUpdate) SetNillableDraftVersionID(v *int64) *AutomationScopedUpdate {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetNillableDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (x *AutomationScopedUpdate) ClearDraftVersionID() *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearDraftVersionID() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_ClearDraftVersionID = RoleStep
 
 // SetName sets the "name" field.
 func (x *AutomationScopedUpdate) SetName(v string) *AutomationScopedUpdate {
@@ -5572,38 +5350,6 @@ func (x *AutomationScopedUpdate) RemoveVersions(v ...*AutomationVersion) *Automa
 }
 
 const RoleOf_AutomationScopedUpdate_RemoveVersions = RoleStep
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdate) SetLiveVersion(v *AutomationVersion) *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetLiveVersion = RoleStep
-
-// ClearLiveVersion clears the "live_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdate) ClearLiveVersion() *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearLiveVersion() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_ClearLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdate) SetDraftVersion(v *AutomationVersion) *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_SetDraftVersion = RoleStep
-
-// ClearDraftVersion clears the "draft_version" edge to the AutomationVersion entity.
-func (x *AutomationScopedUpdate) ClearDraftVersion() *AutomationScopedUpdate {
-	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearDraftVersion() })
-	return x
-}
-
-const RoleOf_AutomationScopedUpdate_ClearDraftVersion = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdate) AddRunIDs(ids ...int64) *AutomationScopedUpdate {
@@ -12866,6 +12612,24 @@ func (x *AutomationVersionScopedCreate) SetVersion(v int) *AutomationVersionScop
 
 const RoleOf_AutomationVersionScopedCreate_SetVersion = RoleStep
 
+// SetPublicationState sets the "publication_state" field.
+func (x *AutomationVersionScopedCreate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedCreate {
+	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetPublicationState = RoleStep
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *AutomationVersionScopedCreate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedCreate {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedCreate_SetNillablePublicationState = RoleStep
+
 // SetSteps sets the "steps" field.
 func (x *AutomationVersionScopedCreate) SetSteps(v automationstep.Path) *AutomationVersionScopedCreate {
 	x.set = append(x.set, func(b *AutomationVersionCreate) { b.SetSteps(v) })
@@ -13132,6 +12896,26 @@ func (u *AutomationVersionScopedUpsert) UpdateAutomationID() *AutomationVersionS
 }
 
 const RoleOf_AutomationVersionScopedUpsert_UpdateAutomationID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (u *AutomationVersionScopedUpsert) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedUpsert {
+	u.u.Set(automationversion.FieldPublicationState, v)
+	return u
+}
+
+const RoleOf_AutomationVersionScopedUpsert_SetPublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpsert_SetPublicationState = "PublicationState"
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *AutomationVersionScopedUpsert) UpdatePublicationState() *AutomationVersionScopedUpsert {
+	u.u.SetExcluded(automationversion.FieldPublicationState)
+	return u
+}
+
+const RoleOf_AutomationVersionScopedUpsert_UpdatePublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpsert_UpdatePublicationState = "PublicationState"
 
 // SetSteps sets the "steps" field.
 func (u *AutomationVersionScopedUpsert) SetSteps(v automationstep.Path) *AutomationVersionScopedUpsert {
@@ -13525,6 +13309,28 @@ func (x *AutomationVersionScopedUpdateOne) SetNillableAutomationID(v *int64) *Au
 
 const RoleOf_AutomationVersionScopedUpdateOne_SetNillableAutomationID = RoleStep
 
+// SetPublicationState sets the "publication_state" field.
+func (x *AutomationVersionScopedUpdateOne) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetPublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpdateOne_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdateOne) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedUpdateOne {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdateOne_SetNillablePublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpdateOne_SetNillablePublicationState = "PublicationState"
+
 // SetSteps sets the "steps" field.
 func (x *AutomationVersionScopedUpdateOne) SetSteps(v automationstep.Path) *AutomationVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationVersionUpdateOne) { b.SetSteps(v) })
@@ -13859,6 +13665,28 @@ func (x *AutomationVersionScopedUpdate) SetNillableAutomationID(v *int64) *Autom
 }
 
 const RoleOf_AutomationVersionScopedUpdate_SetNillableAutomationID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *AutomationVersionScopedUpdate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionScopedUpdate {
+	x.set = append(x.set, func(b *AutomationVersionUpdate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetPublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpdate_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *AutomationVersionScopedUpdate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionScopedUpdate {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationVersionScopedUpdate_SetNillablePublicationState = RoleStep
+
+const SetsState_AutomationVersionScopedUpdate_SetNillablePublicationState = "PublicationState"
 
 // SetSteps sets the "steps" field.
 func (x *AutomationVersionScopedUpdate) SetSteps(v automationstep.Path) *AutomationVersionScopedUpdate {
@@ -69757,8 +69585,6 @@ func (s *Scoped) writeRule(ctx context.Context, verb string, where []predicate.R
 func (s *Scoped) checkRule(ctx context.Context, ms ...*RuleMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "versions", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).VersionsIDs)},
-		scopedRef{name: "live_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).LiveVersionIDs)},
-		scopedRef{name: "draft_version", entity: "RuleVersion", table: "rule_versions", ids: refIDs(ms, (*RuleMutation).DraftVersionIDs)},
 		scopedRef{name: "firings", entity: "RuleFiring", table: "rule_firings", ids: refIDs(ms, (*RuleMutation).FiringsIDs)},
 	)
 }
@@ -69930,23 +69756,23 @@ func (x *RuleScopedCreate) SetNillableDiscardedAt(v *time.Time) *RuleScopedCreat
 
 const RoleOf_RuleScopedCreate_SetNillableDiscardedAt = RoleStep
 
-// SetStatus sets the "status" field.
-func (x *RuleScopedCreate) SetStatus(v rule.Status) *RuleScopedCreate {
-	x.set = append(x.set, func(b *RuleCreate) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *RuleScopedCreate) SetActivityState(v rule.ActivityState) *RuleScopedCreate {
+	x.set = append(x.set, func(b *RuleCreate) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_RuleScopedCreate_SetStatus = RoleStep
+const RoleOf_RuleScopedCreate_SetActivityState = RoleStep
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *RuleScopedCreate) SetNillableStatus(v *rule.Status) *RuleScopedCreate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *RuleScopedCreate) SetNillableActivityState(v *rule.ActivityState) *RuleScopedCreate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_RuleScopedCreate_SetNillableStatus = RoleStep
+const RoleOf_RuleScopedCreate_SetNillableActivityState = RoleStep
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *RuleScopedCreate) SetActivatedAt(v time.Time) *RuleScopedCreate {
@@ -69965,42 +69791,6 @@ func (x *RuleScopedCreate) SetNillableActivatedAt(v *time.Time) *RuleScopedCreat
 }
 
 const RoleOf_RuleScopedCreate_SetNillableActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *RuleScopedCreate) SetLiveVersionID(v int64) *RuleScopedCreate {
-	x.set = append(x.set, func(b *RuleCreate) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *RuleScopedCreate) SetNillableLiveVersionID(v *int64) *RuleScopedCreate {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetNillableLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *RuleScopedCreate) SetDraftVersionID(v int64) *RuleScopedCreate {
-	x.set = append(x.set, func(b *RuleCreate) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *RuleScopedCreate) SetNillableDraftVersionID(v *int64) *RuleScopedCreate {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetNillableDraftVersionID = RoleStep
 
 // SetRevision sets the "revision" field.
 func (x *RuleScopedCreate) SetRevision(v int64) *RuleScopedCreate {
@@ -70043,22 +69833,6 @@ func (x *RuleScopedCreate) AddVersions(v ...*RuleVersion) *RuleScopedCreate {
 }
 
 const RoleOf_RuleScopedCreate_AddVersions = RoleStep
-
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (x *RuleScopedCreate) SetLiveVersion(v *RuleVersion) *RuleScopedCreate {
-	x.set = append(x.set, func(b *RuleCreate) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (x *RuleScopedCreate) SetDraftVersion(v *RuleVersion) *RuleScopedCreate {
-	x.set = append(x.set, func(b *RuleCreate) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedCreate_SetDraftVersion = RoleStep
 
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
 func (x *RuleScopedCreate) AddFiringIDs(ids ...int64) *RuleScopedCreate {
@@ -70239,25 +70013,25 @@ const RoleOf_RuleScopedUpsert_ClearDiscardedAt = RoleStep
 
 const ClearsState_RuleScopedUpsert_ClearDiscardedAt = "DiscardedAt"
 
-// SetStatus sets the "status" field.
-func (u *RuleScopedUpsert) SetStatus(v rule.Status) *RuleScopedUpsert {
-	u.u.Set(rule.FieldStatus, v)
+// SetActivityState sets the "activity_state" field.
+func (u *RuleScopedUpsert) SetActivityState(v rule.ActivityState) *RuleScopedUpsert {
+	u.u.Set(rule.FieldActivityState, v)
 	return u
 }
 
-const RoleOf_RuleScopedUpsert_SetStatus = RoleStep
+const RoleOf_RuleScopedUpsert_SetActivityState = RoleStep
 
-const SetsState_RuleScopedUpsert_SetStatus = "Status"
+const SetsState_RuleScopedUpsert_SetActivityState = "ActivityState"
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *RuleScopedUpsert) UpdateStatus() *RuleScopedUpsert {
-	u.u.SetExcluded(rule.FieldStatus)
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *RuleScopedUpsert) UpdateActivityState() *RuleScopedUpsert {
+	u.u.SetExcluded(rule.FieldActivityState)
 	return u
 }
 
-const RoleOf_RuleScopedUpsert_UpdateStatus = RoleStep
+const RoleOf_RuleScopedUpsert_UpdateActivityState = RoleStep
 
-const SetsState_RuleScopedUpsert_UpdateStatus = "Status"
+const SetsState_RuleScopedUpsert_UpdateActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (u *RuleScopedUpsert) SetActivatedAt(v time.Time) *RuleScopedUpsert {
@@ -70282,38 +70056,6 @@ func (u *RuleScopedUpsert) ClearActivatedAt() *RuleScopedUpsert {
 }
 
 const RoleOf_RuleScopedUpsert_ClearActivatedAt = RoleStep
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *RuleScopedUpsert) UpdateLiveVersionID() *RuleScopedUpsert {
-	u.u.SetExcluded(rule.FieldLiveVersionID)
-	return u
-}
-
-const RoleOf_RuleScopedUpsert_UpdateLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *RuleScopedUpsert) ClearLiveVersionID() *RuleScopedUpsert {
-	u.u.SetNull(rule.FieldLiveVersionID)
-	return u
-}
-
-const RoleOf_RuleScopedUpsert_ClearLiveVersionID = RoleStep
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *RuleScopedUpsert) UpdateDraftVersionID() *RuleScopedUpsert {
-	u.u.SetExcluded(rule.FieldDraftVersionID)
-	return u
-}
-
-const RoleOf_RuleScopedUpsert_UpdateDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *RuleScopedUpsert) ClearDraftVersionID() *RuleScopedUpsert {
-	u.u.SetNull(rule.FieldDraftVersionID)
-	return u
-}
-
-const RoleOf_RuleScopedUpsert_ClearDraftVersionID = RoleStep
 
 // SetRevision sets the "revision" field.
 func (u *RuleScopedUpsert) SetRevision(v int64) *RuleScopedUpsert {
@@ -70588,27 +70330,27 @@ const RoleOf_RuleScopedUpdateOne_ClearDiscardedAt = RoleStep
 
 const ClearsState_RuleScopedUpdateOne_ClearDiscardedAt = "DiscardedAt"
 
-// SetStatus sets the "status" field.
-func (x *RuleScopedUpdateOne) SetStatus(v rule.Status) *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *RuleScopedUpdateOne) SetActivityState(v rule.ActivityState) *RuleScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_RuleScopedUpdateOne_SetStatus = RoleStep
+const RoleOf_RuleScopedUpdateOne_SetActivityState = RoleStep
 
-const SetsState_RuleScopedUpdateOne_SetStatus = "Status"
+const SetsState_RuleScopedUpdateOne_SetActivityState = "ActivityState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *RuleScopedUpdateOne) SetNillableStatus(v *rule.Status) *RuleScopedUpdateOne {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *RuleScopedUpdateOne) SetNillableActivityState(v *rule.ActivityState) *RuleScopedUpdateOne {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_RuleScopedUpdateOne_SetNillableStatus = RoleStep
+const RoleOf_RuleScopedUpdateOne_SetNillableActivityState = RoleStep
 
-const SetsState_RuleScopedUpdateOne_SetNillableStatus = "Status"
+const SetsState_RuleScopedUpdateOne_SetNillableActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *RuleScopedUpdateOne) SetActivatedAt(v time.Time) *RuleScopedUpdateOne {
@@ -70635,58 +70377,6 @@ func (x *RuleScopedUpdateOne) ClearActivatedAt() *RuleScopedUpdateOne {
 }
 
 const RoleOf_RuleScopedUpdateOne_ClearActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *RuleScopedUpdateOne) SetLiveVersionID(v int64) *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *RuleScopedUpdateOne) SetNillableLiveVersionID(v *int64) *RuleScopedUpdateOne {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetNillableLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (x *RuleScopedUpdateOne) ClearLiveVersionID() *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.ClearLiveVersionID() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_ClearLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *RuleScopedUpdateOne) SetDraftVersionID(v int64) *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *RuleScopedUpdateOne) SetNillableDraftVersionID(v *int64) *RuleScopedUpdateOne {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetNillableDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (x *RuleScopedUpdateOne) ClearDraftVersionID() *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.ClearDraftVersionID() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_ClearDraftVersionID = RoleStep
 
 // SetName sets the "name" field.
 func (x *RuleScopedUpdateOne) SetName(v string) *RuleScopedUpdateOne {
@@ -70746,38 +70436,6 @@ func (x *RuleScopedUpdateOne) RemoveVersions(v ...*RuleVersion) *RuleScopedUpdat
 
 const RoleOf_RuleScopedUpdateOne_RemoveVersions = RoleStep
 
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdateOne) SetLiveVersion(v *RuleVersion) *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetLiveVersion = RoleStep
-
-// ClearLiveVersion clears the "live_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdateOne) ClearLiveVersion() *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.ClearLiveVersion() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_ClearLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdateOne) SetDraftVersion(v *RuleVersion) *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_SetDraftVersion = RoleStep
-
-// ClearDraftVersion clears the "draft_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdateOne) ClearDraftVersion() *RuleScopedUpdateOne {
-	x.set = append(x.set, func(b *RuleUpdateOne) { b.ClearDraftVersion() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdateOne_ClearDraftVersion = RoleStep
-
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
 func (x *RuleScopedUpdateOne) AddFiringIDs(ids ...int64) *RuleScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleUpdateOne) { b.AddFiringIDs(ids...) })
@@ -70823,7 +70481,7 @@ func (x *RuleScopedUpdateOne) Save(ctx context.Context) (*Rule, error) {
 	return x.save(ctx, "update", skipUnchanged)
 }
 
-// move writes the Rule's position for its pointers (scoped_versioned.tmpl) under the verb of the
+// move writes the Rule's position for its VersionedStore (scoped_versioned.tmpl) under the verb of the
 // move, and records its update even when no audited field of the row changed: an edit of the draft
 // rewrites only the version rows, which are not audited, so the update is the one trace of it.
 func (x *RuleScopedUpdateOne) move(ctx context.Context, verb string) (*Rule, error) {
@@ -70948,27 +70606,27 @@ const RoleOf_RuleScopedUpdate_ClearDiscardedAt = RoleStep
 
 const ClearsState_RuleScopedUpdate_ClearDiscardedAt = "DiscardedAt"
 
-// SetStatus sets the "status" field.
-func (x *RuleScopedUpdate) SetStatus(v rule.Status) *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.SetStatus(v) })
+// SetActivityState sets the "activity_state" field.
+func (x *RuleScopedUpdate) SetActivityState(v rule.ActivityState) *RuleScopedUpdate {
+	x.set = append(x.set, func(b *RuleUpdate) { b.SetActivityState(v) })
 	return x
 }
 
-const RoleOf_RuleScopedUpdate_SetStatus = RoleStep
+const RoleOf_RuleScopedUpdate_SetActivityState = RoleStep
 
-const SetsState_RuleScopedUpdate_SetStatus = "Status"
+const SetsState_RuleScopedUpdate_SetActivityState = "ActivityState"
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (x *RuleScopedUpdate) SetNillableStatus(v *rule.Status) *RuleScopedUpdate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (x *RuleScopedUpdate) SetNillableActivityState(v *rule.ActivityState) *RuleScopedUpdate {
 	if v != nil {
-		x.SetStatus(*v)
+		x.SetActivityState(*v)
 	}
 	return x
 }
 
-const RoleOf_RuleScopedUpdate_SetNillableStatus = RoleStep
+const RoleOf_RuleScopedUpdate_SetNillableActivityState = RoleStep
 
-const SetsState_RuleScopedUpdate_SetNillableStatus = "Status"
+const SetsState_RuleScopedUpdate_SetNillableActivityState = "ActivityState"
 
 // SetActivatedAt sets the "activated_at" field.
 func (x *RuleScopedUpdate) SetActivatedAt(v time.Time) *RuleScopedUpdate {
@@ -70995,58 +70653,6 @@ func (x *RuleScopedUpdate) ClearActivatedAt() *RuleScopedUpdate {
 }
 
 const RoleOf_RuleScopedUpdate_ClearActivatedAt = RoleStep
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (x *RuleScopedUpdate) SetLiveVersionID(v int64) *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.SetLiveVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetLiveVersionID = RoleStep
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (x *RuleScopedUpdate) SetNillableLiveVersionID(v *int64) *RuleScopedUpdate {
-	if v != nil {
-		x.SetLiveVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetNillableLiveVersionID = RoleStep
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (x *RuleScopedUpdate) ClearLiveVersionID() *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.ClearLiveVersionID() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_ClearLiveVersionID = RoleStep
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (x *RuleScopedUpdate) SetDraftVersionID(v int64) *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.SetDraftVersionID(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetDraftVersionID = RoleStep
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (x *RuleScopedUpdate) SetNillableDraftVersionID(v *int64) *RuleScopedUpdate {
-	if v != nil {
-		x.SetDraftVersionID(*v)
-	}
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetNillableDraftVersionID = RoleStep
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (x *RuleScopedUpdate) ClearDraftVersionID() *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.ClearDraftVersionID() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_ClearDraftVersionID = RoleStep
 
 // SetName sets the "name" field.
 func (x *RuleScopedUpdate) SetName(v string) *RuleScopedUpdate {
@@ -71105,38 +70711,6 @@ func (x *RuleScopedUpdate) RemoveVersions(v ...*RuleVersion) *RuleScopedUpdate {
 }
 
 const RoleOf_RuleScopedUpdate_RemoveVersions = RoleStep
-
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdate) SetLiveVersion(v *RuleVersion) *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.SetLiveVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetLiveVersion = RoleStep
-
-// ClearLiveVersion clears the "live_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdate) ClearLiveVersion() *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.ClearLiveVersion() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_ClearLiveVersion = RoleStep
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdate) SetDraftVersion(v *RuleVersion) *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.SetDraftVersion(v) })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_SetDraftVersion = RoleStep
-
-// ClearDraftVersion clears the "draft_version" edge to the RuleVersion entity.
-func (x *RuleScopedUpdate) ClearDraftVersion() *RuleScopedUpdate {
-	x.set = append(x.set, func(b *RuleUpdate) { b.ClearDraftVersion() })
-	return x
-}
-
-const RoleOf_RuleScopedUpdate_ClearDraftVersion = RoleStep
 
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
 func (x *RuleScopedUpdate) AddFiringIDs(ids ...int64) *RuleScopedUpdate {
@@ -74011,6 +73585,24 @@ func (x *RuleVersionScopedCreate) SetVersion(v int) *RuleVersionScopedCreate {
 
 const RoleOf_RuleVersionScopedCreate_SetVersion = RoleStep
 
+// SetPublicationState sets the "publication_state" field.
+func (x *RuleVersionScopedCreate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedCreate {
+	x.set = append(x.set, func(b *RuleVersionCreate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_RuleVersionScopedCreate_SetPublicationState = RoleStep
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *RuleVersionScopedCreate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedCreate {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleVersionScopedCreate_SetNillablePublicationState = RoleStep
+
 // SetCondition sets the "condition" field.
 func (x *RuleVersionScopedCreate) SetCondition(v conditiontree.Rule) *RuleVersionScopedCreate {
 	x.set = append(x.set, func(b *RuleVersionCreate) { b.SetCondition(v) })
@@ -74217,6 +73809,26 @@ func (u *RuleVersionScopedUpsert) UpdateRuleID() *RuleVersionScopedUpsert {
 }
 
 const RoleOf_RuleVersionScopedUpsert_UpdateRuleID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (u *RuleVersionScopedUpsert) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedUpsert {
+	u.u.Set(ruleversion.FieldPublicationState, v)
+	return u
+}
+
+const RoleOf_RuleVersionScopedUpsert_SetPublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpsert_SetPublicationState = "PublicationState"
+
+// UpdatePublicationState sets the "publication_state" field to the value that was provided on create.
+func (u *RuleVersionScopedUpsert) UpdatePublicationState() *RuleVersionScopedUpsert {
+	u.u.SetExcluded(ruleversion.FieldPublicationState)
+	return u
+}
+
+const RoleOf_RuleVersionScopedUpsert_UpdatePublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpsert_UpdatePublicationState = "PublicationState"
 
 // SetCondition sets the "condition" field.
 func (u *RuleVersionScopedUpsert) SetCondition(v conditiontree.Rule) *RuleVersionScopedUpsert {
@@ -74458,6 +74070,28 @@ func (x *RuleVersionScopedUpdateOne) SetNillableRuleID(v *int64) *RuleVersionSco
 
 const RoleOf_RuleVersionScopedUpdateOne_SetNillableRuleID = RoleStep
 
+// SetPublicationState sets the "publication_state" field.
+func (x *RuleVersionScopedUpdateOne) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *RuleVersionUpdateOne) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_RuleVersionScopedUpdateOne_SetPublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpdateOne_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *RuleVersionScopedUpdateOne) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedUpdateOne {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleVersionScopedUpdateOne_SetNillablePublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpdateOne_SetNillablePublicationState = "PublicationState"
+
 // SetCondition sets the "condition" field.
 func (x *RuleVersionScopedUpdateOne) SetCondition(v conditiontree.Rule) *RuleVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *RuleVersionUpdateOne) { b.SetCondition(v) })
@@ -74696,6 +74330,28 @@ func (x *RuleVersionScopedUpdate) SetNillableRuleID(v *int64) *RuleVersionScoped
 }
 
 const RoleOf_RuleVersionScopedUpdate_SetNillableRuleID = RoleStep
+
+// SetPublicationState sets the "publication_state" field.
+func (x *RuleVersionScopedUpdate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionScopedUpdate {
+	x.set = append(x.set, func(b *RuleVersionUpdate) { b.SetPublicationState(v) })
+	return x
+}
+
+const RoleOf_RuleVersionScopedUpdate_SetPublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpdate_SetPublicationState = "PublicationState"
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (x *RuleVersionScopedUpdate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionScopedUpdate {
+	if v != nil {
+		x.SetPublicationState(*v)
+	}
+	return x
+}
+
+const RoleOf_RuleVersionScopedUpdate_SetNillablePublicationState = RoleStep
+
+const SetsState_RuleVersionScopedUpdate_SetNillablePublicationState = "PublicationState"
 
 // SetCondition sets the "condition" field.
 func (x *RuleVersionScopedUpdate) SetCondition(v conditiontree.Rule) *RuleVersionScopedUpdate {

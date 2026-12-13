@@ -275,6 +275,9 @@ export const AuditAction = {
   AUTOMATION_DELETE: 'automation.delete',
   AUTOMATION_ARCHIVE: 'automation.archive',
   AUTOMATION_UNARCHIVE: 'automation.unarchive',
+  AUTOMATION_PUBLISH: 'automation.publish',
+  AUTOMATION_REVERT: 'automation.revert',
+  AUTOMATION_DEACTIVATE: 'automation.deactivate',
   BRAND_KIT_CREATE: 'brand_kit.create',
   BRAND_KIT_UPDATE: 'brand_kit.update',
   BRAND_KIT_DELETE: 'brand_kit.delete',
@@ -309,6 +312,9 @@ export const AuditAction = {
   RULE_UPDATE: 'rule.update',
   RULE_DELETE: 'rule.delete',
   RULE_DISCARD: 'rule.discard',
+  RULE_PUBLISH: 'rule.publish',
+  RULE_REVERT: 'rule.revert',
+  RULE_DEACTIVATE: 'rule.deactivate',
   SEGMENT_CREATE: 'segment.create',
   SEGMENT_UPDATE: 'segment.update',
   SEGMENT_DELETE: 'segment.delete',
@@ -569,6 +575,18 @@ export type AuthorUser = {
    */
   name: string;
 };
+
+/**
+ * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
+ * the live and draft of the automation, not this state.
+ */
+export const AutomationActivityState = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
+
+/**
+ * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
+ * the live and draft of the automation, not this state.
+ */
+export type AutomationActivityState = typeof AutomationActivityState[keyof typeof AutomationActivityState];
 
 /**
  * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
@@ -961,16 +979,6 @@ export type AutomationSkippedCounts = {
    */
   sendLocked: number;
 };
-
-/**
- * Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
- */
-export const AutomationStatus = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
-
-/**
- * Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
- */
-export type AutomationStatus = typeof AutomationStatus[keyof typeof AutomationStatus];
 
 /**
  * One Step of an automation, by `type`
@@ -7436,6 +7444,18 @@ export const RuleActionType = {
 export type RuleActionType = typeof RuleActionType[keyof typeof RuleActionType];
 
 /**
+ * Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+ * live and draft of the Rule, not this state.
+ */
+export const RuleActivityState = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
+
+/**
+ * Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+ * live and draft of the Rule, not this state.
+ */
+export type RuleActivityState = typeof RuleActivityState[keyof typeof RuleActivityState];
+
+/**
  * A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match
  */
 export type RuleCondition = {
@@ -7675,16 +7695,6 @@ export type RulePropertySource = TriggerSource;
  * Whose properties a Rule's property test reads, by `kind`: the triggering Event
  */
 export type RulePropertySourceInput = TriggerSourceInput;
-
-/**
- * Rule lifecycle status: active reacts to Events, inactive acts on nothing
- */
-export const RuleStatus = { ACTIVE: 'active', INACTIVE: 'inactive' } as const;
-
-/**
- * Rule lifecycle status: active reacts to Events, inactive acts on nothing
- */
-export type RuleStatus = typeof RuleStatus[keyof typeof RuleStatus];
 
 /**
  * One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions
@@ -9650,9 +9660,9 @@ export type SiteAutomationResource = {
    */
   name: string;
   /**
-   * Lifecycle status
+   * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
-  status: AutomationStatus;
+  activityState: AutomationActivityState;
   /**
    * What it does now: the version new enrollments begin on; null until first published
    */
@@ -13707,9 +13717,9 @@ export type SiteRuleResource = {
    */
   actions: Array<SiteRuleAction>;
   /**
-   * Lifecycle status
+   * Whether it acts: active reacts to Events, inactive acts on nothing
    */
-  status: RuleStatus;
+  activityState: RuleActivityState;
   /**
    * What the Rule does now; null until it is first published
    */
@@ -15739,9 +15749,9 @@ export type SiteUpdateAutomationInput = {
    */
   id?: unknown;
   /**
-   * The resource's `status` as read: taken and ignored
+   * The resource's `activityState` as read: taken and ignored
    */
-  status?: unknown;
+  activityState?: unknown;
   /**
    * The resource's `live` as read: taken and ignored
    */
@@ -16236,9 +16246,9 @@ export type SiteUpdateRuleInput = {
    */
   id?: unknown;
   /**
-   * The resource's `status` as read: taken and ignored
+   * The resource's `activityState` as read: taken and ignored
    */
-  status?: unknown;
+  activityState?: unknown;
   /**
    * The resource's `live` as read: taken and ignored
    */

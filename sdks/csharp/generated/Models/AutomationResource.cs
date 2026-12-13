@@ -14,6 +14,12 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationResource : IAdditionalDataHolder, IBackedModel, IParsable
     {
+        /// <summary>Whether it acts: active enrolls Contacts, inactive enrolls nobody</summary>
+        public global::Sphericon.Generated.Models.AutomationActivityState? ActivityState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationActivityState?>("activityState"); }
+            set { BackingStore?.Set("activityState", value); }
+        }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -114,12 +120,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
-        /// <summary>Lifecycle status</summary>
-        public global::Sphericon.Generated.Models.AutomationStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
-        }
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -152,6 +152,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "activityState", n => { ActivityState = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationActivityState>(); } },
                 { "archivedAt", n => { ArchivedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
@@ -159,7 +160,6 @@ namespace Sphericon.Generated.Models
                 { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationStatus>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -170,6 +170,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationActivityState>("activityState", ActivityState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("archivedAt", ArchivedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("draft", Draft);
@@ -177,7 +178,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("live", Live);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

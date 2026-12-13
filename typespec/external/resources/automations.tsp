@@ -19,8 +19,8 @@ model AutomationResource {
   /** Automation name */
   name: string;
 
-  /** Lifecycle status */
-  status: AutomationStatus;
+  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
+  activityState: AutomationActivityState;
 
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
@@ -152,7 +152,7 @@ interface Automations
 const automationExample: AutomationResource = #{
   id: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
   name: "Welcome",
-  status: AutomationStatus.active,
+  activityState: AutomationActivityState.active,
   live: automationVersionExample,
   draft: null,
   archivedAt: null,

@@ -6,8 +6,9 @@ import "./signing-secret.tsp";
 
 namespace Sphericon;
 
-/** Rule lifecycle status: active reacts to Events, inactive acts on nothing */
-enum RuleStatus {
+/** Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+ * live and draft of the Rule, not this state. */
+enum RuleActivityState {
   active,
   inactive,
 }

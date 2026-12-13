@@ -23,16 +23,14 @@ import (
 // RuleQuery is the builder for querying Rule entities.
 type RuleQuery struct {
 	config
-	ctx              *QueryContext
-	order            []rule.OrderOption
-	inters           []Interceptor
-	predicates       []predicate.Rule
-	withWorkspace    *WorkspaceQuery
-	withVersions     *RuleVersionQuery
-	withLiveVersion  *RuleVersionQuery
-	withDraftVersion *RuleVersionQuery
-	withFirings      *RuleFiringQuery
-	modifiers        []func(*sql.Selector)
+	ctx           *QueryContext
+	order         []rule.OrderOption
+	inters        []Interceptor
+	predicates    []predicate.Rule
+	withWorkspace *WorkspaceQuery
+	withVersions  *RuleVersionQuery
+	withFirings   *RuleFiringQuery
+	modifiers     []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -106,50 +104,6 @@ func (_q *RuleQuery) QueryVersions() *RuleVersionQuery {
 			sqlgraph.From(rule.Table, rule.FieldID, selector),
 			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, rule.VersionsTable, rule.VersionsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryLiveVersion chains the current query on the "live_version" edge.
-func (_q *RuleQuery) QueryLiveVersion() *RuleVersionQuery {
-	query := (&RuleVersionClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rule.Table, rule.FieldID, selector),
-			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rule.LiveVersionTable, rule.LiveVersionColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryDraftVersion chains the current query on the "draft_version" edge.
-func (_q *RuleQuery) QueryDraftVersion() *RuleVersionQuery {
-	query := (&RuleVersionClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(rule.Table, rule.FieldID, selector),
-			sqlgraph.To(ruleversion.Table, ruleversion.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, rule.DraftVersionTable, rule.DraftVersionColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -366,16 +320,14 @@ func (_q *RuleQuery) Clone() *RuleQuery {
 		return nil
 	}
 	return &RuleQuery{
-		config:           _q.config,
-		ctx:              _q.ctx.Clone(),
-		order:            append([]rule.OrderOption{}, _q.order...),
-		inters:           append([]Interceptor{}, _q.inters...),
-		predicates:       append([]predicate.Rule{}, _q.predicates...),
-		withWorkspace:    _q.withWorkspace.Clone(),
-		withVersions:     _q.withVersions.Clone(),
-		withLiveVersion:  _q.withLiveVersion.Clone(),
-		withDraftVersion: _q.withDraftVersion.Clone(),
-		withFirings:      _q.withFirings.Clone(),
+		config:        _q.config,
+		ctx:           _q.ctx.Clone(),
+		order:         append([]rule.OrderOption{}, _q.order...),
+		inters:        append([]Interceptor{}, _q.inters...),
+		predicates:    append([]predicate.Rule{}, _q.predicates...),
+		withWorkspace: _q.withWorkspace.Clone(),
+		withVersions:  _q.withVersions.Clone(),
+		withFirings:   _q.withFirings.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -402,28 +354,6 @@ func (_q *RuleQuery) WithVersions(opts ...func(*RuleVersionQuery)) *RuleQuery {
 		opt(query)
 	}
 	_q.withVersions = query
-	return _q
-}
-
-// WithLiveVersion tells the query-builder to eager-load the nodes that are connected to
-// the "live_version" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *RuleQuery) WithLiveVersion(opts ...func(*RuleVersionQuery)) *RuleQuery {
-	query := (&RuleVersionClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withLiveVersion = query
-	return _q
-}
-
-// WithDraftVersion tells the query-builder to eager-load the nodes that are connected to
-// the "draft_version" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *RuleQuery) WithDraftVersion(opts ...func(*RuleVersionQuery)) *RuleQuery {
-	query := (&RuleVersionClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withDraftVersion = query
 	return _q
 }
 
@@ -516,11 +446,9 @@ func (_q *RuleQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Rule, e
 	var (
 		nodes       = []*Rule{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withVersions != nil,
-			_q.withLiveVersion != nil,
-			_q.withDraftVersion != nil,
 			_q.withFirings != nil,
 		}
 	)
@@ -555,18 +483,6 @@ func (_q *RuleQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Rule, e
 		if err := _q.loadVersions(ctx, query, nodes,
 			func(n *Rule) { n.Edges.Versions = []*RuleVersion{} },
 			func(n *Rule, e *RuleVersion) { n.Edges.Versions = append(n.Edges.Versions, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withLiveVersion; query != nil {
-		if err := _q.loadLiveVersion(ctx, query, nodes, nil,
-			func(n *Rule, e *RuleVersion) { n.Edges.LiveVersion = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withDraftVersion; query != nil {
-		if err := _q.loadDraftVersion(ctx, query, nodes, nil,
-			func(n *Rule, e *RuleVersion) { n.Edges.DraftVersion = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -639,70 +555,6 @@ func (_q *RuleQuery) loadVersions(ctx context.Context, query *RuleVersionQuery, 
 	}
 	return nil
 }
-func (_q *RuleQuery) loadLiveVersion(ctx context.Context, query *RuleVersionQuery, nodes []*Rule, init func(*Rule), assign func(*Rule, *RuleVersion)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*Rule)
-	for i := range nodes {
-		if nodes[i].LiveVersionID == nil {
-			continue
-		}
-		fk := *nodes[i].LiveVersionID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(ruleversion.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "live_version_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *RuleQuery) loadDraftVersion(ctx context.Context, query *RuleVersionQuery, nodes []*Rule, init func(*Rule), assign func(*Rule, *RuleVersion)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*Rule)
-	for i := range nodes {
-		if nodes[i].DraftVersionID == nil {
-			continue
-		}
-		fk := *nodes[i].DraftVersionID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(ruleversion.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "draft_version_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *RuleQuery) loadFirings(ctx context.Context, query *RuleFiringQuery, nodes []*Rule, init func(*Rule), assign func(*Rule, *RuleFiring)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Rule)
@@ -764,12 +616,6 @@ func (_q *RuleQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(rule.FieldWorkspaceID)
-		}
-		if _q.withLiveVersion != nil {
-			_spec.Node.AddColumnOnce(rule.FieldLiveVersionID)
-		}
-		if _q.withDraftVersion != nil {
-			_spec.Node.AddColumnOnce(rule.FieldDraftVersionID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

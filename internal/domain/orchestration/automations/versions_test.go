@@ -164,7 +164,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 
 	published, err := m.Publish(ctx, acme, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusActive, published.Status)
+	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
 	liveAfter := liveSteps(t, published)
 	assert.Equal(t, edited, liveAfter)
 	_, draft := versioneddefinition.LiveAndDraft(published)

@@ -16,6 +16,7 @@ const (
 	ActionURL                          = "actionUrl"
 	Actions                            = "actions"
 	ActivatedAt                        = "activatedAt"
+	ActivityState                      = "activityState"
 	ActorID                            = "actorId"
 	ActorKind                          = "actorKind"
 	Address                            = "address"

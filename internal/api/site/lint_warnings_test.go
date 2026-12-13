@@ -203,7 +203,7 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	published, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(created.ID)))},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.AutomationStatusActive, published.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateActive, published.ActivityState)
 	got, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
 	liveWarnings := stepFindings(got.Warnings)

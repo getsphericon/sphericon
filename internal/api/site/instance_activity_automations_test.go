@@ -84,7 +84,7 @@ func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
 	clock.Advance(time.Minute)
 	resumedAt := clock.Now()
 	resumed := publish(off.Revision)
-	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateActive, resumed.ActivityState)
 	assert.Equal(t, first.Live.Value, resumed.Live.Value)
 
 	clock.Advance(time.Minute)

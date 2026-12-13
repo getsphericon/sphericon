@@ -3,6 +3,7 @@
 package ruleversion
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -26,6 +27,8 @@ const (
 	FieldRuleID = "rule_id"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
+	// FieldPublicationState holds the string denoting the publication_state field in the database.
+	FieldPublicationState = "publication_state"
 	// FieldCondition holds the string denoting the condition field in the database.
 	FieldCondition = "condition"
 	// FieldActions holds the string denoting the actions field in the database.
@@ -78,6 +81,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldRuleID,
 	FieldVersion,
+	FieldPublicationState,
 	FieldCondition,
 	FieldActions,
 }
@@ -106,6 +110,33 @@ var (
 	// DefaultActions holds the default value on creation for the "actions" field.
 	DefaultActions []ruleaction.Action
 )
+
+// PublicationState defines the type for the "publication_state" enum field.
+type PublicationState string
+
+// PublicationStateDraft is the default value of the PublicationState enum.
+const DefaultPublicationState = PublicationStateDraft
+
+// PublicationState values.
+const (
+	PublicationStateDraft      PublicationState = "draft"
+	PublicationStateLive       PublicationState = "live"
+	PublicationStateSuperseded PublicationState = "superseded"
+)
+
+func (ps PublicationState) String() string {
+	return string(ps)
+}
+
+// PublicationStateValidator is a validator for the "publication_state" field enum values. It is called by the builders before save.
+func PublicationStateValidator(ps PublicationState) error {
+	switch ps {
+	case PublicationStateDraft, PublicationStateLive, PublicationStateSuperseded:
+		return nil
+	default:
+		return fmt.Errorf("ruleversion: invalid enum value for publication_state field: %q", ps)
+	}
+}
 
 // OrderOption defines the ordering options for the RuleVersion queries.
 type OrderOption func(*sql.Selector)
@@ -138,6 +169,11 @@ func ByRuleID(opts ...sql.OrderTermOption) OrderOption {
 // ByVersion orders the results by the version field.
 func ByVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldVersion, opts...).ToFunc()
+}
+
+// ByPublicationState orders the results by the publication_state field.
+func ByPublicationState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicationState, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.
@@ -228,3 +264,8 @@ const (
 	ReadsOf_ByFiringsCount   = "RuleFiring"
 	ReadsOf_ByFirings        = "RuleFiring"
 )
+
+// Values is every value of the PublicationState enum, in the schema's order.
+func (PublicationState) Values() []string {
+	return []string{"draft", "live", "superseded"}
+}

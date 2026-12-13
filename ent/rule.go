@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/rule"
-	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -27,14 +26,10 @@ type Rule struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// DiscardedAt holds the value of the "discarded_at" field.
 	DiscardedAt *time.Time `json:"discarded_at,omitempty"`
-	// Status holds the value of the "status" field.
-	Status rule.Status `json:"status,omitempty"`
+	// ActivityState holds the value of the "activity_state" field.
+	ActivityState rule.ActivityState `json:"activity_state,omitempty"`
 	// ActivatedAt holds the value of the "activated_at" field.
 	ActivatedAt *time.Time `json:"activated_at,omitempty"`
-	// LiveVersionID holds the value of the "live_version_id" field.
-	LiveVersionID *int64 `json:"live_version_id,omitempty"`
-	// DraftVersionID holds the value of the "draft_version_id" field.
-	DraftVersionID *int64 `json:"draft_version_id,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision int64 `json:"revision,omitempty"`
 	// Name holds the value of the "name" field.
@@ -51,15 +46,11 @@ type RuleEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Versions holds the value of the versions edge.
 	Versions []*RuleVersion `json:"versions,omitempty"`
-	// LiveVersion holds the value of the live_version edge.
-	LiveVersion *RuleVersion `json:"live_version,omitempty"`
-	// DraftVersion holds the value of the draft_version edge.
-	DraftVersion *RuleVersion `json:"draft_version,omitempty"`
 	// Firings holds the value of the firings edge.
 	Firings []*RuleFiring `json:"firings,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -82,32 +73,10 @@ func (e RuleEdges) VersionsOrErr() ([]*RuleVersion, error) {
 	return nil, &NotLoadedError{edge: "versions"}
 }
 
-// LiveVersionOrErr returns the LiveVersion value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RuleEdges) LiveVersionOrErr() (*RuleVersion, error) {
-	if e.LiveVersion != nil {
-		return e.LiveVersion, nil
-	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: ruleversion.Label}
-	}
-	return nil, &NotLoadedError{edge: "live_version"}
-}
-
-// DraftVersionOrErr returns the DraftVersion value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RuleEdges) DraftVersionOrErr() (*RuleVersion, error) {
-	if e.DraftVersion != nil {
-		return e.DraftVersion, nil
-	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: ruleversion.Label}
-	}
-	return nil, &NotLoadedError{edge: "draft_version"}
-}
-
 // FiringsOrErr returns the Firings value or an error if the edge
 // was not loaded in eager-loading.
 func (e RuleEdges) FiringsOrErr() ([]*RuleFiring, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[2] {
 		return e.Firings, nil
 	}
 	return nil, &NotLoadedError{edge: "firings"}
@@ -118,9 +87,9 @@ func (*Rule) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case rule.FieldID, rule.FieldWorkspaceID, rule.FieldLiveVersionID, rule.FieldDraftVersionID, rule.FieldRevision:
+		case rule.FieldID, rule.FieldWorkspaceID, rule.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case rule.FieldStatus, rule.FieldName:
+		case rule.FieldActivityState, rule.FieldName:
 			values[i] = new(sql.NullString)
 		case rule.FieldCreatedAt, rule.FieldUpdatedAt, rule.FieldDiscardedAt, rule.FieldActivatedAt:
 			values[i] = new(sql.NullTime)
@@ -170,11 +139,11 @@ func (_m *Rule) assignValues(columns []string, values []any) error {
 				_m.DiscardedAt = new(time.Time)
 				*_m.DiscardedAt = value.Time
 			}
-		case rule.FieldStatus:
+		case rule.FieldActivityState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field status", values[i])
+				return fmt.Errorf("unexpected type %T for field activity_state", values[i])
 			} else if value.Valid {
-				_m.Status = rule.Status(value.String)
+				_m.ActivityState = rule.ActivityState(value.String)
 			}
 		case rule.FieldActivatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -182,20 +151,6 @@ func (_m *Rule) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ActivatedAt = new(time.Time)
 				*_m.ActivatedAt = value.Time
-			}
-		case rule.FieldLiveVersionID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field live_version_id", values[i])
-			} else if value.Valid {
-				_m.LiveVersionID = new(int64)
-				*_m.LiveVersionID = value.Int64
-			}
-		case rule.FieldDraftVersionID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field draft_version_id", values[i])
-			} else if value.Valid {
-				_m.DraftVersionID = new(int64)
-				*_m.DraftVersionID = value.Int64
 			}
 		case rule.FieldRevision:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -230,16 +185,6 @@ func (_m *Rule) QueryWorkspace() *WorkspaceQuery {
 // QueryVersions queries the "versions" edge of the Rule entity.
 func (_m *Rule) QueryVersions() *RuleVersionQuery {
 	return NewRuleClient(_m.config).QueryVersions(_m)
-}
-
-// QueryLiveVersion queries the "live_version" edge of the Rule entity.
-func (_m *Rule) QueryLiveVersion() *RuleVersionQuery {
-	return NewRuleClient(_m.config).QueryLiveVersion(_m)
-}
-
-// QueryDraftVersion queries the "draft_version" edge of the Rule entity.
-func (_m *Rule) QueryDraftVersion() *RuleVersionQuery {
-	return NewRuleClient(_m.config).QueryDraftVersion(_m)
 }
 
 // QueryFirings queries the "firings" edge of the Rule entity.
@@ -284,22 +229,12 @@ func (_m *Rule) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString("activity_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ActivityState))
 	builder.WriteString(", ")
 	if v := _m.ActivatedAt; v != nil {
 		builder.WriteString("activated_at=")
 		builder.WriteString(v.Format(time.ANSIC))
-	}
-	builder.WriteString(", ")
-	if v := _m.LiveVersionID; v != nil {
-		builder.WriteString("live_version_id=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.DraftVersionID; v != nil {
-		builder.WriteString("draft_version_id=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("revision=")

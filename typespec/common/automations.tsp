@@ -8,8 +8,9 @@ import "./segments.tsp";
 
 namespace Sphericon;
 
-/** Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody */
-enum AutomationStatus {
+/** Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
+ * the live and draft of the automation, not this state. */
+enum AutomationActivityState {
   active,
   inactive,
 }

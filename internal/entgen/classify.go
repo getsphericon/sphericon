@@ -221,23 +221,50 @@ func (c *checker) relate(n *gen.Type) {
 		return
 	}
 	for _, edge := range n.Edges {
-		switch edge.Name {
-		case schema.LiveVersionEdge:
-			e.version = edge.Type
-		case schema.VersionsEdge:
-			if edge.Ref != nil {
-				e.versionOwner = edge.Ref.Field()
-			}
+		if edge.Name != schema.VersionsEdge {
+			continue
+		}
+		e.version = edge.Type
+		if edge.Ref != nil {
+			e.versionOwner = edge.Ref.Field()
 		}
 	}
 	if e.version == nil {
-		c.add(Problem{Entity: n.Name, Rule: RuleVersionedLiveEdge,
-			Message: "a Versioned definition needs the live_version edge of VersionedMixin: take the mixin rather than its marker"})
+		c.add(Problem{Entity: n.Name, Rule: RuleVersionedEdge,
+			Message: "a Versioned definition needs the versions edge of VersionedMixin: take the mixin rather than its marker"})
 	}
 	if e.versionOwner == nil {
 		c.add(Problem{Entity: n.Name, Rule: RuleVersionedOwner,
 			Message: "a Versioned definition needs the versions edge of VersionedMixin, and its version the owner edge of VersionMixin"})
+		return
 	}
+	if !c.publication(e.version, e.versionOwner) {
+		c.add(Problem{Entity: e.version.Name, Rule: RuleVersionedPublication, Message: fmt.Sprintf(
+			"the version of a Versioned definition needs VersionMixin's machine %s (draft, live, superseded) and its "+
+				"unique indexes on (%s, %s) WHERE %s = 'live' and = 'draft': the database keeps one live and one draft per owner",
+			schema.PublicationStateColumn, schema.WorkspaceColumn, e.versionOwner.Name, schema.PublicationStateColumn)})
+	}
+}
+
+// publication reports whether the version v has VersionMixin's publication state: the machine
+// enum draft, live, superseded, and one partial unique index per owner for live and for draft.
+func (c *checker) publication(v *gen.Type, owner *gen.Field) bool {
+	f := fieldNamed(v, schema.PublicationStateColumn)
+	if f == nil || !f.IsEnum() || !slices.Equal(f.EnumValues(), []string{"draft", "live", "superseded"}) {
+		return false
+	}
+	if a := c.s.fields[f]; a == nil || a.state == nil || a.state.Form != schema.FormMachine {
+		return false
+	}
+	columns := []string{schema.WorkspaceColumn, owner.StorageKey()}
+	one := func(state string) bool {
+		want := fmt.Sprintf("%s = '%s'", schema.PublicationStateColumn, state)
+		return slices.ContainsFunc(v.Indexes, func(idx *gen.Index) bool {
+			where, ok := decode[entsql.IndexAnnotation](c, v.Name, idx.Annotations)
+			return idx.Unique && slices.Equal(idx.Columns, columns) && ok && where.Where == want
+		})
+	}
+	return one("live") && one("draft")
 }
 
 // relateAuthors makes the author table n the authors of the entity its marker names, a problem when

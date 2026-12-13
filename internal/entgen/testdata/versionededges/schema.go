@@ -1,4 +1,4 @@
-// Package versionededges is a schema internal/entgen's tests load: an entity that declares the Versioned kind without VersionedMixin's edges.
+// Package versionededges is a schema internal/entgen's tests load: an entity that declares the Versioned kind without VersionedMixin's versions edge.
 package versionededges
 
 import (

@@ -158,16 +158,18 @@ linters:
     forbidigo:
       analyze-types: true
       forbid:
-        # ADR 0065: the pointers of a Versioned definition (an Automation's or a Rule's live and
-        # draft versions) and its state move only through the lifecycle in
-        # internal/domain/orchestration/versioneddefinition, which calls the generated <N>Pointers through
-        # ent.VersionedStore. Reading the edges stays open.
-        - pattern: ^ent\.\w+\.(SetLiveVersionID|ClearLiveVersionID|SetDraftVersionID|ClearDraftVersionID)$
+        # ADR 0065: the activity state of a Versioned definition (an Automation, a Rule) and the
+        # publication state of its versions move only through the lifecycle in
+        # internal/domain/orchestration/versioneddefinition, which calls the generated <N>VersionedStore through
+        # ent.VersionedStore (the statemoment analyzer refuses any other write of either machine). Its
+        # live version and draft are read through what the store generates (WithLiveVersion,
+        # LiveVersion, HasLiveVersionWith and the draft's), never by filtering the state by hand.
+        - pattern: ^ent\.\w*VersionedStore(\[.*\])?\.(CompareAndSwap|DeleteDraft)$
           pkg: '^github\.com/getsphericon/sphericon/ent$'
-          msg: a Versioned definition's pointers move only through internal/domain/orchestration/versioneddefinition (ADR 0065); call the module's Update, Publish or Revert
-        - pattern: ^ent\.(\w+Pointers|VersionedStore(\[.*\])?)\.(CompareAndSwap|DeleteVersion)$
-          pkg: '^github\.com/getsphericon/sphericon/ent$'
-          msg: a Versioned definition's pointers move only through internal/domain/orchestration/versioneddefinition (ADR 0065); call the module's Update, Publish or Revert
+          msg: a Versioned definition moves only through internal/domain/orchestration/versioneddefinition (ADR 0065); call the module's Update, Publish or Revert
+        - pattern: ^(automationversion|ruleversion)\.(PublicationState(EQ|NEQ|In|NotIn)|FieldPublicationState)$
+          pkg: '^github\.com/getsphericon/sphericon/ent/(automationversion|ruleversion)$'
+          msg: read a Versioned definition's live version and draft through the generated helpers (WithLiveVersion, WithLiveAndDraftVersions, LiveVersion, DraftVersion, HasLiveVersionWith, HasDraftVersionWith; ADR 0065), not by its versions' publication state
         # ADR 0108: the scope of the Workspace lock, *ent.WorkspaceLocked, is handed out by the
         # events bus alone, whose WithinWorkspaceLockTx takes the lock as the first statement of its
         # transaction, before any row lock.
@@ -399,12 +401,12 @@ linters:
         linters:
           - forbidigo
         text: the Instance reads one clock
-      # internal/domain/orchestration/versioneddefinition is the one place the pointers of a Versioned definition move
+      # internal/domain/orchestration/versioneddefinition is the one place a Versioned definition moves
       # (ADR 0065).
       - path: ^internal/domain/orchestration/versioneddefinition/
         linters:
           - forbidigo
-        text: pointers move only through internal/domain/orchestration/versioneddefinition
+        text: a Versioned definition moves only through internal/domain/orchestration/versioneddefinition
       # The events bus is the one place the Workspace lock is taken (ADR 0108).
       - path: ^internal/infra/events/workspacelock\.go$
         linters:

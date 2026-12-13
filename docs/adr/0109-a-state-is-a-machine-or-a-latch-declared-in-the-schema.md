@@ -50,6 +50,8 @@ both refuse the request because of the subject's current state.
 - **`versioneddefinition` is a machine.**
   - Its table is declared with `lifecycle`.
   - Its live and draft pointers are written in the same conditional update as its status.
+    (Amended by #2541: the owner keeps no pointer; its activity state and its versions' publication
+    state are two machines, moved in one transaction fenced by the owner's revision.)
   - The exemption by name goes.
 - **An archived row is changed by an update conditioned on `archived_at IS NULL`.** A miss is the
   module's refusal "archived". A lock is taken only where Live use needs it (ADR 0108).

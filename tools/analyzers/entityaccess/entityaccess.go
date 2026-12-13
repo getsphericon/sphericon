@@ -11,11 +11,11 @@
 // to say, not a name's: the manifest of roles of the ent package (ent/template/roles.tmpl, read
 // through entx) gives every method the analyzer asks about its role and every type its kind and
 // entity. A write is a call of a method whose role starts a write (a create, an update, a delete, an
-// upsert, a move of the soft-delete mixins or of a Versioned definition's pointers), counted once
+// upsert, a move of the soft-delete mixins or of a Versioned definition's store), counted once
 // per receiver chain: `Create().OnConflictColumns(...)` is one write. A generic function instantiated
 // with a type whose kind builds a write (`stepOf[*ent.TagScopedDelete]`) writes that type's entity
 // where it is instantiated. The moves of `ent.VersionedStore` carry on a write already started: the
-// store is the owner's Pointers, bound by the owner (counted there) and handed to the lifecycle in
+// store is the owner's <N>VersionedStore, bound by the owner (counted there) and handed to the lifecycle in
 // internal/domain/orchestration/versioneddefinition.
 // Generated code (ent/) and test code are not read: test files, the test harness
 // (internal/testhelper, which only tests import) and the end-to-end suite (e2e/, behind its build
@@ -362,7 +362,7 @@ func opensTx(info *types.Info, sel *ast.SelectorExpr) bool {
 }
 
 // chainStartsWrite reports whether the receiver chain already holds a call that starts a write, so
-// that `Create().OnConflict...` and `Pointers().CompareAndSwap(...)` are one finding each, and an upsert on
+// that `Create().OnConflict...` and `VersionedStore().CompareAndSwap(...)` are one finding each, and an upsert on
 // a builder variable is another.
 func chainStartsWrite(info *types.Info, e ast.Expr) bool {
 	for sel := range entx.Chain(e) {

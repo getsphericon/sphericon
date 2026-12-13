@@ -246,7 +246,7 @@ func (m manifest) changesRows() []string {
 // builds are the kinds of type that build a write.
 func (m manifest) builds() []string {
 	return slices.Concat(m.changesRows(),
-		m.words("TypeCreate", "TypeDelete", "TypeScopedCreate", "TypeScopedDelete", "TypePointers"))
+		m.words("TypeCreate", "TypeDelete", "TypeScopedCreate", "TypeScopedDelete", "TypeVersionedStore"))
 }
 
 // words are the values of the vocabulary constants with the names.

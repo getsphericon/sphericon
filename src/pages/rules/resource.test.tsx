@@ -66,7 +66,7 @@ const STORED: SiteRuleResource = ruleRead({
   discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,
@@ -81,7 +81,7 @@ const STORED: SiteRuleResource = ruleRead({
 // Published as version 1, with a draft above it that applies another Tag.
 const EDITED: SiteRuleResource = ruleRead({
   ...STORED,
-  status: 'active',
+  activityState: 'active',
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
@@ -214,7 +214,7 @@ test('Publish from the editor confirms with the draft review', async () => {
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
       return HttpResponse.json(
-        ruleRead({ ...STORED, status: 'active', live: STORED.draft, draft: null }),
+        ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
       )
     }),
   )
@@ -264,7 +264,7 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
   archivedAt: null,
   id,
   name,
-  status: 'active',
+  activityState: 'active',
   live: {
     number: 1,
     trigger: {

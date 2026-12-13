@@ -71,7 +71,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 		Steps: steps(automationstep.ApplyTag{Tag: " new "}, automationstep.Wait{Seconds: 5}),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusInactive, a.Status)
+	assert.Equal(t, automation.ActivityStateInactive, a.ActivityState)
 	assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID)
 	createdSteps := draftSteps(t, a)
 	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, createdSteps)
@@ -164,7 +164,7 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	stepsBefore := draftSteps(t, before)
 	stepsAfter := draftSteps(t, renamed)
 	assert.Equal(t, stepsBefore, stepsAfter, "steps untouched when not given")
-	assert.Equal(t, before.Status, renamed.Status)
+	assert.Equal(t, before.ActivityState, renamed.ActivityState)
 
 	resteps, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Steps: steps(automationstep.Wait{Seconds: 1})})
 	require.NoError(t, err)
@@ -179,14 +179,14 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 
 	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusInactive, off.Status)
+	assert.Equal(t, automation.ActivityStateInactive, off.ActivityState)
 	on, err := m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusActive, on.Status)
+	assert.Equal(t, automation.ActivityStateActive, on.ActivityState)
 
 	stored, err := env.DB.Automation.Get(ctx, fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusActive, stored.Status)
+	assert.Equal(t, automation.ActivityStateActive, stored.ActivityState)
 }
 
 // An Automation is archived, never deleted (ADR 0100): a never-published one too. It is still read
@@ -236,7 +236,7 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 	stored, err := env.DB.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
-	assert.Equal(t, automation.StatusInactive, stored.Status)
+	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState)
 }
 
 // An archived Automation is read-only until it is unarchived (ADR 0100): Publish and Deactivate
@@ -258,7 +258,7 @@ func TestAnArchivedAutomationIsNeitherPublishedNorDeactivated(t *testing.T) {
 
 	after, err := m.Get(ctx, acme, fixtures.AutomationNotifySlackID)
 	require.NoError(t, err)
-	assert.Equal(t, before.Status, after.Status)
+	assert.Equal(t, before.ActivityState, after.ActivityState)
 }
 
 // UsingTag names the kept Automations whose live version or draft applies or removes the Tag

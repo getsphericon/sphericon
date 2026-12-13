@@ -3,9 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Rule lifecycle status: active reacts to Events, inactive acts on nothing</summary>
+    /// <summary>Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is thelive and draft of the Rule, not this state.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum RuleStatus
+    public enum RuleActivityState
     {
         [EnumMember(Value = "active")]
         #pragma warning disable CS1591

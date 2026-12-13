@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/tag"
@@ -104,12 +105,12 @@ func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.Au
 func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string {
 	t.Helper()
 	ctx := t.Context()
-	a := env.DB.Automation.GetX(ctx, automationID)
-	versionID := a.LiveVersionID
-	if versionID == nil {
-		versionID = a.DraftVersionID
+	a := env.DB.Automation.Query().Where(automation.ID(automationID)).WithLiveAndDraftVersions().OnlyX(ctx)
+	version := a.LiveVersion()
+	if version == nil {
+		version = a.DraftVersion()
 	}
-	return env.DB.AutomationVersion.GetX(ctx, *versionID).TriggerAction
+	return version.TriggerAction
 }
 
 // enrollVia enrolls the Contact through the Automation's own trigger and returns its one run.

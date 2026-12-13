@@ -207,7 +207,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // (ADR 0065, internal/domain/orchestration/versioneddefinition), validated as Create validates: the live version is
 // never rewritten, so an edit changes what the Rule does only once it is published. The draft is
 // rewritten in place; a Rule with none gets one, the version above the newest. A definition equal
-// to the one it starts from stores nothing. The status is untouched.
+// to the one it starts from stores nothing. The activity state is untouched.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Rule, error) {
 	name, err := validation.NameOpt(in.Name)
 	if err != nil {
@@ -221,7 +221,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 type versioned struct{ m *Module }
 
 func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Rule, ent.RuleVersion] {
-	return s.Rule().Pointers(withTriggers)
+	return s.Rule().VersionedStore(withTriggers)
 }
 
 func (versioned) Equal(v *ent.RuleVersion, def definition) bool { return def.equal(definitionOf(v)) }
@@ -339,7 +339,7 @@ func listQuery(s *ent.Scoped, search string) *ent.RuleQuery {
 
 // withVersions loads a Rule's live and draft versions with their Trigger events.
 func withVersions(q *ent.RuleQuery) *ent.RuleQuery {
-	return q.WithLiveVersion(withTriggers).WithDraftVersion(withTriggers)
+	return q.WithLiveAndDraftVersions(withTriggers)
 }
 
 func withTriggers(q *ent.RuleVersionQuery) { q.WithTriggers(byAction) }
@@ -598,7 +598,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	ev.Properties = events.BoundedProperties(ev.Properties)
 	active, err := s.Rule().Query().
 		Where(
-			rule.StatusEQ(rule.StatusActive),
+			rule.ActivityStateEQ(rule.ActivityStateActive),
 			rule.ActivatedAtLTE(ev.RecordedAt),
 			rule.HasLiveVersionWith(ruleversion.HasTriggersWith(ruleversiontrigger.Action(ev.Action))),
 		).
@@ -610,7 +610,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	}
 	// Every candidate's Condition is read in one statement; one that does not compile holds for
 	// nobody, and the other Rules still run.
-	conds := lo.Map(active, func(r *ent.Rule, _ int) conditiontree.Rule { return r.Edges.LiveVersion.Condition })
+	conds := lo.Map(active, func(r *ent.Rule, _ int) conditiontree.Rule { return r.LiveVersion().Condition })
 	held, err := m.conditions.RulesHold(ctx, s, condition.RulesHoldInput{ContactID: ev.ContactID, Conditions: conds, Properties: ev.Properties})
 	if err != nil {
 		return nil, err
@@ -618,7 +618,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	var fired []int64
 	var failures []error
 	for i, r := range active {
-		live := r.Edges.LiveVersion
+		live := r.LiveVersion()
 		if err := held[i].Err; err != nil {
 			failures = append(failures, fmt.Errorf("rule %d: %w", r.ID, err))
 			continue
@@ -686,17 +686,24 @@ type firingVersion struct {
 // shareFiring share-locks the Rule of v and checks under the lock that it still fires on v for the
 // Event: active, activated before the Event was recorded, v still its live version. false when it no
 // longer does.
+//
+// Whether v is live is read by a statement of its own, after the lock: v's publication state is a
+// row of rule_versions, and a locking read that waited for a Publish re-checks only the locked
+// Rule row, while a subquery in it keeps the snapshot from before the wait.
 func shareFiring(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (firingVersion, bool, error) {
 	still, err := s.Rule().Query().
 		Where(
 			rule.ID(v.RuleID),
-			rule.StatusEQ(rule.StatusActive),
+			rule.ActivityStateEQ(rule.ActivityStateActive),
 			rule.ActivatedAtLTE(ev.RecordedAt),
-			rule.LiveVersionID(v.ID),
 		).
 		ForShare().
 		IDs(ctx)
 	if err != nil || len(still) == 0 {
+		return firingVersion{}, false, err
+	}
+	live, err := s.Rule().Query().Where(rule.ID(v.RuleID), rule.HasLiveVersionWith(ruleversion.ID(v.ID))).Exist(ctx)
+	if err != nil || !live {
 		return firingVersion{}, false, err
 	}
 	return firingVersion{version: v}, true, nil
@@ -896,7 +903,7 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		if !ok {
 			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
 		}
-		if live := target.Edges.LiveVersion; live != nil && live.TriggerDate != nil {
+		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
 			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
 		}
 	}
@@ -910,7 +917,7 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 // every reader of Live use does (ADR 0108).
 func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
 	active, err := l.Rule().Query().
-		Where(rule.StatusEQ(rule.StatusActive), rule.HasLiveVersion()).
+		Where(rule.ActivityStateEQ(rule.ActivityStateActive), rule.HasLiveVersion()).
 		WithLiveVersion().
 		Order(ent.Asc(rule.FieldID)).
 		All(ctx)
@@ -919,7 +926,7 @@ func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked
 	}
 	var using []*ent.Rule
 	for _, r := range active {
-		if slices.ContainsFunc(r.Edges.LiveVersion.Actions, func(a ruleaction.Action) bool { return a.EnrollsInto(automationID) }) {
+		if slices.ContainsFunc(r.LiveVersion().Actions, func(a ruleaction.Action) bool { return a.EnrollsInto(automationID) }) {
 			using = append(using, r)
 		}
 	}

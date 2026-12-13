@@ -142,6 +142,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "automation.unarchive":
 		return nil
+	case "automation.publish":
+		return nil
+	case "automation.revert":
+		return nil
+	case "automation.deactivate":
+		return nil
 	case "brand_kit.create":
 		return nil
 	case "brand_kit.update":
@@ -209,6 +215,12 @@ func (s AuditAction) Validate() error {
 	case "rule.delete":
 		return nil
 	case "rule.discard":
+		return nil
+	case "rule.publish":
+		return nil
+	case "rule.revert":
+		return nil
+	case "rule.deactivate":
 		return nil
 	case "segment.create":
 		return nil

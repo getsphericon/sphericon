@@ -133,11 +133,11 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Windo
 }
 
 func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
-	var automationsByStatus []struct {
-		Status automation.Status `json:"status"`
-		Count  int               `json:"count"`
+	var automationsByState []struct {
+		ActivityState automation.ActivityState `json:"activity_state"`
+		Count         int                      `json:"count"`
 	}
-	err := s.Automation().Query().GroupBy(automation.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &automationsByStatus)
+	err := s.Automation().Query().GroupBy(automation.FieldActivityState).Aggregate(ent.Count()).Scan(ctx, &automationsByState)
 	if err != nil {
 		return Automations{}, err
 	}
@@ -152,9 +152,9 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 		return Automations{}, err
 	}
 	var out Automations
-	for _, r := range automationsByStatus {
+	for _, r := range automationsByState {
 		out.Total += r.Count
-		if r.Status == automation.StatusActive {
+		if r.ActivityState == automation.ActivityStateActive {
 			out.Active = r.Count
 		}
 	}

@@ -63,7 +63,7 @@ export function draftAutomation(
     archivedAt: null,
     id: testId(5),
     name,
-    status: 'inactive',
+    activityState: 'inactive',
     live: null,
     draft: { number: 1, trigger, exitEvents: [], goalEvent: null, steps: { id: stepId(1), steps } },
     revision: 1,

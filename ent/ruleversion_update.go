@@ -70,6 +70,20 @@ func (_u *RuleVersionUpdate) SetNillableRuleID(v *int64) *RuleVersionUpdate {
 	return _u
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (_u *RuleVersionUpdate) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpdate {
+	_u.mutation.SetPublicationState(v)
+	return _u
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_u *RuleVersionUpdate) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionUpdate {
+	if v != nil {
+		_u.SetPublicationState(*v)
+	}
+	return _u
+}
+
 // SetCondition sets the "condition" field.
 func (_u *RuleVersionUpdate) SetCondition(v conditiontree.Rule) *RuleVersionUpdate {
 	_u.mutation.SetCondition(v)
@@ -233,6 +247,11 @@ func (_u *RuleVersionUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RuleVersionUpdate) check() error {
+	if v, ok := _u.mutation.PublicationState(); ok {
+		if err := ruleversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "RuleVersion.publication_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "RuleVersion.workspace"`)
 	}
@@ -262,6 +281,9 @@ func (_u *RuleVersionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ruleversion.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.PublicationState(); ok {
+		_spec.SetField(ruleversion.FieldPublicationState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(ruleversion.FieldCondition, field.TypeJSON, value)
@@ -478,6 +500,20 @@ func (_u *RuleVersionUpdateOne) SetNillableRuleID(v *int64) *RuleVersionUpdateOn
 	return _u
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (_u *RuleVersionUpdateOne) SetPublicationState(v ruleversion.PublicationState) *RuleVersionUpdateOne {
+	_u.mutation.SetPublicationState(v)
+	return _u
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_u *RuleVersionUpdateOne) SetNillablePublicationState(v *ruleversion.PublicationState) *RuleVersionUpdateOne {
+	if v != nil {
+		_u.SetPublicationState(*v)
+	}
+	return _u
+}
+
 // SetCondition sets the "condition" field.
 func (_u *RuleVersionUpdateOne) SetCondition(v conditiontree.Rule) *RuleVersionUpdateOne {
 	_u.mutation.SetCondition(v)
@@ -654,6 +690,11 @@ func (_u *RuleVersionUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RuleVersionUpdateOne) check() error {
+	if v, ok := _u.mutation.PublicationState(); ok {
+		if err := ruleversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "RuleVersion.publication_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "RuleVersion.workspace"`)
 	}
@@ -700,6 +741,9 @@ func (_u *RuleVersionUpdateOne) sqlSave(ctx context.Context) (_node *RuleVersion
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ruleversion.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.PublicationState(); ok {
+		_spec.SetField(ruleversion.FieldPublicationState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
 		_spec.SetField(ruleversion.FieldCondition, field.TypeJSON, value)

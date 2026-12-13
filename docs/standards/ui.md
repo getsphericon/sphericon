@@ -388,7 +388,7 @@ everywhere, and mark the badge that has details with an info icon.
 
 A resource with a draft (ADR 0065) is Draft until it is first published, then Active or Inactive;
 unpublished changes above a live version are a detail of that status, not a second badge
-(`AutomationStatusBadge`).
+(`AutomationStateBadge`).
 
 ## Empty states
 

@@ -49,7 +49,7 @@ func (w *Workspace) publishAutomation(kind string, in externalapi.CreateAutomati
 	// Publishing is conditional on the ETag the Automation was created with (ADR 0222).
 	published, err := w.api.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
 	got := ok[externalapi.AutomationsGetOKHeaders](w.t, "publish "+kind+" automation", published, err).Response
-	require.Equal(w.t, externalapi.AutomationStatusActive, got.Status)
+	require.Equal(w.t, externalapi.AutomationActivityStateActive, got.ActivityState)
 	return got.ID
 }
 

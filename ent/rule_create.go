@@ -73,16 +73,16 @@ func (_c *RuleCreate) SetNillableDiscardedAt(v *time.Time) *RuleCreate {
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *RuleCreate) SetStatus(v rule.Status) *RuleCreate {
-	_c.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_c *RuleCreate) SetActivityState(v rule.ActivityState) *RuleCreate {
+	_c.mutation.SetActivityState(v)
 	return _c
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableStatus(v *rule.Status) *RuleCreate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_c *RuleCreate) SetNillableActivityState(v *rule.ActivityState) *RuleCreate {
 	if v != nil {
-		_c.SetStatus(*v)
+		_c.SetActivityState(*v)
 	}
 	return _c
 }
@@ -97,34 +97,6 @@ func (_c *RuleCreate) SetActivatedAt(v time.Time) *RuleCreate {
 func (_c *RuleCreate) SetNillableActivatedAt(v *time.Time) *RuleCreate {
 	if v != nil {
 		_c.SetActivatedAt(*v)
-	}
-	return _c
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_c *RuleCreate) SetLiveVersionID(v int64) *RuleCreate {
-	_c.mutation.SetLiveVersionID(v)
-	return _c
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableLiveVersionID(v *int64) *RuleCreate {
-	if v != nil {
-		_c.SetLiveVersionID(*v)
-	}
-	return _c
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_c *RuleCreate) SetDraftVersionID(v int64) *RuleCreate {
-	_c.mutation.SetDraftVersionID(v)
-	return _c
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_c *RuleCreate) SetNillableDraftVersionID(v *int64) *RuleCreate {
-	if v != nil {
-		_c.SetDraftVersionID(*v)
 	}
 	return _c
 }
@@ -173,16 +145,6 @@ func (_c *RuleCreate) AddVersions(v ...*RuleVersion) *RuleCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddVersionIDs(ids...)
-}
-
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (_c *RuleCreate) SetLiveVersion(v *RuleVersion) *RuleCreate {
-	return _c.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (_c *RuleCreate) SetDraftVersion(v *RuleVersion) *RuleCreate {
-	return _c.SetDraftVersionID(v.ID)
 }
 
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
@@ -243,9 +205,9 @@ func (_c *RuleCreate) defaults() {
 		v := rule.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := rule.DefaultStatus
-		_c.mutation.SetStatus(v)
+	if _, ok := _c.mutation.ActivityState(); !ok {
+		v := rule.DefaultActivityState
+		_c.mutation.SetActivityState(v)
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := rule.DefaultRevision()
@@ -264,12 +226,12 @@ func (_c *RuleCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "Rule.workspace_id"`)}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Rule.status"`)}
+	if _, ok := _c.mutation.ActivityState(); !ok {
+		return &ValidationError{Name: "activity_state", err: errors.New(`ent: missing required field "Rule.activity_state"`)}
 	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := rule.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Rule.status": %w`, err)}
+	if v, ok := _c.mutation.ActivityState(); ok {
+		if err := rule.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Rule.activity_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
@@ -336,9 +298,9 @@ func (_c *RuleCreate) createSpec() (*Rule, *sqlgraph.CreateSpec) {
 		_spec.SetField(rule.FieldDiscardedAt, field.TypeTime, value)
 		_node.DiscardedAt = &value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(rule.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
+	if value, ok := _c.mutation.ActivityState(); ok {
+		_spec.SetField(rule.FieldActivityState, field.TypeEnum, value)
+		_node.ActivityState = value
 	}
 	if value, ok := _c.mutation.ActivatedAt(); ok {
 		_spec.SetField(rule.FieldActivatedAt, field.TypeTime, value)
@@ -383,40 +345,6 @@ func (_c *RuleCreate) createSpec() (*Rule, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.LiveVersionTable,
-			Columns: []string{rule.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.LiveVersionID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.DraftVersionTable,
-			Columns: []string{rule.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.DraftVersionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.FiringsIDs(); len(nodes) > 0 {
@@ -529,15 +457,15 @@ func (u *RuleUpsert) ClearDiscardedAt() *RuleUpsert {
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *RuleUpsert) SetStatus(v rule.Status) *RuleUpsert {
-	u.Set(rule.FieldStatus, v)
+// SetActivityState sets the "activity_state" field.
+func (u *RuleUpsert) SetActivityState(v rule.ActivityState) *RuleUpsert {
+	u.Set(rule.FieldActivityState, v)
 	return u
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *RuleUpsert) UpdateStatus() *RuleUpsert {
-	u.SetExcluded(rule.FieldStatus)
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *RuleUpsert) UpdateActivityState() *RuleUpsert {
+	u.SetExcluded(rule.FieldActivityState)
 	return u
 }
 
@@ -556,42 +484,6 @@ func (u *RuleUpsert) UpdateActivatedAt() *RuleUpsert {
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (u *RuleUpsert) ClearActivatedAt() *RuleUpsert {
 	u.SetNull(rule.FieldActivatedAt)
-	return u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *RuleUpsert) SetLiveVersionID(v int64) *RuleUpsert {
-	u.Set(rule.FieldLiveVersionID, v)
-	return u
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *RuleUpsert) UpdateLiveVersionID() *RuleUpsert {
-	u.SetExcluded(rule.FieldLiveVersionID)
-	return u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *RuleUpsert) ClearLiveVersionID() *RuleUpsert {
-	u.SetNull(rule.FieldLiveVersionID)
-	return u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *RuleUpsert) SetDraftVersionID(v int64) *RuleUpsert {
-	u.Set(rule.FieldDraftVersionID, v)
-	return u
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *RuleUpsert) UpdateDraftVersionID() *RuleUpsert {
-	u.SetExcluded(rule.FieldDraftVersionID)
-	return u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *RuleUpsert) ClearDraftVersionID() *RuleUpsert {
-	u.SetNull(rule.FieldDraftVersionID)
 	return u
 }
 
@@ -725,17 +617,17 @@ func (u *RuleUpsertOne) ClearDiscardedAt() *RuleUpsertOne {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *RuleUpsertOne) SetStatus(v rule.Status) *RuleUpsertOne {
+// SetActivityState sets the "activity_state" field.
+func (u *RuleUpsertOne) SetActivityState(v rule.ActivityState) *RuleUpsertOne {
 	return u.Update(func(s *RuleUpsert) {
-		s.SetStatus(v)
+		s.SetActivityState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *RuleUpsertOne) UpdateStatus() *RuleUpsertOne {
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *RuleUpsertOne) UpdateActivityState() *RuleUpsertOne {
 	return u.Update(func(s *RuleUpsert) {
-		s.UpdateStatus()
+		s.UpdateActivityState()
 	})
 }
 
@@ -757,48 +649,6 @@ func (u *RuleUpsertOne) UpdateActivatedAt() *RuleUpsertOne {
 func (u *RuleUpsertOne) ClearActivatedAt() *RuleUpsertOne {
 	return u.Update(func(s *RuleUpsert) {
 		s.ClearActivatedAt()
-	})
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *RuleUpsertOne) SetLiveVersionID(v int64) *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetLiveVersionID(v)
-	})
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *RuleUpsertOne) UpdateLiveVersionID() *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateLiveVersionID()
-	})
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *RuleUpsertOne) ClearLiveVersionID() *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.ClearLiveVersionID()
-	})
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *RuleUpsertOne) SetDraftVersionID(v int64) *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetDraftVersionID(v)
-	})
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *RuleUpsertOne) UpdateDraftVersionID() *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateDraftVersionID()
-	})
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *RuleUpsertOne) ClearDraftVersionID() *RuleUpsertOne {
-	return u.Update(func(s *RuleUpsert) {
-		s.ClearDraftVersionID()
 	})
 }
 
@@ -1103,17 +953,17 @@ func (u *RuleUpsertBulk) ClearDiscardedAt() *RuleUpsertBulk {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *RuleUpsertBulk) SetStatus(v rule.Status) *RuleUpsertBulk {
+// SetActivityState sets the "activity_state" field.
+func (u *RuleUpsertBulk) SetActivityState(v rule.ActivityState) *RuleUpsertBulk {
 	return u.Update(func(s *RuleUpsert) {
-		s.SetStatus(v)
+		s.SetActivityState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *RuleUpsertBulk) UpdateStatus() *RuleUpsertBulk {
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *RuleUpsertBulk) UpdateActivityState() *RuleUpsertBulk {
 	return u.Update(func(s *RuleUpsert) {
-		s.UpdateStatus()
+		s.UpdateActivityState()
 	})
 }
 
@@ -1135,48 +985,6 @@ func (u *RuleUpsertBulk) UpdateActivatedAt() *RuleUpsertBulk {
 func (u *RuleUpsertBulk) ClearActivatedAt() *RuleUpsertBulk {
 	return u.Update(func(s *RuleUpsert) {
 		s.ClearActivatedAt()
-	})
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *RuleUpsertBulk) SetLiveVersionID(v int64) *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetLiveVersionID(v)
-	})
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *RuleUpsertBulk) UpdateLiveVersionID() *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateLiveVersionID()
-	})
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *RuleUpsertBulk) ClearLiveVersionID() *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.ClearLiveVersionID()
-	})
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *RuleUpsertBulk) SetDraftVersionID(v int64) *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.SetDraftVersionID(v)
-	})
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *RuleUpsertBulk) UpdateDraftVersionID() *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.UpdateDraftVersionID()
-	})
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *RuleUpsertBulk) ClearDraftVersionID() *RuleUpsertBulk {
-	return u.Update(func(s *RuleUpsert) {
-		s.ClearDraftVersionID()
 	})
 }
 

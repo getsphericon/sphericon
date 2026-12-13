@@ -50,5 +50,5 @@ func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 	stored, err := env.DB.Automation.Get(ctx, foreign.ID)
 	require.NoError(t, err, "the foreign automation survives")
 	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
-	assert.Equal(t, automation.StatusInactive, stored.Status, "never published across tenants")
+	assert.Equal(t, automation.ActivityStateInactive, stored.ActivityState, "never published across tenants")
 }

@@ -39,7 +39,7 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	rule, err := reader.RulesGet(ctx, externalapi.RulesGetParams{ID: entityIDString(fixtures.RuleVipOnlyID)})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.RuleVipOnlyName, rule.Response.Name)
-	assert.Equal(t, externalapi.RuleStatusActive, rule.Response.Status)
+	assert.Equal(t, externalapi.RuleActivityStateActive, rule.Response.ActivityState)
 	live, published := rule.Response.Live.Get()
 	require.True(t, published)
 	assert.True(t, rule.Response.Draft.Null, "no unpublished changes")
@@ -79,14 +79,14 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("clicker")}},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusInactive, res.Response.Status)
+	assert.Equal(t, externalapi.RuleActivityStateInactive, res.Response.ActivityState)
 
 	_, err = author.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	active, err := publisher.RulesPublish(ctx, externalapi.RulesPublishParams{ID: res.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(res.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusActive, active.Response.Status)
+	assert.Equal(t, externalapi.RuleActivityStateActive, active.Response.ActivityState)
 
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Typo",
@@ -110,5 +110,5 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 
 	inactive, err := author.RulesDeactivate(ctx, externalapi.RulesDeactivateParams{ID: res.Response.ID})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.RuleStatusInactive, inactive.Response.Status)
+	assert.Equal(t, externalapi.RuleActivityStateInactive, inactive.Response.ActivityState)
 }

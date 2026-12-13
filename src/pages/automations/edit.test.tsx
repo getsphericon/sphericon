@@ -612,7 +612,7 @@ test('an email step starts from a Template, which copies its content into the st
 test('the builder edits the draft and shows it pending above the live version', async () => {
   const { screen } = await renderEditor({
     ...STORED,
-    status: 'active',
+    activityState: 'active',
     live: {
       number: 1,
       trigger: {

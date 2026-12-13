@@ -39,7 +39,8 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 			"Owned marker-without-mixin", "Owned marker-without-mixin", "Aside marker-without-mixin", "Gone marker-without-mixin",
 		}},
 		{"versionedkind", []string{"Definition versioned-kind"}},
-		{"versionededges", []string{"Thing versioned-live-edge", "Thing versioned-owner"}},
+		{"versionededges", []string{"Thing versioned-edge", "Thing versioned-owner"}},
+		{"versionedpublication", []string{"DefinitionVersion versioned-publication"}},
 		{"versionedowner", []string{"Definition versioned-owner"}},
 		{"versionedfields", []string{"Definition versioned-fields"}},
 		{"givenupnotbool", []string{"Thing.label given-up-not-bool"}},
@@ -141,8 +142,8 @@ func TestTheSchemaBreaksNoRule(t *testing.T) {
 }
 
 // An entity's writes are named by the verbs of its kind, declared once: every Workspace-owned entity
-// creates, updates and deletes, a discardable one also discards and an archivable one archives and
-// unarchives (ADR 0100). A template that names a verb the entity does not have fails the generation.
+// creates, updates and deletes, a discardable one also discards, an archivable one archives and
+// unarchives (ADR 0100), and a Versioned definition publishes, reverts and deactivates. A template that names a verb the entity does not have fails the generation.
 func TestEachKindHasTheVerbsOfItsWrites(t *testing.T) {
 	graph, err := entc.LoadGraph("./"+filepath.Join("testdata", "kinds"), entgen.Config())
 	require.NoError(t, err)
@@ -153,6 +154,7 @@ func TestEachKindHasTheVerbsOfItsWrites(t *testing.T) {
 	assert.Equal(t, []string{"create", "update", "delete"}, verbs["Owned"])
 	assert.Equal(t, []string{"create", "update", "delete", "archive", "unarchive"}, verbs["Archived"])
 	assert.Equal(t, []string{"create", "update", "delete", "discard"}, verbs["Discarded"])
+	assert.Equal(t, []string{"create", "update", "delete", "archive", "unarchive", "publish", "revert", "deactivate"}, verbs["Definition"])
 
 	verb, ok := s.Funcs()["verb"].(func(*gen.Type, string) (string, error))
 	require.True(t, ok, "the templates name a verb through verb")

@@ -14,30 +14,26 @@ import (
 
 // Mutation represents an operation that mutates the Rule nodes in the graph.
 type Mutation struct {
-	op                   ent.Op
-	typ                  string
-	created_at           *time.Time
-	updated_at           *time.Time
-	discarded_at         *time.Time
-	status               *Status
-	activated_at         *time.Time
-	revision             *int64
-	addrevision          *int64
-	name                 *string
-	clearedFields        map[string]struct{}
-	workspace            *int64
-	clearedworkspace     bool
-	versions             map[int64]struct{}
-	removedversions      map[int64]struct{}
-	clearedversions      bool
-	live_version         *int64
-	clearedlive_version  bool
-	draft_version        *int64
-	cleareddraft_version bool
-	firings              map[int64]struct{}
-	removedfirings       map[int64]struct{}
-	clearedfirings       bool
-	predicates           []predicate.Rule
+	op               ent.Op
+	typ              string
+	created_at       *time.Time
+	updated_at       *time.Time
+	discarded_at     *time.Time
+	activity_state   *ActivityState
+	activated_at     *time.Time
+	revision         *int64
+	addrevision      *int64
+	name             *string
+	clearedFields    map[string]struct{}
+	workspace        *int64
+	clearedworkspace bool
+	versions         map[int64]struct{}
+	removedversions  map[int64]struct{}
+	clearedversions  bool
+	firings          map[int64]struct{}
+	removedfirings   map[int64]struct{}
+	clearedfirings   bool
+	predicates       []predicate.Rule
 }
 
 // NewMutation creates a new Mutation for the Rule entity.
@@ -143,23 +139,23 @@ func (m *Mutation) ResetDiscardedAt() {
 	delete(m.clearedFields, FieldDiscardedAt)
 }
 
-// SetStatus sets the "status" field.
-func (m *Mutation) SetStatus(r Status) {
-	m.status = &r
+// SetActivityState sets the "activity_state" field.
+func (m *Mutation) SetActivityState(rs ActivityState) {
+	m.activity_state = &rs
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *Mutation) Status() (r Status, exists bool) {
-	v := m.status
+// ActivityState returns the value of the "activity_state" field in the mutation.
+func (m *Mutation) ActivityState() (r ActivityState, exists bool) {
+	v := m.activity_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *Mutation) ResetStatus() {
-	m.status = nil
+// ResetActivityState resets all changes to the "activity_state" field.
+func (m *Mutation) ResetActivityState() {
+	m.activity_state = nil
 }
 
 // SetActivatedAt sets the "activated_at" field.
@@ -192,70 +188,6 @@ func (m *Mutation) ActivatedAtCleared() bool {
 func (m *Mutation) ResetActivatedAt() {
 	m.activated_at = nil
 	delete(m.clearedFields, FieldActivatedAt)
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (m *Mutation) SetLiveVersionID(i int64) {
-	m.live_version = &i
-}
-
-// LiveVersionID returns the value of the "live_version_id" field in the mutation.
-func (m *Mutation) LiveVersionID() (r int64, exists bool) {
-	v := m.live_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (m *Mutation) ClearLiveVersionID() {
-	m.live_version = nil
-	m.clearedFields[FieldLiveVersionID] = struct{}{}
-}
-
-// LiveVersionIDCleared returns if the "live_version_id" field was cleared in this mutation.
-func (m *Mutation) LiveVersionIDCleared() bool {
-	_, ok := m.clearedFields[FieldLiveVersionID]
-	return ok
-}
-
-// ResetLiveVersionID resets all changes to the "live_version_id" field.
-func (m *Mutation) ResetLiveVersionID() {
-	m.live_version = nil
-	delete(m.clearedFields, FieldLiveVersionID)
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (m *Mutation) SetDraftVersionID(i int64) {
-	m.draft_version = &i
-}
-
-// DraftVersionID returns the value of the "draft_version_id" field in the mutation.
-func (m *Mutation) DraftVersionID() (r int64, exists bool) {
-	v := m.draft_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (m *Mutation) ClearDraftVersionID() {
-	m.draft_version = nil
-	m.clearedFields[FieldDraftVersionID] = struct{}{}
-}
-
-// DraftVersionIDCleared returns if the "draft_version_id" field was cleared in this mutation.
-func (m *Mutation) DraftVersionIDCleared() bool {
-	_, ok := m.clearedFields[FieldDraftVersionID]
-	return ok
-}
-
-// ResetDraftVersionID resets all changes to the "draft_version_id" field.
-func (m *Mutation) ResetDraftVersionID() {
-	m.draft_version = nil
-	delete(m.clearedFields, FieldDraftVersionID)
 }
 
 // SetRevision sets the "revision" field.
@@ -397,60 +329,6 @@ func (m *Mutation) ResetVersions() {
 	m.removedversions = nil
 }
 
-// ClearLiveVersion clears the "live_version" edge to the RuleVersion entity.
-func (m *Mutation) ClearLiveVersion() {
-	m.clearedlive_version = true
-	m.clearedFields[FieldLiveVersionID] = struct{}{}
-}
-
-// LiveVersionCleared reports if the "live_version" edge to the RuleVersion entity was cleared.
-func (m *Mutation) LiveVersionCleared() bool {
-	return m.LiveVersionIDCleared() || m.clearedlive_version
-}
-
-// LiveVersionIDs returns the "live_version" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// LiveVersionID instead. It exists only for internal usage by the builders.
-func (m *Mutation) LiveVersionIDs() (ids []int64) {
-	if id := m.live_version; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetLiveVersion resets all changes to the "live_version" edge.
-func (m *Mutation) ResetLiveVersion() {
-	m.live_version = nil
-	m.clearedlive_version = false
-}
-
-// ClearDraftVersion clears the "draft_version" edge to the RuleVersion entity.
-func (m *Mutation) ClearDraftVersion() {
-	m.cleareddraft_version = true
-	m.clearedFields[FieldDraftVersionID] = struct{}{}
-}
-
-// DraftVersionCleared reports if the "draft_version" edge to the RuleVersion entity was cleared.
-func (m *Mutation) DraftVersionCleared() bool {
-	return m.DraftVersionIDCleared() || m.cleareddraft_version
-}
-
-// DraftVersionIDs returns the "draft_version" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// DraftVersionID instead. It exists only for internal usage by the builders.
-func (m *Mutation) DraftVersionIDs() (ids []int64) {
-	if id := m.draft_version; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetDraftVersion resets all changes to the "draft_version" edge.
-func (m *Mutation) ResetDraftVersion() {
-	m.draft_version = nil
-	m.cleareddraft_version = false
-}
-
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by ids.
 func (m *Mutation) AddFiringIDs(ids ...int64) {
 	if m.firings == nil {
@@ -539,7 +417,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -552,17 +430,11 @@ func (m *Mutation) Fields() []string {
 	if m.discarded_at != nil {
 		fields = append(fields, FieldDiscardedAt)
 	}
-	if m.status != nil {
-		fields = append(fields, FieldStatus)
+	if m.activity_state != nil {
+		fields = append(fields, FieldActivityState)
 	}
 	if m.activated_at != nil {
 		fields = append(fields, FieldActivatedAt)
-	}
-	if m.live_version != nil {
-		fields = append(fields, FieldLiveVersionID)
-	}
-	if m.draft_version != nil {
-		fields = append(fields, FieldDraftVersionID)
 	}
 	if m.revision != nil {
 		fields = append(fields, FieldRevision)
@@ -586,14 +458,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldDiscardedAt:
 		return m.DiscardedAt()
-	case FieldStatus:
-		return m.Status()
+	case FieldActivityState:
+		return m.ActivityState()
 	case FieldActivatedAt:
 		return m.ActivatedAt()
-	case FieldLiveVersionID:
-		return m.LiveVersionID()
-	case FieldDraftVersionID:
-		return m.DraftVersionID()
 	case FieldRevision:
 		return m.Revision()
 	case FieldName:
@@ -642,12 +510,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDiscardedAt(v)
 		return nil
-	case FieldStatus:
-		v, ok := value.(Status)
+	case FieldActivityState:
+		v, ok := value.(ActivityState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetActivityState(v)
 		return nil
 	case FieldActivatedAt:
 		v, ok := value.(time.Time)
@@ -655,20 +523,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetActivatedAt(v)
-		return nil
-	case FieldLiveVersionID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLiveVersionID(v)
-		return nil
-	case FieldDraftVersionID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDraftVersionID(v)
 		return nil
 	case FieldRevision:
 		v, ok := value.(int64)
@@ -735,12 +589,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldActivatedAt) {
 		fields = append(fields, FieldActivatedAt)
 	}
-	if m.FieldCleared(FieldLiveVersionID) {
-		fields = append(fields, FieldLiveVersionID)
-	}
-	if m.FieldCleared(FieldDraftVersionID) {
-		fields = append(fields, FieldDraftVersionID)
-	}
 	return fields
 }
 
@@ -760,12 +608,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldActivatedAt:
 		m.ClearActivatedAt()
-		return nil
-	case FieldLiveVersionID:
-		m.ClearLiveVersionID()
-		return nil
-	case FieldDraftVersionID:
-		m.ClearDraftVersionID()
 		return nil
 	}
 	return fmt.Errorf("unknown Rule nullable field %s", name)
@@ -787,17 +629,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDiscardedAt:
 		m.ResetDiscardedAt()
 		return nil
-	case FieldStatus:
-		m.ResetStatus()
+	case FieldActivityState:
+		m.ResetActivityState()
 		return nil
 	case FieldActivatedAt:
 		m.ResetActivatedAt()
-		return nil
-	case FieldLiveVersionID:
-		m.ResetLiveVersionID()
-		return nil
-	case FieldDraftVersionID:
-		m.ResetDraftVersionID()
 		return nil
 	case FieldRevision:
 		m.ResetRevision()
@@ -811,18 +647,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.versions != nil {
 		edges = append(edges, EdgeVersions)
-	}
-	if m.live_version != nil {
-		edges = append(edges, EdgeLiveVersion)
-	}
-	if m.draft_version != nil {
-		edges = append(edges, EdgeDraftVersion)
 	}
 	if m.firings != nil {
 		edges = append(edges, EdgeFirings)
@@ -844,14 +674,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeLiveVersion:
-		if id := m.live_version; id != nil {
-			return []ent.Value{*id}
-		}
-	case EdgeDraftVersion:
-		if id := m.draft_version; id != nil {
-			return []ent.Value{*id}
-		}
 	case EdgeFirings:
 		ids := make([]ent.Value, 0, len(m.firings))
 		for id := range m.firings {
@@ -864,7 +686,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.removedversions != nil {
 		edges = append(edges, EdgeVersions)
 	}
@@ -896,18 +718,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedversions {
 		edges = append(edges, EdgeVersions)
-	}
-	if m.clearedlive_version {
-		edges = append(edges, EdgeLiveVersion)
-	}
-	if m.cleareddraft_version {
-		edges = append(edges, EdgeDraftVersion)
 	}
 	if m.clearedfirings {
 		edges = append(edges, EdgeFirings)
@@ -923,10 +739,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeVersions:
 		return m.clearedversions
-	case EdgeLiveVersion:
-		return m.clearedlive_version
-	case EdgeDraftVersion:
-		return m.cleareddraft_version
 	case EdgeFirings:
 		return m.clearedfirings
 	}
@@ -939,12 +751,6 @@ func (m *Mutation) ClearEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ClearWorkspace()
-		return nil
-	case EdgeLiveVersion:
-		m.ClearLiveVersion()
-		return nil
-	case EdgeDraftVersion:
-		m.ClearDraftVersion()
 		return nil
 	}
 	return fmt.Errorf("unknown Rule unique edge %s", name)
@@ -959,12 +765,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeVersions:
 		m.ResetVersions()
-		return nil
-	case EdgeLiveVersion:
-		m.ResetLiveVersion()
-		return nil
-	case EdgeDraftVersion:
-		m.ResetDraftVersion()
 		return nil
 	case EdgeFirings:
 		m.ResetFirings()

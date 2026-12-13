@@ -15923,6 +15923,9 @@
           "automation.delete",
           "automation.archive",
           "automation.unarchive",
+          "automation.publish",
+          "automation.revert",
+          "automation.deactivate",
           "brand_kit.create",
           "brand_kit.update",
           "brand_kit.delete",
@@ -15957,6 +15960,9 @@
           "rule.update",
           "rule.delete",
           "rule.discard",
+          "rule.publish",
+          "rule.revert",
+          "rule.deactivate",
           "segment.create",
           "segment.update",
           "segment.delete",
@@ -16478,6 +16484,11 @@
         },
         "description": "The User an author is or acts for"
       },
+      "AutomationActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is\nthe live and draft of the automation, not this state."
+      },
       "AutomationCompletedWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -16791,7 +16802,7 @@
               {
                 "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
                 "name": "Welcome",
-                "status": "active",
+                "activityState": "active",
                 "live": {
                   "number": 1,
                   "trigger": {
@@ -17206,7 +17217,7 @@
         "required": [
           "id",
           "name",
-          "status",
+          "activityState",
           "live",
           "draft",
           "archivedAt",
@@ -17223,9 +17234,9 @@
             "type": "string",
             "description": "Automation name"
           },
-          "status": {
-            "$ref": "#/components/schemas/AutomationStatus",
-            "description": "Lifecycle status"
+          "activityState": {
+            "$ref": "#/components/schemas/AutomationActivityState",
+            "description": "Whether it acts: active enrolls Contacts, inactive enrolls nobody"
           },
           "live": {
             "anyOf": [
@@ -17278,7 +17289,7 @@
           {
             "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
             "name": "Welcome",
-            "status": "active",
+            "activityState": "active",
             "live": {
               "number": 1,
               "trigger": {
@@ -17463,11 +17474,6 @@
           }
         },
         "description": "How many entries into an automation were skipped, by reason"
-      },
-      "AutomationStatus": {
-        "type": "string",
-        "enum": ["active", "inactive"],
-        "description": "Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody"
       },
       "AutomationStep": {
         "type": "object",
@@ -31293,6 +31299,11 @@
         "enum": ["apply_tag", "remove_tag", "enroll_automation", "http"],
         "description": "Kind of Rule action"
       },
+      "RuleActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the\nlive and draft of the Rule, not this state."
+      },
       "RuleCondition": {
         "type": "object",
         "required": ["kind", "combinator", "entries"],
@@ -31679,7 +31690,7 @@
               {
                 "id": "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
                 "name": "Tag buyers",
-                "status": "active",
+                "activityState": "active",
                 "live": {
                   "number": 1,
                   "triggerEvents": ["order.completed"],
@@ -31789,7 +31800,7 @@
         "required": [
           "id",
           "name",
-          "status",
+          "activityState",
           "live",
           "draft",
           "activatedAt",
@@ -31807,9 +31818,9 @@
             "type": "string",
             "description": "Rule name"
           },
-          "status": {
-            "$ref": "#/components/schemas/RuleStatus",
-            "description": "Lifecycle status"
+          "activityState": {
+            "$ref": "#/components/schemas/RuleActivityState",
+            "description": "Whether it acts: active reacts to Events, inactive acts on nothing"
           },
           "live": {
             "anyOf": [
@@ -31873,7 +31884,7 @@
           {
             "id": "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
             "name": "Tag buyers",
-            "status": "active",
+            "activityState": "active",
             "live": {
               "number": 1,
               "triggerEvents": ["order.completed"],
@@ -31897,11 +31908,6 @@
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
-      },
-      "RuleStatus": {
-        "type": "string",
-        "enum": ["active", "inactive"],
-        "description": "Rule lifecycle status: active reacts to Events, inactive acts on nothing"
       },
       "RuleVersion": {
         "type": "object",

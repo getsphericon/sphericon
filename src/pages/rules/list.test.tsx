@@ -44,7 +44,7 @@ const WELCOME: SiteRuleResource = ruleRead({
   discardedAt: null,
   id: testId(1),
   name: 'Tag signups',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,
@@ -59,7 +59,7 @@ const LIVE: SiteRuleResource = ruleRead({
   ...WELCOME,
   id: testId(2),
   name: 'Untag churned',
-  status: 'active',
+  activityState: 'active',
   live: WELCOME.draft,
   draft: null,
 })
@@ -91,7 +91,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      listed = [{ ...WELCOME, status: 'active' }]
+      listed = [{ ...WELCOME, activityState: 'active' }]
       return HttpResponse.json({ ...WELCOME, status: 'active' })
     }),
   )

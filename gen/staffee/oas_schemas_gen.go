@@ -174,6 +174,9 @@ const (
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
 	AuditActionAutomationArchive           AuditAction = "automation.archive"
 	AuditActionAutomationUnarchive         AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish           AuditAction = "automation.publish"
+	AuditActionAutomationRevert            AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate        AuditAction = "automation.deactivate"
 	AuditActionBrandKitCreate              AuditAction = "brand_kit.create"
 	AuditActionBrandKitUpdate              AuditAction = "brand_kit.update"
 	AuditActionBrandKitDelete              AuditAction = "brand_kit.delete"
@@ -208,6 +211,9 @@ const (
 	AuditActionRuleUpdate                  AuditAction = "rule.update"
 	AuditActionRuleDelete                  AuditAction = "rule.delete"
 	AuditActionRuleDiscard                 AuditAction = "rule.discard"
+	AuditActionRulePublish                 AuditAction = "rule.publish"
+	AuditActionRuleRevert                  AuditAction = "rule.revert"
+	AuditActionRuleDeactivate              AuditAction = "rule.deactivate"
 	AuditActionSegmentCreate               AuditAction = "segment.create"
 	AuditActionSegmentUpdate               AuditAction = "segment.update"
 	AuditActionSegmentDelete               AuditAction = "segment.delete"
@@ -274,6 +280,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAutomationDelete,
 		AuditActionAutomationArchive,
 		AuditActionAutomationUnarchive,
+		AuditActionAutomationPublish,
+		AuditActionAutomationRevert,
+		AuditActionAutomationDeactivate,
 		AuditActionBrandKitCreate,
 		AuditActionBrandKitUpdate,
 		AuditActionBrandKitDelete,
@@ -308,6 +317,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionRuleUpdate,
 		AuditActionRuleDelete,
 		AuditActionRuleDiscard,
+		AuditActionRulePublish,
+		AuditActionRuleRevert,
+		AuditActionRuleDeactivate,
 		AuditActionSegmentCreate,
 		AuditActionSegmentUpdate,
 		AuditActionSegmentDelete,
@@ -418,6 +430,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionAutomationUnarchive:
 		return []byte(s), nil
+	case AuditActionAutomationPublish:
+		return []byte(s), nil
+	case AuditActionAutomationRevert:
+		return []byte(s), nil
+	case AuditActionAutomationDeactivate:
+		return []byte(s), nil
 	case AuditActionBrandKitCreate:
 		return []byte(s), nil
 	case AuditActionBrandKitUpdate:
@@ -485,6 +503,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionRuleDelete:
 		return []byte(s), nil
 	case AuditActionRuleDiscard:
+		return []byte(s), nil
+	case AuditActionRulePublish:
+		return []byte(s), nil
+	case AuditActionRuleRevert:
+		return []byte(s), nil
+	case AuditActionRuleDeactivate:
 		return []byte(s), nil
 	case AuditActionSegmentCreate:
 		return []byte(s), nil
@@ -659,6 +683,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionAutomationUnarchive:
 		*s = AuditActionAutomationUnarchive
 		return nil
+	case AuditActionAutomationPublish:
+		*s = AuditActionAutomationPublish
+		return nil
+	case AuditActionAutomationRevert:
+		*s = AuditActionAutomationRevert
+		return nil
+	case AuditActionAutomationDeactivate:
+		*s = AuditActionAutomationDeactivate
+		return nil
 	case AuditActionBrandKitCreate:
 		*s = AuditActionBrandKitCreate
 		return nil
@@ -760,6 +793,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionRuleDiscard:
 		*s = AuditActionRuleDiscard
+		return nil
+	case AuditActionRulePublish:
+		*s = AuditActionRulePublish
+		return nil
+	case AuditActionRuleRevert:
+		*s = AuditActionRuleRevert
+		return nil
+	case AuditActionRuleDeactivate:
+		*s = AuditActionRuleDeactivate
 		return nil
 	case AuditActionSegmentCreate:
 		*s = AuditActionSegmentCreate

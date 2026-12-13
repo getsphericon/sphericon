@@ -283,6 +283,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionAutomationArchive
 	case AuditActionAutomationUnarchive:
 		*s = AuditActionAutomationUnarchive
+	case AuditActionAutomationPublish:
+		*s = AuditActionAutomationPublish
+	case AuditActionAutomationRevert:
+		*s = AuditActionAutomationRevert
+	case AuditActionAutomationDeactivate:
+		*s = AuditActionAutomationDeactivate
 	case AuditActionBrandKitCreate:
 		*s = AuditActionBrandKitCreate
 	case AuditActionBrandKitUpdate:
@@ -351,6 +357,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionRuleDelete
 	case AuditActionRuleDiscard:
 		*s = AuditActionRuleDiscard
+	case AuditActionRulePublish:
+		*s = AuditActionRulePublish
+	case AuditActionRuleRevert:
+		*s = AuditActionRuleRevert
+	case AuditActionRuleDeactivate:
+		*s = AuditActionRuleDeactivate
 	case AuditActionSegmentCreate:
 		*s = AuditActionSegmentCreate
 	case AuditActionSegmentUpdate:

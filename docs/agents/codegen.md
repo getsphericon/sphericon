@@ -78,7 +78,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   out of its transaction (`TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens` commits on a real
   database to catch it, for the create, updates and deletes of the registry). The verbs of an
   entity's writes are `entgen.Verbs`, by its kind: the wrappers and the Versioned definitions'
-  pointers name a verb through the `verb` func, which fails the generation on one the entity has not
+  store name a verb through the `verb` func, which fails the generation on one the entity has not
   (`TestEachKindHasTheVerbsOfItsWrites`), and the registry's `AuditActions` lists them, which the
   contract's `AuditAction` enum must match.
 - **The manifest of kinds** (`ent/kinds.go`, `ent.Kinds`): per entity, its table and whether it is

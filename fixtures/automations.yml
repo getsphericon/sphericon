@@ -1,32 +1,29 @@
 # Workspace acme (id 1). Triggers deliberately avoid "contact.created" (used by the
 # jobs/automation tests' inline automations) so EvaluateTrigger never enrolls a test
 # contact into a fixture automation. The definition (Trigger, Integration, steps) lives in
-# automation_versions.yml (ADR 0049, ADR 0065). live_version_id and draft_version_id follow the
-# migration that moved the definitions: an active Automation, or one with Enrollments on its newest
-# version, has it live; otherwise the newest is the draft and the one before it (if any) is live.
+# automation_versions.yml (ADR 0049, ADR 0065), where each version's publication_state says which
+# is live and which the draft, following the migration that moved the definitions: an active
+# Automation, or one with Enrollments on its newest version, has it live; otherwise the newest is
+# the draft and the one before it (if any) is live.
 # The Welcome series (100) is active with a live version and a draft.
 - id: 100 # fixture: AutomationWelcomeSeries
   revision: 1
   name: Welcome series
-  status: active
-  live_version_id: 100
-  draft_version_id: 1001
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 20}}'
 - id: 101
   revision: 1
   name: Course completion congrats
-  status: active
-  live_version_id: 101
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 75}}'
   updated_at: '{{daysAgo 15}}'
 - id: 102 # fixture: AutomationWinBack
   revision: 1
   name: Win-back lapsed learners
-  status: inactive
-  draft_version_id: 102
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
@@ -34,8 +31,7 @@
 - id: 103 # fixture: AutomationHoldDemo
   revision: 1
   name: Hold demo
-  status: active
-  live_version_id: 103
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
@@ -43,8 +39,7 @@
 - id: 104 # fixture: AutomationTagOnEngagement
   revision: 1
   name: Tag on engagement
-  status: active
-  live_version_id: 104
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
@@ -53,8 +48,7 @@
 - id: 105 # fixture: AutomationNotifySlack
   revision: 1
   name: Notify Slack on signup
-  status: inactive
-  live_version_id: 105
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -63,8 +57,7 @@
 - id: 106 # fixture: AutomationOnboardingDrip
   revision: 1
   name: Onboarding drip
-  status: inactive
-  live_version_id: 1060
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 6}}'
@@ -72,9 +65,8 @@
 - id: 107 # fixture: AutomationArchived
   revision: 1
   name: Old referral nudge
-  status: inactive
+  activity_state: inactive
   archived_at: '{{daysAgo 8}}'
-  draft_version_id: 107
   workspace_id: 1
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 8}}'
@@ -83,8 +75,7 @@
 - id: 108 # fixture: AutomationPaymentRecovery
   revision: 1
   name: Payment recovery
-  status: active
-  live_version_id: 108
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -94,8 +85,7 @@
 - id: 15540 # fixture: AutomationRepeatPurchase
   revision: 1
   name: Repeat purchase
-  status: inactive
-  live_version_id: 15540
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -106,8 +96,7 @@
 - id: 15550 # fixture: AutomationOrderSeries
   revision: 1
   name: Order series
-  status: inactive
-  live_version_id: 15550
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -117,9 +106,8 @@
 - id: 1713 # fixture: AutomationBirthdayGreeting
   revision: 1
   name: Birthday greeting
-  status: active
+  activity_state: active
   activated_at: '{{daysAgo 3}}'
-  live_version_id: 1713
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -129,8 +117,7 @@
 - id: 1714 # fixture: AutomationRenewalNotice
   revision: 1
   name: Renewal notice
-  status: inactive
-  live_version_id: 1714
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -139,8 +126,7 @@
 - id: 900 # fixture: AutomationGlobex
   revision: 1
   name: Globex automation
-  status: inactive
-  live_version_id: 900
+  activity_state: inactive
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -149,8 +135,7 @@
 - id: 300 # fixture: AutomationInitech
   revision: 1
   name: Initech onboarding
-  status: active
-  live_version_id: 300
+  activity_state: active
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -159,8 +144,7 @@
 - id: 301 # fixture: AutomationInitechHTTP
   revision: 1
   name: Initech hook
-  status: active
-  live_version_id: 301
+  activity_state: active
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -170,9 +154,8 @@
 - id: 302 # fixture: AutomationInitechArchived
   revision: 1
   name: Initech retired drip
-  status: inactive
+  activity_state: inactive
   archived_at: '2026-01-03 00:00:00'
-  live_version_id: 302
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-03 00:00:00'
@@ -183,8 +166,7 @@
 - id: 5560 # fixture: AutomationJobsGreeting
   revision: 1
   name: Jobs greeting
-  status: active
-  live_version_id: 5560
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -192,8 +174,7 @@
 - id: 5561 # fixture: AutomationJobsSingleEmail
   revision: 1
   name: Jobs single email
-  status: active
-  live_version_id: 5561
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -201,8 +182,7 @@
 - id: 5562 # fixture: AutomationJobsWaitFirst
   revision: 1
   name: Jobs wait first
-  status: active
-  live_version_id: 5562
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -211,8 +191,7 @@
 - id: 5563 # fixture: AutomationJobsBranches
   revision: 1
   name: Jobs step outcomes
-  status: active
-  live_version_id: 55634
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -220,8 +199,7 @@
 - id: 5564 # fixture: AutomationJobsEditable
   revision: 1
   name: Jobs editable
-  status: active
-  live_version_id: 5564
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -229,8 +207,7 @@
 - id: 5565 # fixture: AutomationJobsSystemTag
   revision: 1
   name: Jobs system tag
-  status: active
-  live_version_id: 5565
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -238,8 +215,7 @@
 - id: 5566 # fixture: AutomationJobsGreetingInactive
   revision: 1
   name: Jobs greeting inactive
-  status: inactive
-  draft_version_id: 5566
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -250,8 +226,7 @@
 - id: 5567 # fixture: AutomationJobsTagWithExit
   revision: 1
   name: Jobs tag with exit
-  status: active
-  live_version_id: 5567
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -260,8 +235,7 @@
 - id: 5568 # fixture: AutomationJobsEmailsThenTag
   revision: 1
   name: Jobs emails then tag
-  status: active
-  live_version_id: 5568
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -270,8 +244,7 @@
 - id: 5590 # fixture: AutomationJobsEndsEarly
   revision: 1
   name: Jobs ends early
-  status: active
-  live_version_id: 5590
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -281,8 +254,7 @@
 - id: 5591 # fixture: AutomationJobsWaitUntil
   revision: 1
   name: Jobs wait until
-  status: active
-  live_version_id: 5591
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -292,8 +264,7 @@
 - id: 5592 # fixture: AutomationJobsWaitUntilDate
   revision: 1
   name: Jobs wait until a date
-  status: active
-  live_version_id: 5592
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -302,8 +273,7 @@
 - id: 5593 # fixture: AutomationJobsWaitUntilBirthday
   revision: 1
   name: Jobs wait until the birthday
-  status: active
-  live_version_id: 5593
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -313,8 +283,7 @@
 - id: 5570 # fixture: AutomationOnOpen
   revision: 1
   name: On open
-  status: active
-  live_version_id: 5570
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -323,48 +292,42 @@
 - id: 20001
   revision: 1
   name: 'Welcome series'
-  status: 'active'
-  live_version_id: 20001
+  activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 2400}}'
   updated_at: '{{hoursAgo 600}}'
 - id: 20002
   revision: 1
   name: 'Trial nudge: pricing questions'
-  status: 'active'
-  live_version_id: 20002
+  activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 1440}}'
   updated_at: '{{hoursAgo 360}}'
 - id: 20003
   revision: 1
   name: 'Course completion congrats'
-  status: 'active'
-  live_version_id: 20003
+  activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 1800}}'
   updated_at: '{{hoursAgo 432}}'
 - id: 20004
   revision: 1
   name: 'Win-back lapsed learners'
-  status: 'active'
-  live_version_id: 20004
+  activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 960}}'
   updated_at: '{{hoursAgo 240}}'
 - id: 20005
   revision: 1
   name: 'Tag engaged learners'
-  status: 'active'
-  live_version_id: 20005
+  activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 168}}'
 - id: 20006
   revision: 1
   name: 'Black Friday countdown'
-  status: 'inactive'
-  draft_version_id: 20006
+  activity_state: 'inactive'
   workspace_id: 20
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 24}}'
@@ -375,8 +338,7 @@
 - id: 6100 # fixture: AutomationGothamResults
   revision: 1
   name: Gotham results
-  status: inactive
-  live_version_id: 6100
+  activity_state: inactive
   workspace_id: 61
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -385,8 +347,7 @@
 - id: 5580 # fixture: AutomationHTTPExecution
   revision: 1
   name: HTTP execution
-  status: inactive
-  live_version_id: 5580
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -396,8 +357,7 @@
 - id: 5581 # fixture: AutomationHTTPBelowAWait
   revision: 1
   name: HTTP below a wait
-  status: inactive
-  live_version_id: 5581
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -407,8 +367,7 @@
 - id: 7310 # fixture: AutomationSealedDraft
   revision: 1
   name: Sealed draft
-  status: inactive
-  draft_version_id: 7310
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
@@ -421,8 +380,7 @@
 - id: 7500 # fixture: AutomationJobsTelegramHello
   revision: 1
   name: Jobs telegram hello
-  status: inactive
-  live_version_id: 7500
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -430,8 +388,7 @@
 - id: 7501 # fixture: AutomationJobsTelegramHelloAgain
   revision: 1
   name: Jobs telegram hello again
-  status: inactive
-  live_version_id: 7501
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -439,8 +396,7 @@
 - id: 7502 # fixture: AutomationJobsTelegramEscaped
   revision: 1
   name: Jobs telegram escaped
-  status: inactive
-  live_version_id: 7502
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -448,8 +404,7 @@
 - id: 7503 # fixture: AutomationJobsTelegramBetweenEmails
   revision: 1
   name: Jobs telegram between emails
-  status: inactive
-  live_version_id: 7503
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -457,8 +412,7 @@
 - id: 7504 # fixture: AutomationJobsTelegramPhoto
   revision: 1
   name: Jobs telegram photo
-  status: inactive
-  live_version_id: 7504
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -466,8 +420,7 @@
 - id: 7505 # fixture: AutomationJobsTelegramPreviewOff
   revision: 1
   name: Jobs telegram preview off
-  status: inactive
-  live_version_id: 7505
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -475,8 +428,7 @@
 - id: 7506 # fixture: AutomationJobsTelegramUnsubscribeLink
   revision: 1
   name: Jobs telegram unsubscribe link
-  status: inactive
-  live_version_id: 7506
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -484,8 +436,7 @@
 - id: 7507 # fixture: AutomationJobsTelegramWelcomeBack
   revision: 1
   name: Jobs telegram welcome back
-  status: inactive
-  live_version_id: 7507
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -493,8 +444,7 @@
 - id: 7508 # fixture: AutomationJobsTelegramStartTag
   revision: 1
   name: Jobs telegram start tag
-  status: inactive
-  live_version_id: 7508
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -502,8 +452,7 @@
 - id: 7509 # fixture: AutomationJobsTelegramStartTagJoin
   revision: 1
   name: Jobs telegram start tag join
-  status: inactive
-  live_version_id: 7509
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -511,8 +460,7 @@
 - id: 7510 # fixture: AutomationJobsTelegramNoTag
   revision: 1
   name: Jobs telegram no tag
-  status: inactive
-  live_version_id: 7510
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -520,8 +468,7 @@
 - id: 7511 # fixture: AutomationJobsTelegramLinkAndButton
   revision: 1
   name: Jobs telegram link and button
-  status: inactive
-  live_version_id: 7511
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -529,8 +476,7 @@
 - id: 7512 # fixture: AutomationJobsTelegramSameURL
   revision: 1
   name: Jobs telegram same url
-  status: inactive
-  live_version_id: 7512
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -538,8 +484,7 @@
 - id: 7513 # fixture: AutomationJobsTelegramOfferAndStop
   revision: 1
   name: Jobs telegram offer and stop
-  status: inactive
-  live_version_id: 7513
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -547,8 +492,7 @@
 - id: 7514 # fixture: AutomationJobsTelegramOffer
   revision: 1
   name: Jobs telegram offer
-  status: inactive
-  live_version_id: 7514
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -556,8 +500,7 @@
 - id: 7515 # fixture: AutomationJobsSMSHello
   revision: 1
   name: Jobs sms hello
-  status: inactive
-  live_version_id: 7515
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -565,8 +508,7 @@
 - id: 7516 # fixture: AutomationJobsSMSHelloAgain
   revision: 1
   name: Jobs sms hello again
-  status: inactive
-  live_version_id: 7516
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -574,8 +516,7 @@
 - id: 7517 # fixture: AutomationJobsSMSHelloThenTag
   revision: 1
   name: Jobs sms hello then tag
-  status: inactive
-  live_version_id: 7517
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -583,8 +524,7 @@
 - id: 7518 # fixture: AutomationJobsSMSRendered
   revision: 1
   name: Jobs sms rendered
-  status: inactive
-  live_version_id: 7518
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -592,8 +532,7 @@
 - id: 7519 # fixture: AutomationJobsSMSHiThenTag
   revision: 1
   name: Jobs sms hi then tag
-  status: inactive
-  live_version_id: 7519
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -601,8 +540,7 @@
 - id: 7520 # fixture: AutomationJobsSMSBetweenEmails
   revision: 1
   name: Jobs sms between emails
-  status: inactive
-  live_version_id: 7520
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -610,8 +548,7 @@
 - id: 7521 # fixture: AutomationJobsSMSStopLink
   revision: 1
   name: Jobs sms stop link
-  status: inactive
-  live_version_id: 7521
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -619,8 +556,7 @@
 - id: 7522 # fixture: AutomationJobsSMSFirstSecond
   revision: 1
   name: Jobs sms first second
-  status: inactive
-  live_version_id: 7522
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -628,8 +564,7 @@
 - id: 7523 # fixture: AutomationJobsSMSCart
   revision: 1
   name: Jobs sms cart
-  status: inactive
-  live_version_id: 7523
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -637,8 +572,7 @@
 - id: 7524 # fixture: AutomationJobsSMSCartUntracked
   revision: 1
   name: Jobs sms cart untracked
-  status: inactive
-  live_version_id: 7524
+  activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -648,8 +582,7 @@
 - id: 7400 # fixture: AutomationMeridianWelcome
   revision: 1
   name: Meridian welcome
-  status: active
-  live_version_id: 7400
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -657,8 +590,7 @@
 - id: 7401 # fixture: AutomationMeridianViaRelay
   revision: 1
   name: Meridian relay welcome
-  status: active
-  live_version_id: 7401
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -667,37 +599,29 @@
 - id: 7402 # fixture: AutomationMeridianDraftOnly
   revision: 1
   name: Meridian draft only
-  status: active
-  live_version_id: 7402
-  draft_version_id: 7403
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7403 # fixture: AutomationMeridianNoEmail
   revision: 1
   name: Meridian HTTP and Tags
-  status: active
-  live_version_id: 7404
-  draft_version_id: 7405
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7404 # fixture: AutomationMeridianInactive
   revision: 1
   name: Meridian inactive
-  status: inactive
-  live_version_id: 7406
-  draft_version_id: 7407
+  activity_state: inactive
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7405 # fixture: AutomationMeridianArchived
   revision: 1
   name: Meridian archived
-  status: active
+  activity_state: active
   archived_at: '{{daysAgo 1}}'
-  live_version_id: 7408
-  draft_version_id: 7409
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -705,8 +629,7 @@
 - id: 7406 # fixture: AutomationMeridianEnrolled
   revision: 1
   name: Meridian enrolled
-  status: inactive
-  live_version_id: 7410
+  activity_state: inactive
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -714,8 +637,7 @@
 - id: 7407 # fixture: AutomationMeridianEmpty
   revision: 1
   name: Meridian empty
-  status: active
-  live_version_id: 7411
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -723,8 +645,7 @@
 - id: 7408 # fixture: AutomationMeridianStopped
   revision: 1
   name: Meridian stopped relay
-  status: active
-  live_version_id: 7412
+  activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -736,8 +657,7 @@
 - id: 7420 # fixture: AutomationOnContactTagged
   revision: 1
   name: On contact tagged
-  status: active
-  live_version_id: 7420
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -745,8 +665,7 @@
 - id: 7421 # fixture: AutomationOnMarketingConfirmed
   revision: 1
   name: On marketing confirmed
-  status: active
-  live_version_id: 7421
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -754,8 +673,7 @@
 - id: 7422 # fixture: AutomationOnSmsReceived
   revision: 1
   name: On text received
-  status: active
-  live_version_id: 7422
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -763,8 +681,7 @@
 - id: 7423 # fixture: AutomationOnSmsClicked
   revision: 1
   name: On text link clicked
-  status: active
-  live_version_id: 7423
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -772,8 +689,7 @@
 - id: 7424 # fixture: AutomationOnSmsUndelivered
   revision: 1
   name: On text undelivered
-  status: active
-  live_version_id: 7424
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -781,8 +697,7 @@
 - id: 7425 # fixture: AutomationOnTelegramReceived
   revision: 1
   name: On Telegram message
-  status: active
-  live_version_id: 7425
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -790,8 +705,7 @@
 - id: 7426 # fixture: AutomationOnTelegramClicked
   revision: 1
   name: On Telegram button clicked
-  status: active
-  live_version_id: 7426
+  activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -800,16 +714,14 @@
 - id: 7200 # fixture: AutomationEmporiumRevenue
   revision: 1
   name: Emporium revenue
-  status: inactive
-  live_version_id: 7200
+  activity_state: inactive
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7201 # fixture: AutomationEmporiumClicks
   revision: 1
   name: Emporium clicks
-  status: inactive
-  live_version_id: 7201
+  activity_state: inactive
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -818,24 +730,21 @@
 - id: 7700 # fixture: AutomationDuffDraft
   revision: 1
   name: List probe Alpha
-  status: inactive
-  draft_version_id: 7700
+  activity_state: inactive
   workspace_id: 94
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 7701 # fixture: AutomationDuffActive
   revision: 1
   name: List probe Beta
-  status: active
-  live_version_id: 7701
+  activity_state: active
   workspace_id: 94
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 - id: 7702 # fixture: AutomationDuffInactive
   revision: 1
   name: List probe Gamma
-  status: inactive
-  live_version_id: 7702
+  activity_state: inactive
   workspace_id: 94
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
@@ -846,40 +755,35 @@
 - id: 7650 # fixture: AutomationQuahogHookSigned
   revision: 1
   name: Hook with the email
-  status: inactive
-  live_version_id: 7650
+  activity_state: inactive
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 7651 # fixture: AutomationQuahogHookEvent
   revision: 1
   name: Hook with the Event
-  status: inactive
-  live_version_id: 7651
+  activity_state: inactive
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 7652 # fixture: AutomationQuahogHookUnsigned
   revision: 1
   name: Hook unsigned
-  status: inactive
-  live_version_id: 7652
+  activity_state: inactive
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 7653 # fixture: AutomationQuahogHook
   revision: 1
   name: Hook
-  status: inactive
-  live_version_id: 7653
+  activity_state: inactive
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 7654 # fixture: AutomationQuahogHookNumber
   revision: 1
   name: Hook with a number
-  status: inactive
-  live_version_id: 7654
+  activity_state: inactive
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
@@ -887,8 +791,7 @@
 - id: 7740 # fixture: AutomationLacunaOnSmsUndelivered
   revision: 1
   name: On text undelivered
-  status: active
-  live_version_id: 7740
+  activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -897,16 +800,14 @@
 - id: 7742 # fixture: AutomationLacunaSmsCart
   revision: 1
   name: Text the cart
-  status: active
-  live_version_id: 7742
+  activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 7743 # fixture: AutomationLacunaSmsCartUntracked
   revision: 1
   name: Text the cart untracked
-  status: active
-  live_version_id: 7743
+  activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -916,9 +817,7 @@
 - id: 7744 # fixture: AutomationLacunaSmsCartRevised
   revision: 1
   name: Text the cart, revised
-  status: active
-  live_version_id: 7744
-  draft_version_id: 7745
+  activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -928,48 +827,42 @@
 - id: 9900 # fixture: AutomationHalcyonOnSignal
   revision: 1
   name: On agent signal
-  status: active
-  live_version_id: 9900
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 9901 # fixture: AutomationHalcyonOnTagged
   revision: 1
   name: On contact tagged
-  status: active
-  live_version_id: 9901
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 9902 # fixture: AutomationHalcyonOnFieldChanged
   revision: 1
   name: On contact field changed
-  status: active
-  live_version_id: 9902
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 9903 # fixture: AutomationHalcyonOnCreated
   revision: 1
   name: On contact created
-  status: active
-  live_version_id: 9903
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 9904 # fixture: AutomationHalcyonCourse
   revision: 1
   name: Course
-  status: active
-  live_version_id: 9904
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 9905 # fixture: AutomationHalcyonOnConfirmed
   revision: 1
   name: On marketing confirmed
-  status: active
-  live_version_id: 9905
+  activity_state: active
   workspace_id: 99
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -979,64 +872,56 @@
 - id: 15530 # fixture: AutomationOuroborosUntagRing
   revision: 1
   name: Untag ring on tag
-  status: active
-  live_version_id: 15530
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15531 # fixture: AutomationOuroborosTagRing
   revision: 1
   name: Tag ring on untag
-  status: active
-  live_version_id: 15531
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15532 # fixture: AutomationOuroborosWaitThenUntagRing
   revision: 1
   name: Wait, then untag ring on tag
-  status: active
-  live_version_id: 15532
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15533 # fixture: AutomationOuroborosSelfTagger
   revision: 1
   name: Tag self on tag
-  status: active
-  live_version_id: 15533
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15534 # fixture: AutomationOuroborosStarter
   revision: 1
   name: Start
-  status: active
-  live_version_id: 15534
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15535 # fixture: AutomationOuroborosOnCompleted
   revision: 1
   name: On a completion
-  status: active
-  live_version_id: 15535
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15536 # fixture: AutomationOuroborosOnClick
   revision: 1
   name: On a click
-  status: active
-  live_version_id: 15536
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 - id: 15537 # fixture: AutomationOuroborosGoal
   revision: 1
   name: Goal
-  status: active
-  live_version_id: 15537
+  activity_state: active
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
@@ -1045,16 +930,14 @@
 - id: 22001
   revision: 1
   name: Workshop signup reminder
-  status: inactive
-  draft_version_id: 22001
+  activity_state: inactive
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
 - id: 22002
   revision: 1
   name: Welcome to the study club
-  status: inactive
-  draft_version_id: 22002
+  activity_state: inactive
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
   updated_at: '{{hoursAgo 12}}'
@@ -1062,8 +945,7 @@
 - id: 15560 # fixture: AutomationLedger
   revision: 1
   name: Ledger welcome
-  status: inactive
-  live_version_id: 15560
+  activity_state: inactive
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1071,8 +953,7 @@
 - id: 2232 # fixture: AutomationVantageWelcome
   revision: 1
   name: Welcome
-  status: active
-  live_version_id: 2232
+  activity_state: active
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1080,8 +961,7 @@
 - id: 2233 # fixture: AutomationVantageSplitEmail
   revision: 1
   name: Split welcome
-  status: active
-  live_version_id: 2233
+  activity_state: active
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1089,16 +969,14 @@
 - id: 5550 # fixture: AutomationLumonMatrix
   revision: 1
   name: Matrix welcome
-  status: inactive
-  draft_version_id: 5550
+  activity_state: inactive
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 5551 # fixture: AutomationTyrellMatrix
   revision: 1
   name: Matrix welcome
-  status: inactive
-  draft_version_id: 5551
+  activity_state: inactive
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1107,8 +985,7 @@
 - id: 25001
   revision: 1
   name: Spring workshop follow-up
-  status: inactive
-  draft_version_id: 25001
+  activity_state: inactive
   archived_at: '{{daysAgo 4}}'
   workspace_id: 20
   created_at: '{{daysAgo 8}}'

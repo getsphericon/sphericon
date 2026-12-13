@@ -9,20 +9,20 @@ const (
 )
 
 const (
-	TypeEntity       = "entity"
-	TypeClient       = "client"
-	TypeQuery        = "query"
-	TypeCreate       = "create"
-	TypeUpdate       = "update"
-	TypeDelete       = "delete"
-	TypeUpsert       = "upsert"
-	TypeWrapper      = "wrapper"
-	TypeScopedCreate = "scoped create"
-	TypeScopedUpdate = "scoped update"
-	TypeScopedDelete = "scoped delete"
-	TypeScopedUpsert = "scoped upsert"
-	TypePointers     = "pointers"
-	TypeOther        = "other"
+	TypeEntity         = "entity"
+	TypeClient         = "client"
+	TypeQuery          = "query"
+	TypeCreate         = "create"
+	TypeUpdate         = "update"
+	TypeDelete         = "delete"
+	TypeUpsert         = "upsert"
+	TypeWrapper        = "wrapper"
+	TypeScopedCreate   = "scoped create"
+	TypeScopedUpdate   = "scoped update"
+	TypeScopedDelete   = "scoped delete"
+	TypeScopedUpsert   = "scoped upsert"
+	TypeVersionedStore = "versioned_store"
+	TypeOther          = "other"
 )
 
 // The types ent generates and the reads and writes their methods start.

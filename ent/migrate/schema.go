@@ -227,12 +227,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "inactive"},
+		{Name: "activity_state", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "inactive"},
 		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "live_version_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "draft_version_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// AutomationsTable holds the schema information for the "automations" table.
@@ -242,39 +240,17 @@ var (
 		PrimaryKey: []*schema.Column{AutomationsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "automations_automation_versions_live_version",
-				Columns:    []*schema.Column{AutomationsColumns[8]},
-				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "automations_automation_versions_draft_version",
-				Columns:    []*schema.Column{AutomationsColumns[9]},
-				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
 				Symbol:     "automations_workspaces_automations",
-				Columns:    []*schema.Column{AutomationsColumns[10]},
+				Columns:    []*schema.Column{AutomationsColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "automation_workspace_id_live_version_id",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[8]},
-			},
-			{
-				Name:    "automation_workspace_id_draft_version_id",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[9]},
-			},
-			{
 				Name:    "automation_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[1], AutomationsColumns[0]},
+				Columns: []*schema.Column{AutomationsColumns[8], AutomationsColumns[1], AutomationsColumns[0]},
 			},
 		},
 	}
@@ -686,6 +662,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "version", Type: field.TypeInt},
+		{Name: "publication_state", Type: field.TypeEnum, Enums: []string{"draft", "live", "superseded"}, Default: "draft"},
 		{Name: "steps", Type: field.TypeJSON},
 		{Name: "trigger_action", Type: field.TypeString},
 		{Name: "trigger_filter", Type: field.TypeJSON, Nullable: true},
@@ -706,13 +683,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_versions_automations_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[13]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[14]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_versions_workspaces_automation_versions",
-				Columns:    []*schema.Column{AutomationVersionsColumns[14]},
+				Columns:    []*schema.Column{AutomationVersionsColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -721,19 +698,38 @@ var (
 			{
 				Name:    "automation_versions_workspace_id_automation_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationVersionsColumns[14], AutomationVersionsColumns[13], AutomationVersionsColumns[3]},
+				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14], AutomationVersionsColumns[3]},
 			},
 			{
-				Name:    "automationversion_workspace_id_trigger_action",
+				Name:    "automation_versions_one_live",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'live'",
+				},
+			},
+			{
+				Name:    "automation_versions_one_draft",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'draft'",
+				},
+			},
+			{
+				Name:    "automation_versions_live_trigger_action",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[14], AutomationVersionsColumns[5]},
+				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'live'",
+				},
 			},
 			{
 				Name:    "automation_versions_date_trigger",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationVersionsColumns[14], AutomationVersionsColumns[13]},
+				Columns: []*schema.Column{AutomationVersionsColumns[15], AutomationVersionsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "trigger_date IS NOT NULL",
+					Where: "publication_state = 'live' AND trigger_date IS NOT NULL",
 				},
 			},
 		},
@@ -3641,12 +3637,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "inactive"},
+		{Name: "activity_state", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "inactive"},
 		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
-		{Name: "live_version_id", Type: field.TypeInt64, Nullable: true},
-		{Name: "draft_version_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// RulesTable holds the schema information for the "rules" table.
@@ -3656,39 +3650,17 @@ var (
 		PrimaryKey: []*schema.Column{RulesColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "rules_rule_versions_live_version",
-				Columns:    []*schema.Column{RulesColumns[8]},
-				RefColumns: []*schema.Column{RuleVersionsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "rules_rule_versions_draft_version",
-				Columns:    []*schema.Column{RulesColumns[9]},
-				RefColumns: []*schema.Column{RuleVersionsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
 				Symbol:     "rules_workspaces_rules",
-				Columns:    []*schema.Column{RulesColumns[10]},
+				Columns:    []*schema.Column{RulesColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "rule_workspace_id_live_version_id",
-				Unique:  false,
-				Columns: []*schema.Column{RulesColumns[10], RulesColumns[8]},
-			},
-			{
-				Name:    "rule_workspace_id_draft_version_id",
-				Unique:  false,
-				Columns: []*schema.Column{RulesColumns[10], RulesColumns[9]},
-			},
-			{
 				Name:    "rule_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{RulesColumns[10], RulesColumns[1], RulesColumns[0]},
+				Columns: []*schema.Column{RulesColumns[8], RulesColumns[1], RulesColumns[0]},
 			},
 		},
 	}
@@ -3846,6 +3818,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "version", Type: field.TypeInt},
+		{Name: "publication_state", Type: field.TypeEnum, Enums: []string{"draft", "live", "superseded"}, Default: "draft"},
 		{Name: "condition", Type: field.TypeJSON, Default: "{\"kind\":\"group\",\"combinator\":\"and\",\"entries\":[]}"},
 		{Name: "actions", Type: field.TypeJSON, Default: "[]"},
 		{Name: "rule_id", Type: field.TypeInt64},
@@ -3859,13 +3832,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "rule_versions_rules_versions",
-				Columns:    []*schema.Column{RuleVersionsColumns[6]},
+				Columns:    []*schema.Column{RuleVersionsColumns[7]},
 				RefColumns: []*schema.Column{RulesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "rule_versions_workspaces_rule_versions",
-				Columns:    []*schema.Column{RuleVersionsColumns[7]},
+				Columns:    []*schema.Column{RuleVersionsColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3874,7 +3847,23 @@ var (
 			{
 				Name:    "rule_versions_workspace_id_rule_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{RuleVersionsColumns[7], RuleVersionsColumns[6], RuleVersionsColumns[3]},
+				Columns: []*schema.Column{RuleVersionsColumns[8], RuleVersionsColumns[7], RuleVersionsColumns[3]},
+			},
+			{
+				Name:    "rule_versions_one_live",
+				Unique:  true,
+				Columns: []*schema.Column{RuleVersionsColumns[8], RuleVersionsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'live'",
+				},
+			},
+			{
+				Name:    "rule_versions_one_draft",
+				Unique:  true,
+				Columns: []*schema.Column{RuleVersionsColumns[8], RuleVersionsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "publication_state = 'draft'",
+				},
 			},
 		},
 	}
@@ -5335,9 +5324,7 @@ func init() {
 	AuthAttemptsTable.Annotation = &entsql.Annotation{
 		Table: "auth_attempts",
 	}
-	AutomationsTable.ForeignKeys[0].RefTable = AutomationVersionsTable
-	AutomationsTable.ForeignKeys[1].RefTable = AutomationVersionsTable
-	AutomationsTable.ForeignKeys[2].RefTable = WorkspacesTable
+	AutomationsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AutomationsTable.Annotation = &entsql.Annotation{
 		Table: "automations",
 	}
@@ -5673,9 +5660,7 @@ func init() {
 	RecoveryCodesTable.Annotation = &entsql.Annotation{
 		Table: "recovery_codes",
 	}
-	RulesTable.ForeignKeys[0].RefTable = RuleVersionsTable
-	RulesTable.ForeignKeys[1].RefTable = RuleVersionsTable
-	RulesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	RulesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	RulesTable.Annotation = &entsql.Annotation{
 		Table: "rules",
 	}

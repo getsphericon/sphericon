@@ -60,7 +60,7 @@ export function AutomationActionsMenu({
   }
   return (
     <ResourceActionsChevron label={label}>
-      {automation.status === 'active' ? (
+      {automation.activityState === 'active' ? (
         <Menu.Item
           leftSection={<IconPlayerPause size={16} />}
           disabled={deactivate.isPending}

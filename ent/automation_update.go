@@ -73,16 +73,16 @@ func (_u *AutomationUpdate) ClearArchivedAt() *AutomationUpdate {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *AutomationUpdate) SetStatus(v automation.Status) *AutomationUpdate {
-	_u.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_u *AutomationUpdate) SetActivityState(v automation.ActivityState) *AutomationUpdate {
+	_u.mutation.SetActivityState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableStatus(v *automation.Status) *AutomationUpdate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_u *AutomationUpdate) SetNillableActivityState(v *automation.ActivityState) *AutomationUpdate {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetActivityState(*v)
 	}
 	return _u
 }
@@ -104,46 +104,6 @@ func (_u *AutomationUpdate) SetNillableActivatedAt(v *time.Time) *AutomationUpda
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (_u *AutomationUpdate) ClearActivatedAt() *AutomationUpdate {
 	_u.mutation.ClearActivatedAt()
-	return _u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_u *AutomationUpdate) SetLiveVersionID(v int64) *AutomationUpdate {
-	_u.mutation.SetLiveVersionID(v)
-	return _u
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableLiveVersionID(v *int64) *AutomationUpdate {
-	if v != nil {
-		_u.SetLiveVersionID(*v)
-	}
-	return _u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (_u *AutomationUpdate) ClearLiveVersionID() *AutomationUpdate {
-	_u.mutation.ClearLiveVersionID()
-	return _u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_u *AutomationUpdate) SetDraftVersionID(v int64) *AutomationUpdate {
-	_u.mutation.SetDraftVersionID(v)
-	return _u
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_u *AutomationUpdate) SetNillableDraftVersionID(v *int64) *AutomationUpdate {
-	if v != nil {
-		_u.SetDraftVersionID(*v)
-	}
-	return _u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (_u *AutomationUpdate) ClearDraftVersionID() *AutomationUpdate {
-	_u.mutation.ClearDraftVersionID()
 	return _u
 }
 
@@ -200,16 +160,6 @@ func (_u *AutomationUpdate) AddVersions(v ...*AutomationVersion) *AutomationUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddVersionIDs(ids...)
-}
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdate) SetLiveVersion(v *AutomationVersion) *AutomationUpdate {
-	return _u.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdate) SetDraftVersion(v *AutomationVersion) *AutomationUpdate {
-	return _u.SetDraftVersionID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -278,18 +228,6 @@ func (_u *AutomationUpdate) RemoveVersions(v ...*AutomationVersion) *AutomationU
 	return _u.RemoveVersionIDs(ids...)
 }
 
-// ClearLiveVersion clears the "live_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdate) ClearLiveVersion() *AutomationUpdate {
-	_u.mutation.ClearLiveVersion()
-	return _u
-}
-
-// ClearDraftVersion clears the "draft_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdate) ClearDraftVersion() *AutomationUpdate {
-	_u.mutation.ClearDraftVersion()
-	return _u
-}
-
 // ClearRuns clears all "runs" edges to the AutomationRun entity.
 func (_u *AutomationUpdate) ClearRuns() *AutomationUpdate {
 	_u.mutation.ClearRuns()
@@ -355,9 +293,9 @@ func (_u *AutomationUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := automation.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Automation.status": %w`, err)}
+	if v, ok := _u.mutation.ActivityState(); ok {
+		if err := automation.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Automation.activity_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Revision(); ok {
@@ -403,8 +341,8 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.ArchivedAtCleared() {
 		_spec.ClearField(automation.FieldArchivedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(automation.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ActivityState(); ok {
+		_spec.SetField(automation.FieldActivityState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ActivatedAt(); ok {
 		_spec.SetField(automation.FieldActivatedAt, field.TypeTime, value)
@@ -485,64 +423,6 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Inverse: false,
 			Table:   automation.VersionsTable,
 			Columns: []string{automation.VersionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.LiveVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.LiveVersionTable,
-			Columns: []string{automation.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.LiveVersionTable,
-			Columns: []string{automation.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DraftVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.DraftVersionTable,
-			Columns: []string{automation.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.DraftVersionTable,
-			Columns: []string{automation.DraftVersionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
@@ -689,16 +569,16 @@ func (_u *AutomationUpdateOne) ClearArchivedAt() *AutomationUpdateOne {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *AutomationUpdateOne) SetStatus(v automation.Status) *AutomationUpdateOne {
-	_u.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_u *AutomationUpdateOne) SetActivityState(v automation.ActivityState) *AutomationUpdateOne {
+	_u.mutation.SetActivityState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableStatus(v *automation.Status) *AutomationUpdateOne {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_u *AutomationUpdateOne) SetNillableActivityState(v *automation.ActivityState) *AutomationUpdateOne {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetActivityState(*v)
 	}
 	return _u
 }
@@ -720,46 +600,6 @@ func (_u *AutomationUpdateOne) SetNillableActivatedAt(v *time.Time) *AutomationU
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (_u *AutomationUpdateOne) ClearActivatedAt() *AutomationUpdateOne {
 	_u.mutation.ClearActivatedAt()
-	return _u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_u *AutomationUpdateOne) SetLiveVersionID(v int64) *AutomationUpdateOne {
-	_u.mutation.SetLiveVersionID(v)
-	return _u
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableLiveVersionID(v *int64) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetLiveVersionID(*v)
-	}
-	return _u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (_u *AutomationUpdateOne) ClearLiveVersionID() *AutomationUpdateOne {
-	_u.mutation.ClearLiveVersionID()
-	return _u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_u *AutomationUpdateOne) SetDraftVersionID(v int64) *AutomationUpdateOne {
-	_u.mutation.SetDraftVersionID(v)
-	return _u
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_u *AutomationUpdateOne) SetNillableDraftVersionID(v *int64) *AutomationUpdateOne {
-	if v != nil {
-		_u.SetDraftVersionID(*v)
-	}
-	return _u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (_u *AutomationUpdateOne) ClearDraftVersionID() *AutomationUpdateOne {
-	_u.mutation.ClearDraftVersionID()
 	return _u
 }
 
@@ -816,16 +656,6 @@ func (_u *AutomationUpdateOne) AddVersions(v ...*AutomationVersion) *AutomationU
 		ids[i] = v[i].ID
 	}
 	return _u.AddVersionIDs(ids...)
-}
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdateOne) SetLiveVersion(v *AutomationVersion) *AutomationUpdateOne {
-	return _u.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdateOne) SetDraftVersion(v *AutomationVersion) *AutomationUpdateOne {
-	return _u.SetDraftVersionID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -892,18 +722,6 @@ func (_u *AutomationUpdateOne) RemoveVersions(v ...*AutomationVersion) *Automati
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVersionIDs(ids...)
-}
-
-// ClearLiveVersion clears the "live_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdateOne) ClearLiveVersion() *AutomationUpdateOne {
-	_u.mutation.ClearLiveVersion()
-	return _u
-}
-
-// ClearDraftVersion clears the "draft_version" edge to the AutomationVersion entity.
-func (_u *AutomationUpdateOne) ClearDraftVersion() *AutomationUpdateOne {
-	_u.mutation.ClearDraftVersion()
-	return _u
 }
 
 // ClearRuns clears all "runs" edges to the AutomationRun entity.
@@ -984,9 +802,9 @@ func (_u *AutomationUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := automation.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Automation.status": %w`, err)}
+	if v, ok := _u.mutation.ActivityState(); ok {
+		if err := automation.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Automation.activity_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Revision(); ok {
@@ -1049,8 +867,8 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 	if _u.mutation.ArchivedAtCleared() {
 		_spec.ClearField(automation.FieldArchivedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(automation.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ActivityState(); ok {
+		_spec.SetField(automation.FieldActivityState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ActivatedAt(); ok {
 		_spec.SetField(automation.FieldActivatedAt, field.TypeTime, value)
@@ -1131,64 +949,6 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 			Inverse: false,
 			Table:   automation.VersionsTable,
 			Columns: []string{automation.VersionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.LiveVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.LiveVersionTable,
-			Columns: []string{automation.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.LiveVersionTable,
-			Columns: []string{automation.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DraftVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.DraftVersionTable,
-			Columns: []string{automation.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.DraftVersionTable,
-			Columns: []string{automation.DraftVersionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),

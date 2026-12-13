@@ -80,16 +80,6 @@ func ActivatedAt(v time.Time) predicate.Rule {
 	return predicate.Rule(sql.FieldEQ(FieldActivatedAt, v))
 }
 
-// LiveVersionID applies equality check predicate on the "live_version_id" field. It's identical to LiveVersionIDEQ.
-func LiveVersionID(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldLiveVersionID, v))
-}
-
-// DraftVersionID applies equality check predicate on the "draft_version_id" field. It's identical to DraftVersionIDEQ.
-func DraftVersionID(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldDraftVersionID, v))
-}
-
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
 func Revision(v int64) predicate.Rule {
 	return predicate.Rule(sql.FieldEQ(FieldRevision, v))
@@ -250,24 +240,24 @@ func DiscardedAtNotNil() predicate.Rule {
 	return predicate.Rule(sql.FieldNotNull(FieldDiscardedAt))
 }
 
-// StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v Status) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldStatus, v))
+// ActivityStateEQ applies the EQ predicate on the "activity_state" field.
+func ActivityStateEQ(v ActivityState) predicate.Rule {
+	return predicate.Rule(sql.FieldEQ(FieldActivityState, v))
 }
 
-// StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v Status) predicate.Rule {
-	return predicate.Rule(sql.FieldNEQ(FieldStatus, v))
+// ActivityStateNEQ applies the NEQ predicate on the "activity_state" field.
+func ActivityStateNEQ(v ActivityState) predicate.Rule {
+	return predicate.Rule(sql.FieldNEQ(FieldActivityState, v))
 }
 
-// StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...Status) predicate.Rule {
-	return predicate.Rule(sql.FieldIn(FieldStatus, vs...))
+// ActivityStateIn applies the In predicate on the "activity_state" field.
+func ActivityStateIn(vs ...ActivityState) predicate.Rule {
+	return predicate.Rule(sql.FieldIn(FieldActivityState, vs...))
 }
 
-// StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...Status) predicate.Rule {
-	return predicate.Rule(sql.FieldNotIn(FieldStatus, vs...))
+// ActivityStateNotIn applies the NotIn predicate on the "activity_state" field.
+func ActivityStateNotIn(vs ...ActivityState) predicate.Rule {
+	return predicate.Rule(sql.FieldNotIn(FieldActivityState, vs...))
 }
 
 // ActivatedAtEQ applies the EQ predicate on the "activated_at" field.
@@ -318,66 +308,6 @@ func ActivatedAtIsNil() predicate.Rule {
 // ActivatedAtNotNil applies the NotNil predicate on the "activated_at" field.
 func ActivatedAtNotNil() predicate.Rule {
 	return predicate.Rule(sql.FieldNotNull(FieldActivatedAt))
-}
-
-// LiveVersionIDEQ applies the EQ predicate on the "live_version_id" field.
-func LiveVersionIDEQ(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldLiveVersionID, v))
-}
-
-// LiveVersionIDNEQ applies the NEQ predicate on the "live_version_id" field.
-func LiveVersionIDNEQ(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldNEQ(FieldLiveVersionID, v))
-}
-
-// LiveVersionIDIn applies the In predicate on the "live_version_id" field.
-func LiveVersionIDIn(vs ...int64) predicate.Rule {
-	return predicate.Rule(sql.FieldIn(FieldLiveVersionID, vs...))
-}
-
-// LiveVersionIDNotIn applies the NotIn predicate on the "live_version_id" field.
-func LiveVersionIDNotIn(vs ...int64) predicate.Rule {
-	return predicate.Rule(sql.FieldNotIn(FieldLiveVersionID, vs...))
-}
-
-// LiveVersionIDIsNil applies the IsNil predicate on the "live_version_id" field.
-func LiveVersionIDIsNil() predicate.Rule {
-	return predicate.Rule(sql.FieldIsNull(FieldLiveVersionID))
-}
-
-// LiveVersionIDNotNil applies the NotNil predicate on the "live_version_id" field.
-func LiveVersionIDNotNil() predicate.Rule {
-	return predicate.Rule(sql.FieldNotNull(FieldLiveVersionID))
-}
-
-// DraftVersionIDEQ applies the EQ predicate on the "draft_version_id" field.
-func DraftVersionIDEQ(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldEQ(FieldDraftVersionID, v))
-}
-
-// DraftVersionIDNEQ applies the NEQ predicate on the "draft_version_id" field.
-func DraftVersionIDNEQ(v int64) predicate.Rule {
-	return predicate.Rule(sql.FieldNEQ(FieldDraftVersionID, v))
-}
-
-// DraftVersionIDIn applies the In predicate on the "draft_version_id" field.
-func DraftVersionIDIn(vs ...int64) predicate.Rule {
-	return predicate.Rule(sql.FieldIn(FieldDraftVersionID, vs...))
-}
-
-// DraftVersionIDNotIn applies the NotIn predicate on the "draft_version_id" field.
-func DraftVersionIDNotIn(vs ...int64) predicate.Rule {
-	return predicate.Rule(sql.FieldNotIn(FieldDraftVersionID, vs...))
-}
-
-// DraftVersionIDIsNil applies the IsNil predicate on the "draft_version_id" field.
-func DraftVersionIDIsNil() predicate.Rule {
-	return predicate.Rule(sql.FieldIsNull(FieldDraftVersionID))
-}
-
-// DraftVersionIDNotNil applies the NotNil predicate on the "draft_version_id" field.
-func DraftVersionIDNotNil() predicate.Rule {
-	return predicate.Rule(sql.FieldNotNull(FieldDraftVersionID))
 }
 
 // RevisionEQ applies the EQ predicate on the "revision" field.
@@ -531,52 +461,6 @@ func HasVersionsWith(preds ...predicate.RuleVersion) predicate.Rule {
 	})
 }
 
-// HasLiveVersion applies the HasEdge predicate on the "live_version" edge.
-func HasLiveVersion() predicate.Rule {
-	return predicate.Rule(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, LiveVersionTable, LiveVersionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasLiveVersionWith applies the HasEdge predicate on the "live_version" edge with a given conditions (other predicates).
-func HasLiveVersionWith(preds ...predicate.RuleVersion) predicate.Rule {
-	return predicate.Rule(func(s *sql.Selector) {
-		step := newLiveVersionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasDraftVersion applies the HasEdge predicate on the "draft_version" edge.
-func HasDraftVersion() predicate.Rule {
-	return predicate.Rule(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, DraftVersionTable, DraftVersionColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasDraftVersionWith applies the HasEdge predicate on the "draft_version" edge with a given conditions (other predicates).
-func HasDraftVersionWith(preds ...predicate.RuleVersion) predicate.Rule {
-	return predicate.Rule(func(s *sql.Selector) {
-		step := newDraftVersionStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasFirings applies the HasEdge predicate on the "firings" edge.
 func HasFirings() predicate.Rule {
 	return predicate.Rule(func(s *sql.Selector) {
@@ -614,3 +498,31 @@ func Or(predicates ...predicate.Rule) predicate.Rule {
 func Not(p predicate.Rule) predicate.Rule {
 	return predicate.Rule(sql.NotPredicates(p))
 }
+
+// HasLiveVersion reports whether the Rule has a live version.
+func HasLiveVersion() predicate.Rule {
+	return HasVersionsWith(predicate.RuleVersion(sql.FieldEQ("publication_state", "live")))
+}
+
+// HasLiveVersionWith reports whether the Rule's live version meets preds.
+func HasLiveVersionWith(preds ...predicate.RuleVersion) predicate.Rule {
+	return HasVersionsWith(append(preds, predicate.RuleVersion(sql.FieldEQ("publication_state", "live")))...)
+}
+
+// HasDraftVersion reports whether the Rule has a draft.
+func HasDraftVersion() predicate.Rule {
+	return HasVersionsWith(predicate.RuleVersion(sql.FieldEQ("publication_state", "draft")))
+}
+
+// HasDraftVersionWith reports whether the Rule's draft meets preds.
+func HasDraftVersionWith(preds ...predicate.RuleVersion) predicate.Rule {
+	return HasVersionsWith(append(preds, predicate.RuleVersion(sql.FieldEQ("publication_state", "draft")))...)
+}
+
+// ReadsOf_<function> names the entities the helpers above read besides the Rule.
+const (
+	ReadsOf_HasLiveVersion      = "RuleVersion"
+	ReadsOf_HasLiveVersionWith  = "RuleVersion"
+	ReadsOf_HasDraftVersion     = "RuleVersion"
+	ReadsOf_HasDraftVersionWith = "RuleVersion"
+)

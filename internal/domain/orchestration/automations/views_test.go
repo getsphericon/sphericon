@@ -64,7 +64,7 @@ func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testi
 
 	// The save gives each step its id: a step is told apart by the Integration it sends through.
 	through := map[automationstep.ID]int64{}
-	for _, st := range automationstep.All(got.Automation.Edges.DraftVersion.Steps) {
+	for _, st := range automationstep.All(got.Automation.DraftVersion().Steps) {
 		through[st.ID] = *st.Payload.(automationstep.Email).IntegrationID
 	}
 	senders := map[int64][]string{}

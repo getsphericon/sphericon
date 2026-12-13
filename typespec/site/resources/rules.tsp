@@ -163,8 +163,8 @@ model SiteRuleResource {
 
   ...SiteRuleFieldsAsIs;
 
-  /** Lifecycle status */
-  status: RuleStatus;
+  /** Whether it acts: active reacts to Events, inactive acts on nothing */
+  activityState: RuleActivityState;
 
   /** What the Rule does now; null until it is first published */
   live: SiteRuleVersion | null;

@@ -51,6 +51,18 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the activityState property value. Whether it acts: active reacts to Events, inactive acts on nothing
+     * @return RuleActivityState|null
+    */
+    public function getActivityState(): ?RuleActivityState {
+        $val = $this->getBackingStore()->get('activityState');
+        if (is_null($val) || $val instanceof RuleActivityState) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'activityState'");
+    }
+
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return array<string, mixed>|null
     */
@@ -115,6 +127,7 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'activatedAt' => fn(ParseNode $n) => $o->setActivatedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'activityState' => fn(ParseNode $n) => $o->setActivityState($n->getEnumValue(RuleActivityState::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'draft' => fn(ParseNode $n) => $o->setDraft($n->getObjectValue([RuleVersion::class, 'createFromDiscriminatorValue'])),
@@ -122,7 +135,6 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
             'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([RuleVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'status' => fn(ParseNode $n) => $o->setStatus($n->getEnumValue(RuleStatus::class)),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -176,18 +188,6 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the status property value. Lifecycle status
-     * @return RuleStatus|null
-    */
-    public function getStatus(): ?RuleStatus {
-        $val = $this->getBackingStore()->get('status');
-        if (is_null($val) || $val instanceof RuleStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'status'");
-    }
-
-    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return DateTime|null
     */
@@ -205,6 +205,7 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('activatedAt', $this->getActivatedAt());
+        $writer->writeEnumValue('activityState', $this->getActivityState());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeObjectValue('draft', $this->getDraft());
@@ -212,7 +213,6 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('live', $this->getLive());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeEnumValue('status', $this->getStatus());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -223,6 +223,14 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setActivatedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('activatedAt', $value);
+    }
+
+    /**
+     * Sets the activityState property value. Whether it acts: active reacts to Events, inactive acts on nothing
+     * @param RuleActivityState|null $value Value to set for the activityState property.
+    */
+    public function setActivityState(?RuleActivityState $value): void {
+        $this->getBackingStore()->set('activityState', $value);
     }
 
     /**
@@ -295,14 +303,6 @@ class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
-    }
-
-    /**
-     * Sets the status property value. Lifecycle status
-     * @param RuleStatus|null $value Value to set for the status property.
-    */
-    public function setStatus(?RuleStatus $value): void {
-        $this->getBackingStore()->set('status', $value);
     }
 
     /**

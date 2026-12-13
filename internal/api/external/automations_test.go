@@ -43,7 +43,7 @@ func TestExternalAutomationsRead(t *testing.T) {
 	a, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome series", a.Response.Name)
-	assert.Equal(t, externalapi.AutomationStatusActive, a.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, a.Response.ActivityState)
 	live, draft := a.Response.Live.Value, a.Response.Draft.Value
 	liveTypes := stepTypes(live.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum, externalapi.EmailStepAutomationStepSum}, liveTypes)
@@ -85,7 +85,7 @@ func TestExternalAutomationsCreateUpdateDelete(t *testing.T) {
 		),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, a.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateInactive, a.Response.ActivityState)
 	assert.True(t, a.Response.Live.Null, "nothing is live until it is published")
 	createdTypes := stepTypes(a.Response.Draft.Value.Steps.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.ApplyTagStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, createdTypes)
@@ -131,15 +131,15 @@ func TestExternalAutomationsPublishNeedsThePublishScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	still, err := authoring.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, still.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateInactive, still.Response.ActivityState)
 
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
 	on, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusActive, on.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, on.Response.ActivityState)
 	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusActive, read.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, read.Response.ActivityState)
 
 	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(999999), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, int64(999999)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -159,5 +159,5 @@ func TestExternalAutomationsDeactivateNeedsOnlyTheWriteScope(t *testing.T) {
 	authoring := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 	off, err := authoring.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.AutomationStatusInactive, off.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateInactive, off.Response.ActivityState)
 }

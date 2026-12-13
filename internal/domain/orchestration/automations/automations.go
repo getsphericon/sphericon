@@ -1028,7 +1028,7 @@ type UpdateInput struct {
 
 // withVersions loads the live version and the draft of the Automations a query returns.
 func withVersions(q *ent.AutomationQuery) *ent.AutomationQuery {
-	return q.WithLiveVersion().WithDraftVersion()
+	return q.WithLiveAndDraftVersions()
 }
 
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
@@ -1092,7 +1092,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // there is no draft. The live version is never rewritten: the first edit above it creates the
 // draft, the next ones rewrite the draft in place. A definition equal to the draft's (or, with no
 // draft, the live version's) stores nothing. An edit of the Trigger, exit or goal events checks
-// each matcher (validateEvents); they may share an action. The status is untouched. An archived Automation is read-only: ErrArchived.
+// each matcher (validateEvents); they may share an action. The activity state is untouched. An archived Automation is read-only: ErrArchived.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Automation, error) {
 	name, err := validation.NameOpt(in.Name)
 	if err != nil {
@@ -1137,7 +1137,7 @@ type definition struct {
 type versioned struct{ m *Module }
 
 func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Automation, ent.AutomationVersion] {
-	return s.Automation().Pointers()
+	return s.Automation().VersionedStore()
 }
 
 // Merge lays the edit over the base version (nil for a new Automation) and validates what it
@@ -1530,7 +1530,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 // whenever a run reaches such a step. A draft sends nothing until it is published.
 func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Automation, error) {
 	active, err := s.Automation().Query().
-		Where(automation.StatusEQ(automation.StatusActive), automation.HasLiveVersion()).
+		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.HasLiveVersion()).
 		WithLiveVersion().
 		Order(ent.Asc(automation.FieldID)).
 		All(ctx)
@@ -1539,7 +1539,7 @@ func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Autom
 	}
 	senders := active[:0]
 	for _, a := range active {
-		if len(sendSteps(a.Edges.LiveVersion)) > 0 {
+		if len(sendSteps(a.LiveVersion())) > 0 {
 			senders = append(senders, a)
 		}
 	}

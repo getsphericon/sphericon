@@ -1,6 +1,6 @@
 from enum import Enum
 
-class AutomationStatus(str, Enum):
+class AutomationActivityState(str, Enum):
     Active = "active",
     Inactive = "inactive",
 

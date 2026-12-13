@@ -47,7 +47,7 @@ func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	sourceHolds := holdreason.Source()
 	var cannot []Unsendable
 	for _, a := range senders {
-		steps := sendSteps(a.Edges.LiveVersion)
+		steps := sendSteps(a.LiveVersion())
 		for i := range steps {
 			st := &steps[i]
 			key := choice{st.Channel(), lo.FromPtr(st.Step.Integration())}
