@@ -2779,3 +2779,11 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# EmporiumWithdrawn: the Automation whose email the Contact clicked (orderrecording attribution_test.go).
+- id: 1040000 # fixture: AutomationEmporiumWithdrawn
+  revision: 1
+  name: Emporium withdrawn clicks
+  activity_state: inactive
+  workspace_id: 1040000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

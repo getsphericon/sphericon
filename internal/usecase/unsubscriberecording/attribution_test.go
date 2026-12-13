@@ -30,14 +30,12 @@ import (
 func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	erased := env.Unscoped.Erasure.GetX(ctx, fixtures.AcmeOldErasureID)
 	target := linktarget.Unsubscribe{
-		Channel: channels.Email, Source: sendingsource.Everything(), Destination: fixtures.ContactErasableEmail,
-		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
+		Channel: channels.Email, Source: sendingsource.Everything(), Destination: "erased-7001@acme.test",
+		WorkspaceID: fixtures.AcmeID, ContactID: *erased.ContactID,
 	}
-	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
-	// test writes: the Contact erasure is the operation under test: the link after it must record an unlinked opt-out
-	require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](target.ContactID)}))
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 
 	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)

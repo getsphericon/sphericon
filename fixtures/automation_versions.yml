@@ -3474,3 +3474,13 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# EmporiumWithdrawn: the version of its Automation (orderrecording attribution_test.go).
+- id: 1040000 # fixture: AutomationEmporiumWithdrawnVersion
+  automation_id: 1040000
+  trigger_action: emporium_withdrawn_trigger
+  version: 1
+  publication_state: live
+  steps: '{"id":"4d1c52f7-87f5-5f23-8d0a-0f6c7b1b4a10","steps":[{"id":"7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21","type":"wait","seconds":86400}]}'
+  workspace_id: 1040000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

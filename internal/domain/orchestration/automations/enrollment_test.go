@@ -117,11 +117,8 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	runID := int64(fixtures.AutomationRunWelcomeWaitingLaterID)
+	runID := int64(fixtures.AutomationRunWelcomeExitedID)
 	waiting, err := s.AutomationRun().Get(ctx, runID)
-	require.NoError(t, err)
-	// test writes: the exit is the step under test: a later step of the enrollment must leave it exited
-	_, err = env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, waiting.ContactID)
 	require.NoError(t, err)
 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, s, runID, lo.FromPtr(waiting.CurrentStepID)))

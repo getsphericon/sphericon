@@ -44,3 +44,35 @@
   integration_id: 985001
   sending_domain_id: 985000
   workspace_id: 985000
+# EnvelopeBroken: what the last check read of each: SES rejects the mail of the first and falls back to its own domain for
+# the second (needsattentionreport envelopes_test.go).
+- id: 1040001 # fixture: SendingDomainEnvelopeOfBrokenReject
+  sending_domain_id: 1040001
+  integration_id: 1040001
+  state: custom
+  mail_from_domain: bounce.mail.brokenreject.test
+  mail_from_status: failed
+  mail_from_on_mx_failure: reject
+  record_host: bounce.mail.brokenreject.test
+  mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
+  mail_from_mx_status: found
+  mail_from_spf_status: found
+  checked_at: '{{daysAgo 1}}'
+  workspace_id: 1040001
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1040002 # fixture: SendingDomainEnvelopeOfBrokenFallback
+  sending_domain_id: 1040002
+  integration_id: 1040001
+  state: custom
+  mail_from_domain: bounce.mail.brokenfallback.test
+  mail_from_status: failed
+  mail_from_on_mx_failure: fall_back
+  record_host: bounce.mail.brokenfallback.test
+  mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
+  mail_from_mx_status: found
+  mail_from_spf_status: found
+  checked_at: '{{daysAgo 1}}'
+  workspace_id: 1040001
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 1}}'

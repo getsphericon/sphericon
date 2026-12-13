@@ -8777,3 +8777,40 @@
   workspace_id: 1010000
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 1}}'
+# EmporiumWithdrawn: the Contact's Broadcast email, whose tracking was withdrawn, and the Automation's email
+# (orderrecording attribution_test.go).
+- id: 1040000 # fixture: OutboundEmporiumWithdrawnBroadcast
+  kind: broadcast
+  idempotency_key: 'broadcast:revenue:1040000'
+  channel: email
+  destination: 'withdrawn@emporiumwithdrawn.test'
+  contact_id: 1040000
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  tracking_withdrawn_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 40}}'
+  claimed_at: '{{daysAgo 40}}'
+  broadcast_id: 1040000
+  workspace_id: 1040000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1040001 # fixture: OutboundEmporiumWithdrawnAutomation
+  kind: automation
+  idempotency_key: 'automation:revenue:1040001'
+  channel: email
+  destination: 'withdrawn@emporiumwithdrawn.test'
+  contact_id: 1040000
+  sending_source: automation
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 5}}'
+  claimed_at: '{{daysAgo 5}}'
+  delivered_at: '{{daysAgo 5}}'
+  automation_id: 1040000
+  automation_version_id: 1040000
+  automation_version_number: 1
+  automation_step_id: '7a3b8f10-3a6f-5c0e-9b5e-2f4d9a1c6e21'
+  workspace_id: 1040000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
