@@ -2,6 +2,9 @@ name: CI
 
 on:
   pull_request:
+    # ready_for_review: the release pull request is opened as a draft, and its full run starts when it
+    # is marked ready (see the changes job).
+    types: [opened, synchronize, reopened, ready_for_review]
   # A pull request only restores caches saved on its own branch or on the default one, and it
   # saves none (.github/actions/go-cache): a run on main is what seeds the caches for every pull request.
   push:
@@ -24,15 +27,21 @@ jobs:
   # Which suites a run needs, so that nothing runs twice for the same code. A pull request runs what
   # its files touch: the Go suites (lint-go, test, test-e2e) skip a change that touches only the
   # frontend or the docs, and the frontend suite skips one that touches only Go or the docs. A file in
-  # neither list (the contract, the workflows, mise, anything new) runs both. A push to main runs
-  # only the jobs that save a cache the pull requests read (every Go one, the SDKs): the frontend
-  # suite keeps none, and a merged pull request already ran it on the same tree. The release pull
-  # request runs everything: it is the gate before a release, the one run that also covers what was
-  # pushed to main directly. lint, arch and checks run on every change: they guard both sides and the
-  # contract between them. A filter that keeps a file is a file outside the paths listed after it:
-  # each changed file is tested against every pattern (predicate-quantifier: every). The server SDKs
-  # are built from their committed sources alone (the checks job proves those match the contract),
-  # so the sdks job runs only for a change to them or to the tools that build them.
+  # neither list (the contract, the workflows, mise, anything new) runs both. arch runs when either
+  # side changed; lint and checks run on every change: they guard both sides, the contract between
+  # them and the docs. A filter that keeps a file is a file outside the paths listed after it: each
+  # changed file is tested against every pattern (predicate-quantifier: every). The server SDKs are
+  # built from their committed sources alone (the checks job proves those match the contract), so
+  # the sdks job runs only for a change to them or to the tools that build them.
+  #
+  # A push to main is filtered the same way against the commit before the push. Its Go suites run
+  # to save the caches every pull request reads, so a push that changes no Go side (the docs) runs
+  # none. The frontend suite keeps no cache: it runs on main only for a push that came through no
+  # pull request, the one run that tests a frontend change pushed to main directly.
+  #
+  # The release pull request (release-please, opened as a draft) changes CHANGELOG.md and the
+  # manifest after every push to main, whose own run tested the same tree: as a draft it runs lint
+  # alone. Marked ready for review, it runs everything once, as the gate before a release.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -40,14 +49,52 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      backend: ${{ github.event_name != 'pull_request' || github.head_ref == 'release-please--branches--main' || steps.filter.outputs.backend == 'true' }}
-      frontend: ${{ github.event_name == 'pull_request' && (github.head_ref == 'release-please--branches--main' || steps.filter.outputs.frontend == 'true') }}
-      sdks: ${{ github.event_name != 'pull_request' || github.head_ref == 'release-please--branches--main' || steps.sdks.outputs.sdks == 'true' }}
+      backend: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
+      frontend: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.frontend == 'true' && (github.event_name == 'pull_request' || steps.origin.outputs.direct == 'true')) }}
+      code: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')) }}
+      sdks: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.sdks.outputs.sdks == 'true') }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
 
     steps:
+      # The release pull request's run: none of the suites as a draft, every one once it is ready.
+      - name: Read the release pull request's state
+        id: release
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          if [ "$HEAD_REF" = release-please--branches--main ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            if [ "$DRAFT" != true ]; then
+              echo "full=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      # On a push the filters below read git: they compare HEAD with the commit before the push.
+      - name: Checkout repository
+        if: github.event_name == 'push'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # A squash merge is a commit of its pull request; a commit pushed to main directly has none.
+      - name: Find whether the push came through a pull request
+        id: origin
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          merged=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length')
+          if [ "$merged" -eq 0 ]; then
+            echo "direct=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Find a change to the logic the mutation job covers
         id: mutation
         if: github.event_name == 'pull_request'
@@ -61,7 +108,6 @@ jobs:
       # A step of its own: the filter below needs every pattern to match, this one any.
       - name: Find a change to the server SDKs
         id: sdks
-        if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
@@ -74,7 +120,6 @@ jobs:
 
       - name: Find the changed sides
         id: filter
-        if: github.event_name == 'pull_request'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           predicate-quantifier: every
@@ -245,6 +290,8 @@ jobs:
   # Package boundaries (easement.yml). Its indexers, scip-go and scip-typescript, type-check both
   # code bases: on the lint runner they compete with golangci-lint and tsc for the same cores.
   arch:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # easement needs scip-go on PATH even when every index is cached.
@@ -308,6 +355,9 @@ jobs:
 
   # The short checks, each a few seconds of work after a setup that used to be repeated per job.
   checks:
+    # Not on the draft release pull request: its CHANGELOG.md and manifest change nothing checks reads.
+    if: >-
+      github.head_ref != 'release-please--branches--main' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
