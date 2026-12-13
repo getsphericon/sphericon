@@ -91,7 +91,7 @@ func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 	ctx := t.Context()
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
-	// test writes: the send gives Bea the unsubscribe link naming the Broadcast: the test follows it and asserts the opt-out counts once
+	// test writes: the send signs the unsubscribe token into Bea's text, naming the Broadcast and her message: only a send mints a token the link follows, so the text is not a fixture; the test then follows it and asserts the opt-out counts once
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 	token := unsubscribeLink(t, env, fixtures.ContactLacunaBeaPhone)

@@ -8882,3 +8882,80 @@
   workspace_id: 1000420
   created_at: '{{hoursAgo 3}}'
   updated_at: '{{hoursAgo 2}}'
+# Lacuna: the texts of BroadcastLacunaSmsDelivery that Twilio accepted, by Ada, Bea, Cyd and Dot, with no report yet.
+- id: 1010000 # fixture: OutboundLacunaSmsDeliveryAda
+  kind: broadcast
+  idempotency_key: 'broadcast:1010000'
+  channel: sms
+  destination: '+16175557740'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001010000'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  tracked: true
+  broadcast_id: 1010000
+  integration_id: 7740
+  broadcast_recipient_id: 1010000
+  contact_id: 7740
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010001 # fixture: OutboundLacunaSmsDeliveryBea
+  kind: broadcast
+  idempotency_key: 'broadcast:1010001'
+  channel: sms
+  destination: '+16175557741'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001010001'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  tracked: true
+  broadcast_id: 1010000
+  integration_id: 7740
+  broadcast_recipient_id: 1010001
+  contact_id: 7741
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010002 # fixture: OutboundLacunaSmsDeliveryCyd
+  kind: broadcast
+  idempotency_key: 'broadcast:1010002'
+  channel: sms
+  destination: '+16175557742'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001010002'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  tracked: true
+  broadcast_id: 1010000
+  integration_id: 7740
+  broadcast_recipient_id: 1010002
+  contact_id: 7742
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010003 # fixture: OutboundLacunaSmsDeliveryDot
+  kind: broadcast
+  idempotency_key: 'broadcast:1010003'
+  channel: sms
+  destination: '+16175557743'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001010003'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  tracked: true
+  broadcast_id: 1010000
+  integration_id: 7740
+  broadcast_recipient_id: 1010003
+  contact_id: 7743
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

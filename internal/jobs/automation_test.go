@@ -67,7 +67,7 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	// test writes: the step execution is what the callers assert: each reads the Enrollment and the queue the step leaves
+	// test writes: the step execution is the engine step under test in every caller: each reads the Enrollment, the Step record and the queue the step leaves
 	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
@@ -119,7 +119,7 @@ func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string
 func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
 	trigger := triggerOf(t, env, automationID)
-	// test writes: the Automation's own trigger Event is the entry the callers assert: the Enrollment it begins is what they then step
+	// test writes: the Automation's own trigger Event is the entry the callers check, as the trigger job hands it: it begins the Enrollment whose due moment, Step records or queue they assert, or which they then step, so it is not a fixture row
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	return enrollmentOf(t, env, automationID, contactID)
 }

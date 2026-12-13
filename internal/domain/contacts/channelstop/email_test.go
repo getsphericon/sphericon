@@ -16,11 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -96,29 +94,23 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 }
 
 // An email opt-out older than the address's later return changes nothing (ADR 0154): no opt-out
-// stands to read back, and the Contact's history records it as changing nothing.
+// stands to read back, and the Contact's history records it as changing nothing. Fixture:
+// ContactInitechReturned was opted out of everything on 6 January 2026 and returned by a double
+// opt-in link on 7 January.
 func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	initech := env.DB.Scoped(fixtures.InitechID)
 	stops := testhelper.Module[*channelstop.Module](env)
-	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
-	stop := func(at time.Time) error {
-		_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-			Destination: fixtures.ContactAliceEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
-		})
-		return err
-	}
-	require.NoError(t, stop(left))
-	// test writes: following the double opt-in link is the step under test: an opt-out older than it changes nothing
-	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
-		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
+	left := time.Date(2026, 1, 6, 0, 0, 0, 0, time.UTC)
 
-	err := stop(left.Add(time.Hour))
+	_, err := stops.EmailUnsubscribe(ctx, initech, channelstop.HandStop{
+		Destination: fixtures.ContactInitechReturnedEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left.Add(time.Hour),
+	})
 
 	require.True(t, ent.IsNotFound(err), "no opt-out stands: %v", err)
 	history := env.Unscoped.Event.Query().Where(
-		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
+		event.ContactID(fixtures.ContactInitechReturnedID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(ctx)
 	observations := lo.Map(history, eventProperties)
 	assert.Equal(t, []map[string]any{{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}}, observations)

@@ -675,3 +675,13 @@
   workspace_id: 998000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Initech: ContactInitechLeft's opt-out of everything by a one-click request, whose time the stamp keeps.
+- id: 1010000 # fixture: UnsubscribeInitechLeft
+  channel: email
+  destination: lee@initech.test
+  sending_source: everything
+  via: one_click
+  contact_id: 1010002
+  workspace_id: 3
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

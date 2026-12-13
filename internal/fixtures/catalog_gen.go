@@ -3437,6 +3437,10 @@ const (
 	BroadcastJtTelegramSentID = 919800
 	// BroadcastJtTelegramSentName is from fixtures/broadcasts.
 	BroadcastJtTelegramSentName = "Weekly tips"
+	// BroadcastLacunaSmsDeliveryID is from fixtures/broadcasts.
+	BroadcastLacunaSmsDeliveryID = 1010000
+	// BroadcastLacunaSmsDeliveryName is from fixtures/broadcasts.
+	BroadcastLacunaSmsDeliveryName = "Lacuna SMS delivered"
 	// BroadcastLacunaSmsGreetingID is from fixtures/broadcasts.
 	BroadcastLacunaSmsGreetingID = 7901
 	// BroadcastLacunaSmsGreetingName is from fixtures/broadcasts.
@@ -3845,6 +3849,14 @@ const (
 	BroadcastRecipientFrozenPendingID = 902000
 	// BroadcastRecipientJlTgBobBobID is from fixtures/broadcast_recipients.
 	BroadcastRecipientJlTgBobBobID = 922101
+	// BroadcastRecipientLacunaSmsDeliveryAdaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLacunaSmsDeliveryAdaID = 1010000
+	// BroadcastRecipientLacunaSmsDeliveryBeaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLacunaSmsDeliveryBeaID = 1010001
+	// BroadcastRecipientLacunaSmsDeliveryCydID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLacunaSmsDeliveryCydID = 1010002
+	// BroadcastRecipientLacunaSmsDeliveryDotID is from fixtures/broadcast_recipients.
+	BroadcastRecipientLacunaSmsDeliveryDotID = 1010003
 	// BroadcastRecipientParkedAliceID is from fixtures/broadcast_recipients.
 	BroadcastRecipientParkedAliceID = 5710
 	// BroadcastRecipientParkedBobID is from fixtures/broadcast_recipients.
@@ -4333,6 +4345,10 @@ const (
 	ConfirmationImportedConsentTessDestination = "+14155559960"
 	// ConfirmationImportedConsentTessID is from fixtures/confirmations.
 	ConfirmationImportedConsentTessID = 995021
+	// ConfirmationInitechReturnedDestination is from fixtures/confirmations.
+	ConfirmationInitechReturnedDestination = "ron@initech.test"
+	// ConfirmationInitechReturnedID is from fixtures/confirmations.
+	ConfirmationInitechReturnedID = 1010000
 	// ConfirmationJcCapTessDestination is from fixtures/confirmations.
 	ConfirmationJcCapTessDestination = "+14155550930"
 	// ConfirmationJcCapTessID is from fixtures/confirmations.
@@ -5063,6 +5079,18 @@ const (
 	ContactInPeakCyEmail = "cy@inpeak.test"
 	// ContactInPeakCyID is from fixtures/contacts.
 	ContactInPeakCyID = 987003
+	// ContactInitechLeftEmail is from fixtures/contacts.
+	ContactInitechLeftEmail = "lee@initech.test"
+	// ContactInitechLeftID is from fixtures/contacts.
+	ContactInitechLeftID = 1010002
+	// ContactInitechRaeEmail is from fixtures/contacts.
+	ContactInitechRaeEmail = "Rae@Initech.example"
+	// ContactInitechRaeID is from fixtures/contacts.
+	ContactInitechRaeID = 1010000
+	// ContactInitechReturnedEmail is from fixtures/contacts.
+	ContactInitechReturnedEmail = "ron@initech.test"
+	// ContactInitechReturnedID is from fixtures/contacts.
+	ContactInitechReturnedID = 1010003
 	// ContactJbMovedTexterID is from fixtures/contacts.
 	ContactJbMovedTexterID = 915210
 	// ContactJbMovedTexterPhone is from fixtures/contacts.
@@ -5143,6 +5171,10 @@ const (
 	ContactJcSmsDotID = 928024
 	// ContactJcSmsDotPhone is from fixtures/contacts.
 	ContactJcSmsDotPhone = "+16175559824"
+	// ContactJcSmsLouID is from fixtures/contacts.
+	ContactJcSmsLouID = 1010001
+	// ContactJcSmsLouPhone is from fixtures/contacts.
+	ContactJcSmsLouPhone = "+14155550177"
 	// ContactJcSmsTessEmail is from fixtures/contacts.
 	ContactJcSmsTessEmail = "tess@jcsms.example.com"
 	// ContactJcSmsTessID is from fixtures/contacts.
@@ -7269,6 +7301,12 @@ const (
 	EventJcSmsContactlessConfirmedID = 928021
 	// EventJcSmsContactlessConfirmedPhone is from fixtures/events.
 	EventJcSmsContactlessConfirmedPhone = "+14155550177"
+	// EventJcSmsContactlessStartedAction is from fixtures/events.
+	EventJcSmsContactlessStartedAction = "sms.confirmed"
+	// EventJcSmsContactlessStartedID is from fixtures/events.
+	EventJcSmsContactlessStartedID = 1010000
+	// EventJcSmsContactlessStartedPhone is from fixtures/events.
+	EventJcSmsContactlessStartedPhone = "+14155550177"
 	// EventJcSmsTessConfirmedAction is from fixtures/events.
 	EventJcSmsTessConfirmedAction = "sms.confirmed"
 	// EventJcSmsTessConfirmedID is from fixtures/events.
@@ -11687,6 +11725,22 @@ const (
 	OutboundEmporiumTelegramClickDestination = "9007219"
 	// OutboundEmporiumTelegramClickID is from fixtures/outbound_messages.
 	OutboundEmporiumTelegramClickID = 7249
+	// OutboundLacunaSmsDeliveryAdaDestination is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryAdaDestination = "+16175557740"
+	// OutboundLacunaSmsDeliveryAdaID is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryAdaID = 1010000
+	// OutboundLacunaSmsDeliveryBeaDestination is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryBeaDestination = "+16175557741"
+	// OutboundLacunaSmsDeliveryBeaID is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryBeaID = 1010001
+	// OutboundLacunaSmsDeliveryCydDestination is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryCydDestination = "+16175557742"
+	// OutboundLacunaSmsDeliveryCydID is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryCydID = 1010002
+	// OutboundLacunaSmsDeliveryDotDestination is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryDotDestination = "+16175557743"
+	// OutboundLacunaSmsDeliveryDotID is from fixtures/outbound_messages.
+	OutboundLacunaSmsDeliveryDotID = 1010003
 	// OutboundMercadoID is from fixtures/outbound_messages.
 	OutboundMercadoID = 7272
 	// OutboundMessageAutomationComplainedDestination is from fixtures/outbound_messages.
@@ -15617,6 +15671,10 @@ const (
 	UnsubscribeGlobexDestination = "pat@globex.test"
 	// UnsubscribeGlobexID is from fixtures/unsubscribes.
 	UnsubscribeGlobexID = 900
+	// UnsubscribeInitechLeftDestination is from fixtures/unsubscribes.
+	UnsubscribeInitechLeftDestination = "lee@initech.test"
+	// UnsubscribeInitechLeftID is from fixtures/unsubscribes.
+	UnsubscribeInitechLeftID = 1010000
 	// UnsubscribeJbMovedFormerNumberDestination is from fixtures/unsubscribes.
 	UnsubscribeJbMovedFormerNumberDestination = "+14155559151"
 	// UnsubscribeJbMovedFormerNumberID is from fixtures/unsubscribes.
@@ -15937,6 +15995,10 @@ const (
 	VisitorSqExportSourceTrackerID = 974020
 	// VisitorSqExportSourceTrackerVisitorID is from fixtures/visitors.
 	VisitorSqExportSourceTrackerVisitorID = "same-anonymous-id"
+	// VisitorStarkKnownDeviceID is from fixtures/visitors.
+	VisitorStarkKnownDeviceID = 1010000
+	// VisitorStarkKnownDeviceVisitorID is from fixtures/visitors.
+	VisitorStarkKnownDeviceVisitorID = "dev-known"
 	// VisitorStarkVanishedID is from fixtures/visitors.
 	VisitorStarkVanishedID = 7500
 	// VisitorStarkVanishedVisitorID is from fixtures/visitors.

@@ -5939,3 +5939,43 @@
   workspace_id: 1000760
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# --- Initech: Rae, whose address the Erasure test of a refusal given in another case reads
+# (internal/jobs/tracking_erasure_test.go) ---
+- id: 1010000 # fixture: ContactInitechRae
+  source: manual
+  revision: 1
+  email: Rae@Initech.example
+  first_name: Rae
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- JcSms: Lou, who took the number a Confirmation was recorded for before any Contact had it
+# (internal/jobs/sms_erasure_test.go) ---
+- id: 1010001 # fixture: ContactJcSmsLou
+  source: manual
+  revision: 1
+  first_name: Lou
+  phone: '+14155550177'
+  workspace_id: 928020
+  created_at: '2026-02-02 00:00:00'
+  updated_at: '2026-02-02 00:00:00'
+# --- Initech: Lee, who left everything by a one-click request and has no Confirmation
+# (internal/domain/contacts/confirmations/order_test.go) ---
+- id: 1010002 # fixture: ContactInitechLeft
+  source: manual
+  revision: 1
+  email: lee@initech.test
+  first_name: Lee
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- Initech: Ron, who was opted out of everything on 6 January 2026 and returned by a double
+# opt-in link a day later (internal/domain/contacts/channelstop/email_test.go) ---
+- id: 1010003 # fixture: ContactInitechReturned
+  source: manual
+  revision: 1
+  email: ron@initech.test
+  first_name: Ron
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

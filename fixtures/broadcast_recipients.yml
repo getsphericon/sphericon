@@ -2891,3 +2891,28 @@
   workspace_id: 996000
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# Lacuna: the recipients of BroadcastLacunaSmsDelivery.
+- id: 1010000 # fixture: BroadcastRecipientLacunaSmsDeliveryAda
+  broadcast_id: 1010000
+  contact_id: 7740
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010001 # fixture: BroadcastRecipientLacunaSmsDeliveryBea
+  broadcast_id: 1010000
+  contact_id: 7741
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010002 # fixture: BroadcastRecipientLacunaSmsDeliveryCyd
+  broadcast_id: 1010000
+  contact_id: 7742
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 1010003 # fixture: BroadcastRecipientLacunaSmsDeliveryDot
+  broadcast_id: 1010000
+  contact_id: 7743
+  workspace_id: 96
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

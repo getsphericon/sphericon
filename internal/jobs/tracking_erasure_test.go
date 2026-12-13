@@ -35,7 +35,7 @@ func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 func eraseIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) {
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsErase))
-	// test writes: the Erasure of the Contact through /api is what each caller asserts: no click, queued job or Event may name its number or user afterwards
+	// test writes: the Erasure of the Contact through /api is the operation under test in every caller: no click, queued job or Event may name its number or user afterwards
 	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](contactID)}))
 }
 
@@ -132,17 +132,13 @@ func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheNumber(t *testing.
 // names the address as it is stored.
 func TestAnErasureBeforeTheReachBackLeavesNoQueuedJobNamingTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	// test writes: the Contact created through /api is the one the refusal of its address, in another case, is then given for before the Erasure: the queued reach-back must not name the address
-	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("Rae@Lacuna.example")}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelEmail, "RAE@lacuna.example", externalapi.EngagementTrackingStateDenied)
-	naming := queuedNaming(t, env, "rae@lacuna.example")
+	trackingIn(t, env, fixtures.InitechID, externalapi.EngagementTrackingChannelEmail, "RAE@initech.example", externalapi.EngagementTrackingStateDenied)
+	naming := queuedNaming(t, env, "rae@initech.example")
 	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the address")
 
-	eraseInLacuna(t, env, testhelper.Key(created.Response.ID))
+	eraseIn(t, env, fixtures.InitechID, fixtures.ContactInitechRaeID)
 
-	naming = queuedNaming(t, env, "rae@lacuna.example")
+	naming = queuedNaming(t, env, "rae@initech.example")
 	assert.Empty(t, naming, "no queued job names the address")
 }
 
@@ -168,7 +164,7 @@ func TestAnErasureLeavesNoQueuedJobOfTheConsentItsNumberGaveBeforeItWasAContact(
 	naming := queuedNaming(t, env, number)
 	require.Contains(t, naming, systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	// test writes: the Contact taking the number after its consent was given is the step the Erasure test needs: no queued job of that consent's Event may name the number afterwards
+	// test writes: the Contact is created after the number's consent was given, which is the order the test checks: erasing a Contact that took a number already consenting must leave no queued job of that consent's Event naming it
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 

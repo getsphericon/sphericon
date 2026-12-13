@@ -198,3 +198,11 @@
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 1}}'
   last_seen_at: '{{daysAgo 1}}'
+# Stark: the device dev-known, identified as ContactStarkFull (internal/domain/contacts/visitors/visitors_test.go).
+- id: 1010000 # fixture: VisitorStarkKnownDevice
+  visitor_id: dev-known
+  contact_id: 7500
+  workspace_id: 87
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+  last_seen_at: '{{daysAgo 1}}'

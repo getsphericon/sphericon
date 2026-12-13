@@ -248,26 +248,20 @@ func TestErasingAContactHashesTheStampOfANumberItHadBefore(t *testing.T) {
 
 // A Confirmation recorded for a number before any Contact had it names no Contact; erasing the
 // Contact that later took the number removes it and its sms.confirmed proof too. Fixtures:
-// ConfirmationJcSmsContactless and its proof EventJcSmsContactlessConfirmed hold the number, no Contact does.
+// ConfirmationJcSmsContactless and its proofs EventJcSmsContactlessConfirmed and
+// EventJcSmsContactlessStarted hold the number, and ContactJcSmsLou, which took it later, has it.
 func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.JcSmsTwilio(t)
-	const number = "+14155550177"
-	textIn(t, env, account, "SM0401", number, "START")
-	// test writes: the Contact taking the number after its consent was recorded contactless is the step the Erasure test needs: erasing it must remove that consent and its proof too
-	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{
-		Phone: externalapi.NewOptNilString(number),
-	}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
+	number := fixtures.ConfirmationJcSmsContactlessDestination
 	consent := env.Unscoped.Confirmation.Query().Where(confirmation.Destination(number)).OnlyX(ctx)
 	require.Nil(t, consent.ContactID, "recorded before the Contact")
 	contactless := env.Unscoped.Event.Query().Where(event.Phone(number), event.ContactIDIsNil()).
 		Order(event.ByAction()).Select(event.FieldAction).StringsX(ctx)
-	// The START records the number's consent again (channelstop's StartSMSIn), as the Confirmation did.
+	// The START records the number's consent again, as the Confirmation did.
 	require.Equal(t, []string{systemevent.SmsConfirmed, systemevent.SmsConfirmed}, contactless)
 
-	eraseContactIn(t, env, fixtures.JcSmsID, testhelper.Key(created.Response.ID))
+	eraseContactIn(t, env, fixtures.JcSmsID, fixtures.ContactJcSmsLouID)
 
 	assertNothingNames(t, env, number)
 }
@@ -276,13 +270,12 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 // does, with a fresh SMS Confirmation, and returns its id.
 func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) int64 {
 	t.Helper()
-	// test writes: the person coming back with the number the Erasure just freed is what the callers assert: the hash's refusals must apply to the new Contact
+	// test writes: the person coming back with the number the Erasure just freed is the operation under test in every caller: the refusals the Erasure kept by the number's hash must apply to the new Contact, which cannot exist in a fixture beside the Contact the Erasure erases
 	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite)).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	// test writes: the person coming back with the number the Erasure just freed is the operation under test, and a Contact cannot hold the
-	// number in a fixture beside the Contact the Erasure erases; the fresh SMS Confirmation is what the import brings.
+	// test writes: the fresh SMS Confirmation the re-imported person brings is the other half of the same return: with it the number is confirmed again, which the callers assert the kept refusals still override.
 	confirmSMSIn(t, env, ws, number)
 	return testhelper.Key(created.Response.ID)
 }
@@ -290,7 +283,7 @@ func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) in
 // eraseContactIn is eraseContact for a Contact of the Workspace ws.
 func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) {
 	t.Helper()
-	// test writes: the Erasure of the Contact is the operation under test: the callers assert what it removes and what it keeps by the hash
+	// test writes: the Erasure of the Contact is the operation under test in every caller: what it removes and what it keeps by the number's hash
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(ws),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 }

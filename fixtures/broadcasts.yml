@@ -4605,3 +4605,19 @@
   segment_id: 60001
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+# Lacuna: the SMS Broadcast whose four texts (Ada, Bea, Cyd, Dot) Twilio accepted long ago and has reported
+# nothing on yet: the delivery report tests (internal/jobs/sms_delivery_test.go) report on them.
+- id: 1010000 # fixture: BroadcastLacunaSmsDelivery
+  revision: 1
+  name: Lacuna SMS delivered
+  channel: sms
+  text: 'Hello'
+  integration_id: 7740
+  send_state: sent
+  sending_started_at: '{{daysAgo 40}}'
+  sent_at: '{{daysAgo 40}}'
+  workspace_id: 96
+  segment_id: 60096
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 40}}'

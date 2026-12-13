@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"fmt"
 	"net/http"
 	"testing"
 
@@ -11,7 +12,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -35,6 +35,12 @@ func textOf(t *testing.T, env *testhelper.TestEnv, number string) twiliotest.Mes
 	return twiliotest.Message{}
 }
 
+// acceptedText is the text Twilio accepted for the number as the fixture message records it: the
+// SID it was given, and the hook of the account it asked its delivery reports to be posted to.
+func acceptedText(account testhelper.TwilioAccount, messageID int, number string) twiliotest.Message {
+	return twiliotest.Message{SID: fmt.Sprintf("SM0000000000000000000000000%d", messageID), To: number, StatusCallback: account.Integration.HookUrl}
+}
+
 func reportStatus(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, msg twiliotest.Message, status, code string) {
 	t.Helper()
 	res := env.ReportTwilioStatus(t, account, msg, status, code)
@@ -47,13 +53,10 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	// test writes: the send is the operation under test: the delivered and undelivered figures must match the reports each of the four texts then receives
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, sendErr)
+	id := int64(fixtures.BroadcastLacunaSmsDeliveryID)
 
-	adaText := textOf(t, env, fixtures.ContactLacunaAdaPhone)
-	beaText := textOf(t, env, fixtures.ContactLacunaBeaPhone)
+	adaText := acceptedText(account, fixtures.OutboundLacunaSmsDeliveryAdaID, fixtures.ContactLacunaAdaPhone)
+	beaText := acceptedText(account, fixtures.OutboundLacunaSmsDeliveryBeaID, fixtures.ContactLacunaBeaPhone)
 
 	reportStatus(t, env, account, adaText, "sent", "")
 	reportStatus(t, env, account, adaText, "delivered", "")
@@ -85,12 +88,7 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	// test writes: the send is the operation under test: the undelivered report of Bea's text must enroll her in the Automation triggered by sms.undelivered
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, sendErr)
-
-	text := textOf(t, env, fixtures.ContactLacunaAdaPhone)
+	text := acceptedText(account, fixtures.OutboundLacunaSmsDeliveryAdaID, fixtures.ContactLacunaAdaPhone)
 	reportStatus(t, env, account, text, "undelivered", "30007")
 	onlyEnvelope(t, env, systemevent.SmsUndelivered)
 	triggers := triggersOn(t, env, systemevent.SmsUndelivered)
