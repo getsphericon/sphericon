@@ -190,6 +190,7 @@ func TestADemotionTakesEffectOnAPersonalTokensNextRequest(t *testing.T) {
 	_, err := api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	require.NoError(t, err)
 
+	// test writes: the demotion is the transition under test: it must take effect on the token's next request
 	env.DemoteVehementAdmin(t)
 	_, err = api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 
@@ -246,6 +247,7 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the update with the personal token is the operation under test: it acts as its User
 	_, err := env.ExternalWithToken(t, melsToken).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
 		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})

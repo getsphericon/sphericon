@@ -21,6 +21,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	api := env.ExternalAnchor(t)
 	ctx := t.Context()
 
+	// test writes: the external API's create is the write the site API's read is checked against (ADR 0203: the site API writes no custom fields)
 	created, err := api.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("cf@example.com"),
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"gold"`)}),
@@ -31,6 +32,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `"gold"`, string(res.CustomFields.Value["plan"]))
 
+	// test writes: the external API's update changes the custom field the site API must then read back
 	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": []byte(`"platinum"`)}),
 	}, externalapi.ContactsUpdateParams{ID: created.Response.ID, IfMatch: testhelper.ETag(int64(res.Revision))})

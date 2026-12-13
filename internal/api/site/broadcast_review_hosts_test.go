@@ -88,6 +88,7 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 // unschedule clears the schedule of the Acme Broadcast id, so it can be scheduled again.
 func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
+	// test writes: the unschedule is the step of the scenario that returns the Broadcast to a draft whose hosts the review lists
 	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 }
@@ -139,6 +140,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			ctx := t.Context()
 			id := int64(fixtures.BroadcastReviewNewsID)
 
+			// test writes: the external schedule call is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), ID: testhelper.EID[externalapi.EntityId](id)})
@@ -173,6 +175,7 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the transactional send is the operation under test: it must make no host known
 	_, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
 		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateReviewHostsID),
 		Destination: "customer@shop.test",

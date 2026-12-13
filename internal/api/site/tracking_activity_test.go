@@ -32,6 +32,7 @@ func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testi
 	item.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(at))
 	request := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{item}}
 	for range 2 {
+		// test writes: the retried backfill is the operation under test: it appears twice in the live events
 		_, err := shop.api.EventsCreate(t.Context(), request, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
 	}
@@ -96,6 +97,7 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	foreign := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err = foreign.SiteLiveEventsList(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	// test writes: the erasure is the operation under test: rejected identifies stay until it
 	err = newShop(t, env).api.ContactErasuresCreate(ctx, &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	result, err = member.SiteLiveEventsList(ctx, params)
@@ -135,6 +137,7 @@ func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 	shop := newShop(t, env)
 	valid := orderInput("alice", "page.view", nil)
 	invalid := orderInput("alice", "email.sent", nil)
+	// test writes: the batch with an invalid item is the operation under test: only that item fails
 	_, err := shop.api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{valid, invalid}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -153,6 +156,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	day := at.Add(9 * time.Hour).Format(time.DateOnly)
 	visitor := "after-local-midnight"
 	browser := env.CollectAcme(t)
+	// test writes: the browser event is the activity the test stitches over its local day
 	err := browser.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorId: visitor, Action: "page.view", OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))}}})
 	require.NoError(t, err)
 	read := func() []siteapi.SiteRecentActivityItem {
@@ -164,6 +168,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	for _, r := range read() {
 		assert.False(t, at.Equal(time.Time(r.OccurredAt)))
 	}
+	// test writes: the identify of the visitor is the step that stitches the visitor's activity to the Contact
 	env.IdentifyVisitor(t, visitor, fixtures.ContactAliceEmail)
 	stitched := activityOfAlice(read())
 	stitchedActions := activityActions(stitched)

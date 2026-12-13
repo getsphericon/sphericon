@@ -23,6 +23,7 @@ const everyone = `{"kind":"group","combinator":"and","entries":[]}`
 func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the Sending window narrowed to 8:00-20:00 is the rule the hold is judged against
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	newYork := lo.Must(time.LoadLocation("America/New_York"))
 

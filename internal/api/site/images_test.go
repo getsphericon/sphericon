@@ -346,6 +346,7 @@ func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the erase of the due Workspaces is the operation under test: the pictures go with it
 	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})

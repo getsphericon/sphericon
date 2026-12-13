@@ -82,10 +82,13 @@ func revisedCartOrders(t *testing.T, env *testhelper.TestEnv) {
 	publishRevisedCart(t, env)
 	textCarts(t, env, "cart_abandoned_revised", fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the step figures must add up
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaCydPhone)
+	// test writes: the order reported through the shop path is the revenue the step figures must add up
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaCydPhone, "Order Completed", shopOrder("C-1", "20.00", "USD"))
 	env.FollowLatestTextLink(t, fixtures.ContactLacunaDotPhone)
+	// test writes: the order reported through the shop path is the revenue the step figures must add up
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "Order Completed", shopOrder("D-1", "10.00", "USD"))
 }
 
@@ -120,8 +123,10 @@ func TestEachVersionOfASendStepShowsItsRevenuePerRecipientAndTheStepTheirSum(t *
 func TestTheStepsRevenuePerRecipientAddsUpToTheWholeHistorys(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	revisedCartOrders(t, env)
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	report := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)

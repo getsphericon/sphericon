@@ -99,18 +99,21 @@ func TestArchivedAutomationEnrollsNobody(t *testing.T) {
 
 	_, err := archiveAutomation(c, id)
 	require.NoError(t, err)
+	// test writes: the event delivered to the Automation is the trigger whose enrollment (or refusal to enroll) the test asserts
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "an archived Automation starts no Enrollment")
 
 	_, err = c.SiteAutomationsUnarchive(ctx, siteapi.SiteAutomationsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
+	// test writes: the event delivered to the Automation is the trigger whose enrollment (or refusal to enroll) the test asserts
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	queued = env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued, "the unarchived Automation is inactive")
 
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](id))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
+	// test writes: the event delivered to the Automation is the trigger whose enrollment (or refusal to enroll) the test asserts
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
 	run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(id), automationrun.ContactID(fixtures.ContactAliceID)).Only(ctx)
 	require.NoError(t, err)

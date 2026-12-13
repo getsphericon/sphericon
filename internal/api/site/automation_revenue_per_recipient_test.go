@@ -26,6 +26,7 @@ func textCarts(t *testing.T, env *testhelper.TestEnv, action string, phones ...s
 	t.Helper()
 	before = time.Now()
 	for _, phone := range phones {
+		// test writes: the cart events the shop reports are the activity the Automation's texts are sent for
 		env.ShopEvent(t, fixtures.LacunaID, phone, action)
 	}
 	return before, time.Now()
@@ -59,6 +60,7 @@ func TestAnAutomationsRevenuePerRecipientIsItsRevenueOverItsTrackedMessages(t *t
 	before, after := textCarts(t, env, "cart_abandoned",
 		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
 	got := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
@@ -82,6 +84,7 @@ func TestAnUntrackedOrWithdrawnAutomationTextCountsOnNeitherSide(t *testing.T) {
 	textCarts(t, env, "cart_abandoned",
 		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	credited := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
 
@@ -101,6 +104,7 @@ func TestAnUntrackedOrWithdrawnAutomationTextCountsOnNeitherSide(t *testing.T) {
 func TestAnAutomationsTextsSentWithLinkTrackingOffHaveNoRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the order reported through the shop path is the revenue the untracked texts must not take
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("U-1", "20.00", "USD"))
 	textCarts(t, env, "cart_abandoned_untracked", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone)
 
@@ -136,14 +140,18 @@ func TestWithoutAReportingCurrencyAnAutomationsRevenuePerRecipientHasNoValue(t *
 func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	textCarts(t, env, "cart_abandoned",
 		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
@@ -159,17 +167,22 @@ func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testin
 func TestAWithdrawnAutomationTextsClickCreditsNoLaterOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	textCarts(t, env, "cart_abandoned",
 		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn, _ := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
 	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
 
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got, revenue := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)

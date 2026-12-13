@@ -30,6 +30,7 @@ func selfHosted(t *testing.T) *testhelper.TestEnv {
 func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
 	t.Helper()
 	staff := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffEnrolledID)
+	// test writes: the sign-up switch is the Instance setting the sign-up refusals are judged against
 	_, err := testhelper.Module[*instancestates.Module](env).SetSignUp(t.Context(), staff, open)
 	require.NoError(t, err)
 }

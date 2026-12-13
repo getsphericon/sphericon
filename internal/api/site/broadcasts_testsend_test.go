@@ -145,6 +145,7 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// test writes: the suspension is what the test send must be refused for
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.GlobexID, suspension.SuspendInput{By: suspension.System, Reason: "abuse"})
 	require.NoError(t, err)
 

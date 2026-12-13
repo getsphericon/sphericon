@@ -62,6 +62,7 @@ func TestAnExpiredLicenseKeyBootsAsTheCore(t *testing.T) {
 
 	_, err := john.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusPaymentRequired, "the Audit log is dark without its feature")
+	// test writes: the telemetry report is the operation under test: it reads the expired key's state
 	report, err := testhelper.Module[*instancestates.Module](env).TelemetryReport(t.Context())
 	require.NoError(t, err)
 

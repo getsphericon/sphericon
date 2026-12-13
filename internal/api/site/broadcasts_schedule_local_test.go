@@ -71,6 +71,7 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	require.NoError(t, err)
 	clock := testhelper.NewClock(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// test writes: the Sending window narrowed to 8:00-20:00 is the rule the question about now is judged against
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
 	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{

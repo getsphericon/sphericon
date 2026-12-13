@@ -29,6 +29,7 @@ func lastWeeksTextsEarnToday(t *testing.T, env *testhelper.TestEnv, clock *testh
 	clock.Advance(8 * 24 * time.Hour)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	clock.Advance(time.Minute)
+	// test writes: the order reported through the shop path is the revenue the cohort figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	return sent
 }
@@ -80,6 +81,7 @@ func TestARefundThisPeriodOfAnOrderOfLastPeriodsTextLowersLastPeriodsFigure(t *t
 	lastWeeksTextsEarnToday(t, env, clock)
 	clock.Advance(time.Hour)
 
+	// test writes: the refund reported through the shop path is what lowers last period's figure
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Refunded", shopOrder("B-1", "5.00", "USD"))
 
 	got := lacunaCartWeeks(t, env)
@@ -101,6 +103,7 @@ func TestThisPeriodsFigureIsItsOwnTextsWithTheirCreditStillOpen(t *testing.T) {
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
 	clock.Advance(time.Minute)
 
+	// test writes: the order reported through the shop path is the revenue the period's figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 
 	got := lacunaCartWeeks(t, env)
@@ -119,6 +122,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	env.LacunaTwilio(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	textCarts(t, env, "cart_abandoned",
 		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
@@ -126,9 +130,12 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	clock.Advance(time.Minute)
+	// test writes: the orders reported through the shop path are the revenue the withdrawal takes out of both sides
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
+	// test writes: the orders reported through the shop path are the revenue the withdrawal takes out of both sides
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got := lacunaCartWeeks(t, env)

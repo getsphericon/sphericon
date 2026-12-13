@@ -31,6 +31,7 @@ func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.Broadcas
 // renameOverAPI renames the Acme email Broadcast id through /api with the bearer.
 func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
+	// test writes: the rename over the external API is the edit whose author the review lists
 	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), ID: testhelper.EID[externalapi.EntityId](id)})
@@ -71,6 +72,7 @@ func shownAuthors(r *siteapi.BroadcastReview) []shown {
 func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
+	// test writes: the agent's create over the external API is the draft whose author the review lists
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalWithToken(t, agent), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentId: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
@@ -133,6 +135,7 @@ func TestScheduleApprovesTheAuthorsSoFar(t *testing.T) {
 	afterSchedule := reviewOf(t, env, id)
 	assert.Empty(t, afterSchedule.Authors)
 
+	// test writes: the unschedule is the step the schedule's approval of the authors is checked against
 	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
 	afterUnschedule := reviewOf(t, env, id)
@@ -175,6 +178,7 @@ func TestOnlyAUsersOrATokensContentChangeIsAnAuthor(t *testing.T) {
 func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name string) {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID).As(actor, env.Bus)
+	// test writes: the rename by the actor is the edit whose author the review lists
 	_, err := testhelper.Module[*broadcasts.Module](env).UpdateOn(t.Context(), s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{
 		Revision: new(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), Name: patch.Set(name),
 	})

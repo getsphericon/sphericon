@@ -30,6 +30,7 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	env.SES.SetMailFrom(domain.Domain, messaging.MailFrom{
 		Domain: "bounce.mail.acme.com", Status: providers.MailFromFailed, OnMXFailure: providers.MXFailureReject,
 	})
+	// test writes: the recheck is the daily check under test: it records the broken envelope the Workspace then sees
 	err = testhelper.Module[*sendingdomains.Module](env).Recheck(ctx, s, domain.ID)
 	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
