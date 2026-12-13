@@ -190,7 +190,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
   So does a write by any other path a test does not exercise as its own: a function of a domain or use case
   package other than the test's own that writes rows, an API operation other than a GET of a generated client
-  (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`), and a
+  (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`; a client of a
+  server outside this repository, `Outside` there, is no API of ours), and a
   helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
   starts an ent write or builds a request other than a GET, or calls, statically, a function that writes; a
   call through an interface or a function value is not followed, and is setup all the same (rule 10). A

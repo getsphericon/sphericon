@@ -203,6 +203,14 @@ var Servers = map[string]string{
 	"gen/service":  "ee/api/staff",
 }
 
+// Outside names the generated clients whose server is not in this repository: the Instance is the
+// client of an API that another service answers (gen/telemetry), so a call through it leaves no row
+// of ours and no handler here serves it. Such a package is no API of ours: pathOf skips it, and a
+// call of its operation is no write.
+var Outside = map[string]string{
+	"gen/telemetry": "the Telemetry receiver, a service outside this repository",
+}
+
 // ownPath is the import path, relative to the module, of the package a test exercises: the
 // package itself, or the one an external test package (`x_test`) is the test of.
 func ownPath(pass *analysis.Pass) string {
@@ -215,6 +223,9 @@ func pathOf(path string) (Path, bool) {
 	case tier.IsCore(path):
 		return Module, true
 	case strings.HasPrefix(path, tier.Module+"gen/"):
+		if _, outside := Outside[strings.TrimPrefix(path, tier.Module)]; outside {
+			return "", false
+		}
 		return API, true
 	case path == harness:
 		return Helper, true
