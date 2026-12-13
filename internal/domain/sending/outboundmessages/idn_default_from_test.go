@@ -52,6 +52,7 @@ func TestAnSMTPIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *test
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the Sending domain is created through its module, the state the send needs.
 	created, err := testhelper.Module[*sendingdomains.Module](env).Create(ctx, s, sendingdomains.CreateInput{Domain: unicode})
 	require.NoError(t, err)
 	require.Equal(t, ascii, created.Domain.Domain)

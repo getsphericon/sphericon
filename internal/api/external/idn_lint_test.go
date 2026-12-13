@@ -23,6 +23,7 @@ import (
 func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
+	// test writes: the Sending domain is created through its module, the state the lint is read against.
 	created, err := testhelper.Module[*sendingdomains.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), sendingdomains.CreateInput{Domain: "пример.рф"})
 	require.NoError(t, err)
 	domain := created.Domain.Domain

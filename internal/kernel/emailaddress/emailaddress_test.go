@@ -55,7 +55,10 @@ func firstAndSecondRead(raw string) (first, second string) {
 	if err != nil {
 		return "", ""
 	}
-	again, _ := emailaddress.Parse(got.String())
+	again, err := emailaddress.Parse(got.String())
+	if err != nil {
+		return got.String(), ""
+	}
 	return got.String(), again.String()
 }
 
@@ -75,7 +78,7 @@ func TestParseReadsOrRefusesWhateverComesIn(t *testing.T) {
 
 func TestParseRefusals(t *testing.T) {
 	_, err := emailaddress.Parse("  \t")
-	assert.ErrorIs(t, err, emailaddress.ErrRequired)
+	require.ErrorIs(t, err, emailaddress.ErrRequired)
 	for _, raw := range []string{"no-at", "a@b@c.com", "Anna <a@b.com>", "a@" + strings.Repeat("a", 330) + ".com", "a@xn--.com", "a@exa mple.com"} {
 		_, err := emailaddress.Parse(raw)
 		assert.ErrorIs(t, err, emailaddress.ErrInvalid, raw)
@@ -98,24 +101,30 @@ func TestAnAddressInJSONIsParsedAndRoundTrips(t *testing.T) {
 		want, err := emailaddress.Parse(typed)
 		require.NoError(rt, err)
 
-		var read struct{ From emailaddress.Address }
-		require.NoError(rt, json.Unmarshal([]byte(`{"From":`+strconv.Quote(typed)+`}`), &read))
+		var read struct {
+			From emailaddress.Address `json:"from"`
+		}
+		require.NoError(rt, json.Unmarshal([]byte(`{"from":`+strconv.Quote(typed)+`}`), &read))
 		require.Equal(rt, want, read.From)
 
 		written, err := json.Marshal(read)
 		require.NoError(rt, err)
-		var again struct{ From emailaddress.Address }
+		var again struct {
+			From emailaddress.Address `json:"from"`
+		}
 		require.NoError(rt, json.Unmarshal(written, &again))
 		require.Equal(rt, want, again.From)
 	})
 }
 
 func TestAnAddressInJSONThatIsNoAddressIsRefusedAndABlankOneIsNone(t *testing.T) {
-	var read struct{ From emailaddress.Address }
+	var read struct {
+		From emailaddress.Address `json:"from"`
+	}
 
-	err := json.Unmarshal([]byte(`{"From":"not an address"}`), &read)
+	err := json.Unmarshal([]byte(`{"from":"not an address"}`), &read)
 	require.ErrorIs(t, err, emailaddress.ErrInvalid)
 
-	require.NoError(t, json.Unmarshal([]byte(`{"From":"  "}`), &read))
+	require.NoError(t, json.Unmarshal([]byte(`{"from":"  "}`), &read))
 	assert.Equal(t, emailaddress.Address(""), read.From)
 }

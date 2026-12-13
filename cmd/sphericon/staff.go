@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/urfave/cli/v3"
 
@@ -33,8 +34,7 @@ func staffCommand(env string) *cli.Command {
 				email := cmd.StringArg(flagEmail)
 				address, err := emailaddress.Parse(email)
 				if err != nil {
-					// What is no address is held by no Staff member.
-					return commandline.ReportStaffPasswordReset(out(cmd), email, "", staffmembers.ErrNotFound)
+					return fmt.Errorf("staff %q: %w", email, err)
 				}
 				password, err := members.ResetPassword(ctx, address)
 				return commandline.ReportStaffPasswordReset(out(cmd), email, password, err)
