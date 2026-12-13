@@ -156,7 +156,7 @@ func TestDisabledRuleNeverDelaysOrWrites(t *testing.T) {
 
 func TestPurgeRemovesStaleRowsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	a := throttle.NewAttempts(env.DB, time.Now)
+	a := throttle.NewAttempts(env.DB, env.FixturesNow)
 	removed, err := a.Purge(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, 1, removed)
