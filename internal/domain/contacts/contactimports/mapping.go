@@ -71,7 +71,8 @@ type MappingInput struct {
 // birthday, a datetime Custom field) with its format and no other column with one. The decimal
 // separator is a point or a comma, the default country a country code or none, the Tag for every
 // row a Tag's name or blank for none, trimmed. An import that runs or ran keeps its mapping
-// (ErrStarted).
+// (ErrStarted), one whose run starts while it is saved included: the save reads the import under its
+// row's lock, as Run does.
 func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in MappingInput) (View, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil {
@@ -88,6 +89,10 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 		return View{}, err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// Under the row's lock a run that started meanwhile is seen, and refuses the save.
+		if _, err := locked(ctx, ts, imp.ID); err != nil {
+			return err
+		}
 		return m.machine(ts, imp.ID, func(q *ent.ContactImportScopedUpdate) {
 			q.SetMapping(mapping).SetOnlyAddNew(in.OnlyAddNew).SetAsNewSignUps(in.AsNewSignUps)
 		}).FireCtx(ctx, triggerSaveMapping)

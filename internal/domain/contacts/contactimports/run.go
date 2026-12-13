@@ -79,24 +79,26 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 // Run runs the ready import id as a Member of role: it is `running`, its start stamped and the
 // Workspace's newest Contact kept as its checkpoint's floor, the Custom fields its mapping creates
 // created (which needs custom_fields:manage of role, and keys the Workspace has not taken since the
-// mapping was saved), and its job queued, in one transaction. An import with no mapping saved is
-// ErrNoMapping, one running or ended ErrStarted; another import of the Workspace
-// running is ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
+// mapping was saved), and its job queued, in one transaction that reads the import under its row's
+// lock: a mapping saved meanwhile is either the one the run uses whole or refused (ErrStarted), and
+// the job reads the mapping this transaction read. An import with no mapping saved is
+// ErrNoMapping, one running or ended ErrStarted; another import of the Workspace running is
+// ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
 // suppressions:manage (ADR 0138).
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membership.Role) (View, error) {
-	imp, err := load(ctx, s, id)
-	if err != nil {
-		return View{}, err
-	}
-	if err := mayRecord(imp.Mapping, role); err != nil {
-		return View{}, err
-	}
 	floor, err := m.contacts.Newest(ctx, s)
 	if err != nil {
 		return View{}, err
 	}
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
-		err := constraints.Write(ctx, ts, func() error {
+		imp, err := locked(ctx, ts, id)
+		if err != nil {
+			return err
+		}
+		if err := mayRecord(imp.Mapping, role); err != nil {
+			return err
+		}
+		err = constraints.Write(ctx, ts, func() error {
 			return m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
 				u.SetStartedAt(m.now()).SetCheckpointContactFloor(floor)
 			}).FireCtx(ctx, triggerRun)
