@@ -4,6 +4,9 @@ status: accepted
 
 # Usage metering: one periodic job closes periods, an ent hook keeps the contacts peak
 
+> Amended by [[0248-usage-counts-the-email-a-real-provider-accepted]]: every write of the peak keeps
+> the greater value, and `emails_sent` counts only the email a provider outside accepted.
+
 ADR 0009 fixed what the core measures and where the boundary to an external service lies. This
 ADR fixes how the two metrics are kept so that a Usage snapshot is exact, final on time and
 invisible to a self-hosted install.

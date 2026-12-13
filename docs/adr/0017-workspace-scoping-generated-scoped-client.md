@@ -4,6 +4,10 @@ status: accepted
 
 # Workspace scoping: a generated scoped client, not a context interceptor
 
+> Amended by [[0250-an-owner-key-is-declared-on-the-edge-and-the-generator-builds-it]]: owner keys
+> are declared on the edge and written by the migration generator, for the Enrollment's and the
+> Firing's version and an Outbound message's recipient and Enrollment.
+
 > **Amended by [[0242-the-workspace-scope-stays-an-argument-and-its-holes-close-statically]]:** the
 > reasons against a context interceptor are restated and the third withdrawn; the composite keys
 > alone check a reference (`ErrNotInWorkspace` read from their violation); `workspace_id` is

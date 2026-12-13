@@ -5,6 +5,10 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> Amended by [[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]]: a takeover
+> of an `Idempotency-Key` keeps its row and raises its generation, a Transactional message is keyed
+> by that row, and a Hold is not replayed.
+
 > Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and
 > `If-Match`), [[0103-every-error-is-the-default-problem-response]] (every problem carries a code;
 > field errors are a list), [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are

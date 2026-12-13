@@ -11,6 +11,9 @@ status: accepted
 
 # Revenue is read from order Events and credited to the last clicked Broadcast or Automation
 
+> Amended by [[0249-a-repeated-order-fact-repeats-its-lines]]: a repeat of a financial identity must
+> also repeat its lines.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** a click Event is never deleted by age, so a Backfill credits an Order whenever its click is in the Attribution window.
 
 A Workspace could not say what its email earned: nothing in the model held an order, an amount or a

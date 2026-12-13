@@ -4,6 +4,13 @@ status: accepted
 
 # Export streams: a pull API with a time cursor, in Enterprise
 
+> Amended by [[0251-an-export-stream-reads-up-to-the-oldest-running-transaction]]: the cursor is the
+> writing transaction's id read up to the oldest running transaction, and pages do not overlap.
+
+> Amended by [[0246-an-exported-row-changes-only-by-a-write-of-its-own]]: no foreign key changes an
+> exported column, the Outbound messages stream carries a message once it has an Outcome, and a
+> Removal announces an Event a tracking refusal deleted.
+
 > **Amended by [[0222-the-external-api-follows-http-standards-then-stripes-practice]]:** a row's properties are camelCase.
 
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** the Erasures stream keeps its rows: none is deleted by age.

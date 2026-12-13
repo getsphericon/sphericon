@@ -4,6 +4,9 @@ status: accepted
 
 # History is kept by Discard, not by delete
 
+> Amended by [[0246-an-exported-row-changes-only-by-a-write-of-its-own]]: a Template is discarded,
+> not deleted, since a Transactional message names it.
+
 > Amended by [[0097-a-deleted-integration-or-sending-domain-is-never-restored]]: an Integration and a
 > Sending domain are still discarded, but the contract deletes them (`DELETE`, `deletedAt`) and
 > never restores them; they have no `archived` filter and no `unarchive`.

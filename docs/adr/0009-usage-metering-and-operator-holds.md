@@ -4,6 +4,10 @@ status: accepted
 
 # Usage metering and staff holds: measured in the core, managed from outside
 
+> Amended by [[0248-usage-counts-the-email-a-real-provider-accepted]]: `emails_sent` counts the
+> email a provider outside accepted, of any surface or Sending source, never a Captured or
+> Unconfirmed one.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events have no retention: none is deleted by age.
 
 > **Amended by [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]]:**

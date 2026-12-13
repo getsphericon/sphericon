@@ -350,7 +350,8 @@ _Avoid_: Rule (a Rule is something else), field, criterion
 **Typed test**:
 What a **Leaf** asks of the value it reads, typed by that value: text, number, moment, within the
 last days, or presence. A test holds only the operators its type takes, so a text operator on a
-number is no test at all.
+number is no test at all. On a Custom field the field's type types the test; a missing value, a
+null and a value its type does not read fail every test, and a negated group holds for them.
 _Avoid_: Operator (one of a test's ways to compare), condition type
 
 **Property test**:
@@ -833,7 +834,8 @@ delivered, read and undelivered where they report them.
 Delivered and undelivered are final: the first of them stamps and the other never follows, so a
 late report cannot move a message backwards, and a message with no final report has neither.
 Claimed before the provider is called, under a per-logical-send idempotency key, so a
-retry never sends twice. Holds provenance and outcome, never rendered content. A Broadcast
+retry never sends twice: it goes out at most once, and a message the provider may have taken without
+answering ends **Unconfirmed** rather than being sent again. Holds provenance and outcome, never rendered content. A Broadcast
 recipient points at its Outbound message; it does not replace it.
 _Avoid_: Send log, delivery row, email record
 
@@ -843,7 +845,7 @@ Channel, Suppression, Unsubscribe, missing Confirmation, no local time in which 
 may go, a Broadcast Recipient over the **Frequency cap**, or a Contact in the **Control group**), or a
 permanent failure of that one message
 (on Telegram, a message the Bot API refuses for its content; on SMS, a number the provider refuses,
-which fails that message alone and lets an Automation go on) — or
+which fails that message alone and lets an Automation go on), or _Unconfirmed_ — or
 **per-source** and reversible: a **Hold** (Workspace suspension, Staff hold, an unverified
 Sending domain, no Integration, a provider that has stopped the customer's account, a provider that
 refuses the Integration's credentials or account (`provider_refused`), or
@@ -852,6 +854,12 @@ limit or the Workspace's Send cap is spent, or the provider asks to slow down; p
 marketing SMS outside its Sending window or an Automation send over its Frequency cap), after which the
 same messages may still be sent.
 _Avoid_: Status, result (unqualified)
+
+**Unconfirmed**:
+The final Outcome of a message handed to its provider with no answer whether the provider took it (a
+timeout, a broken connection, a worker lost mid-call). It is never sent again, counts against every
+cap as a sent message does, and is never counted as accepted.
+_Avoid_: Unknown, lost, pending (a pending message has not been handed over)
 
 **Provider limit**:
 How fast an Integration may send, mirroring what the customer's own provider account allows: a
@@ -1203,7 +1211,7 @@ _Avoid_: Recurring campaign, newsletter, RSS campaign, drip (that is an Automati
 A workspace-scoped, named, reusable piece of email content — a **starting point copied at
 author time**. Email only: on the other Channels a message is written where it is sent, and
 WhatsApp's library is its WhatsApp templates. A Broadcast or Automation step takes a _copy_ of the template's content with no
-reference back, so editing or deleting a Template never changes any already-authored or sent
+reference back, so editing or deleting (discarding) a Template never changes any already-authored or sent
 message. A content library, not a live layout that propagates.
 
 This copy-at-author-time rule is for **marketing** sends (Broadcast, Automation send step). A
@@ -1272,10 +1280,10 @@ _Avoid_: Delete, Discard, soft delete, hide
 
 **Discard**:
 What Delete does to a row of a kind other rows may refer to (an Integration, a Sending domain, a
-Rule, a Sign-up item, a Workspace): the row leaves every list and every new work for good, yet is
+Rule, a Sign-up item, a Template, which a Transactional message names, a Workspace): the row leaves every list and every new work for good, yet is
 kept, so what refers to it still shows its name and reports still count it. It is never restored,
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
-refer to (a Template, a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
+refer to (a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
 outright, and so is a Tag unless it is in **Definition use**. Fact rows (Events, Outbound
 messages, Audit entries, Suppressions) are neither discarded nor deleted by age: only an erasure (of a
 Contact or a Workspace), a refusal of engagement tracking and the Audit log's **Retention** act on
@@ -1694,13 +1702,22 @@ are told by email. Outbound only; the opposite of an Ingest hook.
 _Avoid_: Webhook (unqualified), callback
 
 **Export stream** (Enterprise):
-A Workspace's rows of one kind (Events, Outbound messages, Contacts, Erasures, Audit entries) that
-an external consumer reads page by page with a cursor, to keep its own copy in a warehouse such as
-ClickHouse. A changed row is delivered again, so the consumer keeps the latest version by id; a
-row that was removed is announced by the **Erasures** stream, never by silence. Delivery is
-at-least-once and carries no ordering guarantee across commits: the consumer overlaps its pages and
-deduplicates. Pull, the opposite direction from a Webhook endpoint, which pushes.
+A Workspace's rows of one kind (Events, Outbound messages, Contacts, Erasures, Removals, Audit
+entries) that an external consumer reads page by page with a cursor, to keep its own copy in a
+warehouse such as ClickHouse. A row changes only by a write of its own, and a changed row is delivered
+again, so the consumer keeps the latest version by id; an Outbound message is carried once it has an
+Outcome. A page stops before the oldest transaction still running, so no row appears behind a cursor
+and the consumer never re-reads. A row that was removed is announced, never by silence: by the
+**Erasures** stream for a subject's Erasure, by a **Removal** for an Event a tracking refusal deleted;
+rows pruned by retention are not announced. Pull, the opposite direction from a Webhook endpoint,
+which pushes.
 _Avoid_: Sync, replication, feed, data export (that is one Contact's subject access bundle)
+
+**Removal**:
+The tombstone of one row of an **Export stream** removed for a reason other than an Erasure: the
+stream, the row's id and when it was removed. Today, an open or click Event a refusal of Engagement
+tracking deleted.
+_Avoid_: Deletion event, Erasure (that is a subject's)
 
 **Reply handling**:
 An option of a Sending domain under which its emails carry a `Reply-To` on `reply.<domain>` with the
@@ -2136,8 +2153,8 @@ A per-(Workspace, Usage period, metric) materialized aggregate of activity, fina
 immutable) at period close. Distinct from the raw Events it is computed from, which stay the
 source of truth for audit and dispute. Besides the tokens a Workspace's inline intents used (a sum),
 two metrics, aggregated differently: `emails_sent` is a
-_sum_ of the Outbound messages the provider accepted over all three send surfaces, one per recipient,
-in a single total, each counted in the Usage period it was accepted in (a suppressed, held or failed
+_sum_ of the email Outbound messages a provider outside accepted, whatever their surface or Sending
+source (a Captured message and an Unconfirmed one are not counted), one per recipient, in a single total, each counted in the Usage period it was accepted in (a suppressed, held or failed
 message is never accepted, so never counted); `contacts` is a **high-water-mark**
 (the peak reached during the period) of identified Contacts — those with an email Destination,
 erased Contacts excluded — never an instantaneous value, and never anonymous tracker Contacts. It
@@ -2169,7 +2186,7 @@ _Avoid_: Sync, Export stream
 **Live usage**:
 The same per-(Workspace, metric) figures for the Usage period still open: not final, with the
 time it was last computed. Read from a worker or cache, never a recount on read, and counting
-sends still in flight. It is what lets a reader notice a limit being approached before the period
+sends still in flight: every pending email Outbound message, a released claim included. It is what lets a reader notice a limit being approached before the period
 closes; the Usage snapshot remains the only final figure.
 _Avoid_: Current usage, real-time usage
 

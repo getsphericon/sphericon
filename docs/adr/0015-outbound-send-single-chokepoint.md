@@ -4,6 +4,10 @@ status: accepted
 
 # Outbound send: one module, one message record, two outcome scopes
 
+> Amended by [[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]]: a send goes
+> out at most once: an unanswered provider call ends Unconfirmed, and a claim keeps its first time
+> apart from its attempt and lease.
+
 > **Amended by [[0013-double-opt-in-confirmation]]:** the double opt-in confirmation email is an
 > Outbound message of its own kind, `confirmation`, and Send-eligibility takes its mode as a closed
 > type (marketing with its Sending source, transactional, a confirmation the Workspace asked for, one
