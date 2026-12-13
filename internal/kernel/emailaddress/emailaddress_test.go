@@ -1,6 +1,8 @@
 package emailaddress_test
 
 import (
+	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -85,4 +87,35 @@ func TestParseExample(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "info@xn--e1afmkfd.xn--p1ai", got.String())
 	assert.Equal(t, "xn--e1afmkfd.xn--p1ai", got.Domain())
+}
+
+// An address read from JSON is in its Email case, and one that was written reads back as itself.
+func TestAnAddressInJSONIsParsedAndRoundTrips(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		local := rapid.StringMatching(`[a-z0-9]{1,12}`).Draw(rt, "local")
+		label := rapid.StringMatching(`[a-zäöüé0-9]{1,10}`).Draw(rt, "label")
+		typed := " " + strings.ToUpper(local) + "@" + label + ".de "
+		want, err := emailaddress.Parse(typed)
+		require.NoError(rt, err)
+
+		var read struct{ From emailaddress.Address }
+		require.NoError(rt, json.Unmarshal([]byte(`{"From":`+strconv.Quote(typed)+`}`), &read))
+		require.Equal(rt, want, read.From)
+
+		written, err := json.Marshal(read)
+		require.NoError(rt, err)
+		var again struct{ From emailaddress.Address }
+		require.NoError(rt, json.Unmarshal(written, &again))
+		require.Equal(rt, want, again.From)
+	})
+}
+
+func TestAnAddressInJSONThatIsNoAddressIsRefusedAndABlankOneIsNone(t *testing.T) {
+	var read struct{ From emailaddress.Address }
+
+	err := json.Unmarshal([]byte(`{"From":"not an address"}`), &read)
+	require.ErrorIs(t, err, emailaddress.ErrInvalid)
+
+	require.NoError(t, json.Unmarshal([]byte(`{"From":"  "}`), &read))
+	assert.Equal(t, emailaddress.Address(""), read.From)
 }

@@ -46,6 +46,25 @@ func Parse(raw string) (Address, error) {
 	return Address(s), nil
 }
 
+// MarshalText is the address in its Email case, the text UnmarshalText reads back.
+func (a Address) MarshalText() ([]byte, error) { return []byte(a), nil }
+
+// UnmarshalText reads text through Parse, so an address read from JSON (a provider's sealed
+// config) is in its Email case or refused with ErrInvalid. Blank text is the zero Address, the one
+// a config that names no address has: the reader of the config decides whether it needs one.
+func (a *Address) UnmarshalText(text []byte) error {
+	if strings.TrimSpace(string(text)) == "" {
+		*a = ""
+		return nil
+	}
+	parsed, err := Parse(string(text))
+	if err != nil {
+		return err
+	}
+	*a = parsed
+	return nil
+}
+
 // String is the address in its Email case.
 func (a Address) String() string { return string(a) }
 
