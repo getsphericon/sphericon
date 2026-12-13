@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/automations/{automation%2Did}/review")
             end
 
-            # Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+            # Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of automation_draft_review
             def get(request_configuration = nil)
@@ -28,7 +28,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::AutomationDraftReview.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+            # Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_get_request_information(request_configuration = nil)

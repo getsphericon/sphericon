@@ -156,8 +156,9 @@ type Invoker interface {
 	//
 	// Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
 	// since it was last published, every host its messages reach and the host of every HTTP step URL the
-	// draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it
-	// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+	// draft adds, and the revision that was read on. Publish does not need it read, but it is refused as
+	// Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP
+	// no mcp:send. Needs the automations:read scope.
 	//
 	// GET /automations/{id}/review
 	AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error)
@@ -706,8 +707,9 @@ type Invoker interface {
 	//
 	// Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
 	// it was last published, the host of every HTTP Action URL the draft adds, and the revision that was
-	// read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no
-	// mcp:send. Needs the automations:read scope.
+	// read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+	// the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the
+	// automations:read scope.
 	//
 	// GET /rules/{id}/review
 	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
@@ -3637,8 +3639,9 @@ func (c *Client) sendAutomationsRevert(ctx context.Context, params AutomationsRe
 //
 // Read what publishing the automation would approve (ADR 0132): every author of a change to its draft
 // since it was last published, every host its messages reach and the host of every HTTP step URL the
-// draft adds, and the revision that was read on. It warns and never blocks: Publish does not need it
-// read. Not send-class: over MCP no mcp:send. Needs the automations:read scope.
+// draft adds, and the revision that was read on. Publish does not need it read, but it is refused as
+// Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP
+// no mcp:send. Needs the automations:read scope.
 //
 // GET /automations/{id}/review
 func (c *Client) AutomationsReview(ctx context.Context, params AutomationsReviewParams) (*AutomationDraftReview, error) {
@@ -13782,8 +13785,9 @@ func (c *Client) sendRulesRevert(ctx context.Context, params RulesRevertParams) 
 //
 // Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since
 // it was last published, the host of every HTTP Action URL the draft adds, and the revision that was
-// read on. It warns and never blocks: Publish does not need it read. Not send-class: over MCP no
-// mcp:send. Needs the automations:read scope.
+// read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+// the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the
+// automations:read scope.
 //
 // GET /rules/{id}/review
 func (c *Client) RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error) {

@@ -9064,7 +9064,8 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 //
 // What publishing the automation would approve (ADR 0132): every author of a change to its draft since
 // it was last published, every host its messages reach and the host of every HTTP step URL the draft
-// adds, and the revision that was read on. It warns and never blocks: Publish does not need it read.
+// adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish
+// would refuse the draft, with the same problem and field (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/automations/{id}/review
 func (s *Server) handleSiteAutomationsReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35804,7 +35805,8 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 //
 // What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
 // was last published, the host of every HTTP Action URL the draft adds, and the revision that was read
-// on. It warns and never blocks: Publish does not need it read.
+// on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the
+// same problem and field (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/rules/{id}/review
 func (s *Server) handleSiteRulesReviewRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

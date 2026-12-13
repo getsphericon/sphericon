@@ -1,7 +1,8 @@
-import { Button, Divider, Group, Stack } from '@mantine/core'
+import { Button, Divider, Group, Modal, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
@@ -16,10 +17,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import {
   siteRulesCreateMutation,
   siteRulesGetOptions,
   siteRulesPublishMutation,
+  siteRulesReviewOptions,
   siteRulesRevertMutation,
   siteRulesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -29,11 +32,15 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
+import { PublishReview } from './PublishReview.tsx'
 import { RuleDryRun } from './RuleDryRun.tsx'
 import { RuleFields } from './RuleForm.tsx'
 import { blankRule } from './ruleValues.ts'
 import type { RuleValues } from './ruleValues.ts'
-import { usePublishReview } from './usePublishReview.tsx'
+
+// The submits of a Rule's form besides its Save: the review of its Publish, then the Publish once
+// the review is confirmed, on the revision it was read on.
+type RuleAction = { action: 'review' } | { action: 'publish'; revision: number }
 
 // A new Rule is created inactive, with its definition as its draft; its edit page opens then.
 export function RuleCreatePage() {
@@ -92,7 +99,9 @@ export function RuleEditPage() {
 // else its live version's, and Save writes them to the draft. Save blocks the form and sends the
 // form's values; the Rule the server answered is the form's new start, so the form is clean once it
 // is saved. Publish and Revert act on the stored draft, so they wait while the form holds changes
-// or a write is pending.
+// or a write is pending. Publish asks first, with the review of the draft (ADR 0132), and both
+// are submits of the form (ADR 0203): a draft the server would not publish is refused at the
+// review, under the field it names, and the confirmation does not open.
 function RuleEdit() {
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesEditRoute.useParams()
@@ -100,12 +109,19 @@ function RuleEdit() {
   const { data } = useSuspenseQuery(siteRulesGetOptions({ path }))
   // The read Rule is the form's values as it is; it is typed as the values its fields edit.
   const rule: RuleValues = data
+  const queryClient = useQueryClient()
+  const submits = useSubmitActions<RuleAction>()
+  // The revision the confirmed review was read on, while its confirmation is open.
+  const [confirming, setConfirming] = useState<number | null>(null)
   const form = useAppForm({
     defaultValues: rule,
     validators: {
       onDynamic: zSiteUpdateRuleInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
+        refusedBy(
+          formApi,
+          submits.run(async () => save(value)),
+        ),
     },
   })
   const update = useResourceMutation({
@@ -118,10 +134,35 @@ function RuleEdit() {
   async function save(value: RuleValues) {
     await update.mutateAsync({ path, body: value })
   }
+  // The review is read afresh: a read stays fresh for a while (src/queryClient.ts), and someone
+  // may have written since. It stores nothing.
+  const review = useResourceMutation({
+    mutation: {
+      mutationFn: async () => {
+        const reviewed = await queryClient.query({
+          ...siteRulesReviewOptions({ path }),
+          staleTime: 0,
+        })
+        return reviewed.revision
+      },
+    },
+    invalidate: false,
+    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
+    form,
+  })
   const publish = useResourceMutation({
     mutation: siteRulesPublishMutation(),
     successMessage: t(($) => $.notifications.rulePublished),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
+    form,
+  })
+  // What each action of the Rule's submit does, besides its Save.
+  submits.handle(async (meta) => {
+    if (meta.action === 'review') {
+      setConfirming(await review.mutateAsync())
+      return
+    }
+    await publish.mutateAsync({ path, body: { revision: meta.revision } })
   })
   // Revert drops the draft: the live version is what the form edits then.
   const revert = useResourceMutation({
@@ -130,18 +171,32 @@ function RuleEdit() {
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
     onDone: (reverted) => form.reset(reverted),
   })
-  // Publish asks first, with the review of the draft (ADR 0132), as on the Rule's page, and names
-  // the revision that review was read on (ADR 0205).
-  const publishReview = usePublishReview()
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const writing = update.isPending || publish.isPending || revert.isPending
+  const writing = update.isPending || review.isPending || publish.isPending || revert.isPending
   const hasLive = data.live !== null
   const kind = useResourceKind('rule')
 
   return (
     <Stack>
-      {publishReview.modal}
+      {/* The confirmation of the Publish, with the review it was read on: Publish names that
+          review's revision (ADR 0205). */}
+      <Modal
+        opened={confirming !== null}
+        onClose={() => setConfirming(null)}
+        title={t(($) => $.rules.publishReview.title)}
+      >
+        {confirming !== null && (
+          <PublishReview
+            ruleId={ruleId}
+            onCancel={() => setConfirming(null)}
+            onConfirm={() => {
+              setConfirming(null)
+              void submits.submit(form, { action: 'publish', revision: confirming })
+            }}
+          />
+        )}
+      </Modal>
       {/* The header names the Rule and what it is, and holds the draft's Publish and Revert, as on
           its page (docs/standards/ui.md, "Page header"), with View in the place of Edit. Publish
           acts on the saved draft, so it waits while the form holds changes or a write is pending.
@@ -151,14 +206,11 @@ function RuleEdit() {
         <DraftActions
           pending={hasLive && data.draft !== null}
           publishable={data.draft !== null || (hasLive && data.activityState !== 'active')}
-          publishing={publish.isPending || publishReview.reading}
+          publishing={publish.isPending || review.isPending}
           reverting={revert.isPending}
           disabled={changed || writing}
           onPublish={() => {
-            publishReview.review({
-              ruleId,
-              publish: (revision) => publish.mutate({ path, body: { revision } }),
-            })
+            void submits.submit(form, { action: 'review' })
           }}
           onRevert={() => revert.mutate({ path })}
         >

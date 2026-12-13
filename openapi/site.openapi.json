@@ -7054,7 +7054,7 @@
     "/workspaces/{workspaceId}/automations/{id}/review": {
       "get": {
         "operationId": "SiteAutomations_review",
-        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, every host its messages reach and the host of every HTTP step URL\nthe draft adds, and the revision that was read on. It warns and never blocks: Publish does not\nneed it read.",
+        "description": "What publishing the automation would approve (ADR 0132): every author of a change to its draft\nsince it was last published, every host its messages reach and the host of every HTTP step URL\nthe draft adds, and the revision that was read on. Publish does not need it read, but it is\nrefused as Publish would refuse the draft, with the same problem and field (ADR 0203).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -15728,7 +15728,7 @@
     "/workspaces/{workspaceId}/rules/{id}/review": {
       "get": {
         "operationId": "SiteRules_review",
-        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, the host of every HTTP Action URL the draft adds, and the revision that was\nread on. It warns and never blocks: Publish does not need it read.",
+        "description": "What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it\nwas last published, the host of every HTTP Action URL the draft adds, and the revision that was\nread on. Publish does not need it read, but it is refused as Publish would refuse the draft, with\nthe same problem and field (ADR 0203).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"

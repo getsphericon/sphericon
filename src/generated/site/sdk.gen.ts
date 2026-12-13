@@ -2028,8 +2028,8 @@ export const siteAutomationsRevert = <ThrowOnError extends boolean = false>(opti
 /**
  * What publishing the automation would approve (ADR 0132): every author of a change to its draft
  * since it was last published, every host its messages reach and the host of every HTTP step URL
- * the draft adds, and the revision that was read on. It warns and never blocks: Publish does not
- * need it read.
+ * the draft adds, and the revision that was read on. Publish does not need it read, but it is
+ * refused as Publish would refuse the draft, with the same problem and field (ADR 0203).
  */
 export const siteAutomationsReview = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsReviewData, ThrowOnError>): RequestResult<SiteAutomationsReviewResponses, SiteAutomationsReviewErrors, ThrowOnError> => (options.client ?? client).get<SiteAutomationsReviewResponses, SiteAutomationsReviewErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -4509,7 +4509,8 @@ export const siteRulesRevert = <ThrowOnError extends boolean = false>(options: O
 /**
  * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
- * read on. It warns and never blocks: Publish does not need it read.
+ * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
+ * the same problem and field (ADR 0203).
  */
 export const siteRulesReview = <ThrowOnError extends boolean = false>(options: Options<SiteRulesReviewData, ThrowOnError>): RequestResult<SiteRulesReviewResponses, SiteRulesReviewErrors, ThrowOnError> => (options.client ?? client).get<SiteRulesReviewResponses, SiteRulesReviewErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

@@ -293,6 +293,36 @@ const ENROLLING = ruleRead({
   },
 })
 
+// The review a Publish is confirmed on is a submit of the Rule's form (ADR 0203): a draft the
+// server would not publish is refused there, at the field it names, and nothing opens.
+test("Publish of a draft whose review is refused shows the refusal under the Action's Automation", async () => {
+  const published: string[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteAutomationsList({ body: page([automation(testId(5), 'Welcome flow')]) }),
+    handleSiteRulesGet({ body: ENROLLING }),
+    handleSiteRulesReview(() =>
+      problem(400, { errors: { 'actions[0].automationId': ['action 1: automation not found'] } }),
+    ),
+    handleSiteRulesPublish(({ params }) => {
+      published.push(params.id)
+      return HttpResponse.json(ENROLLING)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Automation' }))
+    .toHaveAccessibleDescription(/action 1: automation not found/)
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Publish this rule?' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to change rule status')).not.toBeInTheDocument()
+  expect(published).toEqual([])
+})
+
 test('an enroll action picks one of the automations and saves it', async () => {
   const bodies: unknown[] = []
   serveCatalogue()

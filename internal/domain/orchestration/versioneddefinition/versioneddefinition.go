@@ -151,9 +151,27 @@ func (l *Lifecycle[O, V, E, B]) get(ctx context.Context, s *ent.Scoped, id int64
 	return row, db.NotFoundAs(err, l.errs.NotFound)
 }
 
-// Review reads what a Publish of row's draft would approve (ADR 0132).
-func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, row Owner[O, V]) (Review, error) {
-	return l.approval.review(ctx, s, row)
+// Review reads what a Publish of the object id would approve (ADR 0132). It is what the Publish is
+// confirmed on, so it refuses what that Publish would refuse, with the same error (ADR 0203): an
+// object the table takes no Publish of (NotFound, Archived, NothingToPublish), and a version the
+// definition finds unpublishable, read under the Workspace lock as Publish reads it. A revision is
+// not checked: the review is what names the one the Publish will. An object Publish would leave as
+// it is (live and active, no draft) is reviewed without the check, as Publish makes no move.
+func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
+	var r Review
+	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := wl.Scope()
+		st, err := l.read(ctx, l.def.Store(ts), id)
+		if err != nil {
+			return err
+		}
+		if _, _, err := l.publishable(ctx, wl, st, false); err != nil {
+			return err
+		}
+		r, err = l.approval.review(ctx, ts, st)
+		return err
+	})
+	return r, err
 }
 
 // Create stores a new, inactive object whose definition is its draft, version 1: nothing is live
@@ -278,14 +296,9 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 		if err != nil {
 			return err
 		}
-		writes, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Publish, Stale: st.Revision != revision})
+		version, writes, err := l.publishable(ctx, wl, st, st.Revision != revision)
 		if err != nil || !writes {
 			return err // refused, or live and active already
-		}
-		// The draft goes live, else the inactive live version is made active again.
-		version := lo.CoalesceOrEmpty(st.Draft, st.Live)
-		if err := l.def.Publishable(ctx, wl, version); err != nil {
-			return err
 		}
 		return l.publish(ctx, wl, st, version)
 	})
@@ -293,6 +306,19 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 		return nil, err
 	}
 	return l.get(ctx, s, id)
+}
+
+// publishable is the check of a Publish of st, which its Review runs too (ADR 0203): the refusal the
+// table names (stale: the editor named a revision st moved past), else whether the Publish writes
+// (false: live and active already, nothing to check), and the version it makes live, the draft
+// else the inactive live version, which the definition may find unpublishable.
+func (l *Lifecycle[O, V, E, B]) publishable(ctx context.Context, wl *ent.WorkspaceLocked, st ent.VersionState[O, V], stale bool) (version *V, writes bool, err error) {
+	writes, err = l.decide(ctx, st.VersionPosition, Change{Trigger: Publish, Stale: stale})
+	if err != nil || !writes {
+		return nil, writes, err
+	}
+	version = lo.CoalesceOrEmpty(st.Draft, st.Live)
+	return version, true, l.def.Publishable(ctx, wl, version)
 }
 
 // publish makes the version st stands on live and the object active, and approves its Authors and
