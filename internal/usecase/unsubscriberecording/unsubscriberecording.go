@@ -7,7 +7,9 @@ package unsubscriberecording
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -20,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 )
 
@@ -84,7 +86,11 @@ type stop struct {
 
 // record is RecordLink for an opt-out made as st says.
 func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
-	target.Destination = emailcase.Of(target.Destination)
+	dest, err := destinationOf(target.Channel, target.Destination)
+	if err != nil {
+		return err
+	}
+	target.Destination = dest
 	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
@@ -118,8 +124,12 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 			Destination: target.Destination, Source: target.Source, Via: st.via, At: st.at,
 		})
 	} else {
+		var address emailaddress.Address
+		if address, err = emailaddress.Parse(target.Destination); err != nil {
+			return err
+		}
 		stopped, err = u.stops.StopEmail(ctx, sc, channelstop.EmailStop{
-			Destination: target.Destination, Source: target.Source, Via: st.via, At: st.at, ContactID: target.ContactID,
+			Destination: address, Source: target.Source, Via: st.via, At: st.at, ContactID: target.ContactID,
 			BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
 		})
 	}
@@ -201,4 +211,23 @@ func publishAttribution(ctx context.Context, pub events.Publisher, target linkta
 		return nil
 	}
 	return pub.Publish(ctx, &events.MessageUnsubscribed{WorkspaceID: target.WorkspaceID, OutboundMessageID: target.OutboundMessageID, ObservedAt: at})
+}
+
+// destinationOf is raw as the Destination of an opt-out on the Channel is keyed: an email address
+// in its Email case (ADR 0244), another Channel's trimmed. "" is none; an email string that is no
+// address is refused, as the link was signed with one.
+func destinationOf(channel channels.Channel, raw string) (string, error) {
+	switch channel {
+	case channels.Email:
+		address, err := emailaddress.Parse(raw)
+		switch {
+		case errors.Is(err, emailaddress.ErrRequired):
+			return "", nil
+		case err != nil:
+			return "", err
+		}
+		return address.String(), nil
+	case channels.SMS, channels.Telegram:
+	}
+	return strings.TrimSpace(raw), nil
 }

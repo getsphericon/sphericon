@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 type Contact struct {
@@ -42,6 +43,7 @@ func (Contact) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			Optional().
 			Nillable(),
 		field.String("phone").

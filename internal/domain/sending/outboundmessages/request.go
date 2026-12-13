@@ -135,7 +135,7 @@ func AutomationStep(a *ent.Automation, run *ent.AutomationRun, version int, kept
 func contactDestination(ch channels.Channel, c *ent.Contact) string {
 	switch ch {
 	case channels.Email:
-		return lo.FromPtr(c.Email)
+		return lo.FromPtr(c.Email).String()
 	case channels.SMS:
 		return lo.FromPtr(c.Phone)
 	case channels.Telegram:

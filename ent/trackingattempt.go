@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // TrackingAttempt is the model entity for the TrackingAttempt schema.
@@ -48,7 +49,7 @@ type TrackingAttempt struct {
 	// ClientEventID holds the value of the "client_event_id" field.
 	ClientEventID string `json:"client_event_id,omitempty"`
 	// Email holds the value of the "email" field.
-	Email string `json:"email,omitempty"`
+	Email emailaddress.Address `json:"email,omitempty"`
 	// Phone holds the value of the "phone" field.
 	Phone string `json:"phone,omitempty"`
 	// Payload holds the value of the "payload" field.
@@ -229,7 +230,7 @@ func (_m *TrackingAttempt) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
-				_m.Email = value.String
+				_m.Email = emailaddress.Address(value.String)
 			}
 		case trackingattempt.FieldPhone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -352,7 +353,7 @@ func (_m *TrackingAttempt) String() string {
 	builder.WriteString(_m.ClientEventID)
 	builder.WriteString(", ")
 	builder.WriteString("email=")
-	builder.WriteString(_m.Email)
+	builder.WriteString(fmt.Sprintf("%v", _m.Email))
 	builder.WriteString(", ")
 	builder.WriteString("phone=")
 	builder.WriteString(_m.Phone)

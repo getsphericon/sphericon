@@ -254,7 +254,7 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 	return &Identity{
 		ContactID: c.ID,
 		SubjectID: lo.FromPtr(c.SubjectID),
-		Email:     lo.FromPtr(c.Email),
+		Email:     lo.FromPtr(c.Email).String(),
 		Phone:     lo.FromPtr(c.Phone),
 	}, nil
 }

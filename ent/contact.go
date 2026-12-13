@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Contact is the model entity for the Contact schema.
@@ -33,7 +34,7 @@ type Contact struct {
 	// UserID holds the value of the "user_id" field.
 	UserID *int64 `json:"user_id,omitempty"`
 	// Email holds the value of the "email" field.
-	Email *string `json:"email,omitempty"`
+	Email *emailaddress.Address `json:"email,omitempty"`
 	// Phone holds the value of the "phone" field.
 	Phone *string `json:"phone,omitempty"`
 	// FirstName holds the value of the "first_name" field.
@@ -259,8 +260,8 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
-				_m.Email = new(string)
-				*_m.Email = value.String
+				_m.Email = new(emailaddress.Address)
+				*_m.Email = emailaddress.Address(value.String)
 			}
 		case contact.FieldPhone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -449,7 +450,7 @@ func (_m *Contact) String() string {
 	builder.WriteString(", ")
 	if v := _m.Email; v != nil {
 		builder.WriteString("email=")
-		builder.WriteString(*v)
+		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
 	if v := _m.Phone; v != nil {

@@ -104,7 +104,9 @@ func globexStates(t *testing.T, env *testhelper.TestEnv) (byKey map[string]*ent.
 	require.NoError(t, err)
 	states, err := eligibility.New().ChannelStates(t.Context(), globex, contacts)
 	require.NoError(t, err)
-	key := func(c *ent.Contact) string { return lo.CoalesceOrEmpty(lo.FromPtr(c.Email), lo.FromPtr(c.Phone)) }
+	key := func(c *ent.Contact) string {
+		return lo.CoalesceOrEmpty(lo.FromPtr(c.Email).String(), lo.FromPtr(c.Phone))
+	}
 	byKey = lo.SliceToMap(contacts, func(c *ent.Contact) (string, *ent.Contact) { return key(c), c })
 	statesByKey = lo.SliceToMap(contacts, func(c *ent.Contact) (string, eligibility.ContactStates) { return key(c), states[c.ID] })
 	return byKey, statesByKey

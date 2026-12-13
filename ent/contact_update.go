@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ContactUpdate is the builder for updating Contact entities.
@@ -84,13 +85,13 @@ func (_u *ContactUpdate) ClearSubjectID() *ContactUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *ContactUpdate) SetEmail(v string) *ContactUpdate {
+func (_u *ContactUpdate) SetEmail(v emailaddress.Address) *ContactUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableEmail(v *string) *ContactUpdate {
+func (_u *ContactUpdate) SetNillableEmail(v *emailaddress.Address) *ContactUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -1085,13 +1086,13 @@ func (_u *ContactUpdateOne) ClearSubjectID() *ContactUpdateOne {
 }
 
 // SetEmail sets the "email" field.
-func (_u *ContactUpdateOne) SetEmail(v string) *ContactUpdateOne {
+func (_u *ContactUpdateOne) SetEmail(v emailaddress.Address) *ContactUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableEmail(v *string) *ContactUpdateOne {
+func (_u *ContactUpdateOne) SetNillableEmail(v *emailaddress.Address) *ContactUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}

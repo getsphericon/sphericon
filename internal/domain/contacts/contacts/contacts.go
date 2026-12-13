@@ -42,7 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -227,7 +227,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		}
 		q := ts.Contact().Create().
 			SetNillableSubjectID(attrs.SubjectID).
-			SetNillableEmail(attrs.Email).
+			SetNillableEmail(emailOf(attrs.Email)).
 			SetNillablePhone(attrs.Phone).
 			SetNillableFirstName(attrs.FirstName).
 			SetNillableLastName(attrs.LastName).
@@ -284,7 +284,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		q := ts.Contact().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
 		in.SubjectID.Apply(q.SetSubjectID, q.ClearSubjectID)
-		in.Email.Apply(q.SetEmail, q.ClearEmail)
+		emailPatch(in.Email).Apply(q.SetEmail, q.ClearEmail)
 		phone.Apply(q.SetPhone, q.ClearPhone)
 		applyCore(q, in.Core)
 		if fields, ok := in.CustomFields.Get(); ok {
@@ -473,7 +473,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 
 	q := s.Contact().Create().
 		SetNillableSubjectID(in.SubjectID).
-		SetNillableEmail(in.Email).
+		SetNillableEmail(emailOf(in.Email)).
 		SetNillablePhone(in.Phone).
 		SetSource(src)
 	createCore(q, in.withGuesses(nil, nil))
@@ -572,7 +572,9 @@ func (m *Module) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertI
 	}
 	q := s.Contact().UpdateOneID(existing.ID)
 	fillMissing(existing.SubjectID, in.SubjectID, q.SetNillableSubjectID)
-	fillMissing(existing.Email, in.Email, q.SetNillableEmail)
+	if existing.Email == nil {
+		q.SetNillableEmail(emailOf(in.Email))
+	}
 	fillMissing(existing.Phone, in.Phone, q.SetNillablePhone)
 	applyCore(q, core)
 	if len(typed) > 0 {
@@ -618,7 +620,7 @@ func fillOnlyFields(typed, stored map[string]any) map[string]any {
 // compared as publishFieldChanges compares them (storedValue), so the two never disagree.
 func enriches(existing *ent.Contact, in UpsertInput, core Core, typed map[string]any) bool {
 	fills := func(have, given *string) bool { return have == nil && given != nil }
-	if fills(existing.SubjectID, in.SubjectID) || fills(existing.Email, in.Email) || fills(existing.Phone, in.Phone) {
+	if fills(existing.SubjectID, in.SubjectID) || (existing.Email == nil && in.Email != nil) || fills(existing.Phone, in.Phone) {
 		return true
 	}
 	same := func(a, b string) bool { return a == b }
@@ -714,7 +716,9 @@ func aliasKeys(by AliasKeys) ([]predicate.Contact, Attributes) {
 		keys = append(keys, contact.SubjectID(*a.SubjectID))
 	}
 	if a.Email != nil {
-		keys = append(keys, contact.Email(*a.Email))
+		if address := emailOf(a.Email); address != nil {
+			keys = append(keys, contact.Email(*address))
+		}
 	}
 	if a.Phone != nil {
 		keys = append(keys, contact.Phone(*a.Phone))
@@ -729,7 +733,7 @@ func ranked(rows []*ent.Contact, a Attributes) *ent.Contact {
 		switch {
 		case a.SubjectID != nil && lo.FromPtr(c.SubjectID) == *a.SubjectID:
 			return 0
-		case a.Email != nil && lo.FromPtr(c.Email) == *a.Email:
+		case a.Email != nil && lo.FromPtr(c.Email).String() == *a.Email:
 			return 1
 		default:
 			return 2
@@ -755,7 +759,7 @@ func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput
 		if a.SubjectID != nil && lo.FromPtr(other.SubjectID) == *a.SubjectID {
 			in.SubjectID = nil
 		}
-		if a.Email != nil && lo.FromPtr(other.Email) == *a.Email {
+		if a.Email != nil && lo.FromPtr(other.Email).String() == *a.Email {
 			in.Email = nil
 		}
 		if a.Phone != nil && lo.FromPtr(other.Phone) == *a.Phone {
@@ -786,14 +790,14 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &events.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email)})
+	return m.bus.PublishIn(ctx, s, &events.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String()})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.
 func (in UpdateInput) normalized() UpdateInput {
 	in.SubjectID = trimmedPatch(in.SubjectID)
 	in.Phone = trimmedPatch(in.Phone)
-	in.Email = trimmedPatch(in.Email).Map(emailcase.Of)
+	in.Email = trimmedPatch(in.Email).Map(canonicalEmail)
 	in.Core = in.Core.normalized()
 	return in
 }
@@ -823,7 +827,7 @@ func (a Attributes) normalized() Attributes {
 	a.SubjectID = trimmed(a.SubjectID)
 	a.Phone = trimmed(a.Phone)
 	if a.Email = trimmed(a.Email); a.Email != nil {
-		a.Email = new(emailcase.Of(*a.Email))
+		a.Email = new(canonicalEmail(*a.Email))
 	}
 	if a.Country != nil {
 		a.Country = new(strings.ToUpper(strings.TrimSpace(*a.Country)))
@@ -877,7 +881,7 @@ func (f Filter) Where() []predicate.Contact {
 	var out []predicate.Contact
 	if f.Search != "" {
 		out = append(out, contact.Or(
-			contact.EmailContainsFold(f.Search),
+			contact.EmailContainsFold(emailaddress.Address(f.Search)),
 			contact.FirstNameContainsFold(f.Search),
 			contact.LastNameContainsFold(f.Search),
 		))
@@ -942,4 +946,32 @@ func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination
 		st := states[c.ID]
 		return Listed{Contact: c, EmailState: st[channels.Email], SMSState: st[channels.SMS], TelegramState: st[channels.Telegram]}
 	}), nil
+}
+
+// canonicalEmail is raw in its Email case when it is an address (ADR 0244), so either form of one
+// matches its Contact. A string that is no address is only trimmed and lower-cased: checked refuses
+// it where it is written.
+func canonicalEmail(raw string) string {
+	if address, err := emailaddress.Parse(raw); err == nil {
+		return address.String()
+	}
+	return strings.ToLower(strings.TrimSpace(raw))
+}
+
+// emailOf is the address an ent field holds for email, parsed; nil when email is nil or no address,
+// which checked has already refused where a Contact is written.
+func emailOf(email *string) *emailaddress.Address {
+	if email == nil {
+		return nil
+	}
+	address, err := emailaddress.Parse(*email)
+	if err != nil {
+		return nil
+	}
+	return &address
+}
+
+// emailPatch is the patch of an address as the ent field holds it.
+func emailPatch(f patch.Field[string]) patch.Field[emailaddress.Address] {
+	return patch.Of(lo.FromPtr(emailOf(f.Ptr())), f.Changes(), f.IsClear())
 }

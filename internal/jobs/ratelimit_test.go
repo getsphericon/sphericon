@@ -71,7 +71,7 @@ func driveRecipients(t *testing.T, e *riverEnv, w *jobs.SendRecipientWorker, ids
 func recipientEmails(t *testing.T, env *testhelper.TestEnv, ids []int64) []string {
 	t.Helper()
 	return lo.Map(recipientContacts(t, env, ids), func(contactID int64, _ int) string {
-		return lo.FromPtr(env.Unscoped.Contact.GetX(t.Context(), contactID).Email)
+		return lo.FromPtr(env.Unscoped.Contact.GetX(t.Context(), contactID).Email).String()
 	})
 }
 

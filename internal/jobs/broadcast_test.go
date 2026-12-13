@@ -191,7 +191,7 @@ func TestUnsubscribeBetweenPlanAndSendSkipsTheRecipient(t *testing.T) {
 	require.NoError(t, deliverRecipient(ctx, env, mod, id))
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(id)).OnlyX(ctx).DeliveryState)
 	for _, m := range fs.sent {
-		assert.NotEqual(t, *c.Email, m.To, "an unsubscribed destination is never sent to")
+		assert.NotEqual(t, c.Email.String(), m.To, "an unsubscribed destination is never sent to")
 	}
 }
 
@@ -207,8 +207,8 @@ func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 
 	got := fs.recipients()
 	assert.Contains(t, got, fixtures.ContactAliceEmail, "an unsuppressed contact still receives the broadcast")
-	assert.NotContains(t, got, *bounced.Email, "an address suppressed for a bounce must not be sent to")
-	assert.NotContains(t, got, *complained.Email, "an address suppressed for a complaint must not be sent to")
+	assert.NotContains(t, got, bounced.Email.String(), "an address suppressed for a bounce must not be sent to")
+	assert.NotContains(t, got, complained.Email.String(), "an address suppressed for a complaint must not be sent to")
 
 	// The figures count what was delivered, and a suppressed contact has no recipient row.
 	messaged := messageDestinations(t, env, fixtures.BroadcastScheduledID)
@@ -235,7 +235,7 @@ func TestSendBroadcastSkipsUnsubscribedFromEverything(t *testing.T) {
 	// Positive control: the eligible audience (alice + carol; bob is broadcasts-
 	// unsubscribed) is still delivered to, and the everything-opt-out is excluded.
 	got := fs.recipients()
-	assert.NotContains(t, got, *gone.Email, "everything-unsubscribed destination must not be sent to")
+	assert.NotContains(t, got, gone.Email.String(), "everything-unsubscribed destination must not be sent to")
 	assert.Contains(t, got, fixtures.ContactAliceEmail)
 	assert.Contains(t, got, fixtures.ContactCarolEmail)
 	assert.NotContains(t, got, fixtures.ContactBobEmail)
@@ -263,8 +263,8 @@ func TestSendBroadcastToRuleSegment(t *testing.T) {
 
 	got := fs.recipients()
 	require.NotEmpty(t, got, "pro-plan contacts are in the audience")
-	assert.Contains(t, got, *liam.Email, "a pro-plan contact receives the broadcast")
-	assert.NotContains(t, got, *noah.Email, "a free-plan contact is excluded by the segment")
+	assert.Contains(t, got, liam.Email.String(), "a pro-plan contact receives the broadcast")
+	assert.NotContains(t, got, noah.Email.String(), "a free-plan contact is excluded by the segment")
 	// recipients_total matches what was actually sent (all segment matches eligible).
 	messaged := messageDestinations(t, env, fixtures.BroadcastProSegmentID)
 	assert.ElementsMatch(t, got, messaged, "one message per delivered contact")
@@ -288,9 +288,9 @@ func TestSendBroadcastToContactsWithoutTelegram(t *testing.T) {
 	liam := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
 	emma := env.Unscoped.Contact.GetX(ctx, fixtures.ContactEmmaID)
 	noah := env.Unscoped.Contact.GetX(ctx, fixtures.ContactNoahID)
-	assert.Contains(t, got, *noah.Email, "a Contact with no chat is in the audience")
-	assert.NotContains(t, got, *liam.Email, "a Contact bound in person is left out")
-	assert.Contains(t, got, *emma.Email, "a chat of a Contact's Visitor is not the Contact's")
+	assert.Contains(t, got, noah.Email.String(), "a Contact with no chat is in the audience")
+	assert.NotContains(t, got, liam.Email.String(), "a Contact bound in person is left out")
+	assert.Contains(t, got, emma.Email.String(), "a chat of a Contact's Visitor is not the Contact's")
 }
 
 // The start-link email of the spec: a Broadcast with {{ telegram_start_url }} to the "does not have
@@ -314,7 +314,7 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 	}
 	emailed := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.To })
 	tokenHolders := lo.Map(issuedTo, func(tok *ent.StartToken, _ int) string {
-		return lo.FromPtr(env.Unscoped.Contact.GetX(ctx, *tok.ContactID).Email)
+		return lo.FromPtr(env.Unscoped.Contact.GetX(ctx, *tok.ContactID).Email).String()
 	})
 	assert.ElementsMatch(t, emailed, tokenHolders, "one token per email sent")
 }

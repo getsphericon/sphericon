@@ -116,7 +116,7 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, still)
 	sent := eventByID(t, env, fixtures.EventErasableSentID)
-	assert.Equal(t, fixtures.ContactErasableEmail, *sent.Email)
+	assert.Equal(t, fixtures.ContactErasableEmail, sent.Email.String())
 }
 
 // An erased person who reappears is a new Contact, and the surviving opt-out still binds

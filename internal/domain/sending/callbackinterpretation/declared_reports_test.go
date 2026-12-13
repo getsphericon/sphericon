@@ -97,6 +97,6 @@ func TestGenericStoresANoticeItsIntegrationDidNotDeclare(t *testing.T) {
 	stored, err := r.scope.Event().Query().Where(event.SourceIDHasSuffix(":storedcomplaint/" + r.address)).Only(t.Context())
 	require.NoError(t, err)
 	require.Equal(t, "email.complained", stored.Action)
-	require.Equal(t, &r.address, stored.Email)
+	require.Equal(t, r.address, stored.Email.String())
 	require.False(t, stored.EmailInComplaintRate)
 }

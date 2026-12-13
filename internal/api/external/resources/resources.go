@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"strconv"
 	"time"
@@ -343,6 +344,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
+// goverter:extend nilContactEmail
+// goverter:extend nilAddressString
+// goverter:extend addressPtrString
 // goverter:extend nilTimeZone
 // goverter:extend nilCountry
 // goverter:extend nilLocale
@@ -1486,6 +1490,23 @@ func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageSt
 
 func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)
+}
+
+// nilContactEmail is a Contact's address, null when it has none.
+func nilContactEmail(v *emailaddress.Address) externalapi.NilEmailAddress {
+	return externalapi.NewNilEmailAddressFromPtr((*externalapi.EmailAddress)(v))
+}
+
+// nilAddressString is an address as a nullable string.
+func nilAddressString(v *emailaddress.Address) externalapi.NilString {
+	return externalapi.NewNilStringFromPtr(addressPtrString(v))
+}
+
+func addressPtrString(a *emailaddress.Address) *string {
+	if a == nil {
+		return nil
+	}
+	return new(a.String())
 }
 
 func nilEmailAddress(v *string) externalapi.NilEmailAddress {

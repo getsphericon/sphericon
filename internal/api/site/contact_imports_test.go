@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -84,7 +85,7 @@ func issueReasons(issues []siteapi.ContactImportIssue) []siteapi.ContactImportIs
 
 func contactByEmail(t *testing.T, env *testhelper.TestEnv, address string) *ent.Contact {
 	t.Helper()
-	c, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(address)).WithTags().Only(t.Context())
+	c, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).WithTags().Only(t.Context())
 	if ent.IsNotFound(err) {
 		return nil
 	}

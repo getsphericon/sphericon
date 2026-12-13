@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -230,8 +231,11 @@ func admitAddress(ctx context.Context, s *ent.Scoped, email *string, mail map[st
 	if email == nil {
 		return nil
 	}
-	address := *email
-	if mail[addresscheck.Domain(address)] != addresscheck.NoMail {
+	address, err := emailaddress.Parse(*email)
+	if err != nil {
+		return nil //nolint:nilerr // checked refuses what is no address, where the row is written
+	}
+	if mail[addresscheck.Domain(address.String())] != addresscheck.NoMail {
 		return nil
 	}
 	held, err := s.Contact().Query().Where(contact.EmailEQ(address)).Exist(ctx)
@@ -286,7 +290,7 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, res Result, 
 // consentDestinations are the email address and the phone a row's consent was collected for: the
 // row's, else the ones its Contact has ("" when neither has one).
 func consentDestinations(res Result, in IntakeInput) (email, phone string) {
-	email = lo.CoalesceOrEmpty(lo.FromPtr(in.Email), lo.FromPtr(res.Contact.Email))
+	email = lo.CoalesceOrEmpty(lo.FromPtr(in.Email), lo.FromPtr(res.Contact.Email).String())
 	phone = lo.CoalesceOrEmpty(lo.FromPtr(res.Phone), lo.FromPtr(res.Contact.Phone))
 	return email, phone
 }

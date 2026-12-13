@@ -31,7 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,7 +105,12 @@ func find(ctx context.Context, s *ent.Scoped, id *int64, email *string) (*ent.Co
 	if id != nil {
 		q = q.Where(contact.ID(*id))
 	} else {
-		q = q.Where(contact.Email(emailcase.Of(*email)))
+		// Either form of the address finds its Contact; one that is no address finds none.
+		address, err := emailaddress.Parse(*email)
+		if err != nil {
+			return nil, ErrNotFound
+		}
+		q = q.Where(contact.Email(address))
 	}
 	c, err := q.Only(ctx)
 	if ent.IsNotFound(err) {
@@ -141,7 +146,7 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	// earlier person with the number) refuses this Contact's texts.
 	var destinations []string
 	if c.Email != nil {
-		destinations = append(destinations, emailcase.Of(*c.Email))
+		destinations = append(destinations, c.Email.String())
 	}
 	if c.Phone != nil {
 		destinations = append(destinations, destkey.Keys(channels.SMS, *c.Phone)...)

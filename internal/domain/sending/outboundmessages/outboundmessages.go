@@ -497,7 +497,7 @@ func (r Request) contactEmail() string {
 	if r.Contact == nil {
 		return ""
 	}
-	return lo.FromPtr(r.Contact.Email)
+	return lo.FromPtr(r.Contact.Email).String()
 }
 
 func (r Request) validate() error {

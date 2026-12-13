@@ -51,7 +51,7 @@ func TestAnIdentifyOfAnUnknownPersonCreatesItsContactAsAnEventSourceClaim(t *tes
 	deliverSegmentOK(t, env, "identify_new_user")
 	c := starkContact(t, env, "user-ada")
 	assert.Equal(t, contact.SourceEventSource, c.Source)
-	assert.Equal(t, "ada.lovelace@example.com", *c.Email)
+	assert.Equal(t, "ada.lovelace@example.com", c.Email.String())
 	assert.Equal(t, "+14155550142", *c.Phone)
 	assert.Equal(t, "Ada", *c.FirstName)
 	assert.Equal(t, "Lovelace", *c.LastName)
@@ -69,7 +69,7 @@ func TestAnIdentifyOfAKnownContactFillsOnlyWhatIsEmptyAndMovesNoAliasKey(t *test
 	c := starkContact(t, env, "user-1")
 	assert.Equal(t, "Berlin", *c.City, "an empty attribute is filled")
 	assert.Equal(t, "Clear", *c.FirstName, "a set attribute is left")
-	assert.Equal(t, fixtures.ContactStarkFullEmail, *c.Email)
+	assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String())
 	assert.Equal(t, fixtures.ContactStarkFullPhone, *c.Phone)
 	assert.Equal(t, contact.SourceManual, c.Source)
 }
@@ -145,7 +145,7 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 			c := starkContact(t, env, "user-1")
 			assert.Equal(t, tc.firstName, *c.FirstName)
 			assert.Equal(t, tc.city, c.City)
-			assert.Equal(t, fixtures.ContactStarkFullEmail, *c.Email, "a set alias key is never replaced")
+			assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String(), "a set alias key is never replaced")
 		})
 	}
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -168,16 +169,16 @@ func matrixEligibility(t *testing.T, env *testhelper.TestEnv, ws int64, mode eli
 	contacts, err := s.Contact().Query().All(ctx)
 	require.NoError(t, err)
 	for _, c := range contacts {
-		d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: *c.Email, Mode: mode})
+		d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: c.Email.String(), Mode: mode})
 		require.NoError(t, err)
 		if d.Eligible {
-			byCheck = append(byCheck, *c.Email)
+			byCheck = append(byCheck, c.Email.String())
 		}
 	}
 	kept, err := s.Contact().Query().Where(eligibility.Audience(eligibility.EmailDestination(), mode)).All(ctx)
 	require.NoError(t, err)
 	for _, c := range kept {
-		byPredicate = append(byPredicate, *c.Email)
+		byPredicate = append(byPredicate, c.Email.String())
 	}
 	return byCheck, byPredicate
 }
@@ -375,7 +376,7 @@ func TestConfirmationModes(t *testing.T) {
 				wantEligible := reason == ""
 				d := decide(t, env, fixtures.LumonID, address, tc.mode)
 				kept, err := env.DB.Scoped(fixtures.LumonID).Contact().Query().
-					Where(contact.Email(address), eligibility.Audience(eligibility.EmailDestination(), tc.mode)).
+					Where(contact.Email(emailaddress.Address(address)), eligibility.Audience(eligibility.EmailDestination(), tc.mode)).
 					Exist(t.Context())
 				require.NoError(t, err)
 				assert.Equal(t, reason, d.Reason, address)

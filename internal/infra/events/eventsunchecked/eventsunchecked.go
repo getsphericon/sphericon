@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -61,7 +62,12 @@ type Subject struct {
 // for its addresses by the Engagement tracking Events of an address that name no Contact, for the
 // same reason. Run it inside the Erasure's transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
-	contactID, phone, addresses, visitors := subj.ContactID, subj.Phone, subj.Addresses, subj.Visitors
+	contactID, phone, visitors := subj.ContactID, subj.Phone, subj.Visitors
+	// The addresses are matched in the Email case the Events store them in.
+	addresses := lo.FilterMap(subj.Addresses, func(raw string, _ int) (emailaddress.Address, bool) {
+		address, err := emailaddress.Parse(raw)
+		return address, err == nil
+	})
 	var attempts []predicate.TrackingAttempt
 	if contactID != 0 {
 		attempts = append(attempts, trackingattempt.ContactID(contactID))

@@ -254,7 +254,7 @@ func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 	contactAfter, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
 	require.NoError(t, err)
 	assert.Equal(t, new("Dual"), contactAfter.FirstName)
-	assert.Equal(t, new(fixtures.DualingMemberEmail), contactAfter.Email)
+	assert.Equal(t, fixtures.DualingMemberEmail, lo.FromPtr(contactAfter.Email).String())
 	staffAfter := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
 	assert.Equal(t, staffBefore.Email, staffAfter.Email)
 	assert.Equal(t, staffBefore.PasswordHash, staffAfter.PasswordHash)

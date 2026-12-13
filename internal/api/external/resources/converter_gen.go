@@ -1300,7 +1300,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 	if source != nil {
 		externalapiContactExportContact.ID = EntityID((*source).ID)
 		externalapiContactExportContact.SubjectId = external.NewNilStringFromPtr((*source).SubjectID)
-		externalapiContactExportContact.Email = external.NewNilStringFromPtr((*source).Email)
+		externalapiContactExportContact.Email = nilAddressString((*source).Email)
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportContact.FirstName = external.NewNilStringFromPtr((*source).FirstName)
 		externalapiContactExportContact.LastName = external.NewNilStringFromPtr((*source).LastName)
@@ -1867,7 +1867,7 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 		externalapiContactExportEvent.VisitorId = external.NewNilStringFromPtr((*source).VisitorID)
 		externalapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
 		externalapiContactExportEvent.SubjectId = (*source).SubjectID
-		externalapiContactExportEvent.Email = external.NewNilStringFromPtr((*source).Email)
+		externalapiContactExportEvent.Email = nilAddressString((*source).Email)
 		externalapiContactExportEvent.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportEvent.Action = (*source).Action
 		externalapiContactExportEvent.Properties = jsonObject((*source).Properties)
@@ -4116,7 +4116,7 @@ func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contac
 	var externalapiContactResource external.ContactResource
 	externalapiContactResource.ID = EntityID(source.ID)
 	externalapiContactResource.SubjectId = external.NewNilStringFromPtr(source.SubjectID)
-	externalapiContactResource.Email = nilEmailAddress(source.Email)
+	externalapiContactResource.Email = nilContactEmail(source.Email)
 	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)
 	externalapiContactResource.FirstName = external.NewNilStringFromPtr(source.FirstName)
 	externalapiContactResource.LastName = external.NewNilStringFromPtr(source.LastName)

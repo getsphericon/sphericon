@@ -181,7 +181,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 
 	// Two email steps fired (the wait step does not send).
 	recipients := fs.recipients()
-	require.Equal(t, []string{*alice.Email, *alice.Email}, recipients)
+	require.Equal(t, []string{alice.Email.String(), alice.Email.String()}, recipients)
 	assert.Equal(t, "Hi "+*alice.FirstName, fs.sent[0].Subject)
 	assert.NotContains(t, fs.sent[0].HTML, "{{")
 
@@ -191,7 +191,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 	// automation send is segmentable through the same Event log as broadcast sends.
 	// Two email steps mean two send facts for this contact.
 	sends := emailSends(t, env)
-	greeting := emailSend{To: *alice.Email, AutomationID: fixtures.AutomationJobsGreetingID}
+	greeting := emailSend{To: alice.Email.String(), AutomationID: fixtures.AutomationJobsGreetingID}
 	assert.Equal(t, []emailSend{greeting, greeting}, sends)
 }
 

@@ -44,7 +44,7 @@ func TestATrackOfAnUnknownUserCreatesItsContactAsAClaimAndRecordsTheEventOnIt(t 
 	deliverSegmentOK(t, env, "track_new_user_email")
 	c := starkContact(t, env, "user-grace")
 	assert.Equal(t, contact.SourceEventSource, c.Source)
-	assert.Equal(t, "grace.hopper@example.com", *c.Email)
+	assert.Equal(t, "grace.hopper@example.com", c.Email.String())
 	got := eventsOf(t, env, "user-grace")
 	assert.Equal(t, []string{"Course Started"}, got)
 	outcomes := attemptOutcomes(t, env, "segment")

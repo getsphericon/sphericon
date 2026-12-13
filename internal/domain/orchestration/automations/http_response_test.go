@@ -109,7 +109,7 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 			f.clock.Advance(time.Minute)
 			f.run(t)
 
-			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
+			sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email).String())
 			subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 			require.Equal(t, []string{"Your coupon"}, subjects)
 			assert.Contains(t, sent[0].Text, c.prints)
@@ -129,7 +129,7 @@ func TestACustomFieldNamedHTTPNeverStandsInForTheKeptResponse(t *testing.T) {
 	f.answer(t, runID, http.StatusOK, `<p>no json</p>`)
 	f.run(t)
 
-	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email))
+	sent := f.env.CustomerMail.To(lo.FromPtr(contact.Email).String())
 	subjects := lo.Map(sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	require.Equal(t, []string{"Your coupon"}, subjects)
 	assert.Contains(t, sent[0].Text, "Coupon [] answered [200]")

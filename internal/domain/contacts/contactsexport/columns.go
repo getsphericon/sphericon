@@ -80,7 +80,7 @@ type attribute func(c *ent.Contact) string
 // attributes are the choices of one column, the header their own name.
 var attributes = map[Column]attribute{
 	ColumnSubjectID: func(c *ent.Contact) string { return lo.FromPtr(c.SubjectID) },
-	ColumnEmail:     func(c *ent.Contact) string { return lo.FromPtr(c.Email) },
+	ColumnEmail:     func(c *ent.Contact) string { return lo.FromPtr(c.Email).String() },
 	ColumnPhone:     func(c *ent.Contact) string { return lo.FromPtr(c.Phone) },
 	ColumnFirstName: func(c *ent.Contact) string { return lo.FromPtr(c.FirstName) },
 	ColumnLastName:  func(c *ent.Contact) string { return lo.FromPtr(c.LastName) },

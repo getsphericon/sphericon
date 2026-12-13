@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
@@ -29,10 +29,14 @@ import (
 // audited), since no membership or API token stands behind them. The link is followed now, by the
 // module's clock.
 func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, ip string) error {
-	dest := emailcase.Of(target.Destination)
-	if dest == "" || target.WorkspaceID == 0 {
+	address, err := emailaddress.Parse(target.Destination)
+	if errors.Is(err, emailaddress.ErrRequired) || (err == nil && target.WorkspaceID == 0) {
 		return nil
 	}
+	if err != nil {
+		return err // the link was signed with it: a string that is no address is a fault, not a no-op
+	}
+	dest := address.String()
 
 	// The Workspace comes from the signed confirmation token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.

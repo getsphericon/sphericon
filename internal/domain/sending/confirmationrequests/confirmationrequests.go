@@ -99,7 +99,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	address := emailcase.Of(lo.FromPtr(c.Email))
+	address := emailcase.Of(lo.FromPtr(c.Email).String())
 	if address == "" {
 		return "", ErrNoEmail
 	}
@@ -163,7 +163,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: read the contact: %w", err)
 	}
-	holds := emailcase.Of(lo.FromPtr(c.Email))
+	holds := emailcase.Of(lo.FromPtr(c.Email).String())
 	if holds != address {
 		return Accepted, nil
 	}

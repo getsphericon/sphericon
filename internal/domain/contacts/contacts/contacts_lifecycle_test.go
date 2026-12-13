@@ -103,7 +103,7 @@ func TestUpdateKeepsAnAliasKeySetBlank(t *testing.T) {
 	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID,
 		contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email))
+	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email).String())
 }
 
 func tagNames(c *ent.Contact) []string {
@@ -122,7 +122,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, res.Created)
 	assert.EqualValues(t, fixtures.ContactStarkPhoneOnlyID, res.Contact.ID)
-	assert.Equal(t, "filled.in@example.com", lo.FromPtr(res.Contact.Email), "missing keys are filled")
+	assert.Equal(t, "filled.in@example.com", lo.FromPtr(res.Contact.Email).String(), "missing keys are filled")
 	assert.Equal(t, "sub-9", lo.FromPtr(res.Contact.SubjectID))
 	assert.Equal(t, "gold", res.Contact.CustomFields["tier"])
 

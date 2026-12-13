@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // TrackingAttemptCreate is the builder for creating a TrackingAttempt entity.
@@ -176,13 +177,13 @@ func (_c *TrackingAttemptCreate) SetNillableClientEventID(v *string) *TrackingAt
 }
 
 // SetEmail sets the "email" field.
-func (_c *TrackingAttemptCreate) SetEmail(v string) *TrackingAttemptCreate {
+func (_c *TrackingAttemptCreate) SetEmail(v emailaddress.Address) *TrackingAttemptCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *TrackingAttemptCreate) SetNillableEmail(v *string) *TrackingAttemptCreate {
+func (_c *TrackingAttemptCreate) SetNillableEmail(v *emailaddress.Address) *TrackingAttemptCreate {
 	if v != nil {
 		_c.SetEmail(*v)
 	}
@@ -680,7 +681,7 @@ func (u *TrackingAttemptUpsert) ClearClientEventID() *TrackingAttemptUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *TrackingAttemptUpsert) SetEmail(v string) *TrackingAttemptUpsert {
+func (u *TrackingAttemptUpsert) SetEmail(v emailaddress.Address) *TrackingAttemptUpsert {
 	u.Set(trackingattempt.FieldEmail, v)
 	return u
 }
@@ -999,7 +1000,7 @@ func (u *TrackingAttemptUpsertOne) ClearClientEventID() *TrackingAttemptUpsertOn
 }
 
 // SetEmail sets the "email" field.
-func (u *TrackingAttemptUpsertOne) SetEmail(v string) *TrackingAttemptUpsertOne {
+func (u *TrackingAttemptUpsertOne) SetEmail(v emailaddress.Address) *TrackingAttemptUpsertOne {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.SetEmail(v)
 	})
@@ -1498,7 +1499,7 @@ func (u *TrackingAttemptUpsertBulk) ClearClientEventID() *TrackingAttemptUpsertB
 }
 
 // SetEmail sets the "email" field.
-func (u *TrackingAttemptUpsertBulk) SetEmail(v string) *TrackingAttemptUpsertBulk {
+func (u *TrackingAttemptUpsertBulk) SetEmail(v emailaddress.Address) *TrackingAttemptUpsertBulk {
 	return u.Update(func(s *TrackingAttemptUpsert) {
 		s.SetEmail(v)
 	})

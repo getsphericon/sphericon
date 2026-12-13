@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,7 +36,7 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erased int64, e
 	})
 	require.NoError(t, err)
 
-	fresh, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.InitechID), contact.Email(email)).Only(ctx)
+	fresh, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.InitechID), contact.Email(emailaddress.Address(email))).Only(ctx)
 	require.NoError(t, err, "Identify created a new Contact for the returning address")
 	assert.NotEqual(t, erased, fresh.ID, "it is not the erased row")
 	return fresh

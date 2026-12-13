@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -35,7 +36,7 @@ func newContact(email string) *externalapi.CreateContactInput {
 // contactsWith is the addresses of the Acme Contacts that have email: the address once for each.
 func contactsWith(t *testing.T, env *testhelper.TestEnv, email string) []string {
 	t.Helper()
-	got, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(email)).Select(contact.FieldEmail).Strings(t.Context())
+	got, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email(emailaddress.Address(email))).Select(contact.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
 	return got
 }

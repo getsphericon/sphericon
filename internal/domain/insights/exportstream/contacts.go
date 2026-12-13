@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // ContactsSchema is the TypeSpec row schema (openapi component) a ContactRow encodes to.
@@ -53,7 +54,7 @@ func contactRow(c *ent.Contact) ContactRow {
 	return ContactRow{
 		ID:           c.ID,
 		SubjectID:    c.SubjectID,
-		Email:        c.Email,
+		Email:        addressString(c.Email),
 		Phone:        c.Phone,
 		FirstName:    c.FirstName,
 		LastName:     c.LastName,
@@ -88,4 +89,12 @@ func (st *Streams) Contacts(ctx context.Context, s *ent.Scoped, token string, li
 		}
 		return lo.Map(rows, func(c *ent.Contact, _ int) ContactRow { return contactRow(c) }), nil
 	})
+}
+
+// addressString is the address as the export contract holds it, a nullable string.
+func addressString(a *emailaddress.Address) *string {
+	if a == nil {
+		return nil
+	}
+	return new(a.String())
 }

@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -67,8 +67,13 @@ type Module struct {
 func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
 
 // EmailLockKey serializes a recipient's delivery facts and lifts in their Workspace.
+// The key is the address in its Email case, so either form of it takes the same lock; a string
+// that is no address is keyed as it is.
 func EmailLockKey(s *ent.Scoped, address string) int64 {
-	return postgres.DestinationKey("suppression", s.WorkspaceID(), string(channels.Email), emailcase.Of(address))
+	if parsed, err := emailaddress.Parse(address); err == nil {
+		address = parsed.String()
+	}
+	return postgres.DestinationKey("suppression", s.WorkspaceID(), string(channels.Email), address)
 }
 
 // Entry is one Suppression to add. ContactID is the Contact the destination belongs
@@ -118,13 +123,13 @@ func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
 	if err := validation.MaxLength(fieldname.Destination, e.Destination, bounds.ConsentDestinationMaxLength); err != nil {
 		return false, err
 	}
-	dest := emailcase.Of(e.Destination)
-	if dest == "" {
-		return false, ErrDestinationEmpty
-	}
 	channel := e.Channel
 	if channel == "" {
 		channel = channels.Email
+	}
+	dest, err := destinationOf(channel, e.Destination)
+	if err != nil {
+		return false, err
 	}
 	if !ValidDestination(channel, dest) {
 		return false, ErrDestinationInvalid
@@ -136,12 +141,34 @@ func add(ctx context.Context, s *ent.Scoped, e Entry) (bool, error) {
 	if e.ContactID != 0 {
 		create.SetContactID(e.ContactID)
 	}
-	err := create.
+	err = create.
 		OnConflictColumnsWhere(entsql.IsNull(entsuppression.FieldLiftedAt),
 			entsuppression.FieldWorkspaceID, entsuppression.FieldChannel, entsuppression.FieldDestination).
 		DoNothing().
 		Exec(ctx)
 	return db.Inserted(err)
+}
+
+// destinationOf is raw as a Destination on the Channel is stored: an email address parsed into
+// its Email case (ADR 0244), another Channel's trimmed.
+func destinationOf(channel channels.Channel, raw string) (string, error) {
+	switch channel {
+	case channels.Email:
+		address, err := emailaddress.Parse(raw)
+		switch {
+		case errors.Is(err, emailaddress.ErrRequired):
+			return "", ErrDestinationEmpty
+		case err != nil:
+			return "", ErrDestinationInvalid
+		}
+		return address.String(), nil
+	case channels.SMS, channels.Telegram:
+	}
+	dest := strings.TrimSpace(raw)
+	if dest == "" {
+		return "", ErrDestinationEmpty
+	}
+	return dest, nil
 }
 
 // AddManual is Add with the manual reason (an Owner's or an API caller's request), and
@@ -153,11 +180,11 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	// Someone typed it: validate the address, or normalize the phone number with its country code.
 	switch channel {
 	case channels.Email:
-		address, err := validation.Email(fieldname.Destination, destination)
+		address, err := validation.ParseEmail(fieldname.Destination, destination)
 		if err != nil {
 			return nil, ErrDestinationInvalid
 		}
-		destination = address
+		destination = address.String()
 	case channels.SMS:
 		if strings.TrimSpace(destination) == "" {
 			return nil, ErrDestinationEmpty
@@ -174,7 +201,7 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 		return nil, err
 	}
 	return s.Suppression().Query().
-		Where(entsuppression.ChannelEQ(channel), entsuppression.DestinationEQ(emailcase.Of(destination)), entsuppression.LiftedAtIsNil()).
+		Where(entsuppression.ChannelEQ(channel), entsuppression.DestinationEQ(destination), entsuppression.LiftedAtIsNil()).
 		Only(ctx)
 }
 

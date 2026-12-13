@@ -85,7 +85,7 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice)
 		return fmt.Errorf("ingest: the contact of sms message %d: %w", msg.ID, err)
 	}
 	return tx.Pub.Publish(ctx, &events.SmsDelivery{
-		Action: action, WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email),
+		Action: action, WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(),
 		IntegrationID: tx.Integration.ID, Destination: msg.Destination, ErrorCode: code,
 		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), OutboundMessageID: msg.ID,
 		Surface: string(msg.Kind), SendingSource: lo.FromPtr(msg.SendingSource), DedupID: tx.DedupKey(n.ID),
@@ -128,7 +128,7 @@ func (sms) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMessage) e
 		return fmt.Errorf("lookup contact by phone: %w", err)
 	}
 	return tx.Pub.Publish(ctx, &events.SmsReceived{
-		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), Phone: number,
+		WorkspaceID: tx.Scoped.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
 		IntegrationID: tx.Integration.ID, Text: events.ReceivedText(m.Text), DedupID: tx.DedupKey(m.ID),
 	})
 }

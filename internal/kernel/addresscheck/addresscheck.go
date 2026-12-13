@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // Resolver is the DNS an address's domain is read from. *net.Resolver satisfies it.
@@ -73,14 +74,15 @@ func set(list string) map[string]struct{} {
 	return out
 }
 
-// Domain is the domain of an email address in the form DNS reads it (lower-case punycode), or ""
-// when the address has none that is a registrable domain.
+// Domain is the domain of an email address, typed in any form, in the form DNS reads it
+// (lower-case punycode), or "" when the string is no address or its domain is no registrable
+// domain.
 func Domain(address string) string {
-	_, domain, ok := strings.CutLast(address, "@")
-	if !ok {
+	parsed, err := emailaddress.Parse(address)
+	if err != nil {
 		return ""
 	}
-	d, ok := domainname.Normalize(domain)
+	d, ok := domainname.Normalize(parsed.Domain())
 	if !ok {
 		return ""
 	}
@@ -89,8 +91,8 @@ func Domain(address string) string {
 
 // Flags are the traits of address worth the importer's attention, in a fixed order.
 func Flags(address string) []Flag {
-	local, _, ok := strings.CutLast(address, "@")
-	if !ok {
+	parsed, err := emailaddress.Parse(address)
+	if err != nil {
 		return nil
 	}
 	var out []Flag
@@ -98,7 +100,7 @@ func Flags(address string) []Flag {
 		out = append(out, Disposable)
 	}
 	// The list holds lower-case local parts: Info@ is a role as info@ is.
-	if _, ok := roles()[strings.ToLower(local)]; ok {
+	if _, ok := roles()[parsed.Local()]; ok {
 		out = append(out, Role)
 	}
 	return out

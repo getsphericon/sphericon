@@ -34,7 +34,7 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, "new.person@example.com", lo.FromPtr(c.Email), "email alias key is normalized")
+	assert.Equal(t, "new.person@example.com", lo.FromPtr(c.Email).String(), "email alias key is normalized")
 	assert.Equal(t, "New", lo.FromPtr(c.FirstName))
 	assert.Equal(t, "pro", c.CustomFields["plan"])
 	// contact.created published once, in the same transaction.
@@ -79,7 +79,7 @@ func TestUpdateChangesOnlyGivenAttributes(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Jones", lo.FromPtr(c.LastName))
 	assert.Equal(t, "Alice", lo.FromPtr(c.FirstName), "untouched attribute stays")
-	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email))
+	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email).String())
 	created := createdEvents(t, env, fixtures.ContactAliceID)
 	assert.Empty(t, created, "an update is not a creation")
 }

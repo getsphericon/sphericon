@@ -39,7 +39,7 @@ func recipientEmails(t *testing.T, env *testhelper.TestEnv, broadcastID int64) [
 		WithContact().
 		All(t.Context())
 	require.NoError(t, err)
-	return lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) string { return lo.FromPtr(r.Edges.Contact.Email) })
+	return lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) string { return lo.FromPtr(r.Edges.Contact.Email).String() })
 }
 
 func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {

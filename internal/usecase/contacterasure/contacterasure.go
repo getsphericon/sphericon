@@ -65,7 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
-	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
@@ -104,7 +104,7 @@ type Identifier struct {
 // canonical form.
 type subject struct {
 	ContactID        int64
-	Email            string
+	Email            emailaddress.Address
 	VisitorID        string
 	VisitorNamespace visitornamespace.Namespace
 	UserID           int64
@@ -422,7 +422,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		t.SubjectID = *c.SubjectID
 	}
 	if c.Email != nil {
-		t.Email = emailcase.Of(*c.Email)
+		t.Email = c.Email.String()
 	}
 	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its
 	// Event source.
@@ -524,13 +524,13 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 	)
 	switch {
 	case id.Email != "":
-		t = &Target{Email: id.Email}
-		known, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(id.Email)).Exist(ctx)
+		t = &Target{Email: id.Email.String()}
+		known, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(id.Email.String())).Exist(ctx)
 		if err == nil && !known {
-			known, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(id.Email)).Exist(ctx)
+			known, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(id.Email.String())).Exist(ctx)
 		}
 		if !known && err == nil {
-			known, err = s.TestSendReceipt().Query().Where(testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), id.Email))).Exist(ctx)
+			known, err = s.TestSendReceipt().Query().Where(testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), id.Email.String()))).Exist(ctx)
 		}
 		if !known && err == nil {
 			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)

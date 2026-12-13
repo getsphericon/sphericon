@@ -46,14 +46,14 @@ func TestSitePublicConfirmationsPerform(t *testing.T) {
 
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
-		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Destination: c.Email.String(), WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
 	count := func() int {
 		n, err := env.Unscoped.Confirmation.Query().Where(
 			confirmation.WorkspaceID(fixtures.AcmeID),
-			confirmation.DestinationEQ(*c.Email),
+			confirmation.DestinationEQ(c.Email.String()),
 		).Count(ctx)
 		require.NoError(t, err)
 		return n
@@ -74,7 +74,7 @@ func TestSitePublicConfirmationsPerform(t *testing.T) {
 	// An expired link is told apart from an invalid one (410), so the page can offer
 	// to sign up again instead of a generic failure.
 	expired := env.ExpiredConfirmToken(t, linktarget.Confirmation{
-		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Destination: c.Email.String(), WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: expired})
 	problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired token is a 410")
@@ -93,14 +93,14 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  sendingsource.Broadcasts(), Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Source:  sendingsource.Broadcasts(), Destination: c.Email.String(), WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/u/")
 	optedOut := func() bool {
 		ok, err := env.Unscoped.Unsubscribe.Query().Where(
 			unsubscribe.WorkspaceID(fixtures.AcmeID),
-			unsubscribe.DestinationEQ(*c.Email),
+			unsubscribe.DestinationEQ(c.Email.String()),
 			unsubscribes.FromSource(sendingsource.Broadcasts()),
 		).Exist(ctx)
 		require.NoError(t, err)
@@ -123,7 +123,7 @@ func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
 	ctx := t.Context()
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: c.Email.String(),
 		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
@@ -150,7 +150,7 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
-		Destination: *c.Email, WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Destination: c.Email.String(), WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
@@ -162,7 +162,7 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 
 	confirmed := env.QueuedMessages(t, systemevent.MarketingConfirmed)
 	confirmedEmails := queuedEmails(confirmed)
-	require.Equal(t, []any{*c.Email}, confirmedEmails)
+	require.Equal(t, []any{c.Email.String()}, confirmedEmails)
 	ip := confirmed[0].Data["ip"]
 	assert.Equal(t, "203.0.113.7", ip)
 }

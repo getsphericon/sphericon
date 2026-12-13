@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -23,8 +24,8 @@ import (
 // the link names. An opt-out made by hand or brought by an import names the Contact whose address
 // it is, if any, and nothing else. The Automation email.unsubscribed names is the source's.
 type EmailStop struct {
-	// Destination is the address in its Email case (emailcase.Of).
-	Destination string
+	// Destination is the address, parsed into its Email case.
+	Destination emailaddress.Address
 	Source      sendingsource.Source
 	// Via is how the person opted out: one of events.UnsubscribedBy*, which the opt-out's row and
 	// email.unsubscribed both carry.
@@ -60,14 +61,14 @@ func (d EmailStopped) ContactID() int64 { return d.stop.ContactID }
 // inside the bus transaction s is bound to.
 func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (EmailStopped, error) {
 	change, err := m.unsubs.Add(ctx, s, unsubscribes.OptOut{
-		Channel: channels.Email, Destination: st.Destination, Source: st.Source, ContactID: st.ContactID,
+		Channel: channels.Email, Destination: st.Destination.String(), Source: st.Source, ContactID: st.ContactID,
 		Via: unsubscribe.Via(st.Via), At: consentstamps.At(st.At),
 	})
 	if err != nil {
 		return EmailStopped{}, err
 	}
 	if change.Superseded {
-		return EmailStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, st.Destination), events.ConsentSuperseded{
+		return EmailStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Email, st.Destination.String()), events.ConsentSuperseded{
 			Observation: events.ObservationStop, Via: st.Via, ObservedAt: st.At,
 		})
 	}
@@ -75,7 +76,7 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 		return EmailStopped{}, nil
 	}
 	if st.Source == sendingsource.Everything() {
-		withdrawal := confirmations.WithdrawInput{Channel: channels.Email, Destination: st.Destination, At: consentstamps.At(st.At)}
+		withdrawal := confirmations.WithdrawInput{Channel: channels.Email, Destination: st.Destination.String(), At: consentstamps.At(st.At)}
 		if err := m.confirmations.Withdraw(ctx, s, withdrawal); err != nil {
 			return EmailStopped{}, err
 		}
@@ -95,7 +96,7 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 	automationID, _ := st.Source.AutomationID()
 	return m.bus.PublishIn(ctx, s, &events.EmailEngagement{
 		Action: systemevent.EmailUnsubscribed, WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
-		Email: st.Destination, BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
+		Email: st.Destination.String(), BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,
 	})
 }
@@ -105,7 +106,7 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 // Contact whose address it is, if any, and to no message. The zero time is now. Run it inside the
 // bus transaction s is bound to, and PublishEmailStop after it.
 func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) (EmailStopped, error) {
-	dest, err := unsubscribes.Destination(channels.Email, in.Destination)
+	dest, err := unsubscribes.EmailAddress(in.Destination)
 	if err != nil {
 		return EmailStopped{}, err
 	}
@@ -126,7 +127,7 @@ func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 // Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
 // older than the address's return changes nothing (ADR 0154). Idempotent.
 func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
-	dest, err := unsubscribes.Destination(channels.Email, in.Destination)
+	dest, err := unsubscribes.EmailAddress(in.Destination)
 	if err != nil {
 		return nil, err
 	}
@@ -147,5 +148,5 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 	if err != nil {
 		return nil, err
 	}
-	return m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest, Source: in.Source})
+	return m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest.String(), Source: in.Source})
 }

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -257,9 +258,9 @@ func TestComposeBindsContactFieldsWithRequestVariablesWinning(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	first, last := "Ada", "Lovelace"
-	email := "ada@example.com"
+	email := emailaddress.Address("ada@example.com")
 
-	req := transactional("tx:bind", email)
+	req := transactional("tx:bind", email.String())
 	req = withSubject(req, "{{ nick }}|{{ first_name }}|{{ last_name }}|{{ email }}|{{ plan }}")
 	req.Contact = &ent.Contact{
 		Email: &email, FirstName: &first, LastName: &last,

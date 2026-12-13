@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // EventUpdate is the builder for updating Event entities.
@@ -142,13 +143,13 @@ func (_u *EventUpdate) ClearSubjectID() *EventUpdate {
 }
 
 // SetEmail sets the "email" field.
-func (_u *EventUpdate) SetEmail(v string) *EventUpdate {
+func (_u *EventUpdate) SetEmail(v emailaddress.Address) *EventUpdate {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableEmail(v *string) *EventUpdate {
+func (_u *EventUpdate) SetNillableEmail(v *emailaddress.Address) *EventUpdate {
 	if v != nil {
 		_u.SetEmail(*v)
 	}
@@ -743,13 +744,13 @@ func (_u *EventUpdateOne) ClearSubjectID() *EventUpdateOne {
 }
 
 // SetEmail sets the "email" field.
-func (_u *EventUpdateOne) SetEmail(v string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetEmail(v emailaddress.Address) *EventUpdateOne {
 	_u.mutation.SetEmail(v)
 	return _u
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableEmail(v *string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetNillableEmail(v *emailaddress.Address) *EventUpdateOne {
 	if v != nil {
 		_u.SetEmail(*v)
 	}

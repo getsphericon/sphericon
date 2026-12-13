@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"strings"
 	"time"
 
@@ -70,6 +71,7 @@ func (Event) Fields() []ent.Field {
 		field.String("subject_id").
 			Optional(),
 		field.String("email").
+			GoType(emailaddress.Address("")).
 			Optional().
 			Nillable(),
 		field.String("phone").

@@ -113,7 +113,7 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	}
 	switch f.Channel {
 	case channels.Email:
-		f.Destination = lo.FromPtr(e.Email)
+		f.Destination = lo.FromPtr(e.Email).String()
 	case channels.SMS:
 		f.Destination = lo.FromPtr(e.Phone)
 	case channels.Telegram:

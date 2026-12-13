@@ -177,11 +177,11 @@ func TestAnErasureLeavesOtherContactsAlone(t *testing.T) {
 	eraseErasable(t, env)
 
 	b := env.Unscoped.Contact.GetX(ctx, fixtures.ContactBystanderID)
-	assert.Equal(t, fixtures.ContactBystanderEmail, *b.Email)
+	assert.Equal(t, fixtures.ContactBystanderEmail, b.Email.String())
 	for _, id := range []int64{fixtures.EventBystanderCustomID, fixtures.EventBystanderSentID} {
 		e := env.Unscoped.Event.GetX(ctx, id)
 		assert.EqualValues(t, fixtures.ContactBystanderID, *e.ContactID)
-		assert.Equal(t, fixtures.ContactBystanderEmail, *e.Email)
+		assert.Equal(t, fixtures.ContactBystanderEmail, e.Email.String())
 	}
 	assert.Equal(t, fixtures.ContactBystanderEmail, env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageBystanderID).Destination)
 	assert.EqualValues(t, fixtures.ContactBystanderID, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientBystanderID).ContactID)
@@ -207,7 +207,7 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	assert.True(t, erasableExists)
 	sent := env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID)
 	assert.EqualValues(t, fixtures.ContactErasableID, *sent.ContactID)
-	assert.Equal(t, fixtures.ContactErasableEmail, *sent.Email)
+	assert.Equal(t, fixtures.ContactErasableEmail, sent.Email.String())
 	customExists := eventExists(t, env, fixtures.EventErasableCustomID)
 	assert.True(t, customExists)
 	confirmedExists := eventExists(t, env, fixtures.EventErasableConfirmedID)
@@ -259,7 +259,7 @@ func TestAnErasureOfWhatTheWorkspaceDoesNotHoldIsRefused(t *testing.T) {
 	require.ErrorIs(t, foreignAnonymous, contacterasure.ErrNothingFound)
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, erasableExists)
-	assert.Equal(t, fixtures.ContactErasableEmail, *env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Email)
+	assert.Equal(t, fixtures.ContactErasableEmail, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Email.String())
 	anonymousExists := eventExists(t, env, fixtures.EventAnonymousVisitorID)
 	assert.True(t, anonymousExists)
 	signals := env.QueuedEnvelopes(t, systemevent.ContactErased)

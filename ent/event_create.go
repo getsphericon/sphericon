@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 // EventCreate is the builder for creating a Event entity.
@@ -134,13 +135,13 @@ func (_c *EventCreate) SetNillableSubjectID(v *string) *EventCreate {
 }
 
 // SetEmail sets the "email" field.
-func (_c *EventCreate) SetEmail(v string) *EventCreate {
+func (_c *EventCreate) SetEmail(v emailaddress.Address) *EventCreate {
 	_c.mutation.SetEmail(v)
 	return _c
 }
 
 // SetNillableEmail sets the "email" field if the given value is not nil.
-func (_c *EventCreate) SetNillableEmail(v *string) *EventCreate {
+func (_c *EventCreate) SetNillableEmail(v *emailaddress.Address) *EventCreate {
 	if v != nil {
 		_c.SetEmail(*v)
 	}
@@ -848,7 +849,7 @@ func (u *EventUpsert) ClearSubjectID() *EventUpsert {
 }
 
 // SetEmail sets the "email" field.
-func (u *EventUpsert) SetEmail(v string) *EventUpsert {
+func (u *EventUpsert) SetEmail(v emailaddress.Address) *EventUpsert {
 	u.Set(event.FieldEmail, v)
 	return u
 }
@@ -1189,7 +1190,7 @@ func (u *EventUpsertOne) ClearSubjectID() *EventUpsertOne {
 }
 
 // SetEmail sets the "email" field.
-func (u *EventUpsertOne) SetEmail(v string) *EventUpsertOne {
+func (u *EventUpsertOne) SetEmail(v emailaddress.Address) *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.SetEmail(v)
 	})
@@ -1720,7 +1721,7 @@ func (u *EventUpsertBulk) ClearSubjectID() *EventUpsertBulk {
 }
 
 // SetEmail sets the "email" field.
-func (u *EventUpsertBulk) SetEmail(v string) *EventUpsertBulk {
+func (u *EventUpsertBulk) SetEmail(v emailaddress.Address) *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.SetEmail(v)
 	})

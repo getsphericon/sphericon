@@ -132,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -8153,7 +8154,7 @@ func (m *ContactMutation) OldUserID(ctx context.Context) (v *int64, err error) {
 // OldEmail returns the old "email" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactMutation) OldEmail(ctx context.Context) (v *string, err error) {
+func (m *ContactMutation) OldEmail(ctx context.Context) (v *emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
 	}
@@ -12755,7 +12756,7 @@ func (m *EventMutation) OldSubjectID(ctx context.Context) (v string, err error) 
 // OldEmail returns the old "email" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldEmail(ctx context.Context) (v *string, err error) {
+func (m *EventMutation) OldEmail(ctx context.Context) (v *emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
 	}
@@ -30395,7 +30396,7 @@ func (m *TrackingAttemptMutation) OldClientEventID(ctx context.Context) (v strin
 // OldEmail returns the old "email" field's value of the TrackingAttempt entity.
 // If the TrackingAttempt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TrackingAttemptMutation) OldEmail(ctx context.Context) (v string, err error) {
+func (m *TrackingAttemptMutation) OldEmail(ctx context.Context) (v emailaddress.Address, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
 	}

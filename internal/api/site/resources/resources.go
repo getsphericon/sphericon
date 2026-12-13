@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"slices"
 	"strconv"
@@ -156,6 +157,9 @@ import (
 // goverter:extend optEntityID
 // goverter:extend optStepID
 // goverter:extend nilTimeZone
+// goverter:extend nilAddressString
+// goverter:extend addressString
+// goverter:extend addressPtrString
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilDateFromPtr
 // goverter:extend nilCurrencyCode
 // goverter:extend nilRegionalFormat
@@ -2793,3 +2797,17 @@ type EventActions struct {
 
 // EventPropertyKeys are the property keys of an action's most recent Events.
 type EventPropertyKeys struct{ Keys []string }
+
+// nilAddressString is an address as a nullable string.
+func nilAddressString(v *emailaddress.Address) siteapi.NilString {
+	return siteapi.NewNilStringFromPtr(addressPtrString(v))
+}
+
+func addressString(a emailaddress.Address) string { return a.String() }
+
+func addressPtrString(a *emailaddress.Address) *string {
+	if a == nil {
+		return nil
+	}
+	return new(a.String())
+}

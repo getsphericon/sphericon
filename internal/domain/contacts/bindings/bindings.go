@@ -325,7 +325,7 @@ func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*e
 // role moved the Binding.
 func publishChange(ctx context.Context, bus *events.Bus, s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) error {
 	return bus.PublishIn(ctx, s, &events.BindingChange{
-		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email),
+		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(),
 		IntegrationID: integrationID, DedupID: dedup,
 	})
 }
@@ -352,7 +352,7 @@ func (c *Chats) Receive(ctx context.Context, s *ent.Scoped, integrationID int64,
 		return err
 	}
 	return c.bus.PublishIn(ctx, s, &events.TelegramReceived{
-		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email), IntegrationID: integrationID,
+		WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(), IntegrationID: integrationID,
 		Text: events.ReceivedText(m.Text), DedupID: m.DedupKey,
 	})
 }
