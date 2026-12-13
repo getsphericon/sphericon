@@ -250,6 +250,8 @@ type setup struct {
 	turnstileURL app.TurnstileVerifyURL
 	// firstRun, set by WithFirstRun, empties the fixtures but the Staff members'.
 	firstRun func(txDB *sql.DB, cfg *config.Config, dir string) error
+	// defaultSendCap, set by WithDefaultSendCap, is the per-day default Send cap the Instance starts with.
+	defaultSendCap *int
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -374,6 +376,13 @@ func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCusto
 // emptied but the Staff members', so there is no User, Workspace or Sign-up item, and a test of what
 // a first run does (sign-up is open whatever the switch) asks the real thing.
 func WithFirstRun() Option { return func(s *setup) { s.firstRun = emptyFixtures } }
+
+// WithDefaultSendCap builds the Instance with a default Send cap of perDay messages per rolling 24
+// hours already stored (ADR 0146), as a Staff member set it before the test begins. The default is the
+// Instance's one row, which a shared fixture would hand to every test that creates a Workspace, so
+// the option loads it for the tests that start from it; a test of the change itself makes it through
+// the console.
+func WithDefaultSendCap(perDay int) Option { return func(s *setup) { s.defaultSendCap = &perDay } }
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
 // really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
@@ -508,6 +517,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	if st.firstRun != nil {
 		require.NoError(t, st.firstRun(txDB, &cfg, t.TempDir()))
+	}
+
+	if st.defaultSendCap != nil {
+		_, err := txDB.ExecContext(context.Background(), `INSERT INTO default_send_cap (id, per_day, created_at, updated_at) VALUES (1, $1, now(), now())`, *st.defaultSendCap)
+		require.NoError(t, err, "store the default Send cap")
 	}
 
 	// Captured sends of the jobs tests work at once, for assertions.

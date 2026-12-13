@@ -85,14 +85,6 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	require.NoError(t, err)
 }
 
-// unschedule clears the schedule of the Acme Broadcast id, so it can be scheduled again.
-func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
-	t.Helper()
-	// test writes: the unschedule is the step of the scenario that returns the Broadcast to a draft whose hosts the review lists
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
-	require.NoError(t, err)
-}
-
 // A Schedule by a User in the app makes the hosts its messages reach known: the next review marks
 // none of them new. The URL decided per recipient stays listed, never new. A host already known
 // (the fixture's acme.com) is confirmed again without a refusal, and so is every host of a second
@@ -104,15 +96,15 @@ func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(before))
 
 	scheduleIn(t, env, fixtures.OwnerJohnEmail, id)
-	unschedule(t, env, id)
 
 	after := reviewOf(t, env, id)
 	assert.Empty(t, newHosts(after))
 	listed := lo.Map(reviewedHosts(after), func(h reviewedHost, _ int) string { return h.Host + h.URL })
 	assert.Equal(t, []string{"acme.com", "cdn.shopfront.io", "news.shopfront.io", "https://{{ shop_host }}/"}, listed)
 
-	scheduleIn(t, env, fixtures.AdminAliceEmail, id)
-	again := reviewOf(t, env, id)
+	twin := int64(fixtures.BroadcastReviewScheduleAgainID)
+	scheduleIn(t, env, fixtures.AdminAliceEmail, twin)
+	again := reviewOf(t, env, twin)
 	assert.Empty(t, newHosts(again))
 }
 

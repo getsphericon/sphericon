@@ -51,20 +51,15 @@ func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.Engagemen
 	require.NoError(t, err)
 }
 
-// sendToReader sends the Globex Broadcast, with one link, through Globex's Test inbox and returns
-// the HTML Globex's reader received.
+// sendToReader sends the Globex Broadcast with one link, which goes through Globex's Test inbox
+// (BroadcastGlobexReaderLink), and returns the HTML Globex's reader received.
 func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	// test writes: making the Test inbox the default is the step of the send whose tracked HTML the test asserts
-	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationGlobexInboxID)})
-	require.NoError(t, err)
-	writeGlobexLink(t, jane, readerLink)
 	// test writes: the send is the step whose tracked HTML the test asserts
-	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID),
+	_, err := jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastGlobexReaderLinkID))}, siteapi.SiteBroadcastsSendParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexReaderLinkID),
 	})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
@@ -72,28 +67,14 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	return kept.HTML
 }
 
-// writeGlobexLink saves the Globex Broadcast as one paragraph that links to href, as its editor
-// writes it.
-func writeGlobexLink(t *testing.T, jane *siteapi.Client, href string) {
-	t.Helper()
-	ctx := t.Context()
-	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Read ","styles":{}},` +
-		`{"type":"link","href":"` + href + `","content":[{"type":"text","text":"this","styles":{}}]}]}]`
-	// test writes: writing the link into the Broadcast is the step of the send whose tracked HTML the test asserts
-	_, err := jane.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Content.Doc = testhelper.SiteBlocks(t, doc)
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
-	require.NoError(t, err)
-}
-
 // globexFigures is the Globex Broadcast's opened and clicked figures, once the stamps' projection
 // ran.
 func globexFigures(t *testing.T, env *testhelper.TestEnv) (opened, clicked int) {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastGlobexID)
+	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastGlobexReaderLinkID)
 	require.NoError(t, err)
-	return got[fixtures.BroadcastGlobexID].Opened, got[fixtures.BroadcastGlobexID].Clicked
+	return got[fixtures.BroadcastGlobexReaderLinkID].Opened, got[fixtures.BroadcastGlobexReaderLinkID].Clicked
 }
 
 // A Destination that refused tracking gets the next Broadcast email with no pixel and its link as

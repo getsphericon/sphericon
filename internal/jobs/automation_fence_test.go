@@ -25,8 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -210,22 +208,9 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 		close(started)
 		<-gate
 	}
-	slack := testhelper.LatestSteps(ctx, t, e.env.Unscoped, fixtures.AutomationNotifySlackID)
-	// A wait after the call keeps the Enrollment active once the call moves it on, for the exit.
-	steps := automationstep.Root(automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{
-		Name: "notify",
-		URL:  rcv.srv.URL, Body: `{"ok":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
-	}}, automationstep.New(automationstep.Wait{Seconds: 3600}))
 	bus := e.bus(t)
-	mod := testhelper.Module[*automations.Module](e.env)
-	_, err := mod.Update(ctx, e.scoped, fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID)), Steps: &steps})
-	require.NoError(t, err)
-	// The edit is a draft until it is published (ADR 0065); the Enrollment begins on the live one.
-	// test writes: the HTTP step must call the receiver the test starts, whose URL exists only at run time, so the draft edit and its publication cannot be a fixture
-	_, err = mod.Publish(ctx, e.scoped, fixtures.AutomationNotifySlackID, testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID))
-	require.NoError(t, err)
-	runID := e.enrolledNow(t, fixtures.AutomationNotifySlackID, fixtures.ContactAliceID)
-	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, webhook.NewClientAllowing(2*time.Second, rcv.allow), time.Now), lowestDraw)
+	runID := e.enrolledNow(t, fixtures.AutomationJobsHttpWaitID, fixtures.ContactAliceID)
+	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)
 	workDone := make(chan error, 1)
@@ -242,7 +227,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	exited := make(chan error, 1)
 	go func() {
 		// test writes: the exit arriving while the HTTP call is in flight is the operation under test: it must wait for the call, which is made exactly once
-		_, err := e.env.ExitEnrollment(ctx, e.scoped, fixtures.AutomationNotifySlackID, fixtures.ContactAliceID)
+		_, err := e.env.ExitEnrollment(ctx, e.scoped, fixtures.AutomationJobsHttpWaitID, fixtures.ContactAliceID)
 		exited <- err
 	}()
 	release()

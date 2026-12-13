@@ -3464,3 +3464,13 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# AutomationJobsHttpWait's version.
+- id: 1030000 # fixture: AutomationJobsHttpWaitVersion
+  automation_id: 1030000
+  trigger_action: jobs_http_wait
+  version: 1
+  publication_state: live
+  steps: '{"id":"5b1c6a52-3c0e-4f3a-9a11-0a0000000001","steps":[{"id":"01900000-0000-0000-0000-000000000001","type":"http","name":"notify","url":"{{ encrypt "http://hooks.quahog.test/notify" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer slack-demo-token" }}"}],"body":"{\"ok\":true}"},{"id":"5b1c6a52-3c0e-4f3a-9a11-0a0000000002","type":"wait","seconds":3600}]}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

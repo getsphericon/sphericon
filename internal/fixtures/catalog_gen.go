@@ -1027,6 +1027,12 @@ const (
 	AutomationJobsGreetingStepsVersionID = 1010000
 	// AutomationJobsGreetingVersionID is from fixtures/automation_versions.
 	AutomationJobsGreetingVersionID = 5560
+	// AutomationJobsHttpWaitID is from fixtures/automations.
+	AutomationJobsHttpWaitID = 1030000
+	// AutomationJobsHttpWaitName is from fixtures/automations.
+	AutomationJobsHttpWaitName = "Jobs HTTP then wait"
+	// AutomationJobsHttpWaitVersionID is from fixtures/automation_versions.
+	AutomationJobsHttpWaitVersionID = 1030000
 	// AutomationJobsSMSBetweenEmailsID is from fixtures/automations.
 	AutomationJobsSMSBetweenEmailsID = 7520
 	// AutomationJobsSMSBetweenEmailsName is from fixtures/automations.
@@ -3397,6 +3403,12 @@ const (
 	BroadcastGlobexOnInboxName = "Globex on its inbox"
 	// BroadcastGlobexOnInboxSubject is from fixtures/broadcasts.
 	BroadcastGlobexOnInboxSubject = "Globex on its inbox"
+	// BroadcastGlobexReaderLinkID is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkID = 1030001
+	// BroadcastGlobexReaderLinkName is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkName = "Globex reader link"
+	// BroadcastGlobexReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkSubject = "Globex reader link"
 	// BroadcastGlobexRecentSendsID is from fixtures/broadcasts.
 	BroadcastGlobexRecentSendsID = 7344
 	// BroadcastGlobexRecentSendsName is from fixtures/broadcasts.
@@ -3971,6 +3983,12 @@ const (
 	BroadcastReviewNewsName = "Review hosts news"
 	// BroadcastReviewNewsSubject is from fixtures/broadcasts.
 	BroadcastReviewNewsSubject = "A summer treat is coming 🌞"
+	// BroadcastReviewScheduleAgainID is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainID = 1030000
+	// BroadcastReviewScheduleAgainName is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainName = "Review hosts schedule again"
+	// BroadcastReviewScheduleAgainSubject is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewScheduleID is from fixtures/broadcasts.
 	BroadcastReviewScheduleID = 947963
 	// BroadcastReviewScheduleName is from fixtures/broadcasts.

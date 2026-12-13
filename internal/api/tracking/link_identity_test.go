@@ -46,7 +46,7 @@ func turnOnLinkIdentity(t *testing.T, env *testhelper.TestEnv, ownerEmail string
 // readerClickTo is the click path of a link to dest in the message the Globex reader was sent.
 func readerClickTo(t *testing.T, env *testhelper.TestEnv, dest string) string {
 	t.Helper()
-	id := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactGlobexReaderEmail), outboundmessage.BroadcastID(fixtures.BroadcastGlobexID)).OnlyIDX(t.Context())
+	id := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactGlobexReaderEmail), outboundmessage.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).OnlyIDX(t.Context())
 	return clickPathTo(t, env, id, dest)
 }
 
