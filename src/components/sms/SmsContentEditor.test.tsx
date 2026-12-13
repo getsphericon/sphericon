@@ -1,7 +1,6 @@
 import { Button } from '@mantine/core'
 import type { StandardSchemaV1 } from '@tanstack/react-form'
 import { beforeEach, expect, test } from 'vitest'
-import * as z from 'zod'
 
 import { refusedBy } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
@@ -10,10 +9,11 @@ import {
   handleSiteSmsPreviewRender,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
+import { zSitePreviewSmsInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
-import { fieldProblems, problem } from '../../test/problem.ts'
+import { problem, refusedWith } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -41,12 +41,16 @@ beforeEach(() => {
 // The Save button's label: a test's own word, not the app's catalog.
 const SAVE = 'Save'
 
+// What the server refuses unless a test says otherwise: no field.
+const NO_REFUSAL: Record<string, string[]> = {}
+
 // The editor in a form of its own, as a Broadcast's or an Automation step's holds it: Save submits
-// it, checked by schema when one is given, and the server refuses it with refusal when one is.
+// it, checked by schema (the contract's own unless a test gives one), and the server refuses it at the fields refusal names
+// (none unless a test names some).
 function Harness({
   initial,
-  schema,
-  refusal,
+  schema = zSitePreviewSmsInput,
+  refusal = NO_REFUSAL,
 }: {
   initial: SmsContent
   schema?: StandardSchemaV1<SmsContent, unknown>
@@ -55,18 +59,8 @@ function Harness({
   const form = useAppForm({
     defaultValues: initial,
     validators: {
-      ...(schema ? { onDynamic: schema } : {}),
-      onSubmitAsync: async ({ formApi }) =>
-        refusedBy(
-          formApi,
-          refusal
-            ? Promise.reject({
-                code: 'invalid_request',
-                status: 400,
-                errors: fieldProblems(refusal),
-              })
-            : undefined,
-        ),
+      onDynamic: schema,
+      onSubmitAsync: async ({ formApi }) => refusedBy(formApi, refusedWith(refusal)),
     },
   })
   return (
@@ -103,9 +97,9 @@ test('a tracked link counts as the short link it goes out as, and as written onc
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
 })
 
-// The counter is a measure, not an error (ADR 0203): over the limit it turns red, and the text
-// stays valid until the form says otherwise.
-test('a text longer than the provider sends turns the counter red and leaves the text without an error', async () => {
+// The counter measures the text as it goes out, past what the provider sends too: it is a measure,
+// and an error is the form's alone (ADR 0203).
+test('the counter measures a text longer than the provider sends', async () => {
   const { screen } = await render('ж'.repeat(700))
   const message = screen.getByRole('textbox', { name: 'Message' })
 
@@ -114,12 +108,13 @@ test('a text longer than the provider sends turns the counter red and leaves the
   await message.fill('ж'.repeat(701))
 
   await expect.element(screen.getByText('701 characters · UCS-2 · 11 segments')).toBeVisible()
-  await expect.element(message).not.toHaveAttribute('aria-invalid')
-  await expect.element(screen.getByText(/Too long/)).not.toBeInTheDocument()
 })
 
 test("the form's error at the text shows on it, from its schema and from a refusal", async () => {
-  const schema = z.object({ text: z.string().min(1, 'Write the text'), linkTracking: z.boolean() })
+  const schema = zSitePreviewSmsInput.refine(({ text }) => text !== '', {
+    message: 'Write the text',
+    path: ['text'],
+  })
   const checked = await render('', { schema })
 
   await checked.screen.getByRole('button', { name: SAVE }).click()

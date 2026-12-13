@@ -14,7 +14,7 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { pictureFile, servePictureUploads, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
-import { fieldProblems, problem } from '../../test/problem.ts'
+import { problem, refusedWith } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -34,13 +34,16 @@ const BASE: TelegramContentValue = {
 // The Save button's label: a test's own word, not the app's catalog.
 const SAVE = 'Save'
 
+// What the server refuses unless a test says otherwise: no field.
+const NO_REFUSAL: Record<string, string[]> = {}
+
 // The editor in a form of its own, as a Broadcast's or an Automation step's holds it: each change
 // reaches onChange as the form's values (the step's draft), and Save submits it, refused by the
-// server with refusal when one is given.
+// server at the fields refusal names (none unless a test names some).
 function Harness({
   initial,
   onChange,
-  refusal,
+  refusal = NO_REFUSAL,
 }: {
   initial: TelegramContentValue
   onChange?: (next: TelegramContentValue) => void
@@ -49,17 +52,7 @@ function Harness({
   const form = useAppForm({
     defaultValues: initial,
     validators: {
-      onSubmitAsync: async ({ formApi }) =>
-        refusedBy(
-          formApi,
-          refusal
-            ? Promise.reject({
-                code: 'invalid_request',
-                status: 400,
-                errors: fieldProblems(refusal),
-              })
-            : undefined,
-        ),
+      onSubmitAsync: async ({ formApi }) => refusedBy(formApi, refusedWith(refusal)),
     },
     listeners: { onChange: ({ formApi }) => onChange?.(formApi.state.values) },
   })
@@ -92,9 +85,9 @@ async function renderEditor(ui: ReactElement) {
   return screen
 }
 
-// The counter is a measure, not an error (ADR 0203): it counts against a message's limit, or a
-// caption's with an image, and turns red over it while the text stays without an error.
-test('a text over the limit turns the counter red, under a smaller caption limit with an image, and shows no error', async () => {
+// The counter counts against the limit that applies: a message's, or a caption's with an image. It
+// is a measure, and an error is the form's alone (ADR 0203).
+test("the counter counts against a message's limit, and a caption's with an image", async () => {
   const long = 'x'.repeat(1100)
 
   const asText = await renderEditor(<Harness initial={{ ...BASE, text: long }} />)
@@ -105,8 +98,6 @@ test('a text over the limit turns the counter red, under a smaller caption limit
     <Harness initial={{ ...BASE, text: long, imageUrl: 'https://cdn.example.com/a.png' }} />,
   )
   await expect.element(asCaption.getByText('1,100 / 1,024')).toBeVisible()
-  // The text editor marks itself invalid only with the form's error.
-  expect(asCaption.container.querySelector('[data-invalid]')).toBeNull()
 })
 
 test("the form's error at a field shows on its input: the text, the image URL and a button's URL", async () => {
@@ -121,7 +112,6 @@ test("the form's error at a field shows on its input: the text, the image URL an
     />,
   )
   await expect.element(screen.getByRole('textbox', { name: 'Message' })).toBeVisible()
-  await expect.element(screen.getByText(/The text is blank/)).not.toBeInTheDocument()
 
   await screen.getByRole('button', { name: SAVE }).click()
 

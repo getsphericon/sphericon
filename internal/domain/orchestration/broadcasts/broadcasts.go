@@ -379,8 +379,8 @@ var (
 	// ErrChannelFixed: an edit carries content of another Channel than the Broadcast's, which is
 	// fixed at creation: a Broadcast is never converted to another Channel (ADR 0080).
 	ErrChannelFixed = validation.Refuse("broadcasts: the channel of a broadcast cannot change", i18n.ErrorsBroadcastChannelFixed)
-	// ErrTextTooLong: the text of a Broadcast is over what its Channel takes, so it is not scheduled
-	// (ADR 0078). The refusal names the Broadcast's content.text even where the request carries none
+	// ErrTextTooLong: the text of a Telegram Broadcast is over what Telegram takes, so it is not
+	// scheduled (ADR 0078). The refusal names the Broadcast's content.text even where the request carries none
 	// (Send, Schedule, the review), so the editor places it on the text, as ErrAudienceNotChosen
 	// (ADR 0203).
 	ErrTextTooLong = validation.RefuseField(textField, "broadcasts: the text is too long for Telegram", i18n.ErrorsBroadcastTextTooLong)

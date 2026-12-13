@@ -3819,6 +3819,10 @@ const (
 	BroadcastTelegramInviteName = "Join us on Telegram"
 	// BroadcastTelegramInviteSubject is from fixtures/broadcasts.
 	BroadcastTelegramInviteSubject = "Join us on Telegram"
+	// BroadcastTelegramTooLongDraftID is from fixtures/broadcasts.
+	BroadcastTelegramTooLongDraftID = 7348
+	// BroadcastTelegramTooLongDraftName is from fixtures/broadcasts.
+	BroadcastTelegramTooLongDraftName = "Telegram digest (too long)"
 	// BroadcastThrottledBobSentID is from fixtures/broadcasts.
 	BroadcastThrottledBobSentID = 946201
 	// BroadcastThrottledBobSentName is from fixtures/broadcasts.

@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 	"time"
 
@@ -21,11 +20,9 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.AcmeTwilio(t)
-	bot := env.AcmeTelegram(t)
+	env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	botID := idStr(testhelper.Key(bot.Integration.ID))
-	long, err := createTelegramBroadcast(t, c, siteapi.TelegramBroadcastContentInput{Text: siteapi.NewOptString(strings.Repeat("é", 4097))}, &botID)
-	require.NoError(t, err)
+	text := testhelper.FieldPointer("content.text")
 	revision := func(id siteapi.EntityId) siteapi.Revision {
 		return siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))
 	}
@@ -49,16 +46,18 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 		detail string
 	}{
 		"a blank SMS text":         {idStr(fixtures.BroadcastSmsBlankDraftID), "the text is empty"},
-		"a Telegram text too long": {long.ID, "4097"},
+		"a Telegram text too long": {idStr(fixtures.BroadcastTelegramTooLongDraftID), "4097 characters long, Telegram takes 4096"},
 	}
 
 	for name, op := range operations {
 		for what, b := range broadcasts {
 			t.Run(name+" of "+what, func(t *testing.T) {
-				refused := testhelper.SiteRefusal(t, op(b.id), http.StatusBadRequest)
+				err := op(b.id)
+
+				refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 				details := testhelper.FieldDetails(refused.Errors)
-				require.Contains(t, details, testhelper.FieldPointer("content.text"), "the refusal is placed on the text")
-				assert.Contains(t, details[testhelper.FieldPointer("content.text")][0], b.detail)
+				require.Contains(t, details, text, "the refusal is placed on the text")
+				assert.Contains(t, details[text][0], b.detail)
 			})
 		}
 	}

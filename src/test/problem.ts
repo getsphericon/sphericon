@@ -26,6 +26,16 @@ export function fieldProblems(byField: Record<string, string[]>) {
   )
 }
 
+// refusedWith is a write the server refuses at the fields named, as the generated client rejects:
+// with the problem body itself. A form's submit validator hands it to `refusedBy`.
+export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
+  return await Promise.reject({
+    code: 'invalid_request',
+    status: 400,
+    errors: fieldProblems(byField),
+  })
+}
+
 function pointerOf(name: string) {
   const segments = [...name.matchAll(/[^.[\]]+/g)].map(([segment]) =>
     segment.replaceAll('~', '~0').replaceAll('/', '~1'),

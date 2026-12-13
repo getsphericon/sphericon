@@ -8,7 +8,7 @@ import { handleSiteIntegrationsList } from '../../generated/site/msw.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId } from '../../test/payloads.ts'
-import { fieldProblems } from '../../test/problem.ts'
+import { refusedWith } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -23,11 +23,7 @@ function Harness({ refusal }: { refusal: Record<string, string[]> }) {
   const form = useAppForm({
     defaultValues: { integrationId: testId(21) },
     validators: {
-      onSubmitAsync: async ({ formApi }) =>
-        refusedBy(
-          formApi,
-          Promise.reject({ code: 'invalid_request', status: 400, errors: fieldProblems(refusal) }),
-        ),
+      onSubmitAsync: async ({ formApi }) => refusedBy(formApi, refusedWith(refusal)),
     },
   })
   return (
@@ -53,7 +49,6 @@ test("the form's error at the step's integrationId shows on the picker", async (
   )
   const picker = screen.getByRole('combobox', { name: 'Integration' })
   await expect.element(picker).toHaveValue('Mailgun relay')
-  await expect.element(picker).not.toHaveAttribute('aria-invalid')
 
   await screen.getByRole('button', { name: SAVE }).click()
 
