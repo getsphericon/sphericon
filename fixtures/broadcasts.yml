@@ -4462,3 +4462,39 @@
   workspace_id: 996200
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 6}}'
+# CapEmail1: the sending Broadcast its marketing emails belong to.
+- id: 998000 # fixture: BroadcastCapEmail1
+  channel: email
+  revision: 1
+  name: CapEmail1 news
+  subject: Hello from CapEmail1
+  from_name: CapEmail1
+  from_email: hello@mail.capemail1.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 998000
+  segment_id: 998000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# CapEmail3: the sending Broadcast its marketing emails belong to.
+- id: 998010 # fixture: BroadcastCapEmail3
+  channel: email
+  revision: 1
+  name: CapEmail3 news
+  subject: Hello from CapEmail3
+  from_name: CapEmail3
+  from_email: hello@mail.capemail3.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 998010
+  segment_id: 998010
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

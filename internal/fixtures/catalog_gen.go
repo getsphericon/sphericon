@@ -201,6 +201,22 @@ const (
 	AutomationBrokenStampID = 950014
 	// AutomationBrokenStampName is from fixtures/automations.
 	AutomationBrokenStampName = "Broken stamp"
+	// AutomationCapEmail1WelcomeID is from fixtures/automations.
+	AutomationCapEmail1WelcomeID = 998000
+	// AutomationCapEmail1WelcomeName is from fixtures/automations.
+	AutomationCapEmail1WelcomeName = "Welcome"
+	// AutomationCapEmail1WelcomeRunID is from fixtures/automation_runs.
+	AutomationCapEmail1WelcomeRunID = 998000
+	// AutomationCapEmail1WelcomeVersionID is from fixtures/automation_versions.
+	AutomationCapEmail1WelcomeVersionID = 998000
+	// AutomationCapEmail3WelcomeID is from fixtures/automations.
+	AutomationCapEmail3WelcomeID = 998010
+	// AutomationCapEmail3WelcomeName is from fixtures/automations.
+	AutomationCapEmail3WelcomeName = "Welcome"
+	// AutomationCapEmail3WelcomeRunID is from fixtures/automation_runs.
+	AutomationCapEmail3WelcomeRunID = 998010
+	// AutomationCapEmail3WelcomeVersionID is from fixtures/automation_versions.
+	AutomationCapEmail3WelcomeVersionID = 998010
 	// AutomationCappedPaidOrdersID is from fixtures/automations.
 	AutomationCappedPaidOrdersID = 910201
 	// AutomationCappedPaidOrdersName is from fixtures/automations.
@@ -2947,6 +2963,18 @@ const (
 	BroadcastCancelledName = "Spring promo (stopped)"
 	// BroadcastCancelledSubject is from fixtures/broadcasts.
 	BroadcastCancelledSubject = "Spring promo"
+	// BroadcastCapEmail1ID is from fixtures/broadcasts.
+	BroadcastCapEmail1ID = 998000
+	// BroadcastCapEmail1Name is from fixtures/broadcasts.
+	BroadcastCapEmail1Name = "CapEmail1 news"
+	// BroadcastCapEmail1Subject is from fixtures/broadcasts.
+	BroadcastCapEmail1Subject = "Hello from CapEmail1"
+	// BroadcastCapEmail3ID is from fixtures/broadcasts.
+	BroadcastCapEmail3ID = 998010
+	// BroadcastCapEmail3Name is from fixtures/broadcasts.
+	BroadcastCapEmail3Name = "CapEmail3 news"
+	// BroadcastCapEmail3Subject is from fixtures/broadcasts.
+	BroadcastCapEmail3Subject = "Hello from CapEmail3"
 	// BroadcastCappedFailedID is from fixtures/broadcasts.
 	BroadcastCappedFailedID = 910201
 	// BroadcastCappedFailedName is from fixtures/broadcasts.
@@ -4013,6 +4041,18 @@ const (
 	BygoneID = 960000
 	// BygoneName is from fixtures/workspaces.
 	BygoneName = "Bygone"
+	// CapEmail1CollectKey is from fixtures/workspaces.
+	CapEmail1CollectKey = "omck_test_capemail1_collect_key"
+	// CapEmail1ID is from fixtures/workspaces.
+	CapEmail1ID = 998000
+	// CapEmail1Name is from fixtures/workspaces.
+	CapEmail1Name = "CapEmail1"
+	// CapEmail3CollectKey is from fixtures/workspaces.
+	CapEmail3CollectKey = "omck_test_capemail3_collect_key"
+	// CapEmail3ID is from fixtures/workspaces.
+	CapEmail3ID = 998010
+	// CapEmail3Name is from fixtures/workspaces.
+	CapEmail3Name = "CapEmail3"
 	// CappedCollectKey is from fixtures/workspaces.
 	CappedCollectKey = "omck_test_capped_collect_key"
 	// CappedID is from fixtures/workspaces.
@@ -4539,6 +4579,18 @@ const (
 	ContactBystanderEmail = "ben@initech.test"
 	// ContactBystanderID is from fixtures/contacts.
 	ContactBystanderID = 301
+	// ContactCapEmail1OptedOutOfWelcomeEmail is from fixtures/contacts.
+	ContactCapEmail1OptedOutOfWelcomeEmail = "leo@capemail1.test"
+	// ContactCapEmail1OptedOutOfWelcomeID is from fixtures/contacts.
+	ContactCapEmail1OptedOutOfWelcomeID = 998001
+	// ContactCapEmail1ReaderEmail is from fixtures/contacts.
+	ContactCapEmail1ReaderEmail = "reader@capemail1.test"
+	// ContactCapEmail1ReaderID is from fixtures/contacts.
+	ContactCapEmail1ReaderID = 998000
+	// ContactCapEmail3ReaderEmail is from fixtures/contacts.
+	ContactCapEmail3ReaderEmail = "reader@capemail3.test"
+	// ContactCapEmail3ReaderID is from fixtures/contacts.
+	ContactCapEmail3ReaderID = 998010
 	// ContactCappedDanEmail is from fixtures/contacts.
 	ContactCappedDanEmail = "dan@capped.example.com"
 	// ContactCappedDanID is from fixtures/contacts.
@@ -7747,6 +7799,10 @@ const (
 	FormulasHyperlinkID = 950050
 	// FrequencyCapAcmeSMSID is from fixtures/frequency_caps.
 	FrequencyCapAcmeSMSID = 1001
+	// FrequencyCapCapEmail1EmailID is from fixtures/frequency_caps.
+	FrequencyCapCapEmail1EmailID = 998000
+	// FrequencyCapCapEmail3EmailID is from fixtures/frequency_caps.
+	FrequencyCapCapEmail3EmailID = 998010
 	// FrequencyCapDmTexterID is from fixtures/frequency_caps.
 	FrequencyCapDmTexterID = 955100
 	// FrequencyCapDomTelegramID is from fixtures/frequency_caps.
@@ -8807,6 +8863,22 @@ const (
 	IntegrationBygoneSesName = "Amazon SES (deleted)"
 	// IntegrationBygoneSesProvider is from fixtures/integrations.
 	IntegrationBygoneSesProvider = "ses"
+	// IntegrationCapEmail1ID is from fixtures/integrations.
+	IntegrationCapEmail1ID = 998000
+	// IntegrationCapEmail1IngestKey is from fixtures/integrations.
+	IntegrationCapEmail1IngestKey = "omik_test_integrationcapemail1"
+	// IntegrationCapEmail1Name is from fixtures/integrations.
+	IntegrationCapEmail1Name = "Relay"
+	// IntegrationCapEmail1Provider is from fixtures/integrations.
+	IntegrationCapEmail1Provider = "smtp"
+	// IntegrationCapEmail3ID is from fixtures/integrations.
+	IntegrationCapEmail3ID = 998010
+	// IntegrationCapEmail3IngestKey is from fixtures/integrations.
+	IntegrationCapEmail3IngestKey = "omik_test_integrationcapemail3"
+	// IntegrationCapEmail3Name is from fixtures/integrations.
+	IntegrationCapEmail3Name = "Relay"
+	// IntegrationCapEmail3Provider is from fixtures/integrations.
+	IntegrationCapEmail3Provider = "smtp"
 	// IntegrationCappedDefaultID is from fixtures/integrations.
 	IntegrationCappedDefaultID = 910200
 	// IntegrationCappedDefaultIngestKey is from fixtures/integrations.
@@ -12501,6 +12573,14 @@ const (
 	SegmentBlackFridayID = 102
 	// SegmentBlackFridayName is from fixtures/segments.
 	SegmentBlackFridayName = "Black Friday 2026 audience"
+	// SegmentCapEmail1AllID is from fixtures/segments.
+	SegmentCapEmail1AllID = 998000
+	// SegmentCapEmail1AllName is from fixtures/segments.
+	SegmentCapEmail1AllName = "All contacts"
+	// SegmentCapEmail3AllID is from fixtures/segments.
+	SegmentCapEmail3AllID = 998010
+	// SegmentCapEmail3AllName is from fixtures/segments.
+	SegmentCapEmail3AllName = "All contacts"
 	// SegmentCappedAllID is from fixtures/segments.
 	SegmentCappedAllID = 910200
 	// SegmentCappedAllName is from fixtures/segments.
@@ -12839,6 +12919,14 @@ const (
 	SendingDomainBygoneDomain = "mail.bygone.test"
 	// SendingDomainBygoneID is from fixtures/sending_domains.
 	SendingDomainBygoneID = 960000
+	// SendingDomainCapEmail1Domain is from fixtures/sending_domains.
+	SendingDomainCapEmail1Domain = "codebasics.dev"
+	// SendingDomainCapEmail1ID is from fixtures/sending_domains.
+	SendingDomainCapEmail1ID = 998000
+	// SendingDomainCapEmail3Domain is from fixtures/sending_domains.
+	SendingDomainCapEmail3Domain = "codebasics.dev"
+	// SendingDomainCapEmail3ID is from fixtures/sending_domains.
+	SendingDomainCapEmail3ID = 998010
 	// SendingDomainCappedDomain is from fixtures/sending_domains.
 	SendingDomainCappedDomain = "codebasics.dev"
 	// SendingDomainCappedID is from fixtures/sending_domains.
@@ -14861,6 +14949,12 @@ const (
 	UnverifiedUmaName = "Uma"
 	// UnverifiedUmaPassword is from fixtures/users.
 	UnverifiedUmaPassword = "password"
+	// UsageLiveCollectKey is from fixtures/workspaces.
+	UsageLiveCollectKey = "omck_test_usagelive_collect_key"
+	// UsageLiveID is from fixtures/workspaces.
+	UsageLiveID = 998020
+	// UsageLiveName is from fixtures/workspaces.
+	UsageLiveName = "UsageLive"
 	// VandelayArtMembershipID is from fixtures/memberships.
 	VandelayArtMembershipID = 14
 	// VandelayCollectKey is from fixtures/workspaces.

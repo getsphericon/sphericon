@@ -3319,3 +3319,21 @@
   workspace_id: 996101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 998000 # fixture: AutomationCapEmail1WelcomeVersion
+  automation_id: 998000
+  trigger_action: signed_up
+  version: 1
+  publication_state: live
+  steps: '{"id":"99800000-0000-4000-8000-000000000000","steps":[{"id":"99800000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998010 # fixture: AutomationCapEmail3WelcomeVersion
+  automation_id: 998010
+  trigger_action: signed_up
+  version: 1
+  publication_state: live
+  steps: '{"id":"99801000-0000-4000-8000-000000000000","steps":[{"id":"99801000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

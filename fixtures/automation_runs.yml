@@ -3840,3 +3840,21 @@
   ended_at: '{{hoursAgo 6}}'
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+- id: 998000 # fixture: AutomationCapEmail1WelcomeRun
+  automation_id: 998000
+  version_id: 998000
+  contact_id: 998000
+  ordinal: 1
+  workspace_id: 998000
+  progress_state: completed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 998010 # fixture: AutomationCapEmail3WelcomeRun
+  automation_id: 998010
+  version_id: 998010
+  contact_id: 998010
+  ordinal: 1
+  workspace_id: 998010
+  progress_state: completed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

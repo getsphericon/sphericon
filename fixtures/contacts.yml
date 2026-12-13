@@ -5526,3 +5526,30 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapEmail1: Alice's counterpart, whose address the cap counts.
+- id: 998000 # fixture: ContactCapEmail1Reader
+  source: manual
+  revision: 1
+  email: reader@capemail1.test
+  first_name: Reader
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: Alice's counterpart, whose address the cap counts.
+- id: 998010 # fixture: ContactCapEmail3Reader
+  source: manual
+  revision: 1
+  email: reader@capemail3.test
+  first_name: Reader
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: Leo's counterpart, who stopped the Automation's emails.
+- id: 998001 # fixture: ContactCapEmail1OptedOutOfWelcome
+  source: manual
+  revision: 1
+  email: leo@capemail1.test
+  first_name: Leo
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

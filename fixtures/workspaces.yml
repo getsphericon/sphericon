@@ -3338,3 +3338,40 @@
   reporting_currency: 'USD'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapEmail1: a sendable email stack under an email Frequency cap of 1 a day, with an Automation whose email goes to its Contacts (frequencycap_test.go and frequencycap_deferral_test.go (outboundmessages)).
+- id: 998000 # fixture: CapEmail1
+  revision: 1
+  name: CapEmail1
+  collect_key: omck_test_capemail1_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: a sendable email stack under an email Frequency cap of 3 a day, with an Automation whose email goes to its Contacts (frequencycap_test.go and frequencycap_deferral_test.go (outboundmessages)).
+- id: 998010 # fixture: CapEmail3
+  revision: 1
+  name: CapEmail3
+  collect_key: omck_test_capemail3_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# UsageLive: a Workspace with one live figure of the current Usage period, the second of the pages a
+# usage read lists after Inflight (workspaceoversight service_usage_test).
+- id: 998020 # fixture: UsageLive
+  revision: 1
+  name: UsageLive
+  collect_key: omck_test_usagelive_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
