@@ -23,12 +23,14 @@ import (
 
 func (h *harness) trySuspend(t *testing.T, c *staffeeapi.Client, id int64, reason string) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the suspend is what its callers check: its result, the suspension the console then shows, the owner's notice and the audit entry
 	return c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: reason},
 		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryUnsuspend(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the unsuspend is what its callers check: its result, the suspension the console then shows, and sending after it
 	return c.StaffWorkspacesUnsuspend(t.Context(),
 		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
@@ -52,8 +54,15 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 // trySendOnAPI sends the welcome template to on /api.
 func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
-	res, err := h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
+	return h.trySendVia(t, h.env.ExternalScoped(t, apitokens.ScopeEmailsSend), fixtures.TemplateWelcomeID, to)
+}
+
+// trySendVia sends the Template to on /api through the client.
+func (h *harness) trySendVia(t *testing.T, c *externalapi.Client, templateID int64, to string) (*externalapi.MessageResource, error) {
+	t.Helper()
+	// test writes: the send on the API is the operation under test: whether the suspension or hold in force refuses it
+	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: testhelper.EID[externalapi.EntityId](templateID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
 	if err != nil {
 		return nil, err
@@ -135,6 +144,7 @@ func TestSuspendAndUnsuspendAnUnknownWorkspaceAreNotFound(t *testing.T) {
 func TestSuspensionActionsNeedAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 
+	// test writes: the suspend without a Staff session is the operation under test, refused as unauthenticated
 	_, err := h.env.StaffEnterpriseWithToken(t, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
 		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)})
 	testhelper.StaffeeRefusal(t, err, http.StatusUnauthorized)
@@ -159,19 +169,24 @@ func TestSuspensionTellsTheOwnerAndKeepsTheStaffOffTheNotice(t *testing.T) {
 func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmeID, "abuse report")
+	send := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenStaffID, apitokens.ScopeEmailsSend))
 
-	held := h.refusedSendOnAPI(t, "held@example.com", "a send is refused with a 4xx")
+	_, err := h.trySendVia(t, send, fixtures.TemplateFrozenStaffID, "held@example.com")
+	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "a send is refused with a 4xx")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 	assert.Empty(t, h.env.CustomerMail.Messages())
 
-	err := h.env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	// test writes: the event collection is the operation under test: a suspension must not stop it
+	err = h.env.CollectWithKey(t, fixtures.FrozenStaffCollectKey).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
 	require.NoError(t, err, "/collect keeps working")
-	_, err = h.env.ExternalAnchor(t).ContactsList(t.Context(), externalapi.ContactsListParams{})
+	reader := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenStaffID, apitokens.ScopeContactsRead))
+	_, err = reader.ContactsList(t.Context(), externalapi.ContactsListParams{})
 	require.NoError(t, err)
 
-	h.unsuspend(t, c, fixtures.AcmeID)
-	h.sendOnAPI(t, "resumed@example.com")
+	h.unsuspend(t, c, fixtures.FrozenStaffID)
+	resumed, err := h.trySendVia(t, send, fixtures.TemplateFrozenStaffID, "resumed@example.com")
+	require.NoError(t, err)
+	assert.NotNil(t, resumed)
 }
 
 func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {

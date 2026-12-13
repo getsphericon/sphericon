@@ -176,6 +176,7 @@ func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *test
 	c := h.env.ServiceClient(t, primary)
 	_, saved := feedFrom(t, c, "")
 
+	// test writes: the deletion of the Owner is the operation under test: the feed must drop them and keep the Workspace
 	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.InitechCoOwnerOwenID, Email: fixtures.InitechCoOwnerOwenEmail, Password: fixtures.InitechCoOwnerOwenPassword})
 	require.NoError(t, err)
 
@@ -277,6 +278,7 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	assert.True(t, live.DiscardedAt.IsNull())
 	assert.True(t, live.ErasedAt.IsNull())
 
+	// test writes: the Workspace deletion is the operation under test: it must put the Workspace back in the feed
 	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Delete(t.Context(), initech, actor, ws.Name)
 	require.NoError(t, err)
 	got, afterDelete := feedFrom(t, c, saved)
@@ -292,6 +294,7 @@ func TestDeletingAndRestoringAWorkspaceEachPutItBackInTheFeedInOrder(t *testing.
 	assert.Equal(t, got, again)
 	assert.Equal(t, afterDelete, replayed)
 
+	// test writes: the Workspace restore is the operation under test: it must put the Workspace back in the feed again
 	_, err = testhelper.Module[*workspaceview.UseCase](h.env).Restore(t.Context(), workspaceview.RestoreInput{UserID: 5, WorkspaceID: fixtures.InitechID, Actor: actor})
 	require.NoError(t, err)
 	got, _ = feedFrom(t, c, afterDelete)

@@ -18,7 +18,7 @@ import (
 
 func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
 	id := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesList(t.Context(), staffeeapi.StaffWorkspacesListParams{})
@@ -28,21 +28,27 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 
 	refused := []func() error{
 		func() error {
+			// test writes: the suspend is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "review"}, staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: id}))
 		},
 		func() error {
+			// test writes: the unsuspend is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesUnsuspend(t.Context(), staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: id}))
 		},
 		func() error {
+			// test writes: the exempt is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: id}))
 		},
 		func() error {
+			// test writes: the unexempt is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesUnexempt(t.Context(), staffeeapi.StaffWorkspacesUnexemptParams{WorkspaceId: id}))
 		},
 		func() error {
+			// test writes: the Send cap change is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesSetSendCap(t.Context(), &staffeeapi.StaffSendCapInput{PerDay: 500}, staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: id}))
 		},
 		func() error {
+			// test writes: the Send cap clearing is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: id}))
 		},
 		func() error {
@@ -53,9 +59,11 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 			return testhelper.ErrOf(c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserId: testhelper.EID[staffeeapi.EntityId](fixtures.OwnerJohnID)}))
 		},
 		func() error {
+			// test writes: the hold set is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: id, Key: "review"}))
 		},
 		func() error {
+			// test writes: the hold clear is the operation under test: the grants decide whether it is allowed
 			return testhelper.ErrOf(c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: id, Key: "review"}))
 		},
 	}
@@ -101,7 +109,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	require.True(t, serviceHold.Changed)
 	h.setStaffHold(t, console, key)
 
-	peer := h.session(t, fixtures.StaffWorkspaceOversightEmail, fixtures.StaffWorkspaceOversightPassword, fixtures.StaffWorkspaceOversightTotpSecret)
+	peer := h.signedIn(t, fixtures.StaffWorkspaceOversightEmail)
 	peerClient := h.env.StaffEnterpriseWithToken(t, peer.Value)
 	unknown := clearStaffHold(t, peerClient, key)
 	require.False(t, unknown.Changed)
@@ -134,15 +142,17 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 
 func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffSuspenderEmail, fixtures.StaffSuspenderPassword, fixtures.StaffSuspenderTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffSuspenderEmail)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
 	workspace := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: workspace})
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
 
+	// test writes: the suspend is the operation under test: the suspension grant alone must allow it
 	res, err := c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "review"}, staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 	require.True(t, res.Changed)
+	// test writes: the unsuspend is the operation under test: the suspension grant alone must allow it
 	_, err = c.StaffWorkspacesUnsuspend(t.Context(), staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: workspace})
 	testhelper.StaffeeRefusal(t, err, http.StatusForbidden)
 
@@ -178,6 +188,7 @@ func staffHoldInput(h *harness) *staffeeapi.HoldInput {
 
 func (h *harness) setStaffHold(t *testing.T, c *staffeeapi.Client, key string) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
+	// test writes: the Staff hold set is what its callers check: that it changed, the hold the console then lists as set by this Staff member, and the audit entry
 	change, err := c.StaffWorkspacesSetHold(t.Context(), staffHoldInput(h), staffeeapi.StaffWorkspacesSetHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), Key: key})
 	require.NoError(t, err)
 	return change
@@ -185,6 +196,7 @@ func (h *harness) setStaffHold(t *testing.T, c *staffeeapi.Client, key string) *
 
 func clearStaffHold(t *testing.T, c *staffeeapi.Client, key string) *staffeeapi.StaffWorkspaceChange {
 	t.Helper()
+	// test writes: the Staff hold clear is what its callers check: that it changed, and which holds of the key stay
 	change, err := c.StaffWorkspacesClearHold(t.Context(), staffeeapi.StaffWorkspacesClearHoldParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), Key: key})
 	require.NoError(t, err)
 	return change

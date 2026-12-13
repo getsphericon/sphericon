@@ -1,8 +1,6 @@
 package jobs_test
 
 import (
-	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -12,12 +10,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -37,9 +32,6 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 	at := time.Now()
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	ctx := t.Context()
-	imports := testhelper.Module[*contactimports.Module](env)
-	young, err := imports.Upload(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.UploadInput{File: strings.NewReader("email\na@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
-	require.NoError(t, err)
 	exists := func(id int64) bool {
 		ok, err := env.Unscoped.ContactImport.Query().Where(contactimport.ID(id)).Exist(ctx)
 		require.NoError(t, err)
@@ -55,7 +47,7 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 	sweepContactImports(t, env)
 
 	assert.False(t, exists(fixtures.ContactImportGlobexUploadedID), "an upload a day old that never ran")
-	assert.True(t, exists(young.Import.ID), "an upload of the hour")
+	assert.True(t, exists(fixtures.ContactImportJcImportTenUploadedID), "an upload of the hour")
 	assert.Equal(t, 1, reportRows(fixtures.ContactImportAcmeDoneID), "a report that expires in four days")
 
 	at = env.FixturesNow().Add(5 * 24 * time.Hour)
@@ -65,34 +57,10 @@ func TestTheSweepDeletesAbandonedUploadsAndOldReports(t *testing.T) {
 	assert.True(t, exists(fixtures.ContactImportAcmeDoneID), "the import that ended stays")
 }
 
-// runningImportOf uploads rows addresses as Acme's import by its owner, maps them to the email key
-// and runs it, its job queued: the import's id.
-func runningImportOf(t *testing.T, env *testhelper.TestEnv, rows int) int64 {
+// importOf is the import id of the Workspace ws as it stands.
+func importOf(t *testing.T, env *testhelper.TestEnv, ws, id int64) contactimports.View {
 	t.Helper()
-	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	imports := testhelper.Module[*contactimports.Module](env)
-	var file strings.Builder
-	file.WriteString("email\n")
-	for row := 1; row <= rows; row++ {
-		fmt.Fprintf(&file, "r%d@example.com\n", row)
-	}
-	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file.String()), MembershipID: fixtures.AcmeOwnerMembershipID})
-	require.NoError(t, err)
-	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
-		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
-		DecimalSeparator: csvimport.DecimalPoint,
-	}})
-	require.NoError(t, err)
-	_, err = imports.Run(ctx, acme, uploaded.Import.ID, membership.RoleOwner)
-	require.NoError(t, err)
-	return uploaded.Import.ID
-}
-
-// importOf is Acme's import id as it stands.
-func importOf(t *testing.T, env *testhelper.TestEnv, id int64) contactimports.View {
-	t.Helper()
-	v, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
+	v, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(ws), id)
 	require.NoError(t, err)
 	return v
 }
@@ -102,17 +70,17 @@ func importOf(t *testing.T, env *testhelper.TestEnv, id int64) contactimports.Vi
 func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	id := runningImportOf(t, env, 1500)
+	id := int64(fixtures.ContactImportJcImportBigRunningID)
 	// A first try wrote a batch, then its process died and its job went with it.
-	first := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.AcmeID), contactimports.WorkInput{
+	// test writes: the first batch of the run is the operation under test: the sweep must resume a run whose first try wrote it from its checkpoint, not from the start
+	first := testhelper.Module[*contactimports.Module](env).Work(ctx, env.DB.Scoped(fixtures.JcImportBigID), contactimports.WorkInput{
 		ImportID: id, Attempt: jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}, Until: env.FixturesNow().Add(-time.Hour),
 	})
 	require.NoError(t, first.Err)
-	env.DeleteJobs(t, contactimports.RunArgs{})
 
 	sweepContactImports(t, env)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
-	done := importOf(t, env, id)
+	done := importOf(t, env, fixtures.JcImportBigID, id)
 
 	assert.Equal(t, contactimport.ProgressStateDone, done.Import.ProgressState)
 	assert.Equal(t, 1500, done.Import.Processed)
@@ -122,29 +90,31 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 // A run the sweep queued again is cancelled as any running import is.
 func TestARunTheSweepResumedIsCancelled(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := runningImportOf(t, env, 10)
-	env.DeleteJobs(t, contactimports.RunArgs{})
+	id := int64(fixtures.ContactImportJcImportTenRunningID)
 
 	sweepContactImports(t, env)
-	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
+	// test writes: cancelling after the sweep queued the run again is the operation under test: the resumed run must be cancelled like any running import
+	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), env.DB.Scoped(fixtures.JcImportTenID), id)
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 
-	cancelled := importOf(t, env, id)
+	cancelled := importOf(t, env, fixtures.JcImportTenID, id)
 	assert.Equal(t, contactimport.ProgressStateCancelled, cancelled.Import.ProgressState)
 }
 
 // A run whose job is still waiting or working is left to it: the sweep queues no second one.
 func TestTheSweepLeavesARunWhoseJobIsLive(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := runningImportOf(t, env, 10)
+	id := int64(fixtures.ContactImportJcImportTenRunningID)
+	env.EnqueueJob(t, contactimports.RunArgs{WorkspaceID: fixtures.JcImportTenID, ImportID: id})
 
 	sweepContactImports(t, env)
 
 	runs := queuedArgs[contactimports.RunArgs](t, env, contactimports.RunArgs{}.Kind())
 	runImports := lo.Map(runs, func(args contactimports.RunArgs, _ int) int64 { return args.ImportID })
-	assert.Equal(t, []int64{id}, runImports)
-	running := importOf(t, env, id)
+	// The other running import of the fixtures has no job, so the sweep queues its one: only this import's runs are counted.
+	assert.Equal(t, []int64{id}, lo.Filter(runImports, func(imp int64, _ int) bool { return imp == id }))
+	running := importOf(t, env, fixtures.JcImportTenID, id)
 	assert.Zero(t, running.Import.Recoveries)
 }
 
@@ -152,14 +122,14 @@ func TestTheSweepLeavesARunWhoseJobIsLive(t *testing.T) {
 // what it wrote, so it no longer holds the Workspace's one run.
 func TestARunWhoseJobKeepsVanishingEndsFailed(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := runningImportOf(t, env, 10)
+	id := int64(fixtures.ContactImportJcImportTenRunningID)
 
 	for range contactimports.RunRecoveries + 1 {
 		env.DeleteJobs(t, contactimports.RunArgs{})
 		sweepContactImports(t, env)
 	}
 
-	failed := importOf(t, env, id)
+	failed := importOf(t, env, fixtures.JcImportTenID, id)
 	assert.Equal(t, contactimport.ProgressStateFailed, failed.Import.ProgressState)
 	assert.Equal(t, contactimports.RunRecoveries, failed.Import.Recoveries)
 }

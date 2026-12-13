@@ -26,6 +26,7 @@ import (
 
 func eraseContact(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
+	// test writes: the Erasure of the Contact is the operation under test: the callers assert its Telegram data goes and its refusal stays
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 }
@@ -82,7 +83,7 @@ func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.
 	assert.Empty(t, tokensLeft, "no Start token")
 	followed := follow(t, env, text[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
-	linksLeft := env.Unscoped.TrackedLink.Query().Where(trackedlink.URL(textLink)).IDsX(ctx)
+	linksLeft := env.Unscoped.TrackedLink.Query().Where(trackedlink.WorkspaceID(fixtures.JtTelegramID), trackedlink.URL(textLink)).IDsX(ctx)
 	assert.Empty(t, linksLeft)
 	assert.False(t, env.Unscoped.Event.Query().Where(event.ID(received)).ExistX(ctx), "the person's words are gone")
 	assert.True(t, env.Unscoped.Event.Query().Where(event.ID(otherReceived)).ExistX(ctx), "another Contact's stay")

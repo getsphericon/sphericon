@@ -401,13 +401,6 @@
   period_minutes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 950090 # fixture: FrequencyCapDomWindowOpen
-  workspace_id: 950090
-  channel: sms
-  max_messages: 3
-  period_minutes: 1440
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950091 # fixture: FrequencyCapDomWindow820
   workspace_id: 950091
   channel: sms
@@ -473,6 +466,22 @@
 - id: 928230 # fixture: FrequencyCapJcCapSMS
   workspace_id: 928230
   channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: the email cap of the Frequency cap tests.
+- id: 998000 # fixture: FrequencyCapCapEmail1Email
+  workspace_id: 998000
+  channel: email
+  max_messages: 1
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: the email cap of the Frequency cap tests.
+- id: 998010 # fixture: FrequencyCapCapEmail3Email
+  workspace_id: 998010
+  channel: email
   max_messages: 3
   period_minutes: 1440
   created_at: '2026-01-01 00:00:00'

@@ -43,7 +43,7 @@ func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
-	cookie := h.session(t, fixtures.StaffNoGrantEmail, fixtures.StaffNoGrantPassword, fixtures.StaffNoGrantTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffNoGrantEmail)
 	actor := h.env.StaffWithToken(t, cookie.Value)
 	start, err := actor.StaffMeStartAuthenticatorReplacement(ctx)
 	require.NoError(t, err)
@@ -79,8 +79,8 @@ func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 func TestStaffCannotConfirmAReplacementStartedBySomeoneElse(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
-	first := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
-	other := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	first := h.signedIn(t, fixtures.StaffEnrolledEmail)
+	other := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	start, err := h.env.StaffWithToken(t, first.Value).StaffMeStartAuthenticatorReplacement(ctx)
 	require.NoError(t, err)
 

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
+	"github.com/getsphericon/sphericon/internal/domain/instance/orderofmagnitude"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -67,9 +68,9 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 		PostgresMajor:      narrow.Int32(f.PostgresMajor),
 		Locale:             host.Locale,
 		InstanceAgeDays:    max(0, narrow.Int32(now.Sub(row.CreatedAt)/(24*time.Hour))),
-		Workspaces:         Bucket(f.Workspaces),
-		Contacts:           Bucket(f.Contacts),
-		EmailsSent30d:      Bucket(f.EmailsSent),
+		Workspaces:         orderofmagnitude.Of(f.Workspaces),
+		Contacts:           orderofmagnitude.Of(f.Contacts),
+		EmailsSent30d:      orderofmagnitude.Of(f.EmailsSent),
 		UsedBroadcasts30d:  f.UsedBroadcasts,
 		AutomationsActive:  f.AutomationsActive,
 		UsedTracker30d:     f.UsedTracker,
@@ -77,26 +78,4 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 		WebhooksConfigured: f.WebhooksConfigured,
 		IntegrationKinds:   kinds,
 	}, nil
-}
-
-// Bucket rounds a count to its order of magnitude: the one place an exact number is dropped. It is
-// exported for its tests: the report's figures are totals over the instance, which no test names.
-func Bucket(n int) telemetryapi.OrderOfMagnitude {
-	switch {
-	case n <= 0:
-		return telemetryapi.OrderOfMagnitude0
-	case n < 10:
-		return telemetryapi.OrderOfMagnitude19
-	case n < 100:
-		return telemetryapi.OrderOfMagnitude1099
-	case n < 1_000:
-		return telemetryapi.OrderOfMagnitude100999
-	case n < 10_000:
-		return telemetryapi.OrderOfMagnitude10009999
-	case n < 100_000:
-		return telemetryapi.OrderOfMagnitude1000099999
-	case n < 1_000_000:
-		return telemetryapi.OrderOfMagnitude100000999999
-	}
-	return telemetryapi.OrderOfMagnitude1000000
 }

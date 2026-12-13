@@ -16,11 +16,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -64,27 +62,19 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := env.DB.Scoped(fixtures.ImportedConsentID)
 	stops := testhelper.Module[*channelstop.Module](env)
-	given := time.Now().UTC().Add(-60 * 24 * time.Hour).Truncate(time.Second)
+	given := time.Date(2026, 3, 1, 9, 30, 0, 0, time.UTC) // when the stamps of ImportedConsent say the consent was given
 	left := given.Add(30 * 24 * time.Hour)
-	evidence := confirmations.Evidence{Wording: "Send me offers", Source: "old platform", Brand: "Acme", OccurredAt: given}
-	for _, consent := range []confirmations.ConfirmInput{
-		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Evidence: evidence},
-		{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: evidence},
-	} {
-		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, consent)
-		require.NoError(t, err)
-	}
 	_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ImportedConsentAnnEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactTexterConfirmedPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ImportedConsentCoraPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
-	ids := []int64{fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactTexterConfirmedID}
+	ids := []int64{fixtures.ImportedConsentAnnID, fixtures.ImportedConsentTessID, fixtures.ImportedConsentCoraID}
 	contacts := acme.Contact().Query().Where(contact.IDIn(ids...)).AllX(ctx)
 
 	states, err := eligibility.New().ChannelStates(ctx, acme, contacts)
@@ -92,40 +82,35 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 	require.NoError(t, err)
 	imported := &eligibility.ConfirmationFact{
 		Provenance: confirmation.ProvenanceImported, At: given,
-		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Acme"),
+		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Imported consent"),
 	}
 	byImport := new(unsubscribe.ViaImported)
-	alice := states[fixtures.ContactAliceID][channels.Email]
+	alice := states[fixtures.ImportedConsentAnnID][channels.Email]
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left, Via: byImport}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)
-	assert.Equal(t, imported, states[fixtures.ContactTexterID][channels.SMS].Confirmation)
-	stopped := states[fixtures.ContactTexterConfirmedID][channels.SMS].OptOuts
+	assert.Equal(t, imported, states[fixtures.ImportedConsentTessID][channels.SMS].Confirmation)
+	stopped := states[fixtures.ImportedConsentCoraID][channels.SMS].OptOuts
 	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left, Via: byImport})
 }
 
 // An email opt-out older than the address's later return changes nothing (ADR 0154): no opt-out
-// stands to read back, and the Contact's history records it as changing nothing.
+// stands to read back, and the Contact's history records it as changing nothing. Fixture:
+// ContactInitechReturned was opted out of everything on 6 January 2026 and returned by a double
+// opt-in link on 7 January.
 func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	initech := env.DB.Scoped(fixtures.InitechID)
 	stops := testhelper.Module[*channelstop.Module](env)
-	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
-	stop := func(at time.Time) error {
-		_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-			Destination: fixtures.ContactAliceEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
-		})
-		return err
-	}
-	require.NoError(t, stop(left))
-	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
-		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
+	left := time.Date(2026, 1, 6, 0, 0, 0, 0, time.UTC)
 
-	err := stop(left.Add(time.Hour))
+	_, err := stops.EmailUnsubscribe(ctx, initech, channelstop.HandStop{
+		Destination: fixtures.ContactInitechReturnedEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left.Add(time.Hour),
+	})
 
 	require.True(t, ent.IsNotFound(err), "no opt-out stands: %v", err)
 	history := env.Unscoped.Event.Query().Where(
-		event.ContactID(fixtures.ContactAliceID), event.Action(systemevent.ContactConsentSuperseded),
+		event.ContactID(fixtures.ContactInitechReturnedID), event.Action(systemevent.ContactConsentSuperseded),
 	).AllX(ctx)
 	observations := lo.Map(history, eventProperties)
 	assert.Equal(t, []map[string]any{{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}}, observations)

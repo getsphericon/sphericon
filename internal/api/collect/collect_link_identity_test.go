@@ -72,12 +72,11 @@ func TestALinkIdentityTokenBindsAnAnonymousVisitorAndStitchesItsPageViews(t *tes
 // A Visitor of another Contact stays where it is.
 func TestALinkIdentityTokenLeavesAVisitorOfAnotherContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.IdentifyVisitor(t, "dev-alice", fixtures.ContactAliceEmail)
 
-	presentToken(t, env.CollectAcme(t), "dev-alice", linkToken(t, env, fixtures.ContactBobID))
+	presentToken(t, env.CollectAcme(t), fixtures.VisitorLiamVisitorID, linkToken(t, env, fixtures.ContactBobID))
 
-	bound := visitorContact(t, env, "dev-alice")
-	assert.EqualValues(t, fixtures.ContactAliceID, bound)
+	bound := visitorContact(t, env, fixtures.VisitorLiamVisitorID)
+	assert.EqualValues(t, fixtures.ContactLiamID, bound)
 }
 
 // A Telegram chat started from the Visitor before the token binds it stays out of the Contact's
@@ -106,6 +105,7 @@ func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
 	secret := fixtures.IdentitySecretAcmeSecret
 	presentToken(t, env.CollectAcme(t), "dev-forwarded", linkToken(t, env, fixtures.ContactBobID))
 
+	// test writes: the claimed Identify is the step the test checks: a claim leaves the Visitor where the token bound it
 	env.IdentifyVisitor(t, "dev-forwarded", fixtures.ContactAliceEmail)
 	claimed := visitorContact(t, env, "dev-forwarded")
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})

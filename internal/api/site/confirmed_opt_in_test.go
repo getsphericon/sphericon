@@ -240,9 +240,6 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	}
 	confirmed := confirmationIDs()
 	require.NotEmpty(t, confirmed, "the Workspace holds a Confirmation")
-	// test writes: a Contact that comes after the policy is on is what the repeated switch must not grandfather.
-	_, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)})
-	require.NoError(t, err)
 
 	again, err := setConfirmedOptInIn(t, owner, fixtures.SqConfirmerID, true)
 	require.NoError(t, err)

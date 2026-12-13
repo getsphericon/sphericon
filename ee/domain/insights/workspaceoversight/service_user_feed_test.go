@@ -73,6 +73,7 @@ func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64)
 func decide(t *testing.T, h *harness, userID int64, decision consentrecord.Decision) {
 	t.Helper()
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the consent decision is the change the feed under test must report or ignore
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, userID, consentrecords.Consents{
 			Source:  consentrecord.SourceAccountSettings,
 			Entries: []consentrecords.Entry{{VersionID: fixtures.OperatorNewsCurrentID, Decision: decision}},
@@ -124,6 +125,7 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 	acc := testhelper.Module[*users.Module](h.env)
 	_, saved := usersFrom(t, c, "")
 
+	// test writes: the verified sign-up is the change that makes the User a new feed entry
 	created, err := testhelper.Module[*signup.Module](h.env).SignUpVerified(t.Context(), users.NewUser{Name: "Nora New", Email: "nora@new.test", PasswordHash: "!"})
 	require.NoError(t, err)
 	got, saved := usersFrom(t, c, saved)
@@ -132,12 +134,14 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 	assert.Equal(t, "nora@new.test", string(got[0].Email.Value))
 
 	name := "Nora Renamed"
+	// test writes: the profile change is the operation under test: the feed must show the User as a new entry
 	_, err = acc.ChangeProfile(t.Context(), created, users.ProfileChange{Name: &name})
 	require.NoError(t, err)
 	got, saved = usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))
 	assert.Equal(t, name, got[0].Name.Value)
 
+	// test writes: the email change is the operation under test: the feed must show the User as a new entry
 	_, err = acc.ChangeEmail(t.Context(), created, "nora@moved.test")
 	require.NoError(t, err)
 	got, _ = usersFrom(t, c, saved)
@@ -151,6 +155,7 @@ func TestEndingTheSessionsIsNotAnEntry(t *testing.T) {
 	acc := testhelper.Module[*users.Module](h.env)
 	_, saved := usersFrom(t, c, "")
 
+	// test writes: ending the sessions is the operation under test: it must not make a feed entry
 	require.NoError(t, acc.EndSessions(t.Context(), fixtures.OwnerJohnID))
 
 	got, _ := usersFrom(t, c, saved)
@@ -186,6 +191,7 @@ func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 		consentrecord.SourceSignUpForm)
 	require.NoError(t, err)
 
+	// test writes: the sign-up that accepts the mailings is the operation under test: one feed entry with the consent
 	created, err := testhelper.Module[*signup.Module](h.env).
 		SignUpVerified(t.Context(), users.NewUser{Name: "Nora New", Email: "nora@new.test", PasswordHash: "!", Consents: consents})
 	require.NoError(t, err)
@@ -202,6 +208,7 @@ func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 	_, saved := usersFrom(t, c, "")
 
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the decision on another item is the operation under test: it must not make a feed entry
 		return testhelper.Module[*consentrecords.Module](h.env).Write(t.Context(), tx, fixtures.OwnerJohnID, consentrecords.Consents{
 			Source:  consentrecord.SourceAccountSettings,
 			Entries: []consentrecords.Entry{{VersionID: fixtures.ServiceTermsCurrentID, Decision: consentrecord.DecisionAccepted}},
@@ -241,6 +248,7 @@ func TestADeletedUserIsATombstone(t *testing.T) {
 	c := controlPlane(t, h)
 	_, saved := usersFrom(t, c, "")
 
+	// test writes: the User deletion is the operation under test: the feed must carry a tombstone for it
 	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.MemberMaryID, Email: fixtures.MemberMaryEmail, Password: fixtures.MemberMaryPassword})
 	require.NoError(t, err)
 
@@ -264,11 +272,13 @@ func TestTheFeedPagesFromATombstoneOnToTheUsersChangedAfterIt(t *testing.T) {
 	c := controlPlane(t, h)
 	acc := testhelper.Module[*users.Module](h.env)
 	_, saved := usersFrom(t, c, "")
+	// test writes: the User deletion makes the tombstone the feed pages from
 	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.MemberMaryID, Email: fixtures.MemberMaryEmail, Password: fixtures.MemberMaryPassword})
 	require.NoError(t, err)
 	john, err := h.env.DB.User.Get(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	name := "John Renamed"
+	// test writes: the profile change after the tombstone is the User change the feed must list after it
 	_, err = acc.ChangeProfile(t.Context(), john, users.ProfileChange{Name: &name})
 	require.NoError(t, err)
 
@@ -288,6 +298,7 @@ func TestAPrunedUnverifiedUserIsATombstone(t *testing.T) {
 	c := controlPlane(t, h)
 	_, saved := usersFrom(t, c, "")
 
+	// test writes: the prune is the operation under test: the feed must carry a tombstone for the pruned User
 	_, err := testhelper.Module[*unverifieduserprune.UseCase](h.env).Prune(t.Context(), 7*24*time.Hour, 10)
 	require.NoError(t, err)
 

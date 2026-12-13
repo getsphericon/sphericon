@@ -157,10 +157,11 @@ func TestAClaimFillsNoAliasKeyOfAContactThatExists(t *testing.T) {
 
 // Traits of every type read back from the stored JSON as another Go type than they are given in (a
 // number as float64, a moment as text): repeating them is still no change, so the Contact keeps its
-// revision.
+// revision. TypedTraits defines the five traits as Custom fields.
 func TestIdentifyRepeatingTraitsOfEveryTypeLeavesTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	typed := env.DB.Scoped(fixtures.TypedTraitsID)
 	traits := map[string]any{
 		"seats":    4,
 		"ratio":    json.Number("2.5"),
@@ -170,19 +171,17 @@ func TestIdentifyRepeatingTraitsOfEveryTypeLeavesTheRevision(t *testing.T) {
 	}
 	identify := func() int64 {
 		t.Helper()
-		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
-			VisitorID: fixtures.EventAnonymousFirstVisitorID,
+		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, typed, visitoridentification.Input{
+			VisitorID: "typed-device",
 			Email:     new("typed@example.com"),
 			Traits:    traits,
 		})
 		require.NoError(t, err)
-		c, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("typed@example.com")).Only(ctx)
+		c, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.TypedTraitsID), contact.Email("typed@example.com")).Only(ctx)
 		require.NoError(t, err)
 		return c.Revision
 	}
 
-	_, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, env.DB.Scoped(fixtures.AcmeID), traits)
-	require.NoError(t, err, "a claim writes only defined Custom fields")
 	first := identify()
 
 	assert.Equal(t, first, identify())
@@ -230,6 +229,7 @@ func TestAProvenIdentifyRefusesATokenWhoseKeyIsLongerThanTheContract(t *testing.
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the regenerated secret is the key under test: the identify must refuse its longer token
 	secret, err := testhelper.Module[*identitytokens.Module](env).Regenerate(ctx, acme)
 	require.NoError(t, err)
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{

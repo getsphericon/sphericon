@@ -37,6 +37,7 @@ func requireReleaseRefused(t *testing.T, c *siteapi.Client) {
 func TestTheReleaseBannerReachesAnOwnerOfAnyWorkspaceAndNoOneElse(t *testing.T) {
 	_, url := newReleases(t, "v0.2.0")
 	env, _ := releaseEnv(t, "0.1.0", url)
+	// test writes: the release check stores the newer release the banner reaches Owners with: the Instance's one row is every test's, so no fixture can hold a newer release
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
 	john := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))

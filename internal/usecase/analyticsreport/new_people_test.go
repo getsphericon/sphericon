@@ -61,6 +61,7 @@ func TestAZoneChangeMovesNewPeopleToOtherDays(t *testing.T) {
 	inNewYork := byDay(newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	// test writes: the zone change is the operation under test: it must move the new people to other days
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	days := byDay(newPeopleAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))

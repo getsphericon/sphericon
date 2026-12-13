@@ -813,13 +813,6 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 950100 # fixture: DomWindowOpenOwnerMembership
-  source: creator
-  user_id: 950080
-  workspace_id: 950090
-  role: owner
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950101 # fixture: DomWindow820OwnerMembership
   source: creator
   user_id: 950080
@@ -1232,6 +1225,272 @@
   source: creator
   user_id: 922300
   workspace_id: 922300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcImportTen, JcImportBig: their own Owner runs their imports, so no other test's User gains a
+# Workspace.
+- id: 991000 # fixture: JcImportTenOwnerMembership
+  source: creator
+  user_id: 991010
+  workspace_id: 991000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 991001 # fixture: JcImportBigOwnerMembership
+  source: creator
+  user_id: 991010
+  workspace_id: 991001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992000 # fixture: WindowedWendyMembership
+  source: creator
+  user_id: 992000
+  workspace_id: 992000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992010 # fixture: TestSendFrozenFranMembership
+  source: creator
+  user_id: 992010
+  workspace_id: 992010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992020 # fixture: AuditProbePiaMembership
+  source: creator
+  user_id: 992020
+  workspace_id: 992020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: Pia owns both.
+- id: 996000 # fixture: PennantPiaMembership
+  source: 'creator'
+  user_id: 996000
+  workspace_id: 996000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: PennantBarePiaMembership
+  source: 'creator'
+  user_id: 996000
+  workspace_id: 996001
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: Cleo owns both.
+- id: 996100 # fixture: CartwheelCleoMembership
+  source: 'creator'
+  user_id: 996100
+  workspace_id: 996100
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: CartwheelBareCleoMembership
+  source: 'creator'
+  user_id: 996100
+  workspace_id: 996101
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lumen: Lux owns it.
+- id: 996200 # fixture: LumenLuxMembership
+  source: 'creator'
+  user_id: 996200
+  workspace_id: 996200
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLinked: its Owner's Membership.
+- id: 998050 # fixture: HoldLinkedOwnerMembership
+  source: creator
+  user_id: 998050
+  workspace_id: 998050
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ExportMember: its Owner and its member.
+- id: 1000010 # fixture: ExportMemberOwnerMembership
+  source: creator
+  user_id: 1000010
+  workspace_id: 1000010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000011 # fixture: ExportMemberMaxMembership
+  source: invitation
+  user_id: 1000011
+  workspace_id: 1000010
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ReaderMailOwnerMembership
+  source: creator
+  user_id: 1000400
+  workspace_id: 1000400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: MailMixOwnerMembership
+  source: creator
+  user_id: 1000410
+  workspace_id: 1000410
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: MailUntrackedOwnerMembership
+  source: creator
+  user_id: 1000420
+  workspace_id: 1000420
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500 # fixture: SegOrdersCancelledMemberMembership
+  source: invitation
+  user_id: 1000500
+  workspace_id: 1000500
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520 # fixture: SegOrdersLapsedMemberMembership
+  source: invitation
+  user_id: 1000520
+  workspace_id: 1000520
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540 # fixture: SegOrdersRefundedEuroMemberMembership
+  source: invitation
+  user_id: 1000540
+  workspace_id: 1000540
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560 # fixture: SegOrdersRecordedMemberMembership
+  source: invitation
+  user_id: 1000560
+  workspace_id: 1000560
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580 # fixture: SegOrdersStoredMemberMembership
+  source: invitation
+  user_id: 1000580
+  workspace_id: 1000580
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600 # fixture: SegOrdersRevenueMemberMembership
+  source: invitation
+  user_id: 1000600
+  workspace_id: 1000600
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620 # fixture: SegOrdersCurrenciesMemberMembership
+  source: invitation
+  user_id: 1000620
+  workspace_id: 1000620
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640 # fixture: SegOrdersLateRefundMemberMembership
+  source: invitation
+  user_id: 1000640
+  workspace_id: 1000640
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660 # fixture: SegOrdersCurrencySwitchMemberMembership
+  source: invitation
+  user_id: 1000660
+  workspace_id: 1000660
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000661 # fixture: SegOrdersCurrencySwitchOwnerMembership
+  source: creator
+  user_id: 1000661
+  workspace_id: 1000660
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680 # fixture: SegLinesSkuMemberMembership
+  source: invitation
+  user_id: 1000680
+  workspace_id: 1000680
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700 # fixture: SegLinesAttrsMemberMembership
+  source: invitation
+  user_id: 1000700
+  workspace_id: 1000700
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720 # fixture: SegLinesNoneMemberMembership
+  source: invitation
+  user_id: 1000720
+  workspace_id: 1000720
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740 # fixture: SegLinesRevenueMemberMembership
+  source: invitation
+  user_id: 1000740
+  workspace_id: 1000740
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760 # fixture: SegLinesLastMemberMembership
+  source: invitation
+  user_id: 1000760
+  workspace_id: 1000760
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reachback's owner.
+- id: 1010000 # fixture: ReachbackOwnerMembership
+  source: creator
+  user_id: 1010000
+  workspace_id: 1010000
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

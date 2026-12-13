@@ -78,6 +78,7 @@ func TestBeforeTheFirstOrderThereIsNoFigureAndItsOrderCountsAtOnce(t *testing.T)
 	in.Email = externalapi.NewOptNilEmailAddress(fixtures.ContactSoukBuyerEmail)
 	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(3)))
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SoukID, apitokens.ScopeEventsWrite))
+	// test writes: the backfilled order is the operation under test: it counts at once
 	_, err := shop.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 
@@ -197,6 +198,7 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	assert.EqualValues(t, 5000, credited.Amount)
 	assert.EqualValues(t, 1, credited.Orders)
 
+	// test writes: the refusal of tracking recorded over the API is the withdrawal under test: the credit of the click leaves with it, and the refund restates over what is left
 	_, err = api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})

@@ -139,8 +139,10 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 	client := env.SiteAnonymous(t)
 	input := &siteapi.SiteSignUpInput{Name: "Eve", Email: "eve@example.test", Password: siteapi.NewOptString("eve-password-1"), SignupItems: testhelper.RequiredSignupAnswers()}
 
+	// test writes: the sign-up calls are the requests the rate limit counts and refuses
 	_, err := client.SiteAuthSignUp(t.Context(), input)
 	require.NoError(t, err)
+	// test writes: the sign-up calls are the requests the rate limit counts and refuses
 	_, err = client.SiteAuthSignUp(t.Context(), input)
 	var limited *siteapi.ProblemDetailsStatusCodeWithHeaders
 	require.ErrorAs(t, err, &limited, "expected the IP wait")

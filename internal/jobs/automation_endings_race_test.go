@@ -81,6 +81,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 
 	enrolled := make(chan error, 1)
 	go func() {
+		// test writes: the payment_failed trigger is the Enrollment write held uncommitted while the goal Event is handled: the test asserts the goal still ends it
 		enrolled <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}})
 	}()
 	testhelper.Receive(t, hold.reached, "the held write is reached")
@@ -89,6 +90,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	})
 	ended, endDone := make(chan error, 1), make(chan struct{})
 	go func() {
+		// test writes: the payment_succeeded goal Event is raced against the uncommitted Enrollment: the test asserts it waits for the Contact's lock and then ends the Enrollment
 		ended <- e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}})
 		close(endDone)
 	}()
@@ -109,6 +111,7 @@ func TestAGoalEventHandledWhileTheEnrollmentCommitsEndsIt(t *testing.T) {
 	fs := &fakeSender{}
 	stepper := e.stepper(t, fs)
 	firstStep := e.env.StepIDAt(t, run.ID, 0)
+	// test writes: the first step runs after the goal ended the Enrollment: the test asserts it sends nothing
 	require.NoError(t, stepper.Step(ctx, e.scoped, run.ID, firstStep))
 	after, err := e.env.Unscoped.AutomationRun.Get(ctx, run.ID)
 	require.NoError(t, err)

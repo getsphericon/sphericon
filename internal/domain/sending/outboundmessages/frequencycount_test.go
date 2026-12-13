@@ -176,6 +176,7 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 	require.Error(t, err)
 	held := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
 	// The transition under test: the Contact opts out between the failed attempt and its retry.
+	// test writes: the opt-out is the step under test: a message skipped after its claim must free its place
 	_, err = testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), acme(env), unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(),
 		ContactID: fixtures.ContactAliceID, Via: unsubscribe.ViaManual, At: consentstamps.At(time.Now()),

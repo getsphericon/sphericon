@@ -156,6 +156,7 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 
 	deferredAt := time.Now()
 	firstStep := env.StepIDAt(t, runID, 0)
+	// test writes: the Step runs the send that the provider's refusal defers, which the test asserts
 	err := step.Step(ctx, s, runID, firstStep)
 	require.NoError(t, err)
 	retry := env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0]

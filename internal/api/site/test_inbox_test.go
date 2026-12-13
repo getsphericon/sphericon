@@ -52,6 +52,7 @@ func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, id
 func sendGlobexTransactional(t *testing.T, env *testhelper.TestEnv, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEmailsSend))
+	// test writes: the transactional send through the Test inbox is the operation under test
 	res, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateGlobexID), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
@@ -300,6 +301,7 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 
 	suppressedResult, err := sendGlobexTransactional(t, env, fixtures.SuppressionGlobexDestination)
 	require.NoError(t, err)
+	// test writes: the suspension is the transition under test: nothing reaches the inbox once frozen
 	suspended, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.GlobexID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
 	require.True(t, suspended)

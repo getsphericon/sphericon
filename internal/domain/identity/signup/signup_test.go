@@ -108,11 +108,12 @@ func newRacingRig(t *testing.T) rig {
 	return r
 }
 
-// closeSignUp closes the sign-up switch, as a Staff member does; the Instance has Users.
-func closeSignUp(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
-	require.NoError(t, err)
+// signUpClosed runs the rig on an Instance whose sign-up is closed: a switch of the self-hosted Mode,
+// which no Staff member has set, closes it while the Instance has Users. The switch is the Instance's
+// one row and what the refusals here assert is the Sign-up's answer to it, so the test reads a closed
+// switch and writes none (signupswitch's own tests set it).
+func signUpClosed(env *testhelper.TestEnv) option {
+	return func(cfg *signup.SignUpConfig) { cfg.Switch = signupswitch.New(env.DB, false) }
 }
 
 // build is the Sign-up over env, with a mail budget of budget per address.
@@ -237,8 +238,7 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 
 func TestAClosedSignUpRefusesBeforeTheFormOrTheBudgetIsTouched(t *testing.T) {
 	env := testhelper.Setup(t)
-	closeSignUp(t, env)
-	r := build(t, env, 1)
+	r := build(t, env, 1, signUpClosed(env))
 
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "", Email: "not-an-address", Password: "", SignupItems: requiredAnswers})
 
@@ -308,8 +308,7 @@ func TestTheSignUpBrowserIsTheOneWhoseHashTheLinkCarries(t *testing.T) {
 // 0237), so a sign-up closed by then creates nobody.
 func TestASignUpWithoutVerificationCreatesNobodyOnAClosedInstance(t *testing.T) {
 	env := testhelper.Setup(t)
-	r := build(t, env, 5, verificationOff)
-	closeSignUp(t, env)
+	r := build(t, env, 5, verificationOff, signUpClosed(env))
 
 	_, err := r.module.SignUpVerified(t.Context(), users.NewUser{Name: "Nora", Email: "nora@example.com", PasswordHash: "x"})
 

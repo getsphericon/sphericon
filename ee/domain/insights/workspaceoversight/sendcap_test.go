@@ -21,12 +21,14 @@ import (
 
 func (h *harness) trySetSendCap(t *testing.T, c *staffeeapi.Client, id int64, perDay int32) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the Send cap change is what its callers check: its result, the console's detail after it and the audit entry with the old and new value
 	return c.StaffWorkspacesSetSendCap(t.Context(), &staffeeapi.StaffSendCapInput{PerDay: staffeeapi.MaxPerDay(perDay)},
 		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryClearSendCap(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the Send cap clearing is what its callers check: its result, the console's detail after it and the audit entry
 	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
@@ -126,19 +128,18 @@ func TestTheSendCapShowsTheWorkspacesSendsOfTheLast24Hours(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	// Three sends inside the window: two through the default Integration and one through the SES
-	// one; the older ones are outside it.
+	// Acme has three sends inside the window: two through the default Integration and one through the
+	// SES one; the older ones are outside it. Spent has a Send cap of one and its one send in it.
 	const sent = 3
 	uncapped := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.Equal(t, int32(sent), uncapped.SendCap.Value.SentLast24h, "without a Send cap too")
 
-	h.setSendCap(t, c, fixtures.AcmeID, 500)
-	capped := h.workspaceDetail(t, c, fixtures.AcmeID)
-	assert.Equal(t, staffeeapi.StaffSendCap{PerDay: staffeeapi.NewNilMaxPerDay(500), SentLast24h: sent}, capped.SendCap.Value)
+	capped := h.workspaceDetail(t, c, fixtures.SpentID)
+	assert.Equal(t, staffeeapi.StaffSendCap{PerDay: staffeeapi.NewNilMaxPerDay(1), SentLast24h: 1}, capped.SendCap.Value)
 
-	h.clearSendCap(t, c, fixtures.AcmeID)
-	afterClear := h.workspaceDetail(t, c, fixtures.AcmeID)
-	assert.Equal(t, int32(sent), afterClear.SendCap.Value.SentLast24h)
+	h.clearSendCap(t, c, fixtures.SpentID)
+	afterClear := h.workspaceDetail(t, c, fixtures.SpentID)
+	assert.Equal(t, int32(1), afterClear.SendCap.Value.SentLast24h)
 
 	globex := h.workspaceDetail(t, c, fixtures.GlobexID).SendCap.Value
 	assert.Equal(t, int32(1), globex.SentLast24h, "each Workspace counts only its own sends")

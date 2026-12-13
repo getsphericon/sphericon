@@ -204,3 +204,13 @@
   expires_at: '{{daysAhead 7}}'
   invited_by: 1
   workspace_id: 985000
+# InvitedOscar: the member Invitation of Vera (InvitedVera in users.yml), a Verified User with no membership.
+- id: 995040 # fixture: InvitationInvitedOscarMember
+  workspace_id: 995040
+  email: vera@invited.test
+  role: member
+  token_hash: '{{ secretHash "inv_fixture_token_invited_oscar" }}'
+  invited_by: 1
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

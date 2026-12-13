@@ -59,6 +59,7 @@ func attentionReceiverOf(t *testing.T, env *testhelper.TestEnv, workspaceID, end
 	// test writes: subscribing the fixture endpoint afresh is what each caller asserts (a hold already open at the subscription is not
 	// delivered as news; an item present when the endpoint subscribes is its baseline), and Acme's shared endpoint lists only `resolved`.
 	subscribe := func(names []string) {
+		// test writes: re-subscribing the endpoint to the given event types is what each caller asserts: an item present at subscription is only the baseline, and Acme's shared endpoint lists `resolved` alone
 		_, err := mod.Update(ctx, s, endpointID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, endpointID)), EventTypes: patch.Set(names)})
 		require.NoError(t, err)
 	}
@@ -104,12 +105,14 @@ func attentionObserver(t *testing.T, env *testhelper.TestEnv, endpointID int64) 
 // suspended fixture Workspace (Thawing, DmSuspended, OrRelayFrozen, JtHeld) instead.
 func suspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
+	// test writes: the system suspension is the transition each caller asserts: the Workspace's attention items open when it lands and close with Unsuspend
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), id, suspension.SuspendInput{By: suspension.System, Reason: "test"})
 	require.NoError(t, err)
 }
 
 func unsuspendWorkspace(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
+	// test writes: lifting the suspension is the transition the caller asserts: the episode and its attention item close with it
 	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), id, suspension.System)
 	require.NoError(t, err)
 }
@@ -156,6 +159,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	_, err := h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldThawingSecondKey})
 	require.NoError(t, err)
 	require.Empty(t, tick(), "the later hold still applies")
+	// test writes: clearing the older hold after the later one is the transition under test: the episode stays open until the last hold is cleared
 	_, err = h.Clear(ctx, s, holds.ClearInput{Key: fixtures.HoldThawingFirstKey})
 	require.NoError(t, err)
 	deliveries = tick()

@@ -142,3 +142,33 @@
   expires_at: '{{daysAgo 1}}'
   set_by: 'service-a'
   workspace_id: 985000
+# HoldLapsing: the hold that lapses an hour after FixturesNow, whose row stays once it has.
+- id: 998040 # fixture: HoldLapsingK1
+  key: k1
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{hoursAhead 1}}'
+  set_by: service-a
+  workspace_id: 998040
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# HoldLinked: two holds active an hour after FixturesNow, the first with an action URL.
+- id: 998050 # fixture: HoldLinkedWithLink
+  key: a-with-link
+  reason_code: review
+  message: Sending is paused for now.
+  action_url: https://account.sphericon.test/acme/resolve
+  expires_at: '{{hoursAhead 1}}'
+  set_by: service-a
+  workspace_id: 998050
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 998051 # fixture: HoldLinkedWithoutLink
+  key: b-without-link
+  reason_code: review
+  message: Sending is paused for now.
+  expires_at: '{{hoursAhead 1}}'
+  set_by: service-a
+  workspace_id: 998050
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

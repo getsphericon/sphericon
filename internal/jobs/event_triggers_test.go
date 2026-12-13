@@ -169,6 +169,7 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	require.Equal(t, []string{"rule_revisit"}, evaluated)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	for _, args := range []jobs.EvaluateRulesArgs{evaluations[0], evaluations[0]} {
+		// test writes: evaluating the same Event twice is the operation under test: a retried job must fire the Rule once, the Firing being unique on the Event's source id
 		_, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{
 			ContactID: args.ContactID, Action: args.Action, SourceID: args.SourceID, RecordedAt: args.RecordedAt, Properties: args.Properties,
 		})

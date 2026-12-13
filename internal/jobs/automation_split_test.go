@@ -49,6 +49,7 @@ func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at tim
 	t.Helper()
 	for _, id := range automationIDs {
 		in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, id), OccurredAt: at}}
+		// test writes: the trigger Event, occurring at the given time, is the entry under test: each Split Automation must draw a path for the Contact on it
 		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
 	}
 }
@@ -157,6 +158,7 @@ func (c *datedSplit) publish(d datetrigger.Date, steps ...automationstep.Step) i
 	// publish at the clock's now, one of them a twin after the first Enrollments: the publication is the operation under test.
 	created, err := m.Create(ctx, dated, automations.CreateInput{Name: "Birthday split", Trigger: automations.DateTrigger{Date: d}, Steps: &root})
 	require.NoError(c.t, err)
+	// test writes: publishing a date-triggered Automation at the clock's now is the operation under test: its moment decides which occurrences it enrolls for (ADR 0126)
 	_, err = m.Publish(ctx, dated, created.ID, testhelper.AutomationRevisionIn(ctx, c.t, dated, created.ID))
 	require.NoError(c.t, err)
 	return created.ID

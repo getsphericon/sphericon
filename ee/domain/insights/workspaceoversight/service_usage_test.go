@@ -48,15 +48,15 @@ func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsag
 
 func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 	h := newHarness(t)
-	now := time.Now().UTC()
-	h.env.RefreshUsage(t, now)
+	now := h.env.FixturesNow().UTC()
+	h.clock.Set(now)
 
 	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(100)})
 
-	// The Inflight Workspace holds a send in flight, claimed at FixturesNow.
+	// The Inflight Workspace's live figures of the current period count a send in flight, claimed at FixturesNow.
 	sent := usageOf(t, page, fixtures.InflightID, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, sent.Final)
-	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
+	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Second)
 	inFlight := usageOf(t, page, fixtures.InflightID, serviceapi.UsageMetricInFlightSends)
 	assert.EqualValues(t, 1, inFlight.Value, "the in-flight send is its own figure")
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), page.Items[0].Period)
@@ -78,15 +78,15 @@ func TestAServiceReadsAClosedPeriodAsFinalSnapshots(t *testing.T) {
 
 func TestTheUsageReadIsPageable(t *testing.T) {
 	h := newHarness(t)
-	h.env.RefreshUsage(t, time.Now())
+	h.clock.Set(h.env.FixturesNow())
 
 	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})
 	second := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1), Page: serviceapi.NewOptInt32(2)})
 
 	require.Greater(t, first.TotalPages, int32(1))
 	// The Workspaces are listed by id.
-	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.AcmeID)}, usageWorkspaceIDs(first.Items))
-	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.GlobexID)}, usageWorkspaceIDs(second.Items))
+	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.InflightID)}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.UsageLiveID)}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {

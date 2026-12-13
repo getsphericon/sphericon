@@ -110,26 +110,32 @@ func readsAt(t time.Time, loc *time.Location, hour int) bool {
 	return local.Hour() == hour && local.Minute() == 0 && local.Second() == 0
 }
 
-// Ada's number holds the Workspace's cap of three texts a day (fixture sends of an hour before the
-// test), and the window is 8:00 to 20:00. A text at 22:00 is not read against the cap: the window, read
-// first, defers it until 8:00 the next day, and nothing is recorded. By 8:00 the earlier texts have
-// aged out of the cap, and it is sent.
+// nextAt is the first hour o'clock in loc after t.
+func nextAt(t time.Time, loc *time.Location, hour int) time.Time {
+	at := sameDayAt(t.In(loc), hour)
+	return lo.Ternary(at.After(t), at, sameDayAt(t.In(loc).AddDate(0, 0, 1), hour))
+}
+
+// Ada's number holds the Workspace's cap of three texts a day (fixture sends as the run starts), and
+// the window is 8:00 to 20:00. A text at the first 22:00 after them, inside their day, is not read
+// against the cap: the window, read first, defers it until 8:00 the next morning, and nothing is
+// recorded. At the first opening after the earlier texts have aged out of the cap, it is sent.
 func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testing.T) {
-	night := tomorrowAt(newYork, 22)
-	wt := newWindowTest(t, night, window820)
+	wt := newWindowTest(t, time.Now(), window820)
+	earlier := wt.env.FixturesNow()
+	night := nextAt(earlier, newYork, 22)
+	wt.clock.Set(night)
 
 	waits := wt.text(t, fixtures.ContactDomWindow820AdaBostonID, "window:night")
 
 	assert.Equal(t, outboundmessages.Deferral, waits.Outcome)
 	assert.Equal(t, deferralcause.SendingWindow, waits.Cause)
-	assert.True(t, readsAt(waits.Until, newYork, 8), "until 8:00 in New York: %s", waits.Until.In(newYork))
-	assert.True(t, waits.Until.After(night))
-	assert.Less(t, waits.Until.Sub(night), 12*time.Hour, "the next morning")
+	assert.WithinDuration(t, nextAt(night, newYork, 8), waits.Until, 0, "until 8:00 the next morning in New York")
 	deferred := wt.message(t, "window:night")
 	assert.Nil(t, deferred, "a Deferral records nothing")
 	assert.Empty(t, wt.env.Twilio.Messages(), "nothing went to the provider")
 
-	wt.clock.Set(waits.Until.Add(5 * time.Minute))
+	wt.clock.Set(nextAt(earlier.Add(24*time.Hour), newYork, 8))
 	sent := wt.text(t, fixtures.ContactDomWindow820AdaBostonID, "window:night")
 
 	assert.Equal(t, outboundmessages.Sent, sent.Outcome)
@@ -149,6 +155,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	waits := wt.text(t, fixtures.ContactDomWindow820AdaBostonID, "window:stop")
 	require.Equal(t, outboundmessages.Deferral, waits.Outcome)
 	// The transition under test: Ada texts STOP between the deferral and the window opening.
+	// test writes: the STOP received overnight is the operation under test: the waiting text must be skipped
 	_, err := testhelper.Module[*unsubscribes.Module](wt.env).AddSMS(t.Context(), wt.scope(), unsubscribes.AddSMSInput{
 		Number: fixtures.ContactDomWindow820AdaBostonPhone, Via: unsubscribe.ViaKeyword, At: consentstamps.At(wt.clock.Now()),
 	})

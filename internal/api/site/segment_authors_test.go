@@ -38,6 +38,7 @@ func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSeg
 func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
+	// test writes: the rename over the external API is the edit whose author the segment lists
 	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
 		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.SegmentsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(int64(revision))})
@@ -59,6 +60,7 @@ func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id 
 func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
+	// test writes: the agent's create over the external API is the Segment whose author is listed
 	created, err := env.ExternalWithToken(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      "Agent's audience",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),

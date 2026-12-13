@@ -18,64 +18,55 @@ import (
 // Channel (ADR 0120): an SMS to a number without a granted and the Telegram messages to the chats
 // without one leave the tracked count, a granted chat's message stays.
 
-// lacunaReport is the report of a Lacuna Broadcast, as the customer reads it through /api.
-func lacunaReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
+// lumenReport is the report of a Lumen Broadcast, as the customer reads it through /api.
+func lumenReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
 	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LumenID, apitokens.ScopeBroadcastsRead))
 	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](broadcastID)})
 	require.NoError(t, err)
 	return report
 }
 
+// turnLumenDefaultOff turns Lumen's Engagement tracking default to dont_track on /site, as its Owner
+// does, and works the withdrawal it queues.
+func turnLumenDefaultOff(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	lux := env.SiteActor(t, fixtures.LumenOwnerLuxEmail)
+	// test writes: turning the Workspace default to dont_track is the operation under test: it must withdraw the messages without a grant and leave the granted ones tracked
+	_, err := lux.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
+		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID)})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
+}
+
 func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.LacunaTwilio(t)
-	env.LacunaTelegram(t)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, fayChat, externalapi.EngagementTrackingStateGranted)
-	smsErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
-	require.NoError(t, smsErr)
-	telegramErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
-	require.NoError(t, telegramErr)
-	telegramBefore := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelTelegram, fayChat, externalapi.EngagementTrackingStateGranted)
+	telegramBefore := lumenReport(t, env, fixtures.BroadcastLumenTelegramFreshID)
 	require.Zero(t, telegramBefore.UntrackedCount, "every Telegram message went out tracked")
 	require.Greater(t, telegramBefore.SentCount, int32(1), "the chat that granted is not the only one")
 
-	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
-		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
+	turnLumenDefaultOff(t, env)
 
-	sms := lacunaReport(t, env, fixtures.BroadcastLacunaSmsLinksID)
-	telegram := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	sms := lumenReport(t, env, fixtures.BroadcastLumenSmsFreshID)
+	telegram := lumenReport(t, env, fixtures.BroadcastLumenTelegramFreshID)
 	assert.Equal(t, int32(1), sms.SentCount)
 	assert.Equal(t, int32(1), sms.UntrackedCount, "the SMS to a number without a granted is withdrawn")
 	assert.Equal(t, telegramBefore.SentCount-1, telegram.UntrackedCount, "every chat's message but the granted one is withdrawn")
 }
 
-// sendToLacunasChatsThenStopTracking sends Lacuna's Telegram Broadcast to its chats, each of granted
-// having granted tracking first, turns the default to dont_track and works the withdrawal, and reads
-// the Broadcast's report.
-func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, granted ...string) *externalapi.BroadcastReport {
+// stopTrackingLumensChats has each of granted grant tracking, turns Lumen's default to dont_track
+// and works the withdrawal, and reads its Telegram Broadcast's report.
+func stopTrackingLumensChats(t *testing.T, env *testhelper.TestEnv, granted ...string) *externalapi.BroadcastReport {
 	t.Helper()
-	ctx := t.Context()
-	env.LacunaTelegram(t)
 	for _, chat := range granted {
-		lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, chat, externalapi.EngagementTrackingStateGranted)
+		trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelTelegram, chat, externalapi.EngagementTrackingStateGranted)
 	}
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
-	require.NoError(t, sendErr)
-	before := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	before := lumenReport(t, env, fixtures.BroadcastLumenTelegramFreshID)
 	require.Zero(t, before.UntrackedCount, "every message went out tracked")
-	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
-		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
-	return lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	turnLumenDefaultOff(t, env)
+	return lumenReport(t, env, fixtures.BroadcastLumenTelegramFreshID)
 }
 
 // Tia's message is rendered once for her two chats; the chat it names first granted, the other did
@@ -84,7 +75,7 @@ func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, g
 func TestADefaultTurnedToDontTrackWithdrawsAMessageToTwoChatsWhenOneHasNoGrant(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := sendToLacunasChatsThenStopTracking(t, env, tiaChat, benChat, eveChat, fayChat)
+	report := stopTrackingLumensChats(t, env, tiaChat, benChat, eveChat, fayChat)
 
 	assert.Equal(t, int32(1), report.UntrackedCount, "Tia's message is withdrawn, the granted chats' stay tracked")
 }
@@ -93,7 +84,7 @@ func TestADefaultTurnedToDontTrackWithdrawsAMessageToTwoChatsWhenOneHasNoGrant(t
 func TestADefaultTurnedToDontTrackKeepsAMessageToTwoGrantedChatsTracked(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := sendToLacunasChatsThenStopTracking(t, env, tiaChat, tiaOtherChat, benChat, eveChat, fayChat)
+	report := stopTrackingLumensChats(t, env, tiaChat, tiaOtherChat, benChat, eveChat, fayChat)
 
 	assert.Zero(t, report.UntrackedCount, "every message stays tracked")
 }

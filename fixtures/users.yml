@@ -1196,3 +1196,287 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# WindowedOwnerWendy's Owner
+- id: 992000 # fixture: WindowedOwnerWendy
+  name: Wendy
+  email: wendy@windowed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# TestSendFrozenOwnerFran's Owner
+- id: 992010 # fixture: TestSendFrozenOwnerFran
+  name: Fran
+  email: fran@testsendfrozen.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# AuditProbeOwnerPia's Owner
+- id: 992020 # fixture: AuditProbeOwnerPia
+  name: Pia
+  email: pia@auditprobe.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JcImportTen, JcImportBig: the Owner who runs their imports (contact_import_sweep_test.go in
+# internal/jobs).
+- id: 991010 # fixture: JcImportOwner
+  name: Jc import owner
+  email: owner@jcimport.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# InvitedOscar: the Verified User, with no membership, that its member Invitation names
+# (users verification_test.go); not Oscar, whose pending Invitations other tests list.
+- id: 995041 # fixture: InvitedVera
+  name: Vera
+  email: vera@invited.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Pennant's owner, who reads its Broadcasts through the Site API and turns its tracking default off.
+- id: 996000 # fixture: PennantOwnerPia
+  name: 'Pia'
+  email: 'pia@pennant.test'
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Cartwheel's owner, who reads its Automations' reports through the Site API and turns its tracking default off.
+- id: 996100 # fixture: CartwheelOwnerCleo
+  name: 'Cleo'
+  email: 'cleo@cartwheel.test'
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Lumen's owner, who reads its Broadcasts' figures through the Site API and turns its tracking default off.
+- id: 996200 # fixture: LumenOwnerLux
+  name: 'Lux'
+  email: 'lux@lumen.test'
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# HoldLinked's Owner.
+- id: 998050 # fixture: HoldLinkedOwner
+  name: Holly
+  email: holly@holdlinked.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# ExportMember's Owner.
+- id: 1000010 # fixture: ExportMemberOwner
+  name: Olga
+  email: olga@exportmember.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# ExportMember's member.
+- id: 1000011 # fixture: ExportMemberMax
+  name: Max
+  email: max@exportmember.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ReaderMailOwner
+  name: Rhea
+  email: rhea@readermail.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: MailMixOwner
+  name: Mina
+  email: mina@mailmix.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: MailUntrackedOwner
+  name: Una
+  email: una@mailuntracked.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500 # fixture: SegOrdersCancelledMember
+  name: Meg
+  email: meg@segorderscancelled.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520 # fixture: SegOrdersLapsedMember
+  name: Meg
+  email: meg@segorderslapsed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540 # fixture: SegOrdersRefundedEuroMember
+  name: Meg
+  email: meg@segordersrefundedeuro.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560 # fixture: SegOrdersRecordedMember
+  name: Meg
+  email: meg@segordersrecorded.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580 # fixture: SegOrdersStoredMember
+  name: Meg
+  email: meg@segordersstored.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600 # fixture: SegOrdersRevenueMember
+  name: Meg
+  email: meg@segordersrevenue.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620 # fixture: SegOrdersCurrenciesMember
+  name: Meg
+  email: meg@segorderscurrencies.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640 # fixture: SegOrdersLateRefundMember
+  name: Meg
+  email: meg@segorderslaterefund.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660 # fixture: SegOrdersCurrencySwitchMember
+  name: Meg
+  email: meg@segorderscurrencyswitch.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 1000661 # fixture: SegOrdersCurrencySwitchOwner
+  name: Olaf
+  email: olaf@segorderscurrencyswitch.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680 # fixture: SegLinesSkuMember
+  name: Meg
+  email: meg@seglinessku.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700 # fixture: SegLinesAttrsMember
+  name: Meg
+  email: meg@seglinesattrs.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720 # fixture: SegLinesNoneMember
+  name: Meg
+  email: meg@seglinesnone.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740 # fixture: SegLinesRevenueMember
+  name: Meg
+  email: meg@seglinesrevenue.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760 # fixture: SegLinesLastMember
+  name: Meg
+  email: meg@seglineslast.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Reachback: its owner.
+- id: 1010000 # fixture: ReachbackOwner
+  name: Reachback owner
+  email: owner@reachback.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

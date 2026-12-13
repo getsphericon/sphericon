@@ -42,6 +42,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	}
 	before := automationResults(t, c, params)
 
+	// test writes: the exit of the Enrollment today is the transition the report must count in the period
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationTagOnEngagementID, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	require.True(t, exited)

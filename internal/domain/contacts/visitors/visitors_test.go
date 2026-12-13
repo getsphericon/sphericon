@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
 )
 
 // queuedCollected decodes every CollectedEvent the test published.
@@ -29,25 +28,21 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	at := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
-	// A claim gives a Contact that exists no alias key (ADR 0171): the export subject holds its own already.
-	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
-		VisitorID: "dev-id", Email: new(fixtures.ContactExportSubjectEmail), SubjectID: new("user:export-subject"),
-	}))
-
-	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.AcmeID), []visitors.CollectEventInput{
-		{VisitorID: " dev-id ", Action: "signup", Properties: map[string]any{"plan": "pro"}, OccurredAt: &at},
+	// Fixture: the device dev-known was identified as ContactStarkFull.
+	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.StarkID), []visitors.CollectEventInput{
+		{VisitorID: " dev-known ", Action: "signup", Properties: map[string]any{"plan": "pro"}, OccurredAt: &at},
 		{VisitorID: "dev-anon", Action: "page_view"},
 	}))
 
 	got := queuedCollected(t, env)
 	visitorIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.VisitorID })
-	require.Equal(t, []string{"dev-id", "dev-anon"}, visitorIDs)
+	require.Equal(t, []string{"dev-known", "dev-anon"}, visitorIDs)
 	known, anon := got[0], got[1]
 	assert.Equal(t, "signup", known.Action)
-	assert.EqualValues(t, fixtures.ContactExportSubjectID, known.ContactID)
-	assert.Equal(t, fixtures.ContactExportSubjectEmail, known.Email)
-	assert.Equal(t, "user:export-subject", known.SubjectID)
-	assert.Equal(t, "dev-id", known.VisitorID)
+	assert.EqualValues(t, fixtures.ContactStarkFullID, known.ContactID)
+	assert.Equal(t, fixtures.ContactStarkFullEmail, known.Email)
+	assert.Equal(t, "user-1", known.SubjectID)
+	assert.Equal(t, "dev-known", known.VisitorID)
 	assert.Equal(t, "pro", known.Properties["plan"])
 	assert.True(t, known.OccurredAt.Equal(at))
 
@@ -56,7 +51,7 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	assert.Equal(t, "dev-anon", anon.VisitorID)
 	assert.True(t, anon.OccurredAt.IsZero())
 
-	unseen, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-anon")).Only(ctx)
+	unseen, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.StarkID), visitor.VisitorID("dev-anon")).Only(ctx)
 	require.NoError(t, err, "an unseen device is recorded on first event")
 	assert.Nil(t, unseen.ContactID, "an unidentified device is anonymous")
 }

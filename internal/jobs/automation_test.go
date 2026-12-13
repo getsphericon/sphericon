@@ -67,6 +67,7 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	// test writes: the step execution is the engine step under test in every caller: each reads the Enrollment, the Step record and the queue the step leaves
 	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
@@ -118,6 +119,7 @@ func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string
 func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
 	trigger := triggerOf(t, env, automationID)
+	// test writes: the Automation's own trigger Event is the entry the callers check, as the trigger job hands it: it begins the Enrollment whose due moment, Step records or queue they assert, or which they then step, so it is not a fixture row
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	return enrollmentOf(t, env, automationID, contactID)
 }
@@ -172,6 +174,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 
 	// Enroll-once: a second matching event creates no new run.
 	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
+	// test writes: a second matching Event is the operation under test: enroll-once means it must create no new run
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: alice.ID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 	assert.Equal(t, []int64{runID}, runIDs)
@@ -200,7 +203,8 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsSingleEmailID, fixtures.ContactBobID)
+	runID := int64(fixtures.AutomationRunJobsSingleEmailBobID)
+	queueStep(t, env, runID)
 
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -233,6 +237,7 @@ func TestAutomationInactiveDoesNotEnroll(t *testing.T) {
 	ctx := t.Context()
 
 	trigger := triggerOf(t, env, fixtures.AutomationWinBackID)
+	// test writes: the Event of the inactive Automation's trigger is the operation under test: it must enroll no one
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationWinBackID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the win-back automation is a draft")
@@ -284,7 +289,8 @@ func TestTheInstanceTimesAWaitOnTheInstanceClock(t *testing.T) {
 func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
+	queueStep(t, env, runID)
 	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
 	fs := &fakeSender{}
 
@@ -309,7 +315,7 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	recipients := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "past the due moment the Enrollment moves on and sends")
+	assert.Equal(t, []string{fixtures.ContactTrackConsentTomEmail}, recipients, "past the due moment the Enrollment moves on and sends")
 }
 
 // Every Step an Enrollment passes leaves a Step record of when it reached and left it (ADR 0124),
@@ -318,7 +324,8 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsGreetingStepsAliceID)
+	queueStep(t, env, runID)
 	mod := stepperOf(env, resolvingTo(&fakeSender{}))
 
 	stepped := env.RunNextStep(t, mod) // the first email
@@ -370,16 +377,18 @@ func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 func TestAStepJobExecutedTwiceMovesTheEnrollmentOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
 	mod := stepperOf(env, resolvingTo(&fakeSender{}))
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	tc := env.DB.Scoped(fixtures.TrackConsentAutomationID)
 
 	waitID := env.StepIDAt(t, runID, 0)
-	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
+	// test writes: the first execution of the wait step moves the Enrollment on: the test asserts the repeat after it does nothing and queues nothing
+	require.NoError(t, mod.Step(ctx, tc, runID, waitID))
 	afterFirst := queuedSteps(t, env)
 	runAfterFirst := env.Unscoped.AutomationRun.GetX(ctx, runID)
 
-	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
+	// test writes: the repeated execution of the same job is the operation under test: it must find the Enrollment on the next step and do nothing
+	require.NoError(t, mod.Step(ctx, tc, runID, waitID))
 
 	afterSecond := queuedSteps(t, env)
 	assert.Equal(t, afterFirst, afterSecond, "the second execution queues nothing")
@@ -401,7 +410,9 @@ func TestATagStepJobExecutedTwiceMovesOnce(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	tagID := env.StepIDAt(t, runID, 0)
+	// test writes: the first execution of the tag step tags and completes the Enrollment: the test asserts the repeat tags nothing again
 	require.NoError(t, mod.Step(ctx, acme, runID, tagID))
+	// test writes: the repeated execution of the tag step is the operation under test: it must tag once and move once
 	require.NoError(t, mod.Step(ctx, acme, runID, tagID))
 
 	tagJob := stepJob(t, env, runID, 0)
@@ -425,6 +436,7 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	eraseContact(t, env, fixtures.ContactLiamID)
 	fs := &fakeSender{}
 
+	// test writes: the step of the Enrollment erased with its Contact is the operation under test: it must end quietly and send nothing
 	require.NoError(t, stepperOf(env, resolvingTo(fs)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
 
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
@@ -465,7 +477,7 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 // Naming no Integration is the Workspace default, the one every Automation used before.
 func TestAnAutomationWithoutAnIntegrationSendsThroughTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 
 	var through []int64
 	resolver := &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
@@ -489,6 +501,7 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 	// The Contact unsubscribes while the step is already running: the provider lookup
 	// is inside the step, after the run was read.
 	resolver := &SendersMock{EmailSenderFunc: func(ctx context.Context, sc *ent.Scoped, _ *ent.Integration) (messaging.EmailSender, error) {
+		// test writes: the exit while the step is in flight is the operation under test: the late step must leave the Enrollment exited
 		_, err := env.ExitEnrollment(ctx, sc, run.AutomationID, run.ContactID)
 		require.NoError(t, err)
 		return &fakeSender{}, nil
@@ -576,6 +589,7 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 		automationstep.New(automationstep.Email{Subject: "New steps", Doc: paragraphDoc("new")}),
 	))})
 	require.NoError(t, err)
+	// test writes: publishing the edited steps is the operation under test: the next Enrollment must begin on them while the first finishes on its own version
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 
@@ -614,6 +628,7 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 		email,
 	}}})
 	require.NoError(t, err)
+	// test writes: publishing the version with a Step inserted above is the operation under test: the Enrollment must stay on its Step, which it names by id (ADR 0122)
 	_, err = mod.Publish(ctx, acme, fixtures.AutomationJobsEditableID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID))
 	require.NoError(t, err)
 
@@ -632,7 +647,8 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsEndsEarlyID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsEndsEarlyAliceID)
+	queueStep(t, env, runID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
@@ -649,19 +665,18 @@ func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 	assert.Equal(t, end, lo.FromPtr(run.CurrentStepID), "it ended on the End")
 }
 
-// The goal event ends the Enrollment before its next step, which then sends nothing (#751). The
-// payment occurred after the failure but before the job that enrolled was run, and still counts:
-// the Enrollment began when the failure occurred.
+// The goal event ends the Enrollment before its next step, which then sends nothing (#751): Pia's
+// payment succeeded after the failure that enrolled her (fixture), and the goal counts.
 func TestAGoalEventEndsTheEnrollmentBeforeItsNextStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	failed := time.Now().Add(-2 * time.Minute)
-	paid := failed.Add(time.Minute)
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}}))
-	enrolled := enrollmentOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactAliceID)
+	payGoal := env.DB.Scoped(fixtures.PayGoalID)
+	enrolled := int64(fixtures.AutomationRunPgRecoveryPiaID)
+	queueStep(t, env, enrolled)
+	paid := time.Now().Add(-time.Minute)
 
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}}))
+	// test writes: the payment_succeeded goal Event is the operation under test: it ends the Enrollment before its next step, though it came after the failure that enrolled Pia and before her first step ran
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, payGoal, automations.OnEventInput{ContactID: fixtures.ContactPayGoalPiaID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: paid}}))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
@@ -681,7 +696,9 @@ func TestAGoalEventHandledBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *testi
 	contactID := int64(fixtures.ContactPaidBeforeEnrolledID)
 	failed := time.Now().Add(-4 * 24 * time.Hour) // the fixture's payment_succeeded is 3 days ago
 
+	// test writes: the goal Event handled before the trigger is the out-of-order input under test: it finds no Enrollment to end
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_succeeded", OccurredAt: failed.Add(24 * time.Hour)}}))
+	// test writes: the late trigger Event is the operation under test: it must make the Enrollment already at its goal and queue no step
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "payment_failed", OccurredAt: failed}}))
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))

@@ -33,6 +33,7 @@ const readerLink = "https://dest.test/a"
 func globexTracking(t *testing.T, env *testhelper.TestEnv, address string, state externalapi.EngagementTrackingState) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeContactsWrite))
+	// test writes: the recorded observation is the consent whose effect on the messages the test asserts
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: address, State: state,
 	}, externalapi.EngagementTrackingCreateParams{})
@@ -43,6 +44,7 @@ func globexTracking(t *testing.T, env *testhelper.TestEnv, address string, state
 func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.EngagementTrackingDecision) {
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// test writes: changing the Workspace default is the operation whose effect on the messages the test asserts
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: d,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
@@ -55,10 +57,12 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// test writes: making the Test inbox the default is the step of the send whose tracked HTML the test asserts
 	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	writeGlobexLink(t, jane, readerLink)
+	// test writes: the send is the step whose tracked HTML the test asserts
 	_, err = jane.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID))))}, siteapi.SiteBroadcastsSendParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID),
 	})
@@ -75,6 +79,7 @@ func writeGlobexLink(t *testing.T, jane *siteapi.Client, href string) {
 	ctx := t.Context()
 	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Read ","styles":{}},` +
 		`{"type":"link","href":"` + href + `","content":[{"type":"text","text":"this","styles":{}}]}]}]`
+	// test writes: writing the link into the Broadcast is the step of the send whose tracked HTML the test asserts
 	_, err := jane.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Doc = testhelper.SiteBlocks(t, doc)
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
@@ -109,11 +114,9 @@ func TestABroadcastEmailToADestinationThatRefusedTrackingIsNotTracked(t *testing
 // nothing, while the pixel is served and the link redirects.
 func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env)
-	pixel := capturedPixel.FindString(html)
-	click := capturedClick.FindString(html)
-	require.NotEmpty(t, pixel, "the message went out tracked")
-	require.NotEmpty(t, click)
+	const sent = fixtures.OutboundMessageGlobexAutomationCapturedID
+	pixel := openPath(t, env, sent)
+	click := clickPathTo(t, env, sent, readerLink)
 
 	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
 	opened := trackingGet(t, env, pixel)
@@ -126,9 +129,10 @@ func TestARefusalRecordedAfterASendRecordsNothingOfThatMessage(t *testing.T) {
 	assert.Empty(t, opens, "no open is recorded")
 	clicks := env.QueuedEvents(t, systemevent.EmailClicked)
 	assert.Empty(t, clicks, "no click is recorded")
-	openedCount, clickedCount := globexFigures(t, env)
-	assert.Zero(t, openedCount)
-	assert.Zero(t, clickedCount)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), sent)
+	assert.Nil(t, message.OpenedAt)
+	assert.Nil(t, message.ClickedAt)
 }
 
 // Under a default of dont_track, a Destination with no consent gets an untracked email.
@@ -166,8 +170,7 @@ func TestUnderDontTrackADestinationThatGrantedIsTracked(t *testing.T) {
 // the default turned to dont_track, before any withdrawal reached it.
 func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testing.T) {
 	env := testhelper.Setup(t)
-	pixel := capturedPixel.FindString(sendToReader(t, env))
-	require.NotEmpty(t, pixel)
+	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	opened := trackingGet(t, env, pixel)
@@ -181,12 +184,12 @@ func TestAMessageSentUnderTrackRecordsNothingOnceTheDefaultIsDontTrack(t *testin
 func TestAnOpenNamesTheAddressTheMessageWentToAfterItsContactChangedEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	pixel := capturedPixel.FindString(sendToReader(t, env))
-	require.NotEmpty(t, pixel)
+	pixel := openPath(t, env, fixtures.OutboundMessageGlobexAutomationCapturedID)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	body := testhelper.SiteContactEdit(ctx, t, jane, fixtures.GlobexID, fixtures.ContactGlobexReaderID, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "moved@globex.test"
 	})
+	// test writes: changing the Contact's email is the operation whose effect on the open Event the test asserts
 	_, err := jane.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.ContactGlobexReaderID)})
 	require.NoError(t, err)
 

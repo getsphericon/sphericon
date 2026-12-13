@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -69,20 +68,11 @@ func TestExternalWorkspaceOnAnInstanceWithoutSendCapsReadsNull(t *testing.T) {
 }
 
 // An agent reads whether the Workspace requires confirmed opt-in (ADR 0013) and has no operation
-// that changes it: only a person turns it on, in the console.
+// that changes it: only a person turns it on, in the console. Acme leaves it off, Vantage requires it.
 func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := workspaceOf(t, env)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: "hello@mail.acme.com",
-	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
-		Enabled: true,
-	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	after := workspaceOf(t, env)
+	after := workspaceOfID(t, env, fixtures.VantageID)
 
 	assert.False(t, before.RequireConfirmedOptIn)
 	assert.True(t, after.RequireConfirmedOptIn)

@@ -427,10 +427,7 @@ func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
 
 func TestHTTPStepOnAnExitedRunCallsNothingAndQueuesNothing(t *testing.T) {
 	h := newHTTPStepHarness(t)
-	runID := int64(fixtures.AutomationRunQuahogHookID)
-	exited, err := h.ExitEnrollment(t.Context(), h.DB.Scoped(fixtures.QuahogID), fixtures.AutomationQuahogHookID, fixtures.ContactQuahogQuinnID)
-	require.NoError(t, err)
-	require.True(t, exited)
+	runID := int64(fixtures.AutomationRunQuahogHookExitedID)
 
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
 
@@ -451,6 +448,7 @@ func TestAStepJobExecutedTwiceOnAnHTTPStepQueuesTheCallOnce(t *testing.T) {
 	h.reachHTTPStep(t, runID)
 
 	httpStep := h.StepIDAt(t, runID, 0)
+	// test writes: the HTTP step job delivered a second time while the call is in flight is the operation under test: the call must be queued once
 	require.NoError(t, h.stepper().Step(t.Context(), h.DB.Scoped(fixtures.QuahogID), runID, httpStep))
 
 	httpJob := stepJob(t, h.TestEnv, runID, 0)

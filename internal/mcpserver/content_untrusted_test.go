@@ -191,20 +191,16 @@ func TestMCPWrapsARuleFiringsEventCopyAndTheAnswerItsHTTPActionKept(t *testing.T
 	assert.Equal(t, map[string]any{"type": "http", "status": "failed", "detail": wrapped("http_status 500: " + injection)}, actionResult)
 }
 
-// A Member's own edit of a Template reads back as stored through /site and /api, which no mark
-// changes; only an agent reads it wrapped.
-func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
+// A Template reads back as stored through /site and /api, which no mark changes; only an agent reads
+// it wrapped.
+func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	id := testhelper.EID[siteapi.EntityId](fixtures.TemplateWelcomeID)
-	const subject = "Spring is here, {{ first_name }}"
-	const text = "Our spring courses are open."
-	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Subject: siteapi.NewOptString(subject), Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(text)),
-	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
-	require.NoError(t, err)
+	const subject = fixtures.TemplateWelcomeSubject
+	const text = "Welcome!"
 
 	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)

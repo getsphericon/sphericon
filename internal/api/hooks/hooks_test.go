@@ -94,7 +94,7 @@ func TestHookOfADeletedWorkspaceIsNotFound(t *testing.T) {
 	failures := failuresFor(t, env, fixtures.ContactDoomedEmail)
 	assert.Empty(t, failures)
 
-	env.RestoreDoomed(t) // the restore is what lifts the refusal, and that is what the test checks
+	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
 	restored := signedPost(t, env, key, secretA, "msg_1", body)
 	assert.Equal(t, http.StatusOK, restored.Code)
 }
@@ -295,6 +295,7 @@ func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externa
 	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
 	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
 	require.NoError(t, err)
+	// test writes: the update choosing the Preset's params is the operation under test, the callers assert the hook after it
 	out, err := c.IntegrationsUpdate(t.Context(), update, externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: read.ETag})
 	require.NoError(t, err)
 	return &out.Response
@@ -342,6 +343,7 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	old := fixtures.IntegrationAcmeGenericAIngestKey
 
+	// test writes: regenerating the key is the operation under test: the old URL stops working
 	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	hookURL := got.Response.HookUrl
@@ -369,6 +371,7 @@ func TestIntegrationParamsAreValidatedAgainstThePresetSchema(t *testing.T) {
 		})},
 		"a Preset that does not exist": {Preset: externalapi.NewOptNilString("nope")},
 	} {
+		// test writes: the update with params that violate the Preset's schema is the operation whose refusal is asserted
 		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
@@ -388,6 +391,7 @@ func TestChoosingAPresetAgainNeedsItsParamsInFull(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, withoutPreset.Code,
 		"an SMTP Integration with no Preset receives nothing")
 
+	// test writes: removing the Preset then choosing it again is the sequence the test walks
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic")},
 		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

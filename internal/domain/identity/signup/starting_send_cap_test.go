@@ -34,6 +34,7 @@ func firstWorkspace(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 // in the transaction that creates it.
 func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the Instance default Send cap is the setting under test: the first Workspace starts with it
 	_, err := testhelper.Module[*suspension.DefaultSendCap](env).SetIn(t.Context(), env.DB, new(750))
 	require.NoError(t, err)
 
@@ -46,9 +47,11 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 // (say, from a restored dump).
 func TestOnAnInstanceWithoutSendCapsTheFirstWorkspaceStartsWithNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
+	// test writes: the stored default is the state under test: an Instance without Send caps ignores it
 	_, err := suspension.NewDefaultSendCap(env.DB, true).SetIn(t.Context(), env.DB, new(750))
 	require.NoError(t, err)
 	// A selfhosted Instance with Users has sign-up closed until a Staff member opens it (ADR 0237).
+	// test writes: the sign-up switch is the state under test: the first Workspace must not be capped
 	_, err = testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, true)
 	require.NoError(t, err)
 

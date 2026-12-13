@@ -109,6 +109,7 @@ func TestTheAnswersToADeletedItemStay(t *testing.T) {
 	_, err := r.signUpAnswering(t, "grace@example.com", termsAccepted, newsUnticked)
 	require.NoError(t, err)
 
+	// test writes: the deletion of the item is the operation under test: the answers given to it must stay
 	err = testhelper.SignupItems(r.db, r.env.Bus).Delete(t.Context(), fixtures.StaffEnrolledID, fixtures.DataNoticeID)
 
 	require.NoError(t, err)

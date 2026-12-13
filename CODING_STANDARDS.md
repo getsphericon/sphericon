@@ -188,11 +188,18 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `_test.go` file, `e2e/` included (the lint run sets the `e2e` tag), needs
   `// test writes: <why the write is the operation under test>` on the line above its statement or trailing on
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
+  So does a write by any other path a test does not exercise as its own: a function of a domain or use case
+  package other than the test's own that writes rows, an API operation other than a GET of a generated client
+  (`gen/`) made from a test other than that API's handler's (`Servers` in `tools/analyzers/testwrites`), and a
+  helper of the harness that writes rows. Whether a function writes is a fact the analyzer derives: its body
+  starts an ent write or builds a request other than a GET, or calls, statically, a function that writes; a
+  call through an interface or a function value is not followed, and is setup all the same (rule 10). A
+  write through the test's own package or its own API is not read, since a test exercises its own package:
+  it too stays only when it is the operation under test, which the reviewer checks.
   What counts as the operation under test is rule 10; any other test takes its rows, in the state it needs,
   from `fixtures/` (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a
-  test: a helper writes a row only when that write is what its caller checks, and names that reason. A
-  module's or an API's call made to prepare state is outside what the analyzer reads and is setup all the
-  same (rule 10).
+  test: a helper writes a row only when that write is what its caller checks, and names that reason, and
+  the test that calls it names its own.
 - **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
   `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a

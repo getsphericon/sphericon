@@ -17,7 +17,7 @@ import (
 
 func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 	h := newHarness(t)
-	token := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	token := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	c := h.env.StaffWithToken(t, token.Value)
 
 	_, err := c.StaffInstanceGetState(t.Context())
@@ -33,7 +33,7 @@ func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 
 func TestStaffCanWriteInstanceSettingsWithoutTheReadGrant(t *testing.T) {
 	h := newHarness(t)
-	session := h.session(t, fixtures.StaffSettingsWriterEmail, fixtures.StaffSettingsWriterPassword, fixtures.StaffSettingsWriterTotpSecret)
+	session := h.signedIn(t, fixtures.StaffSettingsWriterEmail)
 	writer := h.env.StaffWithToken(t, session.Value)
 
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)
@@ -65,7 +65,7 @@ func TestStaffCanReadTheInstanceAuditLogWithoutReadingItsSettings(t *testing.T) 
 func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *testing.T) {
 	h := newHarness(t)
 	login := func() *http.Cookie {
-		return h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+		return h.signedIn(t, fixtures.StaffEnrolledEmail)
 	}
 	first := login()
 	h.clock.Advance(time.Minute)

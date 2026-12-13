@@ -93,6 +93,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	// ineligible. Bob is unsubscribed from "broadcasts" in the fixtures, the email-less
 	// contact has no destination.
 	fs := &fakeSender{}
+	// test writes: the send is the operation under test: only the eligible Contacts of the audience may receive it
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 
@@ -207,6 +208,7 @@ func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 	complained := env.Unscoped.Contact.GetX(ctx, fixtures.ContactComplainedID)
 
 	fs := &fakeSender{}
+	// test writes: the send is the operation under test: the bounced and complained Contacts must be skipped
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastScheduledID)
 	require.NoError(t, err)
 
@@ -234,6 +236,7 @@ func TestSendBroadcastSkipsUnsubscribedFromEverything(t *testing.T) {
 	gone := env.Unscoped.Contact.GetX(ctx, fixtures.ContactUnsubscribedEverythingID)
 
 	fs := &fakeSender{}
+	// test writes: the send is the operation under test: a Contact unsubscribed from everything must be excluded
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastSendingID)
 	require.NoError(t, err)
 
@@ -263,6 +266,7 @@ func TestSendBroadcastToRuleSegment(t *testing.T) {
 	noah := env.Unscoped.Contact.GetX(ctx, fixtures.ContactNoahID) // plan=free
 
 	fs := &fakeSender{}
+	// test writes: the send is the operation under test: only the Contacts of the Rule Segment (plan=pro) may receive it
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastProSegmentID)
 	require.NoError(t, err)
 
@@ -286,6 +290,7 @@ func TestSendBroadcastToContactsWithoutTelegram(t *testing.T) {
 	ctx := t.Context()
 
 	fs := &fakeSender{}
+	// test writes: the send is the operation under test: only the Contacts with no chat bound may be emailed
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastWithoutTelegramID)
 	require.NoError(t, err)
 
@@ -306,6 +311,7 @@ func TestABroadcastWithTheStartTagIssuesTokensOnlyForContactsWithoutTelegram(t *
 	bot := env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(ctx)
 
+	// test writes: the send is the operation under test: it must issue start tokens for exactly the Contacts it emails
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTelegramInviteID)
 	require.NoError(t, err)
 
@@ -352,6 +358,7 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused)}
 	mod := newMod(env, resolvingTo(sender))
 
+	// test writes: the send with an account-refusing provider is the operation under test: the Integration is held and the recipients wait, none cancelled
 	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
 
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
@@ -405,6 +412,7 @@ func TestAnEmailProviderRefusalOfTheMessageFailsItAlone(t *testing.T) {
 	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: MessageRejected", messaging.ErrMessageRefused)}
 	mod := newMod(env, resolvingTo(sender))
 
+	// test writes: the send with a message-refusing provider is the operation under test: each message fails alone and the Integration goes on sending
 	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
 
 	require.NoError(t, err)
@@ -431,6 +439,7 @@ func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
 	ctx := t.Context()
 	sender := &refusingSender{err: validation.Refuse("test: refused", i18n.ErrorsNameEmpty)}
 
+	// test writes: the send with a refusing module is the operation under test: each recipient is given up on the attempt that ends its job, so the Broadcast settles
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(sender)), fixtures.BroadcastScheduledID)
 
 	require.NoError(t, err)
@@ -447,6 +456,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: the send with an erroring sender is the operation under test: the recipients fail, the Broadcast finalizes failed and no email.sent is published
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(erroringSender{})), fixtures.BroadcastScheduledID)
 	require.NoError(t, err)
 
@@ -484,6 +494,7 @@ func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
 
 	// Fixture broadcast 100; the resolver reports no usable provider. That is a
 	// reversible hold on the source, not a failed broadcast.
+	// test writes: the send with no usable provider is the operation under test: it holds the source reversibly instead of failing the Broadcast
 	err := env.SendBroadcastThrough(t, newMod(env, failingResolver(messaging.ErrNoProvider)), fixtures.BroadcastDraftID)
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 
@@ -506,6 +517,7 @@ func TestSendBroadcastRunsTheProductionSequence(t *testing.T) {
 	ctx := t.Context()
 	fs := &fakeSender{}
 
+	// test writes: the send through the real workers is the operation under test: the module plans, paces and settles, and the pacing it records is asserted
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs)), fixtures.BroadcastPacedFastID)
 	require.NoError(t, err)
 
@@ -528,6 +540,7 @@ func TestSendBroadcastPacesFromOutboundSendsClock(t *testing.T) {
 	ctx := t.Context()
 	mod := newMod(env, resolvingTo(&fakeSender{}))
 
+	// test writes: the send through the real workers is the operation under test: it must pace from the Instance clock, not the wall
 	err := env.SendBroadcastThrough(t, mod, fixtures.BroadcastPacedFastID)
 	require.NoError(t, err)
 

@@ -1,27 +1,18 @@
 package external_test
 
 import (
-	"context"
-	"io"
 	"net/http"
 	"slices"
-	"strings"
 	"testing"
-	"time"
 	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -125,43 +116,13 @@ func TestExternalAutomationBranchTestsOnlyAnEarlierHTTPStepsResponse(t *testing.
 	assert.Contains(t, detail, `"loyalty"`)
 }
 
-// hookAnswer is a hook that answers every call with status and body.
-type hookAnswer struct {
-	status int
-	body   string
-}
-
-func (h hookAnswer) Do(*http.Request) (*http.Response, error) {
-	return &http.Response{StatusCode: h.status, Body: io.NopCloser(strings.NewReader(h.body))}, nil
-}
-
-// couponing makes the call of Eli's Enrollment in the fixture Automation on coupon.requested, which
-// stands on its HTTP step `coupon` (followed by an hour's wait), with the hook answering body, and
-// returns the ids of the Automation and of his Enrollment, standing on the wait.
-func couponing(t *testing.T, env *testhelper.TestEnv, body string) (automationID, runID int64) {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.EnrollingID)
-	runID = int64(fixtures.AutomationRunEnrollingCouponCallingID)
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
-	}
-	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, hookAnswer{status: http.StatusOK, body: body}, time.Now)
-	// test writes: the call of the HTTP step, which keeps the response, is the operation under test.
-	_, err := stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
-		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
-	})
-	require.NoError(t, err)
-	return fixtures.AutomationEnrollingCouponID, runID
-}
-
 // An Enrollment returns the response its HTTP step kept by the Step's name while it runs, in the
 // list and alone, and no longer once it ends.
 func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
-	automationID, runID := couponing(t, env, `{"code":"X1"}`)
+	automationID, runID := int64(fixtures.AutomationEnrollingCouponID), int64(fixtures.AutomationRunEnrollingCouponCallingID)
 	get := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)}
 
 	running, err := c.EnrollmentsGet(ctx, get)
@@ -191,7 +152,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
-	automationID, runID := couponing(t, env, `["X1"]`)
+	automationID, runID := int64(fixtures.AutomationEnrollingCouponArrayID), int64(fixtures.AutomationRunEnrollingCouponArrayID)
 
 	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})
 

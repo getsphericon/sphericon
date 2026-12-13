@@ -99,7 +99,9 @@ func TestEngagementIsRecordedOnce(t *testing.T) {
 	// An open and a click are stamps of the recipient's Outbound message (ADR 0053), read by the
 	// Broadcast's figures from there.
 	for name, record := range map[string]func() (bool, error){
-		"open":  func() (bool, error) { return d.out.StampOpened(d.t.Context(), d.s, messageID, time.Now()) },
+		// test writes: the stamps are the operations under test: the Broadcast's figures count each once
+		"open": func() (bool, error) { return d.out.StampOpened(d.t.Context(), d.s, messageID, time.Now()) },
+		// test writes: the stamps are the operations under test: the Broadcast's figures count each once
 		"click": func() (bool, error) { return d.out.StampClicked(d.t.Context(), d.s, messageID, time.Now()) },
 		"unsubscribe": func() (bool, error) {
 			return d.broadcasts().RecordUnsubscribe(d.t.Context(), d.s, messageID, time.Now())
@@ -119,6 +121,7 @@ func TestEngagementIsRecordedOnce(t *testing.T) {
 func TestEngagementOfAnUnknownMessageIsNothing(t *testing.T) {
 	d := newDelivery(t, time.Now)
 
+	// test writes: the stamp of an unknown message is the operation under test: it records nothing
 	recorded, err := d.out.StampOpened(d.t.Context(), d.s, 424242, time.Now())
 	require.NoError(t, err)
 	assert.False(t, recorded)

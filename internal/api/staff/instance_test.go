@@ -111,7 +111,7 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 	// Under a lock the console refuses a save, so a value stored before the lock is written beneath it.
 	storedOffUnderLock := func(t *testing.T, h *harness, _ *staffapi.Client) {
 		t.Helper()
-		row, err := testhelper.Module[*instancestates.Module](h.env).Ensure(t.Context())
+		row, err := h.env.DB.InstanceState.Query().Only(t.Context())
 		require.NoError(t, err)
 		// test writes: the console refuses a save while the environment locks the setting, so a value stored before the lock is written under it to test the lock over that value
 		err = h.env.DB.InstanceState.UpdateOneID(row.ID).SetTelemetryEnabled(false).Exec(t.Context())
@@ -206,6 +206,7 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 		c.ReleaseCheck = true
 		c.IsDev = false // the Release check never runs in a development or test environment
 	}))
+	// test writes: the Release check stores the newer release the console shows: the Instance's one row is every test's, so no fixture can hold a newer release
 	require.NoError(t, testhelper.Module[*instancestates.Module](h.env).CheckRelease(t.Context()))
 
 	state := instanceState(t, h.console(t))
@@ -246,7 +247,7 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
-	session := h.session(t, fixtures.StaffWorkspacesReaderEmail, fixtures.StaffWorkspacesReaderPassword, fixtures.StaffWorkspacesReaderTotpSecret)
+	session := h.signedIn(t, fixtures.StaffWorkspacesReaderEmail)
 	c := h.env.StaffWithToken(t, session.Value)
 
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
@@ -276,7 +277,7 @@ func TestTheInstanceSectionNeedsASignedInStaffMember(t *testing.T) {
 	requireProblem(t, err, 401)
 	err = c.StaffInstanceAcknowledgeNotice(t.Context())
 	requireProblem(t, err, 401)
-	row, err := testhelper.Module[*instancestates.Module](h.env).Ensure(t.Context())
+	row, err := h.env.DB.InstanceState.Query().Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, row.NoticeAcknowledgedAt)
 }

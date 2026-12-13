@@ -175,8 +175,10 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: the staff suspension is the action whose recorded audit entry the test reads: shown as Sphericon staff, with no member id in it
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
+	// test writes: the unsuspension is the second staff action whose recorded audit entry the test reads, with the same actor and no member id
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242))
 	require.NoError(t, err)
 
@@ -198,6 +200,7 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 
 func TestAuditAutomaticSuspensionIsAttributedToSystem(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the automatic suspension is the action whose audit actor the test asserts
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
 	require.NoError(t, err)
 
@@ -209,6 +212,7 @@ func TestAuditAutomaticSuspensionIsAttributedToSystem(t *testing.T) {
 
 func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the CLI suspension is the action whose audit actor the test asserts
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.CLI, Reason: "abuse"})
 	require.NoError(t, err)
 
@@ -223,8 +227,10 @@ func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
+	// test writes: the first suspension is the one whose entry stays the only one: its System actor is what the test reads after the repeat
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "first"})
 	require.NoError(t, err)
+	// test writes: the repeated suspension is the no-op under test: it must record nothing
 	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "second"})
 	require.NoError(t, err)
 	require.False(t, changed)
@@ -295,14 +301,19 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // workspace.restore
 	require.NoError(t, err)
+	// test writes: the suspension is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse"}) // workspace.suspend
 	require.NoError(t, err)
+	// test writes: the unsuspension is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242)) // workspace.unsuspend
 	require.NoError(t, err)
+	// test writes: the abuse exemption is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember(4242), Exempt: true}) // workspace.abuse_exempt
 	require.NoError(t, err)
+	// test writes: the abuse exemption removal is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).SetAbuseExempt(ctx, fixtures.AcmeID, suspension.SetAbuseExemptInput{By: suspension.StaffMember(4242), Exempt: false}) // workspace.abuse_unexempt
 	require.NoError(t, err)
+	// test writes: the send cap change is one of the explicit audit paths the test walks
 	_, err = testhelper.Module[*suspension.Suspender](env).SetSendCap(ctx, fixtures.AcmeID, suspension.SetSendCapInput{By: suspension.StaffMember(4242), SendCap: new(500)}) // workspace.send_cap_change
 	require.NoError(t, err)
 
@@ -316,6 +327,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 
+	// test writes: the contact import is one of the explicit audit paths the test walks
 	_, err = env.ExternalAnchor(t).ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{ // contact.import
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -394,19 +406,16 @@ func recordAuditCallSites(t *testing.T) []string {
 func TestAuditStaffIdCannotBeProbed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteActor(t, fixtures.AuditProbeOwnerPiaEmail)
 
 	list := func(p siteapi.SiteAuditListParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
 		res, err := owner.SiteAuditList(ctx, p)
 		require.NoError(t, err)
 		return len(res.Items)
 	}
 	export := func(p siteapi.SiteAuditExportParams) int {
-		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+		p.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.AuditProbeID)
 		return len(auditCSV(t, mustExport(ctx, t, owner, p))) - 1
 	}
 	staff := siteapi.NewOptAuditActorKind(siteapi.AuditActorKindStaff)

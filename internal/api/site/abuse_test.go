@@ -62,6 +62,7 @@ func TestASuspendedWorkspaceCarriesTheSupportContactForItsBanner(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	active := workspaceOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	// test writes: the suspension is the transition under test: the banner contact is read before and after it
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
 	require.NoError(t, err)
 	suspended := workspaceOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))

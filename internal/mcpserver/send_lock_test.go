@@ -276,6 +276,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 			onArrival, err := env.Unscoped.AutomationRun.Get(ctx, run.ID)
 			require.NoError(t, err)
 			clock.Advance(2 * time.Hour)
+			// test writes: the Step run is the transition the test checks against the send lock
 			require.NoError(t, testhelper.Module[*automations.StepExecution](env).Step(ctx, halcyon, run.ID, wait.ID))
 			records, err := testhelper.Module[*automations.Module](env).StepRecords(ctx, halcyon, automationID, run.ID)
 			require.NoError(t, err)

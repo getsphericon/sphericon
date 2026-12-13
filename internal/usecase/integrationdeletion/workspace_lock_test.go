@@ -65,6 +65,7 @@ func newIntegrationRace(t *testing.T) integrationRace {
 	sends := testhelper.Module[*broadcasts.Module](env)
 	deletion := testhelper.Module[*integrationdeletion.UseCase](env)
 
+	// test writes: the Broadcast update is the write under test: it must wait for the Workspace lock
 	_, err := sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), IntegrationID: patch.Set[int64](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	return integrationRace{
@@ -75,6 +76,7 @@ func newIntegrationRace(t *testing.T) integrationRace {
 			return deletion.Delete(ctx, s, fixtures.IntegrationAcmeGenericAID)
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {
+			// test writes: the Broadcast schedule is the write under test: it must wait for the Workspace lock
 			_, err := sends.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 			return err
 		}},
@@ -103,6 +105,7 @@ func TestAPromotionQueueBehindTheDeleteOfItsIntegrationLeavesTheChannelItsDefaul
 			return deletion.Delete(ctx, s, fixtures.IntegrationAcmeSesID)
 		}},
 		testhelper.Writer{Name: "promote", Run: func() error {
+			// test writes: the Integration update is the write under test: its promotion must queue behind the deletion
 			_, err := integs.Update(ctx, s, fixtures.IntegrationAcmeSesID, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeSesID)), IsDefault: patch.Set(true)})
 			return err
 		}},

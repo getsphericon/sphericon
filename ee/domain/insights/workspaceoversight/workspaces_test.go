@@ -42,7 +42,7 @@ func requireMetadataOnly(t *testing.T, w map[string]any) {
 // the session, and the cookie for raw requests.
 func (h *harness) staffSession(t *testing.T) (*staffeeapi.Client, *http.Cookie) {
 	t.Helper()
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	return h.env.StaffEnterpriseWithToken(t, cookie.Value), cookie
 }
 
@@ -389,7 +389,13 @@ func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 
 func (h *harness) acmeHolds(t *testing.T, c *staffeeapi.Client) []staffeeapi.StaffHold {
 	t.Helper()
-	detail, err := h.getWorkspace(t, c, fixtures.AcmeID)
+	return h.holdsOf(t, c, fixtures.AcmeID)
+}
+
+// holdsOf is the holds the console's detail of the Workspace lists.
+func (h *harness) holdsOf(t *testing.T, c *staffeeapi.Client, id int64) []staffeeapi.StaffHold {
+	t.Helper()
+	detail, err := h.getWorkspace(t, c, id)
 	require.NoError(t, err)
 	return detail.Holds
 }

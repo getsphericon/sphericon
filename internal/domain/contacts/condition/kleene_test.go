@@ -51,18 +51,18 @@ func (a truth) not() truth {
 	return unknown
 }
 
-// kleeneLeaf is a leaf of the model and what it is for each of Massive's Contacts once Ann and Bob
-// refused tracking: Ann opened nothing, Bob once, Cara twice.
+// kleeneLeaf is a leaf of the model and what it is for each of MassiveRefused's Contacts once Ann and Bob
+// refused tracking: Ann opened nothing, Bob once, Cara twice (the MassiveRefused Workspace).
 type kleeneLeaf struct {
 	entry leaf
 	of    map[int64]truth
 }
 
 var kleeneLeaves = []kleeneLeaf{
-	{attribute("first_name", text("eq", "Ann")), map[int64]truth{fixtures.MassiveAnnID: yes, fixtures.MassiveBobID: no, fixtures.MassiveCaraID: no}},
-	{attribute("first_name", text("eq", "Cara")), map[int64]truth{fixtures.MassiveAnnID: no, fixtures.MassiveBobID: no, fixtures.MassiveCaraID: yes}},
-	{eventLeaf(systemevent.EmailOpened, "atMost", 1, 0), map[int64]truth{fixtures.MassiveAnnID: unknown, fixtures.MassiveBobID: unknown, fixtures.MassiveCaraID: no}},
-	{eventLeaf(systemevent.EmailOpened, "atLeast", 1, 90), map[int64]truth{fixtures.MassiveAnnID: unknown, fixtures.MassiveBobID: unknown, fixtures.MassiveCaraID: yes}},
+	{attribute("first_name", text("eq", "Ann")), map[int64]truth{fixtures.MassiveRefusedAnnID: yes, fixtures.MassiveRefusedBobID: no, fixtures.MassiveRefusedCaraID: no}},
+	{attribute("first_name", text("eq", "Cara")), map[int64]truth{fixtures.MassiveRefusedAnnID: no, fixtures.MassiveRefusedBobID: no, fixtures.MassiveRefusedCaraID: yes}},
+	{eventLeaf(systemevent.EmailOpened, "atMost", 1, 0), map[int64]truth{fixtures.MassiveRefusedAnnID: unknown, fixtures.MassiveRefusedBobID: unknown, fixtures.MassiveRefusedCaraID: no}},
+	{eventLeaf(systemevent.EmailOpened, "atLeast", 1, 90), map[int64]truth{fixtures.MassiveRefusedAnnID: unknown, fixtures.MassiveRefusedBobID: unknown, fixtures.MassiveRefusedCaraID: yes}},
 }
 
 // kleeneNode is a group of the model: its combinator, its negation and its entries, each a leaf or

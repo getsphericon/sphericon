@@ -119,6 +119,7 @@ func (e *realEnv) enrolledNow(t *testing.T, automationID, contactID int64) int64
 	t.Helper()
 	ctx := t.Context()
 	in := automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID}
+	// test writes: the Rule-style entry makes the Enrollment the fence tests then race an exit against: its writes are what the exit must be linearized after
 	made, err := e.enrollments().EnrollOnRule(ctx, e.scoped, in)
 	require.NoError(t, err)
 	require.True(t, made.Enrolled)
@@ -162,6 +163,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	first := e.env.StepIDAt(t, runID, 0)
 	stepDone := make(chan error, 1)
 	go func() {
+		// test writes: the email step running under the Enrollment's lock is the in-flight send the exit must wait for: the test asserts exactly one mail goes out
 		stepDone <- stepper.Step(ctx, e.scoped, runID, first)
 	}()
 	testhelper.Receive(t, bs.started, "the send starts")
@@ -170,6 +172,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 
 	exited := make(chan exitResult, 1)
 	go func() {
+		// test writes: the exit arriving while the mail is in flight is the operation under test: it must wait for the send, then end the Enrollment
 		ended, err := e.env.ExitEnrollment(ctx, e.scoped, fixtures.AutomationWelcomeSeriesID, fixtures.ContactAliceID)
 		exited <- exitResult{err: err, afterTheSend: settled(bs.done), ended: ended}
 	}()
@@ -185,6 +188,7 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	recipients := bs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "exactly one mail for the step")
 
+	// test writes: the step executed again after the exit is the check: the test asserts it sends no second mail for an exited Enrollment
 	require.NoError(t, stepper.Step(ctx, e.scoped, runID, first))
 	recipients = bs.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "no later step sends")
@@ -217,6 +221,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	_, err := mod.Update(ctx, e.scoped, fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID)), Steps: &steps})
 	require.NoError(t, err)
 	// The edit is a draft until it is published (ADR 0065); the Enrollment begins on the live one.
+	// test writes: the HTTP step must call the receiver the test starts, whose URL exists only at run time, so the draft edit and its publication cannot be a fixture
 	_, err = mod.Publish(ctx, e.scoped, fixtures.AutomationNotifySlackID, testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID))
 	require.NoError(t, err)
 	runID := e.enrolledNow(t, fixtures.AutomationNotifySlackID, fixtures.ContactAliceID)
@@ -236,6 +241,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 
 	exited := make(chan error, 1)
 	go func() {
+		// test writes: the exit arriving while the HTTP call is in flight is the operation under test: it must wait for the call, which is made exactly once
 		_, err := e.env.ExitEnrollment(ctx, e.scoped, fixtures.AutomationNotifySlackID, fixtures.ContactAliceID)
 		exited <- err
 	}()

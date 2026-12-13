@@ -697,16 +697,6 @@
   workspace_id: 955100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 950090
-  integration_id: 950090
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-- id: 950100
-  integration_id: 950100
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950091
   integration_id: 950091
   workspace_id: 950091
@@ -1142,5 +1132,84 @@
 - id: 922103
   integration_id: 922103
   workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995010
+  integration_id: 995010
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995060
+  integration_id: 995060
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998000
+  integration_id: 998000
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998010
+  integration_id: 998010
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998030
+  integration_id: 998030
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998040
+  integration_id: 998040
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998200
+  integration_id: 998200
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210
+  integration_id: 998210
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220
+  integration_id: 998220
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998230
+  integration_id: 998230
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft's Test inbox.
+- id: 1000000
+  integration_id: 1000000
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation.
+- id: 1020000
+  integration_id: 1020000
+  workspace_id: 1020000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+# TrackChannels.
+- id: 1020001
+  integration_id: 1020001
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002
+  integration_id: 1020002
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled.
+- id: 1020003
+  integration_id: 1020003
+  workspace_id: 1020004
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

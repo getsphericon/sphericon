@@ -2340,3 +2340,185 @@
   workspace_id: 922300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: the tokens that erase a Contact and that read the export.
+- id: 908940 # key: [993000, "", 0, "", ["contacts:erase"]]
+  name: 'scoped contacts:erase'
+  prefix: sc0000908940
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908940"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 993000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 908941 # key: [993000, "", 0, "", ["export:read"]]
+  name: 'scoped export:read'
+  prefix: sc0000908941
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908941"}}'
+  scopes: '["export:read"]'
+  workspace_id: 993000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Globex: the token (integrations:write) that creates a second Test inbox, refused beside IntegrationGlobexInbox (internal/server refusal_surfaces_test.go).
+- id: 908960 # key: [2, "", 0, "", ["integrations:write"]]
+  name: 'scoped integrations:write'
+  prefix: sc0000908960
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908960"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pennant: the tokens that read its Broadcasts.
+- id: 909000 # key: [996000, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped broadcasts:read'
+  prefix: 'sc0000909000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909000"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909001 # key: [996000, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000909001'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909001"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909002 # key: [996000, "", 0, "", ["events:write"]]
+  name: 'scoped events:write'
+  prefix: 'sc0000909002'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909002"}}'
+  scopes: '["events:write"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel: the tokens that read its Automations' reports, report an Order and record a refusal of tracking.
+- id: 909010 # key: [996100, "", 0, "", ["automations:read"]]
+  name: 'scoped automations:read'
+  prefix: 'sc0000909010'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909010"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909011 # key: [996100, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000909011'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909011"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909012 # key: [996100, "", 0, "", ["events:write"]]
+  name: 'scoped events:write'
+  prefix: 'sc0000909012'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909012"}}'
+  scopes: '["events:write"]'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lumen: the tokens that read its Broadcasts' reports, record a refusal of tracking, report an Order and erase a Contact.
+- id: 909020 # key: [996200, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped broadcasts:read'
+  prefix: 'sc0000909020'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909020"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909021 # key: [996200, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000909021'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909021"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909022 # key: [996200, "", 0, "", ["events:write"]]
+  name: 'scoped events:write'
+  prefix: 'sc0000909022'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909022"}}'
+  scopes: '["events:write"]'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909023 # key: [996200, "", 0, "", ["contacts:erase"]]
+  name: 'scoped contacts:erase'
+  prefix: 'sc0000909023'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909023"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909050 # key: [998030, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000909050
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909050"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909051 # key: [998030, "", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: sc0000909051
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909051"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909052 # key: [998040, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000909052
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909052"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft's broadcast tokens (internal/api/external/broadcasts_test.go).
+- id: 909100 # key: [1000000, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
+  name: 'scoped broadcasts'
+  prefix: sc0000909100
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909100"}}'
+  scopes: '["broadcasts:read","broadcasts:write"]'
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Max's Agent connection in ExportMember: it holds export and suppression scopes beyond his Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
+- id: 909101 # fixture: ExportMemberMaxAgentConnection
+  name: Fixture Connector
+  prefix: expmaxconn01
+  secret_hash: '{{secretHash "export-member-max-agent-connection-00000"}}'
+  scopes: '["contacts:export","suppressions:write"]'
+  workspace_id: 1000010
+  membership_id: 1000011
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 909102 # key: [1000400, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: sc0000909102
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909102"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 909103 # key: [1000420, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped broadcasts:read'
+  prefix: sc0000909103
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909103"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 1000420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909160 # key: [1010001, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000909160
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909160"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 1010001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

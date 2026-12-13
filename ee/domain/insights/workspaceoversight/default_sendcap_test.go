@@ -33,12 +33,14 @@ func (h *harness) consoles(t *testing.T) (core *staffapi.Client, enterprise *sta
 
 func (h *harness) setDefaultSendCap(t *testing.T, c *staffapi.Client, perDay int32) {
 	t.Helper()
+	// test writes: setting the Instance's default Send cap is the change its callers check against: the Workspaces created before and after it take the cap in force at their creation
 	_, err := c.StaffInstanceSetDefaultSendCap(t.Context(), &staffapi.StaffDefaultSendCapInput{PerDay: staffapi.MaxPerDay(perDay)})
 	require.NoError(t, err)
 }
 
 func (h *harness) clearDefaultSendCap(t *testing.T, c *staffapi.Client) {
 	t.Helper()
+	// test writes: clearing the Instance's default Send cap is the change its callers check against: a Workspace created after it takes none
 	_, err := c.StaffInstanceClearDefaultSendCap(t.Context())
 	require.NoError(t, err)
 }
@@ -46,6 +48,7 @@ func (h *harness) clearDefaultSendCap(t *testing.T, c *staffapi.Client) {
 // createWorkspace creates a Workspace as John, its Owner, and returns its id.
 func (h *harness) createWorkspace(t *testing.T, name string) int64 {
 	t.Helper()
+	// test writes: creating the Workspace is the operation under test: it takes the default Send cap in force at creation
 	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: siteapi.Name(name)})
 	require.NoError(t, err)
 	created := res
@@ -93,6 +96,7 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 	core, ee := h.consoles(t)
 	h.setDefaultSendCap(t, core, 750)
 
+	// test writes: the sign-up is the operation under test: the first Workspace it creates takes the default Send cap
 	_, err := h.env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
 		SignupItems: testhelper.RequiredSignupAnswers(),
@@ -115,6 +119,7 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 // dump) is not copied onto a new Workspace.
 func TestASelfHostedInstanceGivesANewWorkspaceNoSendCap(t *testing.T) {
 	h := newHarness(t, testhelper.WithMode(config.ModeSelfHosted))
+	// test writes: the stored default in a self-hosted Instance is the state the test checks a new Workspace ignores
 	_, err := suspension.NewDefaultSendCap(h.env.DB, true).SetIn(t.Context(), h.env.DB, new(500))
 	require.NoError(t, err)
 

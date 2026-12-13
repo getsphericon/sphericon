@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 )
 
 func decode(t *testing.T, raw string) map[string]any {
@@ -87,10 +86,9 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	starters, err := testhelper.Module[*brandkitsaving.UseCase](env).RecreateStarterTemplates(ctx, env.DB.Scoped(fixtures.InitechID))
-	require.NoError(t, err)
-	starter := starters[0]
-	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
+	// Fixture: Acme's Welcome Template, with a heading, stands for the starter an agent copies.
+	starter := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite))
 
 	read := call(t, s, "templates_get", map[string]any{"id": testhelper.ID(starter.ID)})
 	require.False(t, read.IsError, read.Text)

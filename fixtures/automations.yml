@@ -2593,3 +2593,177 @@
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# TimedConsent: the Automation whose emails Ula stopped by its link (eligibility states_test.go).
+- id: 995070 # fixture: AutomationTimedConsentWelcome
+  revision: 1
+  name: Welcome
+  activity_state: inactive
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100 # fixture: AutomationCartwheelCart
+  revision: 1
+  name: 'Cartwheel cart'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: AutomationCartwheelCartOneUntracked
+  revision: 1
+  name: 'Cartwheel cart, one untracked'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996102 # fixture: AutomationCartwheelCartUntracked
+  revision: 1
+  name: 'Cartwheel cart, untracked'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996103 # fixture: AutomationCartwheelCartTwoOrders
+  revision: 1
+  name: 'Cartwheel cart, two orders'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996104 # fixture: AutomationCartwheelCartRevised
+  revision: 1
+  name: 'Cartwheel cart, revised'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996105 # fixture: AutomationCartwheelCartLastWeek
+  revision: 1
+  name: 'Cartwheel cart, last week'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996106 # fixture: AutomationCartwheelCartToday
+  revision: 1
+  name: 'Cartwheel cart, today'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996107 # fixture: AutomationCartwheelBareCart
+  revision: 1
+  name: 'Cartwheel bare cart'
+  activity_state: 'active'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: the Automation whose email goes out under the cap.
+- id: 998000 # fixture: AutomationCapEmail1Welcome
+  revision: 1
+  name: Welcome
+  activity_state: active
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: the Automation whose email goes out under the cap.
+- id: 998010 # fixture: AutomationCapEmail3Welcome
+  revision: 1
+  name: Welcome
+  activity_state: active
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# QuahogHookExited: the Hook Automation with Quinn's Enrollment already exited, for the HTTP step job that finds its Enrollment gone (jobs automation_http_test).
+- id: 998300 # fixture: AutomationQuahogHookExited
+  revision: 1
+  name: Hook exited
+  activity_state: inactive
+  workspace_id: 92
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.array, whose hook answered an array (AutomationRunEnrollingCouponArray), read by the external API's HTTP response test.
+- id: 1000100 # fixture: AutomationEnrollingCouponArray
+  revision: 1
+  name: Your coupon (array)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.injected, whose hook answered text addressed to an agent (AutomationRunEnrollingCouponInjected), read by the MCP enrollment test.
+- id: 1000101 # fixture: AutomationEnrollingCouponInjected
+  revision: 1
+  name: Your coupon (injected)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300 # fixture: AutomationCartwheelCartTwoOrdersWithdrawn
+  revision: 1
+  name: 'Cartwheel cart, two orders, withdrawn'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Copies of Jobs greeting and Jobs single email with a trigger of their own, for the Enrollments of automation_runs.yml that
+# internal/jobs tests step.
+- id: 1010000 # fixture: AutomationJobsGreetingSteps
+  revision: 1
+  name: Jobs greeting steps
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1010001 # fixture: AutomationJobsSingleEmailBob
+  revision: 1
+  name: Jobs single email for Bob
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationJbSplitKept: two versions of the pinned Split, an Enrollment on each, for the report of a path kept across versions.
+- id: 1010002 # fixture: AutomationJbSplitKept
+  revision: 2
+  name: Jb split kept
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 5}}'
+# A copy of the Welcome series for Leo's Enrollment, who opted out of its own sending source (automation_entry_policy_test.go in internal/jobs).
+- id: 1010007 # fixture: AutomationJobsWelcomeLeo
+  revision: 1
+  name: Welcome series for Leo
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 20}}'
+# AutomationTcSingleEmail: one email step, for the Automation email to an address that refused tracking.
+- id: 1020000 # fixture: AutomationTcSingleEmail
+  revision: 1
+  name: Tc single email
+  activity_state: active
+  workspace_id: 1020000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationPgRecovery: AutomationPaymentRecovery in a Workspace of its own (internal/jobs/automation_test.go).
+- id: 1020001 # fixture: AutomationPgRecovery
+  revision: 1
+  name: Pg recovery
+  activity_state: active
+  workspace_id: 1020002
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationTcWaitFirst: AutomationJobsWaitFirst in the TrackConsentAutomation Workspace (internal/jobs/automation_test.go).
+- id: 1020002 # fixture: AutomationTcWaitFirst
+  revision: 1
+  name: Tc wait first
+  activity_state: active
+  workspace_id: 1020000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

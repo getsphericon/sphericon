@@ -612,17 +612,6 @@
   workspace_id: 955100
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
-- id: 950110 # fixture: ConfirmationDomWindowOpenAdaBoston
-  channel: sms
-  destination: '+16175559101'
-  provenance: imported
-  wording: Yes, text me offers from DomWindowOpen. Reply STOP to opt out.
-  source: checkout form
-  brand: DomWindowOpen
-  contact_id: 950110
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950111 # fixture: ConfirmationDomWindow820AdaBoston
   channel: sms
   destination: '+16175559111'
@@ -932,3 +921,143 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erased: the Confirmation of ContactErasedStamped's address (consent_stamp_erasure_test.go).
+- id: 991000 # fixture: ConfirmationErasedStamped
+  channel: email
+  destination: erased.stamped@example.com
+  provenance: double_opt_in
+  contact_id: 991000
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Windowed: the Confirmations of its four texters.
+- id: 992000
+  channel: sms
+  destination: '+16175559200'
+  provenance: imported
+  wording: Yes, text me offers from Windowed. Reply STOP to opt out.
+  source: checkout form
+  brand: Windowed
+  contact_id: 992000
+  workspace_id: 992000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 992001
+  channel: sms
+  destination: '+16175559201'
+  provenance: imported
+  wording: Yes, text me offers from Windowed. Reply STOP to opt out.
+  source: checkout form
+  brand: Windowed
+  contact_id: 992001
+  workspace_id: 992000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 992002
+  channel: sms
+  destination: '+16175559202'
+  provenance: imported
+  wording: Yes, text me offers from Windowed. Reply STOP to opt out.
+  source: checkout form
+  brand: Windowed
+  contact_id: 992002
+  workspace_id: 992000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 992003
+  channel: sms
+  destination: '+16175559203'
+  provenance: imported
+  wording: Yes, text me offers from Windowed. Reply STOP to opt out.
+  source: checkout form
+  brand: Windowed
+  contact_id: 992003
+  workspace_id: 992000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# ImportedConsent: the imported Confirmations of Ann's address and Tess's number, whose consent stamps keep the day they were given, and the one of Cora's number.
+- id: 995020 # fixture: ConfirmationImportedConsentAnn
+  channel: email
+  destination: ann@importedconsent.example
+  provenance: imported
+  wording: Send me offers
+  source: old platform
+  brand: Imported consent
+  contact_id: 995020
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995021 # fixture: ConfirmationImportedConsentTess
+  channel: sms
+  destination: '+14155559960'
+  provenance: imported
+  wording: Send me offers
+  source: old platform
+  brand: Imported consent
+  contact_id: 995021
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995022 # fixture: ConfirmationImportedConsentCora
+  channel: sms
+  destination: '+14155559961'
+  provenance: imported
+  wording: Yes, text me offers. Reply STOP to opt out.
+  source: checkout form
+  brand: Imported consent
+  contact_id: 995022
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: Conrad's double opt-in on his address and his imported SMS Confirmation, whose stamps keep the day they were given.
+- id: 995030
+  channel: email
+  destination: conrad@timedconsent.example
+  provenance: double_opt_in
+  contact_id: 995031
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995031
+  channel: sms
+  destination: '+14155559972'
+  provenance: imported
+  wording: 'Text me offers from Tyrell. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Tyrell'
+  contact_id: 995031
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Initech: ContactInitechReturned's double opt-in of 7 January 2026, which lifted its opt-out of 6 January.
+- id: 1010000 # fixture: ConfirmationInitechReturned
+  channel: email
+  destination: ron@initech.test
+  provenance: double_opt_in
+  contact_id: 1010003
+  workspace_id: 3
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+# TrackChannels: the SMS Confirmations of Rho's and Gus's phones.
+- id: 1020000
+  channel: sms
+  destination: '+16175551020002'
+  provenance: imported
+  wording: Yes, text me offers from Track channels. Reply STOP to opt out.
+  source: checkout form
+  brand: Track channels
+  contact_id: 1020002
+  workspace_id: 1020001
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 1020001
+  channel: sms
+  destination: '+16175551020003'
+  provenance: imported
+  wording: Yes, text me offers from Track channels. Reply STOP to opt out.
+  source: checkout form
+  brand: Track channels
+  contact_id: 1020003
+  workspace_id: 1020001
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

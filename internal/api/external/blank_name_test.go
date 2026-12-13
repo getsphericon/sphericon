@@ -18,6 +18,7 @@ func TestExternalBlankNamesAreRefusedWith400(t *testing.T) {
 	const def = `{"kind":"group","combinator":"and","entries":[]}`
 
 	_, segment := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)}, externalapi.SegmentsCreateParams{})
+	// test writes: the update over /api is the operation under test: a blank name is refused
 	_, broadcast := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("")},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 

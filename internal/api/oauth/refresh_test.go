@@ -190,6 +190,7 @@ func TestReusingARotatedRefreshTokenRevokesTheGrant(t *testing.T) {
 func TestRevokingTheAgentConnectionKillsItsRefreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: revoking the Agent connection is the operation whose kill of the refresh token the test checks
 	err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID),
 		ID:          testhelper.EID[siteapi.EntityId](fixtures.VehementOwnerAgentConnectionID),

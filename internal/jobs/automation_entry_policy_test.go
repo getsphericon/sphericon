@@ -44,6 +44,7 @@ func byOrdinalOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID 
 func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: at}}
+	// test writes: the order Event is the entry the entry-policy tests assert: each decides from the Contact's earlier Enrollments whether it enrolls, skips or waits out a cooldown
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
 }
 
@@ -101,7 +102,8 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 // opted out of the Welcome series' own sending source.
 func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	runID := enrollVia(t, env, fixtures.AutomationWelcomeSeriesID, fixtures.ContactOptedOutOfWelcomeID)
+	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
+	queueStep(t, env, runID)
 
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -127,11 +129,13 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	}
 	publishIn(t.Context(), t, env, click(time.Now().Add(-3*time.Hour)))
 	env.PerformEnqueuedJobs(t)
+	// test writes: ending Uma's first Enrollment is the transition the second click is checked against, and the returned `exited` is asserted: under `again` the click re-enrolls her only because that Enrollment ended, which no earlier state of a fixture could give since her first Enrollment is made by the first click
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 
 	publishIn(t.Context(), t, env, click(time.Now()))
 	env.PerformEnqueuedJobs(t)
+	// test writes: ending the second Enrollment, whose `exitedAgain` is asserted, is what makes the third click's `cooldown` skip meaningful: it falls within the cooldown of that Enrollment's beginning though the Enrollment ended; the Enrollment exists only once the second click makes it
 	exitedAgain, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))

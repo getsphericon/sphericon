@@ -492,3 +492,18 @@
   target_name: 'Mary'
   diff: '{"role":{"from":"admin","to":"member"}}'
   workspace_id: 985000
+
+# AuditProbe: the suspension by the Staff member whose stored id 4242 a reader never sees.
+- id: 992020 # fixture: AuditProbeStaffSuspend
+  workspace_id: 992020
+  entry_key: fixture-auditprobestaffsuspend
+  occurred_at: '{{daysAgo 1}}'
+  actor_kind: staff
+  actor_id: '4242'
+  actor_name: Staff
+  action: workspace.suspend
+  target_type: workspace
+  target_id: '992020'
+  target_name: AuditProbe
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

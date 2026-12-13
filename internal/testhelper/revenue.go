@@ -41,21 +41,26 @@ func (env *TestEnv) FollowTextLink(t *testing.T, phone string) {
 	env.followLinkOf(t, text)
 }
 
-// FollowLatestTextLink is FollowTextLink on the latest text Twilio got for the person at phone.
-func (env *TestEnv) FollowLatestTextLink(t *testing.T, phone string) {
-	t.Helper()
-	text, _, found := lo.FindLastIndexOf(env.Twilio.Messages(), func(m twiliotest.Message) bool { return m.To == phone })
-	require.True(t, found, "no text was sent to %s", phone)
-	env.followLinkOf(t, text)
-}
-
 // followLinkOf follows the first Short tracked link of the text in a person's browser.
 func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
 	t.Helper()
 	phone := text.To
 	link := shortLink.FindStringSubmatch(text.Body)
 	require.NotNil(t, link, "the text to %s has no Short tracked link", phone)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, link[1], nil)
+	env.followShortPath(t, link[1])
+}
+
+// FollowShortLink follows, in a person's browser, the Short tracked link with the token (a
+// tracked_links row), and records the click.
+func (env *TestEnv) FollowShortLink(t *testing.T, token string) {
+	t.Helper()
+	env.followShortPath(t, "/c/"+token)
+}
+
+// followShortPath follows the Short tracked link at path in a person's browser.
+func (env *TestEnv) followShortPath(t *testing.T, path string) {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 	req.Header.Set("User-Agent", personBrowser)
 	req.Header.Set("X-Forwarded-For", "192.0.2.10")
 	res := env.Serve(req)
@@ -107,25 +112,13 @@ func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action str
 	require.NoError(t, err)
 }
 
-// GrantTextTracking records through /api that each texter at phones granted the tracking of the
-// Workspace's texts (ADR 0120), as a shop that collected the consent imports it.
-func (env *TestEnv) GrantTextTracking(t *testing.T, workspaceID int64, phones ...string) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	for _, phone := range phones {
-		_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
-			Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateGranted,
-		}, externalapi.EngagementTrackingCreateParams{})
-		require.NoError(t, err)
-	}
-}
-
 // TurnTrackingDefaultOff has the Owner at ownerEmail turn the Workspace's Engagement tracking default
 // to dont_track on /site, and works the withdrawal it queues: the messages already sent to a
 // Destination without a granted lose their tracking (ADR 0120).
 func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, workspaceID int64) {
 	t.Helper()
 	owner := env.SiteActor(t, ownerEmail)
+	// test writes: the helper is the Owner's default switch whose withdrawal callers assert
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: EID[siteapi.EntityId](workspaceID)})

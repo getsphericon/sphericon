@@ -30,6 +30,7 @@ func TestAMessageRenderedWhileARefusalIsInFlightIsWithdrawnByItsReachBack(t *tes
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)
 	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the refusal recorded while the message is rendered is the race under test: the reach-back must withdraw it
 		_, err := testhelper.Module[*engagementtracking.Module](env).RecordIn(ctx, ts, engagementtracking.RecordInput{
 			Channel: channels.Email, Destination: req.Destination,
 			State: engagementtracking.Denied, Provenance: engagementtracking.Manual,

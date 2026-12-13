@@ -184,6 +184,7 @@ func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
 
 	decision := approval("contacts:read", false)
 	decision.ClientId, decision.RedirectUri = m.ClientID, metadataRedirectURI
+	// test writes: the consent decision for a metadata client with a wrong document is the operation whose refusal is asserted
 	_, err = actor.SiteOAuthDecide(t.Context(), &decision)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.HasClientWith(oauthclient.ClientID(m.ClientID))).IDs(t.Context())

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -38,6 +37,7 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
+	// test writes: the create over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	b, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name:    "Spring sale",
 		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news")}),
@@ -50,12 +50,14 @@ func TestExternalBroadcastsAreCreatedAsDraftsAndEditedWhileDraft(t *testing.T) {
 	_, err = testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: b.Response.ID})
 	require.NoError(t, err)
 
+	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	updated, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("Spring sale v2")},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(b.Response.ID))))), ID: b.Response.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Spring sale v2", updated.Name)
 
 	// A scheduled broadcast is no longer editable.
+	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
 		externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(schedBroadcast))))), ID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
@@ -78,6 +80,7 @@ func TestExternalBroadcastsUpdateClearsANullAndKeepsAnAbsentField(t *testing.T) 
 
 	var none externalapi.OptNilString
 	none.SetToNull()
+	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	got, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromName: none})}, params)
 	require.NoError(t, err)
 	assert.Empty(t, got.Content.FromName.Or(""), "a null clears the From name")
@@ -135,6 +138,7 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
+	// test writes: the test send over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	res, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	require.NoError(t, err)
@@ -151,24 +155,13 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 // the address named (ADR 0058), as /site's does.
 func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	inbox, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Test inbox"),
-		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
-		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	var through externalapi.OptNilEntityId
-	through.SetTo(externalapi.EntityId(inbox.ID))
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{
-		IntegrationId: through,
-	}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)))), ID: draftBroadcast})
-	require.NoError(t, err)
+	// TestInboxDraft's draft Broadcast is sent through the Workspace's Test inbox.
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TestInboxDraftID, authorScopes...))
 
+	// test writes: the test send over /api is the operation under test: its answer says the Test inbox captured it
 	res, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+		externalapi.BroadcastsTestSendParams{ID: entityIDString(fixtures.BroadcastTestInboxDraftID)})
 	require.NoError(t, err)
 
 	assert.True(t, res.Captured, "the Broadcast's Test inbox keeps it")
@@ -214,13 +207,16 @@ func TestExternalBroadcastsRequireScopes(t *testing.T) {
 	require.NoError(t, err)
 
 	// ...but cannot write, set the Segment or test-send.
+	// test writes: the create over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.CreateEmailBroadcast(ctx, readOnly, &externalapi.CreateEmailBroadcastInput{Name: "x", SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID))})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.UpdateEmailBroadcast(ctx, readOnly, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	// test writes: the test send over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.TestSendEmailBroadcast(ctx, readOnly, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Empty(t, env.CustomerMail.Messages())
@@ -302,12 +298,14 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 
 	_, err = testhelper.GetEmailBroadcast(ctx, c, externalapi.BroadcastsGetParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("hijack")}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(foreignID))))), ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	// test writes: the test send over /api is the operation under test: the Broadcast answers as asserted, or refuses
 	_, err = testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsTestSendParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages())

@@ -38,6 +38,7 @@ func TestABrokenEnvelopeIsAnItemAsUrgentAsWhatSESDoesWithTheMail(t *testing.T) {
 			dns := mockdns.Resolver{Zones: map[string]mockdns.Zone{host + ".": healthy}}
 			env := testhelper.Setup(t, testhelper.WithTXTLookup(dns.LookupTXT), testhelper.WithMXLookup(dns.LookupMX))
 			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: providers.MailFromFailed, OnMXFailure: tc.behavior})
+			// test writes: the recheck is the operation under test: a broken envelope must become an item
 			require.NoError(t, testhelper.Module[*sendingdomains.Module](env).Recheck(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SendingDomainGlobexID))
 
 			items := itemsOf(t, env, fixtures.GlobexID)

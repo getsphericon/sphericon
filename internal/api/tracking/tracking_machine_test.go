@@ -201,6 +201,7 @@ func TestAMachineOpenOrClickIsNoMatchOfASegmentCondition(t *testing.T) {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","entries":[` + alice +
 			`,{"kind":"event","action":"` + action + `","operator":"atLeast","times":1}]}`
+		// test writes: the Segment preview is the operation under test: a machine open or click matches no condition
 		out, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
 		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -279,14 +280,17 @@ func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 	machineHit(publishedAddr, false, "the published range is not listed yet")
 
 	env.PrivateRelay.Fail(errors.New("apple is down"))
+	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
 	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
 	machineHit(relayAddr, true, "a failed fetch keeps the old ranges")
 
 	env.PrivateRelay.Publish("not a range\n\n")
+	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
 	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
 	machineHit(relayAddr, true, "a list with no range keeps the old ranges")
 
 	env.PrivateRelay.Publish(publishedRowCSV)
+	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
 	require.NoError(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
 	machineHit(publishedAddr, true, "the published range is listed")
 	machineHit(relayAddr, false, "the list is replaced as a whole")

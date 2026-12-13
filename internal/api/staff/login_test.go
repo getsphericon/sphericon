@@ -68,7 +68,15 @@ func (h *harness) secondStep(t *testing.T, challenge, code string) (*staffapi.St
 // session cookie.
 func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {
 	t.Helper()
+	// test writes: the two-step login is what its callers check: the cookie and ttl it sets, the code it spends before a password change, the new password it accepts
 	return h.env.StaffSession(t, email, password, secret, h.clock.Now)
+}
+
+// signedIn is the session cookie of an enrolled Staff member for a test that only needs one: the
+// Instance's issuer signs it on the harness clock, with no login.
+func (h *harness) signedIn(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	return h.env.StaffSessionFor(t, email)
 }
 
 func parseCookie(t *testing.T, setCookie string) *http.Cookie {
@@ -122,7 +130,7 @@ func post(t *testing.T, h http.Handler, path, body string) *httptest.ResponseRec
 
 func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	for _, path := range []string{"/staff/workspaces", "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID), "/staff/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/audit-entries", "/staff/signup-survey", "/staff/unknown"} {
 		rec := get(t, h.env.Server, path, cookie)
@@ -135,7 +143,7 @@ func TestWithoutALicenseTheEnterpriseRoutesAnswer404AndTheCoreOnesAnswer(t *test
 
 func TestWithTheLicenseTheEnterpriseRoutesNeedAStaffSession(t *testing.T) {
 	h := newLicensedHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	anonymous := get(t, h.env.Server, "/staff/workspaces")
 	signedIn := get(t, h.env.Server, "/staff/workspaces", cookie)
@@ -258,7 +266,7 @@ func TestAFirstLoginEnrolsATOTPAndOnlyTheConfirmingCodeStartsASession(t *testing
 
 func TestLogoutClearsTheCookieAndEndsTheSessionServerSide(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	copied := cookie.Value
 
 	out, err := h.env.StaffWithToken(t, cookie.Value).StaffAuthLogout(t.Context())
@@ -320,7 +328,7 @@ func TestAUserSessionNeverOpensTheStaffSurface(t *testing.T) {
 
 func TestAnStaffSessionNeverOpensSite(t *testing.T) {
 	h := newHarness(t)
-	token := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret).Value
+	token := h.signedIn(t, fixtures.StaffEnrolledEmail).Value
 
 	for _, name := range []string{"JWT", "STAFF_JWT"} {
 		rec := get(t, h.env.Server, "/site/workspaces", testhelper.RequestCookie(name, token))
@@ -332,14 +340,14 @@ func TestAnStaffWhoIsAlsoACustomerKeepsTwoIdentities(t *testing.T) {
 	h := newHarness(t)
 	require.Equal(t, fixtures.OwnerJohnEmail, fixtures.StaffAlsoCustomerEmail, "the fixture shares an address with a User")
 
-	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	_, err := h.me(t, cookie.Value)
 	assert.NoError(t, err)
 }
 
 func TestEndingAStaffMembersSessionsRejectsTheOldToken(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 
 	// test writes: ending the sessions is what the test checks, the token that worked before it is refused after it
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).EndSessions(t.Context(), fixtures.StaffEnrolledID))

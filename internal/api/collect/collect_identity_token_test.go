@@ -42,11 +42,10 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	secret := fixtures.IdentitySecretAcmeSecret
-	env.IdentifyVisitor(t, "dev-proven", fixtures.ContactAliceEmail)
-	env.StartTelegram(t, bot, 1, 6101, startLink(t, env, "dev-proven").URL)
+	env.StartTelegram(t, bot, 1, 6101, startLink(t, env, fixtures.VisitorLiamVisitorID).URL)
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     "dev-proven",
+		VisitorId:     fixtures.VisitorLiamVisitorID,
 		Email:         collectapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 		Traits:        collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Robert"`)}),
@@ -56,8 +55,8 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	bob := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactBobID)
 	assert.Equal(t, "bob-1", lo.FromPtr(bob.SubjectID), "a proven key fills the Contact")
 	assert.Equal(t, "Robert", lo.FromPtr(bob.FirstName))
-	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-proven")).OnlyX(t.Context())
-	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(vis.ContactID), "the Visitor moves from Alice to Bob")
+	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(fixtures.VisitorLiamVisitorID)).OnlyX(t.Context())
+	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(vis.ContactID), "the Visitor moves from Liam to Bob")
 	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6101")).OnlyX(t.Context())
 	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(chat.ContactID), "the Visitor's chat is Bob's")
 	assert.Nil(t, chat.VisitorID)
@@ -65,7 +64,7 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})
 	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     "dev-proven",
+		VisitorId:     fixtures.VisitorLiamVisitorID,
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 	})
 	require.NoError(t, err)

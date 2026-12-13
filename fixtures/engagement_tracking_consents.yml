@@ -120,3 +120,218 @@
   workspace_id: 922010
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# TrackOff: Alice refused tracking and Bob granted it; Liam recorded nothing (engagementtracking and condition tests of the dont_track default).
+- id: 995000
+  channel: email
+  destination: alice@trackoff.example
+  state: denied
+  provenance: manual
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995001
+  channel: email
+  destination: bob@trackoff.example
+  state: granted
+  provenance: manual
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: Tess's phone refused tracking and Lia's chat granted it (contacterasure tracking_test.go).
+- id: 995010
+  channel: sms
+  destination: '+14155559950'
+  state: denied
+  provenance: manual
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995011
+  channel: telegram
+  destination: '995010'
+  state: granted
+  provenance: manual
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pennant: Ada and Dot granted the tracking of its texts (the withdrawal tests turn its default to dont_track).
+- id: 996000
+  channel: 'sms'
+  destination: '+16175559600'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 996001
+  channel: 'sms'
+  destination: '+16175559603'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Cartwheel: Ada and Dot granted the tracking of its texts (the withdrawal tests turn its default to dont_track).
+- id: 996100
+  channel: 'sms'
+  destination: '+16175559700'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 996101
+  channel: 'sms'
+  destination: '+16175559703'
+  state: 'granted'
+  provenance: 'imported'
+  workspace_id: 996100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 998060
+  channel: email
+  destination: 'ann@massiveannrefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998070
+  channel: email
+  destination: 'ann@massiverefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998071
+  channel: email
+  destination: 'bob@massiverefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998080
+  channel: email
+  destination: 'cara@massivecaragranted.test'
+  state: granted
+  provenance: manual
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998090
+  channel: sms
+  destination: '+13125557720'
+  state: denied
+  provenance: manual
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998200
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998211
+  channel: telegram
+  destination: '77002'
+  state: granted
+  provenance: manual
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998221
+  channel: telegram
+  destination: '77002'
+  state: denied
+  provenance: manual
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998120
+  channel: email
+  destination: 'alice@tracksplit.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998121
+  channel: email
+  destination: 'bob@tracksplit.test'
+  state: granted
+  provenance: manual
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998230
+  channel: telegram
+  destination: '70002'
+  state: denied
+  provenance: manual
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998231
+  channel: telegram
+  destination: '70001'
+  state: denied
+  provenance: manual
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation: Tess's address refused tracking on email (internal/jobs/automation_tracking_consent_test.go).
+- id: 1020000 # fixture: TrackingRefuserTess
+  channel: email
+  destination: tess@trackconsent.example
+  state: denied
+  provenance: page
+  workspace_id: 1020000
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+# TrackChannels: Rho's phone refused tracking and Gus's agreed to it; Ben's chat refused it, Fay's recorded nothing
+# (internal/jobs/tracking_consent_channels_test.go).
+- id: 1020001 # fixture: TrackingRefuserRho
+  channel: sms
+  destination: '+16175551020002'
+  state: denied
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 1020002 # fixture: TrackingGranterGus
+  channel: sms
+  destination: '+16175551020003'
+  state: granted
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 1020003 # fixture: TrackingRefuserBenChat
+  channel: telegram
+  destination: '10200041'
+  state: denied
+  provenance: page
+  workspace_id: 1020001
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'

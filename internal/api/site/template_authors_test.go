@@ -42,6 +42,7 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
 	api := env.ExternalWithToken(t, agent)
 	revision := templateOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.TemplateAuthoredID).Revision
+	// test writes: the agent's Template update is the edit whose author the template lists
 	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Subject: externalapi.NewOptString("An agent's subject")},
 		externalapi.TemplatesUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TemplateAuthoredID), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)

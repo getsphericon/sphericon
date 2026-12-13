@@ -202,6 +202,7 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	old := externalapi.NewOptNilTimestamp(externalapi.Timestamp(eventsNow.AddDate(-2, 0, 0)))
 
+	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: "order_paid", OccurredAt: old}},
 	})
@@ -231,6 +232,7 @@ func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T
 func TestExternalEventsRefuseSMSActions(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 
+	// test writes: recording the Event is the operation under test: its refusal is asserted
 	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{SubjectId: "s-1", Action: systemevent.SmsDelivered}},
 	})

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -151,13 +152,55 @@ func stopTia(t *testing.T, env *testhelper.TestEnv, chat string) {
 	require.NoError(t, err)
 }
 
-// capEmail gives Acme a cap of most emails a day in place of its caps, as its settings would.
-func capEmail(t *testing.T, env *testhelper.TestEnv, most int) {
+// capScenario is a fixture Workspace that caps email at a few a day: its sendable email stack, the
+// Contact the cap counts and the Automation whose email goes out under it.
+type capScenario struct {
+	ws, reader, automation, run int64
+	readerEmail                 string
+}
+
+// capEmail1 caps email at one a day, capEmail3 at three.
+var (
+	capEmail1 = capScenario{
+		ws: fixtures.CapEmail1ID, reader: fixtures.ContactCapEmail1ReaderID, readerEmail: fixtures.ContactCapEmail1ReaderEmail,
+		automation: fixtures.AutomationCapEmail1WelcomeID, run: fixtures.AutomationCapEmail1WelcomeRunID,
+	}
+	capEmail3 = capScenario{
+		ws: fixtures.CapEmail3ID, reader: fixtures.ContactCapEmail3ReaderID, readerEmail: fixtures.ContactCapEmail3ReaderEmail,
+		automation: fixtures.AutomationCapEmail3WelcomeID, run: fixtures.AutomationCapEmail3WelcomeRunID,
+	}
+)
+
+func (s capScenario) scope(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(s.ws) }
+
+// marketing is the Broadcast email of key to the Workspace's reader.
+func (s capScenario) marketing(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
+	t.Helper()
+	return marketing(t, env, key, s.reader)
+}
+
+// send sends the Broadcast email of key to the reader through m and requires no error.
+func (s capScenario) send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key string) outboundmessages.Result {
+	t.Helper()
+	res, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, key))
+	require.NoError(t, err)
+	return res
+}
+
+// counted is the places the reader's address holds.
+func (s capScenario) counted(t *testing.T, env *testhelper.TestEnv) int {
+	t.Helper()
+	return counted(t, env, s.ws, channels.Email, s.readerEmail)
+}
+
+// lowerEmailCap lowers the Workspace's email cap to most a day, as its settings would.
+func (s capScenario) lowerEmailCap(t *testing.T, env *testhelper.TestEnv, most int) {
 	t.Helper()
 	m := testhelper.Module[*workspaces.Module](env)
-	rules, err := m.SendingRules(t.Context(), acme(env))
+	rules, err := m.SendingRules(t.Context(), s.scope(env))
 	require.NoError(t, err)
-	_, err = m.ReplaceSendingRules(t.Context(), acme(env), workspaces.ReplaceSendingRulesInput{
+	// test writes: the sending rules change is the setting under test of its caller: lowering the cap after the sends changes what the probe reports
+	_, err = m.ReplaceSendingRules(t.Context(), s.scope(env), workspaces.ReplaceSendingRulesInput{
 		Revision:       new(rules.Revision),
 		FrequencyCaps:  []workspaces.FrequencyCap{{Channel: channels.Email, MaxMessages: &most, PeriodMinutes: new(1440)}},
 		SendingWindows: testhelper.WindowsAsRead(rules.SendingWindows),
@@ -165,47 +208,47 @@ func capEmail(t *testing.T, env *testhelper.TestEnv, most int) {
 	require.NoError(t, err)
 }
 
-// Acme caps email at one a day: Alice's address is at its cap after one Broadcast message. A
+// CapEmail1 caps email at one a day: the reader's address is at its cap after one Broadcast message. A
 // Transactional email still goes and takes no place; another Broadcast message is Skipped.
 func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	capEmail(t, env, 1)
+	s := capEmail1
 	m := testhelper.Module[*outboundmessages.Module](env)
-	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "cap:email:1", fixtures.ContactAliceID))
+	_, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, "cap:email:1"))
 	require.NoError(t, err)
 
-	receipt, err := m.Send(t.Context(), acme(env), transactional("cap:email:receipt", fixtures.ContactAliceEmail))
+	receipt, err := m.Send(t.Context(), s.scope(env), transactional("cap:email:receipt", s.readerEmail))
 	require.NoError(t, err)
-	next, err := m.Send(t.Context(), acme(env), marketing(t, env, "cap:email:2", fixtures.ContactAliceID))
+	next, err := m.Send(t.Context(), s.scope(env), s.marketing(t, env, "cap:email:2"))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, receipt.Outcome)
 	assert.Equal(t, outboundmessages.Skipped, next.Outcome)
 	assert.Equal(t, skipreason.FrequencyCap, next.SkippedReason)
-	n := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	n := s.counted(t, env)
 	assert.Equal(t, 1, n)
 }
 
-// Alice gets three emails an hour apart under a cap of three a day, which is then lowered to two:
-// her count holds three places, and a place frees when the second oldest is a day old. The probe
+// The reader gets three emails an hour apart under a cap of three a day, which is then lowered to two:
+// the count holds three places, and a place frees when the second oldest is a day old. The probe
 // reads it at any moment and writes nothing.
 func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := newModule(env)
-	capEmail(t, env, 3)
+	s := capEmail3
 	start := c.Now()
 	for i := range 3 {
-		seed := send(t, m, env, fmt.Sprintf("probe:%d", i))
+		seed := s.send(t, m, env, fmt.Sprintf("probe:%d", i))
 		require.Equal(t, outboundmessages.Sent, seed.Outcome)
 		c.Advance(time.Hour)
 	}
-	capEmail(t, env, 2)
+	s.lowerEmailCap(t, env, 2)
 	probe := func(at time.Time) frequencycap.Standing {
-		sts, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), acme(env),
-			frequencycap.ProbeInput{Channel: channels.Email, Destinations: []string{fixtures.ContactAliceEmail}, At: at})
+		sts, err := testhelper.Module[*frequencycap.Module](env).Probe(t.Context(), s.scope(env),
+			frequencycap.ProbeInput{Channel: channels.Email, Destinations: []string{s.readerEmail}, At: at})
 		require.NoError(t, err)
-		return sts[fixtures.ContactAliceEmail]
+		return sts[s.readerEmail]
 	}
 
 	now := probe(start.Add(3 * time.Hour))
@@ -219,7 +262,7 @@ func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 	assert.False(t, released.Over())
 	assert.True(t, released.Release.IsZero())
 	assert.Zero(t, before.Count, "nothing was counted before the first")
-	n := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	n := s.counted(t, env)
 	assert.Equal(t, 3, n, "the probe wrote nothing")
 }
 
@@ -228,11 +271,11 @@ func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 func TestAPlaceCountedByAWorkerAheadHoldsForOneBehind(t *testing.T) {
 	env := testhelper.Setup(t)
 	behind := startClock()
-	capEmail(t, env, 1)
+	s := capEmail1
 	ahead := testhelper.NewClock(behind.Now().Add(time.Second))
-	first := send(t, moduleOn(env, ahead.Now), env, "cap:ahead")
+	first := s.send(t, moduleOn(env, ahead.Now), env, "cap:ahead")
 
-	second := send(t, moduleOn(env, behind.Now), env, "cap:behind")
+	second := s.send(t, moduleOn(env, behind.Now), env, "cap:behind")
 
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	assert.Equal(t, outboundmessages.Skipped, second.Outcome)

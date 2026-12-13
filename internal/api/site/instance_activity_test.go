@@ -33,9 +33,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 )
 
-func activityStaff(t *testing.T, env *testhelper.TestEnv, now time.Time) *staffapi.Client {
+func activityStaff(t *testing.T, env *testhelper.TestEnv) *staffapi.Client {
 	t.Helper()
-	session := env.StaffSession(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret, func() time.Time { return now })
+	session := env.StaffSessionFor(t, fixtures.StaffEnrolledEmail)
 	return env.StaffWithToken(t, session.Value)
 }
 
@@ -131,6 +131,7 @@ func TestAClientEventIdOfTheActivityWorkspaceDoesNotPreemptAFact(t *testing.T) {
 		"instance_activity.signup_started:" + strconv.FormatInt(usr.ID, 10),
 	}
 	for _, id := range forged {
+		// test writes: the recorded event is the one whose client id the activity fact must not be displaced by
 		require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.ActivityDestinationID),
 			[]eventrecording.Input{{SubjectID: "someone", Action: "custom", ClientEventID: id}}))
 	}
@@ -195,6 +196,7 @@ func TestPruningUnverifiedUsersScrubsInstanceActivity(t *testing.T) {
 	start := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
 
 	clock.Advance(8 * 24 * time.Hour)
+	// test writes: the prune is the operation under test: it scrubs the Instance activity of the unverified Users
 	_, err := testhelper.Module[*unverifieduserprune.UseCase](env).Prune(t.Context(), 7*24*time.Hour, 1)
 	require.NoError(t, err)
 
@@ -234,7 +236,7 @@ func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testi
 func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	staff := activityStaff(t, env, clock.Now())
+	staff := activityStaff(t, env)
 	acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	globex := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	const address = "departing-owner@example.com"
@@ -333,6 +335,7 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 			token := signUpLink(t, env, "Instance User", address)
 			alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
 			upsert := func() externalapi.EntityId {
+				// test writes: the batch upsert is the operation under test: its Contacts feed the Instance activity
 				result, err := external.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 					Contacts: []externalapi.UpsertContactInput{{
 						SubjectId: externalapi.NewOptNilString(alias),
@@ -389,6 +392,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 
 	const fieldAction = "contact.field_changed"
 	before := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, fieldAction)
+	// test writes: the Contact update over the external API is the step of the scenario that leaves ordinary events to erase
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),

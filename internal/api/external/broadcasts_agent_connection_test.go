@@ -42,6 +42,7 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalWithToken(t, tc.bearer(env))
 
+			// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 			_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
 				externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 
@@ -59,6 +60,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *tes
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
+	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 	_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
 		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 
@@ -72,18 +74,12 @@ func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *tes
 func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
-	author := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	made, err := testhelper.CreateSMSBroadcast(ctx, author, &externalapi.CreateSmsBroadcastInput{
-		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
-		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(account.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
-	})
-	require.NoError(t, err)
+	env.AcmeTwilio(t)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	err = testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
-		externalapi.BroadcastsTestSendParams{ID: made.Response.ID})
+	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
+	err := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
+		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")

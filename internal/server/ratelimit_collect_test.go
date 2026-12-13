@@ -180,8 +180,10 @@ func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{Collect: 1}))
 	client := env.CollectAcme(t)
 
+	// test writes: the collect calls are the requests the rate limit counts and refuses
 	err := client.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
 	require.NoError(t, err)
+	// test writes: the collect calls are the requests the rate limit counts and refuses
 	err = client.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
 
 	limited := testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)

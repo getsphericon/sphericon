@@ -68,6 +68,23 @@ func (env *TestEnv) OrScenariosTelegram(t *testing.T) TelegramBot {
 	return TelegramBot{ID: OrScenariosTelegramBotID, Username: OrScenariosTelegramUsername, Token: OrScenariosTelegramToken}
 }
 
+// The bot of the fixture Integration IntegrationTrackChannelsTelegram, as fixtures/integrations.yml
+// stores it.
+const (
+	TrackChannelsTelegramBotID    = 9602
+	TrackChannelsTelegramUsername = "trackchannels_fixture_bot"
+	TrackChannelsTelegramToken    = "9602:AAfixturetokentrackchannelsbot00000"
+)
+
+// TrackChannelsTelegram adds the bot of IntegrationTrackChannelsTelegram to the fake Bot API and
+// returns it: the Telegram Integration of TrackChannels, which has no member to read it through,
+// so it returns the bot alone.
+func (env *TestEnv) TrackChannelsTelegram(t *testing.T) TelegramBot {
+	t.Helper()
+	env.Telegram.AddBotToken(TrackChannelsTelegramBotID, TrackChannelsTelegramUsername, TrackChannelsTelegramToken)
+	return TelegramBot{ID: TrackChannelsTelegramBotID, Username: TrackChannelsTelegramUsername, Token: TrackChannelsTelegramToken}
+}
+
 // The bot of the fixture Integration IntegrationAcmeSecondTelegram, as fixtures/integrations.yml
 // stores it.
 const (
@@ -236,6 +253,7 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 func (env *TestEnv) BindTelegramIn(t *testing.T, workspaceID int64, bot TelegramBot, contactID, userID, updateID int64) {
 	t.Helper()
 	botID := externalapi.EntityId(bot.Integration.ID)
+	// test writes: the helper is the start link issue of the binding that callers assert
 	link, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite)).TelegramStartLinksIssue(t.Context(),
 		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
 		externalapi.TelegramStartLinksIssueParams{ContactId: EID[externalapi.EntityId](contactID)})

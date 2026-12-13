@@ -34,6 +34,7 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
+	// test writes: the Textham send is the operation under test: only Bea's confirmed number may be texted, not Uma's unconfirmed or Sal's suppressed one
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
@@ -98,6 +99,7 @@ func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	env.JcCapTwilio(t)
 	id := int64(fixtures.BroadcastJcCapGreetingID)
 
+	// test writes: the Greeting send is the operation under test: Tess's recipient must be Skipped with frequency_cap and no text sent
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
@@ -117,8 +119,10 @@ func TestAnSMSBroadcastPacesAtTheProviderLimit(t *testing.T) {
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.PacerID)
 
+	// test writes: planning is the operation under test: it must freeze Pacer's four confirmed phones as the recipients
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)
+	// test writes: pacing the planned recipients is the operation under test: the test asserts the times it assigns at the provider limit
 	times, err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 

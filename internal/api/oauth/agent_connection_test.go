@@ -108,6 +108,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 		}(),
 	} {
 		t.Run(name, func(t *testing.T) {
+			// test writes: the consent decision is the operation under test: its refusal or issued code is asserted
 			_, err := mary.SiteOAuthDecide(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -128,6 +129,7 @@ func TestADemotionTakesEffectOnTheNextRequest(t *testing.T) {
 	_, err := api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	require.NoError(t, err)
 
+	// test writes: the demotion is the operation whose effect on the Agent connection the test checks
 	env.DemoteVehementAdmin(t)
 
 	_, err = api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
@@ -145,10 +147,12 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 			assert.Equal(t, "contacts:export suppressions:write", tok.Scope)
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
+			// test writes: the export through the Agent connection is the operation under test
 			exported, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactBobEmail)}, externalapi.ContactExportsCreateParams{})
 			require.NoError(t, err)
 			assert.IsType(t, &externalapi.ContactExportsCreateOKApplicationOctetStreamHeaders{}, exported)
 
+			// test writes: the suppression through the Agent connection is the operation under test
 			_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
 			require.NoError(t, err)
 		})
@@ -156,18 +160,19 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 }
 
 // The Role bounds the new scopes on every request (ADR 0061): an admin's Agent connection that exports
-// and suppresses answers 403 permission_required on both once the admin is made a member, and the
+// and suppresses (here Max's, a member) answers 403 permission_required on both, and the
 // refused write leaves no row.
 func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalWithToken(t, adasAgentConnection)
+	// Max is a member whose Agent connection holds the scopes it held as an admin.
+	api := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret))
 
-	env.DemoteVehementAdmin(t)
-
+	// test writes: the export through the Agent connection is the operation under test
 	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})
 	refusedExport := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedExport.Code)
 
+	// test writes: the suppression through the Agent connection is the operation under test
 	_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})
 	refusedSuppression := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, refusedSuppression.Code)
@@ -199,6 +204,7 @@ func TestLeavingEndsTheUsersAgentConnections(t *testing.T) {
 	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
+	// test writes: leaving the Workspace is the operation whose end of the Agent connection the test checks
 	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID)})
 	require.NoError(t, err)
 
@@ -211,6 +217,7 @@ func TestRemovalEndsTheUsersAgentConnections(t *testing.T) {
 	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
+	// test writes: removing the Membership is the operation whose end of the Agent connection the test checks
 	err := env.SiteActor(t, fixtures.VehementAdminAdaEmail).SiteMembershipsDelete(t.Context(),
 		siteapi.SiteMembershipsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)})
 	require.NoError(t, err)
@@ -224,6 +231,7 @@ func TestUserDeletionEndsTheUsersAgentConnections(t *testing.T) {
 	status := mcpStatus(t, env, melsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
+	// test writes: deleting the User is the operation whose end of the Agent connection the test checks
 	_, err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
 		Email:           fixtures.VehementMemberMelEmail,
 		CurrentPassword: siteapi.NewOptString(fixtures.VehementMemberMelPassword),
@@ -239,6 +247,7 @@ func TestUserDeletionEndsTheUsersAgentConnections(t *testing.T) {
 func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
 	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
 		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})
@@ -264,6 +273,7 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 	env := testhelper.Setup(t)
 	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
+	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
 		externalapi.ContactsUpdateParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactLacunaAdaID))))})
@@ -294,6 +304,7 @@ func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	require.NoError(t, err)
 	melSees := lo.Map(melList, agentConnectionIDs)
 	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, melSees, "a member sees only her own Agent connection")
+	// test writes: revoking the Agent connection is the operation under test: who may revoke whose
 	err = mel.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
@@ -302,6 +313,7 @@ func TestAgentConnectionsAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	require.NoError(t, err)
 	adminSees := lo.Map(adminList, agentConnectionIDs)
 	assert.ElementsMatch(t, []siteapi.EntityId{owners, testhelper.EID[siteapi.EntityId](fixtures.VehementAdminAgentConnectionID), testhelper.EID[siteapi.EntityId](fixtures.VehementMemberAgentConnectionID)}, adminSees, "members:manage sees anyone's")
+	// test writes: revoking the Agent connection is the operation under test: who may revoke whose
 	err = admin.SiteAgentConnectionsDelete(t.Context(), siteapi.SiteAgentConnectionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), ID: owners})
 	require.NoError(t, err)
 	revoked := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)

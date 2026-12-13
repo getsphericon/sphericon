@@ -75,7 +75,7 @@ func activityAudit(t *testing.T, reader *staffapi.Client) []staffapi.StaffInstan
 
 func activityDestinationStaff(t *testing.T, h *harness) *staffapi.Client {
 	t.Helper()
-	cookie := h.session(t, fixtures.StaffActivityDestinationEmail, fixtures.StaffActivityDestinationPassword, fixtures.StaffActivityDestinationTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffActivityDestinationEmail)
 	return h.env.StaffWithToken(t, cookie.Value)
 }
 
@@ -166,17 +166,15 @@ func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAcces
 			reader := h.console(t)
 			before := activityAudit(t, reader)
 			actors := []struct {
-				name     string
-				email    string
-				password string
-				secret   string
+				name  string
+				email string
 			}{
-				{"Instance settings", fixtures.StaffInstanceSettingsEmail, fixtures.StaffInstanceSettingsPassword, fixtures.StaffInstanceSettingsTotpSecret},
-				{"Workspace oversight", fixtures.StaffWorkspaceOversightEmail, fixtures.StaffWorkspaceOversightPassword, fixtures.StaffWorkspaceOversightTotpSecret},
+				{"Instance settings", fixtures.StaffInstanceSettingsEmail},
+				{"Workspace oversight", fixtures.StaffWorkspaceOversightEmail},
 			}
 			for _, actor := range actors {
 				t.Run(actor.name, func(t *testing.T) {
-					cookie := h.session(t, actor.email, actor.password, actor.secret)
+					cookie := h.signedIn(t, actor.email)
 					c := h.env.StaffWithToken(t, cookie.Value)
 					ctx := t.Context()
 					input := &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.InitechID)}
@@ -321,6 +319,7 @@ func deleteActivityWorkspace(ctx context.Context, owner *siteapi.Client) error {
 }
 
 func deleteWorkspaceOf(ctx context.Context, owner *siteapi.Client, id int64, name string) error {
+	// test writes: deleting the Workspace is the operation whose effect on the Instance activity destination the callers assert
 	_, err := owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: name},
 		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
 	return err
@@ -455,6 +454,7 @@ func TestRolledBackSendingDomainVerificationDoesNotRecordActivity(t *testing.T) 
 	zone.PublishTXT(t, "sphericon._domainkey.news.acme.com.", dom.DkimPublicKey)
 	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](dom.ID)}
 
+	// test writes: the verification that rolls back is the operation whose missing activity the test asserts
 	_, err = acme.SiteSendingDomainsVerify(t.Context(), params)
 	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
 	stored, err := acme.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams(params))

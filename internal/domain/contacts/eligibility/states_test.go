@@ -18,9 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -121,35 +119,21 @@ func TestChannelStateOfADestinationOptedOutAndSuppressed(t *testing.T) {
 // not when the row was written.
 func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	stopped := time.Date(2025, 6, 1, 12, 0, 0, 0, time.UTC)
-	_, err := unsubscribes.New().Add(t.Context(), s, unsubscribes.OptOut{
-		Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Source: sendingsource.Broadcasts(),
-		ContactID: fixtures.TyrellMatrixCleanID, Via: unsubscribe.ViaLink, At: consentstamps.At(stopped),
-	})
-	require.NoError(t, err)
+	stopped := time.Date(2025, 6, 1, 12, 0, 0, 0, time.UTC) // the stamp of TimedConsent's Olga
 
-	states := statesOf(t, env, fixtures.TyrellID)
+	states := statesOf(t, env, fixtures.TimedConsentID)
 
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: new(unsubscribe.ViaLink)}},
-		states[fixtures.TyrellMatrixCleanID][channels.Email].OptOuts)
+		states[fixtures.TimedConsentOlgaID][channels.Email].OptOuts)
 }
 
 // The time of a Confirmation is when the consent was given (ADR 0154), which its consent stamp
 // keeps on email and, by the number's hash, on sms.
 func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	given := time.Date(2025, 3, 1, 9, 30, 0, 0, time.UTC)
-	for _, k := range []consentstamps.Key{
-		{Channel: channels.Email, Destination: fixtures.TyrellMatrixConfirmedEmail, Source: sendingsource.Everything()},
-		{Channel: channels.SMS, Destination: fixtures.TyrellMatrixConfirmedPhone, Source: sendingsource.Everything()},
-	} {
-		_, err := consentstamps.New().Admit(t.Context(), s, consentstamps.Observation{Key: k, Fact: consentstamps.Confirmation, Occurred: consentstamps.At(given)})
-		require.NoError(t, err)
-	}
+	given := time.Date(2025, 3, 1, 9, 30, 0, 0, time.UTC) // the stamps of TimedConsent's Conrad
 
-	confirmed := statesOf(t, env, fixtures.TyrellID)[fixtures.TyrellMatrixConfirmedID]
+	confirmed := statesOf(t, env, fixtures.TimedConsentID)[fixtures.TimedConsentConradID]
 
 	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: given}, confirmed[channels.Email].Confirmation)
 	assert.Equal(t, &eligibility.ConfirmationFact{
@@ -427,15 +411,9 @@ func TestChannelStateOfANumberKeptUnderBothKeysReadsEachFactOnce(t *testing.T) {
 // of other scopes as well, and the scopes are listed by their name.
 func TestOptedOutByIsTheOptOutOfEverythingAmongOthers(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
-	automation := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
-	_, err := unsubscribes.New().Add(t.Context(), s, unsubscribes.OptOut{
-		Channel: channels.Email, Destination: fixtures.TyrellMatrixUnsubEverythingEmail, Source: automation,
-		ContactID: fixtures.TyrellMatrixUnsubEverythingID, Via: unsubscribe.ViaLink, At: consentstamps.At(matrixDay),
-	})
-	require.NoError(t, err)
+	automation := sendingsource.Automation(fixtures.AutomationTimedConsentWelcomeID)
 
-	got := statesOf(t, env, fixtures.TyrellID)[fixtures.TyrellMatrixUnsubEverythingID][channels.Email]
+	got := statesOf(t, env, fixtures.TimedConsentID)[fixtures.TimedConsentUlaID][channels.Email]
 
 	everything := eligibility.OptOut{Scope: sendingsource.Everything(), At: matrixDay}
 	assert.Equal(t, []eligibility.OptOut{{Scope: automation, At: matrixDay, Via: new(unsubscribe.ViaLink)}, everything}, got.OptOuts)

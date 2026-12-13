@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,23 +51,12 @@ func (c consentConditions) everyone() []int64 {
 	return ids
 }
 
-// record records an observation of destination on channel through the consent module.
-func (c consentConditions) record(channel channels.Channel, destination string, state engagementtracking.State) {
-	c.t.Helper()
-	_, err := testhelper.Module[*engagementtracking.Module](c.env).Record(context.Background(), c.env.DB.Scoped(c.ws), engagementtracking.RecordInput{
-		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Imported,
-	})
-	require.NoError(c.t, err)
-}
-
 // Email reads the consent of the Contact's address: a refused one is denied, a granted one granted,
 // and one with nothing recorded, like a Contact with no email, is not set. granted, denied and not
 // set split every Contact, and neq is the complement of eq.
 func TestAnEmailTrackingConsentConditionReadsTheContactsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.Email, fixtures.ContactAliceEmail, engagementtracking.Denied)
-	c.record(channels.Email, fixtures.ContactBobEmail, engagementtracking.Granted)
+	c := consentConditions{t: t, env: env, ws: fixtures.TrackSplitID}
 
 	denied := c.matching(tracking("email", text("eq", "denied")))
 	granted := c.matching(tracking("email", text("eq", "granted")))
@@ -77,98 +65,91 @@ func TestAnEmailTrackingConsentConditionReadsTheContactsAddress(t *testing.T) {
 	notDenied := c.matching(tracking("email", text("neq", "denied")))
 	everyone := c.everyone()
 
-	assert.Equal(t, []int64{fixtures.ContactAliceID}, denied)
-	assert.Equal(t, []int64{fixtures.ContactBobID}, granted)
-	assert.Contains(t, notSet, int64(fixtures.ContactLiamID), "nothing recorded")
-	assert.Contains(t, notSet, int64(fixtures.ContactJobsNoEmailID), "no email")
-	assert.ElementsMatch(t, []int64{fixtures.ContactAliceID, fixtures.ContactBobID}, set)
+	assert.Equal(t, []int64{fixtures.TrackSplitAliceID}, denied)
+	assert.Equal(t, []int64{fixtures.TrackSplitBobID}, granted)
+	assert.Contains(t, notSet, int64(fixtures.TrackSplitLiamID), "nothing recorded")
+	assert.Contains(t, notSet, int64(fixtures.TrackSplitNoEmailID), "no email")
+	assert.ElementsMatch(t, []int64{fixtures.TrackSplitAliceID, fixtures.TrackSplitBobID}, set)
 	assert.ElementsMatch(t, everyone, append(append(append([]int64{}, denied...), granted...), notSet...), "the three split every Contact")
-	assert.ElementsMatch(t, lo.Without(everyone, fixtures.ContactAliceID), notDenied)
+	assert.ElementsMatch(t, lo.Without(everyone, fixtures.TrackSplitAliceID), notDenied)
 }
 
 // The consent is read as recorded: a Workspace whose default is not to track reads the same, and a
 // Contact whose email is not tracked by the default alone is not set.
 func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.Email, fixtures.ContactAliceEmail, engagementtracking.Denied)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	ws, err := acme.Workspace(t.Context())
-	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, new(ws.Revision), engagementtracking.DontTrack)
-	require.NoError(t, err)
+	c := consentConditions{t: t, env: env, ws: fixtures.TrackOffID}
 
 	denied := c.matching(tracking("email", text("eq", "denied")))
 	notSet := c.matching(tracking("email", presence("notSet")))
 
-	assert.Equal(t, []int64{fixtures.ContactAliceID}, denied)
-	assert.Contains(t, notSet, int64(fixtures.ContactBobID))
+	assert.Equal(t, []int64{fixtures.TrackOffAliceID}, denied)
+	assert.Contains(t, notSet, int64(fixtures.TrackOffLiamID))
 }
 
 // SMS reads the consent of the Contact's phone, as it was typed in any form of the number.
 func TestAnSMSTrackingConsentConditionReadsTheContactsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.SMS, "+1 415 555 0810", engagementtracking.Denied)
+	c := consentConditions{t: t, env: env, ws: fixtures.TrackSmsID}
+	// test writes: the refusal is recorded under the number typed in another form, which the condition must read as Tess's phone
+	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.TrackSmsID), engagementtracking.RecordInput{
+		Channel: channels.SMS, Destination: "+1 415 555 0810", State: engagementtracking.Denied, Provenance: engagementtracking.Imported,
+	})
+	require.NoError(t, err)
 
 	denied := c.matching(tracking("sms", text("eq", "denied")))
 	emailDenied := c.matching(tracking("email", text("eq", "denied")))
 	notSet := c.matching(tracking("sms", presence("notSet")))
 
-	assert.Equal(t, []int64{fixtures.ContactTexterID}, denied)
+	assert.Equal(t, []int64{fixtures.TrackSmsTexterID}, denied)
 	assert.Empty(t, emailDenied, "each Destination keeps its own choice")
-	assert.ElementsMatch(t, lo.Without(c.everyone(), fixtures.ContactTexterID), notSet)
+	assert.ElementsMatch(t, lo.Without(c.everyone(), fixtures.TrackSmsTexterID), notSet)
 }
 
 // Telegram reads the Contact's own chats: denied when any is denied, granted when every one is
 // granted, and not set while one has nothing recorded or the Contact has none.
 func TestATelegramTrackingConsentConditionReadsEveryChatOfTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.DuffID}
-	const two, one = fixtures.ContactDuffTwoChatsID, fixtures.ContactDuffOneChatID
-	// readings is who reads as refused, as granted and as not set.
+	// readings is who reads as refused, as granted and as not set, in a Workspace of two Contacts:
+	// Tara in two chats and Otis in one, with the consents each Workspace records.
 	type readings struct{ refused, agreed, unset []int64 }
-	read := func() readings {
+	read := func(ws int64) readings {
 		t.Helper()
+		c := consentConditions{t: t, env: env, ws: ws}
 		return readings{
 			refused: c.matching(tracking("telegram", text("eq", "denied"))),
 			agreed:  c.matching(tracking("telegram", text("eq", "granted"))),
 			unset:   c.matching(tracking("telegram", presence("notSet"))),
 		}
 	}
-	everyone := c.everyone()
+	everyone := consentConditions{t: t, env: env, ws: fixtures.DuffID}.everyone()
 
-	nothing := read()
-	c.record(channels.Telegram, "77001", engagementtracking.Granted)
-	oneOfTwo := read()
-	c.record(channels.Telegram, "77002", engagementtracking.Granted)
-	both := read()
-	c.record(channels.Telegram, "77002", engagementtracking.Denied)
-	oneDenied := read()
+	nothing := read(fixtures.DuffID)
+	oneOfTwo := read(fixtures.TgOneOfTwoID)
+	both := read(fixtures.TgBothGrantedID)
+	oneDenied := read(fixtures.TgOneDeniedID)
 
+	two, one := int64(fixtures.ContactTgOneDeniedTaraID), int64(fixtures.ContactTgOneDeniedOtisID)
 	assert.Empty(t, nothing.refused)
 	assert.Empty(t, nothing.agreed)
 	assert.ElementsMatch(t, everyone, nothing.unset)
 	assert.Empty(t, oneOfTwo.agreed, "one chat of two has nothing recorded")
-	assert.Contains(t, oneOfTwo.unset, int64(two))
-	assert.Equal(t, []int64{two}, both.agreed)
+	assert.Contains(t, oneOfTwo.unset, int64(fixtures.ContactTgOneOfTwoTaraID))
+	assert.Equal(t, []int64{int64(fixtures.ContactTgBothGrantedTaraID)}, both.agreed)
 	assert.Equal(t, []int64{two}, oneDenied.refused, "one chat denied of two")
 	assert.Empty(t, oneDenied.agreed)
-	assert.ElementsMatch(t, lo.Without(everyone, two), oneDenied.unset)
-	assert.Contains(t, oneDenied.unset, int64(one), "a Contact whose chat has nothing recorded")
+	assert.ElementsMatch(t, []int64{one}, oneDenied.unset, "a Contact whose chat has nothing recorded")
 }
 
 // A chat of a Contact's Visitor is not the Contact's (ADR 0171): its refusal leaves the Contact's
 // consent not set.
 func TestATelegramTrackingConsentConditionLeavesAVisitorsChatOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.Telegram, fixtures.BindingEmmaPhoneDestination, engagementtracking.Denied)
-	c.record(channels.Telegram, fixtures.BindingLiamDestination, engagementtracking.Denied)
+	c := consentConditions{t: t, env: env, ws: fixtures.TgVisitorID}
 
 	denied := c.matching(tracking("telegram", text("eq", "denied")))
 
-	assert.Equal(t, []int64{fixtures.ContactLiamID}, denied)
+	assert.Equal(t, []int64{fixtures.TgVisitorLiamID}, denied)
 }
 
 // What a consent cannot be compared with is refused: a text operator other than eq and neq, a value

@@ -152,6 +152,7 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 				if err := purger.PurgeWorkspaceJobs(ctx, fixtures.RazedSecondID); err != nil {
 					return err
 				}
+				// test writes: the tombstone is the final purge under test: it must leave no late history
 				_, err := workspacesunchecked.New(env.Bus, func() time.Time { return now }).TombstoneIn(ctx, tx, fixtures.RazedSecondID)
 				return err
 			})

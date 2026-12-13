@@ -37,6 +37,7 @@ func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testi
 
 	published := make(chan error, 1)
 	go func() {
+		// test writes: the Publish holding its uncommitted row is the writer the Firing waits on: the test asserts the Firing fires nothing on the superseded version
 		_, err := m.Publish(ctx, e.scoped, fixtures.RuleTagClickedID, revision)
 		published <- err
 	}()
@@ -47,6 +48,7 @@ func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testi
 	}
 	evaluated := make(chan evaluation, 1)
 	go func() {
+		// test writes: the evaluation that waits for the Publish is the operation under test: it must fire nothing on the version the Publish superseded
 		fired, err := m.Evaluate(ctx, e.scoped, rules.Event{ContactID: fixtures.ContactBobID, Action: "rule_click", SourceID: "evt-publish-race", RecordedAt: time.Now()})
 		evaluated <- evaluation{fired: fired, err: err}
 	}()

@@ -1914,33 +1914,6 @@
   workspace_id: 950062
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 950090 # fixture: IntegrationDomWindowOpen
-  revision: 1
-  ingest_key: omik_test_integrationdomwindowopen
-  name: Relay
-  channel: email
-  provider: smtp
-  preset: generic
-  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindowopen.test\"}" }}'
-  enabled: true
-  is_default: true
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-- id: 950100 # fixture: IntegrationDomWindowOpenSms
-  revision: 1
-  ingest_key: omik_test_integrationdomwindowopensms
-  name: Twilio
-  channel: sms
-  provider: twilio
-  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950100\",\"secret\":\"fixturedomwindowopentwilioauthtoken950100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindowopentwilioauthtoken950100\"}" }}'
-  enabled: true
-  is_default: false
-  workspace_id: 950090
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 950091 # fixture: IntegrationDomWindow820
   revision: 1
   ingest_key: omik_test_integrationdomwindow820
@@ -3033,5 +3006,304 @@
   enabled: true
   is_default: true
   workspace_id: 922101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: the Telegram bot Lia's chat is Bound on.
+- id: 995010 # fixture: IntegrationTrackErasureBot
+  revision: 1
+  ingest_key: omik_test_integrationtrackerasure995010
+  name: Track erasure bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure00000000\",\"bot_id\":995010,\"username\":\"track_erasure_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-track-erasure-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcThrottle's Integration whose Provider limit is spent (ProviderLimiterBcThrottleSpent): the one BroadcastBcThrottleSpent sends through, so the default Integration keeps its capacity for the tests of BcThrottle's drafts.
+- id: 995060 # fixture: IntegrationBcThrottleSpent
+  revision: 1
+  ingest_key: omik_test_integrationbcthrottlespent
+  name: BcThrottle spent SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: the Twilio account their Broadcasts were sent through.
+- id: 996000 # fixture: IntegrationPennantSms
+  revision: 1
+  ingest_key: 'omik_test_pennantsms'
+  name: 'Pennant Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennanttwilioauthtoken996000\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: IntegrationPennantBareSms
+  revision: 1
+  ingest_key: 'omik_test_pennantbaresms'
+  name: 'PennantBare Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the Twilio account their texts were sent through.
+- id: 996100 # fixture: IntegrationCartwheelSms
+  revision: 1
+  ingest_key: 'omik_test_cartwheelsms'
+  name: 'Cartwheel Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: IntegrationCartwheelBareSms
+  revision: 1
+  ingest_key: 'omik_test_cartwheelbaresms'
+  name: 'CartwheelBare Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lumen: the Twilio account its texts and the bot its Telegram messages went through.
+- id: 996200 # fixture: IntegrationLumenSms
+  revision: 1
+  ingest_key: 'omik_test_lumensms'
+  name: 'Lumen Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturelumentwilioauthtoken996200\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201 # fixture: IntegrationLumenTelegram
+  revision: 1
+  ingest_key: 'omik_test_lumentelegram'
+  name: 'Lumen bot'
+  channel: 'telegram'
+  provider: 'telegram'
+  config_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\",\"bot_id\":996201,\"username\":\"lumen_fixture_bot\"}" }}'
+  preset: 'telegram'
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lumen-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: its email Integration.
+- id: 998000 # fixture: IntegrationCapEmail1
+  revision: 1
+  ingest_key: omik_test_integrationcapemail1
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@capemail1.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: its email Integration.
+- id: 998010 # fixture: IntegrationCapEmail3
+  revision: 1
+  ingest_key: omik_test_integrationcapemail3
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@capemail3.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenStaff: its email Integration.
+- id: 998030 # fixture: IntegrationFrozenStaff
+  revision: 1
+  ingest_key: omik_test_integrationfrozenstaff
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.frozenstaff.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLapsing: its email Integration.
+- id: 998040 # fixture: IntegrationHoldLapsing
+  revision: 1
+  ingest_key: omik_test_integrationholdlapsing
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.holdlapsing.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneOfTwo: its Telegram bot, which the fake Bot API does not know.
+- id: 998200 # fixture: IntegrationTgOneOfTwo
+  revision: 1
+  ingest_key: omik_test_integrationtgoneoftwo
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000000\",\"bot_id\":998200,\"username\":\"tgoneoftwo_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgoneoftwo-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgBothGranted: its Telegram bot, which the fake Bot API does not know.
+- id: 998210 # fixture: IntegrationTgBothGranted
+  revision: 1
+  ingest_key: omik_test_integrationtgbothgranted
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000000000\",\"bot_id\":998210,\"username\":\"tgbothgranted_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgbothgranted-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneDenied: its Telegram bot, which the fake Bot API does not know.
+- id: 998220 # fixture: IntegrationTgOneDenied
+  revision: 1
+  ingest_key: omik_test_integrationtgonedenied
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied00000000000000\",\"bot_id\":998220,\"username\":\"tgonedenied_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgonedenied-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor: its Telegram bot, which the fake Bot API does not know.
+- id: 998230 # fixture: IntegrationTgVisitor
+  revision: 1
+  ingest_key: omik_test_integrationtgvisitor
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor0000000000000\",\"bot_id\":998230,\"username\":\"tgvisitor_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgvisitor-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# TestInboxDraft's Test inbox (ADR 0058), the Integration its draft Broadcast is sent through (internal/api/external/broadcasts_test.go).
+- id: 1000000 # fixture: IntegrationTestInboxDraftInbox
+  revision: 1
+  ingest_key: omik_test_integrationtestinboxdraftinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation: the default email Integration of the Workspace (internal/jobs/automation_tracking_consent_test.go).
+- id: 1020000 # fixture: IntegrationTrackConsentAutomation
+  revision: 1
+  ingest_key: omik_test_integrationtrackconsentautomation
+  name: Mailpit (dev SMTP)
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020000
+  created_at: '{{daysAgo 170}}'
+  updated_at: '{{daysAgo 170}}'
+# TrackChannels: its Twilio account and its Telegram bot (internal/jobs/tracking_consent_channels_test.go), which the test adds to the fakes.
+- id: 1020001 # fixture: IntegrationTrackChannelsSms
+  revision: 1
+  ingest_key: omik_test_integrationtrackchannelssms
+  name: Track channels Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020001\",\"secret\":\"fixturetrackchannelstwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020002 # fixture: IntegrationTrackChannelsTelegram
+  revision: 1
+  ingest_key: omik_test_integrationtrackchannelstelegram
+  name: Track channels bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\",\"bot_id\":9602,\"username\":\"trackchannels_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-trackchannels-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled: its Twilio account (internal/domain/orchestration/removalcheck).
+- id: 1020003 # fixture: IntegrationTextScheduledSms
+  revision: 1
+  ingest_key: omik_test_integrationtextscheduledsms
+  name: Text scheduled Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020004\",\"secret\":\"fixturetextscheduledtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1020004
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

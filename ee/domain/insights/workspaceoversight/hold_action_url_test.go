@@ -23,6 +23,7 @@ const resolveURL = "https://account.sphericon.test/acme/resolve"
 // trySetHoldWithURL sets a hold that carries an action URL.
 func (h *harness) trySetHoldWithURL(t *testing.T, key, actionURL string) (*serviceapi.HoldSetResult, error) {
 	t.Helper()
+	// test writes: the hold set with an action URL is what its callers check: that setting it again changes nothing, and that a malformed URL is refused and stores nothing
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "review", Message: "Sending is paused for now.", ActionUrl: serviceapi.NewOptNilHoldActionUrl(serviceapi.HoldActionUrl(actionURL)),
 		ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
@@ -48,6 +49,7 @@ func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, cleared.Changed)
 
+	// test writes: the send is the operation under test: the suspension must still refuse it after the hold lifted
 	_, err = h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend)).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateFrozenReceiptID)), Destination: "still-held@example.com",
 	}, externalapi.EmailsSendParams{})
@@ -58,34 +60,38 @@ func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 
 func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t *testing.T) {
 	h := newHarness(t)
+	h.clock.Set(h.env.FixturesNow())
 	c, _ := h.staffSession(t)
-	h.setHoldWithURL(t, "a-with-link", resolveURL)
-	h.setHold(t, "b-without-link", time.Hour)
+	linked := testhelper.EID[serviceapi.EntityId](fixtures.HoldLinkedID)
 
-	console := h.acmeHolds(t, c)
+	console := h.holdsOf(t, c, fixtures.HoldLinkedID)
 	consoleKeys := lo.Map(console, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
-	require.Equal(t, []string{"a-with-link", "b-without-link"}, consoleKeys, "Acme's fixture holds have lapsed")
-	withLink := holdOfKey(t, console, "a-with-link")
-	withoutLink := holdOfKey(t, console, "b-without-link")
+	require.Equal(t, []string{fixtures.HoldLinkedWithLinkKey, fixtures.HoldLinkedWithoutLinkKey}, consoleKeys)
+	withLink := holdOfKey(t, console, fixtures.HoldLinkedWithLinkKey)
+	withoutLink := holdOfKey(t, console, fixtures.HoldLinkedWithoutLinkKey)
 	assert.Equal(t, resolveURL, withLink.ActionUrl.Value)
 	assert.True(t, withoutLink.ActionUrl.Null)
 
-	list, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
+	list, err := h.env.SiteActor(t, fixtures.HoldLinkedOwnerEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	acme, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool {
-		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	linkedWorkspace, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool {
+		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.HoldLinkedID)
 	})
 	require.True(t, found)
-	ownerKeys := lo.Map(acme.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
-	require.Equal(t, []string{"a-with-link", "b-without-link"}, ownerKeys)
-	ownerWithLink, _ := lo.Find(acme.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == "a-with-link" })
-	ownerWithoutLink, _ := lo.Find(acme.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == "b-without-link" })
+	ownerKeys := lo.Map(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
+	require.Equal(t, []string{fixtures.HoldLinkedWithLinkKey, fixtures.HoldLinkedWithoutLinkKey}, ownerKeys)
+	ownerWithLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithLinkKey })
+	ownerWithoutLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithoutLinkKey })
 	assert.Equal(t, resolveURL, ownerWithLink.ActionUrl.Value)
 	assert.True(t, ownerWithoutLink.ActionUrl.Null)
 
-	h.setHold(t, "a-with-link", time.Hour)
-	renewed := h.acmeHolds(t, c)
-	renewedWithLink := holdOfKey(t, renewed, "a-with-link")
+	// test writes: renewing the hold without its URL is the operation under test: it must remove the stored one
+	_, err = h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
+		ReasonCode: "review", Message: "Sending is paused for now.", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: linked, Key: fixtures.HoldLinkedWithLinkKey})
+	require.NoError(t, err)
+	renewed := h.holdsOf(t, c, fixtures.HoldLinkedID)
+	renewedWithLink := holdOfKey(t, renewed, fixtures.HoldLinkedWithLinkKey)
 	assert.True(t, renewedWithLink.ActionUrl.Null, "setting the hold again without a URL removes the stored one")
 }
 

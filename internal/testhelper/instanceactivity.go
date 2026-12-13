@@ -14,6 +14,7 @@ import (
 // Staff console client c.
 func SetActivityDestination(t *testing.T, c *staffapi.Client, workspaceID int64) {
 	t.Helper()
+	// test writes: the helper is the Staff selection of the activity destination that callers assert on
 	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{
 		WorkspaceId: EID[staffapi.EntityId](workspaceID),
 	})

@@ -29,3 +29,18 @@
   refilled_at: '{{daysAgo 1}}'
   integration_id: 985001
   workspace_id: 985000
+# BcThrottle's spent Integration and BcRelay's Slow1, limited to 1 per second, with their per-second bucket spent: three Transactional sends at 2030-03-04 10:00 UTC (internal/domain/orchestration/broadcasts delivery_test.go, whose clock stands there) left it three tokens short of full.
+- id: 995050 # fixture: ProviderLimiterBcThrottleSpent
+  integration_id: 995060
+  refilled_at: '2030-03-04 10:00:00'
+  second_tokens: -2
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995051 # fixture: ProviderLimiterBcRelaySlow1Spent
+  integration_id: 920003
+  refilled_at: '2030-03-04 10:00:00'
+  second_tokens: -2
+  workspace_id: 920000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

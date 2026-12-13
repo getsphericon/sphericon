@@ -2775,7 +2775,7 @@
   began_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-# Enrolling: Eli standing on the HTTP step `coupon` of AutomationEnrollingCoupon, about to call its hook (the HTTP response tests of the external API and MCP).
+# Enrolling: Eli standing on the hour's wait after the HTTP step `coupon` of AutomationEnrollingCoupon, which kept the hook's answer {"code":"X1"} (the HTTP response tests of the external API).
 - id: 974102 # fixture: AutomationRunEnrollingCouponCalling
   automation_id: 947401
   version_id: 947401
@@ -2784,7 +2784,36 @@
   workspace_id: 947400
   progress_state: active
   event_action: coupon.requested
-  current_step_id: '94730000-0000-4000-8000-000000000011'
+  current_step_id: '94730000-0000-4000-8000-000000000012'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 0}}'
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+# Enrolling: Eli on the wait after the HTTP step of AutomationEnrollingCouponArray, whose hook answered a JSON array, which the step cannot keep (the HTTP response tests of the external API).
+- id: 1000100 # fixture: AutomationRunEnrollingCouponArray
+  automation_id: 1000100
+  version_id: 1000100
+  contact_id: 947401
+  ordinal: 1
+  workspace_id: 947400
+  progress_state: active
+  event_action: coupon.array
+  current_step_id: '94730000-0000-4000-8000-000000001012'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 0}}'
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+# Enrolling: Eli on the wait after the HTTP step of AutomationEnrollingCouponInjected, whose hook answered with text addressed to an agent (the MCP enrollment test of the kept response).
+- id: 1000101 # fixture: AutomationRunEnrollingCouponInjected
+  automation_id: 1000101
+  version_id: 1000101
+  contact_id: 947401
+  ordinal: 1
+  workspace_id: 947400
+  progress_state: active
+  event_action: coupon.injected
+  current_step_id: '94730000-0000-4000-8000-000000002012'
+  resume_at: '{{hoursAhead 1}}'
   began_at: '{{hoursAgo 0}}'
   created_at: '{{hoursAgo 0}}'
   updated_at: '{{hoursAgo 0}}'
@@ -3510,6 +3539,531 @@
   progress_state: active
   current_step_id: '25c87cec-7274-585a-ace4-2a10156a61d5'
   event_action: jl_tg_hello
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# HTTP execution ignores an Enrollment that was exited: Bob's, on the first Step of the same version (stepexecution_http_test.go).
+- id: 995050 # fixture: AutomationRunHTTPExited
+  automation_id: 5580
+  version_id: 5580
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: exited
+  current_step_id: '01900000-0000-0000-0000-000000000001'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100
+  automation_id: 996100
+  version_id: 996100
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3304-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996101
+  automation_id: 996100
+  version_id: 996100
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3304-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996102
+  automation_id: 996100
+  version_id: 996100
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3304-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996103
+  automation_id: 996100
+  version_id: 996100
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3304-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996104
+  automation_id: 996101
+  version_id: 996101
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3305-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996105
+  automation_id: 996101
+  version_id: 996101
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3305-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996106
+  automation_id: 996101
+  version_id: 996101
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3305-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996107
+  automation_id: 996101
+  version_id: 996101
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3305-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996108
+  automation_id: 996102
+  version_id: 996102
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3306-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996109
+  automation_id: 996102
+  version_id: 996102
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3306-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996110
+  automation_id: 996103
+  version_id: 996103
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996111
+  automation_id: 996103
+  version_id: 996103
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996112
+  automation_id: 996103
+  version_id: 996103
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996113
+  automation_id: 996103
+  version_id: 996103
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996114
+  automation_id: 996104
+  version_id: 996104
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3308-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996115
+  automation_id: 996104
+  version_id: 996104
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3308-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996116
+  automation_id: 996104
+  version_id: 996105
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3308-a000-4000-8000-000000000002'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996117
+  automation_id: 996104
+  version_id: 996105
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3308-a000-4000-8000-000000000002'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996118
+  automation_id: 996105
+  version_id: 996106
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3309-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 240}}'
+  ended_at: '{{hoursAgo 240}}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 996119
+  automation_id: 996105
+  version_id: 996106
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3309-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 240}}'
+  ended_at: '{{hoursAgo 240}}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 996120
+  automation_id: 996105
+  version_id: 996106
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3309-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 240}}'
+  ended_at: '{{hoursAgo 240}}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 996121
+  automation_id: 996105
+  version_id: 996106
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3309-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 240}}'
+  ended_at: '{{hoursAgo 240}}'
+  created_at: '{{hoursAgo 240}}'
+  updated_at: '{{hoursAgo 240}}'
+- id: 996122
+  automation_id: 996106
+  version_id: 996107
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f330a-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996123
+  automation_id: 996106
+  version_id: 996107
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f330a-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996124
+  automation_id: 996107
+  version_id: 996108
+  contact_id: 996104
+  ordinal: 1
+  workspace_id: 996101
+  progress_state: 'completed'
+  current_step_id: '000f330b-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996125
+  automation_id: 996107
+  version_id: 996108
+  contact_id: 996105
+  ordinal: 1
+  workspace_id: 996101
+  progress_state: 'completed'
+  current_step_id: '000f330b-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 998000 # fixture: AutomationCapEmail1WelcomeRun
+  automation_id: 998000
+  version_id: 998000
+  contact_id: 998000
+  ordinal: 1
+  workspace_id: 998000
+  progress_state: completed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 998010 # fixture: AutomationCapEmail3WelcomeRun
+  automation_id: 998010
+  version_id: 998010
+  contact_id: 998010
+  ordinal: 1
+  workspace_id: 998010
+  progress_state: completed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+# QuahogHookExited: Quinn's Enrollment, exited on the HTTP step before its job ran.
+- id: 998300 # fixture: AutomationRunQuahogHookExited
+  automation_id: 998300
+  version_id: 998300
+  contact_id: 7650
+  ordinal: 1
+  workspace_id: 92
+  progress_state: exited
+  current_step_id: '01900000-0000-0000-0000-000000000001'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300
+  automation_id: 1000300
+  version_id: 1000300
+  contact_id: 996100
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000301
+  automation_id: 1000300
+  version_id: 1000300
+  contact_id: 996101
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000302
+  automation_id: 1000300
+  version_id: 1000300
+  contact_id: 996102
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000303
+  automation_id: 1000300
+  version_id: 1000300
+  contact_id: 996103
+  ordinal: 1
+  workspace_id: 996100
+  progress_state: 'completed'
+  current_step_id: '000f3307-a000-4000-8000-000000000001'
+  began_at: '{{hoursAgo 6}}'
+  ended_at: '{{hoursAgo 6}}'
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+# Enrollments of the job tests (internal/jobs) not yet stepped: Alice in the greeting copy, Bob in the single email copy, Alice in
+# the Automation that ends early, Leo (opted out of the Welcome series) in the Welcome series.
+- id: 1010000 # fixture: AutomationRunJobsGreetingStepsAlice
+  automation_id: 1010000
+  version_id: 1010000
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '773dd70f-bb4b-585e-9b46-5d520730b648'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010001 # fixture: AutomationRunJobsSingleEmailBob
+  automation_id: 1010001
+  version_id: 1010001
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010002 # fixture: AutomationRunJobsEndsEarlyAlice
+  automation_id: 5590
+  version_id: 5590
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: 'c2398f66-473f-4905-9f1a-6cbc18844b90'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1010003 # fixture: AutomationRunJobsWelcomeLeo
+  automation_id: 1010007
+  version_id: 1010004
+  contact_id: 128
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '8cdd0b49-43f8-527f-8de5-aa77c9a36138'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationJbSplitKept: Alice's Enrollment, begun on version 1, and Bob's, begun on version 2, both completed after the variant path.
+- id: 1010004 # fixture: AutomationRunJbSplitKeptAlice
+  automation_id: 1010002
+  version_id: 1010002
+  contact_id: 1
+  ordinal: 1
+  workspace_id: 1
+  progress_state: completed
+  began_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 1010005 # fixture: AutomationRunJbSplitKeptBob
+  automation_id: 1010002
+  version_id: 1010003
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: completed
+  began_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# AutomationRunTcSingleEmailTess: Tess on the email step of AutomationTcSingleEmail, not yet stepped
+# (internal/jobs/automation_tracking_consent_test.go).
+- id: 1020000 # fixture: AutomationRunTcSingleEmailTess
+  automation_id: 1020000
+  version_id: 1020000
+  contact_id: 1020000
+  ordinal: 1
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunTcSingleEmailTom: Tom, whose address recorded no consent, on the same step.
+- id: 1020001 # fixture: AutomationRunTcSingleEmailTom
+  automation_id: 1020000
+  version_id: 1020000
+  contact_id: 1020001
+  ordinal: 2
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'f01c9741-df06-5a0d-9e34-87e0650a86d3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# AutomationRunPgRecoveryPia: Pia on the first email of AutomationPgRecovery, begun an hour ago and not yet stepped.
+- id: 1020003 # fixture: AutomationRunPgRecoveryPia
+  automation_id: 1020001
+  version_id: 1020001
+  contact_id: 1020006
+  ordinal: 1
+  workspace_id: 1020002
+  progress_state: active
+  current_step_id: 'a5a7184a-a358-5884-bba4-52f54f15fcd6'
+  began_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# AutomationRunTcWaitFirstTom: Tom's Enrollment in AutomationTcWaitFirst, begun a day ago and standing on its wait, due
+# tomorrow (internal/jobs/automation_test.go: the wait's job run early, and run twice).
+- id: 1020004 # fixture: AutomationRunTcWaitFirstTom
+  automation_id: 1020002
+  version_id: 1020002
+  contact_id: 1020001
+  ordinal: 1
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
+  resume_at: '{{daysAhead 1}}'
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'

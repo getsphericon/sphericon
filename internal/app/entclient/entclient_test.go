@@ -259,7 +259,7 @@ func TestANoOpTakesNoPositionInTheFeed(t *testing.T) {
 	ctx := t.Context()
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	discard := func(tx *ent.Client) error {
-		// test writes: a discard repeated at the moment the Workspace holds taking no feed position is the subject
+		// test writes: the first discard takes a feed position (asserted) and its repeat at the moment the Workspace holds takes none
 		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
 	}
 	position := func() int64 {

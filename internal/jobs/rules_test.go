@@ -23,6 +23,7 @@ import (
 func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
+	// test writes: running the fixture Firing's Actions, as the Actions job does, is the engine step these tests exist to check: each asserts the Firing's outcome and the Tags, Webhooks or Enrollments the Actions leave
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
 	return env.Unscoped.RuleFiring.GetX(ctx, firingID)
 }
@@ -34,11 +35,13 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	// test writes: evaluating the Event, as the evaluation job does, is the engine step under test: the one Firing it writes is asserted and then run
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
 	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
 	require.NoError(t, err, "the Event fired one Rule")
 	require.Equal(t, []int64{firing}, fired)
+	// test writes: running the one Firing's Actions, as the Actions job does, is the engine step under test: the outcome each test asserts is what the Event's Rule did
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
 	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }
@@ -95,6 +98,7 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 
 	// RuleFiringDone is finished (its apply_tag succeeded) and Alice, its Contact, does not hold the Tag: a second
 	// run that applied the Action again would show it.
+	// test writes: running a finished Firing again is the operation under test: it must change nothing, the Tag not being applied twice
 	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, fixtures.RuleFiringDoneID)
 
 	require.NoError(t, err)
@@ -108,6 +112,7 @@ func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
+	// test writes: running the actions of a Firing that is gone is the operation under test: it must do nothing
 	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, 999999)
 
 	assert.NoError(t, err)

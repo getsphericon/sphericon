@@ -94,6 +94,7 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 	imports := testhelper.Module[*contactimports.Module](env)
 	imp, err := newFieldImport(t, env, membership.RoleOwner)
 	require.NoError(t, err)
+	// test writes: the key taken after the mapping was saved is the race under test: the run must refuse it
 	_, err = testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, acme, map[string]any{"visits": "many"})
 	require.NoError(t, err)
 

@@ -10,5 +10,6 @@ import (
 
 func TestTestwrites(t *testing.T) {
 	analysistest.Run(t, analysistest.TestData(), testwrites.Analyzer, "bad", "clean", "github.com/getsphericon/sphericon/internal/testhelper",
-		"github.com/getsphericon/sphericon/internal/jobs/modulewrites")
+		"github.com/getsphericon/sphericon/internal/jobs/modulewrites",
+		"github.com/getsphericon/sphericon/internal/domain/contacts/tags", "github.com/getsphericon/sphericon/internal/api/site")
 }

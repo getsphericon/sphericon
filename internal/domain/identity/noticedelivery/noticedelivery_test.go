@@ -139,6 +139,7 @@ const support = "support@sphericon.test"
 func TestASuspensionTellsTheOwners(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.SupportEmail = support }))
 
+	// test writes: the suspension is the operation under test: it must tell the Owners
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate above 0.3%"})
 	require.NoError(t, err)
 
@@ -160,6 +161,7 @@ func TestASuspensionNamesStaffForStaffAndCLI(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
+			// test writes: the suspension is the operation under test: it must name Staff or the CLI
 			_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: by, Reason: "abuse report"})
 			require.NoError(t, err)
 
@@ -196,14 +198,15 @@ func TestASuspensionNoticeNamesSystemOrSphericonStaffAsTheActor(t *testing.T) {
 	}
 }
 
-// A suspension lifted before its notice is handled tells nobody.
+// A suspension lifted before its notice is handled tells nobody. Fixture: Thawing, suspended by Staff,
+// which has an Owner to tell.
 func TestALiftedSuspensionTellsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
+	// test writes: the lift is the operation under test: it must tell nobody, and neither must the notice of the suspension it lifted, handled after it
+	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.ThawingID, suspension.CLI)
 	require.NoError(t, err)
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.AcmeID, suspension.CLI)
-	require.NoError(t, err)
+	publish(t, env, &events.WorkspaceSuspended{WorkspaceID: fixtures.ThawingID})
 
 	assert.Empty(t, env.SystemMail.Messages())
 }

@@ -147,6 +147,7 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 	_, credited := clicksStepRevenue(t, env)
 
+	// test writes: the withdrawal is the operation under test: a refusal must take the credit off its step
 	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
 		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.OutboundEmporiumAutomationClickDestination})
 	require.NoError(t, err)
@@ -166,6 +167,7 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 func TestAClickOfAWithdrawnMessageCreditsNoOrderAtAnyAge(t *testing.T) {
 	later := time.Now().Add(1000 * day)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
+	// test writes: the withdrawal is the operation under test: a click of a withdrawn message must credit no order
 	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.EmporiumID), trackingwithdrawal.Ungranted{
 		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
 	})
@@ -212,6 +214,7 @@ func TestTheWindowIsTheWorkspacesAndAChangeLaterMovesNoOrder(t *testing.T) {
 	first := placeOrder(t, env, fixtures.ContactClickerWindowChangeID, "C-1")
 
 	// The window change is the transition under test: an Order recorded before it keeps the credit it got.
+	// test writes: the settings change is the operation under test: it must move no recorded order
 	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), env.DB.Scoped(fixtures.EmporiumID), workspaces.SetRevenueSettingsInput{AttributionWindowDays: new(1)})
 	require.NoError(t, err)
 	second := placeOrder(t, env, fixtures.ContactClickerWindowChangeID, "C-2")

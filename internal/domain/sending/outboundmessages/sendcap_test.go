@@ -29,6 +29,7 @@ const sendCapBound = 10 * time.Minute
 // fixture Workspace it names.
 func capped(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay *int) {
 	t.Helper()
+	// test writes: the Send cap change is the operation under test of the callers: the sends must meet the new cap
 	_, err := testhelper.Module[*suspension.Suspender](env).SetSendCap(t.Context(), workspaceID, suspension.SetSendCapInput{By: suspension.System, SendCap: perDay})
 	require.NoError(t, err)
 }

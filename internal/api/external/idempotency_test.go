@@ -151,6 +151,7 @@ func TestARepeatWhileTheFirstRequestHoldsTheKeyAnswers409(t *testing.T) {
 
 	// The first request has claimed the key and is still running when the repeat arrives.
 	var repeat *httptest.ResponseRecorder
+	// test writes: the Run holds the key claimed while the repeat arrives, which the test asserts
 	_, err = keys.Run(t.Context(), env.DB.Scoped(fixtures.AcmeID), held, func(ctx context.Context) (idempotencykeys.Answer, bool) {
 		repeat = postContact(ctx, t, env, bearer, "busy-1", body)
 		return idempotencykeys.Answer{Status: http.StatusCreated}, false

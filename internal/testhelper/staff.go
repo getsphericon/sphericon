@@ -10,9 +10,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/kernel/emailaddress"
 )
 
 const staffBase = "http://local/staff"
@@ -47,8 +49,10 @@ func (env *TestEnv) StaffEnterpriseWithToken(t *testing.T, token string) *staffe
 func (env *TestEnv) StaffSignIn(t *testing.T, email, password string, code func() string) *http.Cookie {
 	t.Helper()
 	c := env.StaffAnonymous(t)
+	// test writes: the helper is the sign-in whose session cookie callers use and assert
 	challenge, err := c.StaffAuthLogin(t.Context(), &staffapi.StaffLoginInput{Email: email, Password: password})
 	require.NoError(t, err)
+	// test writes: the helper is the second sign-in step whose session cookie callers use and assert
 	session, err := c.StaffAuthSecondFactor(t.Context(), &staffapi.StaffSecondFactorInput{Challenge: challenge.Challenge, Code: code()})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(session.SetCookie)
@@ -70,6 +74,21 @@ func TOTPCode(tb testing.TB, secret string, at time.Time) string {
 func (env *TestEnv) StaffSession(t *testing.T, email, password, secret string, now func() time.Time) *http.Cookie {
 	t.Helper()
 	return env.StaffSignIn(t, email, password, func() string { return TOTPCode(t, secret, now()) })
+}
+
+// StaffSessionFor is the session cookie of the fixture Staff member with this email, signed by the
+// Instance's own issuer on its clock without a sign-in: a Staff session is a signed token stamped
+// with the member's id and session epoch, and no row holds it. Use it for a test that only needs a
+// signed-in member; StaffSession is the sign-in itself, for a test that asserts it.
+func (env *TestEnv) StaffSessionFor(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	address, err := emailaddress.Parse(email)
+	require.NoError(t, err)
+	member, err := env.DB.StaffMember.Query().Where(staffmember.Email(address)).Only(t.Context())
+	require.NoError(t, err)
+	cookie, err := Module[*staffmembers.Module](env).Sessions().Issue(member)
+	require.NoError(t, err)
+	return cookie
 }
 
 type staffCookieSource struct{ token string }

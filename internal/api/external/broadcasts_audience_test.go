@@ -160,6 +160,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 	t.Run("left out is chosen later", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
+		// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
 		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.OptEntityId{}))
 		require.NoError(t, err)
 		require.True(t, created.Response.SegmentId.IsNull())
@@ -180,6 +181,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
 
+		// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
 		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.NewOptEntityId(proSegment)))
 
 		require.NoError(t, err)

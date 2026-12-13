@@ -28,6 +28,7 @@ func (s *soukShop) chooseCurrency(code string) {
 	scoped := s.env.Bus.Act(s.env.DB.Scoped(fixtures.SoukID), events.Actor{Kind: events.ActorSystem})
 	read, err := m.Get(s.t.Context(), scoped)
 	require.NoError(s.t, err)
+	// test writes: the Reporting currency choice is the setting under test of the callers: the revenue follows it, the currency changing between two Events
 	_, err = m.SetRevenueSettings(s.t.Context(), scoped, workspaces.SetRevenueSettingsInput{Revision: new(read.Revision), ReportingCurrency: new(code)})
 	require.NoError(s.t, err)
 }
@@ -124,9 +125,9 @@ func TestARepeatOfTheSameOrderIdUnderAnotherEventMovesNothing(t *testing.T) {
 	assert.Equal(t, 1, got.Current.Orders)
 }
 
+// SoukEur has chosen EUR before its first Order.
 func TestAChosenCurrencyIsKeptWhateverTheFirstOrderIsIn(t *testing.T) {
-	s := newSoukShop(t)
-	s.chooseCurrency("EUR")
+	s := newSoukShopIn(t, fixtures.SoukEurID, fixtures.ContactSoukEurBuyerID)
 
 	s.send(1, orders.ActionCompleted, usd("A-1", 10.5))
 
@@ -193,12 +194,10 @@ func TestARefundHeldForAnOrderInYenIsReadInWholeYen(t *testing.T) {
 }
 
 // A Broadcast's revenue and its per-recipient amount are one aggregate over the Movements, after
-// one read of the Workspace.
+// one read of the Workspace: SoukUsd has chosen its Reporting currency.
 func TestCreditedToBroadcastsReadsTheWorkspaceAndTheMovementsOnce(t *testing.T) {
-	shop := newSoukShop(t)
-	shop.chooseCurrency("USD")
-	env := shop.env
-	s := env.DB.Scoped(fixtures.SoukID)
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.SoukUsdID)
 	var mu sync.Mutex
 	reads := map[string]int{}
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {

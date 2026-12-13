@@ -2082,18 +2082,6 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# DomWindowOpen: texts under an SMS window open all day and a cap of three a day; no test reads it now that the Sending window tests narrow nothing.
-- id: 950090 # fixture: DomWindowOpen
-  revision: 1
-  name: DomWindowOpen
-  collect_key: omck_test_domwindowopen_collect_key
-  postal_country: US
-  postal_line1: 100 Market Street
-  postal_locality: Springfield
-  postal_region: IL
-  postal_postal_code: '62701'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # DomWindow820: texts and mail under an SMS window of 8:00 to 20:00 (sendingwindow_test.go).
 - id: 950091 # fixture: DomWindow820
   revision: 1
@@ -3160,5 +3148,763 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcImportTen: a Workspace whose Owner's import of ten addresses is running, mapped to the email key and with no job queued for it (its
+# process died with the job), and an upload of the hour that never ran: the CSV import sweep tests of internal/jobs
+# (contact_import_sweep_test.go) start from it.
+- id: 991000 # fixture: JcImportTen
+  revision: 1
+  name: Jc import ten
+  collect_key: omck_test_jcimportten_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcImportBig: a Workspace whose Owner's import of 1500 addresses is running, mapped to the email key and with no job queued for it:
+# the sweep test of internal/jobs that resumes a run over several batches (contact_import_sweep_test.go) starts from it.
+- id: 991001 # fixture: JcImportBig
+  revision: 1
+  name: Jc import big
+  collect_key: omck_test_jcimportbig_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Windowed: an SMS Sending window of 8:00 to 20:00 and four Boston texters with a Confirmation, for the outside-window questions of the Site API (broadcasts_outside_window_test.go, broadcasts_schedule_local_test.go).
+- id: 992000 # fixture: Windowed
+  revision: 1
+  name: Windowed
+  collect_key: omck_test_windowed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestSendFrozen: a Workspace suspended by the system three days ago, with a draft email Broadcast, for the test send a suspended Workspace refuses (broadcasts_testsend_test.go).
+- id: 992010 # fixture: TestSendFrozen
+  revision: 1
+  name: TestSendFrozen
+  collect_key: omck_test_testsendfrozen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: abuse
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AuditProbe: one audit entry, a suspension by the Staff member 4242, for the test that a Staff id cannot be probed through the audit filters (audit_explicit_test.go).
+- id: 992020 # fixture: AuditProbe
+  revision: 1
+  name: AuditProbe
+  collect_key: omck_test_auditprobe_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: a Workspace whose RudderStack Event source and tracker hold anonymous Visitors, one anonymousId in both namespaces, each with an Event, plus an Event of no Visitor: TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform (internal/api/external contacts_erase_namespace_test.go), TestExportEventsNamesTheNamespaceOfTheVisitor (export_streams_test.go) and TestExportErasuresNamesTheNamespaceOfAnErasedVisitor (export_erasures_test.go).
+- id: 993000 # fixture: VisitorNamespaces
+  revision: 1
+  name: Visitor namespaces
+  collect_key: omck_test_visitornamespaces_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackOff: a Workspace whose Engagement tracking default is dont_track (ADR 0120). Alice refused tracking, Bob granted it, Liam recorded nothing; Nina and Noel have no email address. Read by the engagement tracking tests of internal/domain/contacts/engagementtracking and condition.
+- id: 995000 # fixture: TrackOff
+  revision: 1
+  name: Track off
+  collect_key: omck_test_trackoff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: a Workspace whose Contact Tess has a phone that refused tracking and whose Contact Lia is Bound to a Telegram chat that granted it: what an Erasure keeps and drops of them (internal/usecase/contacterasure tracking_test.go).
+- id: 995010 # fixture: TrackErasure
+  revision: 1
+  name: Track erasure
+  collect_key: omck_test_trackerasure_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ImportedConsent: a Workspace whose Contact Ann has an imported email Confirmation and Tess an imported SMS Confirmation, both given on 2026-03-01 09:30 UTC, and whose Cora has a confirmed phone (internal/domain/contacts/channelstop email_test.go).
+- id: 995020 # fixture: ImportedConsent
+  revision: 1
+  name: Imported consent
+  collect_key: omck_test_importedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: a Workspace whose consent facts carry the time the person acted, not the time their row was written (ADR 0154): Olga stopped Broadcasts on 2025-06-01 12:00 UTC, Conrad confirmed on 2025-03-01 09:30 UTC (email and sms), Ula stopped one Automation and then everything (internal/domain/contacts/eligibility states_test.go).
+- id: 995030 # fixture: TimedConsent
+  revision: 1
+  name: Timed consent
+  collect_key: omck_test_timedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InvitedOscar: a Workspace that holds a pending member Invitation of Oscar (internal/domain/identity/users verification_test.go), kept off Acme so Acme's invitations stay as they are.
+- id: 995040 # fixture: InvitedOscar
+  revision: 1
+  name: Invited Oscar
+  collect_key: omck_test_invitedoscar_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# internal/api/site (revenue_per_recipient_test.go), internal/api/external (broadcasts_revenue_test.go),
+# internal/mcpserver (broadcast_revenue_test.go) and internal/domain/contacts/orders (permessage_test.go).
+# Pennant has a Reporting currency (USD); PennantBare has no Order yet, so none.
+- id: 996000 # fixture: Pennant
+  revision: 1
+  name: 'Pennant'
+  collect_key: 'omck_test_pennant_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: PennantBare
+  revision: 1
+  name: 'Pennant bare'
+  collect_key: 'omck_test_pennantbare_collect_key'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the revenue of cart Automations' texts already sent, read by the revenue per recipient tests
+# of internal/api/site (automation_revenue_per_recipient_test.go, automation_step_revenue_per_recipient_test.go,
+# automation_cohort_revenue_test.go), internal/api/external (automations_revenue_test.go, automations_cohort_revenue_test.go)
+# and internal/mcpserver (automation_revenue_test.go, automation_cohort_revenue_test.go).
+# Cartwheel has a Reporting currency (USD); CartwheelBare has no Order yet, so none.
+- id: 996100 # fixture: Cartwheel
+  revision: 1
+  name: 'Cartwheel'
+  collect_key: 'omck_test_cartwheel_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: CartwheelBare
+  revision: 1
+  name: 'Cartwheel bare'
+  collect_key: 'omck_test_cartwheelbare_collect_key'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lumen: SMS and Telegram Broadcasts already sent to its texter and its chats, with the clicks and the Order some of them earned,
+# for the tracking withdrawal, erasure, consent and click tests of internal/jobs (tracking_withdrawal_test.go,
+# tracking_withdrawal_channels_test.go, tracking_erasure_test.go, tracking_consent_channels_test.go, order_credit_test.go,
+# telegram_clicks_test.go).
+# Its Reporting currency is USD, as its Orders are.
+- id: 996200 # fixture: Lumen
+  revision: 1
+  name: 'Lumen'
+  collect_key: 'omck_test_lumen_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: a sendable email stack under an email Frequency cap of 1 a day, with an Automation whose email goes to its Contacts (frequencycap_test.go and frequencycap_deferral_test.go (outboundmessages)).
+- id: 998000 # fixture: CapEmail1
+  revision: 1
+  name: CapEmail1
+  collect_key: omck_test_capemail1_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: a sendable email stack under an email Frequency cap of 3 a day, with an Automation whose email goes to its Contacts (frequencycap_test.go and frequencycap_deferral_test.go (outboundmessages)).
+- id: 998010 # fixture: CapEmail3
+  revision: 1
+  name: CapEmail3
+  collect_key: omck_test_capemail3_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# UsageLive: a Workspace with one live figure of the current Usage period, the second of the pages a
+# usage read lists after Inflight (workspaceoversight service_usage_test).
+- id: 998020 # fixture: UsageLive
+  revision: 1
+  name: UsageLive
+  collect_key: omck_test_usagelive_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenStaff: suspended by Staff for an abuse report, with a sendable email stack and no hold, so what a suspension refuses and keeps serving is read on it and lifting it resumes sending (workspaceoversight suspension_test).
+- id: 998030 # fixture: FrozenStaff
+  revision: 1
+  name: FrozenStaff
+  collect_key: omck_test_frozenstaff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLapsing: a sendable email stack under one Staff hold that lapses an hour after FixturesNow (workspaceoversight holds_test).
+- id: 998040 # fixture: HoldLapsing
+  revision: 1
+  name: HoldLapsing
+  collect_key: omck_test_holdlapsing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLinked: an Owner's Workspace under two active Staff holds, one with an action URL, for the console and the owner's list (workspaceoversight hold_action_url_test).
+- id: 998050 # fixture: HoldLinked
+  revision: 1
+  name: HoldLinked
+  collect_key: omck_test_holdlinked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveAnnRefused: Massive's three Contacts and their Events, with Ann's address refused tracking (condition unknown_engagement_test, branch_test).
+- id: 998060 # fixture: MassiveAnnRefused
+  revision: 1
+  name: MassiveAnnRefused
+  collect_key: omck_test_massiveannrefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveRefused: Massive's three Contacts and their Events, with Ann's and Bob's addresses refused tracking (condition unknown_engagement_test).
+- id: 998070 # fixture: MassiveRefused
+  revision: 1
+  name: MassiveRefused
+  collect_key: omck_test_massiverefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveCaraGranted: Massive's three Contacts and their Events, with Cara's address granted tracking (condition unknown_engagement_test).
+- id: 998080 # fixture: MassiveCaraGranted
+  revision: 1
+  name: MassiveCaraGranted
+  collect_key: omck_test_massivecaragranted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# KrustyRefused: Krusty's two texters, with Kim's phone refused tracking (condition unknown_engagement_test).
+- id: 998090 # fixture: KrustyRefused
+  revision: 1
+  name: KrustyRefused
+  collect_key: omck_test_krustyrefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneOfTwo: Duff's two Telegram chats of Tara and the one of Otis, with Tara's first chat granted tracking (condition tracking_test).
+- id: 998200 # fixture: TgOneOfTwo
+  revision: 1
+  name: TgOneOfTwo
+  collect_key: omck_test_tgoneoftwo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgBothGranted: Duff's Telegram chats, with both of Tara's granted tracking (condition tracking_test).
+- id: 998210 # fixture: TgBothGranted
+  revision: 1
+  name: TgBothGranted
+  collect_key: omck_test_tgbothgranted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneDenied: Duff's Telegram chats, with Tara's first granted and her second denied tracking (condition tracking_test, unknown_engagement_test).
+- id: 998220 # fixture: TgOneDenied
+  revision: 1
+  name: TgOneDenied
+  collect_key: omck_test_tgonedenied_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSplit: four Contacts on the email consent condition: Alice's address refused tracking, Bob's granted, Liam's with nothing recorded and a Contact with no email (condition tracking_test).
+- id: 998120 # fixture: TrackSplit
+  revision: 1
+  name: TrackSplit
+  collect_key: omck_test_tracksplit_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone the test records refused in another form of the number, and Sam with a phone of its own (condition tracking_test).
+- id: 998130 # fixture: TrackSms
+  revision: 1
+  name: TrackSms
+  collect_key: omck_test_tracksms_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor: Liam's own Telegram chat and a chat of Emma's Visitor, both refused tracking: the Visitor's chat reaches no Contact (condition tracking_test).
+- id: 998230 # fixture: TgVisitor
+  revision: 1
+  name: TgVisitor
+  collect_key: omck_test_tgvisitor_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft: a draft email Broadcast sent through the Workspace's Test inbox, for the external Test send that is captured there (internal/api/external/broadcasts_test.go).
+- id: 1000000 # fixture: TestInboxDraft
+  revision: 1
+  name: TestInboxDraft
+  collect_key: omck_test_testinboxdraft_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ExportMember: a Workspace whose member's Agent connection holds the export and suppression scopes beyond a member's Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
+- id: 1000010 # fixture: ExportMember
+  revision: 1
+  name: ExportMember
+  collect_key: omck_test_exportmember_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ReaderMail
+  revision: 1
+  name: ReaderMail
+  collect_key: omck_test_readermail_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: MailMix
+  revision: 1
+  name: MailMix
+  collect_key: omck_test_mailmix_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: MailUntracked
+  revision: 1
+  name: MailUntracked
+  collect_key: omck_test_mailuntracked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500 # fixture: SegOrdersCancelled
+  revision: 1
+  name: SegOrdersCancelled
+  collect_key: omck_test_segorderscancelled_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520 # fixture: SegOrdersLapsed
+  revision: 1
+  name: SegOrdersLapsed
+  collect_key: omck_test_segorderslapsed_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540 # fixture: SegOrdersRefundedEuro
+  revision: 1
+  name: SegOrdersRefundedEuro
+  collect_key: omck_test_segordersrefundedeuro_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560 # fixture: SegOrdersRecorded
+  revision: 1
+  name: SegOrdersRecorded
+  collect_key: omck_test_segordersrecorded_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580 # fixture: SegOrdersStored
+  revision: 1
+  name: SegOrdersStored
+  collect_key: omck_test_segordersstored_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600 # fixture: SegOrdersRevenue
+  revision: 1
+  name: SegOrdersRevenue
+  collect_key: omck_test_segordersrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620 # fixture: SegOrdersCurrencies
+  revision: 1
+  name: SegOrdersCurrencies
+  collect_key: omck_test_segorderscurrencies_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640 # fixture: SegOrdersLateRefund
+  revision: 1
+  name: SegOrdersLateRefund
+  collect_key: omck_test_segorderslaterefund_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660 # fixture: SegOrdersCurrencySwitch
+  revision: 1
+  name: SegOrdersCurrencySwitch
+  collect_key: omck_test_segorderscurrencyswitch_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680 # fixture: SegLinesSku
+  revision: 1
+  name: SegLinesSku
+  collect_key: omck_test_seglinessku_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700 # fixture: SegLinesAttrs
+  revision: 1
+  name: SegLinesAttrs
+  collect_key: omck_test_seglinesattrs_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720 # fixture: SegLinesNone
+  revision: 1
+  name: SegLinesNone
+  collect_key: omck_test_seglinesnone_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740 # fixture: SegLinesRevenue
+  revision: 1
+  name: SegLinesRevenue
+  collect_key: omck_test_seglinesrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760 # fixture: SegLinesLast
+  revision: 1
+  name: SegLinesLast
+  collect_key: omck_test_seglineslast_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reachback: a Workspace of its own for the reach-back batch tests (internal/domain/orchestration/reachbackunchecked): one
+# Broadcast email to click@reachback.test, which the Contact opened and clicked, its click stamped on the message.
+- id: 1010000 # fixture: Reachback
+  revision: 1
+  name: Reachback
+  collect_key: omck_test_reachback_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenByDetector: a Workspace the abuse detector froze, as it leaves one (ee/domain/insights/workspaceoversight/abuse_test.go):
+# suspended by the system, with a Transactional email template and an emails:send token whose send it refuses.
+- id: 1010001 # fixture: FrozenByDetector
+  revision: 1
+  name: Frozen by detector
+  collect_key: omck_test_frozenbydetector_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackConsentAutomation: a Workspace of its own for the Automation email to an address that refused tracking
+# (internal/jobs/automation_tracking_consent_test.go): an email Integration, one Contact standing on the email
+# step of a single-email Automation, and the refusal recorded for the Contact's address.
+- id: 1020000 # fixture: TrackConsentAutomation
+  revision: 1
+  name: Track consent automation
+  collect_key: omck_test_trackconsentautomation_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackChannels: a Workspace of its own for the SMS and Telegram Broadcasts to Destinations that refused or agreed to
+# tracking (internal/jobs/tracking_consent_channels_test.go): a Twilio account and a bot, each with the Contacts of its
+# Segments and the consent a Destination recorded.
+- id: 1020001 # fixture: TrackChannels
+  revision: 1
+  name: Track channels
+  collect_key: omck_test_trackchannels_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# PayGoal: a Workspace of its own for the Enrollment a payment_succeeded goal Event ends before its next step
+# (internal/jobs/automation_test.go): a payment recovery Automation and Pia, standing on its first email.
+- id: 1020002 # fixture: PayGoal
+  revision: 1
+  name: Pay goal
+  collect_key: omck_test_paygoal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TypedTraits: a Workspace of its own for the Identify that repeats traits of every type
+# (internal/usecase/visitoridentification): the five Custom fields the traits are defined as, no Contact.
+- id: 1020003 # fixture: TypedTraits
+  revision: 1
+  name: Typed traits
+  collect_key: omck_test_typedtraits_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TextScheduled: a Workspace of its own for the check that a text still to send holds no postal address
+# (internal/domain/orchestration/removalcheck): its one Broadcast is an SMS scheduled for three days ahead.
+- id: 1020004 # fixture: TextScheduled
+  revision: 1
+  name: Text scheduled
+  collect_key: omck_test_textscheduled_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SoukEur and SoukUsd: Workspaces of their own for the revenue reads that begin with a Reporting currency chosen
+# (internal/domain/contacts/orders/revenue_test.go): Souk with its currency set, and a buyer of its own (SoukEur only).
+- id: 1020005 # fixture: SoukEur
+  revision: 1
+  name: Souk EUR
+  collect_key: omck_test_soukeur_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: EUR
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1020006 # fixture: SoukUsd
+  revision: 1
+  name: Souk USD
+  collect_key: omck_test_soukusd_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  attribution_window_days: 7
+  reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

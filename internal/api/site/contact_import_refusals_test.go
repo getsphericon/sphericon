@@ -227,11 +227,16 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 		}}
 	}
 
+	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
 	_, suppressing := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleMember})
+	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
 	_, smsBroadcasts := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalBroadcasts, channels.SMS), Role: membership.RoleOwner})
+	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
 	_, optingOut := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalEverything, channels.Email), Role: membership.RoleMember})
+	// test writes: the saved mapping is the operation under test: it is refused or accepted by the role's permissions
 	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: membership.RoleOwner})
 	require.NoError(t, err)
+	// test writes: the run is the operation under test: a Member's run of a mapping that records suppressions is refused
 	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), membership.RoleMember)
 
 	lacking := memberships.Require(membership.RoleMember, memberships.PermSuppressionsManage)
@@ -266,10 +271,12 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
+	// test writes: the recorder is the unsubscribe path under test: it records the imported unsubscribe at its time
 	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), func() time.Time { return left }).
 		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
+	// test writes: the confirmation is the step of the scenario that orders the imported unsubscribe by its time
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
 		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -302,6 +309,7 @@ func TestAnImportedConsentIsAnImportedConfirmationThatLiftsNothing(t *testing.T)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the unsubscribe is the path under test: an imported consent confirmation lifts nothing
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)

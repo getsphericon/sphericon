@@ -16,6 +16,7 @@ import (
 // does in the console: the request after it reads the lower Role.
 func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	t.Helper()
+	// test writes: the helper is the Owner's demotion of Vehement's admin, whose effect on the admin's next request every caller compares with the request before it
 	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
 		siteapi.SiteMembershipsUpdateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.VehementID), ID: EID[siteapi.EntityId](fixtures.VehementAdminMembershipID)})
@@ -32,6 +33,7 @@ func (env *TestEnv) ListContactsWith(t *testing.T, bearer string) error {
 // IdentifyVisitor identifies Acme's Visitor by the email through the tracker's collect key.
 func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 	t.Helper()
+	// test writes: the helper is the claimed (public key) Identify, whose result for the Visitor's chat, binding or stitched activity every caller asserts
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorId: visitorID, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})

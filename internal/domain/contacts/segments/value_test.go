@@ -24,6 +24,7 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	acting := env.Bus.Act(env.DB.Scoped(fixtures.DomSpellingID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
+	// test writes: the update that respells the condition is the operation under test: it must change nothing
 	saved, err := save.Update(ctx, acting, fixtures.SegmentSpellingVipsID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentSpellingVipsID)), Condition: patch.Set(testhelper.SegmentCondition(t,
 		`{ "entries": [ { "operator": "has",  "name": "vip", "kind": "tag" } ], "combinator": "and", "kind": "group" }`))})
 	require.NoError(t, err)
