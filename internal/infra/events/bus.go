@@ -2,17 +2,15 @@ package events
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"sync"
 	"time"
 
-	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
 	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
@@ -23,13 +21,11 @@ type Publisher interface {
 	Publish(_ context.Context, ev DomainEvent) error
 }
 
-// Bus is the producer-side entry point. It owns the database pool and opens a transaction per
+// Bus is the producer-side entry point. It opens a transaction of the application's client per
 // WithinTx call that carries the ent writes, the Event rows and the event jobs.
 type Bus struct {
-	db    *sql.DB
-	hooks []ent.Hook
-	// inters are the interceptors of every transaction client (Intercept).
-	inters []ent.Interceptor
+	// client is the application's client, whose transactions are the application's (db.Tx).
+	client *ent.Client
 	jobs   JobQueue
 	// consumers are the consumers every Publish inserts jobs for (UseConsumers).
 	consumers   []Consumer
@@ -37,35 +33,15 @@ type Bus struct {
 	// stored run for every Event newly stored, once its transaction committed (OnStored).
 	stored []func(context.Context, DomainEvent)
 
-	// newTxClient builds the ent client bound to a transaction, with the hooks every such client
-	// carries (the wiring's internal/app/entclient, Clients.NewTx).
-	newTxClient func(dialect.Driver) *ent.Client
 	// now is the Instance clock an envelope is stamped by.
 	now func() time.Time
 }
 
-// New builds a Bus over the application's database pool. newTxClient builds the ent client of
-// each transaction the bus opens; the wiring passes the one that carries the application's hooks.
-// now is the Instance clock (app.Clock) that dates an envelope: when it is recorded, and when it
-// occurred unless the event says.
-func New(pool *sql.DB, newTxClient func(dialect.Driver) *ent.Client, now func() time.Time) *Bus {
-	return &Bus{db: pool, newTxClient: newTxClient, now: now}
-}
-
-// Use registers ent hooks on the transaction client of every later WithinTx, the way
-// Client.Use does for a long-lived client: for a test that injects a fault into a transaction
-// the bus opens itself. The application's hooks are not registered here: the client newTxClient
-// builds carries them (internal/app/entclient). Register before the bus is shared with
-// concurrent callers.
-func (b *Bus) Use(hooks ...ent.Hook) {
-	b.hooks = append(b.hooks, hooks...)
-}
-
-// Intercept registers ent query interceptors on the transaction client of every later WithinTx, as
-// Use does hooks: for a test that injects a fault into a read of a transaction the bus opens itself.
-// Register before the bus is shared with concurrent callers.
-func (b *Bus) Intercept(inters ...ent.Interceptor) {
-	b.inters = append(b.inters, inters...)
+// New builds a Bus over the application's client (internal/app/entclient), whose transactions
+// carry its hooks. now is the Instance clock (app.Clock) that dates an envelope: when it is
+// recorded, and when it occurred unless the event says.
+func New(client *ent.Client, now func() time.Time) *Bus {
+	return &Bus{client: client, now: now}
 }
 
 // OnStored registers what runs for every Event newly stored, once the transaction that stored
@@ -80,7 +56,7 @@ func (b *Bus) OnStored(fs ...func(context.Context, DomainEvent)) {
 // that transaction, and so is the Publisher: what an event published via pub writes, its Event
 // row and its consumers' jobs, joins the transaction. The tx commits iff fn returns nil, so state
 // and events commit (or roll back) together. Right before it commits, the transaction runs the
-// work its writes registered with ent.Client.BeforeCommit, and a failure of it rolls it back.
+// work its writes registered with db.Tx.BeforeCommit, and a failure of it rolls it back.
 //
 // In tests this rides go-txdb's savepoint nesting, so the commit here is a
 // RELEASE SAVEPOINT contained by the per-test rollback.
@@ -99,149 +75,67 @@ func (b *Bus) Publish(ctx context.Context, ev DomainEvent) error {
 // within is WithinTx over the concrete transaction publisher, which also implements
 // QueuePurger (see WithinScopedPurgeTx).
 func (b *Bus) within(ctx context.Context, fn func(tx *ent.Client, pub *txPublisher) error) (err error) {
-	sqlTx, err := b.db.BeginTx(ctx, nil)
+	tx, err := b.client.Tx(ctx)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
 	}
 	defer func() {
 		if p := recover(); p != nil {
-			_ = sqlTx.Rollback()
+			_ = tx.Rollback()
 			panic(p)
 		}
 	}()
-
-	// ent client bound to the *sql.Tx the event jobs are inserted on.
-	drv := newTxDriver(sqlTx)
-	txClient := b.newTxClient(drv)
-	txClient.Use(b.hooks...)
-	txClient.Intercept(b.inters...)
-
-	pub := &txPublisher{bus: b, tx: sqlTx, client: txClient}
-	drv.pub = pub
+	appTx, ok := tx.Underlying().(*db.Tx)
+	if !ok {
+		_ = tx.Rollback()
+		return errors.New("events: the bus's client runs over another driver than the application's (db.Driver)")
+	}
+	txClient := tx.Client()
+	pub := &txPublisher{bus: b, tx: appTx, client: txClient}
+	appTx.Bind(b, pub)
+	tx.OnCommit(pub.afterCommit)
 	err = fn(txClient, pub)
 	if err == nil {
 		err = pub.failed
 	}
-	if err == nil {
-		err = drv.runPreCommit(ctx)
-	}
 	if err != nil {
-		_ = sqlTx.Rollback()
+		_ = tx.Rollback()
 		return err
 	}
-	if err := sqlTx.Commit(); err != nil {
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit tx: %w", err)
-	}
-	for _, f := range pub.committed {
-		f()
 	}
 	return nil
 }
 
-// newTxDriver builds an ent driver that runs on an already-open *sql.Tx. ent's
-// default driver opens a real nested transaction for multi-statement mutations
-// (UpdateNode etc.) by calling BeginTx on the underlying *sql.DB — which panics
-// when the connection is a *sql.Tx. This driver instead returns a no-op nested
-// transaction that reuses the same tx; the real commit/rollback is owned by
-// Bus.WithinTx, which rolls the whole tx back on any error. (Canonical ent
-// "bring-your-own-transaction" pattern.)
-func newTxDriver(tx *sql.Tx) *txDriver {
-	return &txDriver{conn: entsql.Conn{ExecQuerier: tx}}
-}
-
-type txDriver struct {
-	conn entsql.Conn
-
-	mu sync.Mutex
-	// preCommit is the work registered by BeforeCommit, in order, and byKey the same work by key.
-	preCommit []ent.PreCommit
-	byKey     map[any]ent.PreCommit
-	// pub is the publisher of the transaction, which PublishIn and EnqueueIn recover from a client
-	// bound to it.
-	pub *txPublisher
-}
-
-// BeforeCommit registers what mk makes to run right before the transaction commits, unless work
-// is registered under key already, and returns the work under key (ent.PreCommitter).
-func (d *txDriver) BeforeCommit(key any, mk func() ent.PreCommit) ent.PreCommit {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if w, ok := d.byKey[key]; ok {
-		return w
-	}
-	if d.byKey == nil {
-		d.byKey = map[any]ent.PreCommit{}
-	}
-	w := mk()
-	d.byKey[key] = w
-	d.preCommit = append(d.preCommit, w)
-	return w
-}
-
-// runPreCommit runs the registered work in order, including what the work itself registers; the
-// first error stops it and the transaction rolls back.
-func (d *txDriver) runPreCommit(ctx context.Context) error {
-	for i := 0; ; i++ {
-		d.mu.Lock()
-		if i >= len(d.preCommit) {
-			d.mu.Unlock()
-			return nil
-		}
-		w := d.preCommit[i]
-		d.mu.Unlock()
-		if err := w.Run(ctx); err != nil {
-			return fmt.Errorf("before commit: %w", err)
-		}
-	}
-}
-
-func (d *txDriver) Exec(ctx context.Context, query string, args, v any) error {
-	return d.conn.Exec(ctx, query, args, v)
-}
-func (d *txDriver) Query(ctx context.Context, query string, args, v any) error {
-	return d.conn.Query(ctx, query, args, v)
-}
-
-// ExecContext lets the client's raw ExecContext (ent's sql/execquery) run on the
-// transaction, as internal/domain/identity/workspacefeed needs.
-func (d *txDriver) ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error) {
-	// raw sql: forwards the caller's statement to the transaction unchanged; it adds none of its own.
-	return d.conn.ExecContext(ctx, query, args...)
-}
-func (d *txDriver) Tx(context.Context) (dialect.Tx, error) { return nopTx{d.conn}, nil }
-func (d *txDriver) BeginTx(context.Context, *entsql.TxOptions) (dialect.Tx, error) {
-	return nopTx{d.conn}, nil
-}
-
-// TxBound marks the driver as bound to the bus's transaction (ent.TxBound), so a write that may be
-// refused runs under a savepoint of it (ent.Client.Savepoint, ADR 0106).
-func (*txDriver) TxBound() {}
-
-func (*txDriver) Close() error    { return nil }
-func (*txDriver) Dialect() string { return dialect.Postgres }
-
-// nopTx is a transaction that reuses the borrowed connection; commit/rollback
-// are no-ops because Bus.WithinTx owns the real transaction boundary.
-type nopTx struct {
-	entsql.Conn
-}
-
-func (nopTx) Commit() error   { return nil }
-func (nopTx) Rollback() error { return nil }
-
-// txPublisher stamps a DomainEvent's Envelope and writes what publishing it means, all on tx,
-// with the consumers, subscribers, job queue and clock of its bus.
+// txPublisher stamps a DomainEvent's Envelope and writes what publishing it means, all in one
+// transaction, with the consumers, subscribers, job queue and clock of its bus.
 type txPublisher struct {
 	bus *Bus
-	tx  *sql.Tx
+	// tx is the application's transaction, on whose *sql.Tx River inserts and deletes jobs.
+	tx *db.Tx
 	// client is the ent client bound to tx, which the Event rows are written with.
 	client *ent.Client
 	failed error
-	// committed runs once tx has committed, in order.
+	// committed runs once the transaction has committed, in order (afterCommit).
 	committed []func()
 	// purging marks the transaction of an Erasure (WithinScopedPurgeTx), the one PurgeJobsIn
 	// purges in.
 	purging bool
+}
+
+// afterCommit is the transaction's commit hook (ent.Tx.OnCommit): once the commit succeeded, it
+// runs what the transaction registered to run after it.
+func (p *txPublisher) afterCommit(next ent.Committer) ent.Committer {
+	return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
+		if err := next.Commit(ctx, tx); err != nil {
+			return err
+		}
+		for _, f := range p.committed {
+			f()
+		}
+		return nil
+	})
 }
 
 // Publish claims an external identity, writes the optional Event row, runs mandatory reactions

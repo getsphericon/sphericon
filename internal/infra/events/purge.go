@@ -125,7 +125,7 @@ func (p *txPublisher) deleteJobs(ctx context.Context, params *river.JobDeleteMan
 	}
 	params = params.First(purgeBatch)
 	_, err := drain.Batches(purgeBatch, func() (int, error) {
-		res, err := p.bus.jobs.JobDeleteManyTx(ctx, p.tx, params)
+		res, err := p.bus.jobs.JobDeleteManyTx(ctx, p.tx.SQL(), params)
 		if err != nil {
 			return 0, err
 		}

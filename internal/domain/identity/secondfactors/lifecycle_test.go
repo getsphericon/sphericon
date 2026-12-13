@@ -89,7 +89,6 @@ func (r factorRace) pause(t *testing.T, matches func(ent.Mutation) bool) (paused
 		})
 	}
 	r.client.Use(hook)
-	r.bus.Use(hook)
 	return ready, release
 }
 

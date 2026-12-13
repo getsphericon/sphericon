@@ -114,7 +114,7 @@ var restoreWrite = hook.And(hook.HasOp(ent.OpUpdate), hook.HasClearedFields(work
 func TestARestoreThatLosesItsCompareAndSwapIsRefused(t *testing.T) {
 	env := restoreEnv(t)
 	deletedAgo(t, env, time.Hour)
-	env.Bus.Use(hook.If(erasedJustBefore, restoreWrite))
+	env.DB.Use(hook.If(erasedJustBefore, restoreWrite))
 
 	_, err := restore(t, env)
 

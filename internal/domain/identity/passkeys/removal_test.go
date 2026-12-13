@@ -29,7 +29,7 @@ import (
 // removal moved it, fails as stale.
 func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 	r := newRace(t)
-	ready, release := pauseFirst(t, r.bus, bumpsEpoch)
+	ready, release := pauseFirst(t, r.client, bumpsEpoch)
 	removed := make(chan error, 1)
 	go func() {
 		pat := r.client.User.GetX(t.Context(), fixtures.PasskeyPatID)
@@ -60,7 +60,7 @@ func TestARemovalAndAResetOfOneUserQueueOnTheUserRow(t *testing.T) {
 // the first gone and is refused.
 func TestTwoRemovalsCannotTakeAPasswordlessUsersLastTwoPasskeys(t *testing.T) {
 	r := newRace(t)
-	ready, release := pauseFirst(t, r.bus, deletesPasskey)
+	ready, release := pauseFirst(t, r.client, deletesPasskey)
 	remove := func(id int64) error {
 		rue := r.client.User.GetX(t.Context(), fixtures.PasskeyPairRueID)
 		_, err := r.keys.Remove(t.Context(), rue, passkeys.RemoveInput{ID: id, Proof: users.IdentityProof{PasskeyCheckAt: time.Now()}})
@@ -104,15 +104,15 @@ func newRace(t *testing.T) race {
 	return race{env: env, db: env.SQLDB, client: env.DB, bus: env.Bus, keys: keys, factors: factors}
 }
 
-// pauseFirst holds the first write of the bus's transactions that matches selects, before it
-// reaches the database, until unblock.
-func pauseFirst(t *testing.T, bus *events.Bus, matches func(ent.Mutation) bool) (paused <-chan struct{}, unblock func()) {
+// pauseFirst holds the first write of the client's that matches selects, before it reaches the
+// database, until unblock.
+func pauseFirst(t *testing.T, client *ent.Client, matches func(ent.Mutation) bool) (paused <-chan struct{}, unblock func()) {
 	t.Helper()
 	ready, resume := make(chan struct{}, 1), make(chan struct{})
 	release := sync.OnceFunc(func() { close(resume) })
 	t.Cleanup(release)
 	var fired atomic.Bool
-	bus.Use(func(next ent.Mutator) ent.Mutator {
+	client.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, mutation ent.Mutation) (ent.Value, error) {
 			if matches(mutation) && fired.CompareAndSwap(false, true) {
 				ready <- struct{}{}

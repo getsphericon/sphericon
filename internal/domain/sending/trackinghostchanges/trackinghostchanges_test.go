@@ -122,3 +122,25 @@ func TestServingSelectsVerifiedHostsInAnyRole(t *testing.T) {
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainReplacementID))
 	assert.NotContains(t, ids, int64(fixtures.TrackingDomainClaimID))
 }
+
+// A change to a host is logged in whatever transaction it runs in, not only the bus's: the change
+// and its log row commit together.
+func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
+	client := testhelper.Setup(t).DB
+	ctx := t.Context()
+	host := client.TrackingDomain.GetX(ctx, fixtures.TrackingDomainServingID).Host
+	logged := func() int {
+		return client.TrackingHostChange.Query().Where(trackinghostchange.Host(host)).CountX(ctx)
+	}
+	before := logged()
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+
+	err = tx.TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetState(trackingdomain.StatePending).Exec(ctx)
+	require.NoError(t, err)
+	err = tx.Commit()
+	require.NoError(t, err)
+
+	after := logged()
+	assert.Equal(t, before+1, after)
+}

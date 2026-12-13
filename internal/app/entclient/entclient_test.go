@@ -3,13 +3,9 @@ package entclient_test
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 	"testing"
 	"time"
 
-	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
-	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -195,23 +190,17 @@ func TestANoOpOverAStaleRevisionIsRefused(t *testing.T) {
 	assert.True(t, ent.IsNotFound(err), "%v", err)
 }
 
-// A write that changes something is the one statement: it is not preceded by a read of the row,
-// since the UPDATE itself is conditioned on changing it.
+// A write that changes something reads nothing first: the UPDATE itself is conditioned on changing
+// the row, so no query of the row precedes it.
 func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	var statements []string
-	// A client with the application's hooks over a driver that logs each statement.
-	client := entclient.Core.NewTx(dialect.DebugWithContext(entsql.OpenDB(dialect.Postgres, env.SQLDB), func(_ context.Context, v ...any) {
-		if _, query, ok := strings.Cut(fmt.Sprint(v...), "query="); ok {
-			statements = append(statements, query)
-		}
-	}))
+	queries := testhelper.CountQueries(env)
 
-	client.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
+	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
 
-	require.NotEmpty(t, statements)
-	assert.True(t, strings.HasPrefix(statements[0], "UPDATE"), "the first statement is the write: %s", statements[0])
+	read := queries.Load()
+	assert.Zero(t, read)
 }
 
 // The condition is the update's own: a write of several columns, each of which another row holds

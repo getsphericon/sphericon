@@ -29,7 +29,7 @@ var errTagTaken = errors.New("tag taken")
 var tags = db.Declare(db.Refusal(tagName, errTagTaken))
 
 func newBus(sqlDB *sql.DB) *events.Bus {
-	return events.New(sqlDB, func(d dialect.Driver) *ent.Client { return ent.NewClient(ent.Driver(d)) }, time.Now)
+	return events.New(ent.NewClient(ent.Driver(db.NewDriver(sqlDB))), time.Now)
 }
 
 func poolClient(sqlDB *sql.DB) *ent.Client {

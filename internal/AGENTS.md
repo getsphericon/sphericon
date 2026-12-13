@@ -102,14 +102,14 @@ the person in the files and fails if one is left.
 The `testwrites` analyzer reads the harness as it reads tests: a helper that creates a row names
 why no fixture can hold it, with the same `// test writes:` comment.
 
-**`env.DB` refuses a change a hook records outside a transaction, as production's plain client
-does.** It carries the Guards of `internal/domain/identity/workspacefeed`,
+**`env.DB` refuses a change a hook records outside a transaction, as production's client does.**
+It carries the Hooks of `internal/domain/identity/workspacefeed`,
 `internal/domain/identity/usertombstones`, `internal/domain/sending/trackinghostchanges` and, with
-the `staff` license, `ee/domain/insights/usages` (`internal/app/entclient` builds every client, the
-harness's through the application's own `entclient.Clients`), and only the bus's transaction client
-runs their Hooks, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
+the `staff` license, `ee/domain/insights/usages` (`internal/app/entclient` builds the client, the
+harness's through the application's own `entclient.Clients`), which record a change only inside a
+transaction, so a module that writes a Workspace's deletion, an owner change, a User, a Consent
 record, the mailings mark, a Tracking host, or a Contact's creation with an email, its email or its
-removal outside `events.Bus.WithinTx` fails its tests. A test's own write of such a row (setup that
+removal outside a transaction fails its tests. A test's own write of such a row (setup that
 marks a Workspace deleted, changes a User's address or deletes a Contact, or the write a test of a
 Hook makes) goes through `env.Feed(t, func(tx *ent.Client) error)`, which makes it as production
 does, in a transaction of the bus whose Hooks run and whose work before the commit runs;

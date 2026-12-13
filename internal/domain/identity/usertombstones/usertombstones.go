@@ -8,11 +8,10 @@
 // tombstones in the order of that position (ee/domain/insights/workspaceoversight), so what a caller saved as its cursor
 // always names a place in the order of changes.
 //
-// Two ent hooks keep it so no write path can forget it, the same pair as internal/domain/identity/workspacefeed.
-// Hook runs on every transaction client (the event bus's): the change and its position commit
-// together, in the order the positions were taken. Guard runs on the plain client
-// (internal/app/entclient) and refuses a change to the feed outside a transaction, where the position
-// would be a separate statement that a crash loses and a concurrent change commits out of
+// An ent hook keeps it so no write path can forget it, as in internal/domain/identity/workspacefeed
+// (Hook, on the application's client: internal/app/entclient). In a transaction, the change and
+// its position commit together, in the order the positions were taken. Outside one it refuses the
+// change to the feed, where the position would be a separate statement that a crash loses and a concurrent change commits out of
 // order: every Consent record, whatever its item, is written in a transaction, so a writer that
 // forgets it is refused before it looks at any row. The hook reads Consent records and Sign-up
 // items to find the Users a change belongs to, which is why this package is on the closed list
@@ -45,21 +44,8 @@ var _ = db.Declare(
 	db.Fault("user_tombstones_user_id_key", "a User row is deleted once, and the deletion's own hook leaves its tombstone"),
 )
 
-// ErrNeedsTransaction is what Guard returns for a change to the feed made on a client that is
-// not bound to a transaction.
+// ErrNeedsTransaction is what Hook returns for a change to the feed made outside a transaction.
 var ErrNeedsTransaction = errors.New("user feed change outside a transaction")
-
-// Guard is the ent hook for a client that is not bound to a transaction: it refuses every
-// mutation that Hook would give a position to. Such a change goes through the event bus's
-// transaction (events.Bus.WithinTx).
-func Guard(next ent.Mutator) ent.Mutator {
-	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-		if changesFeed(m) {
-			return nil, ErrNeedsTransaction
-		}
-		return next.Mutate(ctx, m)
-	})
-}
 
 // changesFeed reports whether m can change what the feed reports, before looking at any row:
 // Hook narrows a Consent record to the mailings consent item.
@@ -97,9 +83,15 @@ func changesMark(m *entclient.SignupItemMutation) bool {
 	return marked
 }
 
-// Hook is the ent hook to install on a client bound to a transaction (Client.Use). It writes the
-// tombstones of the deleted Users, within that transaction.
+// Hook is the ent hook of the application's client (Client.Use): it gives a position to a change
+// to the feed, and writes the tombstones of the deleted Users, in the transaction the change runs
+// in, and refuses the change outside a transaction.
 func Hook(next ent.Mutator) ent.Mutator {
+	return db.RecordInTx(changesFeed, ErrNeedsTransaction, record)(next)
+}
+
+// record gives a position to a change to the feed, in the transaction the change runs in.
+func record(next ent.Mutator) ent.Mutator {
 	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 		switch mu := m.(type) {
 		case *entclient.UserMutation:

@@ -141,7 +141,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 // acknowledged ingest.
 func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	sqlDB := testhelper.ClosedDB(t)
-	bus := events.New(sqlDB, entclient.Core.NewTx, time.Now)
+	bus := events.New(entclient.Core.New(sqlDB), time.Now)
 	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil)
 
 	err := h.CollectEventsCreate(

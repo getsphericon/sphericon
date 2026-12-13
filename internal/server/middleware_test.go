@@ -58,7 +58,7 @@ func serveRequest(t *testing.T, h http.Handler, method, target string, headers m
 
 // panicOnVisitorWrites makes the transaction collect opens panic with value.
 func panicOnVisitorWrites(env *testhelper.TestEnv, value string) {
-	env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if m.Type() == entgen.TypeVisitor {
 				panic(value)

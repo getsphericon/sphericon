@@ -167,32 +167,38 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 }
 
 // cancelOnceTheClaimCommits cancels the sending Broadcast once, right after the transaction that
-// writes the claim (under its Destination locks) commits: at the first read of an Outbound message
-// after the claim's row is written, the one that comes before the source's stop is asked. It hands
-// over what Cancel answered.
+// writes the claim (under its Destination locks) commits, from that transaction's commit hook. It
+// hands over what Cancel answered.
 func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelled) {
-	claimed, done := false, false
-	d.env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	done := false
+	d.env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			v, err := next.Mutate(ctx, m)
-			claimed = claimed || (err == nil && m.Op().Is(ent.OpCreate) && m.Type() == ent.TypeOutboundMessage)
+			claim, ok := m.(*ent.OutboundMessageMutation)
+			if err != nil || done || !ok || !m.Op().Is(ent.OpCreate) {
+				return v, err
+			}
+			tx, terr := claim.Tx()
+			if terr != nil {
+				return v, err
+			}
+			done = true
+			tx.OnCommit(func(commit ent.Committer) ent.Committer {
+				return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
+					if err := commit.Commit(ctx, tx); err != nil {
+						return err
+					}
+					answer, err := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
+					if err != nil {
+						return err
+					}
+					cancelled <- answer
+					return nil
+				})
+			})
 			return v, err
 		})
 	})
-	d.env.DB.OutboundMessage.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			if !claimed || done {
-				return next.Query(ctx, q)
-			}
-			done = true
-			answer, err := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
-			if err != nil {
-				return nil, err
-			}
-			cancelled <- answer
-			return next.Query(ctx, q)
-		})
-	}))
 }
 
 // A message claimed before Cancel goes on: a provider cannot be called back, and the claim is the

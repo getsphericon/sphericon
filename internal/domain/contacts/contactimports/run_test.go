@@ -116,7 +116,7 @@ func emailFile(rows int, cell func(row int) string) string {
 // a batch would leave it: the rows before it in the batch written, the batch's checkpoint not.
 func failContactWriteOnce(env *testhelper.TestEnv, address string) {
 	failed := false
-	env.Bus.Use(func(next entgo.Mutator) entgo.Mutator {
+	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
 			if cm, ok := m.(*ent.ContactMutation); ok && !failed {
 				if email, set := cm.Email(); set && email == address {
@@ -400,7 +400,7 @@ func TestARunWhoseBatchKeepsFailingEndsFailedAfterItsTries(t *testing.T) {
 		return fmt.Sprintf("r%d@example.com", row)
 	})
 	id := runningImport(t, env, file, fixtures.AcmeOwnerMembershipID)
-	env.Bus.Use(func(next entgo.Mutator) entgo.Mutator {
+	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
 			if cm, ok := m.(*ent.ContactMutation); ok {
 				if email, set := cm.Email(); set && email == "r1200@example.com" {
@@ -439,7 +439,7 @@ func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	id := runningImport(t, env, emailFile(3, func(row int) string { return fmt.Sprintf("r%d@example.com", row) }), fixtures.AcmeOwnerMembershipID)
 	refusal := validation.Conflict("injected refusal", i18n.ErrorsContactImportNotRunning)
-	env.Bus.Use(func(next entgo.Mutator) entgo.Mutator {
+	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
 			if cm, ok := m.(*ent.ContactImportMutation); ok {
 				if _, set := cm.CheckpointRow(); set {

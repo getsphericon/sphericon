@@ -13,16 +13,7 @@ import (
 	"errors"
 )
 
-// TxBound is implemented by a driver bound to a transaction that another layer opened and owns
-// (the events bus's): a client over it runs in that transaction, whose Tx does not begin a new one.
-type TxBound interface {
-	TxBound()
-}
-
 const (
-	TypeOf_TxBound           = TypeOther
-	EntityOf_TxBound         = ""
-	RoleOf_TxBound_TxBound   = RoleNone
 	RoleOf_Client_Savepoint  = RoleNone
 	RoleOf_Scoped_Savepoint  = RoleNone
 )
@@ -31,12 +22,9 @@ const (
 // recent savepoint of that name, so a nested one is safe.
 const savepoint = "refusable"
 
-// inTx reports whether the client runs in a transaction: ent's own, or one a TxBound driver holds.
+// inTx reports whether the client runs in a transaction.
 func (c *config) inTx() bool {
-	if _, ok := c.driver.(*txDriver); ok {
-		return true
-	}
-	_, ok := c.driver.(TxBound)
+	_, ok := c.driver.(*txDriver)
 	return ok
 }
 

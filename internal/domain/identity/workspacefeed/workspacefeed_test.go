@@ -3,9 +3,11 @@ package workspacefeed_test
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -23,4 +25,25 @@ func TestPlainClientRefusesAChangeToTheFeed(t *testing.T) {
 
 	err = client.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@plain.test").Exec(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
+}
+
+// A change to the feed takes its position in whatever transaction it runs in, not only the
+// bus's: the change and its position commit together.
+func TestAChangeInAnyTransactionTakesAPosition(t *testing.T) {
+	client := testhelper.Setup(t).DB
+	ctx := t.Context()
+	feed := workspaces.NewFeed()
+	before, err := feed.TopPosition(ctx, client)
+	require.NoError(t, err)
+	tx, err := client.Tx(ctx)
+	require.NoError(t, err)
+
+	err = tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@tx.test").Exec(ctx)
+	require.NoError(t, err)
+	err = tx.Commit()
+	require.NoError(t, err)
+
+	after, err := feed.TopPosition(ctx, client)
+	require.NoError(t, err)
+	assert.Greater(t, after, before)
 }

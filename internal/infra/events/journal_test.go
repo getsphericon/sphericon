@@ -25,7 +25,7 @@ import (
 func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(t *testing.T) {
 	env := testhelper.Setup(t)
 	at := time.Date(2026, 11, 8, 1, 0, 0, 0, time.UTC)
-	bus := events.New(env.SQLDB, entclient.Core.NewTx, func() time.Time { return at })
+	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at })
 	ctx := logging.WithRequestID(t.Context(), "request-with-private-data@example.com")
 	for _, fact := range []events.DomainEvent{
 		&events.InvitationCreated{WorkspaceID: fixtures.AcmeID, Email: "invitee@example.com", Token: "secret-invitation-token"},
@@ -94,7 +94,7 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 	env := testhelper.Setup(t)
 	boom := errors.New("journal unavailable")
-	env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, mutation ent.Mutation) (ent.Value, error) {
 			if mutation.Type() == "EventJournalEntry" {
 				return nil, boom
@@ -148,7 +148,7 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(now.Add(-testhelper.DeletionWindow - time.Hour)).Exec(ctx)
 	}))
 	fact := &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "accepted-before-tombstone"}
-	unblock, published := pauseJournalPublication(ctx, t, bus, fact)
+	unblock, published := pauseJournalPublication(ctx, t, client, bus, fact)
 	results := env.QueueBehind(t, unblock, testhelper.Writer{
 		Name: "final purge", Run: func() error {
 			return bus.WithinWorkspacePurgeTx(ctx, func(tx *ent.Client, purger events.WorkspacePurger) error {
@@ -172,10 +172,11 @@ func TestJournalPublicationAndFinalWorkspacePurgeCannotLeaveLateHistory(t *testi
 }
 
 func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
-	bus := testhelper.Setup(t, testhelper.Committed()).Bus
+	env := testhelper.Setup(t, testhelper.Committed())
+	bus := env.Bus
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
-	unblock, published := pauseJournalPublication(ctx, t, bus, &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "held-during-owner-update"})
+	unblock, published := pauseJournalPublication(ctx, t, env.DB, bus, &internalObservation{WorkspaceID: fixtures.AcmeID, SourceID: "held-during-owner-update"})
 	updated := make(chan error, 1)
 	go func() {
 		updated <- bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
@@ -189,13 +190,13 @@ func TestJournalPublicationDoesNotBlockAnOwnersFeedUpdate(t *testing.T) {
 	require.NoError(t, publicationErr)
 }
 
-func pauseJournalPublication(ctx context.Context, t *testing.T, bus *events.Bus, fact events.DomainEvent) (resume func(), done <-chan error) {
+func pauseJournalPublication(ctx context.Context, t *testing.T, client *ent.Client, bus *events.Bus, fact events.DomainEvent) (resume func(), done <-chan error) {
 	t.Helper()
 	entered, release := make(chan struct{}), make(chan struct{})
 	var once sync.Once
 	unblock := func() { once.Do(func() { close(release) }) }
 	t.Cleanup(unblock)
-	bus.Use(func(next ent.Mutator) ent.Mutator {
+	client.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, mutation ent.Mutation) (ent.Value, error) {
 			if mutation.Type() == "EventJournalEntry" && mutation.Op().Is(ent.OpCreate) {
 				close(entered)

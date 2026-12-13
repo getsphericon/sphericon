@@ -20,7 +20,7 @@ import (
 
 // failVisitorWrites makes the transaction collect opens fail the way a lost database does.
 func failVisitorWrites(env *testhelper.TestEnv, err error) {
-	env.Bus.Use(func(next ent.Mutator) ent.Mutator {
+	env.DB.Use(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 			if m.Type() == entgen.TypeVisitor {
 				return nil, err

@@ -1,0 +1,29 @@
+{{/*
+The transaction a client runs in, for the events bus to publish and queue in it
+(events.Bus.PublishIn, EnqueueIn): a domain operation takes the scope, not the transaction's
+publisher (ADR 0167), so the bus reaches the transaction, and the publisher bound to it, through the
+scope. ent's Tx.Underlying is the same transaction seen from the Tx.
+*/}}
+{{ define "underlying" }}
+{{ template "header" $ }}
+
+import "entgo.io/ent/dialect"
+
+const (
+	RoleOf_Client_Underlying = RoleNone
+	RoleOf_Scoped_Underlying = RoleNone
+)
+
+// Underlying returns the transaction the client runs in, as ent's Tx.Underlying does. ok is false
+// for a client on the pool.
+func (c *Client) Underlying() (_ dialect.Tx, ok bool) {
+	d, ok := c.driver.(*txDriver)
+	if !ok {
+		return nil, false
+	}
+	return d.tx, true
+}
+
+// Underlying is Client.Underlying on the client the scope writes through.
+func (s *Scoped) Underlying() (_ dialect.Tx, ok bool) { return s.c.Underlying() }
+{{ end }}

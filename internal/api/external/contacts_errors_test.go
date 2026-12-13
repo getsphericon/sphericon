@@ -133,7 +133,7 @@ func isContact(_ context.Context, m ent.Mutation) bool { return m.Type() == ent.
 // said never leaks.
 func TestABatchItemStorageFailureHidesTheCause(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Bus.Use(hook.If(hook.FixedError(errStorageDown), isContact))
+	env.DB.Use(hook.If(hook.FixedError(errStorageDown), isContact))
 
 	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("batch.down@example.com")}},
