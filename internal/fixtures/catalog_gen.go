@@ -5150,7 +5150,7 @@ const (
 	// ContactInitechLeftID is from fixtures/contacts.
 	ContactInitechLeftID = 1010002
 	// ContactInitechRaeEmail is from fixtures/contacts.
-	ContactInitechRaeEmail = "Rae@Initech.example"
+	ContactInitechRaeEmail = "rae@initech.example"
 	// ContactInitechRaeID is from fixtures/contacts.
 	ContactInitechRaeID = 1010000
 	// ContactInitechReturnedEmail is from fixtures/contacts.

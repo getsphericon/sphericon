@@ -59,5 +59,5 @@ func TestAnchorTenancyRows(t *testing.T) {
 	oscarMemberships := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID)).IDsX(ctx)
 	require.Empty(t, oscarMemberships)
 	require.Equal(t, fixtures.OutsiderOscarEmail,
-		env.DB.User.Query().Where(user.ID(fixtures.OutsiderOscarID)).OnlyX(ctx).Email)
+		env.DB.User.Query().Where(user.ID(fixtures.OutsiderOscarID)).OnlyX(ctx).Email.String())
 }
