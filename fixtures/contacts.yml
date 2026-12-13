@@ -5359,3 +5359,401 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: four texters each, Ada, Bea, Cyd and Dot.
+- id: 996000 # fixture: ContactPennantAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559600'
+  first_name: 'Ada'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: ContactPennantBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559601'
+  first_name: 'Bea'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996002 # fixture: ContactPennantCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559602'
+  first_name: 'Cyd'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996003 # fixture: ContactPennantDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559603'
+  first_name: 'Dot'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996004 # fixture: ContactPennantBareAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559610'
+  first_name: 'Ada'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996005 # fixture: ContactPennantBareBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559611'
+  first_name: 'Bea'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996006 # fixture: ContactPennantBareCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559612'
+  first_name: 'Cyd'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996007 # fixture: ContactPennantBareDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559613'
+  first_name: 'Dot'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: four texters each, Ada, Bea, Cyd and Dot.
+- id: 996100 # fixture: ContactCartwheelAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559700'
+  first_name: 'Ada'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: ContactCartwheelBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559701'
+  first_name: 'Bea'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996102 # fixture: ContactCartwheelCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559702'
+  first_name: 'Cyd'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996103 # fixture: ContactCartwheelDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559703'
+  first_name: 'Dot'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996104 # fixture: ContactCartwheelBareAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559710'
+  first_name: 'Ada'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996105 # fixture: ContactCartwheelBareBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559711'
+  first_name: 'Bea'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996106 # fixture: ContactCartwheelBareCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559712'
+  first_name: 'Cyd'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996107 # fixture: ContactCartwheelBareDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559713'
+  first_name: 'Dot'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Lumen: Bea, who is texted, and Tia (in two chats), Ben, Eve and Fay (in one each), who are messaged on its bot.
+- id: 996200 # fixture: ContactLumenBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559801'
+  first_name: 'Bea'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996201 # fixture: ContactLumenTia
+  source: 'manual'
+  revision: 1
+  first_name: 'Tia'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996202 # fixture: ContactLumenBen
+  source: 'manual'
+  revision: 1
+  first_name: 'Ben'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996203 # fixture: ContactLumenEve
+  source: 'manual'
+  revision: 1
+  first_name: 'Eve'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996204 # fixture: ContactLumenFay
+  source: 'manual'
+  revision: 1
+  first_name: 'Fay'
+  workspace_id: 996200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: Alice's counterpart, whose address the cap counts.
+- id: 998000 # fixture: ContactCapEmail1Reader
+  source: manual
+  revision: 1
+  email: reader@capemail1.test
+  first_name: Reader
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3: Alice's counterpart, whose address the cap counts.
+- id: 998010 # fixture: ContactCapEmail3Reader
+  source: manual
+  revision: 1
+  email: reader@capemail3.test
+  first_name: Reader
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail1: Leo's counterpart, who stopped the Automation's emails.
+- id: 998001 # fixture: ContactCapEmail1OptedOutOfWelcome
+  source: manual
+  revision: 1
+  email: leo@capemail1.test
+  first_name: Leo
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998060 # fixture: MassiveAnnRefusedAnn
+  source: manual
+  revision: 1
+  email: ann@massiveannrefused.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998061 # fixture: MassiveAnnRefusedBob
+  source: manual
+  revision: 1
+  email: bob@massiveannrefused.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998062 # fixture: MassiveAnnRefusedCara
+  source: manual
+  revision: 1
+  email: cara@massiveannrefused.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998070 # fixture: MassiveRefusedAnn
+  source: manual
+  revision: 1
+  email: ann@massiverefused.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998071 # fixture: MassiveRefusedBob
+  source: manual
+  revision: 1
+  email: bob@massiverefused.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998072 # fixture: MassiveRefusedCara
+  source: manual
+  revision: 1
+  email: cara@massiverefused.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998080 # fixture: MassiveCaraGrantedAnn
+  source: manual
+  revision: 1
+  email: ann@massivecaragranted.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998081 # fixture: MassiveCaraGrantedBob
+  source: manual
+  revision: 1
+  email: bob@massivecaragranted.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998082 # fixture: MassiveCaraGrantedCara
+  source: manual
+  revision: 1
+  email: cara@massivecaragranted.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998090 # fixture: KrustyRefusedKim
+  source: manual
+  revision: 1
+  phone: '+13125557720'
+  first_name: Kim
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998091 # fixture: KrustyRefusedCora
+  source: manual
+  revision: 1
+  phone: '+13125557721'
+  first_name: Cora
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998200 # fixture: ContactTgOneOfTwoTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998201 # fixture: ContactTgOneOfTwoOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210 # fixture: ContactTgBothGrantedTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998211 # fixture: ContactTgBothGrantedOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220 # fixture: ContactTgOneDeniedTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998221 # fixture: ContactTgOneDeniedOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998120 # fixture: TrackSplitAlice
+  source: manual
+  revision: 1
+  email: alice@tracksplit.test
+  first_name: Alice
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998121 # fixture: TrackSplitBob
+  source: manual
+  revision: 1
+  email: bob@tracksplit.test
+  first_name: Bob
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998122 # fixture: TrackSplitLiam
+  source: manual
+  revision: 1
+  email: liam@tracksplit.test
+  first_name: Liam
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998123 # fixture: TrackSplitNoEmail
+  source: manual
+  revision: 1
+  first_name: Jobs
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998130 # fixture: TrackSmsTexter
+  source: manual
+  revision: 1
+  email: texter@tracksms.test
+  phone: '+14155550810'
+  first_name: Tess
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998131 # fixture: TrackSmsOther
+  source: manual
+  revision: 1
+  email: sam@tracksms.test
+  phone: '+14155550811'
+  first_name: Sam
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998230 # fixture: TgVisitorLiam
+  source: manual
+  revision: 1
+  email: liam@tgvisitor.test
+  first_name: Liam
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998231 # fixture: TgVisitorEmma
+  source: manual
+  revision: 1
+  email: emma@tgvisitor.test
+  first_name: Emma
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

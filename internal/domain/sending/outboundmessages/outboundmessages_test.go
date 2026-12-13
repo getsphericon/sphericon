@@ -131,6 +131,8 @@ func broadcastIn(t *testing.T, ws int64) outboundmessages.BroadcastRef {
 		fixtures.InitechID:       fixtures.BroadcastInitechID,
 		fixtures.UmbrellaID:      fixtures.BroadcastUmbrellaTestSendsID,
 		fixtures.PinewoodID:      fixtures.BroadcastPinewoodTestSendsID,
+		fixtures.CapEmail1ID:     fixtures.BroadcastCapEmail1ID,
+		fixtures.CapEmail3ID:     fixtures.BroadcastCapEmail3ID,
 	}
 	id, ok := ids[ws]
 	require.True(t, ok, "no fixture Broadcast for workspace %d", ws)

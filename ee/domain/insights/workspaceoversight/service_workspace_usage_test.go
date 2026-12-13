@@ -42,8 +42,6 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	h := newHarness(t)
 	now := h.env.FixturesNow().UTC()
 	h.clock.Set(now)
-	// test writes: the usage refresh is the job whose live figures the service read under test returns
-	h.env.RefreshUsage(t, now)
 
 	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.InflightID, serviceapi.OptString{})
 
@@ -51,7 +49,7 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.InflightID), got.WorkspaceId)
 	sent := figureOf(t, got, serviceapi.UsageMetricEmailsSent)
 	assert.False(t, sent.Final)
-	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
+	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Second)
 	assert.EqualValues(t, 0, sent.Value, "the in-flight send is not counted as sent")
 	inFlight := figureOf(t, got, serviceapi.UsageMetricInFlightSends)
 	assert.EqualValues(t, 1, inFlight.Value)

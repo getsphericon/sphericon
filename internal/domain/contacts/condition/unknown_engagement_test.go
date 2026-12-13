@@ -13,10 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -62,30 +60,19 @@ func judge(t tb, env *testhelper.TestEnv, ws int64, g conditiontree.Segment, amo
 	return verdicts{matched: lo.Ternary(len(matched) == 0, nil, matched), leftOut: lo.Ternary(len(leftOut) == 0, nil, leftOut)}
 }
 
-// record records a member's observation of a Destination's Engagement tracking consent.
-func record(t *testing.T, env *testhelper.TestEnv, ws int64, channel channels.Channel, destination string, state engagementtracking.State) {
-	t.Helper()
-	// test writes: recording the consent is the step the conditions under test are evaluated against
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
-		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Manual,
-	})
-	require.NoError(t, err)
-}
-
 // An email engagement count is unknown, in either direction and under a negation, for a Contact
 // whose address refused tracking: Ann and Bob refused, Cara is tracked and keeps her answer.
 func TestAnEmailEngagementCountIsUnknownForARefusedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveAnnEmail, engagementtracking.Denied)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveBobEmail, engagementtracking.Denied)
+	ws, ann, bob, cara := int64(fixtures.MassiveRefusedID), int64(fixtures.MassiveRefusedAnnID), int64(fixtures.MassiveRefusedBobID), int64(fixtures.MassiveRefusedCaraID)
 	opened := func(op string, times int) leaf { return eventLeaf(systemevent.EmailOpened, op, times, 90) }
 
-	atMostTwo := judge(t, env, fixtures.MassiveID, segmentOf(opened("atMost", 2)), ann, bob, cara)
-	atMostNone := judge(t, env, fixtures.MassiveID, segmentOf(opened("atMost", 0)), ann, bob, cara)
-	notAtMostNone := judge(t, env, fixtures.MassiveID, segmentOf(negated(opened("atMost", 0))), ann, bob, cara)
-	atLeastOne := judge(t, env, fixtures.MassiveID, segmentOf(opened("atLeast", 1)), ann, bob, cara)
-	notAtLeastOne := judge(t, env, fixtures.MassiveID, segmentOf(negated(opened("atLeast", 1))), ann, bob, cara)
-	clicked := judge(t, env, fixtures.MassiveID, segmentOf(eventLeaf(systemevent.EmailClicked, "atMost", 0, 0)), ann, bob, cara)
+	atMostTwo := judge(t, env, ws, segmentOf(opened("atMost", 2)), ann, bob, cara)
+	atMostNone := judge(t, env, ws, segmentOf(opened("atMost", 0)), ann, bob, cara)
+	notAtMostNone := judge(t, env, ws, segmentOf(negated(opened("atMost", 0))), ann, bob, cara)
+	atLeastOne := judge(t, env, ws, segmentOf(opened("atLeast", 1)), ann, bob, cara)
+	notAtLeastOne := judge(t, env, ws, segmentOf(negated(opened("atLeast", 1))), ann, bob, cara)
+	clicked := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailClicked, "atMost", 0, 0)), ann, bob, cara)
 
 	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, atMostTwo, "everyone opened at most twice, but only Cara is known to")
 	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, atMostNone, "Ann opened nothing seen, which is not none")
@@ -99,17 +86,17 @@ func TestAnEmailEngagementCountIsUnknownForARefusedAddress(t *testing.T) {
 // recorded nothing.
 func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
-	before := judge(t, env, fixtures.MassiveID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
-	massive := env.DB.Scoped(fixtures.MassiveID)
+	ws, ann, bob, cara := int64(fixtures.MassiveCaraGrantedID), int64(fixtures.MassiveCaraGrantedAnnID), int64(fixtures.MassiveCaraGrantedBobID), int64(fixtures.MassiveCaraGrantedCaraID)
+	before := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
+	massive := env.DB.Scoped(ws)
 	w, err := massive.Workspace(t.Context())
 	require.NoError(t, err)
 	// test writes: the turn of the default is the operation under test: the counts are read before and after it
 	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), massive, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveCaraEmail, engagementtracking.Granted)
 
-	atMostOne := judge(t, env, fixtures.MassiveID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
-	notAtMostOne := judge(t, env, fixtures.MassiveID, segmentOf(negated(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0))), ann, bob, cara)
+	atMostOne := judge(t, env, ws, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
+	notAtMostOne := judge(t, env, ws, segmentOf(negated(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0))), ann, bob, cara)
 
 	assert.Equal(t, verdicts{matched: []int64{ann, bob}}, before, "the default tracks until it is turned")
 	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, atMostOne)
@@ -132,10 +119,10 @@ func TestAnEmailEngagementCountStaysKnownForAContactWithNoAddress(t *testing.T) 
 // one of her two chats, Otis in none of his.
 func TestATelegramEngagementCountIsUnknownWhenAnyChatIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.DuffID, channels.Telegram, "77001", engagementtracking.Denied)
+	tara, otis := int64(fixtures.ContactTgOneDeniedTaraID), int64(fixtures.ContactTgOneDeniedOtisID)
 
-	none := judge(t, env, fixtures.DuffID, segmentOf(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0)), tara, otis)
-	some := judge(t, env, fixtures.DuffID, segmentOf(negated(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0))), tara, otis)
+	none := judge(t, env, fixtures.TgOneDeniedID, segmentOf(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0)), tara, otis)
+	some := judge(t, env, fixtures.TgOneDeniedID, segmentOf(negated(eventLeaf(systemevent.TelegramClicked, "atMost", 0, 0))), tara, otis)
 
 	assert.Equal(t, verdicts{matched: []int64{otis}, leftOut: []int64{tara}}, none)
 	assert.Equal(t, verdicts{leftOut: []int64{tara}}, some)
@@ -145,11 +132,11 @@ func TestATelegramEngagementCountIsUnknownWhenAnyChatIsNotTracked(t *testing.T) 
 // not.
 func TestAnSMSEngagementCountIsUnknownForARefusedPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.KrustyID, channels.SMS, fixtures.ContactKrustyTexterPhone, engagementtracking.Denied)
+	kim, cora := int64(fixtures.KrustyRefusedKimID), int64(fixtures.KrustyRefusedCoraID)
 
-	none := judge(t, env, fixtures.KrustyID, segmentOf(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0)), kim, cora)
-	some := judge(t, env, fixtures.KrustyID, segmentOf(negated(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0))), kim, cora)
-	email := judge(t, env, fixtures.KrustyID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 0)), kim, cora)
+	none := judge(t, env, fixtures.KrustyRefusedID, segmentOf(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0)), kim, cora)
+	some := judge(t, env, fixtures.KrustyRefusedID, segmentOf(negated(eventLeaf(systemevent.SmsClicked, "atMost", 0, 0))), kim, cora)
+	email := judge(t, env, fixtures.KrustyRefusedID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 0)), kim, cora)
 
 	assert.Equal(t, verdicts{matched: []int64{cora}, leftOut: []int64{kim}}, none)
 	assert.Equal(t, verdicts{leftOut: []int64{kim}}, some)
@@ -160,14 +147,14 @@ func TestAnSMSEngagementCountIsUnknownForARefusedPhone(t *testing.T) {
 // decides an AND, and only engagement makes a Contact left out. Ann refused tracking.
 func TestAnUnknownEngagementCountComposesByKleenesRules(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveAnnEmail, engagementtracking.Denied)
+	ws, ann, bob, cara := int64(fixtures.MassiveAnnRefusedID), int64(fixtures.MassiveAnnRefusedAnnID), int64(fixtures.MassiveAnnRefusedBobID), int64(fixtures.MassiveAnnRefusedCaraID)
 	opened := eventLeaf(systemevent.EmailOpened, "atLeast", 1, 0)
 	isAnn, isBob := attribute("first_name", text("eq", "Ann")), attribute("first_name", text("eq", "Bob"))
 
-	annOrOpened := judge(t, env, fixtures.MassiveID, segmentOf(groupOf(conditiontree.Or, false, isAnn, opened)), ann, bob, cara)
-	bobOrOpened := judge(t, env, fixtures.MassiveID, segmentOf(groupOf(conditiontree.Or, false, isBob, opened)), ann, bob, cara)
-	annAndOpened := judge(t, env, fixtures.MassiveID, segmentOf(isAnn, opened), ann, bob, cara)
-	bobAndOpened := judge(t, env, fixtures.MassiveID, segmentOf(isBob, opened), ann, bob, cara)
+	annOrOpened := judge(t, env, ws, segmentOf(groupOf(conditiontree.Or, false, isAnn, opened)), ann, bob, cara)
+	bobOrOpened := judge(t, env, ws, segmentOf(groupOf(conditiontree.Or, false, isBob, opened)), ann, bob, cara)
+	annAndOpened := judge(t, env, ws, segmentOf(isAnn, opened), ann, bob, cara)
+	bobAndOpened := judge(t, env, ws, segmentOf(isBob, opened), ann, bob, cara)
 
 	assert.Equal(t, verdicts{matched: []int64{ann, bob, cara}}, annOrOpened, "Ann's name holds, so her unknown opens do not matter")
 	assert.Equal(t, verdicts{matched: []int64{bob, cara}, leftOut: []int64{ann}}, bobOrOpened)
@@ -192,14 +179,13 @@ func TestATestOfAnEmptyFieldLeavesNobodyOutForEngagement(t *testing.T) {
 // left out exactly when it is unknown. Ann and Bob refused tracking, Cara is tracked.
 func TestUnknownEngagementFollowsKleenesLogicAtAnyDepth(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveAnnEmail, engagementtracking.Denied)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveBobEmail, engagementtracking.Denied)
+	ann, bob, cara := int64(fixtures.MassiveRefusedAnnID), int64(fixtures.MassiveRefusedBobID), int64(fixtures.MassiveRefusedCaraID)
 	everyone := []int64{ann, bob, cara}
 
 	rapid.Check(t, func(rt *rapid.T) {
 		g := kleeneTree(rt, 0)
 
-		got := judge(rt, env, fixtures.MassiveID, conditiontree.Segment{Group: g.group()}, everyone...)
+		got := judge(rt, env, fixtures.MassiveRefusedID, conditiontree.Segment{Group: g.group()}, everyone...)
 
 		assert.Equal(rt, g.expected(everyone), got)
 	})

@@ -2634,3 +2634,234 @@
     created_at: '{{daysAgo 1}}',
     updated_at: '{{daysAgo 1}}',
   }
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  broadcast_id: 996000
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996001
+  broadcast_id: 996000
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996002
+  broadcast_id: 996000
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996003
+  broadcast_id: 996000
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996004
+  broadcast_id: 996001
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996005
+  broadcast_id: 996001
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996006
+  broadcast_id: 996001
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996007
+  broadcast_id: 996001
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996008
+  broadcast_id: 996002
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996009
+  broadcast_id: 996002
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996010
+  broadcast_id: 996002
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996011
+  broadcast_id: 996002
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996012
+  broadcast_id: 996003
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996013
+  broadcast_id: 996003
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996014
+  broadcast_id: 996003
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996015
+  broadcast_id: 996003
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996016
+  broadcast_id: 996004
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996017
+  broadcast_id: 996004
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996018
+  broadcast_id: 996004
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996019
+  broadcast_id: 996004
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996020
+  broadcast_id: 996005
+  contact_id: 996004
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996021
+  broadcast_id: 996005
+  contact_id: 996005
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996022
+  broadcast_id: 996005
+  contact_id: 996006
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996023
+  broadcast_id: 996005
+  contact_id: 996007
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+# Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
+- id: 996200
+  broadcast_id: 996200
+  contact_id: 996200
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996201
+  broadcast_id: 996201
+  contact_id: 996200
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996202
+  broadcast_id: 996202
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996203
+  broadcast_id: 996202
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996204
+  broadcast_id: 996202
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996205
+  broadcast_id: 996202
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996206
+  broadcast_id: 996203
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996207
+  broadcast_id: 996203
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996208
+  broadcast_id: 996203
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996209
+  broadcast_id: 996203
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996210
+  broadcast_id: 996204
+  contact_id: 996201
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996211
+  broadcast_id: 996204
+  contact_id: 996202
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996212
+  broadcast_id: 996204
+  contact_id: 996203
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996213
+  broadcast_id: 996204
+  contact_id: 996204
+  workspace_id: 996200
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

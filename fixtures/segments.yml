@@ -748,3 +748,17 @@
   workspace_id: 992010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapEmail1.
+- id: 998000 # fixture: SegmentCapEmail1All
+  revision: 1
+  name: All contacts
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# CapEmail3.
+- id: 998010 # fixture: SegmentCapEmail3All
+  revision: 1
+  name: All contacts
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

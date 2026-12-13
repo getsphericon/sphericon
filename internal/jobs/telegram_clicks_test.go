@@ -19,7 +19,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
@@ -162,7 +161,7 @@ func TestTheSameUrlOfAMessageKeepsOneShortLink(t *testing.T) {
 
 	assert.Equal(t, []string{text[0], text[0]}, text)
 	assert.Equal(t, text[:1], buttons, "the text and the button share the token")
-	links := env.Unscoped.TrackedLink.Query().Where(trackedlink.URL(buttonLink)).AllX(t.Context())
+	links := env.Unscoped.TrackedLink.Query().Where(trackedlink.WorkspaceID(fixtures.JtTelegramID), trackedlink.URL(buttonLink)).AllX(t.Context())
 	linkPaths := shortPathsOf(links)
 	assert.Equal(t, text[:1], linkPaths)
 }
@@ -194,19 +193,18 @@ func TestAnUnknownShortLinkLeadsNowhereAndRecordsNothing(t *testing.T) {
 	assert.Empty(t, clicks)
 }
 
-// Lacuna's draft links its offer in the text and the button URL in its button; Ben is one of its
-// recipients.
+// Lumen's Telegram Broadcast links its offer in the text and the button URL in its button; Ben is one
+// of its recipients.
 func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAndTheFigure(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.LacunaTelegram(t)
-	id := int64(fixtures.BroadcastLacunaTelegramClicksID)
-	// test writes: the send gives Ben the tracked links and button the test follows: the preview fetcher's hit is machine engagement and a person's click sets the figure
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, sendErr)
-	text, buttons := shortPaths(t, env, benChat)
+	id := int64(fixtures.BroadcastLumenTelegramFreshID)
+	tracked := lacunaTrackedLinks(t, env, id, outboundmessage.Destination(benChat))
+	require.Equal(t, []string{textLink, buttonLink}, destinationsOf(tracked), "Ben's message went out with a text link and a button")
+	paths := shortPathsOf(tracked)
+	text, buttons := paths[:1], paths[1:]
 	clicked := func() bool {
-		return env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLacunaBenID)).OnlyX(ctx).ClickedAt != nil
+		return env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.ContactID(fixtures.ContactLumenBenID)).OnlyX(ctx).ClickedAt != nil
 	}
 
 	resp := follow(t, env, text[0], telegramUA)
@@ -221,7 +219,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.True(t, clicked(), "a person's click sets the recipient's rollup")
 	figures = figuresOf(t, env, id)
 	assert.Equal(t, 1, figures.Clicked)
-	report, err := testhelper.Module[*broadcasts.Module](env).Report(ctx, env.DB.Scoped(fixtures.LacunaID), id)
+	report, err := testhelper.Module[*broadcasts.Module](env).Report(ctx, env.DB.Scoped(fixtures.LumenID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the Telegram report shows clicked")
 	assert.Nil(t, report.Opened)

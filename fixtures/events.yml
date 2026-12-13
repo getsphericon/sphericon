@@ -7993,3 +7993,447 @@
   workspace_id: 993000
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  source_id: 'fixture:pennant:click:996001'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996000,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996001}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996000
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996001
+  source_id: 'fixture:pennant:click:996004'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996004}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559600'
+  contact_id: 996000
+  broadcast_id: 996001
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996002
+  source_id: 'fixture:pennant:click:996005'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996005}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996001
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996003
+  source_id: 'fixture:pennant:click:996009'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996002,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996009}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996002
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996004
+  source_id: 'fixture:pennant:click:996016'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996016}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559600'
+  contact_id: 996000
+  broadcast_id: 996004
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996005
+  source_id: 'fixture:pennant:click:996017'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996017}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996004
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100
+  source_id: 'fixture:cartwheel:click:996101'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996100,"integrationId":996100,"automationStepId":"000f3304-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996101}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996100
+  automation_version_id: 996100
+  automation_step_id: '000f3304-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996101
+  source_id: 'fixture:cartwheel:click:996105'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996101,"integrationId":996100,"automationStepId":"000f3305-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996105}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996101
+  automation_version_id: 996101
+  automation_step_id: '000f3305-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996102
+  source_id: 'fixture:cartwheel:click:996110'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996110}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996103
+  automation_version_id: 996103
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996103
+  source_id: 'fixture:cartwheel:click:996111'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996103,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996111}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996103
+  automation_version_id: 996103
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996104
+  source_id: 'fixture:cartwheel:click:996114'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996114}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996104
+  automation_version_id: 996104
+  automation_step_id: '000f3308-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996105
+  source_id: 'fixture:cartwheel:click:996116'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559702","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000001","automationVersion":2,"outboundMessageId":996116}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559702'
+  contact_id: 996102
+  automation_id: 996104
+  automation_version_id: 996105
+  automation_step_id: '000f3308-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996106
+  source_id: 'fixture:cartwheel:click:996119'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559703","automationId":996104,"integrationId":996100,"automationStepId":"000f3308-a000-4000-8000-000000000002","automationVersion":2,"outboundMessageId":996119}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559703'
+  contact_id: 996103
+  automation_id: 996104
+  automation_version_id: 996105
+  automation_step_id: '000f3308-a000-4000-8000-000000000002'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996107
+  source_id: 'fixture:cartwheel:click:996121'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":996105,"integrationId":996100,"automationStepId":"000f3309-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996121}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 996105
+  automation_version_id: 996106
+  automation_step_id: '000f3309-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 996108
+  source_id: 'fixture:cartwheel:click:996124'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":996106,"integrationId":996100,"automationStepId":"000f330a-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":996124}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 996106
+  automation_version_id: 996107
+  automation_step_id: '000f330a-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+# Lumen: its sent Broadcasts (texts 6 hours before the fixtures load, a click 5 hours before, an Order 4 hours before).
+- id: 996200
+  source_id: 'fixture:lumen:click:996200'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","broadcastId":996200,"destination":"+16175559801","integrationId":996200,"outboundMessageId":996200}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559801'
+  contact_id: 996200
+  broadcast_id: 996200
+  workspace_id: 996200
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996201
+  source_id: 'fixture:lumen:click:996203'
+  action: 'telegram.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77403","integrationId":996201,"outboundMessageId":996203}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  contact_id: 996202
+  broadcast_id: 996202
+  workspace_id: 996200
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996202
+  source_id: 'fixture:lumen:click:996205'
+  action: 'telegram.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996202,"destination":"77405","integrationId":996201,"outboundMessageId":996205}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  contact_id: 996204
+  broadcast_id: 996202
+  workspace_id: 996200
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996203
+  source_id: 'fixture:lumen:click:996206'
+  action: 'telegram.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996203,"destination":"77401","integrationId":996201,"outboundMessageId":996206}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  contact_id: 996201
+  broadcast_id: 996203
+  workspace_id: 996200
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+# MassiveAnnRefused: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998400
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998401
+  contact_id: 998060
+  action: purchase
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998402
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998403
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998404
+  contact_id: 998061
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998405
+  contact_id: 998061
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998406
+  contact_id: 998061
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998407
+  contact_id: 998062
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998408
+  contact_id: 998062
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998410
+  visitor_id: anon-massiveannrefused
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# MassiveRefused: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998420
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998421
+  contact_id: 998070
+  action: purchase
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998422
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998423
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998424
+  contact_id: 998071
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998425
+  contact_id: 998071
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998426
+  contact_id: 998071
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998427
+  contact_id: 998072
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998428
+  contact_id: 998072
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998430
+  visitor_id: anon-massiverefused
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# MassiveCaraGranted: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998440
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998441
+  contact_id: 998080
+  action: purchase
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998442
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998443
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998444
+  contact_id: 998081
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998445
+  contact_id: 998081
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998446
+  contact_id: 998081
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998447
+  contact_id: 998082
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998448
+  contact_id: 998082
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998450
+  visitor_id: anon-massivecaragranted
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'

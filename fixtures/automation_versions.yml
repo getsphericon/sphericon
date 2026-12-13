@@ -3235,3 +3235,114 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
+# (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
+# hours before, unless said otherwise).
+- id: 996100 # fixture: AutomationCartwheelCartVersion
+  automation_id: 996100
+  trigger_action: 'cart_abandoned'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f3304-a000-4000-8000-000000000000","steps":[{"id":"000f3304-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996101 # fixture: AutomationCartwheelCartOneUntrackedVersion
+  automation_id: 996101
+  trigger_action: 'cart_abandoned_one'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f3305-a000-4000-8000-000000000000","steps":[{"id":"000f3305-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996102 # fixture: AutomationCartwheelCartUntrackedVersion
+  automation_id: 996102
+  trigger_action: 'cart_abandoned_untracked'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f3306-a000-4000-8000-000000000000","steps":[{"id":"000f3306-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart","linkTracking":false}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996103 # fixture: AutomationCartwheelCartTwoOrdersVersion
+  automation_id: 996103
+  trigger_action: 'cart_abandoned_two'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f3307-a000-4000-8000-000000000000","steps":[{"id":"000f3307-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996104 # fixture: AutomationCartwheelCartRevisedVersion1
+  automation_id: 996104
+  trigger_action: 'cart_abandoned_revised'
+  version: 1
+  publication_state: 'superseded'
+  steps: '{"id":"000f3308-a000-4000-8000-000000000000","steps":[{"id":"000f3308-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996105 # fixture: AutomationCartwheelCartRevisedVersion2
+  automation_id: 996104
+  trigger_action: 'cart_abandoned_revised'
+  version: 2
+  publication_state: 'live'
+  steps: '{"id":"000f3308-a000-4000-8000-000000000000","steps":[{"id":"000f3308-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"},{"id":"000f3308-a000-4000-8000-000000000002","type":"sms","integrationId":996100,"text":"Still in your cart: https://shop.test/cart?again"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996106 # fixture: AutomationCartwheelCartLastWeekVersion
+  automation_id: 996105
+  trigger_action: 'cart_abandoned_last_week'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f3309-a000-4000-8000-000000000000","steps":[{"id":"000f3309-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996107 # fixture: AutomationCartwheelCartTodayVersion
+  automation_id: 996106
+  trigger_action: 'cart_abandoned_today'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f330a-a000-4000-8000-000000000000","steps":[{"id":"000f330a-a000-4000-8000-000000000001","type":"sms","integrationId":996100,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996108 # fixture: AutomationCartwheelBareCartVersion
+  automation_id: 996107
+  trigger_action: 'cart_abandoned'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"000f330b-a000-4000-8000-000000000000","steps":[{"id":"000f330b-a000-4000-8000-000000000001","type":"sms","integrationId":996101,"text":"Your cart: https://shop.test/cart"}]}'
+  workspace_id: 996101
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998000 # fixture: AutomationCapEmail1WelcomeVersion
+  automation_id: 998000
+  trigger_action: signed_up
+  version: 1
+  publication_state: live
+  steps: '{"id":"99800000-0000-4000-8000-000000000000","steps":[{"id":"99800000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998010 # fixture: AutomationCapEmail3WelcomeVersion
+  automation_id: 998010
+  trigger_action: signed_up
+  version: 1
+  publication_state: live
+  steps: '{"id":"99801000-0000-4000-8000-000000000000","steps":[{"id":"99801000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 998010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998300
+  automation_id: 998300
+  trigger_action: quahog_hook_998300
+  version: 1
+  publication_state: live
+  steps: '{"id":"d9cf6e50-3e65-5948-93c4-7221fdad81ad","steps":[{"id":"01900000-0000-0000-0000-000000000001","type":"http","name":"notify","url":"{{ encrypt "http://hooks.quahog.test/notify" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer slack-demo-token" }}"}],"body":"{\"ok\":true}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"},{"id":"a5977361-0951-5219-9335-44cdf83364b4","type":"apply_tag","tag":"notified"}]}'
+  workspace_id: 92
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

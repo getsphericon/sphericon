@@ -589,18 +589,25 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 	require.Error(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: 424242})))
 }
 
+// One tick queues a check of a batch of the kept Sending domains, the least recently checked
+// first: every domain it leaves was checked no earlier than every one it queues.
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
-	kept, err := e.Unscoped.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).IDs(t.Context())
+	kept, err := e.Unscoped.SendingDomain.Query().Where(sendingdomain.DiscardedAtIsNil()).All(t.Context())
 	require.NoError(t, err)
 
 	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.New(e.Unscoped, e.Bus, nil, nil, testhelper.Module[domainname.MXLookup](e.TestEnv), testhelper.Module[*integrations.Module](e.TestEnv), time.Now)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
-	assert.ElementsMatch(t, kept, checked)
-	kinds := e.queued(t)
-	for _, k := range kinds {
+	queued, left := lo.FilterReject(kept, func(d *ent.SendingDomain, _ int) bool { return slices.Contains(checked, d.ID) })
+	lastChecked := func(d *ent.SendingDomain) time.Time { return lo.FromPtr(d.LastCheckedAt) }
+	assert.ElementsMatch(t, lo.Map(queued, func(d *ent.SendingDomain, _ int) int64 { return d.ID }), checked, "each queued domain is a kept one, once")
+	latest := lo.Max(lo.Map(queued, func(d *ent.SendingDomain, _ int) int64 { return lastChecked(d).UnixNano() }))
+	for _, d := range left {
+		assert.GreaterOrEqual(t, lastChecked(d).UnixNano(), latest, "domain %d waits behind a more recently checked one", d.ID)
+	}
+	for _, k := range e.queued(t) {
 		assert.Equal(t, "sending_domain_verify", k)
 	}
 }

@@ -40,3 +40,37 @@
   finalized_at: '2026-01-01 00:05:00'
   computed_at: '2026-01-01 00:05:00'
   workspace_id: 985000
+# Inflight: the live figures of the current period its one send in flight gives (workspaceoversight service_usage_test, service_workspace_usage_test); the clock stands at FixturesNow, in its month.
+- id: 998100
+  workspace_id: 903300
+  period_start: '{{monthAgo 0 1 0 0}}'
+  metric: emails_sent
+  value: 0
+  computed_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 998101
+  workspace_id: 903300
+  period_start: '{{monthAgo 0 1 0 0}}'
+  metric: in_flight_sends
+  value: 1
+  computed_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 998102
+  workspace_id: 903300
+  period_start: '{{monthAgo 0 1 0 0}}'
+  metric: contacts
+  value: 0
+  computed_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# UsageLive: one live figure of the current period (workspaceoversight service_usage_test).
+- id: 998110
+  workspace_id: 998020
+  period_start: '{{monthAgo 0 1 0 0}}'
+  metric: emails_sent
+  value: 5
+  computed_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

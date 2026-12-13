@@ -11,11 +11,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -30,7 +28,13 @@ import (
 // eraseInLacuna erases the Lacuna Contact through /api, as the customer does.
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
-	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsErase))
+	eraseIn(t, env, fixtures.LacunaID, contactID)
+}
+
+// eraseIn erases the Contact of the Workspace through /api, as the customer does.
+func eraseIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) {
+	t.Helper()
+	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsErase))
 	// test writes: the Erasure of the Contact through /api is what each caller asserts: no click, queued job or Event may name its number or user afterwards
 	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](contactID)}))
 }
@@ -49,13 +53,12 @@ func queuedNaming(t *testing.T, env *testhelper.TestEnv, destination string) []s
 	return append(named, reachBacks...)
 }
 
-// loggedDestinations is the Destinations Lacuna's Event log shows on its Events of action, as its
-// Owner reads them ("" for an Event that names none).
-func loggedDestinations(t *testing.T, env *testhelper.TestEnv, action string) []string {
+// loggedDestinationsIn is loggedDestinations of another Workspace, as its Owner reads them.
+func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ownerEmail, action string) []string {
 	t.Helper()
-	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	lena := env.SiteActor(t, ownerEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), Action: siteapi.NewOptString(action),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(action),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
@@ -72,9 +75,9 @@ func loggedDestinations(t *testing.T, env *testhelper.TestEnv, action string) []
 
 // clickPhones is the phone of each of Lacuna's sms.clicked Events: a column no surface shows, read
 // from the table as an Erasure test reads what it erased.
-func clickPhones(t *testing.T, env *testhelper.TestEnv) []*string {
+func clickPhones(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*string {
 	t.Helper()
-	clicks, err := env.DB.Scoped(fixtures.LacunaID).Event().Query().Where(event.Action(systemevent.SmsClicked)).All(t.Context())
+	clicks, err := env.DB.Scoped(workspaceID).Event().Query().Where(event.Action(systemevent.SmsClicked)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(clicks, func(e *ent.Event, _ int) *string { return e.Phone })
 }
@@ -83,25 +86,17 @@ func clickPhones(t *testing.T, env *testhelper.TestEnv) []*string {
 // a count with no number in its properties or its phone.
 func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	// test writes: the send gives Bea the SMS whose click the Erasure must leave as a count naming no number
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
-	require.NoError(t, sendErr)
-	paths := smsShortPaths(t, env)
-	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
-	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
-	follow(t, env, paths[1], browserUA)
-	number := fixtures.ContactLacunaBeaPhone
-	logged := loggedDestinations(t, env, systemevent.SmsClicked)
+	number := fixtures.ContactLumenBeaPhone
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.SmsClicked)
 	require.Equal(t, []string{number}, logged, "the click names the number")
-	phones := clickPhones(t, env)
+	phones := clickPhones(t, env, fixtures.LumenID)
 	require.Equal(t, []*string{&number}, phones, "the click's phone is the number")
 
-	eraseInLacuna(t, env, fixtures.ContactLacunaBeaID)
+	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenBeaID)
 
-	logged = loggedDestinations(t, env, systemevent.SmsClicked)
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.SmsClicked)
 	assert.Equal(t, []string{""}, logged, "the click keeps no number")
-	phones = clickPhones(t, env)
+	phones = clickPhones(t, env, fixtures.LumenID)
 	assert.Equal(t, []*string{nil}, phones, "nor a phone")
 }
 
@@ -109,22 +104,13 @@ func TestAnErasureLeavesNoSMSClickThatNamesTheNumber(t *testing.T) {
 // click stays, a count with no user id.
 func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTelegram(t)
-	// test writes: the send gives Ben the Telegram message whose click the Erasure must leave as a count naming no user
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
-	require.NoError(t, sendErr)
-	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
-	// The message to Tia's two chats is one, stored under the chat it reached first.
-	tiaTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.ContactID(fixtures.ContactLacunaTwoChatsID))
-	requireTrackedAs(t, tiaTracked, append(tias, tiaButtons...), []string{textLink, buttonLink})
-	follow(t, env, tias[0], browserUA)
-	logged := loggedDestinations(t, env, systemevent.TelegramClicked)
-	require.Equal(t, []string{tiaChat}, logged, "the click names the user the message went to")
+	logged := loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.TelegramClicked)
+	require.ElementsMatch(t, []string{tiaChat, benChat, fayChat}, logged, "each click names the user its message went to")
 
-	eraseInLacuna(t, env, fixtures.ContactLacunaTwoChatsID)
+	eraseIn(t, env, fixtures.LumenID, fixtures.ContactLumenTiaID)
 
-	logged = loggedDestinations(t, env, systemevent.TelegramClicked)
-	assert.Equal(t, []string{""}, logged, "the click keeps no user id")
+	logged = loggedDestinationsIn(t, env, fixtures.LumenID, fixtures.LumenOwnerLuxEmail, systemevent.TelegramClicked)
+	assert.ElementsMatch(t, []string{"", benChat, fayChat}, logged, "Tia's click keeps no user id, the others' clicks keep theirs")
 }
 
 // A refusal of a number queues its reach-back, which names the number; an Erasure of its Contact

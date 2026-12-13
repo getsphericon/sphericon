@@ -8,9 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,7 +24,6 @@ func branchOf(entries ...any) conditiontree.Branch {
 // a test of the Event the Enrollment began with reads its properties. Ann refused tracking.
 func TestABranchsConditionsAreReadTrueFalseOrUnknown(t *testing.T) {
 	env := testhelper.Setup(t)
-	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveAnnEmail, engagementtracking.Denied)
 	conds := []conditiontree.Branch{
 		branchOf(eventLeaf(systemevent.EmailOpened, "atLeast", 1, 0)),
 		branchOf(attribute("first_name", text("eq", "Ann"))),
@@ -35,7 +32,7 @@ func TestABranchsConditionsAreReadTrueFalseOrUnknown(t *testing.T) {
 		branchOf(negated(eventLeaf(systemevent.EmailOpened, "atLeast", 1, 0))),
 	}
 
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.MassiveID), condition.OutcomesInput{ContactID: ann, Conditions: conds, Properties: map[string]any{"amount": "10"}})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.MassiveAnnRefusedID), condition.OutcomesInput{ContactID: fixtures.MassiveAnnRefusedAnnID, Conditions: conds, Properties: map[string]any{"amount": "10"}})
 
 	require.NoError(t, err)
 	assert.Equal(t, []conditiontree.Truth{

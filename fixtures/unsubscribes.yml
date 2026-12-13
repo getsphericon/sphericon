@@ -665,3 +665,13 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# CapEmail1: Leo's stop of the Automation's emails.
+- id: 998000
+  channel: email
+  destination: leo@capemail1.test
+  sending_source: automation
+  automation_id: 998000
+  contact_id: 998001
+  workspace_id: 998000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

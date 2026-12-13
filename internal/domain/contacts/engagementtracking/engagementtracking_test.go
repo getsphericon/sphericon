@@ -99,26 +99,19 @@ func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 
 // A number's refusal outlives the Erasure of the Contact whose phone it was, kept by the number's
 // hash: for a Contact made again with the number, one Destination's answer and the SQL form agree
-// that it is not tracked.
+// that it is not tracked. Initech's ContactRefuser refused tracking of its number.
 func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	number := "+14155550851"
-	// test writes: the Contact create is a step of the erasure scenario under test
-	first, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	// test writes: recording the refusal is the step of the erasure scenario under test
-	_, err = c.EngagementTrackingCreate(ctx, &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelSMS, Destination: number, State: externalapi.EngagementTrackingStateDenied,
-	}, externalapi.EngagementTrackingCreateParams{})
-	require.NoError(t, err)
+	number := fixtures.ContactRefuserPhone
+	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 	// test writes: the Contact erasure is the operation under test: the refusal of the number must outlive it
-	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID}))
-	// test writes: the Contact made again with the number is the step the SQL form and the destination's answer are compared on
-	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
+	erased := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactRefuserID)})
+	require.NoError(t, erased)
+	// test writes: the Contact made again with the number is what the refusal must still hold for: the SQL form and the destination's answer are compared on it
+	again, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.InitechID)
 
 	one, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, s, channels.SMS, number)
 	require.NoError(t, err)

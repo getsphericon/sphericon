@@ -29,7 +29,14 @@ import (
 // as the customer does.
 func lacunaTracking(t *testing.T, env *testhelper.TestEnv, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {
 	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
+	trackingIn(t, env, fixtures.LacunaID, channel, destination, state)
+}
+
+// trackingIn records an Engagement tracking observation of a Destination of the Workspace through
+// /api, as the customer does.
+func trackingIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {
+	t.Helper()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
 	// test writes: the Destination's observation of tracking through /api is what each caller asserts: a refusal keeps the next message's links as written, and one after the send must stop its click recording
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination, State: state}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
@@ -106,15 +113,11 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 // records nothing.
 func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	// test writes: the send gives Bea the short link whose click the refusal afterwards must stop recording
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
-	require.NoError(t, sendErr)
-	paths := smsShortPaths(t, env)
-	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
-	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart}, "the message went out tracked")
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLumenSmsFreshID, outboundmessage.Destination(fixtures.ContactLumenBeaPhone))
+	require.Equal(t, []string{smsOffer, smsCart}, destinationsOf(tracked), "the message went out tracked")
+	paths := shortPathsOf(tracked)
 
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
+	trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLumenBeaPhone, externalapi.EngagementTrackingStateDenied)
 	resp := follow(t, env, paths[1], browserUA)
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
@@ -156,15 +159,11 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 // redirects and records nothing.
 func TestARefusalAfterATelegramMessageWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTelegram(t)
-	// test writes: the send gives the chat the short link whose click the refusal afterwards must stop recording
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
-	require.NoError(t, sendErr)
-	text, buttons := shortPaths(t, env, benChat)
-	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(benChat))
-	requireTrackedAs(t, tracked, append(text, buttons...), []string{textLink, buttonLink}, "the message went out tracked")
+	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLumenTelegramFreshID, outboundmessage.Destination(benChat))
+	require.Equal(t, []string{textLink, buttonLink}, destinationsOf(tracked), "the message went out tracked")
+	text := shortPathsOf(tracked)
 
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
+	trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
 	resp := follow(t, env, text[0], browserUA)
 
 	assert.Equal(t, http.StatusFound, resp.Code, "the link redirects")
