@@ -177,6 +177,15 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # check:copies and check:adr build two small tools of this module: a cache of their own, not
+      # the one the Go jobs share, which would download gigabytes for them.
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+        with:
+          scope: lint-tools
+
       # One toolchain for everything: go, node, pnpm, golangci-lint, betterleaks,
       # jactionlint, zizmor, ... all pinned in .mise.toml.
       - name: Setup mise
@@ -190,12 +199,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # check:copies and check:adr build two small tools of this module: a cache of their own, not
-      # the one the Go jobs share, which would download gigabytes for them.
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          scope: lint-tools
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # The secret scan reads only the commits this run adds: those of the pull request, or those a
       # push brings to main. Every older commit was scanned by the run that added it.
@@ -228,6 +236,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
+      # with the Go build cache and its own analysis cache restored.
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+        with:
+          # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
+          # module cache every other one restores.
+          save-modules: 'true'
+
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -237,14 +256,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # golangci-lint type-checks the whole module and its dependencies: minutes cold, a minute
-      # with the Go build cache and its own analysis cache restored.
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          # golangci-lint builds both modules (the app and tools/analyzers): this job saves the
-          # module cache every other one restores.
-          save-modules: 'true'
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -342,9 +358,15 @@ jobs:
         if: steps.indexes.outputs.cached != 'true'
         run: pnpm install --frozen-lockfile
 
+      # Restored after Setup mise, not beside it as in the other Go jobs: here mise installs scip-go,
+      # whose `go install` writes read-only files into the module cache the restore unpacks into.
       - name: Cache Go
         if: steps.indexes.outputs.cached != 'true'
         uses: $/.github/actions/go-cache
+
+      - name: Go ready
+        if: steps.indexes.outputs.cached != 'true'
+        uses: $/.github/actions/go-ready
 
       - name: Check package boundaries
         run: mise run check:arch
@@ -369,6 +391,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
@@ -377,8 +404,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # Regenerates everything and fails if the committed output differs. First: it needs a clean
       # tree, and the tracker build below writes (ignored) files. On a warm build cache it takes a
@@ -440,16 +470,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+        with:
+          # A few hundred megabytes: a cache of its own, as the lint job's.
+          scope: sdks
+
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
-        with:
-          # A few hundred megabytes: a cache of its own, as the lint job's.
-          scope: sdks
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # The packages each SDK's own package manager downloads (Maven, NuGet, Composer, uv,
       # Bundler), keyed by the manifests that name them. Saved on main only, as the Go cache is
@@ -514,13 +552,21 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Run tests
@@ -551,14 +597,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+
       # The toolchain also provides the mailpit binary the suite starts.
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # Separate from `test` so a slow or flaky run does not block the fast
       # checks. The task starts the `db` daemon and rebuilds the e2e database.
@@ -638,13 +692,21 @@ jobs:
           # The changed lines are found against the merge base with origin/main.
           fetch-depth: 0
 
+      - name: Cache Go
+        id: go-cache
+        background: true
+        uses: $/.github/actions/go-cache
+
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache_save: false
 
-      - name: Cache Go
-        uses: $/.github/actions/go-cache
+      - name: Wait for the Go cache
+        wait: go-cache
+
+      - name: Go ready
+        uses: $/.github/actions/go-ready
 
       # The task starts the `db` mise daemon (Postgres preset) itself.
       - name: Mutate the changed lines

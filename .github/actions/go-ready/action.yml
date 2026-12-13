@@ -1,0 +1,39 @@
+name: Go ready
+description: >
+  The part of the Go cache setup that needs the toolchain, run after Setup mise and after the
+  restore (.github/actions/go-cache) has been waited for: it checks that Go reads the caches where
+  the restore put them, dates the checkout and, when the job saves the module cache and it missed,
+  downloads every module.
+
+runs:
+  using: composite
+  steps:
+    # The restore worked the paths out without Go. A path Go does not read would leave every job
+    # compiling from scratch with nothing to say why.
+    - name: Check the Go cache paths
+      shell: bash
+      run: |
+        build=$(go env GOCACHE)
+        mod=$(go env GOMODCACHE)
+        if [ "$build" != "$GO_BUILD_CACHE_DIR" ] || [ "$mod" != "$GO_MOD_CACHE_DIR" ]; then
+          echo "::error::Go reads GOCACHE=$build GOMODCACHE=$mod, the restore wrote $GO_BUILD_CACHE_DIR and $GO_MOD_CACHE_DIR (.github/actions/go-cache)"
+          exit 1
+        fi
+
+    # go test reuses a cached result only while the files the test read keep their size and
+    # modification time, and the checkout dates every file to this run: without this step no test
+    # that reads a file of the repository (testdata, templates, locales) was ever reused. The script
+    # says how the content dates them instead.
+    - name: Date the checkout by its content
+      shell: bash
+      run: node mise/scripts/date-checkout.ts
+
+    # What the module cache entry is saved with at the end of the job: every module of every
+    # go.mod, not only those this job happens to build.
+    - name: Download every module
+      if: env.GO_MOD_DOWNLOAD == 'true'
+      shell: bash
+      run: |
+        git ls-files '*go.mod' | while read -r mod; do
+          (cd "$(dirname "$mod")" && go mod download)
+        done

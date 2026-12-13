@@ -14,6 +14,10 @@ description: >
   .github/actions/go-cache-save, drops what the job did not use and, on main, hands the go-cache
   job of ci.yml what it built and what it used, and that job saves one entry for the commit.
 
+  It needs no toolchain, so a job runs it as a background step beside Setup mise, waits for it,
+  and then runs .github/actions/go-ready, which does what needs Go and Node. The restore and the
+  toolchain setup took about a minute each, one after the other, in every Go job.
+
 inputs:
   scope:
     description: >
@@ -33,20 +37,16 @@ inputs:
 runs:
   using: composite
   steps:
-    # go test reuses a cached result only while the files the test read keep their size and
-    # modification time, and the checkout dates every file to this run: without this step no test
-    # that reads a file of the repository (testdata, templates, locales) was ever reused. The script
-    # says how the content dates them instead. Node comes from mise, set up before this action.
-    - name: Date the checkout by its content
-      shell: bash
-      run: node mise/scripts/date-checkout.ts
-
+    # Go's own defaults (cmd/go/internal/cfg), worked out without Go, which mise has not set up yet:
+    # mise sets none of these variables. go-ready fails the job if Go disagrees.
     - name: Locate Go caches
       id: paths
       shell: bash
       run: |
-        echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
-        echo "mod=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+        build=${GOCACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/go-build}
+        mod=${GOMODCACHE:-${GOPATH:-$HOME/go}/pkg/mod}
+        echo "build=$build" >> "$GITHUB_OUTPUT"
+        echo "mod=$mod" >> "$GITHUB_OUTPUT"
 
     # Keyed by go.sum alone: a module, once downloaded, never changes.
     - name: Cache Go modules
@@ -57,16 +57,6 @@ runs:
         path: ${{ steps.paths.outputs.mod }}
         key: gomod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
         restore-keys: gomod-${{ runner.os }}-
-
-    # What the entry is saved with at the end of the job: every module of every go.mod, not only
-    # those this job happens to build.
-    - name: Download every module
-      if: steps.modules.outcome == 'success' && steps.modules.outputs.cache-hit != 'true'
-      shell: bash
-      run: |
-        git ls-files '*go.mod' | while read -r mod; do
-          (cd "$(dirname "$mod")" && go mod download)
-        done
 
     - name: Restore Go modules
       if: inputs.save-modules != 'true' || github.ref != 'refs/heads/main'
@@ -102,6 +92,11 @@ runs:
         KEY: ${{ steps.build.outputs.cache-primary-key }}
         RESTORED: ${{ steps.build.outputs.cache-matched-key }}
         SCOPE: ${{ inputs.scope }}
+        MOD: ${{ steps.paths.outputs.mod }}
+        # The module cache this job saves (save-modules, on main) missed: go-ready downloads every
+        # module, so that the entry holds every module of every go.mod, not only those this job
+        # happens to build.
+        DOWNLOAD: ${{ steps.modules.outcome == 'success' && steps.modules.outputs.cache-hit != 'true' }}
       run: |
         : > "$RUNNER_TEMP/go-cache-restored.list"
         if [ -d "$BUILD" ]; then
@@ -119,4 +114,6 @@ runs:
           echo "GO_BUILD_CACHE_KEY=$KEY"
           echo "GO_BUILD_CACHE_RESTORED=$RESTORED"
           echo "GO_BUILD_CACHE_SHARED=$shared"
+          echo "GO_MOD_CACHE_DIR=$MOD"
+          echo "GO_MOD_DOWNLOAD=$DOWNLOAD"
         } >> "$GITHUB_ENV"
