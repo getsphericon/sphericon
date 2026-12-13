@@ -190,7 +190,7 @@ export function DeleteUserSection() {
   }
 
   return (
-    <Stack maw={420}>
+    <Stack>
       <Divider label={t(($) => $.profile.deleteUserSectionTitle)} />
       <Text size="sm" c="dimmed">
         {passwordSet
