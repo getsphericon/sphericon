@@ -30,8 +30,11 @@ func (env *TestEnv) UnsubscribeTokenOf(tb testing.TB, messageID int64) string {
 	tb.Helper()
 	msg, err := env.Unscoped.OutboundMessage.Get(tb.Context(), messageID)
 	require.NoError(tb, err)
-	source := sendingsource.Everything()
-	if msg.Channel != channels.SMS {
+	var source sendingsource.Source
+	switch msg.Channel {
+	case channels.SMS:
+		source = sendingsource.Everything()
+	case channels.Email, channels.Telegram:
 		source, err = sendingsource.Of(*msg.SendingSource, msg.AutomationID)
 		require.NoError(tb, err)
 	}

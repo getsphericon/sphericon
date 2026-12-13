@@ -1139,6 +1139,12 @@ const (
 	AutomationJobsWaitUntilName = "Jobs wait until"
 	// AutomationJobsWaitUntilVersionID is from fixtures/automation_versions.
 	AutomationJobsWaitUntilVersionID = 5591
+	// AutomationJobsWelcomeLeoID is from fixtures/automations.
+	AutomationJobsWelcomeLeoID = 1010007
+	// AutomationJobsWelcomeLeoName is from fixtures/automations.
+	AutomationJobsWelcomeLeoName = "Welcome series for Leo"
+	// AutomationJobsWelcomeLeoVersionID is from fixtures/automation_versions.
+	AutomationJobsWelcomeLeoVersionID = 1010004
 	// AutomationJtAttnHeldEmailID is from fixtures/automations.
 	AutomationJtAttnHeldEmailID = 919100
 	// AutomationJtAttnHeldEmailName is from fixtures/automations.
@@ -15721,6 +15727,10 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
+	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
+	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.
+	UnsubscribeAutomationJobsWelcomeLeoID = 1010001
 	// UnsubscribeAutomationLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationLeoID is from fixtures/unsubscribes.

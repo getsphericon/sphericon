@@ -2735,3 +2735,11 @@
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 5}}'
+# A copy of the Welcome series for Leo's Enrollment, who opted out of its own sending source (automation_entry_policy_test.go in internal/jobs).
+- id: 1010007 # fixture: AutomationJobsWelcomeLeo
+  revision: 1
+  name: Welcome series for Leo
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 20}}'

@@ -3985,8 +3985,8 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 1010003 # fixture: AutomationRunJobsWelcomeLeo
-  automation_id: 100
-  version_id: 100
+  automation_id: 1010007
+  version_id: 1010004
   contact_id: 128
   ordinal: 1
   workspace_id: 1
