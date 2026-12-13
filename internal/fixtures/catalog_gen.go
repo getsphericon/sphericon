@@ -11895,6 +11895,10 @@ const (
 	OutboundMessageBystanderDestination = "ben@initech.test"
 	// OutboundMessageBystanderID is from fixtures/outbound_messages.
 	OutboundMessageBystanderID = 302
+	// OutboundMessageCartwheelAdaCartDestination is from fixtures/outbound_messages.
+	OutboundMessageCartwheelAdaCartDestination = "+16175559700"
+	// OutboundMessageCartwheelAdaCartID is from fixtures/outbound_messages.
+	OutboundMessageCartwheelAdaCartID = 996100
 	// OutboundMessageCeilingAliceSkippedDestination is from fixtures/outbound_messages.
 	OutboundMessageCeilingAliceSkippedDestination = "alice@capped.example.com"
 	// OutboundMessageCeilingAliceSkippedID is from fixtures/outbound_messages.
@@ -12065,6 +12069,10 @@ const (
 	OutboundMessagePatientSkippedDestination = "contact@patient.example.com"
 	// OutboundMessagePatientSkippedID is from fixtures/outbound_messages.
 	OutboundMessagePatientSkippedID = 903401
+	// OutboundMessagePennantAdaOfferDestination is from fixtures/outbound_messages.
+	OutboundMessagePennantAdaOfferDestination = "+16175559600"
+	// OutboundMessagePennantAdaOfferID is from fixtures/outbound_messages.
+	OutboundMessagePennantAdaOfferID = 996000
 	// OutboundMessagePostmarkAliceDestination is from fixtures/outbound_messages.
 	OutboundMessagePostmarkAliceDestination = "alice@example.com"
 	// OutboundMessagePostmarkAliceID is from fixtures/outbound_messages.

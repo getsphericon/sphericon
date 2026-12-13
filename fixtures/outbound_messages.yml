@@ -7186,7 +7186,7 @@
   updated_at: '{{daysAgo 40}}'
 # Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
 # (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
-- id: 996000
+- id: 996000 # fixture: OutboundMessagePennantAdaOffer
   kind: 'broadcast'
   idempotency_key: 'broadcast:996000'
   channel: 'sms'
@@ -7675,7 +7675,7 @@
 # Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
 # (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
 # hours before, unless said otherwise).
-- id: 996100
+- id: 996100 # fixture: OutboundMessageCartwheelAdaCart
   kind: 'automation'
   idempotency_key: 'automation:996100:000f3304-a000-4000-8000-000000000001'
   channel: 'sms'
