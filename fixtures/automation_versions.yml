@@ -3455,3 +3455,13 @@
   workspace_id: 1020002
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# AutomationTcWaitFirst's version: AutomationJobsWaitFirstVersion's steps.
+- id: 1020002 # fixture: AutomationTcWaitFirstVersion
+  automation_id: 1020002
+  trigger_action: tc_wait_first
+  version: 1
+  publication_state: live
+  steps: '{"id":"76e6f5fa-d94a-537c-9201-7aa2f69dd9a6","steps":[{"id":"e56de4d8-43e8-54a7-ab16-fed5210bd92b","type":"wait","seconds":3600},{"id":"9416b0aa-d3bb-5e25-92b1-805736e2d4c1","type":"email","subject":"Hi {{`{{ first_name }}`}}","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hi {{`{{ first_name }}`}}</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Hi {{`{{ first_name }}`}}","styles":{}}]}]}]}'
+  workspace_id: 1020000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

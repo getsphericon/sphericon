@@ -2017,8 +2017,6 @@ const (
 	AutomationRunJobsSingleEmailLiamID = 7550
 	// AutomationRunJobsSystemTagAliceID is from fixtures/automation_runs.
 	AutomationRunJobsSystemTagAliceID = 7551
-	// AutomationRunJobsWaitFirstBobID is from fixtures/automation_runs.
-	AutomationRunJobsWaitFirstBobID = 1020002
 	// AutomationRunJobsWelcomeLeoID is from fixtures/automation_runs.
 	AutomationRunJobsWelcomeLeoID = 1010003
 	// AutomationRunJtHeldID is from fixtures/automation_runs.
@@ -2131,6 +2129,8 @@ const (
 	AutomationRunTcSingleEmailTessID = 1020000
 	// AutomationRunTcSingleEmailTomID is from fixtures/automation_runs.
 	AutomationRunTcSingleEmailTomID = 1020001
+	// AutomationRunTcWaitFirstTomID is from fixtures/automation_runs.
+	AutomationRunTcWaitFirstTomID = 1020004
 	// AutomationRunWaitsAgainFirstID is from fixtures/automation_runs.
 	AutomationRunWaitsAgainFirstID = 933526
 	// AutomationRunWaitsAgainSecondID is from fixtures/automation_runs.
@@ -2241,6 +2241,12 @@ const (
 	AutomationTcSingleEmailName = "Tc single email"
 	// AutomationTcSingleEmailVersionID is from fixtures/automation_versions.
 	AutomationTcSingleEmailVersionID = 1020000
+	// AutomationTcWaitFirstID is from fixtures/automations.
+	AutomationTcWaitFirstID = 1020002
+	// AutomationTcWaitFirstName is from fixtures/automations.
+	AutomationTcWaitFirstName = "Tc wait first"
+	// AutomationTcWaitFirstVersionID is from fixtures/automation_versions.
+	AutomationTcWaitFirstVersionID = 1020002
 	// AutomationTimedConsentWelcomeID is from fixtures/automations.
 	AutomationTimedConsentWelcomeID = 995070
 	// AutomationTimedConsentWelcomeName is from fixtures/automations.

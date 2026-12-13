@@ -4041,20 +4041,6 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-# AutomationRunJobsWaitFirstBob: Bob's Enrollment in AutomationJobsWaitFirst, begun a minute ago and standing on its wait, due
-# tomorrow (internal/jobs/automation_test.go: the wait's job run early, and run twice).
-- id: 1020002 # fixture: AutomationRunJobsWaitFirstBob
-  automation_id: 5562
-  version_id: 5562
-  contact_id: 2
-  ordinal: 1
-  workspace_id: 1
-  progress_state: active
-  current_step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
-  resume_at: '{{daysAhead 1}}'
-  began_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 # AutomationRunPgRecoveryPia: Pia on the first email of AutomationPgRecovery, begun an hour ago and not yet stepped.
 - id: 1020003 # fixture: AutomationRunPgRecoveryPia
   automation_id: 1020001
@@ -4067,3 +4053,17 @@
   began_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# AutomationRunTcWaitFirstTom: Tom's Enrollment in AutomationTcWaitFirst, begun a day ago and standing on its wait, due
+# tomorrow (internal/jobs/automation_test.go: the wait's job run early, and run twice).
+- id: 1020004 # fixture: AutomationRunTcWaitFirstTom
+  automation_id: 1020002
+  version_id: 1020002
+  contact_id: 1020001
+  ordinal: 1
+  workspace_id: 1020000
+  progress_state: active
+  current_step_id: 'e56de4d8-43e8-54a7-ab16-fed5210bd92b'
+  resume_at: '{{daysAhead 1}}'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

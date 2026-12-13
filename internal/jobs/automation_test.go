@@ -289,7 +289,7 @@ func TestTheInstanceTimesAWaitOnTheInstanceClock(t *testing.T) {
 func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsWaitFirstBobID)
+	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
 	queueStep(t, env, runID)
 	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
 	fs := &fakeSender{}
@@ -315,7 +315,7 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	recipients := fs.recipients()
-	assert.Equal(t, []string{fixtures.ContactBobEmail}, recipients, "past the due moment the Enrollment moves on and sends")
+	assert.Equal(t, []string{fixtures.ContactTrackConsentTomEmail}, recipients, "past the due moment the Enrollment moves on and sends")
 }
 
 // Every Step an Enrollment passes leaves a Step record of when it reached and left it (ADR 0124),
@@ -377,18 +377,18 @@ func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 func TestAStepJobExecutedTwiceMovesTheEnrollmentOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsWaitFirstBobID)
+	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
 	mod := stepperOf(env, resolvingTo(&fakeSender{}))
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	tc := env.DB.Scoped(fixtures.TrackConsentAutomationID)
 
 	waitID := env.StepIDAt(t, runID, 0)
 	// test writes: the first execution of the wait step moves the Enrollment on: the test asserts the repeat after it does nothing and queues nothing
-	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
+	require.NoError(t, mod.Step(ctx, tc, runID, waitID))
 	afterFirst := queuedSteps(t, env)
 	runAfterFirst := env.Unscoped.AutomationRun.GetX(ctx, runID)
 
 	// test writes: the repeated execution of the same job is the operation under test: it must find the Enrollment on the next step and do nothing
-	require.NoError(t, mod.Step(ctx, acme, runID, waitID))
+	require.NoError(t, mod.Step(ctx, tc, runID, waitID))
 
 	afterSecond := queuedSteps(t, env)
 	assert.Equal(t, afterFirst, afterSecond, "the second execution queues nothing")
