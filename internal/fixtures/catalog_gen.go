@@ -4115,6 +4115,12 @@ const (
 	BroadcastSoukName = "Souk sale"
 	// BroadcastSoukSubject is from fixtures/broadcasts.
 	BroadcastSoukSubject = "Souk sale"
+	// BroadcastSqIdnDraftID is from fixtures/broadcasts.
+	BroadcastSqIdnDraftID = 1060000
+	// BroadcastSqIdnDraftName is from fixtures/broadcasts.
+	BroadcastSqIdnDraftName = "Sq idn draft"
+	// BroadcastSqIdnDraftSubject is from fixtures/broadcasts.
+	BroadcastSqIdnDraftSubject = "A summer treat is coming"
 	// BroadcastSqListsEmailOneID is from fixtures/broadcasts.
 	BroadcastSqListsEmailOneID = 974040
 	// BroadcastSqListsEmailOneName is from fixtures/broadcasts.
@@ -6299,6 +6305,10 @@ const (
 	ContactSqExportSourceSubjectEmail = "subject@sqexport.test"
 	// ContactSqExportSourceSubjectID is from fixtures/contacts.
 	ContactSqExportSourceSubjectID = 974020
+	// ContactSqIdnIdaEmail is from fixtures/contacts.
+	ContactSqIdnIdaEmail = "ida@sqidn.test"
+	// ContactSqIdnIdaID is from fixtures/contacts.
+	ContactSqIdnIdaID = 1060000
 	// ContactSqShopfrontNewAliceEmail is from fixtures/contacts.
 	ContactSqShopfrontNewAliceEmail = "alice@example.com"
 	// ContactSqShopfrontNewAliceID is from fixtures/contacts.
@@ -10579,6 +10589,14 @@ const (
 	IntegrationSqConfirmerEmailName = "Sq confirmer SMTP"
 	// IntegrationSqConfirmerEmailProvider is from fixtures/integrations.
 	IntegrationSqConfirmerEmailProvider = "smtp"
+	// IntegrationSqIdnEmailID is from fixtures/integrations.
+	IntegrationSqIdnEmailID = 1060000
+	// IntegrationSqIdnEmailIngestKey is from fixtures/integrations.
+	IntegrationSqIdnEmailIngestKey = "omik_test_integrationsqidnemail"
+	// IntegrationSqIdnEmailName is from fixtures/integrations.
+	IntegrationSqIdnEmailName = "Sq idn SMTP"
+	// IntegrationSqIdnEmailProvider is from fixtures/integrations.
+	IntegrationSqIdnEmailProvider = "smtp"
 	// IntegrationSqTwilioID is from fixtures/integrations.
 	IntegrationSqTwilioID = 974010
 	// IntegrationSqTwilioIngestKey is from fixtures/integrations.
@@ -13529,6 +13547,10 @@ const (
 	SegmentAllContactsSoukID = 60078
 	// SegmentAllContactsSoukName is from fixtures/segments.
 	SegmentAllContactsSoukName = "All contacts"
+	// SegmentAllContactsSqIdnID is from fixtures/segments.
+	SegmentAllContactsSqIdnID = 1060000
+	// SegmentAllContactsSqIdnName is from fixtures/segments.
+	SegmentAllContactsSqIdnName = "All contacts"
 	// SegmentAllContactsUmbrellaID is from fixtures/segments.
 	SegmentAllContactsUmbrellaID = 60004
 	// SegmentAllContactsUmbrellaName is from fixtures/segments.
@@ -14283,6 +14305,10 @@ const (
 	SendingDomainSqConfirmerDomain = "codebasics.dev"
 	// SendingDomainSqConfirmerID is from fixtures/sending_domains.
 	SendingDomainSqConfirmerID = 974030
+	// SendingDomainSqIdnDomain is from fixtures/sending_domains.
+	SendingDomainSqIdnDomain = "xn--e1afmkfd.xn--p1ai"
+	// SendingDomainSqIdnID is from fixtures/sending_domains.
+	SendingDomainSqIdnID = 1060000
 	// SendingDomainStrainedDomain is from fixtures/sending_domains.
 	SendingDomainStrainedDomain = "mail.strained.test"
 	// SendingDomainStrainedID is from fixtures/sending_domains.
@@ -14587,6 +14613,22 @@ const (
 	SqExportSourceName = "SqExportSource"
 	// SqExportSourceOwnerMembershipID is from fixtures/memberships.
 	SqExportSourceOwnerMembershipID = 974020
+	// SqIdnCollectKey is from fixtures/workspaces.
+	SqIdnCollectKey = "omck_test_sqidn_collect_key"
+	// SqIdnID is from fixtures/workspaces.
+	SqIdnID = 1060000
+	// SqIdnName is from fixtures/workspaces.
+	SqIdnName = "SqIdn"
+	// SqIdnOwnerEmail is from fixtures/users.
+	SqIdnOwnerEmail = "ivo@sqidn.test"
+	// SqIdnOwnerID is from fixtures/users.
+	SqIdnOwnerID = 1060000
+	// SqIdnOwnerMembershipID is from fixtures/memberships.
+	SqIdnOwnerMembershipID = 1060000
+	// SqIdnOwnerName is from fixtures/users.
+	SqIdnOwnerName = "Ivo"
+	// SqIdnOwnerPassword is from fixtures/users.
+	SqIdnOwnerPassword = "password"
 	// SqListsCollectKey is from fixtures/workspaces.
 	SqListsCollectKey = "omck_test_sqlists_collect_key"
 	// SqListsID is from fixtures/workspaces.

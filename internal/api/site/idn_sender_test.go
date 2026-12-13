@@ -3,7 +3,6 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -22,35 +21,23 @@ const (
 	idnDomainASCII = "xn--e1afmkfd.xn--p1ai"
 )
 
-// verifyAcmeIDNDomain adds the internationalized Sending domain to Acme and marks it verified.
-func verifyAcmeIDNDomain(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client) {
-	t.Helper()
-	created, err := c.SiteSendingDomainsCreate(t.Context(), &siteapi.CreateSendingDomainInput{Domain: idnDomain},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	require.Equal(t, idnDomainASCII, created.Domain)
-	// test writes: the Sending domain is verified here, the state the sender test needs.
-	env.Unscoped.SendingDomain.Update().Where(sendingdomain.Domain(idnDomainASCII)).SetVerifiedAt(time.Now()).ExecX(t.Context())
-}
-
 // A Broadcast whose From is the Unicode form of a verified Sending domain saves, reviews and sends
 // from the ASCII form, signed with the domain's DKIM key (ADR 0244, #2023).
 func TestSiteABroadcastFromAnInternationalizedSendingDomainSendsFromItsASCIIForm(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SqIdnOwnerEmail)
 	ctx := t.Context()
-	verifyAcmeIDNDomain(t, env, c)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := idStr(fixtures.BroadcastDraftID)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SqIdnID)
+	id := idStr(fixtures.BroadcastSqIdnDraftID)
 
-	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "Info@" + idnDomain
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "info@"+idnDomainASCII, saved.Content.FromEmail, "shown back in its ASCII form")
 	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))},
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSqIdnDraftID))},
 		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
@@ -71,10 +58,9 @@ func TestSiteABroadcastFromAnInternationalizedSendingDomainSendsFromItsASCIIForm
 
 func TestSiteTheConfirmationEmailAcceptsTheUnicodeFormOfAVerifiedSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	verifyAcmeIDNDomain(t, env, c)
+	c := env.SiteActor(t, fixtures.SqIdnOwnerEmail)
 
-	saved, err := setUpConfirmationEmail(t, c, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: "hello@" + idnDomain})
+	saved, err := setUpConfirmationEmailIn(t, c, fixtures.SqIdnID, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: "hello@" + idnDomain})
 
 	require.NoError(t, err)
 	assert.Equal(t, "hello@"+idnDomainASCII, saved.FromEmail)
@@ -119,23 +105,22 @@ func TestSiteAnSMTPIntegrationsFromOnAnInternationalizedDomainIsKeptInASCII(t *t
 // The removal check counts a live send whose From was typed in the Unicode form of the domain.
 func TestSiteRemovingAnInternationalizedSendingDomainCountsASendFromItsUnicodeForm(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SqIdnOwnerEmail)
 	ctx := t.Context()
-	verifyAcmeIDNDomain(t, env, c)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := idStr(fixtures.BroadcastDraftID)
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SqIdnID)
+	id := idStr(fixtures.BroadcastSqIdnDraftID)
+	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.SqIdnID, fixtures.BroadcastSqIdnDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.FromEmail = "info@" + idnDomain
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	_, err = c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))},
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSqIdnDraftID))},
 		siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	domainID := env.Unscoped.SendingDomain.Query().Where(sendingdomain.Domain(idnDomainASCII)).OnlyIDX(ctx)
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomain(t, c, domainID), http.StatusConflict)
+	refused := testhelper.SiteRefusal(t, deleteSendingDomainOf(t, c, workspaceID, domainID), http.StatusConflict)
 
 	assert.Contains(t, usedBy(refused), siteapi.UsedByKindBroadcast)
 }
