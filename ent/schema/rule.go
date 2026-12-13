@@ -180,7 +180,10 @@ func (RuleFiring) Mixin() []ent.Mixin {
 func (RuleFiring) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		field.Int64("rule_id"),
+		// The Rule, a copy of the version's Rule: the unique index of one Firing per Rule and Event
+		// needs it as a column. Written once when the Rule fires, and a version never changes its
+		// Rule, so the copy cannot drift.
+		field.Int64("rule_id").Immutable(),
 		// The firing dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id"),
 		// The Event that fired the Rule: its action, and its source id (the DedupKey, else the
@@ -190,8 +193,9 @@ func (RuleFiring) Fields() []ent.Field {
 		field.String("source_id").
 			NotEmpty(),
 		// The Rule version that fired: its Actions are what this Firing runs and what its results
-		// index into. A version that has fired is never rewritten (ADR 0065).
-		field.Int64("version_id"),
+		// index into. A version that has fired is never rewritten (ADR 0065). Written once when the
+		// Rule fires.
+		field.Int64("version_id").Immutable(),
 		// The Event's properties as JSON, for the Actions to template (an http Action's body sees
 		// them as `event.properties`). Personal data: it goes with the Contact on Erasure. Absent
 		// when the Event had none or more than events.PropertiesBound, which the Rule's Condition
@@ -215,14 +219,16 @@ func (RuleFiring) Edges() []ent.Edge {
 			Ref("firings").
 			Field("rule_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 		edge.To("contact", Contact.Type).Field("contact_id").Required().Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.From("version", RuleVersion.Type).
 			Ref("firings").
 			Field("version_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 	}
 }
 

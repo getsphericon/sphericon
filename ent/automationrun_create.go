@@ -759,18 +759,6 @@ func (u *AutomationRunUpsert) UpdateWorkspaceID() *AutomationRunUpsert {
 	return u
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *AutomationRunUpsert) SetAutomationID(v int64) *AutomationRunUpsert {
-	u.Set(automationrun.FieldAutomationID, v)
-	return u
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *AutomationRunUpsert) UpdateAutomationID() *AutomationRunUpsert {
-	u.SetExcluded(automationrun.FieldAutomationID)
-	return u
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *AutomationRunUpsert) SetContactID(v int64) *AutomationRunUpsert {
 	u.Set(automationrun.FieldContactID, v)
@@ -780,18 +768,6 @@ func (u *AutomationRunUpsert) SetContactID(v int64) *AutomationRunUpsert {
 // UpdateContactID sets the "contact_id" field to the value that was provided on create.
 func (u *AutomationRunUpsert) UpdateContactID() *AutomationRunUpsert {
 	u.SetExcluded(automationrun.FieldContactID)
-	return u
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *AutomationRunUpsert) SetVersionID(v int64) *AutomationRunUpsert {
-	u.Set(automationrun.FieldVersionID, v)
-	return u
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *AutomationRunUpsert) UpdateVersionID() *AutomationRunUpsert {
-	u.SetExcluded(automationrun.FieldVersionID)
 	return u
 }
 
@@ -977,6 +953,12 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(automationrun.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.AutomationID(); exists {
+			s.SetIgnore(automationrun.FieldAutomationID)
+		}
+		if _, exists := u.create.mutation.VersionID(); exists {
+			s.SetIgnore(automationrun.FieldVersionID)
+		}
 		if _, exists := u.create.mutation.BeganAt(); exists {
 			s.SetIgnore(automationrun.FieldBeganAt)
 		}
@@ -1063,20 +1045,6 @@ func (u *AutomationRunUpsertOne) UpdateWorkspaceID() *AutomationRunUpsertOne {
 	})
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *AutomationRunUpsertOne) SetAutomationID(v int64) *AutomationRunUpsertOne {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetAutomationID(v)
-	})
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *AutomationRunUpsertOne) UpdateAutomationID() *AutomationRunUpsertOne {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateAutomationID()
-	})
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *AutomationRunUpsertOne) SetContactID(v int64) *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
@@ -1088,20 +1056,6 @@ func (u *AutomationRunUpsertOne) SetContactID(v int64) *AutomationRunUpsertOne {
 func (u *AutomationRunUpsertOne) UpdateContactID() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.UpdateContactID()
-	})
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *AutomationRunUpsertOne) SetVersionID(v int64) *AutomationRunUpsertOne {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetVersionID(v)
-	})
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *AutomationRunUpsertOne) UpdateVersionID() *AutomationRunUpsertOne {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateVersionID()
 	})
 }
 
@@ -1479,6 +1433,12 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(automationrun.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.AutomationID(); exists {
+				s.SetIgnore(automationrun.FieldAutomationID)
+			}
+			if _, exists := b.mutation.VersionID(); exists {
+				s.SetIgnore(automationrun.FieldVersionID)
+			}
 			if _, exists := b.mutation.BeganAt(); exists {
 				s.SetIgnore(automationrun.FieldBeganAt)
 			}
@@ -1566,20 +1526,6 @@ func (u *AutomationRunUpsertBulk) UpdateWorkspaceID() *AutomationRunUpsertBulk {
 	})
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *AutomationRunUpsertBulk) SetAutomationID(v int64) *AutomationRunUpsertBulk {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetAutomationID(v)
-	})
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *AutomationRunUpsertBulk) UpdateAutomationID() *AutomationRunUpsertBulk {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateAutomationID()
-	})
-}
-
 // SetContactID sets the "contact_id" field.
 func (u *AutomationRunUpsertBulk) SetContactID(v int64) *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
@@ -1591,20 +1537,6 @@ func (u *AutomationRunUpsertBulk) SetContactID(v int64) *AutomationRunUpsertBulk
 func (u *AutomationRunUpsertBulk) UpdateContactID() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.UpdateContactID()
-	})
-}
-
-// SetVersionID sets the "version_id" field.
-func (u *AutomationRunUpsertBulk) SetVersionID(v int64) *AutomationRunUpsertBulk {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.SetVersionID(v)
-	})
-}
-
-// UpdateVersionID sets the "version_id" field to the value that was provided on create.
-func (u *AutomationRunUpsertBulk) UpdateVersionID() *AutomationRunUpsertBulk {
-	return u.Update(func(s *AutomationRunUpsert) {
-		s.UpdateVersionID()
 	})
 }
 

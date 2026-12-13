@@ -363,18 +363,6 @@ func (u *OAuthRefreshTokenUpsert) ClearUsedAt() *OAuthRefreshTokenUpsert {
 	return u
 }
 
-// SetClientID sets the "client_id" field.
-func (u *OAuthRefreshTokenUpsert) SetClientID(v int64) *OAuthRefreshTokenUpsert {
-	u.Set(oauthrefreshtoken.FieldClientID, v)
-	return u
-}
-
-// UpdateClientID sets the "client_id" field to the value that was provided on create.
-func (u *OAuthRefreshTokenUpsert) UpdateClientID() *OAuthRefreshTokenUpsert {
-	u.SetExcluded(oauthrefreshtoken.FieldClientID)
-	return u
-}
-
 // SetAPITokenID sets the "api_token_id" field.
 func (u *OAuthRefreshTokenUpsert) SetAPITokenID(v int64) *OAuthRefreshTokenUpsert {
 	u.Set(oauthrefreshtoken.FieldAPITokenID, v)
@@ -409,6 +397,9 @@ func (u *OAuthRefreshTokenUpsertOne) UpdateNewValues() *OAuthRefreshTokenUpsertO
 		}
 		if _, exists := u.create.mutation.TokenHash(); exists {
 			s.SetIgnore(oauthrefreshtoken.FieldTokenHash)
+		}
+		if _, exists := u.create.mutation.ClientID(); exists {
+			s.SetIgnore(oauthrefreshtoken.FieldClientID)
 		}
 	}))
 	return u
@@ -487,20 +478,6 @@ func (u *OAuthRefreshTokenUpsertOne) UpdateUsedAt() *OAuthRefreshTokenUpsertOne 
 func (u *OAuthRefreshTokenUpsertOne) ClearUsedAt() *OAuthRefreshTokenUpsertOne {
 	return u.Update(func(s *OAuthRefreshTokenUpsert) {
 		s.ClearUsedAt()
-	})
-}
-
-// SetClientID sets the "client_id" field.
-func (u *OAuthRefreshTokenUpsertOne) SetClientID(v int64) *OAuthRefreshTokenUpsertOne {
-	return u.Update(func(s *OAuthRefreshTokenUpsert) {
-		s.SetClientID(v)
-	})
-}
-
-// UpdateClientID sets the "client_id" field to the value that was provided on create.
-func (u *OAuthRefreshTokenUpsertOne) UpdateClientID() *OAuthRefreshTokenUpsertOne {
-	return u.Update(func(s *OAuthRefreshTokenUpsert) {
-		s.UpdateClientID()
 	})
 }
 
@@ -706,6 +683,9 @@ func (u *OAuthRefreshTokenUpsertBulk) UpdateNewValues() *OAuthRefreshTokenUpsert
 			if _, exists := b.mutation.TokenHash(); exists {
 				s.SetIgnore(oauthrefreshtoken.FieldTokenHash)
 			}
+			if _, exists := b.mutation.ClientID(); exists {
+				s.SetIgnore(oauthrefreshtoken.FieldClientID)
+			}
 		}
 	}))
 	return u
@@ -784,20 +764,6 @@ func (u *OAuthRefreshTokenUpsertBulk) UpdateUsedAt() *OAuthRefreshTokenUpsertBul
 func (u *OAuthRefreshTokenUpsertBulk) ClearUsedAt() *OAuthRefreshTokenUpsertBulk {
 	return u.Update(func(s *OAuthRefreshTokenUpsert) {
 		s.ClearUsedAt()
-	})
-}
-
-// SetClientID sets the "client_id" field.
-func (u *OAuthRefreshTokenUpsertBulk) SetClientID(v int64) *OAuthRefreshTokenUpsertBulk {
-	return u.Update(func(s *OAuthRefreshTokenUpsert) {
-		s.SetClientID(v)
-	})
-}
-
-// UpdateClientID sets the "client_id" field to the value that was provided on create.
-func (u *OAuthRefreshTokenUpsertBulk) UpdateClientID() *OAuthRefreshTokenUpsertBulk {
-	return u.Update(func(s *OAuthRefreshTokenUpsert) {
-		s.UpdateClientID()
 	})
 }
 

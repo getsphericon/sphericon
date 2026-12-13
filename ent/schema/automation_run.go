@@ -39,13 +39,16 @@ func (AutomationRun) Mixin() []ent.Mixin {
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		field.Int64("automation_id"),
+		// The Automation, a copy of the version's Automation: the unique indexes below that allow
+		// one Enrollment per Automation need it as a column. Written once at Enroll, and a version
+		// never changes its Automation, so the copy cannot drift.
+		field.Int64("automation_id").Immutable(),
 		// The Enrollment dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id"),
 		// The Automation version the Enrollment began on (ADR 0049): current_step_id names one
 		// of its Steps, and the worker reads them from it, so an edit never moves the Step an
-		// Enrollment stands on.
-		field.Int64("version_id"),
+		// Enrollment stands on. Written once at Enroll.
+		field.Int64("version_id").Immutable(),
 		// exited: the enrollment left early (e.g. an unsubscribe, a suppression or an exit
 		// event mid-run) — distinct from completing the sequence. goal_reached: the Contact
 		// did what the Automation was for (its goal event) before the steps ran out.
@@ -186,12 +189,14 @@ func (AutomationRun) Edges() []ent.Edge {
 			Ref("runs").
 			Field("automation_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 		edge.From("version", AutomationVersion.Type).
 			Ref("runs").
 			Field("version_id").
 			Required().
-			Unique(),
+			Unique().
+			Immutable(),
 		edge.To("contact", Contact.Type).Field("contact_id").Required().Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().

@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
-	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -71,20 +70,6 @@ func (_u *OAuthRefreshTokenUpdate) ClearUsedAt() *OAuthRefreshTokenUpdate {
 	return _u
 }
 
-// SetClientID sets the "client_id" field.
-func (_u *OAuthRefreshTokenUpdate) SetClientID(v int64) *OAuthRefreshTokenUpdate {
-	_u.mutation.SetClientID(v)
-	return _u
-}
-
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdate) SetNillableClientID(v *int64) *OAuthRefreshTokenUpdate {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetAPITokenID sets the "api_token_id" field.
 func (_u *OAuthRefreshTokenUpdate) SetAPITokenID(v int64) *OAuthRefreshTokenUpdate {
 	_u.mutation.SetAPITokenID(v)
@@ -99,11 +84,6 @@ func (_u *OAuthRefreshTokenUpdate) SetNillableAPITokenID(v *int64) *OAuthRefresh
 	return _u
 }
 
-// SetClient sets the "client" edge to the OAuthClient entity.
-func (_u *OAuthRefreshTokenUpdate) SetClient(v *OAuthClient) *OAuthRefreshTokenUpdate {
-	return _u.SetClientID(v.ID)
-}
-
 // SetAPIToken sets the "api_token" edge to the ApiToken entity.
 func (_u *OAuthRefreshTokenUpdate) SetAPIToken(v *ApiToken) *OAuthRefreshTokenUpdate {
 	return _u.SetAPITokenID(v.ID)
@@ -112,12 +92,6 @@ func (_u *OAuthRefreshTokenUpdate) SetAPIToken(v *ApiToken) *OAuthRefreshTokenUp
 // Mutation returns the OAuthRefreshTokenMutation object of the builder.
 func (_u *OAuthRefreshTokenUpdate) Mutation() *OAuthRefreshTokenMutation {
 	return _u.mutation
-}
-
-// ClearClient clears the "client" edge to the OAuthClient entity.
-func (_u *OAuthRefreshTokenUpdate) ClearClient() *OAuthRefreshTokenUpdate {
-	_u.mutation.ClearClient()
-	return _u
 }
 
 // ClearAPIToken clears the "api_token" edge to the ApiToken entity.
@@ -202,35 +176,6 @@ func (_u *OAuthRefreshTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(oauthrefreshtoken.FieldUsedAt, field.TypeTime)
-	}
-	if _u.mutation.ClientCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthrefreshtoken.ClientTable,
-			Columns: []string{oauthrefreshtoken.ClientColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ClientIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthrefreshtoken.ClientTable,
-			Columns: []string{oauthrefreshtoken.ClientColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.APITokenCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -323,20 +268,6 @@ func (_u *OAuthRefreshTokenUpdateOne) ClearUsedAt() *OAuthRefreshTokenUpdateOne 
 	return _u
 }
 
-// SetClientID sets the "client_id" field.
-func (_u *OAuthRefreshTokenUpdateOne) SetClientID(v int64) *OAuthRefreshTokenUpdateOne {
-	_u.mutation.SetClientID(v)
-	return _u
-}
-
-// SetNillableClientID sets the "client_id" field if the given value is not nil.
-func (_u *OAuthRefreshTokenUpdateOne) SetNillableClientID(v *int64) *OAuthRefreshTokenUpdateOne {
-	if v != nil {
-		_u.SetClientID(*v)
-	}
-	return _u
-}
-
 // SetAPITokenID sets the "api_token_id" field.
 func (_u *OAuthRefreshTokenUpdateOne) SetAPITokenID(v int64) *OAuthRefreshTokenUpdateOne {
 	_u.mutation.SetAPITokenID(v)
@@ -351,11 +282,6 @@ func (_u *OAuthRefreshTokenUpdateOne) SetNillableAPITokenID(v *int64) *OAuthRefr
 	return _u
 }
 
-// SetClient sets the "client" edge to the OAuthClient entity.
-func (_u *OAuthRefreshTokenUpdateOne) SetClient(v *OAuthClient) *OAuthRefreshTokenUpdateOne {
-	return _u.SetClientID(v.ID)
-}
-
 // SetAPIToken sets the "api_token" edge to the ApiToken entity.
 func (_u *OAuthRefreshTokenUpdateOne) SetAPIToken(v *ApiToken) *OAuthRefreshTokenUpdateOne {
 	return _u.SetAPITokenID(v.ID)
@@ -364,12 +290,6 @@ func (_u *OAuthRefreshTokenUpdateOne) SetAPIToken(v *ApiToken) *OAuthRefreshToke
 // Mutation returns the OAuthRefreshTokenMutation object of the builder.
 func (_u *OAuthRefreshTokenUpdateOne) Mutation() *OAuthRefreshTokenMutation {
 	return _u.mutation
-}
-
-// ClearClient clears the "client" edge to the OAuthClient entity.
-func (_u *OAuthRefreshTokenUpdateOne) ClearClient() *OAuthRefreshTokenUpdateOne {
-	_u.mutation.ClearClient()
-	return _u
 }
 
 // ClearAPIToken clears the "api_token" edge to the ApiToken entity.
@@ -484,35 +404,6 @@ func (_u *OAuthRefreshTokenUpdateOne) sqlSave(ctx context.Context) (_node *OAuth
 	}
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(oauthrefreshtoken.FieldUsedAt, field.TypeTime)
-	}
-	if _u.mutation.ClientCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthrefreshtoken.ClientTable,
-			Columns: []string{oauthrefreshtoken.ClientColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ClientIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthrefreshtoken.ClientTable,
-			Columns: []string{oauthrefreshtoken.ClientColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(oauthclient.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.APITokenCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -1680,24 +1680,6 @@ func (u *OutboundMessageUpsert) ClearTrackingWithdrawnAt() *OutboundMessageUpser
 	return u
 }
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (u *OutboundMessageUpsert) SetBroadcastID(v int64) *OutboundMessageUpsert {
-	u.Set(outboundmessage.FieldBroadcastID, v)
-	return u
-}
-
-// UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsert) UpdateBroadcastID() *OutboundMessageUpsert {
-	u.SetExcluded(outboundmessage.FieldBroadcastID)
-	return u
-}
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (u *OutboundMessageUpsert) ClearBroadcastID() *OutboundMessageUpsert {
-	u.SetNull(outboundmessage.FieldBroadcastID)
-	return u
-}
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (u *OutboundMessageUpsert) SetBroadcastRecipientID(v int64) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldBroadcastRecipientID, v)
@@ -1716,24 +1698,6 @@ func (u *OutboundMessageUpsert) ClearBroadcastRecipientID() *OutboundMessageUpse
 	return u
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *OutboundMessageUpsert) SetAutomationID(v int64) *OutboundMessageUpsert {
-	u.Set(outboundmessage.FieldAutomationID, v)
-	return u
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsert) UpdateAutomationID() *OutboundMessageUpsert {
-	u.SetExcluded(outboundmessage.FieldAutomationID)
-	return u
-}
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (u *OutboundMessageUpsert) ClearAutomationID() *OutboundMessageUpsert {
-	u.SetNull(outboundmessage.FieldAutomationID)
-	return u
-}
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (u *OutboundMessageUpsert) SetAutomationRunID(v int64) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldAutomationRunID, v)
@@ -1749,24 +1713,6 @@ func (u *OutboundMessageUpsert) UpdateAutomationRunID() *OutboundMessageUpsert {
 // ClearAutomationRunID clears the value of the "automation_run_id" field.
 func (u *OutboundMessageUpsert) ClearAutomationRunID() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldAutomationRunID)
-	return u
-}
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (u *OutboundMessageUpsert) SetAutomationVersionID(v int64) *OutboundMessageUpsert {
-	u.Set(outboundmessage.FieldAutomationVersionID, v)
-	return u
-}
-
-// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsert) UpdateAutomationVersionID() *OutboundMessageUpsert {
-	u.SetExcluded(outboundmessage.FieldAutomationVersionID)
-	return u
-}
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (u *OutboundMessageUpsert) ClearAutomationVersionID() *OutboundMessageUpsert {
-	u.SetNull(outboundmessage.FieldAutomationVersionID)
 	return u
 }
 
@@ -1867,6 +1813,15 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.IdempotencyKey(); exists {
 			s.SetIgnore(outboundmessage.FieldIdempotencyKey)
+		}
+		if _, exists := u.create.mutation.BroadcastID(); exists {
+			s.SetIgnore(outboundmessage.FieldBroadcastID)
+		}
+		if _, exists := u.create.mutation.AutomationID(); exists {
+			s.SetIgnore(outboundmessage.FieldAutomationID)
+		}
+		if _, exists := u.create.mutation.AutomationVersionID(); exists {
+			s.SetIgnore(outboundmessage.FieldAutomationVersionID)
 		}
 		if _, exists := u.create.mutation.AutomationVersionNumber(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
@@ -2437,27 +2392,6 @@ func (u *OutboundMessageUpsertOne) ClearTrackingWithdrawnAt() *OutboundMessageUp
 	})
 }
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (u *OutboundMessageUpsertOne) SetBroadcastID(v int64) *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetBroadcastID(v)
-	})
-}
-
-// UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertOne) UpdateBroadcastID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateBroadcastID()
-	})
-}
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (u *OutboundMessageUpsertOne) ClearBroadcastID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearBroadcastID()
-	})
-}
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (u *OutboundMessageUpsertOne) SetBroadcastRecipientID(v int64) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
@@ -2479,27 +2413,6 @@ func (u *OutboundMessageUpsertOne) ClearBroadcastRecipientID() *OutboundMessageU
 	})
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *OutboundMessageUpsertOne) SetAutomationID(v int64) *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetAutomationID(v)
-	})
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertOne) UpdateAutomationID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateAutomationID()
-	})
-}
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (u *OutboundMessageUpsertOne) ClearAutomationID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearAutomationID()
-	})
-}
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (u *OutboundMessageUpsertOne) SetAutomationRunID(v int64) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
@@ -2518,27 +2431,6 @@ func (u *OutboundMessageUpsertOne) UpdateAutomationRunID() *OutboundMessageUpser
 func (u *OutboundMessageUpsertOne) ClearAutomationRunID() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearAutomationRunID()
-	})
-}
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (u *OutboundMessageUpsertOne) SetAutomationVersionID(v int64) *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetAutomationVersionID(v)
-	})
-}
-
-// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertOne) UpdateAutomationVersionID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateAutomationVersionID()
-	})
-}
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (u *OutboundMessageUpsertOne) ClearAutomationVersionID() *OutboundMessageUpsertOne {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearAutomationVersionID()
 	})
 }
 
@@ -2816,6 +2708,15 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			}
 			if _, exists := b.mutation.IdempotencyKey(); exists {
 				s.SetIgnore(outboundmessage.FieldIdempotencyKey)
+			}
+			if _, exists := b.mutation.BroadcastID(); exists {
+				s.SetIgnore(outboundmessage.FieldBroadcastID)
+			}
+			if _, exists := b.mutation.AutomationID(); exists {
+				s.SetIgnore(outboundmessage.FieldAutomationID)
+			}
+			if _, exists := b.mutation.AutomationVersionID(); exists {
+				s.SetIgnore(outboundmessage.FieldAutomationVersionID)
 			}
 			if _, exists := b.mutation.AutomationVersionNumber(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
@@ -3387,27 +3288,6 @@ func (u *OutboundMessageUpsertBulk) ClearTrackingWithdrawnAt() *OutboundMessageU
 	})
 }
 
-// SetBroadcastID sets the "broadcast_id" field.
-func (u *OutboundMessageUpsertBulk) SetBroadcastID(v int64) *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetBroadcastID(v)
-	})
-}
-
-// UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertBulk) UpdateBroadcastID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateBroadcastID()
-	})
-}
-
-// ClearBroadcastID clears the value of the "broadcast_id" field.
-func (u *OutboundMessageUpsertBulk) ClearBroadcastID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearBroadcastID()
-	})
-}
-
 // SetBroadcastRecipientID sets the "broadcast_recipient_id" field.
 func (u *OutboundMessageUpsertBulk) SetBroadcastRecipientID(v int64) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
@@ -3429,27 +3309,6 @@ func (u *OutboundMessageUpsertBulk) ClearBroadcastRecipientID() *OutboundMessage
 	})
 }
 
-// SetAutomationID sets the "automation_id" field.
-func (u *OutboundMessageUpsertBulk) SetAutomationID(v int64) *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetAutomationID(v)
-	})
-}
-
-// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertBulk) UpdateAutomationID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateAutomationID()
-	})
-}
-
-// ClearAutomationID clears the value of the "automation_id" field.
-func (u *OutboundMessageUpsertBulk) ClearAutomationID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearAutomationID()
-	})
-}
-
 // SetAutomationRunID sets the "automation_run_id" field.
 func (u *OutboundMessageUpsertBulk) SetAutomationRunID(v int64) *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
@@ -3468,27 +3327,6 @@ func (u *OutboundMessageUpsertBulk) UpdateAutomationRunID() *OutboundMessageUpse
 func (u *OutboundMessageUpsertBulk) ClearAutomationRunID() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearAutomationRunID()
-	})
-}
-
-// SetAutomationVersionID sets the "automation_version_id" field.
-func (u *OutboundMessageUpsertBulk) SetAutomationVersionID(v int64) *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.SetAutomationVersionID(v)
-	})
-}
-
-// UpdateAutomationVersionID sets the "automation_version_id" field to the value that was provided on create.
-func (u *OutboundMessageUpsertBulk) UpdateAutomationVersionID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.UpdateAutomationVersionID()
-	})
-}
-
-// ClearAutomationVersionID clears the value of the "automation_version_id" field.
-func (u *OutboundMessageUpsertBulk) ClearAutomationVersionID() *OutboundMessageUpsertBulk {
-	return u.Update(func(s *OutboundMessageUpsert) {
-		s.ClearAutomationVersionID()
 	})
 }
 

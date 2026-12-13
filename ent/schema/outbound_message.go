@@ -70,7 +70,9 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional(),
 		// The Contact this destination resolved to, when one exists (a transactional
 		// destination may have none). Display and Event attribution only. SET NULL: the
-		// message stays as an anonymous delivery record when the Contact is erased.
+		// message stays as an anonymous delivery record when the Contact is erased. For the
+		// message of a recipient or an Enrollment, a copy of their Contact, taken at the send, so
+		// every kind of message names its Contact in this one column.
 		field.Int64("contact_id").
 			Optional().
 			Nillable(),
@@ -181,14 +183,21 @@ func (OutboundMessage) Fields() []ent.Field {
 		// gives a message its tracking back.
 		field.Time("tracking_withdrawn_at").Optional().Nillable().Annotations(Latch()),
 		// Surface provenance, foreign keys declared in Edges.
-		field.Int64("broadcast_id").Optional().Nillable(),
+		// The Broadcast, a copy of the recipient's Broadcast: an Erasure deletes the Contact's unsent
+		// recipients (ON DELETE SET NULL below), and the message keeps its Broadcast, whose figures
+		// read its messages by it. Written once at the send.
+		field.Int64("broadcast_id").Optional().Nillable().Immutable(),
 		field.Int64("broadcast_recipient_id").Optional().Nillable(),
-		field.Int64("automation_id").Optional().Nillable(),
+		// The Automation, a copy of the version's Automation, so the reports and the Sending source
+		// filter and group by it without a join through the version. Written once at the send, and
+		// a version never changes its Automation, so the copy cannot drift.
+		field.Int64("automation_id").Optional().Nillable().Immutable(),
 		field.Int64("automation_run_id").Optional().Nillable(),
 		// The Automation version and the Step of it that sent the message (ADR 0122): a Step keeps
 		// its id in every version, so a Step inserted above it in a later version moves neither its
-		// report nor its key.
-		field.Int64("automation_version_id").Optional().Nillable(),
+		// report nor its key. A copy of the Enrollment's version, written once at the send: an
+		// Erasure deletes the Enrollment (ON DELETE SET NULL below) and the message keeps its version.
+		field.Int64("automation_version_id").Optional().Nillable().Immutable(),
 		// The number of that version, as the contract names a version: the message's Events record
 		// it, and an Event is final once it is recorded (ADR 0002), so it is copied at the send.
 		field.Int("automation_version_number").Optional().Nillable().Immutable(),
@@ -223,11 +232,11 @@ func (OutboundMessage) Edges() []ent.Edge {
 		// Its places under the Frequency cap (ADR 0178) die with it: a dropped claim frees them.
 		edge.To("frequency_counts", FrequencyCount.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
-		edge.To("broadcast", Broadcast.Type).Field("broadcast_id").Unique().
+		edge.To("broadcast", Broadcast.Type).Field("broadcast_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
-		edge.To("automation", Automation.Type).Field("automation_id").Unique().
+		edge.To("automation", Automation.Type).Field("automation_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
-		edge.To("automation_version", AutomationVersion.Type).Field("automation_version_id").Unique().
+		edge.To("automation_version", AutomationVersion.Type).Field("automation_version_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("integration", Integration.Type).Field("integration_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),

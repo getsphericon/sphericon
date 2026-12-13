@@ -14,9 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
@@ -51,20 +49,6 @@ func (_u *RuleFiringUpdate) SetWorkspaceID(v int64) *RuleFiringUpdate {
 func (_u *RuleFiringUpdate) SetNillableWorkspaceID(v *int64) *RuleFiringUpdate {
 	if v != nil {
 		_u.SetWorkspaceID(*v)
-	}
-	return _u
-}
-
-// SetRuleID sets the "rule_id" field.
-func (_u *RuleFiringUpdate) SetRuleID(v int64) *RuleFiringUpdate {
-	_u.mutation.SetRuleID(v)
-	return _u
-}
-
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableRuleID(v *int64) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetRuleID(*v)
 	}
 	return _u
 }
@@ -107,20 +91,6 @@ func (_u *RuleFiringUpdate) SetSourceID(v string) *RuleFiringUpdate {
 func (_u *RuleFiringUpdate) SetNillableSourceID(v *string) *RuleFiringUpdate {
 	if v != nil {
 		_u.SetSourceID(*v)
-	}
-	return _u
-}
-
-// SetVersionID sets the "version_id" field.
-func (_u *RuleFiringUpdate) SetVersionID(v int64) *RuleFiringUpdate {
-	_u.mutation.SetVersionID(v)
-	return _u
-}
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (_u *RuleFiringUpdate) SetNillableVersionID(v *int64) *RuleFiringUpdate {
-	if v != nil {
-		_u.SetVersionID(*v)
 	}
 	return _u
 }
@@ -174,19 +144,9 @@ func (_u *RuleFiringUpdate) SetWorkspace(v *Workspace) *RuleFiringUpdate {
 	return _u.SetWorkspaceID(v.ID)
 }
 
-// SetRule sets the "rule" edge to the Rule entity.
-func (_u *RuleFiringUpdate) SetRule(v *Rule) *RuleFiringUpdate {
-	return _u.SetRuleID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdate) SetContact(v *Contact) *RuleFiringUpdate {
 	return _u.SetContactID(v.ID)
-}
-
-// SetVersion sets the "version" edge to the RuleVersion entity.
-func (_u *RuleFiringUpdate) SetVersion(v *RuleVersion) *RuleFiringUpdate {
-	return _u.SetVersionID(v.ID)
 }
 
 // Mutation returns the RuleFiringMutation object of the builder.
@@ -200,21 +160,9 @@ func (_u *RuleFiringUpdate) ClearWorkspace() *RuleFiringUpdate {
 	return _u
 }
 
-// ClearRule clears the "rule" edge to the Rule entity.
-func (_u *RuleFiringUpdate) ClearRule() *RuleFiringUpdate {
-	_u.mutation.ClearRule()
-	return _u
-}
-
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdate) ClearContact() *RuleFiringUpdate {
 	_u.mutation.ClearContact()
-	return _u
-}
-
-// ClearVersion clears the "version" edge to the RuleVersion entity.
-func (_u *RuleFiringUpdate) ClearVersion() *RuleFiringUpdate {
-	_u.mutation.ClearVersion()
 	return _u
 }
 
@@ -357,35 +305,6 @@ func (_u *RuleFiringUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.RuleTable,
-			Columns: []string{rulefiring.RuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(rule.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.RuleTable,
-			Columns: []string{rulefiring.RuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(rule.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -408,35 +327,6 @@ func (_u *RuleFiringUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.VersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.VersionTable,
-			Columns: []string{rulefiring.VersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.VersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.VersionTable,
-			Columns: []string{rulefiring.VersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -486,20 +376,6 @@ func (_u *RuleFiringUpdateOne) SetNillableWorkspaceID(v *int64) *RuleFiringUpdat
 	return _u
 }
 
-// SetRuleID sets the "rule_id" field.
-func (_u *RuleFiringUpdateOne) SetRuleID(v int64) *RuleFiringUpdateOne {
-	_u.mutation.SetRuleID(v)
-	return _u
-}
-
-// SetNillableRuleID sets the "rule_id" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableRuleID(v *int64) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetRuleID(*v)
-	}
-	return _u
-}
-
 // SetContactID sets the "contact_id" field.
 func (_u *RuleFiringUpdateOne) SetContactID(v int64) *RuleFiringUpdateOne {
 	_u.mutation.SetContactID(v)
@@ -538,20 +414,6 @@ func (_u *RuleFiringUpdateOne) SetSourceID(v string) *RuleFiringUpdateOne {
 func (_u *RuleFiringUpdateOne) SetNillableSourceID(v *string) *RuleFiringUpdateOne {
 	if v != nil {
 		_u.SetSourceID(*v)
-	}
-	return _u
-}
-
-// SetVersionID sets the "version_id" field.
-func (_u *RuleFiringUpdateOne) SetVersionID(v int64) *RuleFiringUpdateOne {
-	_u.mutation.SetVersionID(v)
-	return _u
-}
-
-// SetNillableVersionID sets the "version_id" field if the given value is not nil.
-func (_u *RuleFiringUpdateOne) SetNillableVersionID(v *int64) *RuleFiringUpdateOne {
-	if v != nil {
-		_u.SetVersionID(*v)
 	}
 	return _u
 }
@@ -605,19 +467,9 @@ func (_u *RuleFiringUpdateOne) SetWorkspace(v *Workspace) *RuleFiringUpdateOne {
 	return _u.SetWorkspaceID(v.ID)
 }
 
-// SetRule sets the "rule" edge to the Rule entity.
-func (_u *RuleFiringUpdateOne) SetRule(v *Rule) *RuleFiringUpdateOne {
-	return _u.SetRuleID(v.ID)
-}
-
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdateOne) SetContact(v *Contact) *RuleFiringUpdateOne {
 	return _u.SetContactID(v.ID)
-}
-
-// SetVersion sets the "version" edge to the RuleVersion entity.
-func (_u *RuleFiringUpdateOne) SetVersion(v *RuleVersion) *RuleFiringUpdateOne {
-	return _u.SetVersionID(v.ID)
 }
 
 // Mutation returns the RuleFiringMutation object of the builder.
@@ -631,21 +483,9 @@ func (_u *RuleFiringUpdateOne) ClearWorkspace() *RuleFiringUpdateOne {
 	return _u
 }
 
-// ClearRule clears the "rule" edge to the Rule entity.
-func (_u *RuleFiringUpdateOne) ClearRule() *RuleFiringUpdateOne {
-	_u.mutation.ClearRule()
-	return _u
-}
-
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *RuleFiringUpdateOne) ClearContact() *RuleFiringUpdateOne {
 	_u.mutation.ClearContact()
-	return _u
-}
-
-// ClearVersion clears the "version" edge to the RuleVersion entity.
-func (_u *RuleFiringUpdateOne) ClearVersion() *RuleFiringUpdateOne {
-	_u.mutation.ClearVersion()
 	return _u
 }
 
@@ -818,35 +658,6 @@ func (_u *RuleFiringUpdateOne) sqlSave(ctx context.Context) (_node *RuleFiring, 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.RuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.RuleTable,
-			Columns: []string{rulefiring.RuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(rule.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.RuleTable,
-			Columns: []string{rulefiring.RuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(rule.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -869,35 +680,6 @@ func (_u *RuleFiringUpdateOne) sqlSave(ctx context.Context) (_node *RuleFiring, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.VersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.VersionTable,
-			Columns: []string{rulefiring.VersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.VersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   rulefiring.VersionTable,
-			Columns: []string{rulefiring.VersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
