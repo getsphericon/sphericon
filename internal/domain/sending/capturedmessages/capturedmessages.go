@@ -59,7 +59,10 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 	if err != nil {
 		return fmt.Errorf("capturedmessages: check sending domain: %w", err)
 	}
-	recipient, _ := emailaddress.Parse(msg.To)
+	recipient, err := emailaddress.Parse(msg.To)
+	if err != nil {
+		return fmt.Errorf("capturedmessages: the recipient: %w", err)
+	}
 	origin := lo.FromPtr(msg.Origin)
 	surface := capturedmessage.Surface(messaging.SurfaceTest)
 	if msg.Origin != nil {

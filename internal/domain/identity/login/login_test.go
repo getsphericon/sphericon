@@ -29,7 +29,7 @@ import (
 type store struct{ db *ent.Client }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	parsed, _ := emailaddress.Parse(address)
+	parsed, _ := emailaddress.Parse(address) //nolint:errcheck // no address is no account: the lookup finds none
 	u, err := s.db.User.Query().Where(user.Email(parsed)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return login.Account[*ent.User]{}, false, nil

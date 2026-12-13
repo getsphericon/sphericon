@@ -29,6 +29,7 @@ func verifyAcmeIDNDomain(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	require.Equal(t, idnDomainASCII, created.Domain)
+	// test writes: the Sending domain is verified here, the state the sender test needs.
 	env.Unscoped.SendingDomain.Update().Where(sendingdomain.Domain(idnDomainASCII)).SetVerifiedAt(time.Now()).ExecX(t.Context())
 }
 

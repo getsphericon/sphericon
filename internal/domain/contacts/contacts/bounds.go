@@ -1,8 +1,6 @@
 package contacts
 
 import (
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -18,7 +16,7 @@ func checked(email, city, country, locale, avatar *string) (*string, error) {
 		if err != nil {
 			return nil, err
 		}
-		email = lo.ToPtr(address.String())
+		email = new(address.String())
 	}
 	for _, f := range []struct {
 		field, pattern string

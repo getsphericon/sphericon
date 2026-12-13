@@ -18,8 +18,10 @@ func Destination(workspaceID int64, address string) string {
 
 // mailbox is address in its Email case, "" when it is no address.
 func mailbox(address string) emailaddress.Address {
-	parsed, _ := emailaddress.Parse(address)
-	return parsed
+	if parsed, err := emailaddress.Parse(address); err == nil {
+		return parsed
+	}
+	return ""
 }
 
 // Message is the digest of the opaque message reference the provider returned on acceptance.

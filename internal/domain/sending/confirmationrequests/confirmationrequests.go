@@ -148,8 +148,13 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
-	parsed, _ := emailaddress.Parse(link.Destination)
+	// A link that names no address holds none: the empty address holds no Confirmation and is no
+	// Contact's, so the answer is Accepted.
+	parsed, _ := emailaddress.Parse(link.Destination) //nolint:errcheck // see above
 	address := parsed.String()
+	if address == "" {
+		return Accepted, nil
+	}
 	confirmed, err := holdsConfirmation(ctx, s, address)
 	if err != nil {
 		return "", err
