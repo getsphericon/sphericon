@@ -33,10 +33,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 )
 
-func activityStaff(t *testing.T, env *testhelper.TestEnv, now time.Time) *staffapi.Client {
+func activityStaff(t *testing.T, env *testhelper.TestEnv) *staffapi.Client {
 	t.Helper()
-	// test writes: the Staff sign-in issues the session cookie the Staff client acts under (a session is signed at sign-in, no fixture row holds one)
-	session := env.StaffSession(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret, func() time.Time { return now })
+	session := env.StaffSessionFor(t, fixtures.StaffEnrolledEmail)
 	return env.StaffWithToken(t, session.Value)
 }
 
@@ -237,7 +236,7 @@ func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testi
 func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	staff := activityStaff(t, env, clock.Now())
+	staff := activityStaff(t, env)
 	acme := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	globex := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	const address = "departing-owner@example.com"

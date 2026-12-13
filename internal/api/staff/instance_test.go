@@ -247,7 +247,7 @@ func TestAValidLicenseKeyShowsNoLapse(t *testing.T) {
 // member reads it, whatever they may read of the Instance (ADR 0226).
 func TestAStaffMemberWithOnlyTheWorkspacesReadGrantReadsTheLicenseFeaturesInEffect(t *testing.T) {
 	h := licensed(t, time.Now().Add(24*time.Hour))
-	session := h.session(t, fixtures.StaffWorkspacesReaderEmail, fixtures.StaffWorkspacesReaderPassword, fixtures.StaffWorkspacesReaderTotpSecret)
+	session := h.signedIn(t, fixtures.StaffWorkspacesReaderEmail)
 	c := h.env.StaffWithToken(t, session.Value)
 
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)

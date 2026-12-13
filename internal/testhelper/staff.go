@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -72,6 +73,19 @@ func TOTPCode(tb testing.TB, secret string, at time.Time) string {
 func (env *TestEnv) StaffSession(t *testing.T, email, password, secret string, now func() time.Time) *http.Cookie {
 	t.Helper()
 	return env.StaffSignIn(t, email, password, func() string { return TOTPCode(t, secret, now()) })
+}
+
+// StaffSessionFor is the session cookie of the fixture Staff member with this email, signed by the
+// Instance's own issuer on its clock without a sign-in: a Staff session is a signed token stamped
+// with the member's id and session epoch, and no row holds it. Use it for a test that only needs a
+// signed-in member; StaffSession is the sign-in itself, for a test that asserts it.
+func (env *TestEnv) StaffSessionFor(t *testing.T, email string) *http.Cookie {
+	t.Helper()
+	member, err := env.DB.StaffMember.Query().Where(staffmember.Email(email)).Only(t.Context())
+	require.NoError(t, err)
+	cookie, err := Module[*staffmembers.Module](env).Sessions().Issue(member)
+	require.NoError(t, err)
+	return cookie
 }
 
 type staffCookieSource struct{ token string }

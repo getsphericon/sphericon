@@ -75,7 +75,7 @@ func activityAudit(t *testing.T, reader *staffapi.Client) []staffapi.StaffInstan
 
 func activityDestinationStaff(t *testing.T, h *harness) *staffapi.Client {
 	t.Helper()
-	cookie := h.session(t, fixtures.StaffActivityDestinationEmail, fixtures.StaffActivityDestinationPassword, fixtures.StaffActivityDestinationTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffActivityDestinationEmail)
 	return h.env.StaffWithToken(t, cookie.Value)
 }
 
@@ -166,17 +166,15 @@ func TestInstanceSettingsAndWorkspaceOversightDoNotGrantActivityDestinationAcces
 			reader := h.console(t)
 			before := activityAudit(t, reader)
 			actors := []struct {
-				name     string
-				email    string
-				password string
-				secret   string
+				name  string
+				email string
 			}{
-				{"Instance settings", fixtures.StaffInstanceSettingsEmail, fixtures.StaffInstanceSettingsPassword, fixtures.StaffInstanceSettingsTotpSecret},
-				{"Workspace oversight", fixtures.StaffWorkspaceOversightEmail, fixtures.StaffWorkspaceOversightPassword, fixtures.StaffWorkspaceOversightTotpSecret},
+				{"Instance settings", fixtures.StaffInstanceSettingsEmail},
+				{"Workspace oversight", fixtures.StaffWorkspaceOversightEmail},
 			}
 			for _, actor := range actors {
 				t.Run(actor.name, func(t *testing.T) {
-					cookie := h.session(t, actor.email, actor.password, actor.secret)
+					cookie := h.signedIn(t, actor.email)
 					c := h.env.StaffWithToken(t, cookie.Value)
 					ctx := t.Context()
 					input := &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](fixtures.InitechID)}

@@ -18,7 +18,7 @@ import (
 
 func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword, fixtures.StaffAlsoCustomerTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
 	id := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesList(t.Context(), staffeeapi.StaffWorkspacesListParams{})
@@ -109,7 +109,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 	require.True(t, serviceHold.Changed)
 	h.setStaffHold(t, console, key)
 
-	peer := h.session(t, fixtures.StaffWorkspaceOversightEmail, fixtures.StaffWorkspaceOversightPassword, fixtures.StaffWorkspaceOversightTotpSecret)
+	peer := h.signedIn(t, fixtures.StaffWorkspaceOversightEmail)
 	peerClient := h.env.StaffEnterpriseWithToken(t, peer.Value)
 	unknown := clearStaffHold(t, peerClient, key)
 	require.False(t, unknown.Changed)
@@ -142,7 +142,7 @@ func TestStaffHoldKeysStayWithTheirSetters(t *testing.T) {
 
 func TestStaffSuspensionGrantAloneCanSuspendWithoutViewingWorkspaceMetadata(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffSuspenderEmail, fixtures.StaffSuspenderPassword, fixtures.StaffSuspenderTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffSuspenderEmail)
 	c := h.env.StaffEnterpriseWithToken(t, cookie.Value)
 	workspace := testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)
 	_, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: workspace})

@@ -23,7 +23,7 @@ import (
 // console is the core /staff client of the enrolled fixture Staff member, signed in.
 func (h *harness) console(t *testing.T) *staffapi.Client {
 	t.Helper()
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	return h.env.StaffWithToken(t, cookie.Value)
 }
 
@@ -237,7 +237,7 @@ func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 
 func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	h := newHarness(t)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.signedIn(t, fixtures.StaffEnrolledEmail)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodDelete} {
