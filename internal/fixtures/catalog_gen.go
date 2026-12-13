@@ -15769,10 +15769,6 @@ const (
 	TrackingRefuserTessDestination = "tess@trackconsent.example"
 	// TrackingRefuserTessID is from fixtures/engagement_tracking_consents.
 	TrackingRefuserTessID = 1020000
-	// TrackingRefuserTessPhoneDestination is from fixtures/engagement_tracking_consents.
-	TrackingRefuserTessPhoneDestination = "+14155550810"
-	// TrackingRefuserTessPhoneID is from fixtures/engagement_tracking_consents.
-	TrackingRefuserTessPhoneID = 1020004
 	// TrailAuditEntryNewAction is from fixtures/audit_entries.
 	TrailAuditEntryNewAction = "membership.update"
 	// TrailAuditEntryNewID is from fixtures/audit_entries.
