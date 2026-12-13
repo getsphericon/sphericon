@@ -230,3 +230,77 @@
   occurred_at: '{{daysAgo 200}}'
   order_id: 985000
   workspace_id: 985000
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  order_id: 996000
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996002
+  order_id: 996001
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996003
+  order_id: 996001
+  currency: 'USD'
+  kind: 'refunded'
+  amount: -500
+  occurred_at: '{{hoursAgo 3}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 996004
+  order_id: 996002
+  currency: 'EUR'
+  kind: 'completed'
+  amount: 3000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996006
+  order_id: 996003
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996008
+  order_id: 996004
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996010
+  order_id: 996005
+  currency: 'USD'
+  kind: 'completed'
+  amount: 3000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996012
+  order_id: 996006
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'

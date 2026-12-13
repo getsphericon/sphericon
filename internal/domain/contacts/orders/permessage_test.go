@@ -10,37 +10,21 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The revenue of each message of a set (ADR 0191), zeros included, which a significance test reads
-// as it reads an earning message. Lacuna's SMS offer goes to Ada, Bea, Cyd and Dot; Bea follows her
-// Short tracked link and orders 20.00, refunded 5.00; Ada follows hers and orders in EUR.
+// as it reads an earning message. Pennant's refunded SMS offer went to Ada, Bea, Cyd and Dot; Bea
+// followed her Short tracked link and ordered 20.00, refunded 5.00; Ada followed hers and ordered in EUR.
 func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LacunaTwilio(t)
-	// test writes: the Broadcast send is the step that gives each message the revenue the test reads
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
-	require.NoError(t, err)
-	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
-	// test writes: the order is the event under test: the revenue of the message is read from it
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
-		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
-	// test writes: the refund is the event under test: the revenue of the message is read net of it
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Refunded",
-		map[string]string{"order_id": `"B-1"`, "total": "5.00", "currency": `"USD"`})
-	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
-	// test writes: the order in another currency is the event under test: the revenue of the message is read converted
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed",
-		map[string]string{"order_id": `"A-1"`, "total": "30.00", "currency": `"EUR"`})
-	s := env.DB.Scoped(fixtures.LacunaID)
-	texts := s.OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsOfferID)).
+	s := env.DB.Scoped(fixtures.PennantID)
+	texts := s.OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastPennantRefundedID)).
 		Order(outboundmessage.ByID()).AllX(t.Context())
 	texted := lo.Map(texts, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
-	require.ElementsMatch(t, []string{fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone,
-		fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone}, texted)
+	require.ElementsMatch(t, []string{fixtures.ContactPennantAdaPhone, fixtures.ContactPennantBeaPhone,
+		fixtures.ContactPennantCydPhone, fixtures.ContactPennantDotPhone}, texted)
 	ids := make([]int64, 0, len(texts))
 	want := make([]orders.MessageAmount, 0, len(texts))
 	for _, m := range texts {
@@ -56,5 +40,5 @@ func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 
 // earnedBy is what each texter's message earned in the Reporting currency: Bea's 15.00, no other.
 func earnedBy(phone string) int64 {
-	return map[string]int64{fixtures.ContactLacunaBeaPhone: 1500}[phone]
+	return map[string]int64{fixtures.ContactPennantBeaPhone: 1500}[phone]
 }

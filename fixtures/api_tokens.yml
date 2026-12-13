@@ -2366,3 +2366,28 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pennant: the tokens that read its Broadcasts.
+- id: 909000 # key: [996000, "", 0, "", ["broadcasts:read"]]
+  name: 'scoped broadcasts:read'
+  prefix: 'sc0000909000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909000"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909001 # key: [996000, "", 0, "", ["contacts:write"]]
+  name: 'scoped contacts:write'
+  prefix: 'sc0000909001'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909001"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909002 # key: [996000, "", 0, "", ["events:write"]]
+  name: 'scoped events:write'
+  prefix: 'sc0000909002'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909002"}}'
+  scopes: '["events:write"]'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -4315,3 +4315,86 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# internal/api/site (revenue_per_recipient_test.go), internal/api/external (broadcasts_revenue_test.go),
+# internal/mcpserver (broadcast_revenue_test.go) and internal/domain/contacts/orders (permessage_test.go).
+# Each is an SMS offer to the four texters, sent 6 hours before the fixtures load, a texter's click 5 hours
+# before and her Order 4 hours before.
+- id: 996000 # fixture: BroadcastPennantOffer
+  revision: 3
+  name: 'Pennant offer'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996001 # fixture: BroadcastPennantRefunded
+  revision: 3
+  name: 'Pennant offer, refunded'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996002 # fixture: BroadcastPennantOneUntracked
+  revision: 3
+  name: 'Pennant offer, one untracked'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996003 # fixture: BroadcastPennantUntracked
+  revision: 3
+  name: 'Pennant offer, untracked'
+  channel: 'sms'
+  text: '{{`Sale: https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: false
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996004 # fixture: BroadcastPennantTwoOrders
+  revision: 3
+  name: 'Pennant offer, two orders'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996000
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996005 # fixture: BroadcastPennantBareOffer
+  revision: 3
+  name: 'Pennant bare offer'
+  channel: 'sms'
+  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
+  link_tracking: true
+  integration_id: 996001
+  send_state: 'sent'
+  sending_started_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  workspace_id: 996001
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 6}}'

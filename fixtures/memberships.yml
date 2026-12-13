@@ -1272,3 +1272,18 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: Pia owns both.
+- id: 996000 # fixture: PennantPiaMembership
+  source: 'creator'
+  user_id: 996000
+  workspace_id: 996000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: PennantBarePiaMembership
+  source: 'creator'
+  user_id: 996000
+  workspace_id: 996001
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

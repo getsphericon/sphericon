@@ -7200,3 +7200,491 @@
   workspace_id: 922101
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996000'
+  channel: 'sms'
+  destination: '+16175559600'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996000'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996000
+  integration_id: 996000
+  broadcast_recipient_id: 996000
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996001
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996001'
+  channel: 'sms'
+  destination: '+16175559601'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996001'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996000
+  integration_id: 996000
+  broadcast_recipient_id: 996001
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996002
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996002'
+  channel: 'sms'
+  destination: '+16175559602'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996002'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996000
+  integration_id: 996000
+  broadcast_recipient_id: 996002
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996003
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996003'
+  channel: 'sms'
+  destination: '+16175559603'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996003'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996000
+  integration_id: 996000
+  broadcast_recipient_id: 996003
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996004
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996004'
+  channel: 'sms'
+  destination: '+16175559600'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996004'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996001
+  integration_id: 996000
+  broadcast_recipient_id: 996004
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996005
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996005'
+  channel: 'sms'
+  destination: '+16175559601'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996005'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996001
+  integration_id: 996000
+  broadcast_recipient_id: 996005
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996006
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996006'
+  channel: 'sms'
+  destination: '+16175559602'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996006'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996001
+  integration_id: 996000
+  broadcast_recipient_id: 996006
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996007
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996007'
+  channel: 'sms'
+  destination: '+16175559603'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996007'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996001
+  integration_id: 996000
+  broadcast_recipient_id: 996007
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996008
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996008'
+  channel: 'sms'
+  destination: '+16175559600'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996008'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996002
+  integration_id: 996000
+  broadcast_recipient_id: 996008
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996009
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996009'
+  channel: 'sms'
+  destination: '+16175559601'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996009'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996002
+  integration_id: 996000
+  broadcast_recipient_id: 996009
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996010
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996010'
+  channel: 'sms'
+  destination: '+16175559602'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996010'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996002
+  integration_id: 996000
+  broadcast_recipient_id: 996010
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996011
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996011'
+  channel: 'sms'
+  destination: '+16175559603'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996011'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996002
+  integration_id: 996000
+  broadcast_recipient_id: 996011
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996012
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996012'
+  channel: 'sms'
+  destination: '+16175559600'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996012'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996003
+  integration_id: 996000
+  broadcast_recipient_id: 996012
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996013
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996013'
+  channel: 'sms'
+  destination: '+16175559601'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996013'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996003
+  integration_id: 996000
+  broadcast_recipient_id: 996013
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996014
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996014'
+  channel: 'sms'
+  destination: '+16175559602'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996014'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996003
+  integration_id: 996000
+  broadcast_recipient_id: 996014
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996015
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996015'
+  channel: 'sms'
+  destination: '+16175559603'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996015'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: false
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996003
+  integration_id: 996000
+  broadcast_recipient_id: 996015
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996016
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996016'
+  channel: 'sms'
+  destination: '+16175559600'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996016'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996004
+  integration_id: 996000
+  broadcast_recipient_id: 996016
+  contact_id: 996000
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996017
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996017'
+  channel: 'sms'
+  destination: '+16175559601'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996017'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  clicked_at: '{{hoursAgo 5}}'
+  broadcast_id: 996004
+  integration_id: 996000
+  broadcast_recipient_id: 996017
+  contact_id: 996001
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996018
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996018'
+  channel: 'sms'
+  destination: '+16175559602'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996018'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996004
+  integration_id: 996000
+  broadcast_recipient_id: 996018
+  contact_id: 996002
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996019
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996019'
+  channel: 'sms'
+  destination: '+16175559603'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996019'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996004
+  integration_id: 996000
+  broadcast_recipient_id: 996019
+  contact_id: 996003
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996020
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996020'
+  channel: 'sms'
+  destination: '+16175559610'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996020'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996005
+  integration_id: 996001
+  broadcast_recipient_id: 996020
+  contact_id: 996004
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996021
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996021'
+  channel: 'sms'
+  destination: '+16175559611'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996021'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996005
+  integration_id: 996001
+  broadcast_recipient_id: 996021
+  contact_id: 996005
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996022
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996022'
+  channel: 'sms'
+  destination: '+16175559612'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996022'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996005
+  integration_id: 996001
+  broadcast_recipient_id: 996022
+  contact_id: 996006
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996023
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:996023'
+  channel: 'sms'
+  destination: '+16175559613'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  provider_message_id: 'SMfixture996023'
+  window_zones: 'one_zone'
+  claimed_at: '{{hoursAgo 6}}'
+  sent_at: '{{hoursAgo 6}}'
+  tracked: true
+  tracking_decided_at: '{{hoursAgo 6}}'
+  broadcast_id: 996005
+  integration_id: 996001
+  broadcast_recipient_id: 996023
+  contact_id: 996007
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

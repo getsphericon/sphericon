@@ -1242,3 +1242,11 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
+# Pennant's owner, who reads its Broadcasts through the Site API and turns its tracking default off.
+- id: 996000 # fixture: PennantOwnerPia
+  name: 'Pia'
+  email: 'pia@pennant.test'
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

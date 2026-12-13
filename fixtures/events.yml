@@ -7993,3 +7993,77 @@
   workspace_id: 993000
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  source_id: 'fixture:pennant:click:996001'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996000,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996001}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996000
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996001
+  source_id: 'fixture:pennant:click:996004'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996004}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559600'
+  contact_id: 996000
+  broadcast_id: 996001
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996002
+  source_id: 'fixture:pennant:click:996005'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996001,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996005}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996001
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996003
+  source_id: 'fixture:pennant:click:996009'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996002,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996009}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996002
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996004
+  source_id: 'fixture:pennant:click:996016'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559600","integrationId":996000,"outboundMessageId":996016}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559600'
+  contact_id: 996000
+  broadcast_id: 996004
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 996005
+  source_id: 'fixture:pennant:click:996017'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":996004,"destination":"+16175559601","integrationId":996000,"outboundMessageId":996017}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 996004
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'

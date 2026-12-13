@@ -245,3 +245,101 @@
   submicro_nanos: 0
   event_key: '0e3adfd9bf48ea30ffc976727aae98bcdd6b2e6c35f7873b8c8d8395395faa6b'
   workspace_id: 985000
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  version: 1
+  order_key: '784b2d9473c3b3e01ed41b190eb17e33ca41a098078aee34962593ffa44e76e4'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: '310cc68d698967d66211467b1e4b006f7a690e1067a64c96172ca48ac849ba30'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996001
+  version: 1
+  order_key: 'b51fdd2eb0bb2d7baecd7832f0d8bfbfaffb169580c20709036e12bd844d3ae5'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: '7906be33d316b31287902c37eb08549c61fcfa664a2f91fee473e0de6eacb950'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996002
+  version: 1
+  order_key: 'b51fdd2eb0bb2d7baecd7832f0d8bfbfaffb169580c20709036e12bd844d3ae5'
+  kind: 'refunded'
+  amount: 500
+  currency: 'USD'
+  event_key: 'fdba19199c287fbb685130c4123dbd6fb0aeb0a1f57cab9276dc2c4fd6e639d6'
+  occurred_at: '{{hoursAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 996003
+  version: 1
+  order_key: 'e82bd081bd72c02a387926fd13314a9bea9da42ae8a9ecea4ba2707ecdbd6149'
+  kind: 'completed'
+  amount: 3000
+  currency: 'EUR'
+  event_key: '58c8222e6b224c771533e832c3be5fcb4f932e5b38dd573c4ac534d383687f17'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996004
+  version: 1
+  order_key: 'd12a903f8026d78e50290d16a75593d566ec003a9f53c9056349f3558d25f3da'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: '68dd90a0be0250b89802d0cd0da5a9a46ac0b745a475f9da2d6721cf6f52bba3'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996005
+  version: 1
+  order_key: 'cdc1c864363154af202ae626c26e13d2a4d80e2681cff4d9ff293e2d2012a1ca'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: 'f2fb1b8621848ed5e2619d1d464c7dfe1fda4caf998247e0ab05ae171cb96a05'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996006
+  version: 1
+  order_key: 'ad6e8b4f4f165082fef84e8817bf6fdafd22b57f8d301698f97e2c8187f8f564'
+  kind: 'completed'
+  amount: 3000
+  currency: 'USD'
+  event_key: '6eb3264a77ec1451cb1915c42716f14f9381d6587ac265b412982541c4de0e20'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996007
+  version: 1
+  order_key: 'e56d3a572cd0fc3cca6061940ddbe4d01348e66fc63e6b5438e72863d830cabd'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: '04c804ab869dc4538d60f21463a90f413245bbb64a72fd02150c1eab4004a86a'
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'

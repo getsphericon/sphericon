@@ -22,3 +22,138 @@
   url: 'https://example.com/acme'
   outbound_message_id: 985000
   workspace_id: 985000
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  outbound_message_id: 996000
+  token: 'pnt00996000'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996001
+  outbound_message_id: 996001
+  token: 'pnt00996001'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996002
+  outbound_message_id: 996002
+  token: 'pnt00996002'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996003
+  outbound_message_id: 996003
+  token: 'pnt00996003'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996004
+  outbound_message_id: 996004
+  token: 'pnt00996004'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996005
+  outbound_message_id: 996005
+  token: 'pnt00996005'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996006
+  outbound_message_id: 996006
+  token: 'pnt00996006'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996007
+  outbound_message_id: 996007
+  token: 'pnt00996007'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996008
+  outbound_message_id: 996008
+  token: 'pnt00996008'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996009
+  outbound_message_id: 996009
+  token: 'pnt00996009'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996010
+  outbound_message_id: 996011
+  token: 'pnt00996011'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996011
+  outbound_message_id: 996016
+  token: 'pnt00996016'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996012
+  outbound_message_id: 996017
+  token: 'pnt00996017'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996013
+  outbound_message_id: 996018
+  token: 'pnt00996018'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996014
+  outbound_message_id: 996019
+  token: 'pnt00996019'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996015
+  outbound_message_id: 996020
+  token: 'pnt00996020'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996016
+  outbound_message_id: 996021
+  token: 'pnt00996021'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996017
+  outbound_message_id: 996022
+  token: 'pnt00996022'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 996018
+  outbound_message_id: 996023
+  token: 'pnt00996023'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996001
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

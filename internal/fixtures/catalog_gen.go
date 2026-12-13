@@ -3585,6 +3585,30 @@ const (
 	BroadcastPatientWaitingName = "Patient waiting"
 	// BroadcastPatientWaitingSubject is from fixtures/broadcasts.
 	BroadcastPatientWaitingSubject = "Hello from Patient"
+	// BroadcastPennantBareOfferID is from fixtures/broadcasts.
+	BroadcastPennantBareOfferID = 996005
+	// BroadcastPennantBareOfferName is from fixtures/broadcasts.
+	BroadcastPennantBareOfferName = "Pennant bare offer"
+	// BroadcastPennantOfferID is from fixtures/broadcasts.
+	BroadcastPennantOfferID = 996000
+	// BroadcastPennantOfferName is from fixtures/broadcasts.
+	BroadcastPennantOfferName = "Pennant offer"
+	// BroadcastPennantOneUntrackedID is from fixtures/broadcasts.
+	BroadcastPennantOneUntrackedID = 996002
+	// BroadcastPennantOneUntrackedName is from fixtures/broadcasts.
+	BroadcastPennantOneUntrackedName = "Pennant offer, one untracked"
+	// BroadcastPennantRefundedID is from fixtures/broadcasts.
+	BroadcastPennantRefundedID = 996001
+	// BroadcastPennantRefundedName is from fixtures/broadcasts.
+	BroadcastPennantRefundedName = "Pennant offer, refunded"
+	// BroadcastPennantTwoOrdersID is from fixtures/broadcasts.
+	BroadcastPennantTwoOrdersID = 996004
+	// BroadcastPennantTwoOrdersName is from fixtures/broadcasts.
+	BroadcastPennantTwoOrdersName = "Pennant offer, two orders"
+	// BroadcastPennantUntrackedID is from fixtures/broadcasts.
+	BroadcastPennantUntrackedID = 996003
+	// BroadcastPennantUntrackedName is from fixtures/broadcasts.
+	BroadcastPennantUntrackedName = "Pennant offer, untracked"
 	// BroadcastPinewoodTestSendsID is from fixtures/broadcasts.
 	BroadcastPinewoodTestSendsID = 7346
 	// BroadcastPinewoodTestSendsName is from fixtures/broadcasts.
@@ -5649,6 +5673,38 @@ const (
 	ContactPaymentFailedEmail = "payment.failed@codebasics.dev"
 	// ContactPaymentFailedID is from fixtures/contacts.
 	ContactPaymentFailedID = 133
+	// ContactPennantAdaID is from fixtures/contacts.
+	ContactPennantAdaID = 996000
+	// ContactPennantAdaPhone is from fixtures/contacts.
+	ContactPennantAdaPhone = "+16175559600"
+	// ContactPennantBareAdaID is from fixtures/contacts.
+	ContactPennantBareAdaID = 996004
+	// ContactPennantBareAdaPhone is from fixtures/contacts.
+	ContactPennantBareAdaPhone = "+16175559610"
+	// ContactPennantBareBeaID is from fixtures/contacts.
+	ContactPennantBareBeaID = 996005
+	// ContactPennantBareBeaPhone is from fixtures/contacts.
+	ContactPennantBareBeaPhone = "+16175559611"
+	// ContactPennantBareCydID is from fixtures/contacts.
+	ContactPennantBareCydID = 996006
+	// ContactPennantBareCydPhone is from fixtures/contacts.
+	ContactPennantBareCydPhone = "+16175559612"
+	// ContactPennantBareDotID is from fixtures/contacts.
+	ContactPennantBareDotID = 996007
+	// ContactPennantBareDotPhone is from fixtures/contacts.
+	ContactPennantBareDotPhone = "+16175559613"
+	// ContactPennantBeaID is from fixtures/contacts.
+	ContactPennantBeaID = 996001
+	// ContactPennantBeaPhone is from fixtures/contacts.
+	ContactPennantBeaPhone = "+16175559601"
+	// ContactPennantCydID is from fixtures/contacts.
+	ContactPennantCydID = 996002
+	// ContactPennantCydPhone is from fixtures/contacts.
+	ContactPennantCydPhone = "+16175559602"
+	// ContactPennantDotID is from fixtures/contacts.
+	ContactPennantDotID = 996003
+	// ContactPennantDotPhone is from fixtures/contacts.
+	ContactPennantDotPhone = "+16175559603"
 	// ContactPinewoodReaderEmail is from fixtures/contacts.
 	ContactPinewoodReaderEmail = "reader@pinewood.test"
 	// ContactPinewoodReaderID is from fixtures/contacts.
@@ -9597,6 +9653,22 @@ const (
 	IntegrationPatientDefaultName = "Patient SMTP"
 	// IntegrationPatientDefaultProvider is from fixtures/integrations.
 	IntegrationPatientDefaultProvider = "smtp"
+	// IntegrationPennantBareSmsID is from fixtures/integrations.
+	IntegrationPennantBareSmsID = 996001
+	// IntegrationPennantBareSmsIngestKey is from fixtures/integrations.
+	IntegrationPennantBareSmsIngestKey = "omik_test_pennantbaresms"
+	// IntegrationPennantBareSmsName is from fixtures/integrations.
+	IntegrationPennantBareSmsName = "PennantBare Twilio"
+	// IntegrationPennantBareSmsProvider is from fixtures/integrations.
+	IntegrationPennantBareSmsProvider = "twilio"
+	// IntegrationPennantSmsID is from fixtures/integrations.
+	IntegrationPennantSmsID = 996000
+	// IntegrationPennantSmsIngestKey is from fixtures/integrations.
+	IntegrationPennantSmsIngestKey = "omik_test_pennantsms"
+	// IntegrationPennantSmsName is from fixtures/integrations.
+	IntegrationPennantSmsName = "Pennant Twilio"
+	// IntegrationPennantSmsProvider is from fixtures/integrations.
+	IntegrationPennantSmsProvider = "twilio"
 	// IntegrationPinewoodInboxID is from fixtures/integrations.
 	IntegrationPinewoodInboxID = 7420
 	// IntegrationPinewoodInboxIngestKey is from fixtures/integrations.
@@ -11503,6 +11575,30 @@ const (
 	PendingSignupOpenProvider = "google"
 	// PendingSignupOpenSubject is from fixtures/pending_signups.
 	PendingSignupOpenSubject = "google-subject-of-a-deciding-visitor"
+	// PennantBareCollectKey is from fixtures/workspaces.
+	PennantBareCollectKey = "omck_test_pennantbare_collect_key"
+	// PennantBareID is from fixtures/workspaces.
+	PennantBareID = 996001
+	// PennantBareName is from fixtures/workspaces.
+	PennantBareName = "Pennant bare"
+	// PennantBarePiaMembershipID is from fixtures/memberships.
+	PennantBarePiaMembershipID = 996001
+	// PennantCollectKey is from fixtures/workspaces.
+	PennantCollectKey = "omck_test_pennant_collect_key"
+	// PennantID is from fixtures/workspaces.
+	PennantID = 996000
+	// PennantName is from fixtures/workspaces.
+	PennantName = "Pennant"
+	// PennantOwnerPiaEmail is from fixtures/users.
+	PennantOwnerPiaEmail = "pia@pennant.test"
+	// PennantOwnerPiaID is from fixtures/users.
+	PennantOwnerPiaID = 996000
+	// PennantOwnerPiaName is from fixtures/users.
+	PennantOwnerPiaName = "Pia"
+	// PennantOwnerPiaPassword is from fixtures/users.
+	PennantOwnerPiaPassword = "password"
+	// PennantPiaMembershipID is from fixtures/memberships.
+	PennantPiaMembershipID = 996000
 	// PiaGoogleIdentityID is from fixtures/user_identities.
 	PiaGoogleIdentityID = 3
 	// PiaGoogleIdentityProvider is from fixtures/user_identities.

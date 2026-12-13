@@ -3064,3 +3064,32 @@
   workspace_id: 920200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: the Twilio account their Broadcasts were sent through.
+- id: 996000 # fixture: IntegrationPennantSms
+  revision: 1
+  ingest_key: 'omik_test_pennantsms'
+  name: 'Pennant Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennanttwilioauthtoken996000\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: IntegrationPennantBareSms
+  revision: 1
+  ingest_key: 'omik_test_pennantbaresms'
+  name: 'PennantBare Twilio'
+  channel: 'sms'
+  provider: 'twilio'
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  preset: 'twilio'
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

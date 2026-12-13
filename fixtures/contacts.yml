@@ -5359,3 +5359,68 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Pennant and PennantBare: four texters each, Ada, Bea, Cyd and Dot.
+- id: 996000 # fixture: ContactPennantAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559600'
+  first_name: 'Ada'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996001 # fixture: ContactPennantBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559601'
+  first_name: 'Bea'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996002 # fixture: ContactPennantCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559602'
+  first_name: 'Cyd'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996003 # fixture: ContactPennantDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559603'
+  first_name: 'Dot'
+  workspace_id: 996000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996004 # fixture: ContactPennantBareAda
+  source: 'manual'
+  revision: 1
+  phone: '+16175559610'
+  first_name: 'Ada'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996005 # fixture: ContactPennantBareBea
+  source: 'manual'
+  revision: 1
+  phone: '+16175559611'
+  first_name: 'Bea'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996006 # fixture: ContactPennantBareCyd
+  source: 'manual'
+  revision: 1
+  phone: '+16175559612'
+  first_name: 'Cyd'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 996007 # fixture: ContactPennantBareDot
+  source: 'manual'
+  revision: 1
+  phone: '+16175559613'
+  first_name: 'Dot'
+  workspace_id: 996001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

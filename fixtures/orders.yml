@@ -190,3 +190,78 @@
   currency: 'USD'
   contact_id: 985002
   workspace_id: 985000
+# Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
+# (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
+- id: 996000
+  order_id: 'PB-1'
+  contact_id: 996001
+  currency: 'USD'
+  broadcast_id: 996000
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996001
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996001
+  order_id: 'PB-2'
+  contact_id: 996001
+  currency: 'USD'
+  broadcast_id: 996001
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996005
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996002
+  order_id: 'PA-1'
+  contact_id: 996000
+  currency: 'EUR'
+  broadcast_id: 996001
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996004
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996003
+  order_id: 'PB-3'
+  contact_id: 996001
+  currency: 'USD'
+  broadcast_id: 996002
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996009
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996004
+  order_id: 'PU-1'
+  contact_id: 996001
+  currency: 'USD'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996005
+  order_id: 'PA-2'
+  contact_id: 996000
+  currency: 'USD'
+  broadcast_id: 996004
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996016
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 996006
+  order_id: 'PB-4'
+  contact_id: 996001
+  currency: 'USD'
+  broadcast_id: 996004
+  credited_click_at: '{{hoursAgo 5}}'
+  credited_message_id: 996017
+  credited_channel: 'sms'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
