@@ -83,8 +83,7 @@ func TestReleaseCheckNeverStoresAnEqualOlderOrPrerelease(t *testing.T) {
 			// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
 			require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
-			// test writes: the read of the Instance state row ensures it exists: the stored release check result is what the test asserts
-			row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
+			row, err := env.DB.InstanceState.Get(t.Context(), 1)
 			require.NoError(t, err)
 			assert.Nil(t, row.LatestRelease)
 			assert.Nil(t, row.LatestReleaseCheckedAt)
@@ -166,8 +165,7 @@ func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
-	// test writes: the read of the Instance state row ensures it exists: the stored release check result is what the test asserts
-	row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
+	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	require.NotNil(t, row.LatestRelease)
 	assert.Equal(t, "0.2.0", *row.LatestRelease, "the stored release is still there, so the read is what hides it")
@@ -187,8 +185,7 @@ func TestABuildThatIsNotAReleaseNeitherAsksNorShowsABanner(t *testing.T) {
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
-	// test writes: the read of the Instance state row ensures it exists: the stored release check result is what the test asserts
-	row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
+	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	assert.Nil(t, row.LatestRelease)
 	assert.False(t, asked.Load())
@@ -208,8 +205,7 @@ func TestADevelopmentEnvironmentNeverAsksForANewerRelease(t *testing.T) {
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
 	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
 
-	// test writes: the read of the Instance state row ensures it exists: the stored release check result is what the test asserts
-	row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
+	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
 	assert.Nil(t, row.LatestRelease)
 	assert.False(t, asked.Load())

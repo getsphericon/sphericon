@@ -101,12 +101,6 @@ func switchCurrency(t *testing.T, c *siteapi.Client, code string) {
 	require.NoError(t, err)
 }
 
-// chooseCurrency is the Owner's choice of Acme's Reporting currency, the change a test asserts the effect of.
-func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
-	t.Helper()
-	chooseCurrencyOf(t, c, fixtures.AcmeID, code)
-}
-
 // chooseCurrencyOf is the Owner's choice of the Workspace's Reporting currency, the change a test
 // asserts the effect of.
 func chooseCurrencyOf(t *testing.T, c *siteapi.Client, workspaceID int64, code string) {

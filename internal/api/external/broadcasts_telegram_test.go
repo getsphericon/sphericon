@@ -3,7 +3,6 @@ package external_test
 import (
 	"net/http"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -72,27 +71,16 @@ func TestExternalTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing
 func TestExternalTelegramBroadcastScheduleIsRefusedForAnOverLongText(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	bot := env.AcmeTelegram(t)
+	env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend)
-	create := func(text string, integrationID int64) externalapi.EntityId {
-		in := &externalapi.CreateTelegramBroadcastInput{
-			Name: "News", Content: testhelper.ExternalTelegramContent(text), IntegrationId: externalapi.NewOptNilEntityId(entityIDString(integrationID)),
-			SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
-		}
-		// test writes: the create over /api is the operation under test: the Telegram Broadcast answers as asserted
-		b, err := testhelper.CreateTelegramBroadcast(ctx, c, in)
-		require.NoError(t, err)
-		return b.Response.ID
-	}
-	schedule := func(id externalapi.EntityId) error {
+	schedule := func(id int64) error {
 		_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
-			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), ID: id})
+			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, id)), ID: entityIDString(id)})
 		return err
 	}
-	botID := testhelper.Key(bot.Integration.ID)
 
-	tooLong := schedule(create(strings.Repeat("a", 4097), botID))
-	atTheLimit := schedule(create(strings.Repeat("a", 4096), botID))
+	tooLong := schedule(fixtures.BroadcastTelegramTooLongDraftID)
+	atTheLimit := schedule(fixtures.BroadcastTelegramAtLimitDraftID)
 
 	testhelper.ExternalRefusal(t, tooLong, http.StatusBadRequest)
 	assert.NoError(t, atTheLimit)

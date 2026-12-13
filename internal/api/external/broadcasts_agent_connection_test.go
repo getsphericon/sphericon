@@ -74,20 +74,12 @@ func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *tes
 func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
-	author := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	// test writes: the author's Agent connection creating the SMS Broadcast is a step of the scenario whose test send is checked
-	made, err := testhelper.CreateSMSBroadcast(ctx, author, &externalapi.CreateSmsBroadcastInput{
-		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
-		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(account.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
-	})
-	require.NoError(t, err)
+	env.AcmeTwilio(t)
 	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
-	err = testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
-		externalapi.BroadcastsTestSendParams{ID: made.Response.ID})
+	err := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
+		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSmsDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")

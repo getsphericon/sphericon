@@ -4590,3 +4590,18 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 3}}'
+
+# A Telegram draft of Acme whose text is exactly what Telegram takes in a message (4,096): the
+# twin of BroadcastTelegramTooLongDraft that its Schedule accepts (internal/api/external/broadcasts_telegram_test.go).
+- id: 1000600 # fixture: BroadcastTelegramAtLimitDraft
+  revision: 1
+  name: Telegram digest (at the limit)
+  channel: telegram
+  text: '{{ printf "%04096d" 0 }}'
+  buttons: '[]'
+  integration_id: 9
+  send_state: draft
+  workspace_id: 1
+  segment_id: 60001
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

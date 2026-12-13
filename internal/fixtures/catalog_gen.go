@@ -4021,6 +4021,10 @@ const (
 	BroadcastSqListsTelegramID = 974042
 	// BroadcastSqListsTelegramName is from fixtures/broadcasts.
 	BroadcastSqListsTelegramName = "Sq telegram"
+	// BroadcastTelegramAtLimitDraftID is from fixtures/broadcasts.
+	BroadcastTelegramAtLimitDraftID = 1000600
+	// BroadcastTelegramAtLimitDraftName is from fixtures/broadcasts.
+	BroadcastTelegramAtLimitDraftName = "Telegram digest (at the limit)"
 	// BroadcastTelegramDraftID is from fixtures/broadcasts.
 	BroadcastTelegramDraftID = 112
 	// BroadcastTelegramDraftName is from fixtures/broadcasts.
