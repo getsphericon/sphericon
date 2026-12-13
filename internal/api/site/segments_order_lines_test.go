@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +19,9 @@ import (
 
 // The line filter of an order test (ADR 0162, ADR 0180): the shop's Events carry `products`, the
 // Order keeps their lines, and a Segment matches the Contacts with an Order that has a matching
-// line. Alice's fixture Order has no lines, as an Order stored before they existed.
+// line. Alice's fixture Order has no lines, as an Order stored before they existed. Most tests read
+// a Workspace of their own (SegLines... in workspaces.yml); the tests of how the Events change the
+// lines send their own.
 
 // lineText is a property test of a line's key by a text test.
 func lineText(key, operator, value string) string {
@@ -52,33 +53,39 @@ func orderRevenueWithLine(operator string, amount int, filter string) string {
 // skuCount is how many Acme Contacts hold, in an Order, a line of the sku.
 func skuCount(t *testing.T, c *siteapi.Client, sku string) int32 {
 	t.Helper()
-	return previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and", lineText("sku", "eq", sku))))
+	return skuCountIn(t, c, fixtures.AcmeID, sku)
+}
+
+// skuCountIn is how many Contacts of the Workspace hold, in an Order, a line of the sku.
+func skuCountIn(t *testing.T, c *siteapi.Client, workspaceID int64, sku string) int32 {
+	t.Helper()
+	return previewCountIn(t, c, workspaceID, orderWithLine(lineGroup("and", lineText("sku", "eq", sku))))
+}
+
+// placed sends the shop's Order Completed Event of the Order, placed daysAgo days ago; the Event
+// is what the tests that call it assert the effect of.
+func placed(s shop, id, total string, daysAgo int, extra ...string) {
+	s.t.Helper()
+	s.at(noonDaysAgo(daysAgo), "Order Completed", orderProps(id, total, extra...))
 }
 
 func TestALineFilterOnTheSkuMatchesAnOrderHoldingItAndNotACancelledOne(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "LN-1", "100", 3, "products", `[{"sku":"X","name":"Mug"},{"sku":"Y","name":"Cap"}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	holdingY := skuCount(t, c, "Y")
-	holdingZ := skuCount(t, c, "Z")
-	s.at(noonDaysAgo(1).Add(time.Hour), "Order Cancelled", map[string]string{"order_id": `"LN-1"`})
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesSkuMemberEmail)
+	const ws = fixtures.SegLinesSkuID
 
-	cancelled := skuCount(t, c, "Y")
+	// Alice's live Order holds X and Y; Bob's holds Y and Z and is cancelled.
+	holdingY := skuCountIn(t, c, ws, "Y")
+	holdingZ := skuCountIn(t, c, ws, "Z")
 
-	assert.Equal(t, int32(1), holdingY)
-	assert.Equal(t, int32(0), holdingZ)
-	assert.Equal(t, int32(0), cancelled, "the only Order with Y is cancelled")
+	assert.Equal(t, int32(1), holdingY, "Alice's Order, not the cancelled one")
+	assert.Equal(t, int32(0), holdingZ, "the only Order with Z is cancelled")
 }
 
 func TestALineFilterMatchesTheBrandVariantCategoryQuantityAndPriceOfALine(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "LK-1", "100", 3, "products",
-		`[{"sku":"S1","brand":"Acme","variant":"XL","category":"Hats","quantity":3,"price":25},{"sku":"S2","brand":"Other","quantity":1,"price":5}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	count := func(filter string) int32 { return previewCountIn(t, c, fixtures.AcmeID, orderWithLine(filter)) }
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesAttrsMemberEmail)
+	count := func(filter string) int32 { return previewCountIn(t, c, fixtures.SegLinesAttrsID, orderWithLine(filter)) }
 
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("brand", "eq", "Acme"))))
 	assert.Equal(t, int32(1), count(lineGroup("and", lineText("variant", "eq", "XL"))))
@@ -96,14 +103,13 @@ func TestALineFilterMatchesTheBrandVariantCategoryQuantityAndPriceOfALine(t *tes
 }
 
 func TestAnOrderWithoutLinesMatchesNoLineFilterButStillCounts(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "NL-1", "100", 3)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesNoneMemberEmail)
+	const ws = fixtures.SegLinesNoneID
 
-	anySku := previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and")))
-	notY := previewCountIn(t, c, fixtures.AcmeID, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))))
-	counted := previewCountIn(t, c, fixtures.AcmeID, orderCount("atLeast", 2, ""))
+	anySku := previewCountIn(t, c, ws, orderWithLine(lineGroup("and")))
+	notY := previewCountIn(t, c, ws, orderWithLine(lineGroup("and", lineText("sku", "neq", "Y"))))
+	counted := previewCountIn(t, c, ws, orderCount("atLeast", 2, ""))
 
 	assert.Equal(t, int32(0), anySku, "an empty filter holds for every line, and there is none")
 	assert.Equal(t, int32(0), notY)
@@ -111,17 +117,14 @@ func TestAnOrderWithoutLinesMatchesNoLineFilterButStillCounts(t *testing.T) {
 }
 
 func TestARevenueTestWithALineFilterSumsTheWholeNetRevenueOfTheMatchingOrders(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "RV-1", "100", 3, "products", `[{"sku":"Y","price":10,"quantity":1},{"sku":"Q","price":90,"quantity":1}]`)
-	placed(s, "RV-2", "50", 2, "products", `[{"sku":"Y","price":50,"quantity":1}]`)
-	placed(s, "RV-3", "400", 1, "products", `[{"sku":"Z","price":400,"quantity":1}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesRevenueMemberEmail)
+	const ws = fixtures.SegLinesRevenueID
 	onlyY := lineGroup("and", lineText("sku", "eq", "Y"))
 
-	whole := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 15000, onlyY))
-	over := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 15001, onlyY))
-	cheaper := previewCountIn(t, c, fixtures.AcmeID, orderRevenueWithLine("atLeast", 40000, lineGroup("and", lineText("sku", "eq", "Z"))))
+	whole := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 15000, onlyY))
+	over := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 15001, onlyY))
+	cheaper := previewCountIn(t, c, ws, orderRevenueWithLine("atLeast", 40000, lineGroup("and", lineText("sku", "eq", "Z"))))
 
 	assert.Equal(t, int32(1), whole, "100 and 50 are the whole Orders that hold Y, not the line prices")
 	assert.Equal(t, int32(0), over, "the Order of Z is not summed")
@@ -129,19 +132,17 @@ func TestARevenueTestWithALineFilterSumsTheWholeNetRevenueOfTheMatchingOrders(t 
 }
 
 func TestALineFilterNarrowsTheLastOrderToo(t *testing.T) {
-	env, s := setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	placed(s, "LS-1", "10", 5, "products", `[{"sku":"Y"}]`)
-	placed(s, "LS-2", "10", 1, "products", `[{"sku":"Z"}]`)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SegLinesLastMemberEmail)
+	const ws = fixtures.SegLinesLastID
 	last := func(days int, sku string) string {
 		return `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":` + strconv.Itoa(days) + `},"line":` +
 			lineGroup("and", lineText("sku", "eq", sku)) + `}}`
 	}
 
-	recentY := previewCountIn(t, c, fixtures.AcmeID, last(10, "Y"))
-	staleY := previewCountIn(t, c, fixtures.AcmeID, last(3, "Y"))
-	recentZ := previewCountIn(t, c, fixtures.AcmeID, last(3, "Z"))
+	recentY := previewCountIn(t, c, ws, last(10, "Y"))
+	staleY := previewCountIn(t, c, ws, last(3, "Y"))
+	recentZ := previewCountIn(t, c, ws, last(3, "Z"))
 
 	assert.Equal(t, int32(1), recentY)
 	assert.Equal(t, int32(0), staleY, "the Order of Y was placed 5 days ago")

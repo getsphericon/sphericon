@@ -6017,6 +6017,78 @@ const (
 	ContactRefuserID = 302
 	// ContactRefuserPhone is from fixtures/contacts.
 	ContactRefuserPhone = "+14155550302"
+	// ContactSegLinesAttrsAliceEmail is from fixtures/contacts.
+	ContactSegLinesAttrsAliceEmail = "alice@seglinesattrs.test"
+	// ContactSegLinesAttrsAliceID is from fixtures/contacts.
+	ContactSegLinesAttrsAliceID = 1000700
+	// ContactSegLinesLastAliceEmail is from fixtures/contacts.
+	ContactSegLinesLastAliceEmail = "alice@seglineslast.test"
+	// ContactSegLinesLastAliceID is from fixtures/contacts.
+	ContactSegLinesLastAliceID = 1000760
+	// ContactSegLinesNoneAliceEmail is from fixtures/contacts.
+	ContactSegLinesNoneAliceEmail = "alice@seglinesnone.test"
+	// ContactSegLinesNoneAliceID is from fixtures/contacts.
+	ContactSegLinesNoneAliceID = 1000720
+	// ContactSegLinesRevenueAliceEmail is from fixtures/contacts.
+	ContactSegLinesRevenueAliceEmail = "alice@seglinesrevenue.test"
+	// ContactSegLinesRevenueAliceID is from fixtures/contacts.
+	ContactSegLinesRevenueAliceID = 1000740
+	// ContactSegLinesSkuAliceEmail is from fixtures/contacts.
+	ContactSegLinesSkuAliceEmail = "alice@seglinessku.test"
+	// ContactSegLinesSkuAliceID is from fixtures/contacts.
+	ContactSegLinesSkuAliceID = 1000680
+	// ContactSegLinesSkuBobEmail is from fixtures/contacts.
+	ContactSegLinesSkuBobEmail = "bob@seglinessku.test"
+	// ContactSegLinesSkuBobID is from fixtures/contacts.
+	ContactSegLinesSkuBobID = 1000681
+	// ContactSegOrdersCancelledAliceEmail is from fixtures/contacts.
+	ContactSegOrdersCancelledAliceEmail = "alice@segorderscancelled.test"
+	// ContactSegOrdersCancelledAliceID is from fixtures/contacts.
+	ContactSegOrdersCancelledAliceID = 1000500
+	// ContactSegOrdersCurrenciesAliceEmail is from fixtures/contacts.
+	ContactSegOrdersCurrenciesAliceEmail = "alice@segorderscurrencies.test"
+	// ContactSegOrdersCurrenciesAliceID is from fixtures/contacts.
+	ContactSegOrdersCurrenciesAliceID = 1000620
+	// ContactSegOrdersCurrencySwitchAliceEmail is from fixtures/contacts.
+	ContactSegOrdersCurrencySwitchAliceEmail = "alice@segorderscurrencyswitch.test"
+	// ContactSegOrdersCurrencySwitchAliceID is from fixtures/contacts.
+	ContactSegOrdersCurrencySwitchAliceID = 1000660
+	// ContactSegOrdersLapsedAliceEmail is from fixtures/contacts.
+	ContactSegOrdersLapsedAliceEmail = "alice@segorderslapsed.test"
+	// ContactSegOrdersLapsedAliceID is from fixtures/contacts.
+	ContactSegOrdersLapsedAliceID = 1000520
+	// ContactSegOrdersLapsedBobEmail is from fixtures/contacts.
+	ContactSegOrdersLapsedBobEmail = "bob@segorderslapsed.test"
+	// ContactSegOrdersLapsedBobID is from fixtures/contacts.
+	ContactSegOrdersLapsedBobID = 1000521
+	// ContactSegOrdersLapsedCleoEmail is from fixtures/contacts.
+	ContactSegOrdersLapsedCleoEmail = "cleo@segorderslapsed.test"
+	// ContactSegOrdersLapsedCleoID is from fixtures/contacts.
+	ContactSegOrdersLapsedCleoID = 1000522
+	// ContactSegOrdersLapsedDanEmail is from fixtures/contacts.
+	ContactSegOrdersLapsedDanEmail = "dan@segorderslapsed.test"
+	// ContactSegOrdersLapsedDanID is from fixtures/contacts.
+	ContactSegOrdersLapsedDanID = 1000523
+	// ContactSegOrdersLateRefundAliceEmail is from fixtures/contacts.
+	ContactSegOrdersLateRefundAliceEmail = "alice@segorderslaterefund.test"
+	// ContactSegOrdersLateRefundAliceID is from fixtures/contacts.
+	ContactSegOrdersLateRefundAliceID = 1000640
+	// ContactSegOrdersRecordedAliceEmail is from fixtures/contacts.
+	ContactSegOrdersRecordedAliceEmail = "alice@segordersrecorded.test"
+	// ContactSegOrdersRecordedAliceID is from fixtures/contacts.
+	ContactSegOrdersRecordedAliceID = 1000560
+	// ContactSegOrdersRefundedEuroAliceEmail is from fixtures/contacts.
+	ContactSegOrdersRefundedEuroAliceEmail = "alice@segordersrefundedeuro.test"
+	// ContactSegOrdersRefundedEuroAliceID is from fixtures/contacts.
+	ContactSegOrdersRefundedEuroAliceID = 1000540
+	// ContactSegOrdersRevenueAliceEmail is from fixtures/contacts.
+	ContactSegOrdersRevenueAliceEmail = "alice@segordersrevenue.test"
+	// ContactSegOrdersRevenueAliceID is from fixtures/contacts.
+	ContactSegOrdersRevenueAliceID = 1000600
+	// ContactSegOrdersStoredAliceEmail is from fixtures/contacts.
+	ContactSegOrdersStoredAliceEmail = "alice@segordersstored.test"
+	// ContactSegOrdersStoredAliceID is from fixtures/contacts.
+	ContactSegOrdersStoredAliceID = 1000580
 	// ContactShopfrontAliceEmail is from fixtures/contacts.
 	ContactShopfrontAliceEmail = "alice@example.com"
 	// ContactShopfrontAliceID is from fixtures/contacts.
@@ -12815,6 +12887,240 @@ const (
 	SecondFactorSamSpentRecoveryCode = "sam02-spent"
 	// SecondFactorSamSpentRecoveryID is from fixtures/recovery_codes.
 	SecondFactorSamSpentRecoveryID = 2
+	// SegLinesAttrsCollectKey is from fixtures/workspaces.
+	SegLinesAttrsCollectKey = "omck_test_seglinesattrs_collect_key"
+	// SegLinesAttrsID is from fixtures/workspaces.
+	SegLinesAttrsID = 1000700
+	// SegLinesAttrsMemberEmail is from fixtures/users.
+	SegLinesAttrsMemberEmail = "meg@seglinesattrs.test"
+	// SegLinesAttrsMemberID is from fixtures/users.
+	SegLinesAttrsMemberID = 1000700
+	// SegLinesAttrsMemberMembershipID is from fixtures/memberships.
+	SegLinesAttrsMemberMembershipID = 1000700
+	// SegLinesAttrsMemberName is from fixtures/users.
+	SegLinesAttrsMemberName = "Meg"
+	// SegLinesAttrsMemberPassword is from fixtures/users.
+	SegLinesAttrsMemberPassword = "password"
+	// SegLinesAttrsName is from fixtures/workspaces.
+	SegLinesAttrsName = "SegLinesAttrs"
+	// SegLinesLastCollectKey is from fixtures/workspaces.
+	SegLinesLastCollectKey = "omck_test_seglineslast_collect_key"
+	// SegLinesLastID is from fixtures/workspaces.
+	SegLinesLastID = 1000760
+	// SegLinesLastMemberEmail is from fixtures/users.
+	SegLinesLastMemberEmail = "meg@seglineslast.test"
+	// SegLinesLastMemberID is from fixtures/users.
+	SegLinesLastMemberID = 1000760
+	// SegLinesLastMemberMembershipID is from fixtures/memberships.
+	SegLinesLastMemberMembershipID = 1000760
+	// SegLinesLastMemberName is from fixtures/users.
+	SegLinesLastMemberName = "Meg"
+	// SegLinesLastMemberPassword is from fixtures/users.
+	SegLinesLastMemberPassword = "password"
+	// SegLinesLastName is from fixtures/workspaces.
+	SegLinesLastName = "SegLinesLast"
+	// SegLinesNoneCollectKey is from fixtures/workspaces.
+	SegLinesNoneCollectKey = "omck_test_seglinesnone_collect_key"
+	// SegLinesNoneID is from fixtures/workspaces.
+	SegLinesNoneID = 1000720
+	// SegLinesNoneMemberEmail is from fixtures/users.
+	SegLinesNoneMemberEmail = "meg@seglinesnone.test"
+	// SegLinesNoneMemberID is from fixtures/users.
+	SegLinesNoneMemberID = 1000720
+	// SegLinesNoneMemberMembershipID is from fixtures/memberships.
+	SegLinesNoneMemberMembershipID = 1000720
+	// SegLinesNoneMemberName is from fixtures/users.
+	SegLinesNoneMemberName = "Meg"
+	// SegLinesNoneMemberPassword is from fixtures/users.
+	SegLinesNoneMemberPassword = "password"
+	// SegLinesNoneName is from fixtures/workspaces.
+	SegLinesNoneName = "SegLinesNone"
+	// SegLinesRevenueCollectKey is from fixtures/workspaces.
+	SegLinesRevenueCollectKey = "omck_test_seglinesrevenue_collect_key"
+	// SegLinesRevenueID is from fixtures/workspaces.
+	SegLinesRevenueID = 1000740
+	// SegLinesRevenueMemberEmail is from fixtures/users.
+	SegLinesRevenueMemberEmail = "meg@seglinesrevenue.test"
+	// SegLinesRevenueMemberID is from fixtures/users.
+	SegLinesRevenueMemberID = 1000740
+	// SegLinesRevenueMemberMembershipID is from fixtures/memberships.
+	SegLinesRevenueMemberMembershipID = 1000740
+	// SegLinesRevenueMemberName is from fixtures/users.
+	SegLinesRevenueMemberName = "Meg"
+	// SegLinesRevenueMemberPassword is from fixtures/users.
+	SegLinesRevenueMemberPassword = "password"
+	// SegLinesRevenueName is from fixtures/workspaces.
+	SegLinesRevenueName = "SegLinesRevenue"
+	// SegLinesSkuCollectKey is from fixtures/workspaces.
+	SegLinesSkuCollectKey = "omck_test_seglinessku_collect_key"
+	// SegLinesSkuID is from fixtures/workspaces.
+	SegLinesSkuID = 1000680
+	// SegLinesSkuMemberEmail is from fixtures/users.
+	SegLinesSkuMemberEmail = "meg@seglinessku.test"
+	// SegLinesSkuMemberID is from fixtures/users.
+	SegLinesSkuMemberID = 1000680
+	// SegLinesSkuMemberMembershipID is from fixtures/memberships.
+	SegLinesSkuMemberMembershipID = 1000680
+	// SegLinesSkuMemberName is from fixtures/users.
+	SegLinesSkuMemberName = "Meg"
+	// SegLinesSkuMemberPassword is from fixtures/users.
+	SegLinesSkuMemberPassword = "password"
+	// SegLinesSkuName is from fixtures/workspaces.
+	SegLinesSkuName = "SegLinesSku"
+	// SegOrdersCancelledCollectKey is from fixtures/workspaces.
+	SegOrdersCancelledCollectKey = "omck_test_segorderscancelled_collect_key"
+	// SegOrdersCancelledID is from fixtures/workspaces.
+	SegOrdersCancelledID = 1000500
+	// SegOrdersCancelledMemberEmail is from fixtures/users.
+	SegOrdersCancelledMemberEmail = "meg@segorderscancelled.test"
+	// SegOrdersCancelledMemberID is from fixtures/users.
+	SegOrdersCancelledMemberID = 1000500
+	// SegOrdersCancelledMemberMembershipID is from fixtures/memberships.
+	SegOrdersCancelledMemberMembershipID = 1000500
+	// SegOrdersCancelledMemberName is from fixtures/users.
+	SegOrdersCancelledMemberName = "Meg"
+	// SegOrdersCancelledMemberPassword is from fixtures/users.
+	SegOrdersCancelledMemberPassword = "password"
+	// SegOrdersCancelledName is from fixtures/workspaces.
+	SegOrdersCancelledName = "SegOrdersCancelled"
+	// SegOrdersCurrenciesCollectKey is from fixtures/workspaces.
+	SegOrdersCurrenciesCollectKey = "omck_test_segorderscurrencies_collect_key"
+	// SegOrdersCurrenciesID is from fixtures/workspaces.
+	SegOrdersCurrenciesID = 1000620
+	// SegOrdersCurrenciesMemberEmail is from fixtures/users.
+	SegOrdersCurrenciesMemberEmail = "meg@segorderscurrencies.test"
+	// SegOrdersCurrenciesMemberID is from fixtures/users.
+	SegOrdersCurrenciesMemberID = 1000620
+	// SegOrdersCurrenciesMemberMembershipID is from fixtures/memberships.
+	SegOrdersCurrenciesMemberMembershipID = 1000620
+	// SegOrdersCurrenciesMemberName is from fixtures/users.
+	SegOrdersCurrenciesMemberName = "Meg"
+	// SegOrdersCurrenciesMemberPassword is from fixtures/users.
+	SegOrdersCurrenciesMemberPassword = "password"
+	// SegOrdersCurrenciesName is from fixtures/workspaces.
+	SegOrdersCurrenciesName = "SegOrdersCurrencies"
+	// SegOrdersCurrencySwitchCollectKey is from fixtures/workspaces.
+	SegOrdersCurrencySwitchCollectKey = "omck_test_segorderscurrencyswitch_collect_key"
+	// SegOrdersCurrencySwitchID is from fixtures/workspaces.
+	SegOrdersCurrencySwitchID = 1000660
+	// SegOrdersCurrencySwitchMemberEmail is from fixtures/users.
+	SegOrdersCurrencySwitchMemberEmail = "meg@segorderscurrencyswitch.test"
+	// SegOrdersCurrencySwitchMemberID is from fixtures/users.
+	SegOrdersCurrencySwitchMemberID = 1000660
+	// SegOrdersCurrencySwitchMemberMembershipID is from fixtures/memberships.
+	SegOrdersCurrencySwitchMemberMembershipID = 1000660
+	// SegOrdersCurrencySwitchMemberName is from fixtures/users.
+	SegOrdersCurrencySwitchMemberName = "Meg"
+	// SegOrdersCurrencySwitchMemberPassword is from fixtures/users.
+	SegOrdersCurrencySwitchMemberPassword = "password"
+	// SegOrdersCurrencySwitchName is from fixtures/workspaces.
+	SegOrdersCurrencySwitchName = "SegOrdersCurrencySwitch"
+	// SegOrdersCurrencySwitchOwnerEmail is from fixtures/users.
+	SegOrdersCurrencySwitchOwnerEmail = "olaf@segorderscurrencyswitch.test"
+	// SegOrdersCurrencySwitchOwnerID is from fixtures/users.
+	SegOrdersCurrencySwitchOwnerID = 1000661
+	// SegOrdersCurrencySwitchOwnerMembershipID is from fixtures/memberships.
+	SegOrdersCurrencySwitchOwnerMembershipID = 1000661
+	// SegOrdersCurrencySwitchOwnerName is from fixtures/users.
+	SegOrdersCurrencySwitchOwnerName = "Olaf"
+	// SegOrdersCurrencySwitchOwnerPassword is from fixtures/users.
+	SegOrdersCurrencySwitchOwnerPassword = "password"
+	// SegOrdersLapsedCollectKey is from fixtures/workspaces.
+	SegOrdersLapsedCollectKey = "omck_test_segorderslapsed_collect_key"
+	// SegOrdersLapsedID is from fixtures/workspaces.
+	SegOrdersLapsedID = 1000520
+	// SegOrdersLapsedMemberEmail is from fixtures/users.
+	SegOrdersLapsedMemberEmail = "meg@segorderslapsed.test"
+	// SegOrdersLapsedMemberID is from fixtures/users.
+	SegOrdersLapsedMemberID = 1000520
+	// SegOrdersLapsedMemberMembershipID is from fixtures/memberships.
+	SegOrdersLapsedMemberMembershipID = 1000520
+	// SegOrdersLapsedMemberName is from fixtures/users.
+	SegOrdersLapsedMemberName = "Meg"
+	// SegOrdersLapsedMemberPassword is from fixtures/users.
+	SegOrdersLapsedMemberPassword = "password"
+	// SegOrdersLapsedName is from fixtures/workspaces.
+	SegOrdersLapsedName = "SegOrdersLapsed"
+	// SegOrdersLateRefundCollectKey is from fixtures/workspaces.
+	SegOrdersLateRefundCollectKey = "omck_test_segorderslaterefund_collect_key"
+	// SegOrdersLateRefundID is from fixtures/workspaces.
+	SegOrdersLateRefundID = 1000640
+	// SegOrdersLateRefundMemberEmail is from fixtures/users.
+	SegOrdersLateRefundMemberEmail = "meg@segorderslaterefund.test"
+	// SegOrdersLateRefundMemberID is from fixtures/users.
+	SegOrdersLateRefundMemberID = 1000640
+	// SegOrdersLateRefundMemberMembershipID is from fixtures/memberships.
+	SegOrdersLateRefundMemberMembershipID = 1000640
+	// SegOrdersLateRefundMemberName is from fixtures/users.
+	SegOrdersLateRefundMemberName = "Meg"
+	// SegOrdersLateRefundMemberPassword is from fixtures/users.
+	SegOrdersLateRefundMemberPassword = "password"
+	// SegOrdersLateRefundName is from fixtures/workspaces.
+	SegOrdersLateRefundName = "SegOrdersLateRefund"
+	// SegOrdersRecordedCollectKey is from fixtures/workspaces.
+	SegOrdersRecordedCollectKey = "omck_test_segordersrecorded_collect_key"
+	// SegOrdersRecordedID is from fixtures/workspaces.
+	SegOrdersRecordedID = 1000560
+	// SegOrdersRecordedMemberEmail is from fixtures/users.
+	SegOrdersRecordedMemberEmail = "meg@segordersrecorded.test"
+	// SegOrdersRecordedMemberID is from fixtures/users.
+	SegOrdersRecordedMemberID = 1000560
+	// SegOrdersRecordedMemberMembershipID is from fixtures/memberships.
+	SegOrdersRecordedMemberMembershipID = 1000560
+	// SegOrdersRecordedMemberName is from fixtures/users.
+	SegOrdersRecordedMemberName = "Meg"
+	// SegOrdersRecordedMemberPassword is from fixtures/users.
+	SegOrdersRecordedMemberPassword = "password"
+	// SegOrdersRecordedName is from fixtures/workspaces.
+	SegOrdersRecordedName = "SegOrdersRecorded"
+	// SegOrdersRefundedEuroCollectKey is from fixtures/workspaces.
+	SegOrdersRefundedEuroCollectKey = "omck_test_segordersrefundedeuro_collect_key"
+	// SegOrdersRefundedEuroID is from fixtures/workspaces.
+	SegOrdersRefundedEuroID = 1000540
+	// SegOrdersRefundedEuroMemberEmail is from fixtures/users.
+	SegOrdersRefundedEuroMemberEmail = "meg@segordersrefundedeuro.test"
+	// SegOrdersRefundedEuroMemberID is from fixtures/users.
+	SegOrdersRefundedEuroMemberID = 1000540
+	// SegOrdersRefundedEuroMemberMembershipID is from fixtures/memberships.
+	SegOrdersRefundedEuroMemberMembershipID = 1000540
+	// SegOrdersRefundedEuroMemberName is from fixtures/users.
+	SegOrdersRefundedEuroMemberName = "Meg"
+	// SegOrdersRefundedEuroMemberPassword is from fixtures/users.
+	SegOrdersRefundedEuroMemberPassword = "password"
+	// SegOrdersRefundedEuroName is from fixtures/workspaces.
+	SegOrdersRefundedEuroName = "SegOrdersRefundedEuro"
+	// SegOrdersRevenueCollectKey is from fixtures/workspaces.
+	SegOrdersRevenueCollectKey = "omck_test_segordersrevenue_collect_key"
+	// SegOrdersRevenueID is from fixtures/workspaces.
+	SegOrdersRevenueID = 1000600
+	// SegOrdersRevenueMemberEmail is from fixtures/users.
+	SegOrdersRevenueMemberEmail = "meg@segordersrevenue.test"
+	// SegOrdersRevenueMemberID is from fixtures/users.
+	SegOrdersRevenueMemberID = 1000600
+	// SegOrdersRevenueMemberMembershipID is from fixtures/memberships.
+	SegOrdersRevenueMemberMembershipID = 1000600
+	// SegOrdersRevenueMemberName is from fixtures/users.
+	SegOrdersRevenueMemberName = "Meg"
+	// SegOrdersRevenueMemberPassword is from fixtures/users.
+	SegOrdersRevenueMemberPassword = "password"
+	// SegOrdersRevenueName is from fixtures/workspaces.
+	SegOrdersRevenueName = "SegOrdersRevenue"
+	// SegOrdersStoredCollectKey is from fixtures/workspaces.
+	SegOrdersStoredCollectKey = "omck_test_segordersstored_collect_key"
+	// SegOrdersStoredID is from fixtures/workspaces.
+	SegOrdersStoredID = 1000580
+	// SegOrdersStoredMemberEmail is from fixtures/users.
+	SegOrdersStoredMemberEmail = "meg@segordersstored.test"
+	// SegOrdersStoredMemberID is from fixtures/users.
+	SegOrdersStoredMemberID = 1000580
+	// SegOrdersStoredMemberMembershipID is from fixtures/memberships.
+	SegOrdersStoredMemberMembershipID = 1000580
+	// SegOrdersStoredMemberName is from fixtures/users.
+	SegOrdersStoredMemberName = "Meg"
+	// SegOrdersStoredMemberPassword is from fixtures/users.
+	SegOrdersStoredMemberPassword = "password"
+	// SegOrdersStoredName is from fixtures/workspaces.
+	SegOrdersStoredName = "SegOrdersStored"
 	// SegmentActiveID is from fixtures/segments.
 	SegmentActiveID = 1
 	// SegmentActiveName is from fixtures/segments.
