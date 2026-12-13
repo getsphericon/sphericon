@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -82,6 +83,14 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error)
 // load reads the import id of the Workspace, ErrNotFound when it has none.
 func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.ContactImport, error) {
 	imp, err := s.ContactImport().Get(ctx, id)
+	return imp, db.NotFoundAs(err, ErrNotFound)
+}
+
+// locked reads the import id of the Workspace under its row's lock, in the transaction of ts: a
+// save of its mapping and its run meet here one after the other, so a run reads the mapping a
+// save made and a save reads the state a run made. ErrNotFound when it has none.
+func locked(ctx context.Context, ts *ent.Scoped, id int64) (*ent.ContactImport, error) {
+	imp, err := ts.ContactImport().Query().Where(contactimport.ID(id)).ForUpdate().Only(ctx)
 	return imp, db.NotFoundAs(err, ErrNotFound)
 }
 
