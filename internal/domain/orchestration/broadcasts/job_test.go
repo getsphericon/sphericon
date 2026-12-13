@@ -266,7 +266,7 @@ func TestALateLastAttemptAfterTheMailLeftKeepsTheRecipientSent(t *testing.T) {
 	c := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactDispatchAliceID)
 	req, err := outboundmessages.BroadcastRecipient(b, rec, c)
 	require.NoError(d.t, err)
-	// test writes: the send that left the mail is the step under test: the late last attempt must keep the recipient sent
+	// test writes: the first attempt's Send, whose mail leaves through the fake, is the step under test: the late last attempt must keep the recipient sent and mail no one again
 	res, err := d.out.Send(d.t.Context(), d.s, req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)

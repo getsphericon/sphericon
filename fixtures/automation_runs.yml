@@ -84,7 +84,7 @@
     updated_at: '{{hoursAgo 8}}',
   }
 - {
-    id: 1007,
+    id: 1007, # fixture: AutomationRunWelcomeExited
     automation_id: 100,
     version_id: 100,
     contact_id: 108,

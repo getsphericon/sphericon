@@ -824,3 +824,17 @@
   workspace_id: 1020004
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EmporiumWithdrawn: the audience of its Broadcast (orderrecording attribution_test.go).
+- id: 1040000 # fixture: SegmentAllContactsEmporiumWithdrawn
+  revision: 1
+  name: All contacts
+  workspace_id: 1040000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SendRace: the audience of its draft Broadcast (integrationdeletion and sendingdomaindeletion workspace_lock_test.go).
+- id: 1040002 # fixture: SegmentAllContactsSendRace
+  revision: 1
+  name: All contacts
+  workspace_id: 1040002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

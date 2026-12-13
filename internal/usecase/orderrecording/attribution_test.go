@@ -49,15 +49,26 @@ func completed(id string, contactID int64, at time.Time) events.OrderEvent {
 // returns the Order it is about.
 func record(t *testing.T, env *testhelper.TestEnv, ev events.OrderEvent) *ent.Order {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.EmporiumID)
+	return recordIn(t, env, fixtures.EmporiumID, ev)
+}
+
+// recordIn is record in the Workspace.
+func recordIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ev events.OrderEvent) *ent.Order {
+	t.Helper()
+	s := env.DB.Scoped(workspaceID)
 	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Prepare(t.Context(), s, ev))
 	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Record(t.Context(), s, ev))
-	return orderOf(t, env, ev.Properties["order_id"].(string))
+	return orderIn(t, env, workspaceID, ev.Properties["order_id"].(string))
 }
 
 func orderOf(t *testing.T, env *testhelper.TestEnv, id string) *ent.Order {
 	t.Helper()
-	return env.DB.Scoped(fixtures.EmporiumID).Order().Query().Where(order.OrderID(id)).OnlyX(t.Context())
+	return orderIn(t, env, fixtures.EmporiumID, id)
+}
+
+func orderIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, id string) *ent.Order {
+	t.Helper()
+	return env.DB.Scoped(workspaceID).Order().Query().Where(order.OrderID(id)).OnlyX(t.Context())
 }
 
 // placeOrder is the Contact's Order Completed now.
@@ -167,18 +178,13 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 func TestAClickOfAWithdrawnMessageCreditsNoOrderAtAnyAge(t *testing.T) {
 	later := time.Now().Add(1000 * day)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
-	// test writes: the withdrawal is the operation under test: a click of a withdrawn message must credit no order
-	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.EmporiumID), trackingwithdrawal.Ungranted{
-		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
-	})
-	require.NoError(t, err)
 
-	o := record(t, env, completed("W-1", fixtures.ContactClickerLaterWinsID, env.FixturesNow()))
+	o := recordIn(t, env, fixtures.EmporiumWithdrawnID, completed("W-1", fixtures.ContactClickerWithdrawnID, env.FixturesNow()))
 
 	b, a := creditedTo(o)
 	assert.Zero(t, b, "the withdrawn Broadcast email's click credits nothing")
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a, "the Automation's earlier click does")
-	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsAutomationID, creditedMessage(o))
+	assert.EqualValues(t, fixtures.AutomationEmporiumWithdrawnID, a, "the Automation's earlier click does")
+	assert.EqualValues(t, fixtures.OutboundEmporiumWithdrawnAutomationID, creditedMessage(o))
 }
 
 // Clicks: the Broadcast 6 days ago and a day ahead.
