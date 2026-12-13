@@ -33,14 +33,14 @@ func (h *harness) consoles(t *testing.T) (core *staffapi.Client, enterprise *sta
 
 func (h *harness) setDefaultSendCap(t *testing.T, c *staffapi.Client, perDay int32) {
 	t.Helper()
-	// test writes: setting the Instance's default Send cap is the operation under test of the callers
+	// test writes: setting the Instance's default Send cap is the change its callers check against: the Workspaces created before and after it take the cap in force at their creation
 	_, err := c.StaffInstanceSetDefaultSendCap(t.Context(), &staffapi.StaffDefaultSendCapInput{PerDay: staffapi.MaxPerDay(perDay)})
 	require.NoError(t, err)
 }
 
 func (h *harness) clearDefaultSendCap(t *testing.T, c *staffapi.Client) {
 	t.Helper()
-	// test writes: clearing the Instance's default Send cap is the operation under test of the callers
+	// test writes: clearing the Instance's default Send cap is the change its callers check against: a Workspace created after it takes none
 	_, err := c.StaffInstanceClearDefaultSendCap(t.Context())
 	require.NoError(t, err)
 }

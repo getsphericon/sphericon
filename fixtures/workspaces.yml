@@ -3375,3 +3375,43 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# FrozenStaff: suspended by Staff for an abuse report, with a sendable email stack and no hold, so what a suspension refuses and keeps serving is read on it and lifting it resumes sending (workspaceoversight suspension_test).
+- id: 998030 # fixture: FrozenStaff
+  revision: 1
+  name: FrozenStaff
+  collect_key: omck_test_frozenstaff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: staff
+  suspended_by_id: op-fixture
+  suspension_reason: abuse report
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLapsing: a sendable email stack under one Staff hold that lapses an hour after FixturesNow (workspaceoversight holds_test).
+- id: 998040 # fixture: HoldLapsing
+  revision: 1
+  name: HoldLapsing
+  collect_key: omck_test_holdlapsing_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLinked: an Owner's Workspace under two active Staff holds, one with an action URL, for the console and the owner's list (workspaceoversight hold_action_url_test).
+- id: 998050 # fixture: HoldLinked
+  revision: 1
+  name: HoldLinked
+  collect_key: omck_test_holdlinked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -7935,6 +7935,12 @@ const (
 	FrozenOwnerName = "Frozen owner"
 	// FrozenOwnerPassword is from fixtures/users.
 	FrozenOwnerPassword = "password"
+	// FrozenStaffCollectKey is from fixtures/workspaces.
+	FrozenStaffCollectKey = "omck_test_frozenstaff_collect_key"
+	// FrozenStaffID is from fixtures/workspaces.
+	FrozenStaffID = 998030
+	// FrozenStaffName is from fixtures/workspaces.
+	FrozenStaffName = "FrozenStaff"
 	// GhostLoginAttemptEmail is from fixtures/auth_attempts.
 	GhostLoginAttemptEmail = "ghost@attempts.test"
 	// GhostLoginAttemptID is from fixtures/auth_attempts.
@@ -8123,6 +8129,40 @@ const (
 	HoldGlobexLapsedID = 900
 	// HoldGlobexLapsedKey is from fixtures/holds.
 	HoldGlobexLapsedKey = "lapsed-globex"
+	// HoldLapsingCollectKey is from fixtures/workspaces.
+	HoldLapsingCollectKey = "omck_test_holdlapsing_collect_key"
+	// HoldLapsingID is from fixtures/workspaces.
+	HoldLapsingID = 998040
+	// HoldLapsingK1ID is from fixtures/holds.
+	HoldLapsingK1ID = 998040
+	// HoldLapsingK1Key is from fixtures/holds.
+	HoldLapsingK1Key = "k1"
+	// HoldLapsingName is from fixtures/workspaces.
+	HoldLapsingName = "HoldLapsing"
+	// HoldLinkedCollectKey is from fixtures/workspaces.
+	HoldLinkedCollectKey = "omck_test_holdlinked_collect_key"
+	// HoldLinkedID is from fixtures/workspaces.
+	HoldLinkedID = 998050
+	// HoldLinkedName is from fixtures/workspaces.
+	HoldLinkedName = "HoldLinked"
+	// HoldLinkedOwnerEmail is from fixtures/users.
+	HoldLinkedOwnerEmail = "holly@holdlinked.test"
+	// HoldLinkedOwnerID is from fixtures/users.
+	HoldLinkedOwnerID = 998050
+	// HoldLinkedOwnerMembershipID is from fixtures/memberships.
+	HoldLinkedOwnerMembershipID = 998050
+	// HoldLinkedOwnerName is from fixtures/users.
+	HoldLinkedOwnerName = "Holly"
+	// HoldLinkedOwnerPassword is from fixtures/users.
+	HoldLinkedOwnerPassword = "password"
+	// HoldLinkedWithLinkID is from fixtures/holds.
+	HoldLinkedWithLinkID = 998050
+	// HoldLinkedWithLinkKey is from fixtures/holds.
+	HoldLinkedWithLinkKey = "a-with-link"
+	// HoldLinkedWithoutLinkID is from fixtures/holds.
+	HoldLinkedWithoutLinkID = 998051
+	// HoldLinkedWithoutLinkKey is from fixtures/holds.
+	HoldLinkedWithoutLinkKey = "b-without-link"
 	// HoldPiedPiperLapsedID is from fixtures/holds.
 	HoldPiedPiperLapsedID = 5703
 	// HoldPiedPiperLapsedKey is from fixtures/holds.
@@ -9175,6 +9215,14 @@ const (
 	IntegrationFrozenDefaultName = "Frozen SMTP"
 	// IntegrationFrozenDefaultProvider is from fixtures/integrations.
 	IntegrationFrozenDefaultProvider = "smtp"
+	// IntegrationFrozenStaffID is from fixtures/integrations.
+	IntegrationFrozenStaffID = 998030
+	// IntegrationFrozenStaffIngestKey is from fixtures/integrations.
+	IntegrationFrozenStaffIngestKey = "omik_test_integrationfrozenstaff"
+	// IntegrationFrozenStaffName is from fixtures/integrations.
+	IntegrationFrozenStaffName = "Relay"
+	// IntegrationFrozenStaffProvider is from fixtures/integrations.
+	IntegrationFrozenStaffProvider = "smtp"
 	// IntegrationGlobexID is from fixtures/integrations.
 	IntegrationGlobexID = 900
 	// IntegrationGlobexInboxID is from fixtures/integrations.
@@ -9263,6 +9311,14 @@ const (
 	IntegrationHistoricNamedName = "Historic SMTP"
 	// IntegrationHistoricNamedProvider is from fixtures/integrations.
 	IntegrationHistoricNamedProvider = "smtp"
+	// IntegrationHoldLapsingID is from fixtures/integrations.
+	IntegrationHoldLapsingID = 998040
+	// IntegrationHoldLapsingIngestKey is from fixtures/integrations.
+	IntegrationHoldLapsingIngestKey = "omik_test_integrationholdlapsing"
+	// IntegrationHoldLapsingName is from fixtures/integrations.
+	IntegrationHoldLapsingName = "Relay"
+	// IntegrationHoldLapsingProvider is from fixtures/integrations.
+	IntegrationHoldLapsingProvider = "smtp"
 	// IntegrationHoldingDefaultID is from fixtures/integrations.
 	IntegrationHoldingDefaultID = 947801
 	// IntegrationHoldingDefaultIngestKey is from fixtures/integrations.
@@ -13013,6 +13069,10 @@ const (
 	SendingDomainFrozenDomain = "mail.frozen.test"
 	// SendingDomainFrozenID is from fixtures/sending_domains.
 	SendingDomainFrozenID = 902000
+	// SendingDomainFrozenStaffDomain is from fixtures/sending_domains.
+	SendingDomainFrozenStaffDomain = "codebasics.dev"
+	// SendingDomainFrozenStaffID is from fixtures/sending_domains.
+	SendingDomainFrozenStaffID = 998030
 	// SendingDomainGlobexDomain is from fixtures/sending_domains.
 	SendingDomainGlobexDomain = "mail.globex.test"
 	// SendingDomainGlobexID is from fixtures/sending_domains.
@@ -13033,6 +13093,10 @@ const (
 	SendingDomainHistoricDomain = "mail.historic.test"
 	// SendingDomainHistoricID is from fixtures/sending_domains.
 	SendingDomainHistoricID = 947900
+	// SendingDomainHoldLapsingDomain is from fixtures/sending_domains.
+	SendingDomainHoldLapsingDomain = "codebasics.dev"
+	// SendingDomainHoldLapsingID is from fixtures/sending_domains.
+	SendingDomainHoldLapsingID = 998040
 	// SendingDomainHoldingDomain is from fixtures/sending_domains.
 	SendingDomainHoldingDomain = "codebasics.dev"
 	// SendingDomainHoldingID is from fixtures/sending_domains.
@@ -14437,12 +14501,24 @@ const (
 	TemplateFrozenReceiptName = "Frozen receipt"
 	// TemplateFrozenReceiptSubject is from fixtures/email_templates.
 	TemplateFrozenReceiptSubject = "Your receipt"
+	// TemplateFrozenStaffID is from fixtures/email_templates.
+	TemplateFrozenStaffID = 998030
+	// TemplateFrozenStaffName is from fixtures/email_templates.
+	TemplateFrozenStaffName = "FrozenStaff receipt"
+	// TemplateFrozenStaffSubject is from fixtures/email_templates.
+	TemplateFrozenStaffSubject = "Your receipt"
 	// TemplateGlobexID is from fixtures/email_templates.
 	TemplateGlobexID = 900
 	// TemplateGlobexName is from fixtures/email_templates.
 	TemplateGlobexName = "Globex template"
 	// TemplateGlobexSubject is from fixtures/email_templates.
 	TemplateGlobexSubject = "Globex"
+	// TemplateHoldLapsingID is from fixtures/email_templates.
+	TemplateHoldLapsingID = 998040
+	// TemplateHoldLapsingName is from fixtures/email_templates.
+	TemplateHoldLapsingName = "HoldLapsing receipt"
+	// TemplateHoldLapsingSubject is from fixtures/email_templates.
+	TemplateHoldLapsingSubject = "Your receipt"
 	// TemplateReviewHostsID is from fixtures/email_templates.
 	TemplateReviewHostsID = 947970
 	// TemplateReviewHostsName is from fixtures/email_templates.

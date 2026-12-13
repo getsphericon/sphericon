@@ -1260,3 +1260,29 @@
   workspace_id: 998010
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 1}}'
+# FrozenStaff: a verified Sending domain.
+- id: 998030 # fixture: SendingDomainFrozenStaff
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLapsing: a verified Sending domain.
+- id: 998040 # fixture: SendingDomainHoldLapsing
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

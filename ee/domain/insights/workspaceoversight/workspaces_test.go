@@ -389,7 +389,13 @@ func TestAWorkspaceWithoutSendingDomainsHasNoRatesAndNoVolume(t *testing.T) {
 
 func (h *harness) acmeHolds(t *testing.T, c *staffeeapi.Client) []staffeeapi.StaffHold {
 	t.Helper()
-	detail, err := h.getWorkspace(t, c, fixtures.AcmeID)
+	return h.holdsOf(t, c, fixtures.AcmeID)
+}
+
+// holdsOf is the holds the console's detail of the Workspace lists.
+func (h *harness) holdsOf(t *testing.T, c *staffeeapi.Client, id int64) []staffeeapi.StaffHold {
+	t.Helper()
+	detail, err := h.getWorkspace(t, c, id)
 	require.NoError(t, err)
 	return detail.Holds
 }

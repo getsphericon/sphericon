@@ -3177,3 +3177,29 @@
   workspace_id: 998010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# FrozenStaff: its email Integration.
+- id: 998030 # fixture: IntegrationFrozenStaff
+  revision: 1
+  ingest_key: omik_test_integrationfrozenstaff
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.frozenstaff.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# HoldLapsing: its email Integration.
+- id: 998040 # fixture: IntegrationHoldLapsing
+  revision: 1
+  ingest_key: omik_test_integrationholdlapsing
+  name: Relay
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.holdlapsing.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

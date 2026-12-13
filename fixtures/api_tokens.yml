@@ -2449,3 +2449,27 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 909050 # key: [998030, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000909050
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909050"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909051 # key: [998030, "", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: sc0000909051
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909051"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 998030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 909052 # key: [998040, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000909052
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909052"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 998040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
