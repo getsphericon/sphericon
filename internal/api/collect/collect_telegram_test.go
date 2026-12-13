@@ -114,9 +114,7 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
 	env.StartTelegram(t, bot, 8, 6005, startLink(t, env, "dev-same").URL)
-	// test writes: the claimed Identify creates the Visitor's Contact, which the chat is then bound to
-	env.IdentifyVisitor(t, "dev-same", "same.person@example.com")
-	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email("same.person@example.com")).OnlyX(t.Context())
+	contact := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 
 	// test writes: the Contact link starting the chat again is the operation under test
 	env.BindTelegram(t, bot, contact.ID, 6005, 9)
@@ -126,7 +124,7 @@ func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T
 	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": contact.ID})
 	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
 	assert.Equal(t, contact.ID, lo.FromPtr(chat.ContactID))
-	chats := contactChats(t, env, "same.person@example.com")
+	chats := contactChats(t, env, fixtures.ContactAliceEmail)
 	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return testhelper.Key(c.ID) })
 	assert.Equal(t, []int64{chat.ID}, chatIDs)
 }

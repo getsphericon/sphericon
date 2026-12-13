@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -156,27 +155,13 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 // the address named (ADR 0058), as /site's does.
 func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	// test writes: the Test inbox Integration created through /site is what the Test send is asserted to be captured by
-	inbox, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Test inbox"),
-		Config: siteapi.SiteCreateIntegrationConfigInput{
-			OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
-		},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
-	var through externalapi.OptNilEntityId
-	through.SetTo(externalapi.EntityId(inbox.ID))
-	// test writes: the update over /api is the operation under test: the Broadcast answers as asserted, or refuses
-	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{
-		IntegrationId: through,
-	}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)))), ID: draftBroadcast})
-	require.NoError(t, err)
+	// TestInboxDraft's draft Broadcast is sent through the Workspace's Test inbox.
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.TestInboxDraftID, authorScopes...))
 
-	// test writes: the test send over /api is the operation under test: the Broadcast answers as asserted, or refuses
+	// test writes: the test send over /api is the operation under test: its answer says the Test inbox captured it
 	res, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+		externalapi.BroadcastsTestSendParams{ID: entityIDString(fixtures.BroadcastTestInboxDraftID)})
 	require.NoError(t, err)
 
 	assert.True(t, res.Captured, "the Broadcast's Test inbox keeps it")

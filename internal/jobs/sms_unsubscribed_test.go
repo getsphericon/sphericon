@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
@@ -84,17 +83,13 @@ func unsubscribeLink(t *testing.T, env *testhelper.TestEnv, to string) string {
 }
 
 // The unsubscribe link of a Broadcast's text names the Broadcast on the opt-out of the Contact it
-// was sent to (ADR 0115), and the Broadcast counts the opt-out once. Lacuna's draft "Sale: ... Stop:
-// <unsubscribe link>" goes to Bea, Textham's one number that can be texted.
+// was sent to (ADR 0115), and the Broadcast counts the opt-out once. Fixture: Lacuna's sent SMS
+// Broadcast, whose text to Bea carries the link, minted as its send mints it.
 func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.LacunaTwilio(t)
-	id := int64(fixtures.BroadcastLacunaSmsLinksID)
-	// test writes: the send gives Bea the unsubscribe link naming the Broadcast: the test follows it and asserts the opt-out counts once
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, sendErr)
-	token := unsubscribeLink(t, env, fixtures.ContactLacunaBeaPhone)
+	id := int64(fixtures.BroadcastLacunaSmsDeliveryID)
+	token := env.UnsubscribeTokenOf(t, fixtures.OutboundLacunaSmsDeliveryBeaID)
 
 	// test writes: following the unsubscribe link is the operation under test: it must name the Broadcast on the opt-out and count it once
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})

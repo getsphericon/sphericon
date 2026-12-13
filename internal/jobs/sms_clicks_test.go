@@ -84,7 +84,7 @@ func TestAnSMSBroadcastsLinksGoOutAsShortTrackedLinksAndAPersonsClickIsRecorded(
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
 
-	// test writes: the send gives Bea the short tracked links whose clicks the test follows and asserts recorded
+	// test writes: the send is the operation under test: it must put short tracked links in place of the written ones and keep the opt-out link, which the test asserts on the text before following the links and asserting the clicks recorded
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 
 	require.NoError(t, sendErr)

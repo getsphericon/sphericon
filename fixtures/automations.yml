@@ -2684,3 +2684,62 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.array, whose hook answered an array (AutomationRunEnrollingCouponArray), read by the external API's HTTP response test.
+- id: 1000100 # fixture: AutomationEnrollingCouponArray
+  revision: 1
+  name: Your coupon (array)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.injected, whose hook answered text addressed to an agent (AutomationRunEnrollingCouponInjected), read by the MCP enrollment test.
+- id: 1000101 # fixture: AutomationEnrollingCouponInjected
+  revision: 1
+  name: Your coupon (injected)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300 # fixture: AutomationCartwheelCartTwoOrdersWithdrawn
+  revision: 1
+  name: 'Cartwheel cart, two orders, withdrawn'
+  activity_state: 'active'
+  workspace_id: 996100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Copies of Jobs greeting and Jobs single email with a trigger of their own, for the Enrollments of automation_runs.yml that
+# internal/jobs tests step.
+- id: 1010000 # fixture: AutomationJobsGreetingSteps
+  revision: 1
+  name: Jobs greeting steps
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1010001 # fixture: AutomationJobsSingleEmailBob
+  revision: 1
+  name: Jobs single email for Bob
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# AutomationJbSplitKept: two versions of the pinned Split, an Enrollment on each, for the report of a path kept across versions.
+- id: 1010002 # fixture: AutomationJbSplitKept
+  revision: 2
+  name: Jb split kept
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 5}}'
+# A copy of the Welcome series for Leo's Enrollment, who opted out of its own sending source (automation_entry_policy_test.go in internal/jobs).
+- id: 1010007 # fixture: AutomationJobsWelcomeLeo
+  revision: 1
+  name: Welcome series for Leo
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 90}}'
+  updated_at: '{{daysAgo 20}}'

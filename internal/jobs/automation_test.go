@@ -67,7 +67,7 @@ func queueStep(t *testing.T, env *testhelper.TestEnv, runID int64) {
 func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecution, runID int64) error {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	// test writes: the step execution is what the callers assert: each reads the Enrollment and the queue the step leaves
+	// test writes: the step execution is the engine step under test in every caller: each reads the Enrollment, the Step record and the queue the step leaves
 	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
@@ -119,7 +119,7 @@ func triggerOf(t *testing.T, env *testhelper.TestEnv, automationID int64) string
 func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) int64 {
 	t.Helper()
 	trigger := triggerOf(t, env, automationID)
-	// test writes: the Automation's own trigger Event is the entry the callers assert: the Enrollment it begins is what they then step
+	// test writes: the Automation's own trigger Event is the entry the callers check, as the trigger job hands it: it begins the Enrollment whose due moment, Step records or queue they assert, or which they then step, so it is not a fixture row
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()}}))
 	return enrollmentOf(t, env, automationID, contactID)
 }
@@ -203,7 +203,8 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsSingleEmailID, fixtures.ContactBobID)
+	runID := int64(fixtures.AutomationRunJobsSingleEmailBobID)
+	queueStep(t, env, runID)
 
 	fs := &fakeSender{}
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
@@ -322,7 +323,8 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsGreetingStepsAliceID)
+	queueStep(t, env, runID)
 	mod := stepperOf(env, resolvingTo(&fakeSender{}))
 
 	stepped := env.RunNextStep(t, mod) // the first email
@@ -474,7 +476,7 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 // Naming no Integration is the Workspace default, the one every Automation used before.
 func TestAnAutomationWithoutAnIntegrationSendsThroughTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
+	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 
 	var through []int64
 	resolver := &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
@@ -644,7 +646,8 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	runID := enrollVia(t, env, fixtures.AutomationJobsEndsEarlyID, fixtures.ContactAliceID)
+	runID := int64(fixtures.AutomationRunJobsEndsEarlyAliceID)
+	queueStep(t, env, runID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 

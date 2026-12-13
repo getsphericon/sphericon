@@ -71,7 +71,7 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []externalapi.BroadcastChannel{externalapi.BroadcastChannelEmail}, channels)
-	assert.ElementsMatch(t, []string{fixtures.BroadcastTelegramDraftName, fixtures.BroadcastTelegramTooLongDraftName},
+	assert.ElementsMatch(t, []string{fixtures.BroadcastTelegramDraftName, fixtures.BroadcastTelegramTooLongDraftName, fixtures.BroadcastTelegramAtLimitDraftName},
 		lo.Map(telegramList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))
 	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
 		lo.Map(smsList.Items, func(b externalapi.BroadcastSummary, _ int) string { return b.Name }))

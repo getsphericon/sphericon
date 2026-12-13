@@ -23,7 +23,7 @@ import (
 func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	// test writes: running the fixture Firing's actions is what its callers assert, as the Actions job does
+	// test writes: running the fixture Firing's Actions, as the Actions job does, is the engine step these tests exist to check: each asserts the Firing's outcome and the Tags, Webhooks or Enrollments the Actions leave
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
 	return env.Unscoped.RuleFiring.GetX(ctx, firingID)
 }
@@ -35,13 +35,13 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
-	// test writes: evaluating the Event is the operation its callers assert: the Firing it writes is what they then run
+	// test writes: evaluating the Event, as the evaluation job does, is the engine step under test: the one Firing it writes is asserted and then run
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
 	firing, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
 	require.NoError(t, err, "the Event fired one Rule")
 	require.Equal(t, []int64{firing}, fired)
-	// test writes: running the one Firing's actions is what its callers assert about the Event
+	// test writes: running the one Firing's Actions, as the Actions job does, is the engine step under test: the outcome each test asserts is what the Event's Rule did
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
 	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }

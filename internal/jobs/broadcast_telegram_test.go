@@ -283,7 +283,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramUnsubscribeID)
-	// test writes: the send is the operation under test: its text must carry the unsubscribe link the next step follows
+	// test writes: the send is under test here as well as the link: one message goes to each Binding, and Ben's text must carry the unsubscribe link, which the test asserts on the sent text before it follows that link
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 	textChats := chatsSentTo(env)

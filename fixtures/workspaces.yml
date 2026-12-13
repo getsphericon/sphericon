@@ -3535,3 +3535,293 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft: a draft email Broadcast sent through the Workspace's Test inbox, for the external Test send that is captured there (internal/api/external/broadcasts_test.go).
+- id: 1000000 # fixture: TestInboxDraft
+  revision: 1
+  name: TestInboxDraft
+  collect_key: omck_test_testinboxdraft_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ExportMember: a Workspace whose member's Agent connection holds the export and suppression scopes beyond a member's Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
+- id: 1000010 # fixture: ExportMember
+  revision: 1
+  name: ExportMember
+  collect_key: omck_test_exportmember_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ReaderMail
+  revision: 1
+  name: ReaderMail
+  collect_key: omck_test_readermail_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: MailMix
+  revision: 1
+  name: MailMix
+  collect_key: omck_test_mailmix_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: MailUntracked
+  revision: 1
+  name: MailUntracked
+  collect_key: omck_test_mailuntracked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500 # fixture: SegOrdersCancelled
+  revision: 1
+  name: SegOrdersCancelled
+  collect_key: omck_test_segorderscancelled_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520 # fixture: SegOrdersLapsed
+  revision: 1
+  name: SegOrdersLapsed
+  collect_key: omck_test_segorderslapsed_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540 # fixture: SegOrdersRefundedEuro
+  revision: 1
+  name: SegOrdersRefundedEuro
+  collect_key: omck_test_segordersrefundedeuro_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560 # fixture: SegOrdersRecorded
+  revision: 1
+  name: SegOrdersRecorded
+  collect_key: omck_test_segordersrecorded_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580 # fixture: SegOrdersStored
+  revision: 1
+  name: SegOrdersStored
+  collect_key: omck_test_segordersstored_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600 # fixture: SegOrdersRevenue
+  revision: 1
+  name: SegOrdersRevenue
+  collect_key: omck_test_segordersrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620 # fixture: SegOrdersCurrencies
+  revision: 1
+  name: SegOrdersCurrencies
+  collect_key: omck_test_segorderscurrencies_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640 # fixture: SegOrdersLateRefund
+  revision: 1
+  name: SegOrdersLateRefund
+  collect_key: omck_test_segorderslaterefund_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660 # fixture: SegOrdersCurrencySwitch
+  revision: 1
+  name: SegOrdersCurrencySwitch
+  collect_key: omck_test_segorderscurrencyswitch_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680 # fixture: SegLinesSku
+  revision: 1
+  name: SegLinesSku
+  collect_key: omck_test_seglinessku_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700 # fixture: SegLinesAttrs
+  revision: 1
+  name: SegLinesAttrs
+  collect_key: omck_test_seglinesattrs_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720 # fixture: SegLinesNone
+  revision: 1
+  name: SegLinesNone
+  collect_key: omck_test_seglinesnone_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740 # fixture: SegLinesRevenue
+  revision: 1
+  name: SegLinesRevenue
+  collect_key: omck_test_seglinesrevenue_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760 # fixture: SegLinesLast
+  revision: 1
+  name: SegLinesLast
+  collect_key: omck_test_seglineslast_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reachback: a Workspace of its own for the reach-back batch tests (internal/domain/orchestration/reachbackunchecked): one
+# Broadcast email to click@reachback.test, which the Contact opened and clicked, its click stamped on the message.
+- id: 1010000 # fixture: Reachback
+  revision: 1
+  name: Reachback
+  collect_key: omck_test_reachback_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FrozenByDetector: a Workspace the abuse detector froze, as it leaves one (ee/domain/insights/workspaceoversight/abuse_test.go):
+# suspended by the system, with a Transactional email template and an emails:send token whose send it refuses.
+- id: 1010001 # fixture: FrozenByDetector
+  revision: 1
+  name: Frozen by detector
+  collect_key: omck_test_frozenbydetector_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

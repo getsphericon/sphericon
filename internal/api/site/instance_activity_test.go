@@ -35,7 +35,7 @@ import (
 
 func activityStaff(t *testing.T, env *testhelper.TestEnv, now time.Time) *staffapi.Client {
 	t.Helper()
-	// test writes: the Staff sign-in is the session the Staff client acts under
+	// test writes: the Staff sign-in issues the session cookie the Staff client acts under (a session is signed at sign-in, no fixture row holds one)
 	session := env.StaffSession(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret, func() time.Time { return now })
 	return env.StaffWithToken(t, session.Value)
 }

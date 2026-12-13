@@ -10,7 +10,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -24,19 +23,6 @@ import (
 // write does to the figure makes that write.
 
 const attributionWindow = 5 * 24 * time.Hour
-
-// sendLacunaOffer sends Lacuna's SMS offer through its Twilio account and returns the times just
-// before and just after its texts went out.
-func sendLacunaOffer(t *testing.T, env *testhelper.TestEnv) (before, after time.Time) {
-	t.Helper()
-	env.LacunaTwilio(t)
-	before = time.Now()
-	// test writes: the Broadcast's send is the step that places the texts the revenue per recipient is read over
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
-	require.NoError(t, err)
-	after = time.Now()
-	return before, after
-}
 
 // pennantFigures reads one of Pennant's or PennantBare's SMS Broadcasts' figures on SMS's own read.
 func pennantFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) siteapi.SiteSmsBroadcastFigures {

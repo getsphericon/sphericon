@@ -5757,3 +5757,233 @@
   workspace_id: 998230
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: ContactReaderMailReader
+  source: manual
+  revision: 1
+  email: reader@readermail.test
+  first_name: Reese
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500 # fixture: ContactSegOrdersCancelledAlice
+  source: manual
+  revision: 1
+  email: alice@segorderscancelled.test
+  first_name: Alice
+  workspace_id: 1000500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520 # fixture: ContactSegOrdersLapsedAlice
+  source: manual
+  revision: 1
+  email: alice@segorderslapsed.test
+  first_name: Alice
+  workspace_id: 1000520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000521 # fixture: ContactSegOrdersLapsedBob
+  source: manual
+  revision: 1
+  email: bob@segorderslapsed.test
+  first_name: Bob
+  workspace_id: 1000520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000522 # fixture: ContactSegOrdersLapsedCleo
+  source: manual
+  revision: 1
+  email: cleo@segorderslapsed.test
+  first_name: Cleo
+  workspace_id: 1000520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000523 # fixture: ContactSegOrdersLapsedDan
+  source: manual
+  revision: 1
+  email: dan@segorderslapsed.test
+  first_name: Dan
+  workspace_id: 1000520
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540 # fixture: ContactSegOrdersRefundedEuroAlice
+  source: manual
+  revision: 1
+  email: alice@segordersrefundedeuro.test
+  first_name: Alice
+  workspace_id: 1000540
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560 # fixture: ContactSegOrdersRecordedAlice
+  source: manual
+  revision: 1
+  email: alice@segordersrecorded.test
+  first_name: Alice
+  workspace_id: 1000560
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580 # fixture: ContactSegOrdersStoredAlice
+  source: manual
+  revision: 1
+  email: alice@segordersstored.test
+  first_name: Alice
+  workspace_id: 1000580
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600 # fixture: ContactSegOrdersRevenueAlice
+  source: manual
+  revision: 1
+  email: alice@segordersrevenue.test
+  first_name: Alice
+  workspace_id: 1000600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620 # fixture: ContactSegOrdersCurrenciesAlice
+  source: manual
+  revision: 1
+  email: alice@segorderscurrencies.test
+  first_name: Alice
+  workspace_id: 1000620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640 # fixture: ContactSegOrdersLateRefundAlice
+  source: manual
+  revision: 1
+  email: alice@segorderslaterefund.test
+  first_name: Alice
+  workspace_id: 1000640
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660 # fixture: ContactSegOrdersCurrencySwitchAlice
+  source: manual
+  revision: 1
+  email: alice@segorderscurrencyswitch.test
+  first_name: Alice
+  workspace_id: 1000660
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680 # fixture: ContactSegLinesSkuAlice
+  source: manual
+  revision: 1
+  email: alice@seglinessku.test
+  first_name: Alice
+  workspace_id: 1000680
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1000681 # fixture: ContactSegLinesSkuBob
+  source: manual
+  revision: 1
+  email: bob@seglinessku.test
+  first_name: Bob
+  workspace_id: 1000680
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700 # fixture: ContactSegLinesAttrsAlice
+  source: manual
+  revision: 1
+  email: alice@seglinesattrs.test
+  first_name: Alice
+  workspace_id: 1000700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720 # fixture: ContactSegLinesNoneAlice
+  source: manual
+  revision: 1
+  email: alice@seglinesnone.test
+  first_name: Alice
+  workspace_id: 1000720
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740 # fixture: ContactSegLinesRevenueAlice
+  source: manual
+  revision: 1
+  email: alice@seglinesrevenue.test
+  first_name: Alice
+  workspace_id: 1000740
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760 # fixture: ContactSegLinesLastAlice
+  source: manual
+  revision: 1
+  email: alice@seglineslast.test
+  first_name: Alice
+  workspace_id: 1000760
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- Initech: Rae, whose address the Erasure test of a refusal given in another case reads
+# (internal/jobs/tracking_erasure_test.go) ---
+- id: 1010000 # fixture: ContactInitechRae
+  source: manual
+  revision: 1
+  email: Rae@Initech.example
+  first_name: Rae
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- JcSms: Lou, who took the number a Confirmation was recorded for before any Contact had it
+# (internal/jobs/sms_erasure_test.go) ---
+- id: 1010001 # fixture: ContactJcSmsLou
+  source: manual
+  revision: 1
+  first_name: Lou
+  phone: '+14155550177'
+  workspace_id: 928020
+  created_at: '2026-02-02 00:00:00'
+  updated_at: '2026-02-02 00:00:00'
+# --- Initech: Lee, who left everything by a one-click request and has no Confirmation
+# (internal/domain/contacts/confirmations/order_test.go) ---
+- id: 1010002 # fixture: ContactInitechLeft
+  source: manual
+  revision: 1
+  email: lee@initech.test
+  first_name: Lee
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- Initech: Ron, who was opted out of everything on 6 January 2026 and returned by a double
+# opt-in link a day later (internal/domain/contacts/channelstop/email_test.go) ---
+- id: 1010003 # fixture: ContactInitechReturned
+  source: manual
+  revision: 1
+  email: ron@initech.test
+  first_name: Ron
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# --- Reachback: Clay, who clicked the Broadcast email (internal/domain/orchestration/reachbackunchecked) ---
+- id: 1010004 # fixture: ContactReachbackClay
+  source: manual
+  revision: 1
+  email: click@reachback.test
+  workspace_id: 1010000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

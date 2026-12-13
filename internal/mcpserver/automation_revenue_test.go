@@ -35,11 +35,9 @@ func TestAnAgentReadsAnAutomationsRevenuePerRecipientWithItsBasis(t *testing.T) 
 // text and its credit leave the figure, while the revenue keeps her Order.
 func TestAnAgentReadsAWithdrawnTextOutOfAnAutomationsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the default switch withdraws the tracking of the sent messages, the transition whose revenue the test reads
-	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 
-	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationCartwheelCartTwoOrdersID)})
+	res := call(t, s, "automations_report", map[string]any{"id": testhelper.ID(fixtures.AutomationCartwheelCartTwoOrdersWithdrawnID)})
 
 	require.False(t, res.IsError, res.Text)
 	report := decode(t, res.Text)

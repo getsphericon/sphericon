@@ -160,14 +160,12 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 }
 
 // The Role bounds the new scopes on every request (ADR 0061): an admin's Agent connection that exports
-// and suppresses answers 403 permission_required on both once the admin is made a member, and the
+// and suppresses (here Max's, a member) answers 403 permission_required on both, and the
 // refused write leaves no row.
 func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalWithToken(t, adasAgentConnection)
-
-	// test writes: the demotion is the operation whose effect on the Agent connection the test checks
-	env.DemoteVehementAdmin(t)
+	// Max is a member whose Agent connection holds the scopes it held as an admin.
+	api := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret))
 
 	// test writes: the export through the Agent connection is the operation under test
 	_, err := api.ContactExportsCreate(t.Context(), &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))}, externalapi.ContactExportsCreateParams{})

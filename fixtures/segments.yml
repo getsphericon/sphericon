@@ -762,3 +762,41 @@
   workspace_id: 998010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft.
+- id: 1000000 # fixture: SegmentTestInboxDraftAll
+  revision: 1
+  name: All contacts
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400 # fixture: SegmentReaderMailAll
+  revision: 1
+  name: All contacts
+  workspace_id: 1000400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410 # fixture: SegmentMailMixAll
+  revision: 1
+  name: All contacts
+  workspace_id: 1000410
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# MailUntracked: one sent email Broadcast whose only message went out untracked (internal/api/tracking/engagement_reports_test.go).
+- id: 1000420 # fixture: SegmentMailUntrackedAll
+  revision: 1
+  name: All contacts
+  workspace_id: 1000420
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Reachback: every Contact.
+- id: 1010000 # fixture: SegmentAllContactsReachback
+  revision: 1
+  name: All contacts
+  workspace_id: 1010000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

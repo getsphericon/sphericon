@@ -3,7 +3,6 @@ package tracking_test
 import (
 	"testing"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,31 +19,13 @@ import (
 // recorded of its earlier messages are gone from the reports and a Broadcast's figures, the
 // messages count as untracked, and an Order credited through one of their clicks has no credit.
 
-// readerOrders places an Order Completed of Globex's reader through /api, as a shop does, and works
-// it into its Order.
-func readerOrders(t *testing.T, env *testhelper.TestEnv, orderID string) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsWrite))
-	// test writes: the reader's Order recorded through /api is a step of the withdrawal scenario
-	err := testhelper.RecordEvents(t.Context(), c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectId: "reader",
-		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactGlobexReaderEmail),
-		Action:    "Order Completed",
-		Properties: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
-			"order_id": jx.Raw(`"` + orderID + `"`), "total": jx.Raw(`20`), "currency": jx.Raw(`"USD"`),
-		}),
-	}}})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-}
-
-// globexBroadcast is the Globex Broadcast's figures as its Owner reads them, once the stamps'
+// readerBroadcast is the ReaderMail Broadcast's figures as its Owner reads them, once the stamps'
 // projection ran.
-func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
+func readerBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	b, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
+	rhea := env.SiteActor(t, fixtures.ReaderMailOwnerEmail)
+	b, err := rhea.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReaderMailID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastReaderMailID)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -53,7 +34,12 @@ func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBro
 // starts.
 func refuseReader(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReaderMailID, apitokens.ScopeContactsWrite))
+	// test writes: the refusal recorded through /api is the operation under test: its reach-back deletes the opens, clicks and credit of the reader's earlier email
+	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
+		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactReaderMailReaderEmail, State: externalapi.EngagementTrackingStateDenied,
+	}, externalapi.EngagementTrackingCreateParams{})
+	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 }
 
@@ -62,20 +48,16 @@ func refuseReader(t *testing.T, env *testhelper.TestEnv) {
 // untracked, and the Order is credited to nothing.
 func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env)
-	trackingGet(t, env, capturedPixel.FindString(html))
-	trackingGet(t, env, capturedClick.FindString(html))
-	readerOrders(t, env, "R-1")
-	before := globexBroadcast(t, env)
-	emailBefore := globexEmail(t, env).Current
+	before := readerBroadcast(t, env)
+	emailBefore := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
 	require.Equal(t, int32(1), before.OpenedCount.Value, "the open was counted")
 	require.Equal(t, int32(1), before.ClickedCount)
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
 
 	refuseReader(t, env)
 
-	after := globexBroadcast(t, env)
-	emailAfter := globexEmail(t, env).Current
+	after := readerBroadcast(t, env)
+	emailAfter := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
 	assert.Zero(t, after.OpenedCount.Value, "the open is gone")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
@@ -90,21 +72,17 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 // changes nothing more.
 func TestARefusalsReachBackTwiceChangesNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
-	html := sendToReader(t, env)
-	trackingGet(t, env, capturedPixel.FindString(html))
-	trackingGet(t, env, capturedClick.FindString(html))
-	readerOrders(t, env, "R-2")
 	refuseReader(t, env)
-	once := globexBroadcast(t, env)
-	emailOnce := globexEmail(t, env).Current
+	once := readerBroadcast(t, env)
+	emailOnce := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
 
 	env.EnqueueJob(t, jobs.TrackingWithdrawalArgs{
-		WorkspaceID: fixtures.GlobexID, Channel: channels.Email, Destination: fixtures.ContactGlobexReaderEmail,
+		WorkspaceID: fixtures.ReaderMailID, Channel: channels.Email, Destination: fixtures.ContactReaderMailReaderEmail,
 	})
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
-	twice := globexBroadcast(t, env)
-	emailTwice := globexEmail(t, env).Current
+	twice := readerBroadcast(t, env)
+	emailTwice := emailReportOf(t, env, fixtures.ReaderMailOwnerEmail, fixtures.ReaderMailID).Current
 	assert.Equal(t, once, twice)
 	assert.Equal(t, emailOnce, emailTwice)
 }

@@ -175,10 +175,10 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	// test writes: the staff suspension is the action whose audit entry the test lists
+	// test writes: the staff suspension is the action whose recorded audit entry the test reads: shown as Sphericon staff, with no member id in it
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "abuse report"})
 	require.NoError(t, err)
-	// test writes: the unsuspension is the second staff action whose audit entry the test lists
+	// test writes: the unsuspension is the second staff action whose recorded audit entry the test reads, with the same actor and no member id
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(ctx, fixtures.AcmeID, suspension.StaffMember(4242))
 	require.NoError(t, err)
 
@@ -227,7 +227,7 @@ func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// test writes: the first suspension is the step the no-op repeat is measured against
+	// test writes: the first suspension is the one whose entry stays the only one: its System actor is what the test reads after the repeat
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "first"})
 	require.NoError(t, err)
 	// test writes: the repeated suspension is the no-op under test: it must record nothing

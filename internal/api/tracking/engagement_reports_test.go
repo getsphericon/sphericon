@@ -19,32 +19,32 @@ import (
 // sent to a Destination that refused tracking leaves the Engagement rates' denominator and a
 // Broadcast's opened and clicked figures, and is counted as untracked.
 
-// globexUsageMessage is Globex's one Broadcast message in every analytics window, sent tracked
-// (outbound_messages.yml).
-const globexUsageMessage = 901
-
 // globexEmail is Globex's email report of the last 7 days, as its Owner reads it.
 func globexEmail(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsEmailReport {
 	t.Helper()
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	return emailReportOf(t, env, fixtures.OwnerJaneEmail, fixtures.GlobexID)
+}
+
+// emailReportOf is the Workspace's email report of the last 7 days, as its Owner reads it.
+func emailReportOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID int64) *siteapi.SiteAnalyticsEmailReport {
+	t.Helper()
+	jane := env.SiteActor(t, owner)
 	report, err := jane.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
 	return report
 }
 
-// With one tracked and one untracked Broadcast message in the window, the rates are over the
+// With one tracked and one untracked Broadcast message in the window (MailMix: the tracked one
+// opened, the other sent to a Destination that had refused tracking), the rates are over the
 // tracked one and the untracked one is counted beside them; the series has every email sent.
 func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing.T) {
 	env := testhelper.Setup(t)
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
-	sendToReader(t, env)
-	trackingGet(t, env, openPath(t, env, globexUsageMessage))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	report := globexEmail(t, env)
+	report := emailReportOf(t, env, fixtures.MailMixOwnerEmail, fixtures.MailMixID)
 
 	email := report.Current
 	assert.Equal(t, siteapi.FigureConfidenceLow, email.Opened.Confidence)
@@ -64,15 +64,13 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
-	sendToReader(t, env)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	site, err := jane.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastGlobexID)})
+	owner := env.SiteActor(t, fixtures.MailUntrackedOwnerEmail)
+	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
-	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeBroadcastsRead))
-	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastGlobexID)})
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
+	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Confidence)

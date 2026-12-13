@@ -491,3 +491,624 @@
   workspace_id: 996200
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 4}}'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200
+  version: 1
+  order_key: 55b0fd40c623cb594c378d1e5a3300c21e8f9336b0c89d724abe97e1c3026f62
+  kind: 'completed'
+  amount: 3000
+  currency: 'USD'
+  event_key: f811ef62e07956ed36c223ba491d0f4fa7787271a0da8a00b6d95f712c873861
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 1000201
+  version: 1
+  order_key: 4f154ffc7951af2b419cf20deb0d9970e0789c4ec5af681ab99d3d4e644fc800
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: 230b208b7c01685d1cb6b498663c5d9fae83c7b1b55875ebeccb786c7a7084f0
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300
+  version: 1
+  order_key: 342f182f7eff4e2db59720aba735acfa70affae755243bc09986a56fe03d1db1
+  kind: 'completed'
+  amount: 3000
+  currency: 'USD'
+  event_key: 735168eff23ac0a4fb374144fdd15fb8b700de98f1616503349a495c3b89795d
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 1000301
+  version: 1
+  order_key: cba70f3b3759dd5c90e9b8f8b3e03cb04d1974b00cf01c114789863add0f123f
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: 73df7ab39e51fa21a7d7e9d7c5fdaae01ddf18373cb5e7f951660c521b2f5590
+  occurred_at: '{{hoursAgo 4}}'
+  submicro_nanos: 0
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400
+  version: 1
+  order_key: 'e63adf3528287301cc61fc7f1ce63ecd5ee147aea27a34b0e0bc558c06c7b759'
+  kind: 'completed'
+  amount: 2000
+  currency: 'USD'
+  event_key: 'c298ccef380ecf54f9a35033900c928736e6bd91d050f37fb0e1d9936d62486e'
+  occurred_at: '{{hoursAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000400
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500
+  version: 1
+  order_key: 'b1927cc387645f160f37f60792fe5fd6be31c701d98af0e023a9b16f1dba5509'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '15224c55e0548c32bcd26d587d11f58a27a4a8a33237259bed00714a4bca3c0e'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000500
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000501
+  version: 1
+  order_key: 'ca414e52e900c8d1edc3b4f6d73af9c1f3afd13e0a4abd931939182df298fb9b'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '78c9e5558afd91127ae3a762a809079eb6dafbf6cfc1a12d9e92f58df40dd5b5'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000500
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000502
+  version: 1
+  order_key: '4faed694a57a7ce7806e14e0269e752898edf78e562cbd1338a38e6ff2fd0f1e'
+  kind: 'completed'
+  amount: 5000
+  currency: 'USD'
+  event_key: '8638756a5622933507b0e9b566a2054966988286aa8c39cbfc937f21a86aa64e'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000500
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000503
+  version: 1
+  order_key: 'f2378d37dd589c67bb701c3034c264b5cd3f70acb2d5f79c792a1d4e4cd117f5'
+  kind: 'completed'
+  amount: 50000
+  currency: 'USD'
+  event_key: '30e786c28817e685b01b595dea63d01fbb5c92c00aa2225a70f9c3a579d2603a'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000500
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1000504
+  version: 1
+  order_key: 'f2378d37dd589c67bb701c3034c264b5cd3f70acb2d5f79c792a1d4e4cd117f5'
+  kind: 'cancelled'
+  currency: 'USD'
+  event_key: 'e5f721cdba52de30104f48371a932d87c8ca3500877fbbf6bff467dfd642601c'
+  occurred_at: '{{hoursAgo 23}}'
+  submicro_nanos: 0
+  workspace_id: 1000500
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520
+  version: 1
+  order_key: 'db273c1aeb7a356a9005b4b6c2232a8725dd24070913094400c1be59a67f04e4'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: 'c8fe476d98034ebe033761dd7d4bd039b867e12d93aaa893dfa728c6d88cdc83'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000520
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000521
+  version: 1
+  order_key: 'a268d9686ae23b79f5f372cb3c606007dd4f798a9224341f43414e688eafe521'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: '1e1f526f0d675abf268d7b88022a1b83e39e4982236743bdb97c75dc9fa30017'
+  occurred_at: '{{daysAgo 120}}'
+  submicro_nanos: 0
+  workspace_id: 1000520
+  created_at: '{{daysAgo 120}}'
+  updated_at: '{{daysAgo 120}}'
+- id: 1000522
+  version: 1
+  order_key: 'a759ff9c3421db4d4622d79f6de02b05b81772be452e54dc3826e0951bb6ec81'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: 'bdf7d7d5cf0dc66e07c7f0e86bd21a3e59a6b2e1a6d18c7421d877014c9130dc'
+  occurred_at: '{{daysAgo 5}}'
+  submicro_nanos: 0
+  workspace_id: 1000520
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540
+  version: 1
+  order_key: '2aba20372a988bbab3970920340b79b3f54dad06aaddcbd8520023418e3e3605'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '7f1d557d7c302c9f5eb9ede870461e081a195e4039f5dc41e73bdc443af69497'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000540
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000541
+  version: 1
+  order_key: '324434493021d946a6ea77103a0b2cadb98ae6f98b1d5867a92a69cc0f130b84'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '9ae864d48c4e3ae01b0e8296bd0efca8e8afef91c96a1d13022bf90be8071fef'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000540
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000542
+  version: 1
+  order_key: '324434493021d946a6ea77103a0b2cadb98ae6f98b1d5867a92a69cc0f130b84'
+  kind: 'refunded'
+  amount: 10000
+  currency: 'USD'
+  event_key: '1b5e1851f8fbd1d48f2b9d12f1a302871ecd562e8583e85c5d442b3a4d9c7ec6'
+  refund_key: 'e0e3f0d5fe684d446d4d6e9e58ccc1e3109f382faa85791e40dbf1622326bbf4'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000540
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000543
+  version: 1
+  order_key: '72e09de4dafd040f0df85bf69ad98267367f87ecfef05e2813d8ead627b6ca92'
+  kind: 'completed'
+  amount: 2000
+  currency: 'EUR'
+  event_key: 'a5516559ee52f4d28a100cf4df3f22f6609dbc3b5c89d7b899e6fe43c9b2d847'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000540
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560
+  version: 1
+  order_key: '18d32ffe0bad364a648da14b3696f89d9f9723ab3495f22cdef2e58610ddcb54'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '0e43b7f014882d379e50233826228be95aa271678a669402d732bc3f6b721b9c'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000560
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000561
+  version: 1
+  order_key: '5b99fabe0c51782e19faa6c1fcb014aea72ee3b17ecaacc90ae0fceea5dacfec'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: '52dfed297ac27c2a0323525c0d085a687cbdae5d8fd87aedcea36ae2abe3cf81'
+  occurred_at: '{{daysAgo 120}}'
+  submicro_nanos: 0
+  workspace_id: 1000560
+  created_at: '{{daysAgo 120}}'
+  updated_at: '{{daysAgo 120}}'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580
+  version: 1
+  order_key: '519d8e59a09a0485927d4412d5d93b30ce018199e31ffd262bbf70a91341a535'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '947906f14111b44634eb1d981a2581c7d262776b7601407ccaf502e8229a4efa'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000580
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000581
+  version: 1
+  order_key: '95c5fc4314637ec72a294b79a8da23eb52d8fb07da0fbc598c01f5375f8df66a'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: '8323e82756fb808ef38ffdcb28005659a1dc7839d4613bf5b0c279861be8954c'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000580
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600
+  version: 1
+  order_key: '3bdbd62a342c79144c00f7a9e580e8f6797d779c71cacf418b65329ee6a30ef9'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: 'dc9d13b867ed574acf90d89d91b70554e853c72b19b5cc3f018237650164b6ba'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000600
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000601
+  version: 1
+  order_key: '5115b56da087a06b1520227f7514ebb8f8421e3aee7941ee42d42f82e51addb9'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '265e25779320913d48b96dd89c43c60dba1e7aaef087ae84f09fffee32637a2d'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000600
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000602
+  version: 1
+  order_key: '2eab5d55aff51f5f0d9370473575f6279896efe7273bfbc2438f1f1734ebebbd'
+  kind: 'completed'
+  amount: 5000
+  currency: 'USD'
+  event_key: '5a3c84a902ff2b5edb21de049071510683e21941f605cf8860da2190a7877630'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000600
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000603
+  version: 1
+  order_key: 'a72c09b404fd4c4b2c4b0005a5434dd36ce0cf1d63081808dd5cf3cc449d743a'
+  kind: 'completed'
+  amount: 50000
+  currency: 'USD'
+  event_key: '82fe1ff144ec6e70268247216e6231e3749c7e93fca2c68f584da11b58f5eb50'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000600
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1000604
+  version: 1
+  order_key: 'a72c09b404fd4c4b2c4b0005a5434dd36ce0cf1d63081808dd5cf3cc449d743a'
+  kind: 'cancelled'
+  currency: 'USD'
+  event_key: '1e0232ee117df2a05ef24524946ba2d07c179435592f199c89d3172c4ebf2aba'
+  occurred_at: '{{hoursAgo 23}}'
+  submicro_nanos: 0
+  workspace_id: 1000600
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620
+  version: 1
+  order_key: 'c5eba74a7e7402b11943ebf4d9403d63d8d54a54b7051f7bba6c4ecc9f49b81f'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '9f2fb249aa1cc2482f5668529b7bdf2985d7ef4720519a14f557db8019eb62b1'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000620
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000621
+  version: 1
+  order_key: 'bbc5fb3fdd88508bd4b304605ddc519a26d736da25e47d01e9e507df9c64c283'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '1765a1d1aaa3740b217ba1b5b9403f60e4c62345710f8443a171748dadc1be4a'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000620
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000622
+  version: 1
+  order_key: 'fc9b4ccef0b9ae99256d0cce06f2c3c0fe0da0910d4a57c2ac287124738b5795'
+  kind: 'completed'
+  amount: 7000
+  currency: 'EUR'
+  event_key: 'c6727fb4551c283f85215fa7abc36c2cac7f3fdda10d70f3d284f7213e0b869b'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000620
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640
+  version: 1
+  order_key: '603977fe7ad633e6ccc59cb73051e9e239117e396fd155c3149f2d3a9cc294b2'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: 'f460da120fa775f0bb4add8a985d936b0dcfb7ad626ddc69b6a6d59d03fae8d6'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000640
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000641
+  version: 1
+  order_key: 'adc1a2ea84a825252e0c1beb0c221ac7e341910236a3ce114f15fa6b0d3b5153'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '86ecba16bb55e91c490c5ee840671f852e2a77454f43fcc8dce5b8d5b2eb4ad2'
+  occurred_at: '{{daysAgo 20}}'
+  submicro_nanos: 0
+  workspace_id: 1000640
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 1000642
+  version: 1
+  order_key: 'adc1a2ea84a825252e0c1beb0c221ac7e341910236a3ce114f15fa6b0d3b5153'
+  kind: 'refunded'
+  amount: 4000
+  currency: 'USD'
+  event_key: 'bf53c2ad7a39bb868ed5588bc3f019b20dedcac5ac7420239743e5114a9561ab'
+  refund_key: '6a44c0115bb0d7f966ca8dfe55a8a0b32474d7fcd978971cb95cff9883b85722'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000640
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660
+  version: 1
+  order_key: 'd2841ce1886c68a5a745fb7bfb2c6f77f289a94661431241b021a3aa206b3967'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '69e84faa49b3547e8e1dec96ca904108bd8b32f120aa73b392ba2839ac16bb88'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000660
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000661
+  version: 1
+  order_key: 'f2e1c23218f67087eed63b8045ffea14c9dd747bd0f4a3327c7caef128d4bbb7'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: 'f81cac71ab9d4ddc6d9eadcb10a5b88b4608d965b585481956c61762d6c9bfd0'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000660
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680
+  version: 1
+  order_key: 'e5af2f2ff9df5b5b16669b38c8f2b658aa2905669b07b30d9b1637049126e2d1'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '57daedb3ab01e960b9bb9d0c5a2fe656f98a24ca6a2a5b2d5a9538c3230c05b8'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000680
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000681
+  version: 1
+  order_key: 'd7cdc841a1731d83178a015291307678ecbcd00b7c68e6f4616b9f1df8d171a9'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '0713b13b6ada65d44cc12ed5b1fa7ae1668697cb63bb1a4406f16df6ab85751d'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000680
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000682
+  version: 1
+  order_key: '848339987b01ef5e88ccd31fa0fe378252e7933648cad51754e8df2d2d01b8c3'
+  kind: 'completed'
+  amount: 5000
+  currency: 'USD'
+  event_key: '85e5c811ca46f3d2d87121763ac34b17196b11db7d610663673f957f027b241d'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000680
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000683
+  version: 1
+  order_key: '848339987b01ef5e88ccd31fa0fe378252e7933648cad51754e8df2d2d01b8c3'
+  kind: 'cancelled'
+  currency: 'USD'
+  event_key: 'c1f1b5daf12defe7c0dfcb078559d4aee51ce73d5ae0e3319bdb19b8757a16c2'
+  occurred_at: '{{hoursAgo 23}}'
+  submicro_nanos: 0
+  workspace_id: 1000680
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700
+  version: 1
+  order_key: 'fd573e079b36875de4e858a92f74216e5edca50b76e37b7b82500e414e527c88'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: 'e0830945bd9b9fc5789064fa82caac68ed29880c7a91fc3f10958b0823a3528e'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000700
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000701
+  version: 1
+  order_key: 'f4d0d124d172371c9874b4044fb00153ebce7f28659a877482b64654bccc4ad0'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '312d7d6d0a10cc3b457941e2c2ec341502123d8bff3145490dbd7bfaf6c26145'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000700
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720
+  version: 1
+  order_key: '56c302d88f9aa9ed480a9c6599078b330df1422e671124946a84aaaf88ffa91d'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '46ef5d73f2718c167f79b1cb50f71b3ed06203168363fbc2165636b9e2f7d5de'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000720
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000721
+  version: 1
+  order_key: '42f4c9d8d8f3471c7cedb48f315c5a4c765dbaefc15024ffbe59e4a6ee7969b2'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '2dffdcc5511b74d68ce21bc154143414aa4c047dac1322393819fa2b24da17b0'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000720
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740
+  version: 1
+  order_key: 'ac4216100ca79f4df54422f55ebf4cbc9958cf4cfe30e439b2ee73bfabb44a21'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '953bf5677efa45223d578071a41e024e3577f91cb77e630c2dc2340285f07fe6'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000740
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000741
+  version: 1
+  order_key: 'cffecf41849b62ca0726d93c0ba01080333c506454c561d8bac2aaa475f68c07'
+  kind: 'completed'
+  amount: 10000
+  currency: 'USD'
+  event_key: '663fd2e221f5c12a4ea449ca7cd6edecf3f9dc79524c46557688be19828b94d9'
+  occurred_at: '{{daysAgo 3}}'
+  submicro_nanos: 0
+  workspace_id: 1000740
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000742
+  version: 1
+  order_key: 'b3fe899d3c6e4213dca3e15c1b0c0c13632b72a7f9615614896da7604210ac05'
+  kind: 'completed'
+  amount: 5000
+  currency: 'USD'
+  event_key: '97a40abf4775aaa3cf05cf3fb370e3b5ef84a98361d15367fe7153d0b3116722'
+  occurred_at: '{{daysAgo 2}}'
+  submicro_nanos: 0
+  workspace_id: 1000740
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000743
+  version: 1
+  order_key: '884e61805c915218260849456fa86e79f461abdba82ce8b36f70769b32a990d3'
+  kind: 'completed'
+  amount: 40000
+  currency: 'USD'
+  event_key: 'a1b4d2d90f9c8a0c660eb8611e8326822c76b0722a8f264d4ba82e3cf82f59f4'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000740
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760
+  version: 1
+  order_key: '4a44f983cdeb696f4c9c08034218171e77b39d2b7ebcd2d0c475ed9951bcd2ad'
+  kind: 'completed'
+  amount: 4999
+  currency: 'USD'
+  event_key: '964a201b1c630fb406e00b83ff5b171bdf198d6ca8185b11cf861659435fcf5b'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 1000760
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000761
+  version: 1
+  order_key: '4b1971b191a5421fb68ca32486e331b7214048b687ea2b46b92e34aeaa51d2ce'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: '7bd9b53e9956b8a966782eb3df09db7abffcf617a5f49e76feecaa5858a719b2'
+  occurred_at: '{{daysAgo 5}}'
+  submicro_nanos: 0
+  workspace_id: 1000760
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 1000762
+  version: 1
+  order_key: 'f2df7b6eb9919b0639df1919862828fc3157eee0010ed01f9accb6e2d3e89c15'
+  kind: 'completed'
+  amount: 1000
+  currency: 'USD'
+  event_key: 'a2f66f0f73e9fb2fa7cd41ca8bae0bd3555947c78d752d30526b9db9d13f7999'
+  occurred_at: '{{daysAgo 1}}'
+  submicro_nanos: 0
+  workspace_id: 1000760
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

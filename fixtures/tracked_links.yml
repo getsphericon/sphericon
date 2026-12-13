@@ -532,3 +532,63 @@
   workspace_id: 996200
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200
+  outbound_message_id: 1000200
+  token: 'pnw01000200'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000201
+  outbound_message_id: 1000201
+  token: 'pnw01000201'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000202
+  outbound_message_id: 1000202
+  token: 'pnw01000202'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000203
+  outbound_message_id: 1000203
+  token: 'pnw01000203'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300
+  outbound_message_id: 1000300
+  token: 'cww01000300'
+  url: 'https://shop.test/cart'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000301
+  outbound_message_id: 1000301
+  token: 'cww01000301'
+  url: 'https://shop.test/cart'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000302
+  outbound_message_id: 1000302
+  token: 'cww01000302'
+  url: 'https://shop.test/cart'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1000303
+  outbound_message_id: 1000303
+  token: 'cww01000303'
+  url: 'https://shop.test/cart'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'

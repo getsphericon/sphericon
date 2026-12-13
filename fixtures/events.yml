@@ -8437,3 +8437,116 @@
   workspace_id: 998080
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200
+  source_id: 'fixture:pennant:click:1000200'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":1000200,"destination":"+16175559600","integrationId":996000,"outboundMessageId":1000200}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559600'
+  contact_id: 996000
+  broadcast_id: 1000200
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 1000201
+  source_id: 'fixture:pennant:click:1000201'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/offer?a=1&b=2","broadcastId":1000200,"destination":"+16175559601","integrationId":996000,"outboundMessageId":1000201}'
+  url: 'https://shop.test/offer?a=1&b=2'
+  phone: '+16175559601'
+  contact_id: 996001
+  broadcast_id: 1000200
+  workspace_id: 996000
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300
+  source_id: 'fixture:cartwheel:click:1000300'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559700","automationId":1000300,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":1000300}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559700'
+  contact_id: 996100
+  automation_id: 1000300
+  automation_version_id: 1000300
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+- id: 1000301
+  source_id: 'fixture:cartwheel:click:1000301'
+  action: 'sms.clicked'
+  properties: '{"url":"https://shop.test/cart","destination":"+16175559701","automationId":1000300,"integrationId":996100,"automationStepId":"000f3307-a000-4000-8000-000000000001","automationVersion":1,"outboundMessageId":1000301}'
+  url: 'https://shop.test/cart'
+  phone: '+16175559701'
+  contact_id: 996101
+  automation_id: 1000300
+  automation_version_id: 1000300
+  automation_step_id: '000f3307-a000-4000-8000-000000000001'
+  workspace_id: 996100
+  occurred_at: '{{hoursAgo 5}}'
+  created_at: '{{hoursAgo 5}}'
+  updated_at: '{{hoursAgo 5}}'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400
+  source_id: 'fixture:1000400:email.opened'
+  action: email.opened
+  properties: '{"broadcastId":1000400,"outboundMessageId":1000400}'
+  email: reader@readermail.test
+  contact_id: 1000400
+  broadcast_id: 1000400
+  workspace_id: 1000400
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 1000401
+  source_id: 'fixture:1000400:email.clicked'
+  action: email.clicked
+  properties: '{"broadcastId":1000400,"outboundMessageId":1000400,"url":"https://dest.test/a"}'
+  email: reader@readermail.test
+  url: 'https://dest.test/a'
+  contact_id: 1000400
+  broadcast_id: 1000400
+  workspace_id: 1000400
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+
+# MailMix: one sent email Broadcast of two messages, one tracked and opened and one sent untracked to a Destination that had refused tracking (internal/api/tracking/engagement_reports_test.go).
+- id: 1000410
+  source_id: 'fixture:1000410:email.opened'
+  action: email.opened
+  properties: '{"broadcastId":1000410,"outboundMessageId":1000410}'
+  email: tracked@mailmix.test
+  broadcast_id: 1000410
+  workspace_id: 1000410
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# JcSms: the START the contactless number texted after its Confirmation, as the keyword leaves its sms.confirmed proof
+# (internal/jobs/sms_erasure_test.go).
+- id: 1010000 # fixture: EventJcSmsContactlessStarted
+  phone: '+14155550177'
+  action: sms.confirmed
+  properties: '{"provenance":"keyword"}'
+  workspace_id: 928020
+  occurred_at: '2026-02-01 12:00:00'
+  created_at: '2026-02-01 12:00:00'
+# Reachback: the click on OutboundReachbackClick (internal/domain/orchestration/reachbackunchecked).
+- id: 1010001 # fixture: EventReachbackClick
+  contact_id: 1010004
+  email: click@reachback.test
+  action: email.clicked
+  properties: '{"outboundMessageId":1010004,"broadcastId":1010001,"url":"https://shop.test/"}'
+  broadcast_id: 1010001
+  url: 'https://shop.test/'
+  workspace_id: 1010000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'

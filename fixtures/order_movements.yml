@@ -416,3 +416,478 @@
   workspace_id: 996200
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 4}}'
+
+# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
+- id: 1000200
+  order_id: 1000200
+  currency: 'USD'
+  kind: 'completed'
+  amount: 3000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 1000201
+  order_id: 1000201
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996000
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+
+# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
+- id: 1000300
+  order_id: 1000300
+  currency: 'USD'
+  kind: 'completed'
+  amount: 3000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 1000301
+  order_id: 1000301
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 4}}'
+  workspace_id: 996100
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+
+# ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
+- id: 1000400
+  order_id: 1000400
+  currency: 'USD'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{hoursAgo 1}}'
+  workspace_id: 1000400
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+
+# SegOrdersCancelled: the order count skips a cancelled Order and counts every paid one (internal/api/site/segments_order_test.go).
+- id: 1000500
+  order_id: 1000500
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000500
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000501
+  order_id: 1000501
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000500
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000502
+  order_id: 1000502
+  currency: 'USD'
+  kind: 'completed'
+  amount: 5000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000500
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000503
+  order_id: 1000503
+  currency: 'USD'
+  kind: 'completed'
+  amount: 50000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000500
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1000504
+  order_id: 1000503
+  currency: 'USD'
+  kind: 'cancelled'
+  amount: -50000
+  occurred_at: '{{hoursAgo 23}}'
+  workspace_id: 1000500
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegOrdersLapsed: the lapsed test: an Order 200 days old, one 120 days old, one 5 days old and a Contact who never ordered (internal/api/site/segments_order_test.go).
+- id: 1000520
+  order_id: 1000520
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000520
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000521
+  order_id: 1000521
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 120}}'
+  workspace_id: 1000520
+  created_at: '{{daysAgo 120}}'
+  updated_at: '{{daysAgo 120}}'
+- id: 1000522
+  order_id: 1000522
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 5}}'
+  workspace_id: 1000520
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+
+# SegOrdersRefundedEuro: a fully refunded Order and an Order in another currency (internal/api/site/segments_order_test.go).
+- id: 1000540
+  order_id: 1000540
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000540
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000541
+  order_id: 1000541
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000540
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000542
+  order_id: 1000541
+  currency: 'USD'
+  kind: 'refunded'
+  amount: -10000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000540
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000543
+  order_id: 1000542
+  currency: 'EUR'
+  kind: 'completed'
+  amount: 2000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000540
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegOrdersRecorded: an Order placed 120 days ago and recorded just now (internal/api/site/segments_order_test.go).
+- id: 1000560
+  order_id: 1000560
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000560
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000561
+  order_id: 1000561
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 120}}'
+  workspace_id: 1000560
+  created_at: '{{daysAgo 120}}'
+  updated_at: '{{daysAgo 120}}'
+
+# SegOrdersStored: one Order beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000580
+  order_id: 1000580
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000580
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000581
+  order_id: 1000581
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000580
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegOrdersRevenue: three Orders in a window, the last cancelled (internal/api/site/segments_order_test.go).
+- id: 1000600
+  order_id: 1000600
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000600
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000601
+  order_id: 1000601
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000600
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000602
+  order_id: 1000602
+  currency: 'USD'
+  kind: 'completed'
+  amount: 5000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000600
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000603
+  order_id: 1000603
+  currency: 'USD'
+  kind: 'completed'
+  amount: 50000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000600
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1000604
+  order_id: 1000603
+  currency: 'USD'
+  kind: 'cancelled'
+  amount: -50000
+  occurred_at: '{{hoursAgo 23}}'
+  workspace_id: 1000600
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegOrdersCurrencies: a dollar Order and a euro Order (internal/api/site/segments_order_test.go).
+- id: 1000620
+  order_id: 1000620
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000620
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000621
+  order_id: 1000621
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000620
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000622
+  order_id: 1000622
+  currency: 'EUR'
+  kind: 'completed'
+  amount: 7000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000620
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# SegOrdersLateRefund: an Order placed 20 days ago and refunded yesterday (internal/api/site/segments_order_test.go).
+- id: 1000640
+  order_id: 1000640
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000640
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000641
+  order_id: 1000641
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 20}}'
+  workspace_id: 1000640
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 1000642
+  order_id: 1000641
+  currency: 'USD'
+  kind: 'refunded'
+  amount: -4000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000640
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+- id: 1000660
+  order_id: 1000660
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000660
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000661
+  order_id: 1000661
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000660
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesSku: a live Order holding X and Y and a cancelled one holding Y and Z (internal/api/site/segments_order_test.go).
+- id: 1000680
+  order_id: 1000680
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000680
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000681
+  order_id: 1000681
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000680
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000682
+  order_id: 1000682
+  currency: 'USD'
+  kind: 'completed'
+  amount: 5000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000680
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000683
+  order_id: 1000682
+  currency: 'USD'
+  kind: 'cancelled'
+  amount: -5000
+  occurred_at: '{{hoursAgo 23}}'
+  workspace_id: 1000680
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+
+# SegLinesAttrs: one Order with two lines of brands, variants, categories, quantities and prices (internal/api/site/segments_order_test.go).
+- id: 1000700
+  order_id: 1000700
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000700
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000701
+  order_id: 1000701
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000700
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesNone: one Order without lines beside the old one (internal/api/site/segments_order_test.go).
+- id: 1000720
+  order_id: 1000720
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000720
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000721
+  order_id: 1000721
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000720
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+
+# SegLinesRevenue: three Orders of lines Y and Q, Y, and Z (internal/api/site/segments_order_test.go).
+- id: 1000740
+  order_id: 1000740
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000740
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000741
+  order_id: 1000741
+  currency: 'USD'
+  kind: 'completed'
+  amount: 10000
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 1000740
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000742
+  order_id: 1000742
+  currency: 'USD'
+  kind: 'completed'
+  amount: 5000
+  occurred_at: '{{daysAgo 2}}'
+  workspace_id: 1000740
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1000743
+  order_id: 1000743
+  currency: 'USD'
+  kind: 'completed'
+  amount: 40000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000740
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# SegLinesLast: an Order of Y 5 days ago and one of Z yesterday (internal/api/site/segments_order_test.go).
+- id: 1000760
+  order_id: 1000760
+  currency: 'USD'
+  kind: 'completed'
+  amount: 4999
+  occurred_at: '{{daysAgo 200}}'
+  workspace_id: 1000760
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+- id: 1000761
+  order_id: 1000761
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 5}}'
+  workspace_id: 1000760
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 1000762
+  order_id: 1000762
+  currency: 'USD'
+  kind: 'completed'
+  amount: 1000
+  occurred_at: '{{daysAgo 1}}'
+  workspace_id: 1000760
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

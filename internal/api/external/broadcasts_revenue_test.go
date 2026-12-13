@@ -32,16 +32,14 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	assert.False(t, perRecipient.CreditClosesAt.Null)
 }
 
-// Bea's text is withdrawn by Pennant's default turned to dont_track after her Order (ADR 0120): on
+// Bea's text is withdrawn, as Pennant's default turned to dont_track after her Order does (ADR 0120): on
 // /api the report's Revenue per recipient counts neither her text nor its credit, while its revenue
 // keeps her Order. Ada and Dot granted tracking, so their texts stay tracked.
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: turning the default off is the withdrawal whose effect on the report the test checks
-	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastPennantTwoOrdersID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: entityIDString(fixtures.BroadcastPennantTwoOrdersWithdrawnID)})
 
 	require.NoError(t, err)
 	assert.EqualValues(t, 5000, report.Revenue.Amount, "the revenue keeps Bea's Order")

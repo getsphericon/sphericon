@@ -10,7 +10,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -63,31 +62,12 @@ func TestTheReportCountsEachBranchPathsEnrollmentsAndGoals(t *testing.T) {
 }
 
 // A path kept across versions keeps its figures: the report sums it over every version that had
-// it. Version 1 holds the pinned Split at 50/50, and Alice draws 39, the variant; version 2 keeps
-// the Split and its paths' ids at 97/3, and Bob draws 96, the variant too. Nobody took the holdout.
+// it. Fixture AutomationJbSplitKept: version 1 holds the pinned Split at 50/50, and Alice's
+// Enrollment drew the variant; version 2 keeps the Split and its paths' ids at 97/3, and Bob's
+// drew the variant too. Nobody took the holdout.
 func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	auto := int64(fixtures.AutomationJbSplitFiftyFiftyID)
-	// test writes: Alice's entry on version 1 and Bob's on version 2 are the operation under test: the report sums one path over the
-	// versions its Enrollments began on, and an Enrollment begins on the version live at its entry.
-	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now(), auto)
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
-	split := fiftyFifty()
-	paths := split.Payload.(automationstep.Split).Paths
-	paths[0].Weight, paths[1].Weight = 97, 3
-	root := automationstep.Root(split)
-	_, err := m.Update(ctx, acme, auto, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, auto)), Steps: &root})
-	require.NoError(t, err)
-	// test writes: publishing version 2 with the 97/3 weights and the same path ids is the operation under test: the report must sum a kept path's figures over both versions
-	_, err = m.Publish(ctx, acme, auto, testhelper.AutomationRevisionIn(ctx, t, acme, auto))
-	require.NoError(t, err)
-
-	// test writes: Bob's entry on version 2, after the publication, is the operation under test (see Alice's above).
-	enterSplitAt(t, env, fixtures.ContactBobID, time.Now(), auto)
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	auto := int64(fixtures.AutomationJbSplitKeptID)
 	figures := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{

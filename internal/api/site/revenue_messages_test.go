@@ -198,7 +198,7 @@ func TestRestatementKeepsTheOrdersOriginalCreditAndHonorsItsWithdrawal(t *testin
 	assert.EqualValues(t, 5000, credited.Amount)
 	assert.EqualValues(t, 1, credited.Orders)
 
-	// test writes: the engagement tracking recorded over the API is the click whose credit the restatement must keep
+	// test writes: the refusal of tracking recorded over the API is the withdrawal under test: the credit of the click leaves with it, and the refund restates over what is left
 	_, err = api.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: buyer, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})

@@ -153,7 +153,7 @@ func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 	publishIn(t.Context(), t, env, click(time.Now().Add(-time.Hour)))
 	env.PerformEnqueuedJobs(t)
 	whileActive := skipsOf(t, env, fixtures.JcClickID, onClick, fixtures.ContactJcClickUmaID)
-	// test writes: exiting Uma's Enrollment is the step between the two clicks: the test asserts the first click skips as active_enrollment and the later one, after the exit, as once
+	// test writes: exiting Uma's Enrollment, whose `exited` result is asserted, is the transition between the clicks: the click before it skips as active_enrollment and the one after it as once, and the Enrollment it ends is made by the first click, so no fixture can hold it
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickID), onClick, fixtures.ContactJcClickUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))

@@ -1040,3 +1040,12 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Initech: ContactInitechReturned's double opt-in of 7 January 2026, which lifted its opt-out of 6 January.
+- id: 1010000 # fixture: ConfirmationInitechReturned
+  channel: email
+  destination: ron@initech.test
+  provenance: double_opt_in
+  contact_id: 1010003
+  workspace_id: 3
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
