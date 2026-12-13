@@ -302,9 +302,11 @@ type jobsClient struct {
 }
 
 // Shutdown stops the client: running jobs get jobs.SoftStopTimeout to finish and are cancelled
-// after it; jobs.StopTimeout bounds the wait for the cancelled ones to be recorded.
-func (j *jobsClient) Shutdown() error {
-	ctx, cancel := context.WithTimeout(context.Background(), jobs.StopTimeout)
+// after it; jobs.StopTimeout bounds the wait for the cancelled ones to be recorded. It takes the
+// container's shutdown context (do.ShutdownerWithContextAndError), so the wait never outlasts the
+// budget App.Close was given.
+func (j *jobsClient) Shutdown(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, jobs.StopTimeout)
 	defer cancel()
 	return j.Stop(ctx)
 }
