@@ -488,13 +488,15 @@ jobs:
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 
-  # The Go suite over three runners: the packages are dealt to the shards in turn by their place in
-  # `go list`. Each package process leases a database of its own, so the shards share nothing.
-  # internal/api/site runs its tests one after another (they ride one database in transactions, so
-  # they do not call t.Parallel: .golangci.yml, paralleltest), about a minute that starts early in
-  # its shard. A shard is CPU-bound on its 4 vCPUs: it compiles, links and vets its own test
-  # binaries, a link is never cached. Two shards took 4 to 10 minutes and led a Go pull request's
-  # run, so a third is worth its setup.
+  # The Go suite over three runners, split by the packages' recorded test times
+  # (mise/scripts/go-test-shard.ts; `mise run ci:go-test-times` refreshes them): dealt in turn by
+  # their place in `go list`, internal/api/site and internal/jobs, the two longest, shared a shard,
+  # which ran 100 s past the others. Each package process leases a database of its own, so the
+  # shards share nothing. internal/api/site runs its tests one after another (they ride one database
+  # in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest), about a minute and
+  # a half that the split starts first. A shard is CPU-bound on its 4 vCPUs: it compiles and links
+  # its own test binaries, a link is never cached. go test's vet is off: lint-go runs govet with
+  # every analyzer over the same files, tests included.
   test:
     name: test (${{ matrix.shard }})
     needs: changes
@@ -525,9 +527,8 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          # Shard n takes the lines n, n + 3, n + 6 and so on.
           # shellcheck disable=SC2046 # one argument per package
-          mise run test -- $(go list ./... | awk -v n="$SHARD" 'NR % 3 == n % 3')
+          mise run test -- -vet=off $(node mise/scripts/go-test-shard.ts "$SHARD" 3)
 
       # Needs the migrated database the tests' Postgres provides, so it is not part of `check`.
       - name: Check the schema against the models
