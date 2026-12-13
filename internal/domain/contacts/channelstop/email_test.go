@@ -64,27 +64,19 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := env.DB.Scoped(fixtures.ImportedConsentID)
 	stops := testhelper.Module[*channelstop.Module](env)
-	given := time.Now().UTC().Add(-60 * 24 * time.Hour).Truncate(time.Second)
+	given := time.Date(2026, 3, 1, 9, 30, 0, 0, time.UTC) // when the stamps of ImportedConsent say the consent was given
 	left := given.Add(30 * 24 * time.Hour)
-	evidence := confirmations.Evidence{Wording: "Send me offers", Source: "old platform", Brand: "Acme", OccurredAt: given}
-	for _, consent := range []confirmations.ConfirmInput{
-		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Evidence: evidence},
-		{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: evidence},
-	} {
-		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, consent)
-		require.NoError(t, err)
-	}
 	_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ImportedConsentAnnEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactTexterConfirmedPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ImportedConsentCoraPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
-	ids := []int64{fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactTexterConfirmedID}
+	ids := []int64{fixtures.ImportedConsentAnnID, fixtures.ImportedConsentTessID, fixtures.ImportedConsentCoraID}
 	contacts := acme.Contact().Query().Where(contact.IDIn(ids...)).AllX(ctx)
 
 	states, err := eligibility.New().ChannelStates(ctx, acme, contacts)
@@ -92,14 +84,14 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 	require.NoError(t, err)
 	imported := &eligibility.ConfirmationFact{
 		Provenance: confirmation.ProvenanceImported, At: given,
-		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Acme"),
+		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Imported consent"),
 	}
 	byImport := new(unsubscribe.ViaImported)
-	alice := states[fixtures.ContactAliceID][channels.Email]
+	alice := states[fixtures.ImportedConsentAnnID][channels.Email]
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left, Via: byImport}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)
-	assert.Equal(t, imported, states[fixtures.ContactTexterID][channels.SMS].Confirmation)
-	stopped := states[fixtures.ContactTexterConfirmedID][channels.SMS].OptOuts
+	assert.Equal(t, imported, states[fixtures.ImportedConsentTessID][channels.SMS].Confirmation)
+	stopped := states[fixtures.ImportedConsentCoraID][channels.SMS].OptOuts
 	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left, Via: byImport})
 }
 
@@ -118,6 +110,7 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 		return err
 	}
 	require.NoError(t, stop(left))
+	// test writes: following the double opt-in link is the step under test: an opt-out older than it changes nothing
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
 		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
 

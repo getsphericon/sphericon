@@ -30,6 +30,7 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	ctx := t.Context()
 	at := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
 	// A claim gives a Contact that exists no alias key (ADR 0171): the export subject holds its own already.
+	// test writes: the identify claim is the step that gives the device the identity the collect under test resolves
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: "dev-id", Email: new(fixtures.ContactExportSubjectEmail), SubjectID: new("user:export-subject"),
 	}))

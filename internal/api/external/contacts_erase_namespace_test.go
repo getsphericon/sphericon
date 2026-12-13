@@ -11,8 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,14 +21,10 @@ import (
 func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	rudder := int64(fixtures.EventSourceAcmeRudderStackID)
-	const sameID = "same-anonymous-id"
-	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, scoped,
-		[]visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
-		EventSourceID: rudder, VisitorID: sameID, Action: "Platform Viewed"}))
-	client := env.ExternalScoped(t, apitokens.ScopeContactsErase)
+	scoped := env.DB.Scoped(fixtures.VisitorNamespacesID)
+	rudder := int64(fixtures.EventSourceVisitorNamespacesRudderStackID)
+	const sameID = fixtures.EventVisitorNamespacesPlatformViewedVisitorID
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
 	erase := func(in externalapi.ContactErasureInput) error {
 		err := client.ContactErasuresCreate(ctx, &in, externalapi.ContactErasuresCreateParams{})
 		return err
@@ -44,7 +38,7 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	segment := erase(externalapi.ContactErasureInput{
 		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceSegment)})
 	testhelper.ExternalRefusal(t, segment, http.StatusNotFound)
-	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "Acme has no Segment Event source: nothing found, nothing erased")
+	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing found, nothing erased")
 
 	require.NoError(t, erase(externalapi.ContactErasureInput{
 		VisitorId: externalapi.NewOptString(sameID), VisitorNamespace: externalapi.NewOptVisitorNamespace(externalapi.VisitorNamespaceRudderstack)}))

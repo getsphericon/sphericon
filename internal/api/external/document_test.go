@@ -113,6 +113,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	ctx := t.Context()
 	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}]`
 
+	// test writes: the create over /api is the operation under test: the Broadcast document it returns
 	res, err := testhelper.CreateEmailBroadcast(ctx, c, &externalapi.CreateEmailBroadcastInput{
 		Name: "Authored",
 		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
@@ -135,6 +136,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 
 	// An update of the subject alone renders the body again from the stored content.
 	params := externalapi.BroadcastsUpdateParams{ID: res.Response.ID, IfMatch: res.ETag}
+	// test writes: the update over /api is the operation under test: the Broadcast document it returns
 	renamed, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")})}, params)
 	require.NoError(t, err)
 	assert.Equal(t, res.Response.Content.Body, renamed.Content.Body)
@@ -143,6 +145,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	// An invalid document of a draft written in the editor is refused with every reason.
 	authored := externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastAuthoredID)), ID: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
+	// test writes: the update over /api is the operation under test: the Broadcast document it returns
 	_, err = testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{
 		Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
 	}),

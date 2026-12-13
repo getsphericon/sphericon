@@ -81,10 +81,12 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
 
+	// test writes: the update with an invalid condition is the operation under test: it must be refused
 	_, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
 	// An invalid definition is rejected and leaves the row untouched.
+	// test writes: the update with an invalid condition is the operation under test: it must be refused and leave the row
 	_, err = save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 	s, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
@@ -92,6 +94,7 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	bad := testhelper.SegmentCondition(t, badCondition)
 	assert.NotEqual(t, bad, s.Condition)
 
+	// test writes: the valid update is the operation under test: it must succeed like the create
 	got, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Name: patch.Set("Renamed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", got.Name)
@@ -101,6 +104,7 @@ func TestUpdateIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 
+	// test writes: the update from another Workspace is the operation under test: it must not find the Segment
 	_, err := save.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(int64(1)), Name: patch.Set("x")})
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
@@ -142,6 +146,7 @@ func TestPreviewAndCountReportTheContactsLeftOutForUnknownEngagement(t *testing.
 	before, err := m.Count(ctx, s, fixtures.SegmentMassiveUnengagedID)
 	require.NoError(t, err)
 
+	// test writes: the refusal is the step under test: the preview and the count must leave out the Contact it makes unknown
 	_, err = testhelper.Module[*engagementtracking.Module](env).Record(ctx, s, engagementtracking.RecordInput{
 		Channel: channels.Email, Destination: fixtures.MassiveAnnEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})

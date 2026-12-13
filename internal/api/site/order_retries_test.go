@@ -37,9 +37,11 @@ func TestRacingCompletionAndItsRetriesPreserveOnePurchase(t *testing.T) {
 	api := newShop(t, env).api
 	tracker := env.CollectAcme(t)
 	create := func(in externalapi.EventInput) error {
+		// test writes: the event recorded over the external API is a racing completion or retry under test
 		return testhelper.RecordEvents(t.Context(), api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	collect := func(in collectapi.CollectEventInput) error {
+		// test writes: the event recorded through the collect API is a racing completion or retry under test
 		return tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
 	}
 	accepted := externalFact("receipt-a", "Order Completed", orderProps("checkout", "35.00"))
@@ -74,6 +76,7 @@ func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndIntakeSurfaces(t *te
 	env, shop := setup(t)
 	tracker := env.CollectAcme(t)
 	collect := func(in collectapi.CollectEventInput) error {
+		// test writes: the event recorded through the collect API is a racing completion or retry under test
 		return tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
 	}
 	refund := func(amount, id string) map[string]string {
@@ -97,12 +100,14 @@ func TestARefusedEventOfABatchReleasesItsFinancialIdentitiesAndKeepsTheAcceptedO
 	api := shop.api
 	refused := func(inputs ...externalapi.EventInput) {
 		t.Helper()
+		// test writes: the batch recorded over the external API is the operation under test: its refused event releases its identities
 		err := testhelper.RecordEvents(t.Context(), api, &externalapi.RecordEventsInput{Events: inputs})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	}
 	shop.send(externalFact("ordinary", "page_view", nil))
 	original := externalFact("purchase", "Order Completed", orderProps("checkout", "35"))
 	alias := externalFact("ordinary", "Order Completed", orderProps("checkout", "35"))
+	// test writes: the batch with the alias is the operation under test: the refused event keeps its identity
 	res, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{original, alias}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	statuses := lo.Map(res.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
@@ -123,9 +128,11 @@ func TestARetryOfAnEarlyRefundKeepsItsAcceptedPrecision(t *testing.T) {
 	shop.completed("early-yen", "35", "JPY")
 	retry := trackerFact("tracker-retry", "Order Refunded", props)
 	tracker := env.CollectAcme(t)
+	// test writes: the retry recorded through the collect API is the operation under test
 	err := tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{retry}})
 	require.NoError(t, err)
 	newRefund := trackerFact("new-refund", "Order Refunded", map[string]string{"order_id": `"early-yen"`, "total": "1.25"})
+	// test writes: the retry recorded through the collect API is the operation under test
 	err = tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{newRefund}})
 	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "JPY")
@@ -136,6 +143,7 @@ func TestRefundInAnotherCurrencyCanBeCorrectedUnderTheSameIdentity(t *testing.T)
 	shop.completed("checkout", "35", "USD")
 	// The accepted completion already establishes USD while its projection is still queued.
 	refund := externalFact("refund-event", "Order Refunded", orderProps("checkout", "5", "refund_id", `"return"`, "currency", `"EUR"`))
+	// test writes: the refund recorded over the external API is the operation under test
 	err := testhelper.RecordEvents(t.Context(), shop.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{refund}})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "USD")

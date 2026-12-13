@@ -63,6 +63,7 @@ func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsLinksID)
+	// test writes: the send of the SMS Broadcast gives Bea the short link whose click the test follows: the Order after it must name the clicked text
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)

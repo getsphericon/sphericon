@@ -259,6 +259,7 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 		env.EnqueueJob(t, broadcasts.SendArgs{WorkspaceID: b.WorkspaceID, BroadcastID: b.ID})
 		return
 	}
+	// test writes: the helper is the Send that claims the Broadcast, the step of the send pipeline callers run jobs for
 	_, err := Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(b.WorkspaceID), b.ID, b.Revision)
 	require.NoError(t, err)
 }
@@ -281,6 +282,7 @@ func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automatio
 	var exited bool
 	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error
+		// test writes: the helper is the Automation exit whose result callers assert
 		exited, err = Module[*automations.Module](env).Exit(ctx, ts, automationID, contactID)
 		return err
 	})

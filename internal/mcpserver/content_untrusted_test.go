@@ -201,6 +201,7 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	id := testhelper.EID[siteapi.EntityId](fixtures.TemplateWelcomeID)
 	const subject = "Spring is here, {{ first_name }}"
 	const text = "Our spring courses are open."
+	// test writes: the Member's edit through /site is the write whose read-back the test compares across surfaces
 	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
 		Subject: siteapi.NewOptString(subject), Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(text)),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})

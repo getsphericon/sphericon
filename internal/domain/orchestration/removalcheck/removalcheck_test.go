@@ -173,6 +173,7 @@ func TestATextStillToSendDoesNotHoldThePostalAddress(t *testing.T) {
 	env.LacunaTwilio(t)
 	s := env.DB.Scoped(fixtures.LacunaID)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastLacunaSmsHelloID)
+	// test writes: the schedule is the operation under test: a text still to send must not hold the postal address
 	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), s, fixtures.BroadcastLacunaSmsHelloID, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
 	require.NoError(t, err)
 

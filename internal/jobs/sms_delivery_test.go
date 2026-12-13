@@ -48,6 +48,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	// test writes: the send is the operation under test: the delivered and undelivered figures must match the reports each of the four texts then receives
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 
@@ -85,6 +86,7 @@ func TestAnAutomationTriggeredByAnUndeliveredTextEnrollsItsContact(t *testing.T)
 	ctx := t.Context()
 	account := env.LacunaTwilio(t)
 	id := int64(fixtures.BroadcastLacunaSmsHelloID)
+	// test writes: the send is the operation under test: the undelivered report of Bea's text must enroll her in the Automation triggered by sms.undelivered
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 

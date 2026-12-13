@@ -127,7 +127,8 @@ set up once by `dev/telegram-record-bot.sh`); the blocked-bot test is recorded o
 bot blocked (`mise run record:telegram -- '^TestRecordedBlocked'`). Recording replaces every identifier of the bot and
 the person in the files and fails if one is left.
 The `testwrites` analyzer reads the harness as it reads tests: a helper writes a row only when that
-write is what its caller checks, and names it in a `// test writes:` comment. The age of a claim
+write is what its caller checks, and names it in a `// test writes:` comment; a test that calls a helper
+that writes names its own reason too. The age of a claim
 against the send lease comes from a fixture claim and the injected clock (Acme's
 `OutboundMessageStaleClaim` and Bob's pending messages in `Dispatch` were claimed a day before
 `FixturesNow`, `Inflight`'s at it), never from a write.

@@ -54,17 +54,20 @@ func writers(t *testing.T, env *testhelper.TestEnv) map[string]testhelper.Writer
 		ContactID:  clicker, OccurredAt: time.Now(), EventID: "completed-race-1",
 	}
 	ordersModule := testhelper.Module[*orderrecording.UseCase](env)
+	// test writes: the order preparation is the write under test: it must race the withdrawal
 	require.NoError(t, ordersModule.Prepare(ctx, s, placed))
 	return map[string]testhelper.Writer{
 		"open": {Name: "open", Run: func() error {
 			return testhelper.Module[*engagement.Recorder](env).Open(ctx, token, hit)
 		}},
 		"projection": {Name: "projection", Run: func() error {
+			// test writes: the click stamp is the write under test: it must race the withdrawal
 			_, err := testhelper.Module[*outboundmessages.Module](env).StampClicked(ctx, s, message, time.Now())
 			return err
 		}},
 		"credit": {Name: "credit", Run: func() error {
 			return env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+				// test writes: the order record is the write under test: it must race the withdrawal
 				return ordersModule.Record(ctx, ts, placed)
 			})
 		}},

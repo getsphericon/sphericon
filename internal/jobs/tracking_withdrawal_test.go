@@ -33,8 +33,10 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	env.LacunaTwilio(t)
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, fayChat, externalapi.EngagementTrackingStateGranted)
+	// test writes: the send gives Lacuna's SMS recipients the messages the default turned to dont_track must withdraw
 	smsErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, smsErr)
+	// test writes: the send gives the Telegram chats the messages the default turned to dont_track must withdraw, except those that granted
 	telegramErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, telegramErr)
 	telegramBefore := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
@@ -42,6 +44,7 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 	require.Greater(t, telegramBefore.SentCount, int32(1), "the chat that granted is not the only one")
 
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	// test writes: turning the Workspace default to dont_track is the operation under test: it must withdraw the SMS and Telegram messages without a grant
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
@@ -65,11 +68,13 @@ func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, g
 	for _, chat := range granted {
 		lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, chat, externalapi.EngagementTrackingStateGranted)
 	}
+	// test writes: the send gives the granting chats the messages the default turned to dont_track must leave tracked
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	before := lacunaReport(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Zero(t, before.UntrackedCount, "every message went out tracked")
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	// test writes: turning the Workspace default to dont_track is the operation under test: the granted chats' messages must stay tracked
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})

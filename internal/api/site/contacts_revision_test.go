@@ -26,6 +26,7 @@ func TestSiteContactSaveAfterATagWasAppliedWinsAndDropsTheTag(t *testing.T) {
 	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Renamed"
 	})
+	// test writes: the tag applied by an automation is the concurrent change the stale Contact save must win over
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, "from-automation")
 	require.NoError(t, err)
 

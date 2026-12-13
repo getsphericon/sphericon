@@ -47,10 +47,12 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsEmailUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
 			_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},
 		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
 			_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsTestSendParams{ID: id})
 			return err
 		}},
@@ -59,10 +61,12 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsSmsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
 			_, err := testhelper.UpdateSMSBroadcast(ctx, c, &externalapi.UpdateSmsBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},
 		{"BroadcastsSmsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: the test send over /api is the operation under test: a foreign or malformed id and a missing scope are refused
 			return testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsTestSendParams{ID: id})
 		}},
 		{"BroadcastsTelegramGet", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -70,6 +74,7 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: the update over /api is the operation under test: a foreign or malformed id and a missing scope are refused
 			_, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{}, externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(1), ID: id})
 			return err
 		}},

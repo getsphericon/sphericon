@@ -44,6 +44,7 @@ func byOrdinalOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID 
 func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID int64, at time.Time) {
 	t.Helper()
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: triggerOf(t, env, automationID), OccurredAt: at}}
+	// test writes: the order Event is the entry the entry-policy tests assert: each decides from the Contact's earlier Enrollments whether it enrolls, skips or waits out a cooldown
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
 }
 
@@ -127,11 +128,13 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	}
 	publishIn(t.Context(), t, env, click(time.Now().Add(-3*time.Hour)))
 	env.PerformEnqueuedJobs(t)
+	// test writes: exiting Uma's first Enrollment is the step the test needs between the clicks: under `again` the later click re-enrolls her only because that Enrollment ended
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 
 	publishIn(t.Context(), t, env, click(time.Now()))
 	env.PerformEnqueuedJobs(t)
+	// test writes: exiting the second Enrollment is the step the test needs: the click within the cooldown of its beginning must record `cooldown` though it ended
 	exitedAgain, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))

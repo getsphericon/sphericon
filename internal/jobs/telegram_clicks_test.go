@@ -201,6 +201,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramClicksID)
+	// test writes: the send gives Ben the tracked links and button the test follows: the preview fetcher's hit is machine engagement and a person's click sets the figure
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, sendErr)
 	text, buttons := shortPaths(t, env, benChat)

@@ -112,6 +112,7 @@ func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 	inNewYork := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	// test writes: the zone change is the operation under test: it must move the subscriptions to other days
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	inUTC := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)

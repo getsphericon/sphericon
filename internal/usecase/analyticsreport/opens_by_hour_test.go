@@ -58,6 +58,7 @@ func TestAZoneChangeMovesTheSameOpensToAnotherHourAndDay(t *testing.T) {
 	inNewYork := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, now)
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	// test writes: the zone change is the operation under test: it must move the opens to another hour and day
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	inUTC := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, now)

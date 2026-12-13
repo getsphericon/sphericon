@@ -69,6 +69,7 @@ func TestSiteContactChangesCarryNamesOnly(t *testing.T) {
 	_, err = c.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	require.NoError(t, err)
 	// The site API writes no custom fields (ADR 0203): the external API does.
+	// test writes: the external API's custom-field update is the change whose audit entry carries names only
 	_, err = env.ExternalAnchor(t).ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"` + secret + `"`)}),

@@ -423,6 +423,7 @@ func TestAnExemptWorkspaceIsNeitherWarnedNorFrozenButCanBeSuspendedByHand(t *tes
 	isSuspended := suspended(t, env, fixtures.KramericaID)
 	assert.False(t, isSuspended)
 	assert.NotContains(t, recipients(env), fixtures.KramericaOwnerNewmanEmail)
+	// test writes: the manual Suspend of an exempt Workspace is the operation under test: an exemption must not block it
 	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.KramericaID, suspension.SuspendInput{By: suspension.CLI, Reason: "verified abuse"})
 	require.NoError(t, err)
 	assert.True(t, changed, "an exemption is not a loophole for real abuse")
@@ -458,6 +459,7 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 
 func TestUnsuspendingRecordsTheClearance(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the Unsuspend is the operation under test: it records the clearance the assertion reads
 	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.HooliID, suspension.StaffMember(1))
 	require.NoError(t, err)
 
@@ -484,6 +486,7 @@ func TestAWarnedWorkspaceThatIsThenSuspendedByHandEndsItsEpisode(t *testing.T) {
 	warned := env.DB.WorkspaceStanding.Query().Where(workspacestanding.WorkspaceID(fixtures.VandelayID)).OnlyX(t.Context())
 	require.NotNil(t, warned.AbuseWarningNotifiedAt)
 
+	// test writes: the manual Suspend is the step under test: the next detector run must end the Warning episode it finds
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.VandelayID, suspension.SuspendInput{By: suspension.CLI, Reason: "manual"})
 	require.NoError(t, err)
 	_, err = d.Run(t.Context(), at(warnDay).Add(time.Minute))

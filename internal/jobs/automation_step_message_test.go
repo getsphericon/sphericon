@@ -58,6 +58,7 @@ func openAs(t *testing.T, env *testhelper.TestEnv, messageID int64, userAgent st
 // follows that withdrawal.
 func refuseTracking(t *testing.T, env *testhelper.TestEnv, ws int64, address string) {
 	t.Helper()
+	// test writes: the address's refusal of tracking is the operation under test: callers assert what the Automation's message carries after the withdrawal
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
 		Channel: channels.Email, Destination: address, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})

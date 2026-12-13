@@ -27,6 +27,7 @@ func recordFor(t *testing.T, env *testhelper.TestEnv, action string, properties 
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: fixtures.ContactEnrollingEliID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
+	// test writes: handling the Event is the step that advances the Enrollment whose awaited Event is asserted
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.EnrollingID), in))
 }
 

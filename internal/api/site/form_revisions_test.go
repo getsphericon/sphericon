@@ -33,6 +33,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	before := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 
 	failure := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}
+	// test writes: the recorded delivery failure is the write the Webhook's revision must survive
 	require.NoError(t, testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(ctx, env.DB.Scoped(fixtures.AcmeID), before, failure))
 	failed, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)

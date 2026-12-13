@@ -34,6 +34,7 @@ func setControlGroup(t *testing.T, env *testhelper.TestEnv, in workspaces.SetCon
 	read, err := m.ControlGroup(t.Context(), holdout(env))
 	require.NoError(t, err)
 	in.Revision = new(read.Revision)
+	// test writes: the Control group setting is the operation under test of the callers
 	_, err = m.SetControlGroup(t.Context(), holdout(env), in)
 	require.NoError(t, err)
 }
@@ -121,6 +122,7 @@ func TestANewContactFallsOnItsSideAtOnce(t *testing.T) {
 	setControlGroup(t, env, workspaces.SetControlGroupInput{Enabled: new(true), Share: new(20)})
 	before := report(t, env)[0]
 
+	// test writes: the new Contact is the operation under test: it must fall on its side of the Control group at once
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldoutID, apitokens.ScopeContactsWrite)).
 		ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 			Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("newcomer@holdout.test")}},

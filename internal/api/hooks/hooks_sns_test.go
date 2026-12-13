@@ -294,6 +294,7 @@ func setupPreviewHooks(t *testing.T, opts ...testhelper.Option) (*testhelper.Tes
 
 func sendSESPreview(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
+	// test writes: the test send produces the receipt the SNS hook is asserted to match
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(address)},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
@@ -340,6 +341,7 @@ func TestSESRecognizesTestSendMetadataWithoutAMessageID(t *testing.T) {
 func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 	env, _ := setupPreviewHooks(t)
 	sendSESPreview(t, env, "preview@example.com")
+	// test writes: the erasure is the operation whose forgetting of the receipt the test asserts
 	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{
 		Email: externalapi.NewOptEmailAddress("preview@example.com"),
 	}, externalapi.ContactErasuresCreateParams{})

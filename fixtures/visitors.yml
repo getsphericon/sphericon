@@ -1,6 +1,6 @@
 # Workspace acme (id 1). A few bound visitors (known device -> contact) plus
 # anonymous ones (contact_id null) matching the anonymous page_view events.
-- id: 100
+- id: 100 # fixture: VisitorLiam
   visitor_id: vis-liam-laptop
   contact_id: 100
   workspace_id: 1
@@ -169,3 +169,24 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
   last_seen_at: '{{daysAgo 2}}'
+# VisitorNamespaces: the tracker's Visitor and the RudderStack Visitor of one anonymousId, and a RudderStack Visitor of another.
+- id: 993000 # fixture: VisitorVisitorNamespacesTracker
+  visitor_id: same-anonymous-id
+  workspace_id: 993000
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 993001 # fixture: VisitorVisitorNamespacesRudderStack
+  visitor_id: same-anonymous-id
+  event_source_id: 993000
+  workspace_id: 993000
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 993002 # fixture: VisitorVisitorNamespacesRudderStackOther
+  visitor_id: rudder-anonymous-id
+  event_source_id: 993000
+  workspace_id: 993000
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

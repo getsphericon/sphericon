@@ -15,8 +15,6 @@ import (
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -209,6 +207,7 @@ func TestExportEventsDeliversAStitchedAnonymousEventAgain(t *testing.T) {
 	before := readExportEvents(t, c, "", 0)
 	require.Nil(t, before.row(fixtures.EventErasableAnonymousID)["contactId"])
 
+	// test writes: the Identify stitches the anonymous Event, which the stream is asserted to deliver again
 	_, err := env.CollectWithKey(t, fixtures.InitechCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorId: "vis-erasable-laptop",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactErasableEmail),
@@ -310,7 +309,7 @@ func TestEveryExportStreamOfADeletedWorkspaceDoesNotAuthenticate(t *testing.T) {
 			ctx := t.Context()
 			c := exportClient(t, env, fixtures.FadingID)
 			readExportStream(t, c, stream, "", 0)
-			env.DeleteFading(t) // the live-to-deleted transition is what the test checks
+			env.DeleteFading(t) // test writes: the live-to-deleted transition is what the test checks
 
 			body, _, err := stream.call(ctx, c, exportParams{})
 
@@ -324,16 +323,7 @@ func TestEveryExportStreamOfADeletedWorkspaceDoesNotAuthenticate(t *testing.T) {
 // Event source is two visitors (ADR 0236).
 func TestExportEventsNamesTheNamespaceOfTheVisitor(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	const sameID = "same-anonymous-id"
-	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, scoped,
-		[]visitors.CollectEventInput{{VisitorID: sameID, Action: "Tracker Viewed"}}))
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).RecordAnonymous(ctx, scoped, eventrecording.AnonymousInput{
-		EventSourceID: fixtures.EventSourceStarkRudderStackID, VisitorID: sameID, Action: "Platform Viewed"}))
-	require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(ctx, scoped, []eventrecording.Input{{SubjectID: "s-1", Action: "Contact Viewed"}}))
-
-	page := readExportEvents(t, exportClient(t, env, fixtures.StarkID), "", 0)
+	page := readExportEvents(t, exportClient(t, env, fixtures.VisitorNamespacesID), "", 0)
 
 	namespaceOf := lo.SliceToMap(page.rows, func(r map[string]any) (any, any) { return r["action"], r["visitorNamespace"] })
 	assert.Equal(t, "tracker", namespaceOf["Tracker Viewed"])

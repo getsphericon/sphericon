@@ -42,6 +42,7 @@ func enrolledForTheExit(t *testing.T, e *realEnv) (int64, testhelper.Writer) {
 	runID := e.enrolledNow(t, fixtures.AutomationJobsTagWithExitID, fixtures.ContactAliceID)
 	return runID, testhelper.Writer{Name: "exit", Run: func() error {
 		left := automations.Event{Action: "job_tag_exit_left", OccurredAt: time.Now()}
+		// test writes: the exit Event is one of the two writers the deadlock test races against the tag step: both lock the Contact before the Enrollment
 		return e.enrollments().OnEvent(ctx, e.scoped, automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: left})
 	}}
 }
@@ -74,6 +75,7 @@ func TestATagStepAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			runID, exit := enrolledForTheExit(t, e)
 			stepper := e.stepper(t, &fakeSender{})
 			first := e.env.StepIDAt(t, runID, 0)
+			// test writes: the tag step is one of the two writers raced against the exit Event: the test asserts neither waits on the other in a cycle and the Tag lands only if the step moved first
 			step := testhelper.Writer{Name: "step", Run: func() error { return stepper.Step(ctx, e.scoped, runID, first) }}
 
 			errs := queuedOnTheContact(t, e, fixtures.ContactAliceID, tc.queue(step, exit)...)
@@ -113,6 +115,7 @@ func TestAnErasureAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			runID, exit := enrolledForTheExit(t, e)
 			erasing := testhelper.Module[*contacterasure.UseCase](e.env)
 			erase := testhelper.Writer{Name: "erase", Run: func() error {
+				// test writes: the Erasure is one of the two writers raced against the exit Event: the test asserts they never deadlock and the Contact and its Enrollment end up gone
 				return erasing.Erase(ctx, e.scoped, contacterasure.Identifier{ContactID: fixtures.ContactAliceID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken})
 			}}
 

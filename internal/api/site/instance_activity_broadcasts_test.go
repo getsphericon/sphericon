@@ -108,6 +108,7 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	assert.Empty(t, afterRescheduling)
 
 	clock.Set(supersededAt)
+	// test writes: the queued run is the stale job under test: it must record no start
 	stale := testhelper.Module[*broadcasts.Delivery](env).RunQueued(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcasts.SendArgs{
 		WorkspaceID: fixtures.AcmeID, BroadcastID: id, ScheduledAt: &supersededAt,
 	})

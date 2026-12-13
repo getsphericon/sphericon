@@ -166,9 +166,11 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(hash)).OnlyX(ctx)
 	assert.Nil(t, suppressed.ContactID, "the Suppression stays, by the hash, detached")
 	// The Suppression is lifted, to see the opt-out refuse on its own.
+	// test writes: lifting the Suppression is the transition under test: the opt-out the hash keeps must refuse on its own afterwards
 	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, suppressed.ID))
 
 	// The person is imported again with the same phone and a fresh Confirmation: no text goes.
+	// test writes: the person imported again with the same phone is the step after the Erasure the test asserts: the number is still refused though a Contact has it again
 	again, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
@@ -253,6 +255,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 	account := env.JcSmsTwilio(t)
 	const number = "+14155550177"
 	textIn(t, env, account, "SM0401", number, "START")
+	// test writes: the Contact taking the number after its consent was recorded contactless is the step the Erasure test needs: erasing it must remove that consent and its proof too
 	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
@@ -273,6 +276,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 // does, with a fresh SMS Confirmation, and returns its id.
 func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) int64 {
 	t.Helper()
+	// test writes: the person coming back with the number the Erasure just freed is what the callers assert: the hash's refusals must apply to the new Contact
 	created, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeContactsWrite)).ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Phone: externalapi.NewOptNilString(number),
 	}, externalapi.ContactsCreateParams{})
@@ -286,6 +290,7 @@ func reimport(t *testing.T, env *testhelper.TestEnv, ws int64, number string) in
 // eraseContactIn is eraseContact for a Contact of the Workspace ws.
 func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) {
 	t.Helper()
+	// test writes: the Erasure of the Contact is the operation under test: the callers assert what it removes and what it keeps by the hash
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(ws),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 }
@@ -300,11 +305,13 @@ func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing
 	number := fixtures.ContactErasedTexterPhone
 	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedTexterID)
 	reimport(t, env, fixtures.ErasedID, number)
+	// test writes: suppressing the number again after the Erasure is the step under test: a second Suppression stands beside the hashed one the Erasure left
 	again, err := testhelper.Module[*suppressions.Module](env).AddManual(ctx, s, channels.SMS, number)
 	require.NoError(t, err)
 	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 
+	// test writes: lifting the new Suppression is the operation under test: it must lift the hashed twin too so the number can be texted again
 	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, again.ID))
 
 	after, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
@@ -325,6 +332,7 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	eraseContactIn(t, env, fixtures.ErasedID, fixtures.ContactErasedExporterID)
 	id := reimport(t, env, fixtures.ErasedID, number)
 
+	// test writes: the export of the reimported Contact is the operation under test: it must list the refusals its number's hash keeps
 	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactExportsCreate(ctx, &externalapi.ContactExportInput{ID: externalapi.NewOptEntityId(testhelper.EID[externalapi.EntityId](id))}, externalapi.ContactExportsCreateParams{})
 	require.NoError(t, err)
 

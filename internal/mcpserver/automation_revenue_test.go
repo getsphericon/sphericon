@@ -19,9 +19,12 @@ import (
 func TestAnAgentReadsAnAutomationsRevenuePerRecipientWithItsBasis(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the shop's order is the conversion whose attributed revenue the test reads
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
@@ -42,12 +45,17 @@ func TestAnAgentReadsAnAutomationsRevenuePerRecipientWithItsBasis(t *testing.T) 
 func TestAnAgentReadsAWithdrawnTextOutOfAnAutomationsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the consent import is the Destination's decision whose effect on the attributed revenue the test reads
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone)
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the shop's order is the conversion whose attributed revenue the test reads
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	// test writes: the default switch withdraws the tracking of the sent messages, the transition whose revenue the test reads
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))
 
@@ -67,9 +75,12 @@ func TestAnAgentReadsAWithdrawnTextOutOfAnAutomationsRevenuePerRecipient(t *test
 func TestAnAgentReadsAStepsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "cart_abandoned")
+	// test writes: the shop's cart_abandoned event is the first step of the attribution chain whose revenue the test reads
 	env.ShopEvent(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "cart_abandoned")
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the shop's order is the conversion whose attributed revenue the test reads
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeAutomationsRead))

@@ -35,6 +35,7 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
 	}
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
+	// test writes: the Contact erasure is the operation under test: the link after it must record an unlinked opt-out
 	require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](target.ContactID)}))
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 
@@ -73,6 +74,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			assert.Equal(t, []map[string]any{want}, queued, "one job, with no address and no Contact")
 			beforeErasure(t, env)
 			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
+			// test writes: the Contact erasure is the operation under test: the accepted attribution must survive it
 			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})

@@ -10,11 +10,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -69,16 +67,12 @@ func TestTheSQLFormTracksOnlyAGrantUnderDontTrack(t *testing.T) {
 // and the consent where one is.
 func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.TrackOffID)
 
-	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
+	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.TrackOffLiamEmail)
 	require.NoError(t, err)
-	bob, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactBobEmail)
+	bob, err := m.Of(t.Context(), s, channels.Email, fixtures.TrackOffBobEmail)
 	require.NoError(t, err)
 
 	assert.Equal(t, engagementtracking.DontTrack, liam.Effective, "nothing recorded: the default")
@@ -88,18 +82,14 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 // A refusal stands whatever the Workspace's default; a grant, and nothing recorded, are no refusal.
 func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.TrackOffID)
 
-	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactAliceEmail)
+	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffAliceEmail)
 	require.NoError(t, err)
-	bob, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactBobEmail)
+	bob, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffBobEmail)
 	require.NoError(t, err)
-	liam, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
+	liam, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffLiamEmail)
 	require.NoError(t, err)
 
 	assert.True(t, alice, "denied")
@@ -115,13 +105,17 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
 	number := "+14155550851"
+	// test writes: the Contact create is a step of the erasure scenario under test
 	first, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
+	// test writes: recording the refusal is the step of the erasure scenario under test
 	_, err = c.EngagementTrackingCreate(ctx, &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelSMS, Destination: number, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
+	// test writes: the Contact erasure is the operation under test: the refusal of the number must outlive it
 	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	// test writes: the Contact made again with the number is the step the SQL form and the destination's answer are compared on
 	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.AcmeID)

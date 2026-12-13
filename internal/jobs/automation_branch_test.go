@@ -30,6 +30,7 @@ func standingOn(t *testing.T, env *testhelper.TestEnv, automationID, contactID i
 // tagContact applies the Tag to the Contact of the Workspace.
 func tagContact(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, name string) {
 	t.Helper()
+	// test writes: the Tag applied after the Branch took its path is the late change the redelivery test must survive: a fresh decision would now take another path
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(t.Context(), env.DB.Scoped(ws), contactID, name)
 	require.NoError(t, err)
 }

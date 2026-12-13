@@ -3,8 +3,12 @@ package modulewrites_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/devdb"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/tagging"
 )
 
 func TestModuleCreate(t *testing.T) {
@@ -18,4 +22,30 @@ func TestModuleCreate(t *testing.T) {
 	_ = m.Create(tags.CreateInput{Name: "a"})
 
 	_ = devdb.Create("host=localhost")
+}
+
+func TestModuleOfAnotherPackage(t *testing.T) {
+	m := &tags.Module{}
+	c := &ent.Client{}
+	m.Archive(c)    // want `^rule 10: a test writes rows through a module of another package`
+	m.Retire(c)     // want `^rule 10: a test writes rows through a module of another package`
+	tagging.Tidy(c) // want `^rule 10: a test writes rows through a module of another package`
+	m.Count(c)
+	tagging.Look(c)
+
+	// test writes: the archive is what the job reads back
+	m.Archive(c)
+}
+
+func TestAPIOfAnotherHandler(t *testing.T) {
+	c := &siteapi.Client{}
+	_ = c.SiteTagsCreate(t.Context()) // want `^rule 10: a test writes rows through an API operation another handler serves`
+	_ = c.SiteTagsList(t.Context())
+	_ = c.SiteTagsCreate(t.Context()) // test writes: the created Tag is what the job picks up
+}
+
+func TestHarnessHelper(t *testing.T) {
+	c := &ent.Client{}
+	testhelper.Seed(c) // want `^rule 10: a test writes rows through a helper of the test harness`
+	testhelper.Read(c)
 }

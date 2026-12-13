@@ -64,19 +64,18 @@ func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
 	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }
 
-// Send now asks the share outside the Sending window without a time: it is now. Lacuna's texters
+// Send now asks the share outside the Sending window without a time: it is now. Windowed's texters
 // have Boston numbers and its window closes at 20:00; at 21:00 in New York all four wait.
 func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	newYork, err := time.LoadLocation("America/New_York")
 	require.NoError(t, err)
 	clock := testhelper.NewClock(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 
-	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:   siteapi.BroadcastChannelSMS,
-	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)

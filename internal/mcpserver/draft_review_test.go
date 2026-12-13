@@ -95,6 +95,7 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 		Type: siteapi.RuleActionTypeHTTP, AutomationId: siteapi.NilEntityId{Null: true}, Body: "{}",
 		URL: "https://crm.shopfront.io/hooks/contacts?token=s3cret", Headers: []siteapi.SiteRuleHttpHeaderInput{},
 	}}
+	// test writes: the Rule draft with an added http Action is the write whose agent read the test checks
 	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))

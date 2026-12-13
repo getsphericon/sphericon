@@ -3035,3 +3035,32 @@
   workspace_id: 922101
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackErasure: the Telegram bot Lia's chat is Bound on.
+- id: 995010 # fixture: IntegrationTrackErasureBot
+  revision: 1
+  ingest_key: omik_test_integrationtrackerasure995010
+  name: Track erasure bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure00000000\",\"bot_id\":995010,\"username\":\"track_erasure_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-track-erasure-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcThrottle's Integration whose Provider limit is spent (ProviderLimiterBcThrottleSpent): the one BroadcastBcThrottleSpent sends through, so the default Integration keeps its capacity for the tests of BcThrottle's drafts.
+- id: 995060 # fixture: IntegrationBcThrottleSpent
+  revision: 1
+  ingest_key: omik_test_integrationbcthrottlespent
+  name: BcThrottle spent SMTP
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.bcthrottle.test\",\"fromName\":\"BcThrottle\"}" }}'
+  enabled: true
+  is_default: false
+  max_per_second: 1
+  workspace_id: 920200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

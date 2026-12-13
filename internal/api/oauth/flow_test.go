@@ -37,6 +37,7 @@ func consent(t *testing.T, env *testhelper.TestEnv, in siteapi.SiteOAuthDecision
 // consentAs plays the signed-in User email answering the consent screen.
 func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.SiteOAuthDecisionInput) *url.URL {
 	t.Helper()
+	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	decision, err := env.SiteActor(t, email).SiteOAuthDecide(t.Context(), &in)
 	require.NoError(t, err)
 	u, err := url.Parse(decision.RedirectUrl)
@@ -124,6 +125,7 @@ func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	in := approval("", false)
 	in.WorkspaceId = testhelper.EID[siteapi.EntityId](999999)
 
+	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(t.Context(), &in)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -133,6 +135,7 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 	admin := fixtures.AdminAliceEmail
 	in := approval("contacts:write", false)
 
+	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 	_, err := env.SiteActor(t, admin).SiteOAuthDecide(t.Context(), &in)
 
 	require.NoError(t, err)
@@ -377,6 +380,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 			}
 			q := consentURL.Query()
 
+			// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
 			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(ctx, &siteapi.SiteOAuthDecisionInput{
 				ClientId:      q.Get("client_id"),
 				RedirectUri:   q.Get("redirect_uri"),

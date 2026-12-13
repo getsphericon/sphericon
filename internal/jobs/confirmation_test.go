@@ -27,6 +27,7 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 	sender := &refusingSender{err: validation.Refuse("test: refused", i18n.ErrorsNameEmpty)}
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
+	// test writes: delivering the Confirmation request to a refusing sender is the operation under test: the email must fail on the attempt that ends its job
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
@@ -45,6 +46,7 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused)}
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
+	// test writes: delivering the Confirmation request to a provider refusing the account is the operation under test: the job waits on the hold and the message is not failed
 	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})

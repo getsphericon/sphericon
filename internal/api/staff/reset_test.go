@@ -16,6 +16,7 @@ import (
 func TestAResetTOTPForcesReenrolmentAtNextLogin(t *testing.T) {
 	h := newHarness(t)
 
+	// test writes: resetting the TOTP is the operation under test
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), " "+fixtures.StaffEnrolledEmail+" "))
 
 	res := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
@@ -31,6 +32,7 @@ func TestAResetTOTPRefusesTheOldAuthenticator(t *testing.T) {
 	h := newHarness(t)
 	old := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword).Challenge
 
+	// test writes: resetting the TOTP is the operation under test
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
 
 	stale := h.rawSecondStep(t, old, h.code(t, fixtures.StaffEnrolledTotpSecret))
@@ -43,6 +45,7 @@ func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 
+	// test writes: resetting the TOTP is the operation under test
 	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), fixtures.StaffEnrolledEmail))
 
 	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
@@ -51,6 +54,7 @@ func TestAResetTOTPEndsTheStaffMembersSessions(t *testing.T) {
 func TestResettingAnUnknownStaffIsRefused(t *testing.T) {
 	h := newHarness(t)
 
+	// test writes: resetting the TOTP is the operation under test
 	require.ErrorIs(t, testhelper.Module[*staffmembers.Module](h.env).ResetTOTP(t.Context(), "nobody@sphericon.test"), staffmembers.ErrNotFound)
 }
 

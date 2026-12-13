@@ -9,7 +9,6 @@ import (
 
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -58,9 +57,11 @@ func TestARefusedInputAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead), capture(&ext))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := siteClient.SiteTokensCreate(t.Context(), &siteapi.SiteCreateTokenInput{Name: "   ", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = extClient.AuthTokensCreate(t.Context(), &externalapi.CreateApiTokenInput{Name: "   ", Scopes: []externalapi.ApiTokenScope{externalapi.ApiTokenScopeContactsRead}}, externalapi.AuthTokensCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
@@ -77,8 +78,10 @@ func TestARemovalOfARowInUseAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	err := siteClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	// test writes: the refused request is the call whose refusal message the test checks
 	err = extClient.TagsDelete(t.Context(), externalapi.TagsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.TagVipID)})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
@@ -97,6 +100,7 @@ func TestAWorkspaceTheCallerCannotReachAnswers404AlikeOnEveryOperation(t *testin
 	unknownClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&unknown))
 	foreignClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&foreign))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	err := unknownClient.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999), ID: testhelper.EID[siteapi.EntityId](fixtures.TagVipID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = foreignClient.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
@@ -117,6 +121,7 @@ func TestARoleWithoutThePermissionAnswers403WithItsCode(t *testing.T) {
 	var got answer
 	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, capture(&got))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := member.SiteTokensCreate(t.Context(), &siteapi.SiteCreateTokenInput{Name: "script", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
 		siteapi.SiteTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -190,10 +195,12 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 				in := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 					in.Name = "x"
 				})
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := c.SiteEmailBroadcastsUpdate(ctx, in, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: ws, ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentID)})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := testhelper.UpdateEmailBroadcast(ctx, c, &externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName("x")},
 					externalapi.BroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(1)), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastSentID)})
 				return err
@@ -204,11 +211,13 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "refused with a detail",
 			site: func(ctx context.Context, c *siteapi.Client) error {
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"a"}, Actions: hooks},
 					siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: hooksExt}, externalapi.RulesCreateParams{})
 				return err
 			},
@@ -218,11 +227,13 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "refused on a field",
 			site: func(ctx context.Context, c *siteapi.Client) error {
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not-a-url"},
 					siteapi.SiteWebhooksCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
+				// test writes: the refused request is the call whose refusal message the test checks
 				_, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
 				return err
 			},
@@ -250,15 +261,19 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 }
 
 func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
-	k := newKindSurfaces(t)
+	// Globex keeps its Test inbox (a fixture), so a second one is the conflict.
+	env := testhelper.Setup(t)
+	k := kindSurfaces{siteAnswer: &answer{}, extAnswer: &answer{}}
+	k.site = env.SiteActorVia(t, fixtures.OwnerJaneEmail, capture(k.siteAnswer))
+	k.ext = env.ExternalVia(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeIntegrationsWrite), capture(k.extAnswer))
 	inbox := siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteCreateIntegrationConfigInputSum(
 		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Kept inbox"), Config: inbox}, params)
-	require.NoError(t, err)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)}
 
-	_, err = k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
+	// test writes: the refused request is the call whose refusal message the test checks
+	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.CreateIntegrationConfigInput{
 		OneOf: externalapi.NewInboxConfigInputCreateIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
 	}}, externalapi.IntegrationsCreateParams{})
@@ -276,9 +291,11 @@ func TestContentThatCannotRenderAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
 	broken := testhelper.ParagraphBlocks("{% if %}")
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Doc: testhelper.SiteBlocks(t, broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, broken)}, externalapi.TemplatesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
@@ -293,9 +310,11 @@ func TestContentThatCannotRenderAnswers400AlikeOnBothSurfaces(t *testing.T) {
 func TestABlankWorkspaceNameIsRefusedOnItsField(t *testing.T) {
 	k := newKindSurfaces(t)
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := k.site.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "   "})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	created := *k.siteAnswer
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = k.site.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "   "},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -316,9 +335,11 @@ func TestAConflictOnAFieldAnswers409UnderTheFieldAlikeOnBothSurfaces(t *testing.
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture(&site))
 	extClient := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite), capture(&ext))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := siteClient.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(fixtures.ContactAliceEmail)},
 		siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = extClient.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
@@ -338,9 +359,11 @@ func TestAHeldTestSendAnswers400AlikeOnBothSurfaces(t *testing.T) {
 	extClient := env.ExternalVia(t, env.ScopedBearerFor(t, fixtures.FrozenID,
 		apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite), capture(&ext))
 
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	// test writes: the refused request is the call whose refusal message the test checks
 	_, err = testhelper.TestSendEmailBroadcast(t.Context(), extClient, &externalapi.TestSendEmailBroadcastInput{Email: fixtures.FrozenOwnerEmail},
 		externalapi.BroadcastsTestSendParams{ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastFrozenDraftID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

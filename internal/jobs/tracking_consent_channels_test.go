@@ -30,6 +30,7 @@ import (
 func lacunaTracking(t *testing.T, env *testhelper.TestEnv, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
+	// test writes: the Destination's observation of tracking through /api is what each caller asserts: a refusal keeps the next message's links as written, and one after the send must stop its click recording
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{Channel: channel, Destination: destination, State: state}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
 }
@@ -72,6 +73,7 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 
+	// test writes: the send to a number that refused tracking is the operation under test: its links must go out as written with the opt-out link kept
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 
 	require.NoError(t, sendErr)
@@ -90,6 +92,7 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateGranted)
 
+	// test writes: the send of the untracked draft is the operation under test: it must go out as written whatever the consent
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsUntrackedID)
 
 	require.NoError(t, sendErr)
@@ -104,6 +107,7 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the send gives Bea the short link whose click the refusal afterwards must stop recording
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
@@ -126,8 +130,10 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
 
+	// test writes: the send to the chat that refused is the operation under test: its text links and buttons must stay as written
 	clicksErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, clicksErr)
+	// test writes: the send of the rich draft to the same chats is the operation under test: the chat that did not refuse gets short tracked links
 	richErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramRichID)
 	require.NoError(t, richErr)
 
@@ -151,6 +157,7 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 func TestARefusalAfterATelegramMessageWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
+	// test writes: the send gives the chat the short link whose click the refusal afterwards must stop recording
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	text, buttons := shortPaths(t, env, benChat)

@@ -29,6 +29,7 @@ func sendLacunaOffer(t *testing.T, env *testhelper.TestEnv) (before, after time.
 	t.Helper()
 	env.LacunaTwilio(t)
 	before = time.Now()
+	// test writes: the Broadcast's send is the step that places the texts the revenue per recipient is read over
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
 	require.NoError(t, err)
 	after = time.Now()
@@ -61,6 +62,7 @@ func shopOrder(id, total, currency string) map[string]string {
 func refuseLacunaTracking(t *testing.T, env *testhelper.TestEnv, phone string) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
+	// test writes: the engagement tracking recorded over the API is the refusal whose texts must count on neither side
 	_, err := c.EngagementTrackingCreate(t.Context(), &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})
@@ -74,6 +76,7 @@ func TestABroadcastsRevenuePerRecipientIsItsRevenueOverItsTrackedMessages(t *tes
 	env := testhelper.Setup(t)
 	before, after := sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
@@ -93,10 +96,13 @@ func TestARefundLowersTheRevenuePerRecipientAndAnotherCurrencyCountsInNoSide(t *
 	env := testhelper.Setup(t)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "EUR"))
 
+	// test writes: the refund reported through the shop path is what lowers the figure
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Refunded", shopOrder("B-1", "5.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
@@ -113,6 +119,7 @@ func TestAnUntrackedOrWithdrawnMessageCountsOnNeitherSide(t *testing.T) {
 	refuseLacunaTracking(t, env, fixtures.ContactLacunaCydPhone)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	credited := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 
@@ -144,7 +151,9 @@ func TestWithoutAReportingCurrencyARevenuePerRecipientHasNoValue(t *testing.T) {
 func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("U-1", "20.00", "USD"))
+	// test writes: the send of the untracked Broadcast is the step the figure is read over
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsUntrackedID)
 	require.NoError(t, err)
 
@@ -162,13 +171,17 @@ func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testin
 // two texts, while the Broadcast's revenue keeps her Order.
 func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
@@ -184,16 +197,21 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 // a withdrawn text earns no credit: the figure reads as it did after the withdrawal.
 func TestAWithdrawnTextsClickCreditsNoLaterOrder(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: the tracking grant is the consent whose withdrawal the test checks
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	// test writes: the default turned off is the withdrawal under test
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
 
+	// test writes: the order reported through the shop path is the revenue the figure counts
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)

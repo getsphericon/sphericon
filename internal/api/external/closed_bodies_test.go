@@ -42,6 +42,7 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			before, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 			require.NoError(t, err)
 
+			// test writes: the create over /api is the operation under test: the closed body is refused
 			_, err = testhelper.CreateEmailBroadcast(ctx, edited, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
@@ -98,6 +99,7 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 			CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"favourite_colour": []byte(`"teal"`)}),
 		}},
 	}, externalapi.ContactsBatchUpsertParams{})
+	// test writes: the call over /api is the operation under test: the closed body is refused
 	eventErr := testhelper.RecordEvents(ctx, events, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{{
 			SubjectId:  "s-1",

@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -55,6 +54,7 @@ func (c consentConditions) everyone() []int64 {
 // record records an observation of destination on channel through the consent module.
 func (c consentConditions) record(channel channels.Channel, destination string, state engagementtracking.State) {
 	c.t.Helper()
+	// test writes: recording the consent is the step the conditions under test are evaluated against
 	_, err := testhelper.Module[*engagementtracking.Module](c.env).Record(context.Background(), c.env.DB.Scoped(c.ws), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Imported,
 	})
@@ -90,19 +90,13 @@ func TestAnEmailTrackingConsentConditionReadsTheContactsAddress(t *testing.T) {
 // Contact whose email is not tracked by the default alone is not set.
 func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.Email, fixtures.ContactAliceEmail, engagementtracking.Denied)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	ws, err := acme.Workspace(t.Context())
-	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, new(ws.Revision), engagementtracking.DontTrack)
-	require.NoError(t, err)
+	c := consentConditions{t: t, env: env, ws: fixtures.TrackOffID}
 
 	denied := c.matching(tracking("email", text("eq", "denied")))
 	notSet := c.matching(tracking("email", presence("notSet")))
 
-	assert.Equal(t, []int64{fixtures.ContactAliceID}, denied)
-	assert.Contains(t, notSet, int64(fixtures.ContactBobID))
+	assert.Equal(t, []int64{fixtures.TrackOffAliceID}, denied)
+	assert.Contains(t, notSet, int64(fixtures.TrackOffLiamID))
 }
 
 // SMS reads the consent of the Contact's phone, as it was typed in any form of the number.

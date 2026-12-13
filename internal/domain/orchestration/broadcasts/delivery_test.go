@@ -323,18 +323,10 @@ func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
 
 // A recipient that finds the Provider limit spent is deferred: it stays pending, sleeps until a
 // token is due and puts no hold on the Broadcast. On a clock that stands still, so no token
-// refills between the sends. Throttle's default Integration is limited to 1 per second.
+// refills between the sends. Throttle's spent Integration is limited to 1 per second and its bucket is spent in the fixtures
+// (IntegrationBcThrottleSpent, ProviderLimiterBcThrottleSpent, as three Transactional sends leave it at fixedNow).
 func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
-	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
-	// Transactional traffic spends the Integration's capacity and is itself never slowed.
-	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
-			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
-			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
-		})
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSpentID)
 	second := d.recipient(fixtures.ContactBcThrottleAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, second)
@@ -353,15 +345,7 @@ func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 // A deferred recipient that is decided waits no more: its release moment and its cause are cleared.
 func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	clock := testhelper.NewClock(fixedNow)
-	d := newDeliveryOf(t, clock.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
-	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
-			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
-			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
-		})
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
+	d := newDeliveryOf(t, clock.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSpentID)
 	id := d.recipient(fixtures.ContactBcThrottleAliceID)
 	var deferred *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, id), &deferred)
@@ -381,15 +365,6 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 // token refills between the sends.
 func TestDeferralFollowsTheBroadcastsOwnIntegration(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelaySlow1ID)
-	slow := int64(fixtures.IntegrationBcRelaySlow1ID)
-	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
-			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
-			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"}, IntegrationID: &slow,
-		})
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
 	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, id)

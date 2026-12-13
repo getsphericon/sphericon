@@ -39,6 +39,7 @@ func (s shop) at(at time.Time, action string, props map[string]string) {
 func (s shop) backfill(in externalapi.EventInput) {
 	s.t.Helper()
 	// A Backfill takes any age, so a test does not depend on the time of day it runs at.
+	// test writes: the backfilled event is the revenue movement the test asserts
 	got, err := s.api.EventsCreate(s.t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(s.t, err)
 	require.Equal(s.t, []externalapi.EventResult{{Index: 0, Status: externalapi.EventResultStatusAccepted, Error: externalapi.NilProblemDetails{Null: true}}}, got.Results)
@@ -110,6 +111,7 @@ func TestARefundSubtractsItsTotalOnItsOwnDayAndTwoRefundsAreTwoEvents(t *testing
 func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
 	_, s := setupShopfront(t)
 
+	// test writes: the event recorded over the external API is the refusal under test
 	err := testhelper.RecordEvents(t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		orderInput("alice", "Order Refunded", orderProps("A-1", "1.00", "refund_id", `{"a":1}`)),
 	}})

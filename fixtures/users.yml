@@ -1196,3 +1196,49 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# WindowedOwnerWendy's Owner
+- id: 992000 # fixture: WindowedOwnerWendy
+  name: Wendy
+  email: wendy@windowed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# TestSendFrozenOwnerFran's Owner
+- id: 992010 # fixture: TestSendFrozenOwnerFran
+  name: Fran
+  email: fran@testsendfrozen.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# AuditProbeOwnerPia's Owner
+- id: 992020 # fixture: AuditProbeOwnerPia
+  name: Pia
+  email: pia@auditprobe.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JcImportTen, JcImportBig: the Owner who runs their imports (contact_import_sweep_test.go in
+# internal/jobs).
+- id: 991010 # fixture: JcImportOwner
+  name: Jc import owner
+  email: owner@jcimport.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# InvitedOscar: the Verified User, with no membership, that its member Invitation names
+# (users verification_test.go); not Oscar, whose pending Invitations other tests list.
+- id: 995041 # fixture: InvitedVera
+  name: Vera
+  email: vera@invited.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

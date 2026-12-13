@@ -24,6 +24,7 @@ type Made[R any] struct {
 // CreateEmailBroadcast creates a draft email Broadcast.
 func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateEmailBroadcastInput) (*Made[externalapi.EmailBroadcastResource], error) {
 	in.Channel = externalapi.CreateEmailBroadcastInputChannelEmail
+	// test writes: the helper is the Broadcast create call whose response callers assert
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateEmailBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -34,6 +35,7 @@ func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 // CreateSMSBroadcast creates a draft SMS Broadcast.
 func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateSmsBroadcastInput) (*Made[externalapi.SmsBroadcastResource], error) {
 	in.Channel = externalapi.CreateSmsBroadcastInputChannelSMS
+	// test writes: the helper is the Broadcast create call whose response callers assert
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateSmsBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -44,6 +46,7 @@ func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *external
 // CreateTelegramBroadcast creates a draft Telegram Broadcast.
 func CreateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateTelegramBroadcastInput) (*Made[externalapi.TelegramBroadcastResource], error) {
 	in.Channel = externalapi.CreateTelegramBroadcastInputChannelTelegram
+	// test writes: the helper is the Broadcast create call whose response callers assert
 	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{OneOf: externalapi.NewCreateTelegramBroadcastInputCreateBroadcastInputSum(*in)}, externalapi.BroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -90,6 +93,7 @@ func GetTelegramBroadcast(ctx context.Context, c *externalapi.Client, params ext
 // UpdateEmailBroadcast patches an email Broadcast on the Revision params names in IfMatch.
 func UpdateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateEmailBroadcastInput, params externalapi.BroadcastsUpdateParams) (*externalapi.EmailBroadcastResource, error) {
 	in.Channel = externalapi.UpdateEmailBroadcastInputChannelEmail
+	// test writes: the helper is the Broadcast update call whose response callers assert
 	res, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{OneOf: externalapi.NewUpdateEmailBroadcastInputUpdateBroadcastInputSum(*in)}, params)
 	if err != nil {
 		return nil, err
@@ -100,6 +104,7 @@ func UpdateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 // UpdateSMSBroadcast patches an SMS Broadcast on the Revision params names in IfMatch.
 func UpdateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateSmsBroadcastInput, params externalapi.BroadcastsUpdateParams) (*externalapi.SmsBroadcastResource, error) {
 	in.Channel = externalapi.UpdateSmsBroadcastInputChannelSMS
+	// test writes: the helper is the Broadcast update call whose response callers assert
 	res, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{OneOf: externalapi.NewUpdateSmsBroadcastInputUpdateBroadcastInputSum(*in)}, params)
 	if err != nil {
 		return nil, err
@@ -110,6 +115,7 @@ func UpdateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *external
 // UpdateTelegramBroadcast patches a Telegram Broadcast on the Revision params names in IfMatch.
 func UpdateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateTelegramBroadcastInput, params externalapi.BroadcastsUpdateParams) (*externalapi.TelegramBroadcastResource, error) {
 	in.Channel = externalapi.UpdateTelegramBroadcastInputChannelTelegram
+	// test writes: the helper is the Broadcast update call whose response callers assert
 	res, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{OneOf: externalapi.NewUpdateTelegramBroadcastInputUpdateBroadcastInputSum(*in)}, params)
 	if err != nil {
 		return nil, err
@@ -120,6 +126,7 @@ func UpdateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *ext
 // TestSendEmailBroadcast sends the Test send of an email Broadcast.
 func TestSendEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.TestSendEmailBroadcastInput, params externalapi.BroadcastsTestSendParams) (*externalapi.TestSendEmailBroadcastResult, error) {
 	in.Channel = externalapi.TestSendEmailBroadcastInputChannelEmail
+	// test writes: the helper is the Broadcast Test send call whose result callers assert
 	res, err := c.BroadcastsTestSend(ctx, &externalapi.TestSendBroadcastInput{OneOf: externalapi.NewTestSendEmailBroadcastInputTestSendBroadcastInputSum(*in)}, params)
 	if err != nil {
 		return nil, err
@@ -134,6 +141,7 @@ func TestSendEmailBroadcast(ctx context.Context, c *externalapi.Client, in *exte
 // TestSendSMSBroadcast sends the Test send of an SMS Broadcast.
 func TestSendSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.TestSendSmsBroadcastInput, params externalapi.BroadcastsTestSendParams) error {
 	in.Channel = externalapi.TestSendSmsBroadcastInputChannelSMS
+	// test writes: the helper is the Broadcast Test send call whose result callers assert
 	_, err := c.BroadcastsTestSend(ctx, &externalapi.TestSendBroadcastInput{OneOf: externalapi.NewTestSendSmsBroadcastInputTestSendBroadcastInputSum(*in)}, params)
 	return err
 }

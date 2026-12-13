@@ -72,6 +72,7 @@ func (s shop) completed(id, total, currency string) {
 
 func (s shop) send(in externalapi.EventInput) {
 	s.t.Helper()
+	// test writes: the event recorded over the external API is the order the revenue tests assert
 	err := testhelper.RecordEvents(s.t.Context(), s.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	require.NoError(s.t, err)
 }
@@ -207,6 +208,7 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	linked := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("A-1")).OnlyX(t.Context())
 	require.NotNil(t, linked.ContactID)
 
+	// test writes: the erasure is the operation under test: the orders are unlinked and the amounts stay
 	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 
@@ -236,6 +238,7 @@ func backfillCompleted(t *testing.T, env *testhelper.TestEnv, old externalapi.Ti
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"H-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(old)
 
+	// test writes: the backfill load is the operation under test or the order the test starts the scenario with
 	_, err := newShopfront(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
@@ -267,6 +270,7 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 		in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"` + orderID + `"`, "total": `30.00`, "currency": `"USD"`})
 		in.OccurredAt = occurred
 		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(clientEventID))
+		// test writes: the backfill load is the operation under test or the order the test starts the scenario with
 		batch, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
 		require.Equal(t, externalapi.EventResultStatusAccepted, batch.Results[0].Status, batch.Results[0].Error.Value.Detail.Or(""))
@@ -287,6 +291,7 @@ func TestALiveOrderEventOlderThanTheLiveWindowIsRefusedNamingBackfill(t *testing
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"S-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().AddDate(0, 0, -40)))
 
+	// test writes: the live event is the operation under test: it is refused naming backfill
 	res, err := newShopfront(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	batch := res
@@ -323,6 +328,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 	refund.ClientEventId = externalapi.NewOptNilClientEventId("shopper-personal-event")
 	s.send(refund)
 
+	// test writes: the erasure is the operation under test: the orders are unlinked and the amounts stay
 	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(buyer)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 	// A waiting financial job survives erasure. Its identifiers are opaque and its fields

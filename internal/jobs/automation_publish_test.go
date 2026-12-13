@@ -36,6 +36,7 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 	t.Helper()
 	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID)})
 	require.NoError(t, err)
+	// test writes: the draft edit through /api is the operation under test: it changes the trigger, steps and Integration, and the test asserts Enrollments keep running the live version
 	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("job_hijacked")),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
@@ -56,6 +57,7 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 	ctx := t.Context()
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
+	// test writes: the trigger Event is the entry under test: the old trigger still enrolls Alice on the live version after the draft edit and the new one does not
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactAliceID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the draft's Trigger enrolls nobody")
@@ -81,9 +83,11 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	editGreeting(t, env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
+	// test writes: publishing with automations:publish is the operation under test: the next Enrollment must follow the new version while the in-flight one stays on its own
 	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID))))})
 	require.NoError(t, err)
 
+	// test writes: the new trigger Event after the publish is the entry under test: Bob enrolls on the new version
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactBobID, Event: automations.Event{Action: "job_hijacked", OccurredAt: time.Now()}}))
 	enrollmentOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactBobID, "the published Trigger enrolls")
 

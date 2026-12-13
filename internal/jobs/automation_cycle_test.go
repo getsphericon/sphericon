@@ -30,6 +30,7 @@ import (
 // tagIn applies the Tag to the Contact of the fixture Workspace ws in ctx, as a request would.
 func tagIn(ctx context.Context, t *testing.T, env *testhelper.TestEnv, ws, contactID int64, name string) {
 	t.Helper()
+	// test writes: the Tag application is the trigger of the chain each caller asserts: its contact.tagged Event enrolls the Automation whose cycle skip the test reads
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(ws), contactID, name)
 	require.NoError(t, err)
 }
@@ -152,6 +153,7 @@ func TestAClickOnTheAutomationsOwnEmailIsBoundedByTheEntryChecks(t *testing.T) {
 	publishIn(t.Context(), t, env, click(time.Now().Add(-time.Hour)))
 	env.PerformEnqueuedJobs(t)
 	whileActive := skipsOf(t, env, fixtures.JcClickID, onClick, fixtures.ContactJcClickUmaID)
+	// test writes: exiting Uma's Enrollment is the step between the two clicks: the test asserts the first click skips as active_enrollment and the later one, after the exit, as once
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickID), onClick, fixtures.ContactJcClickUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))

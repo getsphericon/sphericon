@@ -81,6 +81,7 @@ func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
 	root := automationstep.Root(split)
 	_, err := m.Update(ctx, acme, auto, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, auto)), Steps: &root})
 	require.NoError(t, err)
+	// test writes: publishing version 2 with the 97/3 weights and the same path ids is the operation under test: the report must sum a kept path's figures over both versions
 	_, err = m.Publish(ctx, acme, auto, testhelper.AutomationRevisionIn(ctx, t, acme, auto))
 	require.NoError(t, err)
 

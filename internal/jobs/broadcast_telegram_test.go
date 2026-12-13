@@ -81,6 +81,7 @@ func TestATelegramBroadcastFreezesOnlyBoundContactsAndSendsOncePerBinding(t *tes
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
 
+	// test writes: the send is the operation under test: it must freeze only the bound Contacts and send once per Binding
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
@@ -137,8 +138,10 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.PacerID)
 
+	// test writes: planning is the operation under test: it must freeze Ben, Eve and Fay, each bound in one chat
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)
+	// test writes: pacing is the operation under test: the test asserts the times it assigns at the lowered provider limit
 	times, err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 
@@ -162,10 +165,12 @@ func TestATelegramBroadcastPaceReservesOneStepPerChatOfARecipient(t *testing.T) 
 	del := testhelper.Module[*broadcasts.Delivery](env)
 	s := env.DB.Scoped(fixtures.PacerID)
 
+	// test writes: planning is the operation under test: it must freeze the Contacts with their chats, Tia having two
 	ids, err := del.Plan(ctx, s, id)
 	require.NoError(t, err)
 	frozen := recipientContacts(t, env, ids)
 	require.ElementsMatch(t, []int64{fixtures.ContactPacerTiaID, fixtures.ContactPacerBenID, fixtures.ContactPacerEveID, fixtures.ContactPacerFayID}, frozen)
+	// test writes: pacing is the operation under test: the test asserts a Contact with two chats takes two steps and the bucket never goes negative
 	times, err := del.Pace(ctx, s, id, ids)
 	require.NoError(t, err)
 
@@ -195,6 +200,7 @@ func TestATelegramBroadcastToASegmentFreezesOnlyItsBoundContacts(t *testing.T) {
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
 
+	// test writes: the send to the Segment is the operation under test: it must freeze only the Contacts bound on the bot
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
@@ -230,8 +236,10 @@ func TestATelegramBroadcastSendsItsImageButtonsAndUnsubscribeButton(t *testing.T
 	id := int64(fixtures.BroadcastLacunaTelegramRichID)
 	textOnly := int64(fixtures.BroadcastLacunaTelegramNoPreviewID)
 
+	// test writes: the send of the rich draft is the operation under test: the test asserts the photo, its caption, the link buttons and the preview option
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
+	// test writes: the send of the text-only draft is the operation under test: the test asserts it sends no photo and keeps the preview option
 	err = env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), textOnly)
 	require.NoError(t, err)
 
@@ -258,6 +266,7 @@ func TestATelegramBroadcastCaptionOverTheCaptionLimitFailsThatMessage(t *testing
 	env.Telegram.AddBotToken(fixtures.IntegrationPacerFreeTelegramID, "pacer_free_fixture_bot", "910302:AAfixturetokenpacerfree000000000000")
 	id := int64(fixtures.BroadcastPacerFreeLongCaptionID)
 
+	// test writes: the send of the long-caption draft is the operation under test: a caption over 1024 once rendered must fail that message alone
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
@@ -274,6 +283,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	ctx := t.Context()
 	env.LacunaTelegram(t)
 	id := int64(fixtures.BroadcastLacunaTelegramUnsubscribeID)
+	// test writes: the send is the operation under test: its text must carry the unsubscribe link the next step follows
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 	textChats := chatsSentTo(env)
@@ -284,6 +294,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	require.Regexp(t, unsubscribeLink, text, "the text carries the unsubscribe link")
 	token := unsubscribeLink.FindStringSubmatch(text)[1]
 
+	// test writes: following the link in the sent text is the operation under test: it must opt the chat out of broadcasts on Telegram only
 	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(t, err)
 

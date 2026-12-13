@@ -120,3 +120,37 @@
   workspace_id: 922010
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# TrackOff: Alice refused tracking and Bob granted it; Liam recorded nothing (engagementtracking and condition tests of the dont_track default).
+- id: 995000
+  channel: email
+  destination: alice@trackoff.example
+  state: denied
+  provenance: manual
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995001
+  channel: email
+  destination: bob@trackoff.example
+  state: granted
+  provenance: manual
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: Tess's phone refused tracking and Lia's chat granted it (contacterasure tracking_test.go).
+- id: 995010
+  channel: sms
+  destination: '+14155559950'
+  state: denied
+  provenance: manual
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995011
+  channel: telegram
+  destination: '995010'
+  state: granted
+  provenance: manual
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

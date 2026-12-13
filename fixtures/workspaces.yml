@@ -3162,3 +3162,132 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JcImportTen: a Workspace whose Owner's import of ten addresses is running, mapped to the email key and with no job queued for it (its
+# process died with the job), and an upload of the hour that never ran: the CSV import sweep tests of internal/jobs
+# (contact_import_sweep_test.go) start from it.
+- id: 991000 # fixture: JcImportTen
+  revision: 1
+  name: Jc import ten
+  collect_key: omck_test_jcimportten_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcImportBig: a Workspace whose Owner's import of 1500 addresses is running, mapped to the email key and with no job queued for it:
+# the sweep test of internal/jobs that resumes a run over several batches (contact_import_sweep_test.go) starts from it.
+- id: 991001 # fixture: JcImportBig
+  revision: 1
+  name: Jc import big
+  collect_key: omck_test_jcimportbig_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Windowed: an SMS Sending window of 8:00 to 20:00 and four Boston texters with a Confirmation, for the outside-window questions of the Site API (broadcasts_outside_window_test.go, broadcasts_schedule_local_test.go).
+- id: 992000 # fixture: Windowed
+  revision: 1
+  name: Windowed
+  collect_key: omck_test_windowed_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TestSendFrozen: a Workspace suspended by the system three days ago, with a draft email Broadcast, for the test send a suspended Workspace refuses (broadcasts_testsend_test.go).
+- id: 992010 # fixture: TestSendFrozen
+  revision: 1
+  name: TestSendFrozen
+  collect_key: omck_test_testsendfrozen_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: abuse
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# AuditProbe: one audit entry, a suspension by the Staff member 4242, for the test that a Staff id cannot be probed through the audit filters (audit_explicit_test.go).
+- id: 992020 # fixture: AuditProbe
+  revision: 1
+  name: AuditProbe
+  collect_key: omck_test_auditprobe_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# VisitorNamespaces: a Workspace whose RudderStack Event source and tracker hold anonymous Visitors, one anonymousId in both namespaces, each with an Event, plus an Event of no Visitor: TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform (internal/api/external contacts_erase_namespace_test.go), TestExportEventsNamesTheNamespaceOfTheVisitor (export_streams_test.go) and TestExportErasuresNamesTheNamespaceOfAnErasedVisitor (export_erasures_test.go).
+- id: 993000 # fixture: VisitorNamespaces
+  revision: 1
+  name: Visitor namespaces
+  collect_key: omck_test_visitornamespaces_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackOff: a Workspace whose Engagement tracking default is dont_track (ADR 0120). Alice refused tracking, Bob granted it, Liam recorded nothing; Nina and Noel have no email address. Read by the engagement tracking tests of internal/domain/contacts/engagementtracking and condition.
+- id: 995000 # fixture: TrackOff
+  revision: 1
+  name: Track off
+  collect_key: omck_test_trackoff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: a Workspace whose Contact Tess has a phone that refused tracking and whose Contact Lia is Bound to a Telegram chat that granted it: what an Erasure keeps and drops of them (internal/usecase/contacterasure tracking_test.go).
+- id: 995010 # fixture: TrackErasure
+  revision: 1
+  name: Track erasure
+  collect_key: omck_test_trackerasure_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ImportedConsent: a Workspace whose Contact Ann has an imported email Confirmation and Tess an imported SMS Confirmation, both given on 2026-03-01 09:30 UTC, and whose Cora has a confirmed phone (internal/domain/contacts/channelstop email_test.go).
+- id: 995020 # fixture: ImportedConsent
+  revision: 1
+  name: Imported consent
+  collect_key: omck_test_importedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: a Workspace whose consent facts carry the time the person acted, not the time their row was written (ADR 0154): Olga stopped Broadcasts on 2025-06-01 12:00 UTC, Conrad confirmed on 2025-03-01 09:30 UTC (email and sms), Ula stopped one Automation and then everything (internal/domain/contacts/eligibility states_test.go).
+- id: 995030 # fixture: TimedConsent
+  revision: 1
+  name: Timed consent
+  collect_key: omck_test_timedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InvitedOscar: a Workspace that holds a pending member Invitation of Oscar (internal/domain/identity/users verification_test.go), kept off Acme so Acme's invitations stay as they are.
+- id: 995040 # fixture: InvitedOscar
+  revision: 1
+  name: Invited Oscar
+  collect_key: omck_test_invitedoscar_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -21,12 +21,14 @@ import (
 
 func (h *harness) trySetSendCap(t *testing.T, c *staffeeapi.Client, id int64, perDay int32) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the Send cap change is the operation under test of the callers
 	return c.StaffWorkspacesSetSendCap(t.Context(), &staffeeapi.StaffSendCapInput{PerDay: staffeeapi.MaxPerDay(perDay)},
 		staffeeapi.StaffWorkspacesSetSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryClearSendCap(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the Send cap clearing is the operation under test of the callers
 	return c.StaffWorkspacesClearSendCap(t.Context(), staffeeapi.StaffWorkspacesClearSendCapParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 

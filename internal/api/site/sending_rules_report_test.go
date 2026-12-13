@@ -50,6 +50,7 @@ func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.LacunaTwilio(t)
+	// test writes: the Broadcast's send is the step that makes the sends the report's figures count
 	sent := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsGreetingID)
 	require.NoError(t, sent)
 

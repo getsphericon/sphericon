@@ -139,6 +139,7 @@ const support = "support@sphericon.test"
 func TestASuspensionTellsTheOwners(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.SupportEmail = support }))
 
+	// test writes: the suspension is the operation under test: it must tell the Owners
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate above 0.3%"})
 	require.NoError(t, err)
 
@@ -160,6 +161,7 @@ func TestASuspensionNamesStaffForStaffAndCLI(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
+			// test writes: the suspension is the operation under test: it must name Staff or the CLI
 			_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: by, Reason: "abuse report"})
 			require.NoError(t, err)
 
@@ -200,8 +202,10 @@ func TestASuspensionNoticeNamesSystemOrSphericonStaffAsTheActor(t *testing.T) {
 func TestALiftedSuspensionTellsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the suspension is the earlier step: the lift under test must tell nobody
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaints"})
 	require.NoError(t, err)
+	// test writes: the lift is the operation under test: it must tell nobody
 	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.AcmeID, suspension.CLI)
 	require.NoError(t, err)
 

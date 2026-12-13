@@ -86,6 +86,7 @@ func TestTheAutomationDraftReviewListsTheAgentConnectionAndTheUserWhoEditedAStep
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	// test writes: the agent's Automation update is the edit whose author the review lists
 	_, err := env.ExternalWithToken(t, agent).AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Trigger: externalapi.NewOptAutomationTriggerInput(testhelper.ExternalTrigger("signup_by_agent")),
 	}, externalapi.AutomationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
@@ -160,6 +161,7 @@ func TestTheRuleDraftReviewListsTheAgentConnectionAndTheUserWhoChangedTheTrigger
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	// test writes: the agent's Rule update is the edit whose author the review lists
 	_, err := env.ExternalWithToken(t, agent).RulesUpdate(ctx, &externalapi.UpdateRuleInput{
 		Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("tagged-by-agent")}},
 	}, externalapi.RulesUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, id))})

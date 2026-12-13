@@ -23,6 +23,7 @@ const resolveURL = "https://account.sphericon.test/acme/resolve"
 // trySetHoldWithURL sets a hold that carries an action URL.
 func (h *harness) trySetHoldWithURL(t *testing.T, key, actionURL string) (*serviceapi.HoldSetResult, error) {
 	t.Helper()
+	// test writes: setting a hold with an action URL is the operation under test of the callers
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "review", Message: "Sending is paused for now.", ActionUrl: serviceapi.NewOptNilHoldActionUrl(serviceapi.HoldActionUrl(actionURL)),
 		ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
@@ -48,6 +49,7 @@ func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, cleared.Changed)
 
+	// test writes: the send is the operation under test: the suspension must still refuse it after the hold lifted
 	_, err = h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend)).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateFrozenReceiptID)), Destination: "still-held@example.com",
 	}, externalapi.EmailsSendParams{})

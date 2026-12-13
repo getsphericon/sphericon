@@ -99,6 +99,7 @@ func TestSiteWorkspacesListExposesSuspension(t *testing.T) {
 	_, suspended := list[0].SuspendedAt.Get()
 	assert.False(t, suspended, "a workspace that can send carries no suspension")
 
+	// test writes: the suspension is the transition under test: the list must expose it
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, 1, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate above 0.3%"})
 	require.NoError(t, err)
 

@@ -75,6 +75,7 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	assert.Equal(t, confirmationFrom, mail[0].From)
 	require.Regexp(t, confirmToken, mail[0].HTML, "the email carries its confirmation link")
 	link := confirmToken.FindStringSubmatch(mail[0].HTML)
+	// test writes: performing the confirmation through its link is the step whose audience effect the test checks
 	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
 	require.NoError(t, err)
 

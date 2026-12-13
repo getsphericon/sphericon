@@ -42,6 +42,7 @@ func TestAServiceReadsOneWorkspacesLiveUsageWithItsInFlightSends(t *testing.T) {
 	h := newHarness(t)
 	now := h.env.FixturesNow().UTC()
 	h.clock.Set(now)
+	// test writes: the usage refresh is the job whose live figures the service read under test returns
 	h.env.RefreshUsage(t, now)
 
 	got := readWorkspaceUsage(t, h.env.ServiceClient(t, primary), fixtures.InflightID, serviceapi.OptString{})

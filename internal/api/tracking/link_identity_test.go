@@ -36,6 +36,7 @@ func turnOnLinkIdentity(t *testing.T, env *testhelper.TestEnv, ownerEmail string
 	for _, h := range hosts {
 		listed = append(listed, siteapi.LinkIdentityHost(h))
 	}
+	// test writes: turning Link identity on is the operation under test of the tokens in the sent mail
 	_, err := env.SiteActor(t, ownerEmail).SiteWorkspacesSetLinkIdentity(t.Context(), &siteapi.SiteSetLinkIdentityInput{
 		LinkIdentityEnabled: true, LinkIdentityHosts: listed,
 	}, siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: workspace})

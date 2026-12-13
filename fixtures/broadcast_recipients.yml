@@ -2626,3 +2626,11 @@
     created_at: '{{daysAgo 5}}',
     updated_at: '{{daysAgo 5}}',
   }
+- {
+    id: 995060,
+    broadcast_id: 995060,
+    contact_id: 920201,
+    workspace_id: 920200,
+    created_at: '{{daysAgo 1}}',
+    updated_at: '{{daysAgo 1}}',
+  }

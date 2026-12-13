@@ -176,6 +176,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	require.Regexp(t, unsubscribeLink, sends[0].String("text"), "the text carries the unsubscribe link")
 	token := unsubscribeLink.FindStringSubmatch(sends[0].String("text"))[1]
 
+	// test writes: the recipient following the unsubscribe link is the operation under test: the test asserts it opts the chat out of the Automation on Telegram only
 	err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)
@@ -194,6 +195,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	emailEvents := env.QueuedMatching(t, systemevent.EmailUnsubscribed, nil)
 	assert.Empty(t, emailEvents, "and no email event")
 
+	// test writes: following the same unsubscribe link a second time is the operation under test: the test asserts it records no second event
 	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 
 	require.NoError(t, err)

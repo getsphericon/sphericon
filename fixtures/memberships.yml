@@ -1235,3 +1235,40 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JcImportTen, JcImportBig: their own Owner runs their imports, so no other test's User gains a
+# Workspace.
+- id: 991000 # fixture: JcImportTenOwnerMembership
+  source: creator
+  user_id: 991010
+  workspace_id: 991000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 991001 # fixture: JcImportBigOwnerMembership
+  source: creator
+  user_id: 991010
+  workspace_id: 991001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992000 # fixture: WindowedWendyMembership
+  source: creator
+  user_id: 992000
+  workspace_id: 992000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992010 # fixture: TestSendFrozenFranMembership
+  source: creator
+  user_id: 992010
+  workspace_id: 992010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 992020 # fixture: AuditProbePiaMembership
+  source: creator
+  user_id: 992020
+  workspace_id: 992020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

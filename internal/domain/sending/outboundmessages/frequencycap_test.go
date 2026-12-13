@@ -157,6 +157,7 @@ func capEmail(t *testing.T, env *testhelper.TestEnv, most int) {
 	m := testhelper.Module[*workspaces.Module](env)
 	rules, err := m.SendingRules(t.Context(), acme(env))
 	require.NoError(t, err)
+	// test writes: the sending rules change is the setting under test of the callers: the cap decides the sends
 	_, err = m.ReplaceSendingRules(t.Context(), acme(env), workspaces.ReplaceSendingRulesInput{
 		Revision:       new(rules.Revision),
 		FrequencyCaps:  []workspaces.FrequencyCap{{Channel: channels.Email, MaxMessages: &most, PeriodMinutes: new(1440)}},

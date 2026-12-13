@@ -139,6 +139,7 @@ func TestTagConditions(t *testing.T) {
 	assert.Equal(t, 1, count(segmentOf(tagLeaf("vip", "has"), tagLeaf("newsletter", "has"))))
 
 	// Live: tagging contact 2 adds it to the audience.
+	// test writes: tagging is the step under test: the audience must follow it live
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), 2, "vip")
 	require.NoError(t, err)
 	assert.Equal(t, 3, count(has("vip")))
@@ -235,6 +236,7 @@ func TestSMSConditions(t *testing.T) {
 
 	// Live: confirming the clean phone moves it in, opting the confirmed one out moves it out.
 	tyrell := env.DB.Scoped(fixtures.TyrellID)
+	// test writes: confirming the phone is the step under test: the audience must follow it live
 	_, err := testhelper.Module[*confirmations.Module](env).ConfirmContactSMS(ctx, tyrell, fixtures.TyrellMatrixCleanID,
 		confirmations.Evidence{Wording: "Text me offers.", Source: "test", Brand: "Tyrell"})
 	require.NoError(t, err)

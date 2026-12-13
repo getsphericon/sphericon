@@ -215,6 +215,7 @@ func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
 	placed(s, "ER-1", "100", 3, "products", `[{"sku":"X"},{"sku":"Y","name":"Cap"}]`)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
+	// test writes: the erasure is the operation under test: the anonymous order keeps its lines
 	err := s.api.ContactErasuresCreate(t.Context(), &externalapi.ContactErasureInput{Email: externalapi.NewOptEmailAddress(fixtures.ContactAliceEmail)}, externalapi.ContactErasuresCreateParams{})
 	require.NoError(t, err)
 

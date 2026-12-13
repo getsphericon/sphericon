@@ -43,10 +43,12 @@ func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	require.Error(t, err)
 	require.NotErrorIs(t, err, tags.ErrContactNotFound)
 
+	// test writes: the tag apply is the operation under test: a failing storage must surface as an error
 	_, err = c.ApplyTag(ctx, wsID, fixtures.ContactAliceID, "vip")
 	require.Error(t, err)
 	require.NotErrorIs(t, err, tags.ErrContactNotFound)
 
+	// test writes: the tag removal is the operation under test: a failing storage must surface as an error
 	err = c.RemoveTag(ctx, wsID, fixtures.ContactAliceID, "vip")
 	require.Error(t, err)
 	assert.NotErrorIs(t, err, tags.ErrContactNotFound)

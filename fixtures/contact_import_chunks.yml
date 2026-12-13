@@ -21,3 +21,26 @@
   data: 'email,first_name'
   contact_import_id: 985000
   workspace_id: 985000
+# JcImportTen: the files of its running import (ten addresses) and its upload; JcImportBig: the file of its import of 1500
+# addresses (contact_import_sweep_test.go).
+- id: 991000
+  contact_import_id: 991000
+  seq: 0
+  data: "email\n{{range $i := seq 1 10}}r{{$i}}@example.com\n{{end}}"
+  workspace_id: 991000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 991001
+  contact_import_id: 991001
+  seq: 0
+  data: "email\na@example.com\n"
+  workspace_id: 991000
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 991002
+  contact_import_id: 991002
+  seq: 0
+  data: "email\n{{range $i := seq 1 1500}}r{{$i}}@example.com\n{{end}}"
+  workspace_id: 991001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

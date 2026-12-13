@@ -141,6 +141,7 @@ func TestExitEndsEveryKeyedEnrollmentOfTheContact(t *testing.T) {
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("A"))
 	order(t, env, c.ID, orderPlaced, moment(40), keyed("B"))
 
+	// test writes: the exit is the operation under test: it must end every keyed enrollment of the Contact
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 
 	require.NoError(t, err)

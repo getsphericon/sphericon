@@ -29,6 +29,7 @@ const (
 	ann, bob, cara = fixtures.MassiveAnnID, fixtures.MassiveBobID, fixtures.MassiveCaraID
 	tara, otis     = fixtures.ContactDuffTwoChatsID, fixtures.ContactDuffOneChatID
 	kim, cora      = fixtures.ContactKrustyTexterID, fixtures.ContactKrustyConfirmedID
+	nina, noel     = fixtures.TrackOffNinaID, fixtures.TrackOffNoelID
 )
 
 // verdicts is what a Condition makes of some Contacts of a Workspace: the ones it matches, and the
@@ -64,19 +65,10 @@ func judge(t tb, env *testhelper.TestEnv, ws int64, g conditiontree.Segment, amo
 // record records a member's observation of a Destination's Engagement tracking consent.
 func record(t *testing.T, env *testhelper.TestEnv, ws int64, channel channels.Channel, destination string, state engagementtracking.State) {
 	t.Helper()
+	// test writes: recording the consent is the step the conditions under test are evaluated against
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Manual,
 	})
-	require.NoError(t, err)
-}
-
-// dontTrack turns the Workspace's Engagement tracking default to dont_track.
-func dontTrack(t *testing.T, env *testhelper.TestEnv, ws int64) {
-	t.Helper()
-	s := env.DB.Scoped(ws)
-	w, err := s.Workspace(t.Context())
-	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
 }
 
@@ -108,7 +100,12 @@ func TestAnEmailEngagementCountIsUnknownForARefusedAddress(t *testing.T) {
 func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := judge(t, env, fixtures.MassiveID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
-	dontTrack(t, env, fixtures.MassiveID)
+	massive := env.DB.Scoped(fixtures.MassiveID)
+	w, err := massive.Workspace(t.Context())
+	require.NoError(t, err)
+	// test writes: the turn of the default is the operation under test: the counts are read before and after it
+	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), massive, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
+	require.NoError(t, err)
 	record(t, env, fixtures.MassiveID, channels.Email, fixtures.MassiveCaraEmail, engagementtracking.Granted)
 
 	atMostOne := judge(t, env, fixtures.MassiveID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 1, 0)), ann, bob, cara)
@@ -120,15 +117,14 @@ func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T
 }
 
 // A Contact with no address keeps the two-valued answer of an email count, whatever the default:
-// nothing was sent there to be tracked. Tara and Otis have no email address.
+// nothing was sent there to be tracked. Nina and Noel of TrackOff, a dont_track Workspace, have no email address.
 func TestAnEmailEngagementCountStaysKnownForAContactWithNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	dontTrack(t, env, fixtures.DuffID)
 
-	none := judge(t, env, fixtures.DuffID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90)), tara, otis)
-	some := judge(t, env, fixtures.DuffID, segmentOf(negated(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90))), tara, otis)
+	none := judge(t, env, fixtures.TrackOffID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90)), nina, noel)
+	some := judge(t, env, fixtures.TrackOffID, segmentOf(negated(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90))), nina, noel)
 
-	assert.Equal(t, verdicts{matched: []int64{tara, otis}}, none)
+	assert.Equal(t, verdicts{matched: []int64{nina, noel}}, none)
 	assert.Equal(t, verdicts{}, some)
 }
 

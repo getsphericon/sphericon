@@ -27,8 +27,10 @@ func (h *harness) setExempt(t *testing.T, c *staffeeapi.Client, id int64, exempt
 	var change *staffeeapi.StaffWorkspaceChange
 	var err error
 	if exempt {
+		// test writes: the staff console's exempt is the operation under test, audited and idempotent
 		change, err = c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: wid})
 	} else {
+		// test writes: the staff console's unexempt is the operation under test, audited and idempotent
 		change, err = c.StaffWorkspacesUnexempt(t.Context(), staffeeapi.StaffWorkspacesUnexemptParams{WorkspaceId: wid})
 	}
 	require.NoError(t, err)
@@ -64,6 +66,7 @@ func TestExemptingAnUnknownWorkspaceIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
+	// test writes: the exempt of a missing Workspace is the operation under test, refused as not found
 	_, err := c.StaffWorkspacesExempt(t.Context(), staffeeapi.StaffWorkspacesExemptParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](999999)})
 
 	testhelper.StaffeeRefusal(t, err, http.StatusNotFound)
@@ -135,13 +138,12 @@ func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(8))
 	c, _ := h.staffSession(t)
-	h.setExempt(t, c, fixtures.SoylentID, true)
 
-	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
+	detail := h.workspaceDetail(t, c, fixtures.KramericaID)
 
 	assert.True(t, detail.Abuse.Warning.Null)
 	assert.True(t, detail.Abuse.Exempt)
-	assert.EqualValues(t, 8, detail.Deliverability.SendVolume)
+	assert.EqualValues(t, 40, detail.Deliverability.SendVolume, "Kramerica, exempt, sent 40 and half drew complaints")
 }
 
 // The detector judges the traffic of the "over the freeze limit" scenario in fixtures/events.yml
@@ -151,11 +153,13 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	// The pass runs at the moment of the scenario: the env's clock is three days back.
 	scenario := time.Now().Add(-3 * 24 * time.Hour)
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
+	// test writes: the detector's judgement is the step that freezes Vandelay, whose refusal of sends the test checks
 	outcome, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
 	require.NoError(t, err)
 	require.Equal(t, abusedetector.Frozen, outcome)
 	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeEmailsSend))
 
+	// test writes: the send on the API is the operation under test: a frozen Workspace's send must be refused
 	_, err = vandelay.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateVandelayID)), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})

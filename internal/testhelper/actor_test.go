@@ -66,12 +66,15 @@ func TestCollectKeyActor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: the collect call is the request whose acceptance by the Acme collect key the test checks
 	err := env.CollectAcme(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
 	require.NoError(t, err)
 
+	// test writes: the collect call is the request whose refusal without a key the test checks
 	err = env.CollectAnonymous(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
+	// test writes: the collect call is the request whose refusal by a wrong key the test checks
 	err = env.CollectWithKey(t, "wrong-key").CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 }

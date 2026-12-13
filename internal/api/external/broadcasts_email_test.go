@@ -38,6 +38,7 @@ func TestExternalEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testin
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
+	// test writes: the create over /api is the operation under test: the shape of the created email Broadcast
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{Name: "Spring"})
 
 	require.NoError(t, err)
