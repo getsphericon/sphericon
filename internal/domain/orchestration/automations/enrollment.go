@@ -180,6 +180,10 @@ var _ = db.Declare(
 		"an Enrollment's ordinal is the next after the Contact's Enrollments in the Automation, read under the Contact's lock"),
 	db.Fault("automation_versions_workspace_id_automation_id_version",
 		"a version's number is the next after the newest, read under the Workspace lock (versioneddefinition)"),
+	db.Fault("automation_versions_one_live",
+		"a version goes live only in the move fenced by the owner's revision, which supersedes the live one first (versioneddefinition)"),
+	db.Fault("automation_versions_one_draft",
+		"a draft is made only when the owner has none, in a move fenced by the owner's revision (versioneddefinition)"),
 )
 
 // enroll makes the Enrollment that began on the Event of o when admits, called under the share lock

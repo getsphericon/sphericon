@@ -278,6 +278,10 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 var _ = db.Declare(
 	db.Fault("rule_versions_workspace_id_rule_id_version",
 		"a version's number is the next after the newest, read under the Workspace lock (versioneddefinition)"),
+	db.Fault("rule_versions_one_live",
+		"a version goes live only in the move fenced by the owner's revision, which supersedes the live one first (versioneddefinition)"),
+	db.Fault("rule_versions_one_draft",
+		"a draft is made only when the owner has none, in a move fenced by the owner's revision (versioneddefinition)"),
 	db.Fault("rulefiring_workspace_id_rule_id_source_id", "a Firing is written with ON CONFLICT DO NOTHING: an Event fires a Rule once"),
 	db.Fault("ruleversiontrigger_workspace_id_version_id_action", "a version's Trigger events are written once, without repeats (cleanTriggers)"),
 )
