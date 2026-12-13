@@ -96,7 +96,7 @@ func TestASuccessBeforeTheThresholdResetsTheCounter(t *testing.T) {
 }
 
 func TestUnknownEmailsThrottleLikeKnownOnesAndLeaveRows(t *testing.T) {
-	env, _ := loginEnv(t, 0)
+	env, clock := loginEnv(t, 0)
 	failLogins(t, env, unknownLoginEmail, loginFailures)
 	rec := login(t, env, unknownLoginEmail, "whatever")
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code)
@@ -105,7 +105,9 @@ func TestUnknownEmailsThrottleLikeKnownOnesAndLeaveRows(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, loginFailures, row.Failures)
 
-	// A counter deep into its delay (fixture) answers 429 straight away.
+	// A counter deep into its delay (fixture) answers 429 straight away: on the fixtures' clock, as
+	// its delay counts from the instant they were loaded.
+	clock.Set(env.FixturesNow())
 	ghost := login(t, env, fixtures.GhostLoginAttemptEmail, "whatever")
 	assert.Equal(t, http.StatusTooManyRequests, ghost.Code)
 }

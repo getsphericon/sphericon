@@ -91,7 +91,7 @@ import (
 )
 
 // Every test process (one per package) leases a database of its own, cloned from a
-// schema-only template (see process), so packages run in parallel without sharing
+// template of the schema and the fixtures (see process), so packages run in parallel without sharing
 // rows or locks. Each test then asks the cleaner for a database: a real transaction that is
 // rolled back when the test ends (dbcleaner's Transaction strategy, go-txdb underneath), so
 // tests are fully isolated and the DB stays at the fixture state. No hand-rolled
@@ -122,8 +122,8 @@ var process = sync.OnceValues(func() (testProcess, error) {
 	if _, err := sharedDatabaseURL(); err != nil {
 		return testProcess{}, err
 	}
-	// Every process leases a database of its own, cloned from a schema-only template
-	// (newCleaner), so packages run in parallel without sharing rows or locks.
+	// Every process leases a database of its own, cloned from a template of the schema and the
+	// fixtures (newCleaner), so packages run in parallel without sharing rows or locks.
 	cleaner := newCleaner(cfg.DatabaseURL, cfg)
 	url, err := cleaner.URL(context.Background())
 	if err != nil {
@@ -717,76 +717,84 @@ func (c injectClient) Do(r *http.Request) (*http.Response, error) {
 func (c injectClient) RoundTrip(r *http.Request) (*http.Response, error) { return c.Do(r) }
 
 // newCleaner is a Cleaner of a database of the process's own, leased next to the one at url and
-// cloned from a schema-only template (postgres.WithTemplate of dbcleaner), so packages run in
-// parallel without sharing rows or locks. The fixtures go in at the start of every process, not
-// into the template: their relative dates must be relative to now.
+// cloned from a template that holds the schema and the fixtures (postgres.WithTemplate of
+// dbcleaner), so packages run in parallel without sharing rows or locks.
 func newCleaner(url string, cfg *config.Config, opts ...dbcleaner.Option) *dbcleaner.Cleaner {
-	return dbcleaner.New(dbcleanerpg.Dialect(dbcleanerpg.WithTemplate(schemaTemplate{})), url,
-		append([]dbcleaner.Option{
-			dbcleaner.WithSetup(func(ctx context.Context, sqlDB *sql.DB) error {
-				return loadFixtures(ctx, sqlDB, cfg, projectRoot())
-			}),
-		}, opts...)...,
-	)
+	return dbcleaner.New(dbcleanerpg.Dialect(dbcleanerpg.WithTemplate(fixturesTemplate{cfg: cfg})), url, opts...)
 }
 
-// schemaTemplate is the pgtestdb.Migrator that builds the schema templates the worker databases
-// are cloned from.
-type schemaTemplate struct{}
-
-// Hash digests everything that decides the schema a template holds: the migrations, which are
-// the only thing that creates it (an ent/schema edit shows up here once `mise run db:generate`
-// has written its migration). The names are hashed relative to the directory, so a checkout's
-// location does not matter.
-func (schemaTemplate) Hash() (string, error) {
-	return dirhash.HashDir(filepath.Join(projectRoot(), "migrations"), "migrations", dirhash.Hash1)
+// fixturesTemplate is the pgtestdb.Migrator that builds the templates the worker databases are
+// cloned from: the migrated schema with the fixtures loaded, once per test run. Loading them was
+// the most of a test process's start (1.4 s of about 3600 rows, in each of a hundred packages),
+// and a clone costs some 50 ms.
+type fixturesTemplate struct {
+	cfg *config.Config
 }
 
-// Migrate applies the embedded migrations to an empty database: the same files, the same way
-// (goose), that production gets, so the app schema and river's tables come from them.
-func (schemaTemplate) Migrate(ctx context.Context, sqlDB *sql.DB, _ pgtestdb.Config) error {
-	_, err := db.Migrate(ctx, sqlDB)
-	return err
+// Hash digests everything that decides what a template holds: the migrations, which are the only
+// thing that creates the schema (an ent/schema edit shows up here once `mise run db:generate` has
+// written its migration), the fixtures, and the instant of the test run their relative dates count
+// from, so each run builds a template of its own. The names are hashed relative to their
+// directories, so a checkout's location does not matter.
+func (fixturesTemplate) Hash() (string, error) {
+	at, err := runInstant()
+	if err != nil {
+		return "", err
+	}
+	parts := []string{at.Format(time.RFC3339Nano)}
+	for _, dir := range []string{"migrations", "fixtures"} {
+		sum, err := dirhash.HashDir(filepath.Join(projectRoot(), dir), dir, dirhash.Hash1)
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, sum)
+	}
+	return strings.Join(parts, " "), nil
 }
 
-// loadFixtures replaces the contents of every fixture table with the committed rows. It
-// runs at the start of every test process, on the process's two databases (the one Setup's
-// transactions ride and the baseline RealDB clones), never once into a template: fixtures use
-// templating for relative dates, which must be relative to now, not to when a template was
-// built.
-func loadFixtures(ctx context.Context, sqlDB *sql.DB, cfg *config.Config, projectRoot string) error {
-	cipher, err := secrets.NewCipher(cfg.EncryptionKey)
+// Migrate applies the embedded migrations to an empty database, the same files the same way
+// (goose) that production gets, so the app schema and river's tables come from them, and loads the
+// fixtures dated from the test run's instant.
+func (t fixturesTemplate) Migrate(ctx context.Context, sqlDB *sql.DB, _ pgtestdb.Config) error {
+	if _, err := db.Migrate(ctx, sqlDB); err != nil {
+		return err
+	}
+	cipher, err := secrets.NewCipher(t.cfg.EncryptionKey)
 	if err != nil {
 		return err
 	}
-	now, err := fixturesNow(ctx, sqlDB)
+	at, err := runInstant()
 	if err != nil {
 		return err
 	}
-	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(projectRoot, "fixtures"), now)
+	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(projectRoot(), "fixtures"), at)
 }
 
-// fixturesAt is the instant the process's fixtures are dated from, read from the database's clock
-// by the first load and reused by the second: the baseline RealDB clones is loaded when a test
-// first needs it, minutes after Setup's database maybe, and both must date a row on the same day.
-var fixturesAt struct {
-	once sync.Once
-	at   time.Time
-	err  error
-}
+// runInstant is the instant the fixtures of this test run are dated from, which the test database
+// task wrote on the shared test database before go test started (fixtures.MarkRun). Every process
+// of the run reads the same one, so the template they clone is built once and a row's calendar day
+// is the same in every database of the run.
+var runInstant = sync.OnceValues(func() (time.Time, error) {
+	shared, err := sharedDatabaseURL()
+	if err != nil {
+		return time.Time{}, err
+	}
+	admin, err := sql.Open("pgx", shared)
+	if err != nil {
+		return time.Time{}, err
+	}
+	defer cleanup.Close(admin, "run instant")
+	return fixtures.RunInstant(context.Background(), admin)
+})
 
-// fixturesNow is fixturesAt, read on sqlDB by the first call of the process.
-func fixturesNow(ctx context.Context, sqlDB *sql.DB) (time.Time, error) {
-	fixturesAt.once.Do(func() { fixturesAt.at, fixturesAt.err = fixtures.DatabaseNow(ctx, sqlDB) })
-	return fixturesAt.at, fixturesAt.err
-}
-
-// FixturesNow is the instant the fixtures' relative dates count from: a row dated '{{daysAgo 3}}'
-// fell on the UTC date of FixturesNow less three days. A test that expects the day a fixture row
-// falls on computes it from here, never from time.Now(): the package may have run past midnight
-// since its fixtures were loaded.
+// FixturesNow is the instant the fixtures' relative dates count from, the start of the test run: a
+// row dated '{{daysAgo 3}}' fell on the UTC date of FixturesNow less three days. A test that
+// expects the day a fixture row falls on computes it from here, never from time.Now(): the run may
+// have passed midnight since its fixtures were loaded.
 func (env *TestEnv) FixturesNow() time.Time {
-	return fixturesAt.at
+	at, err := runInstant()
+	require.NoError(env.tb, err, "the test run's instant")
+	return at
 }
 
 // migrated is the schema watch of the test server: every test database is cloned from the

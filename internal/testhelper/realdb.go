@@ -66,8 +66,8 @@ func RealDBURL(t *testing.T) string {
 
 // cloneBaseline creates the database clone as a copy of the baseline. Postgres refuses to copy a
 // database a session is on once it has waited 5s for it to leave, and nothing connects to the
-// baseline after its fixtures load; yet CI has found a session on it, likely one of the process
-// that leased its worker before and outlived it. The lease makes any such session nobody's, so it
+// baseline once it is cloned from the template; yet CI has found a session on it, likely one of
+// the process that leased its worker before and outlived it. The lease makes any such session nobody's, so it
 // is ended first, as dbcleaner drops a worker WITH (FORCE), and Postgres's wait covers its exit.
 func cloneBaseline(ctx context.Context, admin *sql.DB, clone, baseline string) error {
 	// raw sql: pg_stat_activity is a server catalog and pg_terminate_backend a server function.
