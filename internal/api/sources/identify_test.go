@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/dnstest"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -121,28 +120,20 @@ func TestLiveEventsShowsAnIdentifyThroughAnEventSourceAsAnIdentifyAttempt(t *tes
 	assert.Equal(t, []string{"Identify accepted user-ada " + strconv.FormatInt(ada.ID, 10)}, attempts)
 }
 
-// declareServerOnly declares Stark's Segment Event source server-only (or not), as an Owner does.
-func declareServerOnly(t *testing.T, env *testhelper.TestEnv, serverOnly bool) {
-	t.Helper()
-	// test writes: declaring the source server-only is the operation whose effect on Identify the callers assert
-	_, err := testhelper.Module[*eventsources.Module](env).SetServerOnly(t.Context(), env.DB.Scoped(fixtures.StarkID), eventsources.Platform("segment"), serverOnly)
-	require.NoError(t, err)
-}
-
+// Stark's Segment Event source is not declared server-only and its RudderStack one is (fixtures).
 func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThroughOneNotDeclaredLeavesThem(t *testing.T) {
 	for name, tc := range map[string]struct {
-		serverOnly bool
-		firstName  string
-		city       *string
+		path, key string
+		firstName string
+		city      *string
 	}{
-		"not declared": {false, "Clear", new("Berlin")},
-		"declared":     {true, "Overwritten", new("Berlin")},
+		"not declared": {segmentPath, segmentKey, "Clear", new("Berlin")},
+		"declared":     {rudderPath, rudderKey, "Overwritten", new("Berlin")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
-			declareServerOnly(t, env, tc.serverOnly)
 
-			deliverSegmentOK(t, env, "identify_existing_user")
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, "segment", "identify_existing_user")})
 			c := starkContact(t, env, "user-1")
 			assert.Equal(t, tc.firstName, *c.FirstName)
 			assert.Equal(t, tc.city, c.City)
@@ -154,17 +145,16 @@ func TestAnIdentifyThroughAServerOnlyEventSourceOverwritesCoreAttributesAndThrou
 func TestAnIdentifyThroughAServerOnlyEventSourceFillsAnEmptyAliasKeyOfAnExistingContact(t *testing.T) {
 	body := `{"type":"identify","userId":"user-aliased","traits":{"email":"` + fixtures.ContactStarkAliasedEmail + `"}}`
 	for name, tc := range map[string]struct {
-		serverOnly bool
-		subjectID  *string
+		path, key string
+		subjectID *string
 	}{
-		"not declared": {false, nil},
-		"declared":     {true, new("user-aliased")},
+		"not declared": {segmentPath, segmentKey, nil},
+		"declared":     {rudderPath, rudderKey, new("user-aliased")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
-			declareServerOnly(t, env, tc.serverOnly)
 
-			deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: body})
+			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: body})
 			c, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkAliasedID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.subjectID, c.SubjectID, "a claim fills no alias key; a proven identify does")
