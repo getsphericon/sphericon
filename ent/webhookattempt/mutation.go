@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // Mutation represents an operation that mutates the WebhookAttempt nodes in the graph.
@@ -23,7 +23,7 @@ type Mutation struct {
 	event_type              *string
 	http_status             *int
 	addhttp_status          *int
-	error_kind              *webhook.ErrorKind
+	error_kind              *webhookerror.Kind
 	clearedFields           map[string]struct{}
 	workspace               *int64
 	clearedworkspace        bool
@@ -214,12 +214,12 @@ func (m *Mutation) ResetHTTPStatus() {
 }
 
 // SetErrorKind sets the "error_kind" field.
-func (m *Mutation) SetErrorKind(wk webhook.ErrorKind) {
-	m.error_kind = &wk
+func (m *Mutation) SetErrorKind(w webhookerror.Kind) {
+	m.error_kind = &w
 }
 
 // ErrorKind returns the value of the "error_kind" field in the mutation.
-func (m *Mutation) ErrorKind() (r webhook.ErrorKind, exists bool) {
+func (m *Mutation) ErrorKind() (r webhookerror.Kind, exists bool) {
 	v := m.error_kind
 	if v == nil {
 		return
@@ -448,7 +448,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetHTTPStatus(v)
 		return nil
 	case FieldErrorKind:
-		v, ok := value.(webhook.ErrorKind)
+		v, ok := value.(webhookerror.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

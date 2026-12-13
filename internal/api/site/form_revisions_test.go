@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"testing"
 	"time"
@@ -31,7 +32,7 @@ func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	require.NoError(t, err)
 	before := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 
-	failure := &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}
+	failure := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}
 	require.NoError(t, testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(ctx, env.DB.Scoped(fixtures.AcmeID), before, failure))
 	failed, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)

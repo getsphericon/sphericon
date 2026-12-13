@@ -3,6 +3,7 @@ package webhookendpoints
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/url"
 	"time"
 
@@ -145,7 +146,7 @@ func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *en
 			if HealthOf(before).FailingSince == nil {
 				u.SetFailingSince(change.At)
 			}
-			if change.Failure.Kind == webhook.KindHTTPStatus {
+			if change.Failure.Kind == webhookerror.HTTPStatus {
 				u.SetLastErrorStatus(change.Failure.Status)
 			} else {
 				u.ClearLastErrorStatus()

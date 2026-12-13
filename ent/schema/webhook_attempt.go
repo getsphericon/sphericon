@@ -7,8 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookAttempt records the outcome of one outbound request, including retries and test sends.
@@ -33,7 +32,7 @@ func (WebhookAttempt) Fields() []ent.Field {
 		field.String("delivery_id").Immutable(),
 		field.String("event_type").Immutable(),
 		field.Int("http_status").Optional().Nillable().Immutable(),
-		field.Enum("error_kind").GoType(webhook.ErrorKind("")).Optional().Nillable().Immutable(),
+		field.Enum("error_kind").GoType(webhookerror.Kind("")).Optional().Nillable().Immutable(),
 	}
 }
 

@@ -74,7 +74,6 @@ import (
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
 	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -99,6 +98,7 @@ import (
 	smsrender "github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	webhookerror "github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -6005,16 +6005,16 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 	siteapiSiteWebhookEndpointResource.UpdatedAt = timestampOf(pTimeTime3)
 	return siteapiSiteWebhookEndpointResource
 }
-func (c *ConverterImpl) WebhookErrorKindToResource(source webhook.ErrorKind) site.WebhookErrorKind {
+func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) site.WebhookErrorKind {
 	var siteapiWebhookErrorKind site.WebhookErrorKind
 	switch source {
-	case webhook.KindBlockedAddress:
+	case webhookerror.BlockedAddress:
 		siteapiWebhookErrorKind = site.WebhookErrorKindBlockedAddress
-	case webhook.KindHTTPStatus:
+	case webhookerror.HTTPStatus:
 		siteapiWebhookErrorKind = site.WebhookErrorKindHTTPStatus
-	case webhook.KindNetwork:
+	case webhookerror.Network:
 		siteapiWebhookErrorKind = site.WebhookErrorKindNetwork
-	case webhook.KindTimeout:
+	case webhookerror.Timeout:
 		siteapiWebhookErrorKind = site.WebhookErrorKindTimeout
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

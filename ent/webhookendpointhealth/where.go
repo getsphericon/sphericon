@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // ID filters vertices based on their ID field.
@@ -317,19 +317,19 @@ func FailingSinceNotNil() predicate.WebhookEndpointHealth {
 }
 
 // LastErrorKindEQ applies the EQ predicate on the "last_error_kind" field.
-func LastErrorKindEQ(v webhook.ErrorKind) predicate.WebhookEndpointHealth {
+func LastErrorKindEQ(v webhookerror.Kind) predicate.WebhookEndpointHealth {
 	vc := v
 	return predicate.WebhookEndpointHealth(sql.FieldEQ(FieldLastErrorKind, vc))
 }
 
 // LastErrorKindNEQ applies the NEQ predicate on the "last_error_kind" field.
-func LastErrorKindNEQ(v webhook.ErrorKind) predicate.WebhookEndpointHealth {
+func LastErrorKindNEQ(v webhookerror.Kind) predicate.WebhookEndpointHealth {
 	vc := v
 	return predicate.WebhookEndpointHealth(sql.FieldNEQ(FieldLastErrorKind, vc))
 }
 
 // LastErrorKindIn applies the In predicate on the "last_error_kind" field.
-func LastErrorKindIn(vs ...webhook.ErrorKind) predicate.WebhookEndpointHealth {
+func LastErrorKindIn(vs ...webhookerror.Kind) predicate.WebhookEndpointHealth {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -338,7 +338,7 @@ func LastErrorKindIn(vs ...webhook.ErrorKind) predicate.WebhookEndpointHealth {
 }
 
 // LastErrorKindNotIn applies the NotIn predicate on the "last_error_kind" field.
-func LastErrorKindNotIn(vs ...webhook.ErrorKind) predicate.WebhookEndpointHealth {
+func LastErrorKindNotIn(vs ...webhookerror.Kind) predicate.WebhookEndpointHealth {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookEndpointHealth is the model entity for the WebhookEndpointHealth schema.
@@ -33,7 +33,7 @@ type WebhookEndpointHealth struct {
 	// FailingSince holds the value of the "failing_since" field.
 	FailingSince *time.Time `json:"failing_since,omitempty"`
 	// LastErrorKind holds the value of the "last_error_kind" field.
-	LastErrorKind *webhook.ErrorKind `json:"last_error_kind,omitempty"`
+	LastErrorKind *webhookerror.Kind `json:"last_error_kind,omitempty"`
 	// LastErrorStatus holds the value of the "last_error_status" field.
 	LastErrorStatus *int `json:"last_error_status,omitempty"`
 	// LastFailureAt holds the value of the "last_failure_at" field.
@@ -151,8 +151,8 @@ func (_m *WebhookEndpointHealth) assignValues(columns []string, values []any) er
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field last_error_kind", values[i])
 			} else if value.Valid {
-				_m.LastErrorKind = new(webhook.ErrorKind)
-				*_m.LastErrorKind = webhook.ErrorKind(value.String)
+				_m.LastErrorKind = new(webhookerror.Kind)
+				*_m.LastErrorKind = webhookerror.Kind(value.String)
 			}
 		case webhookendpointhealth.FieldLastErrorStatus:
 			if value, ok := values[i].(*sql.NullInt64); !ok {

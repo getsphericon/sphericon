@@ -3,6 +3,7 @@ package webhook
 import (
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net"
 	"net/http"
 	"strconv"
@@ -12,42 +13,20 @@ import (
 	"github.com/doyensec/safeurl"
 )
 
-// ErrorKind is the closed set of reasons a delivery fails (ADR 0039). It is the
-// vocabulary an owner, the API and an agent read; prose never carries it.
-type ErrorKind string
-
-const (
-	// KindTimeout: the receiver did not answer within the delivery timeout.
-	KindTimeout ErrorKind = "timeout"
-	// KindBlockedAddress: the URL names an address the Instance does not permit
-	// (private, loopback, link-local, or a scheme or port the client refuses).
-	KindBlockedAddress ErrorKind = "blocked_address"
-	// KindHTTPStatus: the receiver answered with a non-2xx status (DeliveryError.Status).
-	KindHTTPStatus ErrorKind = "http_status"
-	// KindNetwork: any other transport failure (DNS, refused or reset connection).
-	KindNetwork ErrorKind = "network"
-)
-
-// Values is every ErrorKind as a string, for the ent enum column a Webhook endpoint keeps its last
-// failure in.
-func (ErrorKind) Values() []string {
-	return []string{string(KindTimeout), string(KindBlockedAddress), string(KindHTTPStatus), string(KindNetwork)}
-}
-
 // DeliveryError is a failed delivery with its closed kind. Status is set only for
-// KindHTTPStatus. RetryAfter is the receiver's Retry-After header, verbatim, when it sent one
+// webhookerror.HTTPStatus. RetryAfter is the receiver's Retry-After header, verbatim, when it sent one
 // (ParseRetryAfter reads it).
 type DeliveryError struct {
-	Kind       ErrorKind
+	Kind       webhookerror.Kind
 	Status     int
 	RetryAfter string
-	// Excerpt is the first ExcerptBytes of the receiver's answer to a KindHTTPStatus failure.
+	// Excerpt is the first ExcerptBytes of the receiver's answer to a webhookerror.HTTPStatus failure.
 	Excerpt string
 	cause   error
 }
 
 func (e *DeliveryError) Error() string {
-	if e.Kind == KindHTTPStatus {
+	if e.Kind == webhookerror.HTTPStatus {
 		return fmt.Sprintf("webhook endpoint returned status %d", e.Status)
 	}
 	return fmt.Sprintf("webhook delivery failed (%s): %v", e.Kind, e.cause)
@@ -56,7 +35,7 @@ func (e *DeliveryError) Error() string {
 func (e *DeliveryError) Unwrap() error { return e.cause }
 
 func statusError(status int, retryAfter string) *DeliveryError {
-	return &DeliveryError{Kind: KindHTTPStatus, Status: status, RetryAfter: retryAfter}
+	return &DeliveryError{Kind: webhookerror.HTTPStatus, Status: status, RetryAfter: retryAfter}
 }
 
 // ParseRetryAfter reads a Retry-After value (RFC 9110: delta-seconds or an HTTP-date) as the
@@ -79,12 +58,12 @@ func ParseRetryAfter(value string, now time.Time) (wait time.Duration, ok bool) 
 // transportError classifies an error from the client's Do.
 func transportError(err error) *DeliveryError {
 	if blockedAddress(err) {
-		return &DeliveryError{Kind: KindBlockedAddress, cause: err}
+		return &DeliveryError{Kind: webhookerror.BlockedAddress, cause: err}
 	}
 	if netErr, ok := errors.AsType[net.Error](err); ok && netErr.Timeout() {
-		return &DeliveryError{Kind: KindTimeout, cause: err}
+		return &DeliveryError{Kind: webhookerror.Timeout, cause: err}
 	}
-	return &DeliveryError{Kind: KindNetwork, cause: err}
+	return &DeliveryError{Kind: webhookerror.Network, cause: err}
 }
 
 // blockedAddress reports whether err is safeurl's refusal of the address the request went to.
@@ -110,11 +89,11 @@ func Retryable(sendErr error) bool {
 		return true
 	}
 	switch d.Kind {
-	case KindTimeout, KindNetwork:
+	case webhookerror.Timeout, webhookerror.Network:
 		return true
-	case KindHTTPStatus:
+	case webhookerror.HTTPStatus:
 		return d.Status >= http.StatusInternalServerError || d.Status == http.StatusRequestTimeout || d.Status == http.StatusTooManyRequests
-	case KindBlockedAddress:
+	case webhookerror.BlockedAddress:
 		return false
 	}
 	return false
@@ -123,7 +102,7 @@ func Retryable(sendErr error) bool {
 // RateLimited returns the receiver's 429 answer, or nil for any other outcome. A 429 is
 // neither a success nor a failure: the receiver is alive and asking us to slow down.
 func RateLimited(sendErr error) *DeliveryError {
-	if deliveryErr, ok := errors.AsType[*DeliveryError](sendErr); ok && deliveryErr.Kind == KindHTTPStatus &&
+	if deliveryErr, ok := errors.AsType[*DeliveryError](sendErr); ok && deliveryErr.Kind == webhookerror.HTTPStatus &&
 		deliveryErr.Status == http.StatusTooManyRequests {
 		return deliveryErr
 	}

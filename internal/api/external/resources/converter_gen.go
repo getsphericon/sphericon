@@ -53,7 +53,6 @@ import (
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
-	webhook "github.com/getsphericon/sphericon/internal/infra/webhook"
 	authorkind "github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	batch "github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -76,6 +75,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	webhookerror "github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -3851,16 +3851,16 @@ func (c *ConverterImpl) WebhookETagged(source external.WebhookResource) external
 	externalapiWebhooksGetOKHeaders.Response = source
 	return externalapiWebhooksGetOKHeaders
 }
-func (c *ConverterImpl) WebhookErrorKindToResource(source webhook.ErrorKind) external.WebhookErrorKind {
+func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) external.WebhookErrorKind {
 	var externalapiWebhookErrorKind external.WebhookErrorKind
 	switch source {
-	case webhook.KindBlockedAddress:
+	case webhookerror.BlockedAddress:
 		externalapiWebhookErrorKind = external.WebhookErrorKindBlockedAddress
-	case webhook.KindHTTPStatus:
+	case webhookerror.HTTPStatus:
 		externalapiWebhookErrorKind = external.WebhookErrorKindHTTPStatus
-	case webhook.KindNetwork:
+	case webhookerror.Network:
 		externalapiWebhookErrorKind = external.WebhookErrorKindNetwork
-	case webhook.KindTimeout:
+	case webhookerror.Timeout:
 		externalapiWebhookErrorKind = external.WebhookErrorKindTimeout
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))

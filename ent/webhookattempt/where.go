@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // ID filters vertices based on their ID field.
@@ -392,19 +392,19 @@ func HTTPStatusNotNil() predicate.WebhookAttempt {
 }
 
 // ErrorKindEQ applies the EQ predicate on the "error_kind" field.
-func ErrorKindEQ(v webhook.ErrorKind) predicate.WebhookAttempt {
+func ErrorKindEQ(v webhookerror.Kind) predicate.WebhookAttempt {
 	vc := v
 	return predicate.WebhookAttempt(sql.FieldEQ(FieldErrorKind, vc))
 }
 
 // ErrorKindNEQ applies the NEQ predicate on the "error_kind" field.
-func ErrorKindNEQ(v webhook.ErrorKind) predicate.WebhookAttempt {
+func ErrorKindNEQ(v webhookerror.Kind) predicate.WebhookAttempt {
 	vc := v
 	return predicate.WebhookAttempt(sql.FieldNEQ(FieldErrorKind, vc))
 }
 
 // ErrorKindIn applies the In predicate on the "error_kind" field.
-func ErrorKindIn(vs ...webhook.ErrorKind) predicate.WebhookAttempt {
+func ErrorKindIn(vs ...webhookerror.Kind) predicate.WebhookAttempt {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
@@ -413,7 +413,7 @@ func ErrorKindIn(vs ...webhook.ErrorKind) predicate.WebhookAttempt {
 }
 
 // ErrorKindNotIn applies the NotIn predicate on the "error_kind" field.
-func ErrorKindNotIn(vs ...webhook.ErrorKind) predicate.WebhookAttempt {
+func ErrorKindNotIn(vs ...webhookerror.Kind) predicate.WebhookAttempt {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]

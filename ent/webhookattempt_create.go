@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookAttemptCreate is the builder for creating a WebhookAttempt entity.
@@ -92,13 +92,13 @@ func (_c *WebhookAttemptCreate) SetNillableHTTPStatus(v *int) *WebhookAttemptCre
 }
 
 // SetErrorKind sets the "error_kind" field.
-func (_c *WebhookAttemptCreate) SetErrorKind(v webhook.ErrorKind) *WebhookAttemptCreate {
+func (_c *WebhookAttemptCreate) SetErrorKind(v webhookerror.Kind) *WebhookAttemptCreate {
 	_c.mutation.SetErrorKind(v)
 	return _c
 }
 
 // SetNillableErrorKind sets the "error_kind" field if the given value is not nil.
-func (_c *WebhookAttemptCreate) SetNillableErrorKind(v *webhook.ErrorKind) *WebhookAttemptCreate {
+func (_c *WebhookAttemptCreate) SetNillableErrorKind(v *webhookerror.Kind) *WebhookAttemptCreate {
 	if v != nil {
 		_c.SetErrorKind(*v)
 	}

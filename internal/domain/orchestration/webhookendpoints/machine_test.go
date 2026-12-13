@@ -2,6 +2,7 @@ package webhookendpoints_test
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"testing"
 	"time"
@@ -53,7 +54,7 @@ func TestPersistentFailureNeedsBothTheCountAndWindow(t *testing.T) {
 		before := failingEndpoint(count, now.Add(-time.Duration(age)))
 
 		stored := applyHealth(t, before, webhookendpoints.HealthChange{Trigger: webhookendpoints.Fail,
-			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
+			Failure: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
 
 		assert.Equal(t, webhookendpoints.Disabled, stored)
 	})
@@ -67,7 +68,7 @@ func TestAYoungFailureSeriesNeverDisablesForItsCountAlone(t *testing.T) {
 		before := failingEndpoint(count, now.Add(-time.Duration(age)))
 
 		stored := applyHealth(t, before, webhookendpoints.HealthChange{Trigger: webhookendpoints.Fail,
-			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
+			Failure: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
 
 		assert.Equal(t, webhookendpoints.Failing, stored)
 	})
@@ -81,7 +82,7 @@ func TestAnOldFailureSeriesNeverDisablesBelowTheCount(t *testing.T) {
 		before := failingEndpoint(count, now.Add(-time.Duration(age)))
 
 		stored := applyHealth(t, before, webhookendpoints.HealthChange{Trigger: webhookendpoints.Fail,
-			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
+			Failure: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}, At: now})
 
 		assert.Equal(t, webhookendpoints.Failing, stored)
 	})
@@ -95,7 +96,7 @@ func TestGoneDisablesRegardlessOfTheFailureSeries(t *testing.T) {
 		before := failingEndpoint(count, now.Add(-time.Duration(age)))
 
 		stored := applyHealth(t, before, webhookendpoints.HealthChange{Trigger: webhookendpoints.Fail,
-			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusGone}, At: now})
+			Failure: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusGone}, At: now})
 
 		assert.Equal(t, webhookendpoints.Disabled, stored)
 	})
@@ -125,7 +126,7 @@ func TestInternalHealthChangesStillRequireTheConditionalWrite(t *testing.T) {
 		{"healthy success", healthyEndpoint(), webhookendpoints.HealthChange{Trigger: webhookendpoints.Succeed}},
 		{"owner reset", healthyEndpoint(), webhookendpoints.HealthChange{Trigger: webhookendpoints.Enable}},
 		{"another failure", failingEndpoint(1, now), webhookendpoints.HealthChange{Trigger: webhookendpoints.Fail,
-			Failure: &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: http.StatusServiceUnavailable}, At: now}},
+			Failure: &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}, At: now}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			machine := webhookendpoints.HealthMachine(tc.before, tc.change.Judge(tc.before), everyTrigger(lifecycle.Storage[webhookendpoints.HealthState]{Write: func(context.Context, webhookendpoints.HealthState, webhookendpoints.HealthState) (bool, error) {

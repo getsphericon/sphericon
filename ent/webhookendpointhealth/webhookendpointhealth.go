@@ -8,7 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 const (
@@ -90,7 +90,7 @@ var (
 )
 
 // LastErrorKindValidator is a validator for the "last_error_kind" field enum values. It is called by the builders before save.
-func LastErrorKindValidator(lek webhook.ErrorKind) error {
+func LastErrorKindValidator(lek webhookerror.Kind) error {
 	switch lek {
 	case "timeout", "blocked_address", "http_status", "network":
 		return nil

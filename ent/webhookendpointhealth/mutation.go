@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // Mutation represents an operation that mutates the WebhookEndpointHealth nodes in the graph.
@@ -22,7 +22,7 @@ type Mutation struct {
 	consecutive_failures    *int
 	addconsecutive_failures *int
 	failing_since           *time.Time
-	last_error_kind         *webhook.ErrorKind
+	last_error_kind         *webhookerror.Kind
 	last_error_status       *int
 	addlast_error_status    *int
 	last_failure_at         *time.Time
@@ -210,12 +210,12 @@ func (m *Mutation) ResetFailingSince() {
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (m *Mutation) SetLastErrorKind(wk webhook.ErrorKind) {
-	m.last_error_kind = &wk
+func (m *Mutation) SetLastErrorKind(w webhookerror.Kind) {
+	m.last_error_kind = &w
 }
 
 // LastErrorKind returns the value of the "last_error_kind" field in the mutation.
-func (m *Mutation) LastErrorKind() (r webhook.ErrorKind, exists bool) {
+func (m *Mutation) LastErrorKind() (r webhookerror.Kind, exists bool) {
 	v := m.last_error_kind
 	if v == nil {
 		return
@@ -527,7 +527,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetFailingSince(v)
 		return nil
 	case FieldLastErrorKind:
-		v, ok := value.(webhook.ErrorKind)
+		v, ok := value.(webhookerror.Kind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

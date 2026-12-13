@@ -2,6 +2,7 @@ package httpcall_test
 
 import (
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"testing"
 	"time"
@@ -17,7 +18,7 @@ import (
 var queuedAt = time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
 
 func status(code int, retryAfter string) error {
-	return &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: code, RetryAfter: retryAfter}
+	return &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: code, RetryAfter: retryAfter}
 }
 
 var (
@@ -41,11 +42,11 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 		oneOffLeft, oneOffLast, subscriptionLeft, subscriptionLast httpcall.Decision
 	}{
 		"timeout": {
-			err:        &webhook.DeliveryError{Kind: webhook.KindTimeout},
+			err:        &webhook.DeliveryError{Kind: webhookerror.Timeout},
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
 		"transport error": {
-			err:        &webhook.DeliveryError{Kind: webhook.KindNetwork},
+			err:        &webhook.DeliveryError{Kind: webhookerror.Network},
 			oneOffLeft: retry, oneOffLast: exhausted, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
 		"an error the client did not classify": {
@@ -96,7 +97,7 @@ func TestEachPolicyDecidesEveryFailureWithAttemptsLeftAndOnTheLastAttempt(t *tes
 			oneOffLeft: notRetryable, oneOffLast: notRetryable, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
 		"blocked address": {
-			err:        &webhook.DeliveryError{Kind: webhook.KindBlockedAddress},
+			err:        &webhook.DeliveryError{Kind: webhookerror.BlockedAddress},
 			oneOffLeft: notRetryable, oneOffLast: notRetryable, subscriptionLeft: retry, subscriptionLast: exhausted,
 		},
 	}
@@ -127,7 +128,7 @@ type failedAttempt struct {
 }
 
 func drawFailedAttempt(t *rapid.T) failedAttempt {
-	kind := rapid.SampledFrom([]webhook.ErrorKind{webhook.KindTimeout, webhook.KindNetwork, webhook.KindBlockedAddress, webhook.KindHTTPStatus}).Draw(t, "kind")
+	kind := rapid.SampledFrom([]webhookerror.Kind{webhookerror.Timeout, webhookerror.Network, webhookerror.BlockedAddress, webhookerror.HTTPStatus}).Draw(t, "kind")
 	code := rapid.IntRange(300, 599).Draw(t, "status")
 	retryAfter := rapid.SampledFrom([]string{"", "0", "120", "999999999", "soon", "Sun, 18 Oct 2026 09:02:00 GMT"}).Draw(t, "retryAfter")
 	limit := rapid.IntRange(1, 30).Draw(t, "limit")

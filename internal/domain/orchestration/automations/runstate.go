@@ -3,6 +3,7 @@ package automations
 import (
 	"context"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"time"
 
 	"github.com/qmuntal/stateless"
@@ -46,10 +47,10 @@ type failure struct {
 func failureOfDelivery(sendErr error) failure {
 	delivery, ok := errors.AsType[*webhook.DeliveryError](sendErr)
 	if !ok {
-		delivery = &webhook.DeliveryError{Kind: webhook.KindNetwork}
+		delivery = &webhook.DeliveryError{Kind: webhookerror.Network}
 	}
 	f := failure{Kind: automationrun.FailureKind(delivery.Kind), Excerpt: delivery.Excerpt}
-	if delivery.Kind == webhook.KindHTTPStatus {
+	if delivery.Kind == webhookerror.HTTPStatus {
 		f.Status = delivery.Status
 	}
 	return f

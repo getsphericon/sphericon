@@ -123,7 +123,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -144,6 +143,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/staffpermission"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 const (
@@ -32874,7 +32874,7 @@ func (m *WebhookAttemptMutation) OldHTTPStatus(ctx context.Context) (v *int, err
 // OldErrorKind returns the old "error_kind" field's value of the WebhookAttempt entity.
 // If the WebhookAttempt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WebhookAttemptMutation) OldErrorKind(ctx context.Context) (v *webhook.ErrorKind, err error) {
+func (m *WebhookAttemptMutation) OldErrorKind(ctx context.Context) (v *webhookerror.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldErrorKind is only allowed on UpdateOne operations")
 	}
@@ -33458,7 +33458,7 @@ func (m *WebhookEndpointHealthMutation) OldFailingSince(ctx context.Context) (v 
 // OldLastErrorKind returns the old "last_error_kind" field's value of the WebhookEndpointHealth entity.
 // If the WebhookEndpointHealth object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WebhookEndpointHealthMutation) OldLastErrorKind(ctx context.Context) (v *webhook.ErrorKind, err error) {
+func (m *WebhookEndpointHealthMutation) OldLastErrorKind(ctx context.Context) (v *webhookerror.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldLastErrorKind is only allowed on UpdateOne operations")
 	}

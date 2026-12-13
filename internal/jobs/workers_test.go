@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -418,7 +419,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	assert.Equal(t, 1, *e.Edges.Health.ConsecutiveFailures)
 	assert.True(t, clock.Equal(*e.Edges.Health.FailingSince))
 	assert.True(t, clock.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhook.KindHTTPStatus, *e.Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.HTTPStatus, *e.Edges.Health.LastErrorKind)
 	assert.Equal(t, http.StatusServiceUnavailable, *e.Edges.Health.LastErrorStatus)
 	assert.Nil(t, e.DisabledAt, "a failure alone does not disable (that is the disable rule's job)")
 
@@ -430,7 +431,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	assert.Equal(t, 2, *e.Edges.Health.ConsecutiveFailures)
 	assert.True(t, began.Equal(*e.Edges.Health.FailingSince))
 	assert.True(t, clock.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhook.KindBlockedAddress, *e.Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.BlockedAddress, *e.Edges.Health.LastErrorKind)
 	assert.Nil(t, e.Edges.Health.LastErrorStatus)
 
 	// A receiver that does not answer in time is a timeout.
@@ -450,7 +451,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	slowAllow, err := webhook.ParseAllowlist(slowURL.Host)
 	require.NoError(t, err)
 	require.Error(t, deliver(worker(slowAllow, 50*time.Millisecond)))
-	assert.Equal(t, webhook.KindTimeout, *state().Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.Timeout, *state().Edges.Health.LastErrorKind)
 
 	// A 2xx resets the state.
 	_, err = ws.WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(rcv.srv.URL).Save(ctx)
@@ -473,10 +474,10 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 		}
 		return string(lo.FromPtr(a.ErrorKind))
 	})
-	require.Equal(t, []string{"200", string(webhook.KindTimeout), string(webhook.KindBlockedAddress), "503", "200"}, outcomes)
+	require.Equal(t, []string{"200", string(webhookerror.Timeout), string(webhookerror.BlockedAddress), "503", "200"}, outcomes)
 	assert.Equal(t, new(http.StatusOK), attempts[0].HTTPStatus)
-	assert.Equal(t, new(webhook.KindTimeout), attempts[1].ErrorKind)
-	assert.Equal(t, new(webhook.KindBlockedAddress), attempts[2].ErrorKind)
+	assert.Equal(t, new(webhookerror.Timeout), attempts[1].ErrorKind)
+	assert.Equal(t, new(webhookerror.BlockedAddress), attempts[2].ErrorKind)
 	assert.Equal(t, new(http.StatusServiceUnavailable), attempts[3].HTTPStatus)
 }
 
