@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
-import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
+import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 
 export function AutomationHeader({
   automation,
@@ -23,7 +23,7 @@ export function AutomationHeader({
         {children}
       </PageHeader>
       <Group gap="lg" c="dimmed">
-        <AutomationStatusBadge automation={automation} />
+        <AutomationStateBadge automation={automation} />
         {details}
       </Group>
     </>

@@ -240,6 +240,26 @@ func VersionLTE(v int) predicate.RuleVersion {
 	return predicate.RuleVersion(sql.FieldLTE(FieldVersion, v))
 }
 
+// PublicationStateEQ applies the EQ predicate on the "publication_state" field.
+func PublicationStateEQ(v PublicationState) predicate.RuleVersion {
+	return predicate.RuleVersion(sql.FieldEQ(FieldPublicationState, v))
+}
+
+// PublicationStateNEQ applies the NEQ predicate on the "publication_state" field.
+func PublicationStateNEQ(v PublicationState) predicate.RuleVersion {
+	return predicate.RuleVersion(sql.FieldNEQ(FieldPublicationState, v))
+}
+
+// PublicationStateIn applies the In predicate on the "publication_state" field.
+func PublicationStateIn(vs ...PublicationState) predicate.RuleVersion {
+	return predicate.RuleVersion(sql.FieldIn(FieldPublicationState, vs...))
+}
+
+// PublicationStateNotIn applies the NotIn predicate on the "publication_state" field.
+func PublicationStateNotIn(vs ...PublicationState) predicate.RuleVersion {
+	return predicate.RuleVersion(sql.FieldNotIn(FieldPublicationState, vs...))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.RuleVersion {
 	return predicate.RuleVersion(func(s *sql.Selector) {

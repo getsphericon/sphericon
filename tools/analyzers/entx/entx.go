@@ -108,7 +108,7 @@ const (
 	ScopedUpdate
 	ScopedDelete
 	ScopedUpsert
-	Pointers
+	VersionedStore
 	Other
 )
 
@@ -117,14 +117,14 @@ var kinds = map[string]Kind{
 	"TypeCreate": Create, "TypeUpdate": Update, "TypeDelete": Delete, "TypeUpsert": Upsert,
 	"TypeWrapper": Wrapper, "TypeScopedCreate": ScopedCreate, "TypeScopedUpdate": ScopedUpdate,
 	"TypeScopedDelete": ScopedDelete, "TypeScopedUpsert": ScopedUpsert,
-	"TypePointers": Pointers, "TypeOther": Other,
+	"TypeVersionedStore": VersionedStore, "TypeOther": Other,
 }
 
 // Builds reports whether a type of the kind builds a write: a create, an update, a delete, an upsert
-// (the raw builders and the scoped ones) or a Versioned definition's pointers.
+// (the raw builders and the scoped ones) or a Versioned definition's store.
 func (k Kind) Builds() bool {
 	switch k {
-	case Create, Update, Delete, Upsert, ScopedCreate, ScopedUpdate, ScopedDelete, ScopedUpsert, Pointers:
+	case Create, Update, Delete, Upsert, ScopedCreate, ScopedUpdate, ScopedDelete, ScopedUpsert, VersionedStore:
 		return true
 	case NoKind, Entity, Client, Query, Wrapper, Other:
 		return false

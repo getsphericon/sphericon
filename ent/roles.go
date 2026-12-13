@@ -16,20 +16,20 @@ const (
 
 // What a type is (TypeOf_<Type>); EntityOf_<Type> names the entity it belongs to, "" for none.
 const (
-	TypeEntity       = "entity"
-	TypeClient       = "client"
-	TypeQuery        = "query"
-	TypeCreate       = "create"
-	TypeUpdate       = "update"
-	TypeDelete       = "delete"
-	TypeUpsert       = "upsert"
-	TypeWrapper      = "wrapper"
-	TypeScopedCreate = "scoped create"
-	TypeScopedUpdate = "scoped update"
-	TypeScopedDelete = "scoped delete"
-	TypeScopedUpsert = "scoped upsert"
-	TypePointers     = "pointers"
-	TypeOther        = "other"
+	TypeEntity         = "entity"
+	TypeClient         = "client"
+	TypeQuery          = "query"
+	TypeCreate         = "create"
+	TypeUpdate         = "update"
+	TypeDelete         = "delete"
+	TypeUpsert         = "upsert"
+	TypeWrapper        = "wrapper"
+	TypeScopedCreate   = "scoped create"
+	TypeScopedUpdate   = "scoped update"
+	TypeScopedDelete   = "scoped delete"
+	TypeScopedUpsert   = "scoped upsert"
+	TypeVersionedStore = "versioned_store"
+	TypeOther          = "other"
 )
 
 // The types ent generates that belong to no entity.
@@ -440,12 +440,6 @@ const (
 	RoleOf_AutomationClient_QueryVersions         = RoleRead
 	RoleOf_Automation_QueryVersions               = RoleRead
 	RoleOf_AutomationQuery_QueryVersions          = RoleRead
-	RoleOf_AutomationClient_QueryLiveVersion      = RoleRead
-	RoleOf_Automation_QueryLiveVersion            = RoleRead
-	RoleOf_AutomationQuery_QueryLiveVersion       = RoleRead
-	RoleOf_AutomationClient_QueryDraftVersion     = RoleRead
-	RoleOf_Automation_QueryDraftVersion           = RoleRead
-	RoleOf_AutomationQuery_QueryDraftVersion      = RoleRead
 	RoleOf_AutomationClient_QueryRuns             = RoleRead
 	RoleOf_Automation_QueryRuns                   = RoleRead
 	RoleOf_AutomationQuery_QueryRuns              = RoleRead
@@ -4953,12 +4947,6 @@ const (
 	RoleOf_RuleClient_QueryVersions         = RoleRead
 	RoleOf_Rule_QueryVersions               = RoleRead
 	RoleOf_RuleQuery_QueryVersions          = RoleRead
-	RoleOf_RuleClient_QueryLiveVersion      = RoleRead
-	RoleOf_Rule_QueryLiveVersion            = RoleRead
-	RoleOf_RuleQuery_QueryLiveVersion       = RoleRead
-	RoleOf_RuleClient_QueryDraftVersion     = RoleRead
-	RoleOf_Rule_QueryDraftVersion           = RoleRead
-	RoleOf_RuleQuery_QueryDraftVersion      = RoleRead
 	RoleOf_RuleClient_QueryFirings          = RoleRead
 	RoleOf_Rule_QueryFirings                = RoleRead
 	RoleOf_RuleQuery_QueryFirings           = RoleRead

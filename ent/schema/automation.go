@@ -14,7 +14,8 @@ import (
 // 0049, ADR 0065). It is archived, never deleted (ArchiveMixin, ADR 0100). A contact is enrolled into the live version when an Event whose action equals
 // that version's trigger_event is recorded for them, and the run walks the steps of the version it
 // began on. Edits write the draft, the one version above live, which Publish makes live. The
-// status, activated_at and the two pointers come from the mixin.
+// activity state and activated_at come from the mixin, each version's publication state from
+// VersionMixin.
 type Automation struct {
 	ent.Schema
 }

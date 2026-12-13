@@ -3,9 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody</summary>
+    /// <summary>Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live isthe live and draft of the automation, not this state.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum AutomationStatus
+    public enum AutomationActivityState
     {
         [EnumMember(Value = "active")]
         #pragma warning disable CS1591

@@ -773,8 +773,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []externalapi.TagResource
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
-	// goverter:map Edges.LiveVersion Live | automationVersionOrNull
-	// goverter:map Edges.DraftVersion Draft | automationVersionOrNull
+	// goverter:map LiveVersion Live | automationVersionOrNull
+	// goverter:map DraftVersion Draft | automationVersionOrNull
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]externalapi.AutomationResource, error)
@@ -934,8 +934,8 @@ type Converter interface {
 	SendingWindowChannelToResource(source channels.Channel) externalapi.SendingWindowChannel
 
 	// The live version and the draft are the edges the rules module loads (ADR 0065).
-	// goverter:map Edges.LiveVersion Live | ruleVersionOrNull
-	// goverter:map Edges.DraftVersion Draft | ruleVersionOrNull
+	// goverter:map LiveVersion Live | ruleVersionOrNull
+	// goverter:map DraftVersion Draft | ruleVersionOrNull
 	RuleToResource(source *ent.Rule) (externalapi.RuleResource, error)
 	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]externalapi.RuleResource, error)
@@ -1219,7 +1219,7 @@ type Converter interface {
 	// goverter:enum:map ReportPeriod90Days AutomationReportPeriod90d
 	AutomationReportPeriodToResource(source automations.ReportPeriod) externalapi.AutomationReportPeriod
 	// goverter:enum:transform value
-	AutomationStatusToResource(source automation.Status) externalapi.AutomationStatus
+	AutomationActivityStateToResource(source automation.ActivityState) externalapi.AutomationActivityState
 	// goverter:enum:transform value
 	BroadcastStatusToResource(source broadcast.Status) externalapi.BroadcastStatus
 	// goverter:enum:transform value
@@ -1267,7 +1267,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	RuleDryRunOutcomeToResource(source rules.DryRunOutcome) externalapi.RuleDryRunOutcome
 	// goverter:enum:transform value
-	RuleStatusToResource(source rule.Status) externalapi.RuleStatus
+	RuleActivityStateToResource(source rule.ActivityState) externalapi.RuleActivityState
 	// goverter:enum:transform value
 	SuppressionChannelToResource(source channels.Channel) externalapi.SuppressionChannel
 	// The channel of an Unsubscribe and of a Confirmation.

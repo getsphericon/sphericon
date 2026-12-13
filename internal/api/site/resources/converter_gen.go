@@ -674,6 +674,19 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Aut
 	}
 	return siteapiAuthorList
 }
+func (c *ConverterImpl) AutomationActivityStateToResource(source automation.ActivityState) site.AutomationActivityState {
+	var siteapiAutomationActivityState site.AutomationActivityState
+	switch source {
+	case automation.ActivityStateActive:
+		siteapiAutomationActivityState = site.AutomationActivityStateActive
+	case automation.ActivityStateInactive:
+		siteapiAutomationActivityState = site.AutomationActivityStateInactive
+	// Skipped DefaultActivityState(inactive) -> AutomationActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> AutomationActivityStateInactive(inactive)
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAutomationActivityState
+}
 func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
@@ -795,19 +808,6 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	}
 	return siteapiAutomationResults
 }
-func (c *ConverterImpl) AutomationStatusToResource(source automation.Status) site.AutomationStatus {
-	var siteapiAutomationStatus site.AutomationStatus
-	switch source {
-	case automation.DefaultStatus:
-		siteapiAutomationStatus = site.AutomationStatusInactive
-	case automation.StatusActive:
-		siteapiAutomationStatus = site.AutomationStatusActive
-	// Skipped StatusInactive(inactive) -> AutomationStatusInactive(inactive) because it duplicates DefaultStatus(inactive) -> AutomationStatusInactive(inactive)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiAutomationStatus
-}
 func (c *ConverterImpl) AutomationStepWarningsToResource(source automations.StepWarnings) site.AutomationStepWarnings {
 	var siteapiAutomationStepWarnings site.AutomationStepWarnings
 	siteapiAutomationStepWarnings.StepId = c.automationstepIDToSiteapiStepId(source.Step)
@@ -827,13 +827,13 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 	if source != nil {
 		siteapiSiteAutomationResource.ID = EntityID((*source).ID)
 		siteapiSiteAutomationResource.Name = (*source).Name
-		siteapiSiteAutomationResource.Status = c.AutomationStatusToResource((*source).Status)
-		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).Edges.LiveVersion)
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).Edges.DraftVersion)
+		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
 		}
@@ -2269,16 +2269,16 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	if pString != nil {
 		siteapiSiteAutomationResource.Name = *pString
 	}
-	var pAutomationStatus *automation.Status
+	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
-		pAutomationStatus = &source.Automation.Status
+		pAutomationActivityState = &source.Automation.ActivityState
 	}
-	if pAutomationStatus != nil {
-		siteapiSiteAutomationResource.Status = c.AutomationStatusToResource(*pAutomationStatus)
+	if pAutomationActivityState != nil {
+		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource(*pAutomationActivityState)
 	}
 	var pEntAutomationVersion *ent.AutomationVersion
 	if source.Automation != nil {
-		pEntAutomationVersion = source.Automation.Edges.LiveVersion
+		pEntAutomationVersion = source.Automation.LiveVersion()
 	}
 	siteapiNilAutomationVersion, err := automationVersionOrNull(c, pEntAutomationVersion)
 	if err != nil {
@@ -2287,7 +2287,7 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
-		pEntAutomationVersion2 = source.Automation.Edges.DraftVersion
+		pEntAutomationVersion2 = source.Automation.DraftVersion()
 	}
 	siteapiNilAutomationVersion2, err := automationVersionOrNull(c, pEntAutomationVersion2)
 	if err != nil {
@@ -4311,6 +4311,19 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	}
 	return siteapiRuleActionType
 }
+func (c *ConverterImpl) RuleActivityStateToResource(source rule.ActivityState) site.RuleActivityState {
+	var siteapiRuleActivityState site.RuleActivityState
+	switch source {
+	case rule.ActivityStateActive:
+		siteapiRuleActivityState = site.RuleActivityStateActive
+	case rule.ActivityStateInactive:
+		siteapiRuleActivityState = site.RuleActivityStateInactive
+	// Skipped DefaultActivityState(inactive) -> RuleActivityStateInactive(inactive) because it duplicates ActivityStateInactive(inactive) -> RuleActivityStateInactive(inactive)
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiRuleActivityState
+}
 func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) site.RuleDraftReview {
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
@@ -4388,19 +4401,6 @@ func (c *ConverterImpl) RuleFiringsToResources(source []*ent.RuleFiring) []site.
 	}
 	return siteapiRuleFiringResourceList
 }
-func (c *ConverterImpl) RuleStatusToResource(source rule.Status) site.RuleStatus {
-	var siteapiRuleStatus site.RuleStatus
-	switch source {
-	case rule.DefaultStatus:
-		siteapiRuleStatus = site.RuleStatusInactive
-	case rule.StatusActive:
-		siteapiRuleStatus = site.RuleStatusActive
-	// Skipped StatusInactive(inactive) -> RuleStatusInactive(inactive) because it duplicates DefaultStatus(inactive) -> RuleStatusInactive(inactive)
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiRuleStatus
-}
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource, error) {
 	var siteapiSiteRuleResource site.SiteRuleResource
 	if source != nil {
@@ -4413,13 +4413,13 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 		}
 		siteapiSiteRuleResource.Condition = siteapiRuleCondition
 		siteapiSiteRuleResource.Actions = ruleEditedActions(c, source)
-		siteapiSiteRuleResource.Status = c.RuleStatusToResource((*source).Status)
-		siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
+		siteapiSiteRuleResource.ActivityState = c.RuleActivityStateToResource((*source).ActivityState)
+		siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}
 		siteapiSiteRuleResource.Live = siteapiNilSiteRuleVersion
-		siteapiNilSiteRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
+		siteapiNilSiteRuleVersion2, err := ruleVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}

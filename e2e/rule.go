@@ -77,7 +77,7 @@ func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 	params := siteapi.SiteRulesPublishParams{WorkspaceId: w.workspaceID, ID: r.ID}
 	published, err := w.site.SiteRulesPublish(w.t.Context(), &siteapi.RevisionInput{Revision: r.Revision}, params)
 	got := ok[siteapi.SiteRuleResource](w.t, "publish rule", published, err)
-	require.Equal(w.t, siteapi.RuleStatusActive, got.Status)
+	require.Equal(w.t, siteapi.RuleActivityStateActive, got.ActivityState)
 }
 
 // ruleActions are the Rule's Actions: apply its Tag, then enroll the Contact if it names an

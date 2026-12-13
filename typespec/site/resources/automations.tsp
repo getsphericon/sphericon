@@ -23,8 +23,8 @@ model SiteAutomationResource {
   /** Automation name */
   name: string;
 
-  /** Lifecycle status */
-  status: AutomationStatus;
+  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
+  activityState: AutomationActivityState;
 
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;

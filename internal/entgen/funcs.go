@@ -27,7 +27,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		// scoped wrapper gets Archive, Unarchive and Purge instead of Delete.
 		"archivable": func(n *gen.Type) bool { k := s.kind(n); return k.WorkspaceOwned && k.Archivable },
 		// versioned reports whether n is a Versioned definition (ADR 0065): its scoped wrapper gets
-		// the pointer operations (<N>Pointers) that internal/domain/orchestration/versioneddefinition runs the lifecycle on.
+		// the store of its lifecycle (<N>VersionedStore) that internal/domain/orchestration/versioneddefinition runs the lifecycle on.
 		"versioned": func(n *gen.Type) bool { return s.kind(n).Versioned },
 		// unchangedNodes lists the types with a revision whose update that changes nothing writes
 		// nothing (ADR 0119): all but the Versioned definitions, whose compare-and-swap names the
@@ -137,8 +137,10 @@ func (s *Schema) Funcs() template.FuncMap {
 
 // Verbs are the verbs of the writes of an entity of the kind, which the action of an Audit entry
 // names (`<entity>.<verb>`, ADR 0022): create, update and delete, then discard for a discardable
-// entity and archive and unarchive for an archivable one (ADR 0100). The scoped wrappers, the
-// Versioned definitions' pointers and the registry of the scoped client name their verbs from here.
+// entity and archive and unarchive for an archivable one (ADR 0100), then publish, revert and
+// deactivate for a Versioned definition, whose moves change no column the log shows but are the
+// actions its owner sees (ADR 0065). The scoped wrappers, the Versioned definitions' stores and
+// the registry of the scoped client name their verbs from here.
 func Verbs(k schema.Kind) []string {
 	verbs := []string{"create", "update", "delete"}
 	if k.Discardable {
@@ -146,6 +148,9 @@ func Verbs(k schema.Kind) []string {
 	}
 	if k.Archivable {
 		verbs = append(verbs, "archive", "unarchive")
+	}
+	if k.Versioned {
+		verbs = append(verbs, "publish", "revert", "deactivate")
 	}
 	return verbs
 }

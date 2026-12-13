@@ -51,6 +51,9 @@ public enum AuditAction implements ValuedEnum {
     AutomationDelete("automation.delete"),
     AutomationArchive("automation.archive"),
     AutomationUnarchive("automation.unarchive"),
+    AutomationPublish("automation.publish"),
+    AutomationRevert("automation.revert"),
+    AutomationDeactivate("automation.deactivate"),
     Brand_kitCreate("brand_kit.create"),
     Brand_kitUpdate("brand_kit.update"),
     Brand_kitDelete("brand_kit.delete"),
@@ -85,6 +88,9 @@ public enum AuditAction implements ValuedEnum {
     RuleUpdate("rule.update"),
     RuleDelete("rule.delete"),
     RuleDiscard("rule.discard"),
+    RulePublish("rule.publish"),
+    RuleRevert("rule.revert"),
+    RuleDeactivate("rule.deactivate"),
     SegmentCreate("segment.create"),
     SegmentUpdate("segment.update"),
     SegmentDelete("segment.delete"),
@@ -156,6 +162,9 @@ public enum AuditAction implements ValuedEnum {
             case "automation.delete": return AutomationDelete;
             case "automation.archive": return AutomationArchive;
             case "automation.unarchive": return AutomationUnarchive;
+            case "automation.publish": return AutomationPublish;
+            case "automation.revert": return AutomationRevert;
+            case "automation.deactivate": return AutomationDeactivate;
             case "brand_kit.create": return Brand_kitCreate;
             case "brand_kit.update": return Brand_kitUpdate;
             case "brand_kit.delete": return Brand_kitDelete;
@@ -190,6 +199,9 @@ public enum AuditAction implements ValuedEnum {
             case "rule.update": return RuleUpdate;
             case "rule.delete": return RuleDelete;
             case "rule.discard": return RuleDiscard;
+            case "rule.publish": return RulePublish;
+            case "rule.revert": return RuleRevert;
+            case "rule.deactivate": return RuleDeactivate;
             case "segment.create": return SegmentCreate;
             case "segment.update": return SegmentUpdate;
             case "segment.delete": return SegmentDelete;

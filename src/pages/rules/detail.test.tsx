@@ -48,7 +48,7 @@ const RULE: SiteRuleResource = ruleRead({
   discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,
@@ -63,7 +63,7 @@ const RULE: SiteRuleResource = ruleRead({
 // Published as version 1, with a draft above it that applies another Tag.
 const EDITED: SiteRuleResource = ruleRead({
   ...RULE,
-  status: 'active',
+  activityState: 'active',
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
@@ -177,7 +177,7 @@ test('publishing the rule calls publish and shows it active', async () => {
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      current = { ...RULE, status: 'active' }
+      current = { ...RULE, activityState: 'active' }
       return HttpResponse.json(current)
     }),
   )
@@ -225,7 +225,7 @@ test('Delete is in the rule actions menu, asks first and leaves the rule shown a
     handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRulesDelete(({ params }) => {
       deleted.push(params.id)
-      current = { ...EDITED, status: 'inactive', discardedAt: TIMESTAMPS.updatedAt }
+      current = { ...EDITED, activityState: 'inactive', discardedAt: TIMESTAMPS.updatedAt }
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -315,7 +315,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
   worker.use(
     handleSiteRulesGet({
-      body: { ...EDITED, status: 'inactive', discardedAt: TIMESTAMPS.updatedAt },
+      body: { ...EDITED, activityState: 'inactive', discardedAt: TIMESTAMPS.updatedAt },
     }),
     handleSiteRuleFiringsList({ body: page([FIRING]) }),
   )

@@ -16,27 +16,28 @@ import (
 
 // Mutation represents an operation that mutates the RuleVersion nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	version          *int
-	addversion       *int
-	condition        *conditiontree.Rule
-	actions          *[]ruleaction.Action
-	appendactions    []ruleaction.Action
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	rule             *int64
-	clearedrule      bool
-	triggers         map[int64]struct{}
-	removedtriggers  map[int64]struct{}
-	clearedtriggers  bool
-	firings          map[int64]struct{}
-	removedfirings   map[int64]struct{}
-	clearedfirings   bool
-	predicates       []predicate.RuleVersion
+	op                ent.Op
+	typ               string
+	created_at        *time.Time
+	updated_at        *time.Time
+	version           *int
+	addversion        *int
+	publication_state *PublicationState
+	condition         *conditiontree.Rule
+	actions           *[]ruleaction.Action
+	appendactions     []ruleaction.Action
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	rule              *int64
+	clearedrule       bool
+	triggers          map[int64]struct{}
+	removedtriggers   map[int64]struct{}
+	clearedtriggers   bool
+	firings           map[int64]struct{}
+	removedfirings    map[int64]struct{}
+	clearedfirings    bool
+	predicates        []predicate.RuleVersion
 }
 
 // NewMutation creates a new Mutation for the RuleVersion entity.
@@ -166,6 +167,25 @@ func (m *Mutation) AddedVersion() (r int, exists bool) {
 func (m *Mutation) ResetVersion() {
 	m.version = nil
 	m.addversion = nil
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (m *Mutation) SetPublicationState(rs PublicationState) {
+	m.publication_state = &rs
+}
+
+// PublicationState returns the value of the "publication_state" field in the mutation.
+func (m *Mutation) PublicationState() (r PublicationState, exists bool) {
+	v := m.publication_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPublicationState resets all changes to the "publication_state" field.
+func (m *Mutation) ResetPublicationState() {
+	m.publication_state = nil
 }
 
 // SetCondition sets the "condition" field.
@@ -417,7 +437,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -432,6 +452,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.version != nil {
 		fields = append(fields, FieldVersion)
+	}
+	if m.publication_state != nil {
+		fields = append(fields, FieldPublicationState)
 	}
 	if m.condition != nil {
 		fields = append(fields, FieldCondition)
@@ -457,6 +480,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RuleID()
 	case FieldVersion:
 		return m.Version()
+	case FieldPublicationState:
+		return m.PublicationState()
 	case FieldCondition:
 		return m.Condition()
 	case FieldActions:
@@ -511,6 +536,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetVersion(v)
+		return nil
+	case FieldPublicationState:
+		v, ok := value.(PublicationState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPublicationState(v)
 		return nil
 	case FieldCondition:
 		v, ok := value.(conditiontree.Rule)
@@ -604,6 +636,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldVersion:
 		m.ResetVersion()
+		return nil
+	case FieldPublicationState:
+		m.ResetPublicationState()
 		return nil
 	case FieldCondition:
 		m.ResetCondition()

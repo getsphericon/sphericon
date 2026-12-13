@@ -24,8 +24,11 @@ const (
 	RuleArchivedAndDiscarded Rule = "archived-and-discarded"
 	// RuleVersionedKind: a Versioned definition is Workspace-owned and archivable or discardable.
 	RuleVersionedKind Rule = "versioned-kind"
-	// RuleVersionedLiveEdge: a Versioned definition has VersionedMixin's live_version edge.
-	RuleVersionedLiveEdge Rule = "versioned-live-edge"
+	// RuleVersionedEdge: a Versioned definition has VersionedMixin's versions edge.
+	RuleVersionedEdge Rule = "versioned-edge"
+	// RuleVersionedPublication: its version has VersionMixin's publication state, a machine, and the
+	// partial unique indexes that keep one live and one draft per owner (ADR 0065).
+	RuleVersionedPublication Rule = "versioned-publication"
 	// RuleVersionedOwner: its versions edge reaches a version that names its owner (VersionMixin).
 	RuleVersionedOwner Rule = "versioned-owner"
 	// RuleVersionedFields: a Versioned definition has a name and a revision, which its

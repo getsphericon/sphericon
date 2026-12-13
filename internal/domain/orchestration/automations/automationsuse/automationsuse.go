@@ -106,7 +106,7 @@ func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
 // using returns the Workspace's kept Automations whose live version or draft names holds of, in
 // id order.
 func using(ctx context.Context, l *ent.WorkspaceLocked, names func(*ent.AutomationVersion) bool) ([]*ent.Automation, error) {
-	all, err := l.Automation().Query().WithLiveVersion().WithDraftVersion().Order(ent.Asc(automation.FieldID)).All(ctx)
+	all, err := l.Automation().Query().WithLiveAndDraftVersions().Order(ent.Asc(automation.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -193,12 +193,13 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 // still run.
 func sendingVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Automation, error) {
 	active, err := l.Automation().Query().
-		Where(automation.StatusEQ(automation.StatusActive), automation.ArchivedAtIsNil(), automation.LiveVersionIDNotNil()).
+		Where(automation.ActivityStateEQ(automation.ActivityStateActive), automation.ArchivedAtIsNil(), automation.HasLiveVersion()).
+		WithLiveVersion(func(q *ent.AutomationVersionQuery) { q.Select(automationversion.FieldID) }).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	live := lo.Map(active, func(a *ent.Automation, _ int) int64 { return *a.LiveVersionID })
+	live := lo.Map(active, func(a *ent.Automation, _ int) int64 { return a.LiveVersion().ID })
 	versions, err := l.AutomationVersion().Query().
 		Where(automationversion.Or(
 			automationversion.IDIn(live...),

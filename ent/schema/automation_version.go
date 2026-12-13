@@ -17,10 +17,10 @@ import (
 
 // AutomationVersion is one copy of an Automation's definition: its Trigger, exit and goal matchers
 // and steps (ADR 0049, ADR 0065, GLOSSARY: Automation version). Each send step names its own
-// Integration inside the steps (ADR 0081). The Automation points at its live version
-// and at its draft, the one version above live. An Enrollment begins on the live version and
-// stays on it; only the draft is rewritten in place, and nothing ever stands on it. The name,
-// status and archiving stay on the Automation.
+// Integration inside the steps (ADR 0081). One version of an Automation is live and one may be
+// the draft, the one version above live (VersionMixin's publication_state). An Enrollment begins
+// on the live version and stays on it; only the draft is rewritten in place, and nothing ever
+// stands on it. The name, activity state and archiving stay on the Automation.
 type AutomationVersion struct {
 	ent.Schema
 }
@@ -117,12 +117,15 @@ func (AutomationVersion) Edges() []ent.Edge {
 
 func (AutomationVersion) Indexes() []ent.Index {
 	return []ent.Index{
-		// Trigger lookup: the live versions for a given event action.
-		index.Fields("workspace_id", "trigger_action"),
-		// The date scheduler's tick: the versions with a date Trigger, across Workspaces, a few
-		// among many.
+		// Trigger lookup: the live versions for a given event action. Only a live version
+		// enrolls, so the index holds only those.
+		index.Fields("workspace_id", "trigger_action").
+			Annotations(entsql.IndexWhere(PublicationStateColumn + " = 'live'")).
+			StorageKey("automation_versions_live_trigger_action"),
+		// The date scheduler's tick: the live versions with a date Trigger, across Workspaces, a
+		// few among many.
 		index.Fields("workspace_id", "automation_id").
-			Annotations(entsql.IndexWhere("trigger_date IS NOT NULL")).
+			Annotations(entsql.IndexWhere(PublicationStateColumn + " = 'live' AND trigger_date IS NOT NULL")).
 			StorageKey("automation_versions_date_trigger"),
 	}
 }

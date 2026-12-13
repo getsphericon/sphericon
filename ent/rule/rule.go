@@ -23,14 +23,10 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldDiscardedAt holds the string denoting the discarded_at field in the database.
 	FieldDiscardedAt = "discarded_at"
-	// FieldStatus holds the string denoting the status field in the database.
-	FieldStatus = "status"
+	// FieldActivityState holds the string denoting the activity_state field in the database.
+	FieldActivityState = "activity_state"
 	// FieldActivatedAt holds the string denoting the activated_at field in the database.
 	FieldActivatedAt = "activated_at"
-	// FieldLiveVersionID holds the string denoting the live_version_id field in the database.
-	FieldLiveVersionID = "live_version_id"
-	// FieldDraftVersionID holds the string denoting the draft_version_id field in the database.
-	FieldDraftVersionID = "draft_version_id"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
@@ -39,10 +35,6 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeVersions holds the string denoting the versions edge name in mutations.
 	EdgeVersions = "versions"
-	// EdgeLiveVersion holds the string denoting the live_version edge name in mutations.
-	EdgeLiveVersion = "live_version"
-	// EdgeDraftVersion holds the string denoting the draft_version edge name in mutations.
-	EdgeDraftVersion = "draft_version"
 	// EdgeFirings holds the string denoting the firings edge name in mutations.
 	EdgeFirings = "firings"
 	// Table holds the table name of the rule in the database.
@@ -61,20 +53,6 @@ const (
 	VersionsInverseTable = "rule_versions"
 	// VersionsColumn is the table column denoting the versions relation/edge.
 	VersionsColumn = "rule_id"
-	// LiveVersionTable is the table that holds the live_version relation/edge.
-	LiveVersionTable = "rules"
-	// LiveVersionInverseTable is the table name for the RuleVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "ruleversion" package.
-	LiveVersionInverseTable = "rule_versions"
-	// LiveVersionColumn is the table column denoting the live_version relation/edge.
-	LiveVersionColumn = "live_version_id"
-	// DraftVersionTable is the table that holds the draft_version relation/edge.
-	DraftVersionTable = "rules"
-	// DraftVersionInverseTable is the table name for the RuleVersion entity.
-	// It exists in this package in order to avoid circular dependency with the "ruleversion" package.
-	DraftVersionInverseTable = "rule_versions"
-	// DraftVersionColumn is the table column denoting the draft_version relation/edge.
-	DraftVersionColumn = "draft_version_id"
 	// FiringsTable is the table that holds the firings relation/edge.
 	FiringsTable = "rule_firings"
 	// FiringsInverseTable is the table name for the RuleFiring entity.
@@ -91,10 +69,8 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldDiscardedAt,
-	FieldStatus,
+	FieldActivityState,
 	FieldActivatedAt,
-	FieldLiveVersionID,
-	FieldDraftVersionID,
 	FieldRevision,
 	FieldName,
 }
@@ -124,29 +100,29 @@ var (
 	NameValidator func(string) error
 )
 
-// Status defines the type for the "status" enum field.
-type Status string
+// ActivityState defines the type for the "activity_state" enum field.
+type ActivityState string
 
-// StatusInactive is the default value of the Status enum.
-const DefaultStatus = StatusInactive
+// ActivityStateInactive is the default value of the ActivityState enum.
+const DefaultActivityState = ActivityStateInactive
 
-// Status values.
+// ActivityState values.
 const (
-	StatusActive   Status = "active"
-	StatusInactive Status = "inactive"
+	ActivityStateActive   ActivityState = "active"
+	ActivityStateInactive ActivityState = "inactive"
 )
 
-func (s Status) String() string {
-	return string(s)
+func (as ActivityState) String() string {
+	return string(as)
 }
 
-// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
-func StatusValidator(s Status) error {
-	switch s {
-	case StatusActive, StatusInactive:
+// ActivityStateValidator is a validator for the "activity_state" field enum values. It is called by the builders before save.
+func ActivityStateValidator(as ActivityState) error {
+	switch as {
+	case ActivityStateActive, ActivityStateInactive:
 		return nil
 	default:
-		return fmt.Errorf("rule: invalid enum value for status field: %q", s)
+		return fmt.Errorf("rule: invalid enum value for activity_state field: %q", as)
 	}
 }
 
@@ -178,24 +154,14 @@ func ByDiscardedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDiscardedAt, opts...).ToFunc()
 }
 
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+// ByActivityState orders the results by the activity_state field.
+func ByActivityState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityState, opts...).ToFunc()
 }
 
 // ByActivatedAt orders the results by the activated_at field.
 func ByActivatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivatedAt, opts...).ToFunc()
-}
-
-// ByLiveVersionID orders the results by the live_version_id field.
-func ByLiveVersionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLiveVersionID, opts...).ToFunc()
-}
-
-// ByDraftVersionID orders the results by the draft_version_id field.
-func ByDraftVersionID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDraftVersionID, opts...).ToFunc()
 }
 
 // ByRevision orders the results by the revision field.
@@ -229,20 +195,6 @@ func ByVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByLiveVersionField orders the results by live_version field.
-func ByLiveVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newLiveVersionStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByDraftVersionField orders the results by draft_version field.
-func ByDraftVersionField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newDraftVersionStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByFiringsCount orders the results by firings count.
 func ByFiringsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -270,20 +222,6 @@ func newVersionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, VersionsTable, VersionsColumn),
 	)
 }
-func newLiveVersionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(LiveVersionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, LiveVersionTable, LiveVersionColumn),
-	)
-}
-func newDraftVersionStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(DraftVersionInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, DraftVersionTable, DraftVersionColumn),
-	)
-}
 func newFiringsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -295,26 +233,20 @@ func newFiringsStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace        = ""
-	ReadsOf_HasWorkspaceWith    = "Workspace"
-	ReadsOf_ByWorkspaceField    = "Workspace"
-	ReadsOf_HasVersions         = "RuleVersion"
-	ReadsOf_HasVersionsWith     = "RuleVersion"
-	ReadsOf_ByVersionsCount     = "RuleVersion"
-	ReadsOf_ByVersions          = "RuleVersion"
-	ReadsOf_HasLiveVersion      = ""
-	ReadsOf_HasLiveVersionWith  = "RuleVersion"
-	ReadsOf_ByLiveVersionField  = "RuleVersion"
-	ReadsOf_HasDraftVersion     = ""
-	ReadsOf_HasDraftVersionWith = "RuleVersion"
-	ReadsOf_ByDraftVersionField = "RuleVersion"
-	ReadsOf_HasFirings          = "RuleFiring"
-	ReadsOf_HasFiringsWith      = "RuleFiring"
-	ReadsOf_ByFiringsCount      = "RuleFiring"
-	ReadsOf_ByFirings           = "RuleFiring"
+	ReadsOf_HasWorkspace     = ""
+	ReadsOf_HasWorkspaceWith = "Workspace"
+	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasVersions      = "RuleVersion"
+	ReadsOf_HasVersionsWith  = "RuleVersion"
+	ReadsOf_ByVersionsCount  = "RuleVersion"
+	ReadsOf_ByVersions       = "RuleVersion"
+	ReadsOf_HasFirings       = "RuleFiring"
+	ReadsOf_HasFiringsWith   = "RuleFiring"
+	ReadsOf_ByFiringsCount   = "RuleFiring"
+	ReadsOf_ByFirings        = "RuleFiring"
 )
 
-// Values is every value of the Status enum, in the schema's order.
-func (Status) Values() []string {
+// Values is every value of the ActivityState enum, in the schema's order.
+func (ActivityState) Values() []string {
 	return []string{"active", "inactive"}
 }

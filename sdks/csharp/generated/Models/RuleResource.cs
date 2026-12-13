@@ -30,6 +30,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("activatedAt", value); }
         }
 #endif
+        /// <summary>Whether it acts: active reacts to Events, inactive acts on nothing</summary>
+        public global::Sphericon.Generated.Models.RuleActivityState? ActivityState
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleActivityState?>("activityState"); }
+            set { BackingStore?.Set("activityState", value); }
+        }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -130,12 +136,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
-        /// <summary>Lifecycle status</summary>
-        public global::Sphericon.Generated.Models.RuleStatus? Status
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RuleStatus?>("status"); }
-            set { BackingStore?.Set("status", value); }
-        }
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -169,6 +169,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "activatedAt", n => { ActivatedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "activityState", n => { ActivityState = n.GetEnumValue<global::Sphericon.Generated.Models.RuleActivityState>(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "discardedAt", n => { DiscardedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "draft", n => { Draft = n.GetObjectValue<global::Sphericon.Generated.Models.RuleVersion>(global::Sphericon.Generated.Models.RuleVersion.CreateFromDiscriminatorValue); } },
@@ -176,7 +177,6 @@ namespace Sphericon.Generated.Models
                 { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.RuleVersion>(global::Sphericon.Generated.Models.RuleVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::Sphericon.Generated.Models.RuleStatus>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -188,6 +188,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("activatedAt", ActivatedAt);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.RuleActivityState>("activityState", ActivityState);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("discardedAt", DiscardedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleVersion>("draft", Draft);
@@ -195,7 +196,6 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RuleVersion>("live", Live);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.RuleStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

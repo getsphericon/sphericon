@@ -5,8 +5,11 @@ package ent
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -21,8 +24,9 @@ var ErrNotDiscardable = errors.New("ent: an archivable Versioned definition is a
 // never archived (ADR 0100).
 var ErrNotArchivable = errors.New("ent: a discardable Versioned definition is discarded, never archived")
 
-// VersionPosition is the state and pointers written together by a Versioned definition's machine.
-// A zero pointer means that there is no version in that position.
+// VersionPosition is what a Versioned definition's machine moves: its activity state, its deletion
+// markers and which version is live and which the draft, read from the versions' publication
+// state. A zero id means that there is no version in that position.
 type VersionPosition struct {
 	Active    bool
 	Archived  bool
@@ -36,7 +40,7 @@ type VersionPosition struct {
 
 // VersionState is a loaded position and its versions. Revision (ADR 0119) fences every write,
 // including an edit that rewrites the same draft, so a stale reader cannot accept an unchanged
-// status; Name is the row's, which a rename compares with.
+// activity state; Name is the row's, which a rename compares with.
 type VersionState[O, V any] struct {
 	VersionPosition
 	Row         *O
@@ -49,18 +53,19 @@ type VersionState[O, V any] struct {
 }
 
 // VersionedStore is the generated, scoped and audited storage of a Versioned definition.
-// Its one state writer compares the full position and revision before changing anything.
+// Its one state writer compares the owner's state and revision before changing anything, and moves
+// the versions' publication state in the same transaction.
 type VersionedStore[O, V any] interface {
 	Load(ctx context.Context, id int64) (*O, error)
 	Read(ctx context.Context, id int64) (VersionState[O, V], error)
 	Position(ctx context.Context, id int64) (VersionState[O, V], error)
 	CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
 	Newest(ctx context.Context, id int64) (int, error)
-	DeleteVersion(ctx context.Context, id, versionID int64) error
+	DeleteDraft(ctx context.Context, id, versionID int64) error
 }
 
-// The store is the owner's <N>Pointers, bound where the owner called Pointers, which started the
-// write: a move on it carries that write on.
+// The store is the owner's <N>VersionedStore, bound where the owner called VersionedStore, which
+// started the write: a move on it carries that write on.
 const (
 	TypeOf_VersionPosition               = TypeOther
 	EntityOf_VersionPosition             = ""
@@ -73,12 +78,13 @@ const (
 	RoleOf_VersionedStore_Position       = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
-	RoleOf_VersionedStore_DeleteVersion  = RoleStep
+	RoleOf_VersionedStore_DeleteDraft    = RoleStep
 )
 
-var _ VersionedStore[Automation, AutomationVersion] = (*AutomationPointers)(nil)
+var _ VersionedStore[Automation, AutomationVersion] = (*AutomationVersionedStore)(nil)
 
-// VersionState returns the Automation's state and the versions loaded on its edges.
+// VersionState returns the Automation's state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
 func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion] {
 	st := VersionState[Automation, AutomationVersion]{
 		Row:         _m,
@@ -86,59 +92,119 @@ func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion]
 		Name:        _m.Name,
 		Revision:    _m.Revision,
 		ActivatedAt: _m.ActivatedAt,
-		Live:        _m.Edges.LiveVersion,
-		Draft:       _m.Edges.DraftVersion,
+		Live:        _m.LiveVersion(),
+		Draft:       _m.DraftVersion(),
 	}
-	st.Active = _m.Status == automation.StatusActive
+	st.Active = _m.ActivityState == automation.ActivityStateActive
 	st.Archived = _m.ArchivedAt != nil
-	if _m.LiveVersionID != nil {
-		st.LiveID = *_m.LiveVersionID
+	if st.Live != nil {
+		st.LiveID = st.Live.ID
 	}
-	if _m.DraftVersionID != nil {
-		st.DraftID = *_m.DraftVersionID
+	if st.Draft != nil {
+		st.DraftID = st.Draft.ID
 	}
 	return st
 }
 
-const RoleOf_Automation_VersionState = RoleNone
+// LiveVersion returns the Automation's live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *Automation) LiveVersion() *AutomationVersion {
+	return _m.versionIn(automationversion.PublicationStateLive)
+}
 
-// AutomationPointers are the operations on the live and draft pointers and the state of the
-// Workspace's Automation rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
-type AutomationPointers struct {
+// DraftVersion returns the Automation's draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *Automation) DraftVersion() *AutomationVersion {
+	return _m.versionIn(automationversion.PublicationStateDraft)
+}
+
+func (_m *Automation) versionIn(state automationversion.PublicationState) *AutomationVersion {
+	for _, v := range _m.Edges.Versions {
+		if v.PublicationState == state {
+			return v
+		}
+	}
+	return nil
+}
+
+const (
+	RoleOf_Automation_VersionState = RoleNone
+	RoleOf_Automation_LiveVersion  = RoleNone
+	RoleOf_Automation_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the Automation's live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *AutomationQuery) WithLiveVersion(opts ...func(*AutomationVersionQuery)) *AutomationQuery {
+	return q.withPublication(opts, automationversion.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the Automation's live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *AutomationQuery) WithLiveAndDraftVersions(opts ...func(*AutomationVersionQuery)) *AutomationQuery {
+	return q.withPublication(opts, automationversion.PublicationStateLive, automationversion.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *AutomationQuery) withPublication(opts []func(*AutomationVersionQuery), states ...automationversion.PublicationState) *AutomationQuery {
+	return q.WithVersions(func(vq *AutomationVersionQuery) {
+		for _, opt := range opts {
+			opt(vq)
+		}
+		vq.Where(automationversion.PublicationStateIn(states...))
+		vq.Modify(func(s *sql.Selector) {
+			if column := s.C(automationversion.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+				s.AppendSelect(column)
+			}
+		})
+	})
+}
+
+const (
+	RoleOf_AutomationQuery_WithLiveVersion          = RoleStep
+	RoleOf_AutomationQuery_WithLiveAndDraftVersions = RoleStep
+)
+
+// AutomationVersionedStore is the operations on the activity state of the Workspace's Automation rows,
+// a Versioned definition, and on the publication state of their versions.
+// internal/domain/orchestration/versioneddefinition is its one caller.
+type AutomationVersionedStore struct {
 	t    *AutomationScoped
 	with []func(*AutomationVersionQuery)
 }
 
-// Pointers returns the pointer operations; with is applied to every version a read loads (its
-// child rows).
-func (t *AutomationScoped) Pointers(with ...func(*AutomationVersionQuery)) *AutomationPointers {
-	return &AutomationPointers{t: t, with: with}
+// VersionedStore returns the store of the Automation's lifecycle; with is applied to every version a
+// read loads (its child rows).
+func (t *AutomationScoped) VersionedStore(with ...func(*AutomationVersionQuery)) *AutomationVersionedStore {
+	return &AutomationVersionedStore{t: t, with: with}
 }
 
-// Pointers starts the write of a Versioned definition's position, and each move on them starts one.
+// VersionedStore starts the write of a Versioned definition's position, and each move on it starts one.
 const (
-	TypeOf_AutomationPointers                = TypePointers
-	EntityOf_AutomationPointers              = "Automation"
-	RoleOf_AutomationScoped_Pointers         = RoleStart
-	RoleOf_AutomationPointers_Load           = RoleRead
-	RoleOf_AutomationPointers_Read           = RoleRead
-	RoleOf_AutomationPointers_Position       = RoleRead
-	RoleOf_AutomationPointers_Newest         = RoleRead
-	RoleOf_AutomationPointers_CompareAndSwap = RoleStart
-	RoleOf_AutomationPointers_DeleteVersion  = RoleStart
+	TypeOf_AutomationVersionedStore                = TypeVersionedStore
+	EntityOf_AutomationVersionedStore              = "Automation"
+	RoleOf_AutomationScoped_VersionedStore         = RoleStart
+	RoleOf_AutomationVersionedStore_Load           = RoleRead
+	RoleOf_AutomationVersionedStore_Read           = RoleRead
+	RoleOf_AutomationVersionedStore_Position       = RoleRead
+	RoleOf_AutomationVersionedStore_Newest         = RoleRead
+	RoleOf_AutomationVersionedStore_CompareAndSwap = RoleStart
+	RoleOf_AutomationVersionedStore_DeleteDraft    = RoleStart
 )
 
-func (p *AutomationPointers) query(id int64) *AutomationQuery {
-	return p.t.all().Where(automation.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+func (p *AutomationVersionedStore) query(id int64) *AutomationQuery {
+	return p.t.all().Where(automation.ID(id)).WithLiveAndDraftVersions(p.with...)
 }
 
 // Load returns the Automation with the id, archived or not, with its live version and draft.
-func (p *AutomationPointers) Load(ctx context.Context, id int64) (*Automation, error) {
+func (p *AutomationVersionedStore) Load(ctx context.Context, id int64) (*Automation, error) {
 	return p.query(id).Only(ctx)
 }
 
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
-func (p *AutomationPointers) Read(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
+func (p *AutomationVersionedStore) Read(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
 	row, err := p.Load(ctx, id)
 	if err != nil {
 		return VersionState[Automation, AutomationVersion]{}, err
@@ -146,20 +212,28 @@ func (p *AutomationPointers) Read(ctx context.Context, id int64) (VersionState[A
 	return row.VersionState(), nil
 }
 
-// Position loads the position like Read, without the versions: for a move that writes the
+// Position loads the position like Read, without the versions' bodies: for a move that writes the
 // position and reads no definition.
-func (p *AutomationPointers) Position(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
-	row, err := p.t.all().Where(automation.ID(id)).Only(ctx)
+func (p *AutomationVersionedStore) Position(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
+	row, err := p.t.all().Where(automation.ID(id)).
+		WithLiveAndDraftVersions(func(q *AutomationVersionQuery) { q.Select(automationversion.FieldID) }).
+		Only(ctx)
 	if err != nil {
 		return VersionState[Automation, AutomationVersion]{}, err
 	}
-	return row.VersionState(), nil
+	st := row.VersionState()
+	st.Live, st.Draft = nil, nil
+	return st, nil
 }
 
-// CompareAndSwap writes status, pointers and deletion markers in one conditional update.
-// Matching Revision also fences an edit of an existing draft whose pointers do not change; the
-// Revision hook every client carries moves it by one with the write (ADR 0119).
-func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionState[Automation, AutomationVersion], after VersionPosition, at time.Time) (bool, error) {
+// CompareAndSwap writes the activity state and the deletion markers in one conditional update of
+// the owner, then moves the versions' publication state in the same transaction: the old live
+// version to superseded before the draft to live, since the one-live index is checked per
+// statement. Matching Revision fences every move, an edit of an existing draft included: every
+// change of a version's publication state is a move, and the Revision hook every client carries
+// moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
+// sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
+func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Automation, AutomationVersion], after VersionPosition, at time.Time) (bool, error) {
 	if after.Discarded {
 		return false, ErrNotDiscardable
 	}
@@ -168,21 +242,19 @@ func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionS
 		u.SetName(after.Rename)
 	}
 	if before.Active {
-		u.Where(automation.StatusEQ(automation.StatusActive))
+		u.Where(automation.ActivityStateEQ(automation.ActivityStateActive))
 	} else {
-		u.Where(automation.StatusEQ(automation.StatusInactive))
-	}
-	if before.LiveID == 0 {
-		u.Where(automation.LiveVersionIDIsNil())
-	} else {
-		u.Where(automation.LiveVersionIDEQ(before.LiveID))
-	}
-	if before.DraftID == 0 {
-		u.Where(automation.DraftVersionIDIsNil())
-	} else {
-		u.Where(automation.DraftVersionIDEQ(before.DraftID))
+		u.Where(automation.ActivityStateEQ(automation.ActivityStateInactive))
 	}
 	verb := "update"
+	switch {
+	case after.Active && (!before.Active || after.LiveID != before.LiveID):
+		verb = "publish"
+	case before.Active && !after.Active:
+		verb = "deactivate"
+	case before.DraftID != 0 && after.DraftID == 0:
+		verb = "revert"
+	}
 	if before.Archived {
 		u.Where(automation.ArchivedAtNotNil())
 	} else {
@@ -198,32 +270,52 @@ func (p *AutomationPointers) CompareAndSwap(ctx context.Context, before VersionS
 		}
 	}
 	if after.Active {
-		u.SetStatus(automation.StatusActive)
+		u.SetActivityState(automation.ActivityStateActive)
 		if !before.Active {
 			u.SetActivatedAt(at)
 		}
 	} else {
-		u.SetStatus(automation.StatusInactive)
-	}
-	if after.LiveID == 0 {
-		u.ClearLiveVersionID()
-	} else {
-		u.SetLiveVersionID(after.LiveID)
-	}
-	if after.DraftID == 0 {
-		u.ClearDraftVersionID()
-	} else {
-		u.SetDraftVersionID(after.DraftID)
+		u.SetActivityState(automation.ActivityStateInactive)
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
 		return false, nil
 	}
-	return err == nil, err
+	if err != nil {
+		return false, err
+	}
+	if after.LiveID != before.LiveID {
+		if before.LiveID != 0 {
+			if err := p.publication(ctx, before.ID, before.LiveID, automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded); err != nil {
+				return false, err
+			}
+		}
+		if err := p.publication(ctx, before.ID, after.LiveID, automationversion.PublicationStateDraft, automationversion.PublicationStateLive); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// publication moves the Automation's version from one publication state to the next. The owner's
+// move fenced it, so a version that is not in the state it is moved from is a broken invariant,
+// not a race.
+func (p *AutomationVersionedStore) publication(ctx context.Context, id, versionID int64, from, to automationversion.PublicationState) error {
+	n, err := p.t.s.AutomationVersion().Update().
+		Where(automationversion.ID(versionID), automationversion.AutomationID(id), automationversion.PublicationStateEQ(from)).
+		SetPublicationState(to).
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return fmt.Errorf("ent: Automation %d: version %d is not %s", id, versionID, from)
+	}
+	return nil
 }
 
 // Newest returns the number of the Automation's newest version, 0 when it has none.
-func (p *AutomationPointers) Newest(ctx context.Context, id int64) (int, error) {
+func (p *AutomationVersionedStore) Newest(ctx context.Context, id int64) (int, error) {
 	newest, err := p.t.s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(id)).
 		Order(Desc(automationversion.FieldVersion)).
@@ -236,14 +328,17 @@ func (p *AutomationPointers) Newest(ctx context.Context, id int64) (int, error) 
 	return newest[0], nil
 }
 
-// DeleteVersion removes the Automation's version with the versionID.
-func (p *AutomationPointers) DeleteVersion(ctx context.Context, id, versionID int64) error {
-	return p.t.s.AutomationVersion().DeleteOneID(versionID).Where(automationversion.AutomationID(id)).Exec(ctx)
+// DeleteDraft removes the Automation's draft with the versionID; any other version stays.
+func (p *AutomationVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
+	return p.t.s.AutomationVersion().DeleteOneID(versionID).
+		Where(automationversion.AutomationID(id), automationversion.PublicationStateEQ(automationversion.PublicationStateDraft)).
+		Exec(ctx)
 }
 
-var _ VersionedStore[Rule, RuleVersion] = (*RulePointers)(nil)
+var _ VersionedStore[Rule, RuleVersion] = (*RuleVersionedStore)(nil)
 
-// VersionState returns the Rule's state and the versions loaded on its edges.
+// VersionState returns the Rule's state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
 func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 	st := VersionState[Rule, RuleVersion]{
 		Row:         _m,
@@ -251,59 +346,119 @@ func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 		Name:        _m.Name,
 		Revision:    _m.Revision,
 		ActivatedAt: _m.ActivatedAt,
-		Live:        _m.Edges.LiveVersion,
-		Draft:       _m.Edges.DraftVersion,
+		Live:        _m.LiveVersion(),
+		Draft:       _m.DraftVersion(),
 	}
-	st.Active = _m.Status == rule.StatusActive
+	st.Active = _m.ActivityState == rule.ActivityStateActive
 	st.Discarded = _m.DiscardedAt != nil
-	if _m.LiveVersionID != nil {
-		st.LiveID = *_m.LiveVersionID
+	if st.Live != nil {
+		st.LiveID = st.Live.ID
 	}
-	if _m.DraftVersionID != nil {
-		st.DraftID = *_m.DraftVersionID
+	if st.Draft != nil {
+		st.DraftID = st.Draft.ID
 	}
 	return st
 }
 
-const RoleOf_Rule_VersionState = RoleNone
+// LiveVersion returns the Rule's live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *Rule) LiveVersion() *RuleVersion {
+	return _m.versionIn(ruleversion.PublicationStateLive)
+}
 
-// RulePointers are the operations on the live and draft pointers and the state of the
-// Workspace's Rule rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
-type RulePointers struct {
+// DraftVersion returns the Rule's draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *Rule) DraftVersion() *RuleVersion {
+	return _m.versionIn(ruleversion.PublicationStateDraft)
+}
+
+func (_m *Rule) versionIn(state ruleversion.PublicationState) *RuleVersion {
+	for _, v := range _m.Edges.Versions {
+		if v.PublicationState == state {
+			return v
+		}
+	}
+	return nil
+}
+
+const (
+	RoleOf_Rule_VersionState = RoleNone
+	RoleOf_Rule_LiveVersion  = RoleNone
+	RoleOf_Rule_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the Rule's live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *RuleQuery) WithLiveVersion(opts ...func(*RuleVersionQuery)) *RuleQuery {
+	return q.withPublication(opts, ruleversion.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the Rule's live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *RuleQuery) WithLiveAndDraftVersions(opts ...func(*RuleVersionQuery)) *RuleQuery {
+	return q.withPublication(opts, ruleversion.PublicationStateLive, ruleversion.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *RuleQuery) withPublication(opts []func(*RuleVersionQuery), states ...ruleversion.PublicationState) *RuleQuery {
+	return q.WithVersions(func(vq *RuleVersionQuery) {
+		for _, opt := range opts {
+			opt(vq)
+		}
+		vq.Where(ruleversion.PublicationStateIn(states...))
+		vq.Modify(func(s *sql.Selector) {
+			if column := s.C(ruleversion.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+				s.AppendSelect(column)
+			}
+		})
+	})
+}
+
+const (
+	RoleOf_RuleQuery_WithLiveVersion          = RoleStep
+	RoleOf_RuleQuery_WithLiveAndDraftVersions = RoleStep
+)
+
+// RuleVersionedStore is the operations on the activity state of the Workspace's Rule rows,
+// a Versioned definition, and on the publication state of their versions.
+// internal/domain/orchestration/versioneddefinition is its one caller.
+type RuleVersionedStore struct {
 	t    *RuleScoped
 	with []func(*RuleVersionQuery)
 }
 
-// Pointers returns the pointer operations; with is applied to every version a read loads (its
-// child rows).
-func (t *RuleScoped) Pointers(with ...func(*RuleVersionQuery)) *RulePointers {
-	return &RulePointers{t: t, with: with}
+// VersionedStore returns the store of the Rule's lifecycle; with is applied to every version a
+// read loads (its child rows).
+func (t *RuleScoped) VersionedStore(with ...func(*RuleVersionQuery)) *RuleVersionedStore {
+	return &RuleVersionedStore{t: t, with: with}
 }
 
-// Pointers starts the write of a Versioned definition's position, and each move on them starts one.
+// VersionedStore starts the write of a Versioned definition's position, and each move on it starts one.
 const (
-	TypeOf_RulePointers                = TypePointers
-	EntityOf_RulePointers              = "Rule"
-	RoleOf_RuleScoped_Pointers         = RoleStart
-	RoleOf_RulePointers_Load           = RoleRead
-	RoleOf_RulePointers_Read           = RoleRead
-	RoleOf_RulePointers_Position       = RoleRead
-	RoleOf_RulePointers_Newest         = RoleRead
-	RoleOf_RulePointers_CompareAndSwap = RoleStart
-	RoleOf_RulePointers_DeleteVersion  = RoleStart
+	TypeOf_RuleVersionedStore                = TypeVersionedStore
+	EntityOf_RuleVersionedStore              = "Rule"
+	RoleOf_RuleScoped_VersionedStore         = RoleStart
+	RoleOf_RuleVersionedStore_Load           = RoleRead
+	RoleOf_RuleVersionedStore_Read           = RoleRead
+	RoleOf_RuleVersionedStore_Position       = RoleRead
+	RoleOf_RuleVersionedStore_Newest         = RoleRead
+	RoleOf_RuleVersionedStore_CompareAndSwap = RoleStart
+	RoleOf_RuleVersionedStore_DeleteDraft    = RoleStart
 )
 
-func (p *RulePointers) query(id int64) *RuleQuery {
-	return p.t.all().Where(rule.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+func (p *RuleVersionedStore) query(id int64) *RuleQuery {
+	return p.t.all().Where(rule.ID(id)).WithLiveAndDraftVersions(p.with...)
 }
 
 // Load returns the Rule with the id, archived or not, with its live version and draft.
-func (p *RulePointers) Load(ctx context.Context, id int64) (*Rule, error) {
+func (p *RuleVersionedStore) Load(ctx context.Context, id int64) (*Rule, error) {
 	return p.query(id).Only(ctx)
 }
 
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
-func (p *RulePointers) Read(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
+func (p *RuleVersionedStore) Read(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
 	row, err := p.Load(ctx, id)
 	if err != nil {
 		return VersionState[Rule, RuleVersion]{}, err
@@ -311,20 +466,28 @@ func (p *RulePointers) Read(ctx context.Context, id int64) (VersionState[Rule, R
 	return row.VersionState(), nil
 }
 
-// Position loads the position like Read, without the versions: for a move that writes the
+// Position loads the position like Read, without the versions' bodies: for a move that writes the
 // position and reads no definition.
-func (p *RulePointers) Position(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
-	row, err := p.t.all().Where(rule.ID(id)).Only(ctx)
+func (p *RuleVersionedStore) Position(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
+	row, err := p.t.all().Where(rule.ID(id)).
+		WithLiveAndDraftVersions(func(q *RuleVersionQuery) { q.Select(ruleversion.FieldID) }).
+		Only(ctx)
 	if err != nil {
 		return VersionState[Rule, RuleVersion]{}, err
 	}
-	return row.VersionState(), nil
+	st := row.VersionState()
+	st.Live, st.Draft = nil, nil
+	return st, nil
 }
 
-// CompareAndSwap writes status, pointers and deletion markers in one conditional update.
-// Matching Revision also fences an edit of an existing draft whose pointers do not change; the
-// Revision hook every client carries moves it by one with the write (ADR 0119).
-func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[Rule, RuleVersion], after VersionPosition, at time.Time) (bool, error) {
+// CompareAndSwap writes the activity state and the deletion markers in one conditional update of
+// the owner, then moves the versions' publication state in the same transaction: the old live
+// version to superseded before the draft to live, since the one-live index is checked per
+// statement. Matching Revision fences every move, an edit of an existing draft included: every
+// change of a version's publication state is a move, and the Revision hook every client carries
+// moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
+// sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
+func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Rule, RuleVersion], after VersionPosition, at time.Time) (bool, error) {
 	if after.Archived {
 		return false, ErrNotArchivable
 	}
@@ -333,21 +496,19 @@ func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[R
 		u.SetName(after.Rename)
 	}
 	if before.Active {
-		u.Where(rule.StatusEQ(rule.StatusActive))
+		u.Where(rule.ActivityStateEQ(rule.ActivityStateActive))
 	} else {
-		u.Where(rule.StatusEQ(rule.StatusInactive))
-	}
-	if before.LiveID == 0 {
-		u.Where(rule.LiveVersionIDIsNil())
-	} else {
-		u.Where(rule.LiveVersionIDEQ(before.LiveID))
-	}
-	if before.DraftID == 0 {
-		u.Where(rule.DraftVersionIDIsNil())
-	} else {
-		u.Where(rule.DraftVersionIDEQ(before.DraftID))
+		u.Where(rule.ActivityStateEQ(rule.ActivityStateInactive))
 	}
 	verb := "update"
+	switch {
+	case after.Active && (!before.Active || after.LiveID != before.LiveID):
+		verb = "publish"
+	case before.Active && !after.Active:
+		verb = "deactivate"
+	case before.DraftID != 0 && after.DraftID == 0:
+		verb = "revert"
+	}
 	if before.Discarded {
 		u.Where(rule.DiscardedAtNotNil())
 	} else {
@@ -358,32 +519,52 @@ func (p *RulePointers) CompareAndSwap(ctx context.Context, before VersionState[R
 		verb = "discard"
 	}
 	if after.Active {
-		u.SetStatus(rule.StatusActive)
+		u.SetActivityState(rule.ActivityStateActive)
 		if !before.Active {
 			u.SetActivatedAt(at)
 		}
 	} else {
-		u.SetStatus(rule.StatusInactive)
-	}
-	if after.LiveID == 0 {
-		u.ClearLiveVersionID()
-	} else {
-		u.SetLiveVersionID(after.LiveID)
-	}
-	if after.DraftID == 0 {
-		u.ClearDraftVersionID()
-	} else {
-		u.SetDraftVersionID(after.DraftID)
+		u.SetActivityState(rule.ActivityStateInactive)
 	}
 	_, err := u.move(ctx, verb)
 	if IsNotFound(err) {
 		return false, nil
 	}
-	return err == nil, err
+	if err != nil {
+		return false, err
+	}
+	if after.LiveID != before.LiveID {
+		if before.LiveID != 0 {
+			if err := p.publication(ctx, before.ID, before.LiveID, ruleversion.PublicationStateLive, ruleversion.PublicationStateSuperseded); err != nil {
+				return false, err
+			}
+		}
+		if err := p.publication(ctx, before.ID, after.LiveID, ruleversion.PublicationStateDraft, ruleversion.PublicationStateLive); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// publication moves the Rule's version from one publication state to the next. The owner's
+// move fenced it, so a version that is not in the state it is moved from is a broken invariant,
+// not a race.
+func (p *RuleVersionedStore) publication(ctx context.Context, id, versionID int64, from, to ruleversion.PublicationState) error {
+	n, err := p.t.s.RuleVersion().Update().
+		Where(ruleversion.ID(versionID), ruleversion.RuleID(id), ruleversion.PublicationStateEQ(from)).
+		SetPublicationState(to).
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return fmt.Errorf("ent: Rule %d: version %d is not %s", id, versionID, from)
+	}
+	return nil
 }
 
 // Newest returns the number of the Rule's newest version, 0 when it has none.
-func (p *RulePointers) Newest(ctx context.Context, id int64) (int, error) {
+func (p *RuleVersionedStore) Newest(ctx context.Context, id int64) (int, error) {
 	newest, err := p.t.s.RuleVersion().Query().
 		Where(ruleversion.RuleID(id)).
 		Order(Desc(ruleversion.FieldVersion)).
@@ -396,7 +577,9 @@ func (p *RulePointers) Newest(ctx context.Context, id int64) (int, error) {
 	return newest[0], nil
 }
 
-// DeleteVersion removes the Rule's version with the versionID.
-func (p *RulePointers) DeleteVersion(ctx context.Context, id, versionID int64) error {
-	return p.t.s.RuleVersion().DeleteOneID(versionID).Where(ruleversion.RuleID(id)).Exec(ctx)
+// DeleteDraft removes the Rule's draft with the versionID; any other version stays.
+func (p *RuleVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
+	return p.t.s.RuleVersion().DeleteOneID(versionID).
+		Where(ruleversion.RuleID(id), ruleversion.PublicationStateEQ(ruleversion.PublicationStateDraft)).
+		Exec(ctx)
 }

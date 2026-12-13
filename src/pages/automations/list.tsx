@@ -36,7 +36,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { withPage } from '../../searchSchemas.ts'
 import { draftState } from '../../utils/draftState.ts'
 import { automationsListQuery } from '../../utils/listQueries.ts'
-import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
+import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -152,7 +152,7 @@ export function AutomationsListPage() {
       )
     }
     const { publishable } = draftState({
-      active: record.status === 'active',
+      active: record.activityState === 'active',
       hasLive: record.live !== null,
       hasDraft: record.draft !== null,
       dirty: false,
@@ -180,7 +180,7 @@ export function AutomationsListPage() {
             {t(($) => $.automations.publish)}
           </Menu.Item>
         ) : null}
-        {record.status === 'active' ? (
+        {record.activityState === 'active' ? (
           <Menu.Item
             leftSection={<IconPlayerPause size={16} />}
             onClick={() =>
@@ -256,7 +256,7 @@ export function AutomationsListPage() {
             header: t(($) => $.automations.statusLabel),
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
-              <AutomationStatusBadge automation={record} withDraftDetails />
+              <AutomationStateBadge automation={record} withDraftDetails />
             ),
           },
           {

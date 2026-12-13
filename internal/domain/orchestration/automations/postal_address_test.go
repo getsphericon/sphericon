@@ -30,7 +30,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 	after, err := m.Get(t.Context(), s, fixtures.AutomationWinBackID)
 	require.NoError(t, err)
 	live, draft := versioneddefinition.LiveAndDraft(after)
-	assert.Equal(t, automation.StatusInactive, after.Status)
+	assert.Equal(t, automation.ActivityStateInactive, after.ActivityState)
 	assert.Nil(t, live, "nothing went live")
 	assert.Equal(t, int64(fixtures.AutomationWinBackVersionID), draft.ID, "the draft stays")
 }
@@ -48,8 +48,8 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	status := env.DB.Automation.GetX(t.Context(), fixtures.AutomationHoldDemoID).Status
-	assert.Equal(t, automation.StatusInactive, status)
+	status := env.DB.Automation.GetX(t.Context(), fixtures.AutomationHoldDemoID).ActivityState
+	assert.Equal(t, automation.ActivityStateInactive, status)
 }
 
 // The address is the marketing email footer's: an Automation whose only send step is a text is
@@ -68,5 +68,5 @@ func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
 
 	require.NoError(t, err)
-	assert.Equal(t, automation.StatusActive, published.Status)
+	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
 }

@@ -60,7 +60,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // keptWithVersions returns the Workspace's kept Rules in id order, each with its live version and
 // its draft.
 func keptWithVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
-	return l.Rule().Query().WithLiveVersion().WithDraftVersion().Order(ent.Asc(rule.FieldID)).All(ctx)
+	return l.Rule().Query().WithLiveAndDraftVersions().Order(ent.Asc(rule.FieldID)).All(ctx)
 }
 
 // versions are the Rule's live and draft versions that exist.

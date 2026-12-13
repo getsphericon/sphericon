@@ -154,6 +154,9 @@ export const zAuditAction = z.enum([
   'automation.delete',
   'automation.archive',
   'automation.unarchive',
+  'automation.publish',
+  'automation.revert',
+  'automation.deactivate',
   'brand_kit.create',
   'brand_kit.update',
   'brand_kit.delete',
@@ -188,6 +191,9 @@ export const zAuditAction = z.enum([
   'rule.update',
   'rule.delete',
   'rule.discard',
+  'rule.publish',
+  'rule.revert',
+  'rule.deactivate',
   'segment.create',
   'segment.update',
   'segment.delete',
@@ -275,6 +281,12 @@ export const zAuthorKind = z.enum([
 ]);
 
 /**
+ * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
+ * the live and draft of the automation, not this state.
+ */
+export const zAutomationActivityState = z.enum(['active', 'inactive']);
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -342,11 +354,6 @@ export const zAutomationSkippedCounts = z.object({
   missed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   sendLocked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
-
-/**
- * Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
- */
-export const zAutomationStatus = z.enum(['active', 'inactive']);
 
 /**
  * An automation's unsubscribes on each Channel it sends on
@@ -2402,6 +2409,12 @@ export const zRuleActionResult = z.object({
 });
 
 /**
+ * Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+ * live and draft of the Rule, not this state.
+ */
+export const zRuleActivityState = z.enum(['active', 'inactive']);
+
+/**
  * One Action a Rule would run, described without running it
  */
 export const zRuleDryRunAction = z.object({
@@ -2428,11 +2441,6 @@ export const zRuleDryRunResource = z.object({
   outcome: zRuleDryRunOutcome,
   actions: z.array(zRuleDryRunAction)
 });
-
-/**
- * Rule lifecycle status: active reacts to Events, inactive acts on nothing
- */
-export const zRuleStatus = z.enum(['active', 'inactive']);
 
 /**
  * The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -9497,7 +9505,7 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
 export const zSiteAutomationResource = z.object({
   id: zEntityId,
   name: z.string(),
-  status: zAutomationStatus,
+  activityState: zAutomationActivityState,
   live: zAutomationVersion.nullable(),
   draft: zAutomationVersion.nullable(),
   archivedAt: zTimestamp.nullable(),
@@ -9566,7 +9574,7 @@ export const zSiteRuleResource = z.object({
   triggerEvents: z.array(z.string()),
   condition: zRuleCondition,
   actions: z.array(zSiteRuleAction),
-  status: zRuleStatus,
+  activityState: zRuleActivityState,
   live: z.lazy((): any => zSiteRuleVersion).nullable(),
   draft: z.lazy((): any => zSiteRuleVersion).nullable(),
   activatedAt: zTimestamp.nullable(),
@@ -9610,7 +9618,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional(),
   id: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
+  activityState: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
   draft: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
@@ -9629,7 +9637,7 @@ export const zSiteUpdateRuleInput = z.strictObject({
   condition: zRuleConditionInput,
   actions: z.array(zSiteRuleActionEdit),
   id: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
+  activityState: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
   draft: z.unknown().exactOptional(),
   activatedAt: z.unknown().exactOptional(),

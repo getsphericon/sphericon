@@ -20418,6 +20418,9 @@
           "automation.delete",
           "automation.archive",
           "automation.unarchive",
+          "automation.publish",
+          "automation.revert",
+          "automation.deactivate",
           "brand_kit.create",
           "brand_kit.update",
           "brand_kit.delete",
@@ -20452,6 +20455,9 @@
           "rule.update",
           "rule.delete",
           "rule.discard",
+          "rule.publish",
+          "rule.revert",
+          "rule.deactivate",
           "segment.create",
           "segment.update",
           "segment.delete",
@@ -20845,6 +20851,11 @@
           }
         },
         "description": "The User an author is or acts for"
+      },
+      "AutomationActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is\nthe live and draft of the automation, not this state."
       },
       "AutomationDraftReview": {
         "type": "object",
@@ -21450,11 +21461,6 @@
           }
         },
         "description": "How many entries into an automation were skipped, by reason"
-      },
-      "AutomationStatus": {
-        "type": "string",
-        "enum": ["active", "inactive"],
-        "description": "Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody"
       },
       "AutomationStep": {
         "type": "object",
@@ -30250,6 +30256,11 @@
         "enum": ["apply_tag", "remove_tag", "enroll_automation", "http"],
         "description": "Kind of Rule action"
       },
+      "RuleActivityState": {
+        "type": "string",
+        "enum": ["active", "inactive"],
+        "description": "Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the\nlive and draft of the Rule, not this state."
+      },
       "RuleCondition": {
         "type": "object",
         "required": ["kind", "combinator", "entries"],
@@ -30637,11 +30648,6 @@
           }
         },
         "description": "Whose properties a Rule's property test reads, by `kind`: the triggering Event"
-      },
-      "RuleStatus": {
-        "type": "string",
-        "enum": ["active", "inactive"],
-        "description": "Rule lifecycle status: active reacts to Events, inactive acts on nothing"
       },
       "RuleVersion": {
         "type": "object",
@@ -33273,7 +33279,7 @@
         "required": [
           "id",
           "name",
-          "status",
+          "activityState",
           "live",
           "draft",
           "archivedAt",
@@ -33290,9 +33296,9 @@
             "type": "string",
             "description": "Automation name"
           },
-          "status": {
-            "$ref": "#/components/schemas/AutomationStatus",
-            "description": "Lifecycle status"
+          "activityState": {
+            "$ref": "#/components/schemas/AutomationActivityState",
+            "description": "Whether it acts: active enrolls Contacts, inactive enrolls nobody"
           },
           "live": {
             "anyOf": [
@@ -39037,7 +39043,7 @@
           "triggerEvents",
           "condition",
           "actions",
-          "status",
+          "activityState",
           "live",
           "draft",
           "activatedAt",
@@ -39073,9 +39079,9 @@
             },
             "description": "The Actions to run, in order"
           },
-          "status": {
-            "$ref": "#/components/schemas/RuleStatus",
-            "description": "Lifecycle status"
+          "activityState": {
+            "$ref": "#/components/schemas/RuleActivityState",
+            "description": "Whether it acts: active reacts to Events, inactive acts on nothing"
           },
           "live": {
             "anyOf": [
@@ -41597,8 +41603,8 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
           },
           "live": {
             "description": "The resource's `live` as read: taken and ignored"
@@ -42152,8 +42158,8 @@
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
+          "activityState": {
+            "description": "The resource's `activityState` as read: taken and ignored"
           },
           "live": {
             "description": "The resource's `live` as read: taken and ignored"

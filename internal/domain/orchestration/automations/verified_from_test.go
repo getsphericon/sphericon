@@ -23,7 +23,7 @@ func TestAnActiveAutomationWhoseFromLeavesItsDomainStillWaitsOnTheHold(t *testin
 	m := testhelper.Module[*automations.Module](env)
 	published, err := m.Publish(ctx, s, fixtures.AutomationWinBackID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationWinBackID))
 	require.NoError(t, err)
-	require.Equal(t, automation.StatusActive, published.Status)
+	require.Equal(t, automation.ActivityStateActive, published.ActivityState)
 	env.LoseAcmeDefaultFromDomain(t)
 
 	held := cannotSend(t, env, fixtures.AcmeID)

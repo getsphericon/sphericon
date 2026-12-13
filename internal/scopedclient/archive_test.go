@@ -119,5 +119,5 @@ func TestArchiveAndUnarchiveAreAudited(t *testing.T) {
 
 	registered, ok := lo.Find(ent.ScopedEntities(), func(e *ent.ScopedEntity) bool { return e.Name == "Automation" })
 	require.True(t, ok)
-	assert.ElementsMatch(t, []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive"}, registered.AuditActions)
+	assert.ElementsMatch(t, []string{"automation.create", "automation.update", "automation.delete", "automation.archive", "automation.unarchive", "automation.publish", "automation.revert", "automation.deactivate"}, registered.AuditActions)
 }

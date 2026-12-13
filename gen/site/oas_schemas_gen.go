@@ -1180,6 +1180,9 @@ const (
 	AuditActionAutomationDelete            AuditAction = "automation.delete"
 	AuditActionAutomationArchive           AuditAction = "automation.archive"
 	AuditActionAutomationUnarchive         AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish           AuditAction = "automation.publish"
+	AuditActionAutomationRevert            AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate        AuditAction = "automation.deactivate"
 	AuditActionBrandKitCreate              AuditAction = "brand_kit.create"
 	AuditActionBrandKitUpdate              AuditAction = "brand_kit.update"
 	AuditActionBrandKitDelete              AuditAction = "brand_kit.delete"
@@ -1214,6 +1217,9 @@ const (
 	AuditActionRuleUpdate                  AuditAction = "rule.update"
 	AuditActionRuleDelete                  AuditAction = "rule.delete"
 	AuditActionRuleDiscard                 AuditAction = "rule.discard"
+	AuditActionRulePublish                 AuditAction = "rule.publish"
+	AuditActionRuleRevert                  AuditAction = "rule.revert"
+	AuditActionRuleDeactivate              AuditAction = "rule.deactivate"
 	AuditActionSegmentCreate               AuditAction = "segment.create"
 	AuditActionSegmentUpdate               AuditAction = "segment.update"
 	AuditActionSegmentDelete               AuditAction = "segment.delete"
@@ -1280,6 +1286,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAutomationDelete,
 		AuditActionAutomationArchive,
 		AuditActionAutomationUnarchive,
+		AuditActionAutomationPublish,
+		AuditActionAutomationRevert,
+		AuditActionAutomationDeactivate,
 		AuditActionBrandKitCreate,
 		AuditActionBrandKitUpdate,
 		AuditActionBrandKitDelete,
@@ -1314,6 +1323,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionRuleUpdate,
 		AuditActionRuleDelete,
 		AuditActionRuleDiscard,
+		AuditActionRulePublish,
+		AuditActionRuleRevert,
+		AuditActionRuleDeactivate,
 		AuditActionSegmentCreate,
 		AuditActionSegmentUpdate,
 		AuditActionSegmentDelete,
@@ -1424,6 +1436,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionAutomationUnarchive:
 		return []byte(s), nil
+	case AuditActionAutomationPublish:
+		return []byte(s), nil
+	case AuditActionAutomationRevert:
+		return []byte(s), nil
+	case AuditActionAutomationDeactivate:
+		return []byte(s), nil
 	case AuditActionBrandKitCreate:
 		return []byte(s), nil
 	case AuditActionBrandKitUpdate:
@@ -1491,6 +1509,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionRuleDelete:
 		return []byte(s), nil
 	case AuditActionRuleDiscard:
+		return []byte(s), nil
+	case AuditActionRulePublish:
+		return []byte(s), nil
+	case AuditActionRuleRevert:
+		return []byte(s), nil
+	case AuditActionRuleDeactivate:
 		return []byte(s), nil
 	case AuditActionSegmentCreate:
 		return []byte(s), nil
@@ -1665,6 +1689,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionAutomationUnarchive:
 		*s = AuditActionAutomationUnarchive
 		return nil
+	case AuditActionAutomationPublish:
+		*s = AuditActionAutomationPublish
+		return nil
+	case AuditActionAutomationRevert:
+		*s = AuditActionAutomationRevert
+		return nil
+	case AuditActionAutomationDeactivate:
+		*s = AuditActionAutomationDeactivate
+		return nil
 	case AuditActionBrandKitCreate:
 		*s = AuditActionBrandKitCreate
 		return nil
@@ -1766,6 +1799,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionRuleDiscard:
 		*s = AuditActionRuleDiscard
+		return nil
+	case AuditActionRulePublish:
+		*s = AuditActionRulePublish
+		return nil
+	case AuditActionRuleRevert:
+		*s = AuditActionRuleRevert
+		return nil
+	case AuditActionRuleDeactivate:
+		*s = AuditActionRuleDeactivate
 		return nil
 	case AuditActionSegmentCreate:
 		*s = AuditActionSegmentCreate
@@ -2458,6 +2500,50 @@ func (s *AuthorUser) SetID(val OptEntityId) {
 // SetName sets the value of Name.
 func (s *AuthorUser) SetName(val string) {
 	s.Name = val
+}
+
+// Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live
+// is the live and draft of the automation, not this state.
+// Ref: #/components/schemas/AutomationActivityState
+type AutomationActivityState string
+
+const (
+	AutomationActivityStateActive   AutomationActivityState = "active"
+	AutomationActivityStateInactive AutomationActivityState = "inactive"
+)
+
+// AllValues returns all AutomationActivityState values.
+func (AutomationActivityState) AllValues() []AutomationActivityState {
+	return []AutomationActivityState{
+		AutomationActivityStateActive,
+		AutomationActivityStateInactive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationActivityState) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationActivityStateActive:
+		return []byte(s), nil
+	case AutomationActivityStateInactive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationActivityState) UnmarshalText(data []byte) error {
+	switch AutomationActivityState(data) {
+	case AutomationActivityStateActive:
+		*s = AutomationActivityStateActive
+		return nil
+	case AutomationActivityStateInactive:
+		*s = AutomationActivityStateInactive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
@@ -3374,49 +3460,6 @@ func (s *AutomationSkippedCounts) SetMissed(val int32) {
 // SetSendLocked sets the value of SendLocked.
 func (s *AutomationSkippedCounts) SetSendLocked(val int32) {
 	s.SendLocked = val
-}
-
-// Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody.
-// Ref: #/components/schemas/AutomationStatus
-type AutomationStatus string
-
-const (
-	AutomationStatusActive   AutomationStatus = "active"
-	AutomationStatusInactive AutomationStatus = "inactive"
-)
-
-// AllValues returns all AutomationStatus values.
-func (AutomationStatus) AllValues() []AutomationStatus {
-	return []AutomationStatus{
-		AutomationStatusActive,
-		AutomationStatusInactive,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutomationStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case AutomationStatusActive:
-		return []byte(s), nil
-	case AutomationStatusInactive:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationStatus) UnmarshalText(data []byte) error {
-	switch AutomationStatus(data) {
-	case AutomationStatusActive:
-		*s = AutomationStatusActive
-		return nil
-	case AutomationStatusInactive:
-		*s = AutomationStatusInactive
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // One Step of an automation, by `type`.
@@ -35626,6 +35669,50 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is the
+// live and draft of the Rule, not this state.
+// Ref: #/components/schemas/RuleActivityState
+type RuleActivityState string
+
+const (
+	RuleActivityStateActive   RuleActivityState = "active"
+	RuleActivityStateInactive RuleActivityState = "inactive"
+)
+
+// AllValues returns all RuleActivityState values.
+func (RuleActivityState) AllValues() []RuleActivityState {
+	return []RuleActivityState{
+		RuleActivityStateActive,
+		RuleActivityStateInactive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RuleActivityState) MarshalText() ([]byte, error) {
+	switch s {
+	case RuleActivityStateActive:
+		return []byte(s), nil
+	case RuleActivityStateInactive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RuleActivityState) UnmarshalText(data []byte) error {
+	switch RuleActivityState(data) {
+	case RuleActivityStateActive:
+		*s = RuleActivityStateActive
+		return nil
+	case RuleActivityStateInactive:
+		*s = RuleActivityStateInactive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Rule's Condition: the tree of tests the Contact and the Event that fired the Rule match.
 // Ref: #/components/schemas/RuleCondition
 type RuleCondition struct {
@@ -36972,49 +37059,6 @@ func NewTriggerSourceRulePropertySourceSum(v TriggerSource) RulePropertySourceSu
 	var s RulePropertySourceSum
 	s.SetTriggerSource(v)
 	return s
-}
-
-// Rule lifecycle status: active reacts to Events, inactive acts on nothing.
-// Ref: #/components/schemas/RuleStatus
-type RuleStatus string
-
-const (
-	RuleStatusActive   RuleStatus = "active"
-	RuleStatusInactive RuleStatus = "inactive"
-)
-
-// AllValues returns all RuleStatus values.
-func (RuleStatus) AllValues() []RuleStatus {
-	return []RuleStatus{
-		RuleStatusActive,
-		RuleStatusInactive,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s RuleStatus) MarshalText() ([]byte, error) {
-	switch s {
-	case RuleStatusActive:
-		return []byte(s), nil
-	case RuleStatusInactive:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *RuleStatus) UnmarshalText(data []byte) error {
-	switch RuleStatus(data) {
-	case RuleStatusActive:
-		*s = RuleStatusActive
-		return nil
-	case RuleStatusInactive:
-		*s = RuleStatusInactive
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A Segment's Condition: the tree of tests a Contact matches.
@@ -42751,8 +42795,8 @@ type SiteAutomationResource struct {
 	ID EntityId `json:"id"`
 	// Automation name.
 	Name string `json:"name"`
-	// Lifecycle status.
-	Status AutomationStatus `json:"status"`
+	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
+	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
 	Live NilAutomationVersion `json:"live"`
 	// Unpublished changes, the one version above live; null when there are none.
@@ -42782,9 +42826,9 @@ func (s *SiteAutomationResource) GetName() string {
 	return s.Name
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteAutomationResource) GetStatus() AutomationStatus {
-	return s.Status
+// GetActivityState returns the value of ActivityState.
+func (s *SiteAutomationResource) GetActivityState() AutomationActivityState {
+	return s.ActivityState
 }
 
 // GetLive returns the value of Live.
@@ -42832,9 +42876,9 @@ func (s *SiteAutomationResource) SetName(val string) {
 	s.Name = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteAutomationResource) SetStatus(val AutomationStatus) {
-	s.Status = val
+// SetActivityState sets the value of ActivityState.
+func (s *SiteAutomationResource) SetActivityState(val AutomationActivityState) {
+	s.ActivityState = val
 }
 
 // SetLive sets the value of Live.
@@ -54536,8 +54580,8 @@ type SiteRuleResource struct {
 	Condition RuleCondition `json:"condition"`
 	// The Actions to run, in order.
 	Actions []SiteRuleAction `json:"actions"`
-	// Lifecycle status.
-	Status RuleStatus `json:"status"`
+	// Whether it acts: active reacts to Events, inactive acts on nothing.
+	ActivityState RuleActivityState `json:"activityState"`
 	// What the Rule does now; null until it is first published.
 	Live NilSiteRuleVersion `json:"live"`
 	// Unpublished changes, the one version above live; null when there are none.
@@ -54581,9 +54625,9 @@ func (s *SiteRuleResource) GetActions() []SiteRuleAction {
 	return s.Actions
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteRuleResource) GetStatus() RuleStatus {
-	return s.Status
+// GetActivityState returns the value of ActivityState.
+func (s *SiteRuleResource) GetActivityState() RuleActivityState {
+	return s.ActivityState
 }
 
 // GetLive returns the value of Live.
@@ -54646,9 +54690,9 @@ func (s *SiteRuleResource) SetActions(val []SiteRuleAction) {
 	s.Actions = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteRuleResource) SetStatus(val RuleStatus) {
-	s.Status = val
+// SetActivityState sets the value of ActivityState.
+func (s *SiteRuleResource) SetActivityState(val RuleActivityState) {
+	s.ActivityState = val
 }
 
 // SetLive sets the value of Live.
@@ -61355,8 +61399,8 @@ type SiteUpdateAutomationInput struct {
 	Steps OptAutomationPathInput `json:"steps"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
-	// The resource's `status` as read: taken and ignored.
-	Status jx.Raw `json:"status"`
+	// The resource's `activityState` as read: taken and ignored.
+	ActivityState jx.Raw `json:"activityState"`
 	// The resource's `live` as read: taken and ignored.
 	Live jx.Raw `json:"live"`
 	// The resource's `draft` as read: taken and ignored.
@@ -61403,9 +61447,9 @@ func (s *SiteUpdateAutomationInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteUpdateAutomationInput) GetStatus() jx.Raw {
-	return s.Status
+// GetActivityState returns the value of ActivityState.
+func (s *SiteUpdateAutomationInput) GetActivityState() jx.Raw {
+	return s.ActivityState
 }
 
 // GetLive returns the value of Live.
@@ -61473,9 +61517,9 @@ func (s *SiteUpdateAutomationInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteUpdateAutomationInput) SetStatus(val jx.Raw) {
-	s.Status = val
+// SetActivityState sets the value of ActivityState.
+func (s *SiteUpdateAutomationInput) SetActivityState(val jx.Raw) {
+	s.ActivityState = val
 }
 
 // SetLive sets the value of Live.
@@ -62732,8 +62776,8 @@ type SiteUpdateRuleInput struct {
 	Actions []SiteRuleActionEdit `json:"actions"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
-	// The resource's `status` as read: taken and ignored.
-	Status jx.Raw `json:"status"`
+	// The resource's `activityState` as read: taken and ignored.
+	ActivityState jx.Raw `json:"activityState"`
 	// The resource's `live` as read: taken and ignored.
 	Live jx.Raw `json:"live"`
 	// The resource's `draft` as read: taken and ignored.
@@ -62775,9 +62819,9 @@ func (s *SiteUpdateRuleInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetStatus returns the value of Status.
-func (s *SiteUpdateRuleInput) GetStatus() jx.Raw {
-	return s.Status
+// GetActivityState returns the value of ActivityState.
+func (s *SiteUpdateRuleInput) GetActivityState() jx.Raw {
+	return s.ActivityState
 }
 
 // GetLive returns the value of Live.
@@ -62840,9 +62884,9 @@ func (s *SiteUpdateRuleInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetStatus sets the value of Status.
-func (s *SiteUpdateRuleInput) SetStatus(val jx.Raw) {
-	s.Status = val
+// SetActivityState sets the value of ActivityState.
+func (s *SiteUpdateRuleInput) SetActivityState(val jx.Raw) {
+	s.ActivityState = val
 }
 
 // SetLive sets the value of Live.

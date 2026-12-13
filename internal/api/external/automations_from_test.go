@@ -48,6 +48,6 @@ func TestExternalPublishingAnAutomationIsAcceptedThroughAVerifiedDomainAndTheTes
 
 	require.NoError(t, verifiedErr)
 	require.NoError(t, keptErr)
-	assert.Equal(t, externalapi.AutomationStatusActive, verified.Response.Status)
-	assert.Equal(t, externalapi.AutomationStatusActive, kept.Response.Status)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, verified.Response.ActivityState)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, kept.Response.ActivityState)
 }

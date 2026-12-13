@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { draftState } from '../utils/draftState.ts'
-import type { DraftStatus } from '../utils/draftState.ts'
+import type { ActivityState } from '../utils/draftState.ts'
 import { headerControl } from './headerControl.ts'
 
 // Publish names the revision its review was read on (ADR 0205), which `beforePublish` hands it;
@@ -41,7 +41,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   workspaceId: string
   resource: {
     id: string
-    status: DraftStatus
+    activityState: ActivityState
     live: object | null
     draft: object | null
   }
@@ -67,7 +67,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     errorTitle: messages.errorTitle,
   })
   const { pending, publishable } = draftState({
-    active: resource.status === 'active',
+    active: resource.activityState === 'active',
     hasLive: resource.live !== null,
     hasDraft: resource.draft !== null,
     dirty: false,

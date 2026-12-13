@@ -58,11 +58,11 @@ type ListFilter struct {
 func (s State) where() predicate.Automation {
 	switch s {
 	case StateDraft:
-		return automation.LiveVersionIDIsNil()
+		return automation.Not(automation.HasLiveVersion())
 	case StateActive:
-		return automation.StatusEQ(automation.StatusActive)
+		return automation.ActivityStateEQ(automation.ActivityStateActive)
 	case StateInactive:
-		return automation.And(automation.StatusEQ(automation.StatusInactive), automation.LiveVersionIDNotNil())
+		return automation.And(automation.ActivityStateEQ(automation.ActivityStateInactive), automation.HasLiveVersion())
 	}
 	return automation.Or()
 }

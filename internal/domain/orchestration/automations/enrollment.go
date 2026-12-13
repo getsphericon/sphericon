@@ -158,7 +158,7 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, pub eve
 // skipped entry (ADR 0133).
 func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, pub events.Publisher, automationID, contactID int64, o origin) (entered, error) {
 	return m.enroll(ctx, s, pub, automationID, contactID, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
-		live := a.Edges.LiveVersion
+		live := a.LiveVersion()
 		if !active(a) || live == nil || live.TriggerAction != o.Action {
 			return false, nil
 		}
@@ -169,7 +169,7 @@ func (m *StepExecution) enrollOnTrigger(ctx context.Context, s *ent.Scoped, pub 
 
 // active is whether the Automation is kept and active, so it may enroll anybody.
 func active(a *ent.Automation) bool {
-	return a.ArchivedAt == nil && a.Status == automation.StatusActive
+	return a.ArchivedAt == nil && a.ActivityState == automation.ActivityStateActive
 }
 
 // The unique constraints of the Automation's tables (ADR 0106): no client can break them.
@@ -180,6 +180,10 @@ var _ = db.Declare(
 		"an Enrollment's ordinal is the next after the Contact's Enrollments in the Automation, read under the Contact's lock"),
 	db.Fault("automation_versions_workspace_id_automation_id_version",
 		"a version's number is the next after the newest, read under the Workspace lock (versioneddefinition)"),
+	db.Fault("automation_versions_one_live",
+		"a version goes live only in the move fenced by the owner's revision, which supersedes the live one first (versioneddefinition)"),
+	db.Fault("automation_versions_one_draft",
+		"a draft is made only when the owner has none, in a move fenced by the owner's revision (versioneddefinition)"),
 )
 
 // enroll makes the Enrollment that began on the Event of o when admits, called under the share lock
@@ -220,27 +224,27 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	if err != nil || !admitted {
 		return entered{}, err
 	}
-	if key := a.row.Edges.LiveVersion.EnrollmentKey; key != nil {
+	if key := a.row.LiveVersion().EnrollmentKey; key != nil {
 		keyValue, err := keyValueOf(ctx, s, o.BegunOnSourceID, *key)
 		if err != nil {
 			return entered{}, err
 		}
 		o.KeyValue = keyValue
 	}
-	judged, err := judgeEntry(ctx, s, a.row.Edges.LiveVersion, contactID, o)
+	judged, err := judgeEntry(ctx, s, a.row.LiveVersion(), contactID, o)
 	if err != nil {
 		return entered{}, err
 	}
 	if judged.skipped {
 		return entered{skipped: judged.reason}, recordSkip(ctx, s, automationID, contactID, o, judged.reason)
 	}
-	ending, endedAt, ended, err := endedSince(ctx, s, a.row.Edges.LiveVersion, contactID, o)
+	ending, endedAt, ended, err := endedSince(ctx, s, a.row.LiveVersion(), contactID, o)
 	if err != nil {
 		return entered{}, err
 	}
 	// The Enrollment reaches its first Step as it is made; a wait there is due from now (ADR 0124).
 	now := m.now()
-	first, stepping := automationstep.First(a.row.Edges.LiveVersion.Steps)
+	first, stepping := automationstep.First(a.row.LiveVersion().Steps)
 	var arrived automationstep.Due
 	if stepping && !ended {
 		arrived, err = arrive(first, now, arrival{
@@ -311,7 +315,7 @@ func shareLive(ctx context.Context, s *ent.Scoped, automationID int64) (liveShar
 		return liveShared{}, err
 	}
 	// The Enrollment begins on the Automation's live version and stays on it (ADR 0049, ADR 0065).
-	if a.LiveVersionID == nil {
+	if a.LiveVersion() == nil {
 		return liveShared{}, ErrNoVersion
 	}
 	return liveShared{row: a}, nil
@@ -332,14 +336,14 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 	}
 	create := s.AutomationRun().Create().
 		SetAutomationID(begun.AutomationID).
-		SetVersionID(*a.row.LiveVersionID).
+		SetVersionID(a.row.LiveVersion().ID).
 		SetContactID(begun.ContactID).
 		SetOrdinal(ordinal).
 		SetBeganAt(o.OccurredAt).
 		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).
 		SetNillableResumeAt(due)
-	if first, ok := automationstep.First(a.row.Edges.LiveVersion.Steps); ok {
+	if first, ok := automationstep.First(a.row.LiveVersion().Steps); ok {
 		begun.CurrentStepID = &first.ID
 		create.SetCurrentStepID(first.ID)
 	}
@@ -560,7 +564,7 @@ func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, acti
 func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event) ([]int64, error) {
 	candidates, err := s.Automation().Query().
 		Where(
-			automation.StatusEQ(automation.StatusActive),
+			automation.ActivityStateEQ(automation.ActivityStateActive),
 			automation.HasLiveVersionWith(automationversion.TriggerAction(ev.Action)),
 		).
 		// What eventMatcherOf reads of the version: its Trigger, not its steps.
@@ -573,7 +577,7 @@ func triggeredBy(ctx context.Context, s *ent.Scoped, ev Event) ([]int64, error) 
 	}
 	var ids []int64
 	for _, a := range candidates {
-		ok, err := matchesEvent(ctx, s, eventMatcherOf(a.Edges.LiveVersion), ev.Action, event.SourceID(ev.SourceID))
+		ok, err := matchesEvent(ctx, s, eventMatcherOf(a.LiveVersion()), ev.Action, event.SourceID(ev.SourceID))
 		if err != nil {
 			return nil, err
 		}

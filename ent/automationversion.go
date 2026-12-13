@@ -34,6 +34,8 @@ type AutomationVersion struct {
 	AutomationID int64 `json:"automation_id,omitempty"`
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
+	// PublicationState holds the value of the "publication_state" field.
+	PublicationState automationversion.PublicationState `json:"publication_state,omitempty"`
 	// Steps holds the value of the "steps" field.
 	Steps automationstep.Path `json:"steps,omitempty"`
 	// TriggerAction holds the value of the "trigger_action" field.
@@ -111,7 +113,7 @@ func (*AutomationVersion) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case automationversion.FieldID, automationversion.FieldWorkspaceID, automationversion.FieldAutomationID, automationversion.FieldVersion, automationversion.FieldCooldownSeconds:
 			values[i] = new(sql.NullInt64)
-		case automationversion.FieldTriggerAction, automationversion.FieldEntryPolicy, automationversion.FieldEnrollmentKey:
+		case automationversion.FieldPublicationState, automationversion.FieldTriggerAction, automationversion.FieldEntryPolicy, automationversion.FieldEnrollmentKey:
 			values[i] = new(sql.NullString)
 		case automationversion.FieldCreatedAt, automationversion.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -165,6 +167,12 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 				return fmt.Errorf("unexpected type %T for field version", values[i])
 			} else if value.Valid {
 				_m.Version = int(value.Int64)
+			}
+		case automationversion.FieldPublicationState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field publication_state", values[i])
+			} else if value.Valid {
+				_m.PublicationState = automationversion.PublicationState(value.String)
 			}
 		case automationversion.FieldSteps:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -296,6 +304,9 @@ func (_m *AutomationVersion) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
+	builder.WriteString(", ")
+	builder.WriteString("publication_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PublicationState))
 	builder.WriteString(", ")
 	builder.WriteString("steps=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Steps))

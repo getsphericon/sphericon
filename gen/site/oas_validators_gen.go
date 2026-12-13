@@ -603,6 +603,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "automation.unarchive":
 		return nil
+	case "automation.publish":
+		return nil
+	case "automation.revert":
+		return nil
+	case "automation.deactivate":
+		return nil
 	case "brand_kit.create":
 		return nil
 	case "brand_kit.update":
@@ -670,6 +676,12 @@ func (s AuditAction) Validate() error {
 	case "rule.delete":
 		return nil
 	case "rule.discard":
+		return nil
+	case "rule.publish":
+		return nil
+	case "rule.revert":
+		return nil
+	case "rule.deactivate":
 		return nil
 	case "segment.create":
 		return nil
@@ -1021,6 +1033,17 @@ func (s *AuthorUser) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s AutomationActivityState) Validate() error {
+	switch s {
+	case "active":
+		return nil
+	case "inactive":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *AutomationDraftReview) Validate() error {
@@ -1450,17 +1473,6 @@ func (s *AutomationResults) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s AutomationStatus) Validate() error {
-	switch s {
-	case "active":
-		return nil
-	case "inactive":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *AutomationStep) Validate() error {
@@ -14836,6 +14848,17 @@ func (s RuleActionType) Validate() error {
 	}
 }
 
+func (s RuleActivityState) Validate() error {
+	switch s {
+	case "active":
+		return nil
+	case "inactive":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *RuleCondition) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15518,17 +15541,6 @@ func (s RulePropertySourceSum) Validate() error {
 		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s RuleStatus) Validate() error {
-	switch s {
-	case "active":
-		return nil
-	case "inactive":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
@@ -18667,13 +18679,13 @@ func (s *SiteAutomationResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.ActivityState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "activityState",
 			Error: err,
 		})
 	}
@@ -25486,13 +25498,13 @@ func (s *SiteRuleResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
+		if err := s.ActivityState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "status",
+			Name:  "activityState",
 			Error: err,
 		})
 	}

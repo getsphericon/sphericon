@@ -170,7 +170,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 		Name: "Notify", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: steps(automationstep.Wait{Seconds: 1}, step),
 	})
 	require.NoError(t, err)
-	document := testhelper.Document(t, created.Edges.DraftVersion.Steps)
+	document := testhelper.Document(t, created.DraftVersion().Steps)
 	for _, secret := range []string{"SECRETPATH", "hunter2", stepSecret} {
 		assert.NotContains(t, document, secret)
 	}

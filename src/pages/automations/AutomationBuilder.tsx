@@ -421,7 +421,7 @@ export function AutomationBuilder({ workspaceId, automation, brandStyle }: Autom
                   pending={automation.live !== null && automation.draft !== null}
                   publishable={
                     automation.draft !== null ||
-                    (automation.live !== null && automation.status !== 'active')
+                    (automation.live !== null && automation.activityState !== 'active')
                   }
                   publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}

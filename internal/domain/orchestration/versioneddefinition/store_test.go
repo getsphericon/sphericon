@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -16,7 +17,7 @@ func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWinBackID)
-	store := acme(env).Automation().Pointers()
+	store := acme(env).Automation().VersionedStore()
 	before, err := store.Read(ctx, id)
 	require.NoError(t, err)
 	after := before.VersionPosition
@@ -51,7 +52,7 @@ func TestAVersionedStoreRefusesAStalePosition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWinBackID)
-	store := acme(env).Automation().Pointers()
+	store := acme(env).Automation().VersionedStore()
 	before, err := store.Read(ctx, id)
 	require.NoError(t, err)
 	archived := before.VersionPosition
@@ -71,13 +72,13 @@ func TestAVersionedStoreRefusesAStalePosition(t *testing.T) {
 	assert.False(t, stored.Active)
 }
 
-// Even a writer leaving status and pointers unchanged invalidates an older snapshot. This
+// Even a writer leaving the activity state and the versions unchanged invalidates an older snapshot. This
 // fences a rewrite of the existing draft against another move that read that draft earlier.
 func TestAVersionedStoreRefusesAStaleRevisionWithTheSamePosition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWinBackID)
-	store := acme(env).Automation().Pointers()
+	store := acme(env).Automation().VersionedStore()
 	before, err := store.Read(ctx, id)
 	require.NoError(t, err)
 	swapped, err := store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now())
@@ -88,4 +89,54 @@ func TestAVersionedStoreRefusesAStaleRevisionWithTheSamePosition(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, swapped)
+}
+
+// The database keeps one live version and one draft per object, whoever writes the version: a
+// second of either is refused by its partial unique index, not only by the owner's revision fence.
+func TestTheDatabaseRefusesASecondLiveVersionOrDraft(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		state automationversion.PublicationState
+	}{
+		{"live", automationversion.PublicationStateLive},
+		{"draft", automationversion.PublicationStateDraft},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			ctx := t.Context()
+			live := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
+
+			// test writes: the insert of a second live version or draft is what the index refuses.
+			err := env.DB.AutomationVersion.Create().
+				SetWorkspaceID(live.WorkspaceID).
+				SetAutomationID(live.AutomationID).
+				SetVersion(99).
+				SetSteps(live.Steps).
+				SetTriggerAction(live.TriggerAction).
+				SetPublicationState(tc.state).
+				Exec(ctx)
+
+			require.True(t, ent.IsConstraintError(err), "a second %s version of one Automation: %v", tc.name, err)
+		})
+	}
+}
+
+// A superseded version is kept beside the live one and the draft: an object has any number of
+// them, so they share no index.
+func TestTheDatabaseKeepsAnyNumberOfSupersededVersions(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	live := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationWelcomeSeriesVersionID)
+
+	for _, number := range []int{97, 98} {
+		// test writes: the inserts of superseded versions are what the indexes must let through.
+		require.NoError(t, env.DB.AutomationVersion.Create().
+			SetWorkspaceID(live.WorkspaceID).
+			SetAutomationID(live.AutomationID).
+			SetVersion(number).
+			SetSteps(live.Steps).
+			SetTriggerAction(live.TriggerAction).
+			SetPublicationState(automationversion.PublicationStateSuperseded).
+			Exec(ctx))
+	}
 }

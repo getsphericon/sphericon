@@ -9,8 +9,8 @@
 //
 // The package owns the moves and their order; each kind of definition supplies its body through
 // Definition (merge and validate an edit, compare, write, the check before Publish and before
-// Archive), and the generated storage half (ent.VersionedStore, the scoped client's <N>Pointers)
-// moves the pointers and the state. The lifecycle approves what each Publish makes live and
+// Archive), and the generated storage half (ent.VersionedStore, the scoped client's <N>VersionedStore)
+// moves the activity state and the versions' publication state. The lifecycle approves what each Publish makes live and
 // disowns the draft's Authors on each Revert, through the Approval a kind builds from its Authors
 // store and the hosts its versions reach (ADR 0132, ADR 0207). Every persisted move runs through the lifecycle table and one
 // conditional write; operations that keep activity use internal transitions, without exit or entry
@@ -37,7 +37,7 @@ import (
 // Definition is what one kind of Versioned definition supplies to the lifecycle: O is its row, V
 // its version, E an edit of its definition and B the body a version stores.
 type Definition[O, V, E, B any] interface {
-	// Store binds the generated pointer operations to the scope.
+	// Store binds the generated storage operations to the scope.
 	Store(s *ent.Scoped) ent.VersionedStore[O, V]
 	// Merge lays the edit over base (nil for a new object) and validates the result. It runs under
 	// the Workspace lock, in the transaction of the move, where what the definition names checks for
@@ -199,8 +199,8 @@ type EditInput[E any] struct {
 // Edit writes the edit to the object's draft (ADR 0065): the fields it leaves out keep the
 // draft's, or the live version's when there is no draft. The live version is never rewritten: the
 // first edit above it makes the draft, the version above the newest, and the next ones rewrite the
-// draft in place. A definition equal to the one it starts from stores nothing. The status is
-// untouched. The input's revision is the one the edit was made on (ADR 0119): an object that moved
+// draft in place. A definition equal to the one it starts from stores nothing. The activity
+// state is untouched. The input's revision is the one the edit was made on (ADR 0119): an object that moved
 // past it is RevisionChanged and nothing is written. Its name, when given and different, renames
 // the object in the same write as the move, so one save moves the revision once.
 func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int64, in EditInput[E]) (*O, error) {
@@ -325,13 +325,13 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 		if err != nil {
 			return err
 		}
-		// The pointer is cleared through the audited write first, so the Audit log records the
-		// Revert; the key's SET NULL would leave no trace.
+		// The owner moves through the audited write first, fenced by its revision, so the Audit
+		// log records the Revert before the draft goes.
 		stale := revision != nil && st.Revision != *revision
 		if err := l.move(ctx, store, st, Change{Trigger: Revert, Stale: stale}, ""); err != nil {
 			return err
 		}
-		if err := store.DeleteVersion(ctx, id, st.DraftID); err != nil {
+		if err := store.DeleteDraft(ctx, id, st.DraftID); err != nil {
 			return err
 		}
 		return l.approval.disown(ctx, ts, id)

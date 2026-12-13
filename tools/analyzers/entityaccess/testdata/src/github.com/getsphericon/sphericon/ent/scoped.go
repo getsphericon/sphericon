@@ -100,26 +100,28 @@ const (
 
 type AutomationScoped struct{}
 
-func (*AutomationScoped) Pointers() *AutomationPointers { return &AutomationPointers{} }
+func (*AutomationScoped) VersionedStore() *AutomationVersionedStore {
+	return &AutomationVersionedStore{}
+}
 
 const (
-	TypeOf_AutomationScoped          = TypeWrapper
-	EntityOf_AutomationScoped        = "Automation"
-	RoleOf_AutomationScoped_Pointers = RoleStart
+	TypeOf_AutomationScoped                = TypeWrapper
+	EntityOf_AutomationScoped              = "Automation"
+	RoleOf_AutomationScoped_VersionedStore = RoleStart
 )
 
-type AutomationPointers struct{}
+type AutomationVersionedStore struct{}
 
-func (*AutomationPointers) CompareAndSwap(context.Context, int64, int64) error { return nil }
+func (*AutomationVersionedStore) CompareAndSwap(context.Context, int64, int64) error { return nil }
 
 const (
-	TypeOf_AutomationPointers                = TypePointers
-	EntityOf_AutomationPointers              = "Automation"
-	RoleOf_AutomationPointers_CompareAndSwap = RoleStart
+	TypeOf_AutomationVersionedStore                = TypeVersionedStore
+	EntityOf_AutomationVersionedStore              = "Automation"
+	RoleOf_AutomationVersionedStore_CompareAndSwap = RoleStart
 )
 
-// VersionedStore is what the owner of a Versioned definition binds its pointers to: a move on it
-// carries on the write the owner started with Pointers.
+// VersionedStore is what the owner of a Versioned definition binds its store to: a move on it
+// carries on the write the owner started with VersionedStore.
 type VersionedStore[O, V any] interface {
 	CompareAndSwap(ctx context.Context, id, versionID int64) error
 }

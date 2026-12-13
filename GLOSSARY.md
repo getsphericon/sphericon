@@ -968,9 +968,15 @@ One copy of a Rule's definition: its Trigger events, its Condition and its Actio
 as for an Automation version; a Firing runs the version that fired.
 _Avoid_: Revision, snapshot
 
+**Superseded version**:
+A version of a Versioned definition that was live until a Publish made a newer one live. It is never
+rewritten and never live again; the Enrollments and Firings that began on it finish there.
+_Avoid_: Archived version (archiving is the object's), old version, previous version
+
 **Versioned definition**:
-An object whose definition is kept in versions, a **live version** and a **draft**, and changes only
-by **Publish**; its name, status and archiving (a Rule is deleted instead) stay on the object. Today the Automation, the Rule,
+An object whose definition is kept in versions, a **live version**, a **draft** and the **Superseded
+versions** before them, and changes only by **Publish**; its name, whether it is active and its
+archiving (a Rule is deleted instead) stay on the object. Today the Automation, the Rule,
 the On-site form and the **Broadcast series**. They share one lifecycle: an edit writes the draft, Publish makes it live,
 **Revert** drops it, Deactivate stops the object, and Archive makes it inactive too, so restoring it
 never re-arms a send or brings a form back onto a site.

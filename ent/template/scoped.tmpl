@@ -892,7 +892,7 @@ func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
 }
 {{- if versioned $n }}
 
-// move writes the {{ $N }}'s position for its pointers (scoped_versioned.tmpl) under the verb of the
+// move writes the {{ $N }}'s position for its VersionedStore (scoped_versioned.tmpl) under the verb of the
 // move, and records its update even when no audited field of the row changed: an edit of the draft
 // rewrites only the version rows, which are not audited, so the update is the one trace of it.
 func (x *{{ $N }}ScopedUpdateOne) move(ctx context.Context, verb string) (*{{ $N }}, error) {

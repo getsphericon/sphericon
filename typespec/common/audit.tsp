@@ -138,6 +138,15 @@ enum AuditAction {
   /** Unarchived an automation */
   automationUnarchive: "automation.unarchive",
 
+  /** Published an automation: its draft went live, or its live version became active again */
+  automationPublish: "automation.publish",
+
+  /** Reverted an automation's draft */
+  automationRevert: "automation.revert",
+
+  /** Deactivated an automation */
+  automationDeactivate: "automation.deactivate",
+
   /** Created the brand kit */
   brandKitCreate: "brand_kit.create",
 
@@ -239,6 +248,15 @@ enum AuditAction {
 
   /** Deleted a rule for good (its firings stay as history) */
   ruleDiscard: "rule.discard",
+
+  /** Published a rule: its draft went live, or its live version became active again */
+  rulePublish: "rule.publish",
+
+  /** Reverted a rule's draft */
+  ruleRevert: "rule.revert",
+
+  /** Deactivated a rule */
+  ruleDeactivate: "rule.deactivate",
 
   /** Created a segment */
   segmentCreate: "segment.create",

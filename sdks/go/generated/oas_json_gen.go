@@ -3162,6 +3162,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionAutomationArchive
 	case AuditActionAutomationUnarchive:
 		*s = AuditActionAutomationUnarchive
+	case AuditActionAutomationPublish:
+		*s = AuditActionAutomationPublish
+	case AuditActionAutomationRevert:
+		*s = AuditActionAutomationRevert
+	case AuditActionAutomationDeactivate:
+		*s = AuditActionAutomationDeactivate
 	case AuditActionBrandKitCreate:
 		*s = AuditActionBrandKitCreate
 	case AuditActionBrandKitUpdate:
@@ -3230,6 +3236,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionRuleDelete
 	case AuditActionRuleDiscard:
 		*s = AuditActionRuleDiscard
+	case AuditActionRulePublish:
+		*s = AuditActionRulePublish
+	case AuditActionRuleRevert:
+		*s = AuditActionRuleRevert
+	case AuditActionRuleDeactivate:
+		*s = AuditActionRuleDeactivate
 	case AuditActionSegmentCreate:
 		*s = AuditActionSegmentCreate
 	case AuditActionSegmentUpdate:
@@ -4679,6 +4691,46 @@ func (s *AuthorUser) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AuthorUser) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AutomationActivityState as json.
+func (s AutomationActivityState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AutomationActivityState from json.
+func (s *AutomationActivityState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AutomationActivityState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AutomationActivityState(v) {
+	case AutomationActivityStateActive:
+		*s = AutomationActivityStateActive
+	case AutomationActivityStateInactive:
+		*s = AutomationActivityStateInactive
+	default:
+		*s = AutomationActivityState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AutomationActivityState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AutomationActivityState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -6331,8 +6383,8 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("activityState")
+		s.ActivityState.Encode(e)
 	}
 	{
 		e.FieldStart("live")
@@ -6363,7 +6415,7 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfAutomationResource = [9]string{
 	0: "id",
 	1: "name",
-	2: "status",
+	2: "activityState",
 	3: "live",
 	4: "draft",
 	5: "archivedAt",
@@ -6403,15 +6455,15 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "status":
+		case "activityState":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.ActivityState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"activityState\"")
 			}
 		case "live":
 			requiredBitSet[0] |= 1 << 3
@@ -7073,46 +7125,6 @@ func (s *AutomationSkippedCounts) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *AutomationSkippedCounts) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes AutomationStatus as json.
-func (s AutomationStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes AutomationStatus from json.
-func (s *AutomationStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AutomationStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch AutomationStatus(v) {
-	case AutomationStatusActive:
-		*s = AutomationStatusActive
-	case AutomationStatusInactive:
-		*s = AutomationStatusInactive
-	default:
-		*s = AutomationStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s AutomationStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AutomationStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -59423,6 +59435,46 @@ func (s *RuleActionType) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes RuleActivityState as json.
+func (s RuleActivityState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes RuleActivityState from json.
+func (s *RuleActivityState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode RuleActivityState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch RuleActivityState(v) {
+	case RuleActivityStateActive:
+		*s = RuleActivityStateActive
+	case RuleActivityStateInactive:
+		*s = RuleActivityStateInactive
+	default:
+		*s = RuleActivityState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s RuleActivityState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *RuleActivityState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *RuleCondition) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -62042,8 +62094,8 @@ func (s *RuleResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
-		e.FieldStart("status")
-		s.Status.Encode(e)
+		e.FieldStart("activityState")
+		s.ActivityState.Encode(e)
 	}
 	{
 		e.FieldStart("live")
@@ -62078,7 +62130,7 @@ func (s *RuleResource) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfRuleResource = [10]string{
 	0: "id",
 	1: "name",
-	2: "status",
+	2: "activityState",
 	3: "live",
 	4: "draft",
 	5: "activatedAt",
@@ -62119,15 +62171,15 @@ func (s *RuleResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "status":
+		case "activityState":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Status.Decode(d); err != nil {
+				if err := s.ActivityState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"status\"")
+				return errors.Wrap(err, "decode field \"activityState\"")
 			}
 		case "live":
 			requiredBitSet[0] |= 1 << 3
@@ -62252,46 +62304,6 @@ func (s *RuleResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *RuleResource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes RuleStatus as json.
-func (s RuleStatus) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes RuleStatus from json.
-func (s *RuleStatus) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode RuleStatus to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch RuleStatus(v) {
-	case RuleStatusActive:
-		*s = RuleStatusActive
-	case RuleStatusInactive:
-		*s = RuleStatusInactive
-	default:
-		*s = RuleStatus(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s RuleStatus) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *RuleStatus) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

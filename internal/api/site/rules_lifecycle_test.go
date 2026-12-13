@@ -33,7 +33,7 @@ func TestSiteRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 		require.NoError(t, err)
 		_, discardedAt := res.DiscardedAt.Get()
 		assert.True(t, discardedAt)
-		assert.Equal(t, siteapi.RuleStatusInactive, res.Status)
+		assert.Equal(t, siteapi.RuleActivityStateInactive, res.ActivityState)
 
 		again := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, ID: id})
 		require.NoError(t, again)

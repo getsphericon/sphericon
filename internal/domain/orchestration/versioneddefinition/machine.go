@@ -34,7 +34,7 @@ type Change struct {
 // Machine configures the activity transitions for one Change against a loaded snapshot. Fire
 // change.Trigger once, inside the transaction that loaded before and owns the remaining effects.
 // Versions and deletion markers are guards and transition data, not additional machine states.
-// Both a status transition and an internal action use the same conditional position writer.
+// Both a transition of the activity state and an internal action use the same conditional position writer.
 //
 // The table decides every move and names its refusals in errs (ADR 0208): a discarded object is as
 // good as absent, an archived one is unarchived first, a stale editor's move is RevisionChanged, and

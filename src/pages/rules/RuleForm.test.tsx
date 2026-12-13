@@ -35,7 +35,7 @@ const STORED: SiteRuleResource = ruleRead({
   discardedAt: null,
   id: testId(7),
   name: 'Tag signups',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,

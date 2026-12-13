@@ -71,6 +71,20 @@ func (_u *AutomationVersionUpdate) SetNillableAutomationID(v *int64) *Automation
 	return _u
 }
 
+// SetPublicationState sets the "publication_state" field.
+func (_u *AutomationVersionUpdate) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpdate {
+	_u.mutation.SetPublicationState(v)
+	return _u
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_u *AutomationVersionUpdate) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionUpdate {
+	if v != nil {
+		_u.SetPublicationState(*v)
+	}
+	return _u
+}
+
 // SetSteps sets the "steps" field.
 func (_u *AutomationVersionUpdate) SetSteps(v automationstep.Path) *AutomationVersionUpdate {
 	_u.mutation.SetSteps(v)
@@ -303,6 +317,11 @@ func (_u *AutomationVersionUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationVersionUpdate) check() error {
+	if v, ok := _u.mutation.PublicationState(); ok {
+		if err := automationversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.publication_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.EntryPolicy(); ok {
 		if err := automationversion.EntryPolicyValidator(v); err != nil {
 			return &ValidationError{Name: "entry_policy", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.entry_policy": %w`, err)}
@@ -337,6 +356,9 @@ func (_u *AutomationVersionUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationversion.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.PublicationState(); ok {
+		_spec.SetField(automationversion.FieldPublicationState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Steps(); ok {
 		_spec.SetField(automationversion.FieldSteps, field.TypeJSON, value)
@@ -540,6 +562,20 @@ func (_u *AutomationVersionUpdateOne) SetAutomationID(v int64) *AutomationVersio
 func (_u *AutomationVersionUpdateOne) SetNillableAutomationID(v *int64) *AutomationVersionUpdateOne {
 	if v != nil {
 		_u.SetAutomationID(*v)
+	}
+	return _u
+}
+
+// SetPublicationState sets the "publication_state" field.
+func (_u *AutomationVersionUpdateOne) SetPublicationState(v automationversion.PublicationState) *AutomationVersionUpdateOne {
+	_u.mutation.SetPublicationState(v)
+	return _u
+}
+
+// SetNillablePublicationState sets the "publication_state" field if the given value is not nil.
+func (_u *AutomationVersionUpdateOne) SetNillablePublicationState(v *automationversion.PublicationState) *AutomationVersionUpdateOne {
+	if v != nil {
+		_u.SetPublicationState(*v)
 	}
 	return _u
 }
@@ -789,6 +825,11 @@ func (_u *AutomationVersionUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AutomationVersionUpdateOne) check() error {
+	if v, ok := _u.mutation.PublicationState(); ok {
+		if err := automationversion.PublicationStateValidator(v); err != nil {
+			return &ValidationError{Name: "publication_state", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.publication_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.EntryPolicy(); ok {
 		if err := automationversion.EntryPolicyValidator(v); err != nil {
 			return &ValidationError{Name: "entry_policy", err: fmt.Errorf(`ent: validator failed for field "AutomationVersion.entry_policy": %w`, err)}
@@ -840,6 +881,9 @@ func (_u *AutomationVersionUpdateOne) sqlSave(ctx context.Context) (_node *Autom
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationversion.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.PublicationState(); ok {
+		_spec.SetField(automationversion.FieldPublicationState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Steps(); ok {
 		_spec.SetField(automationversion.FieldSteps, field.TypeJSON, value)

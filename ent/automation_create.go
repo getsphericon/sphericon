@@ -74,16 +74,16 @@ func (_c *AutomationCreate) SetNillableArchivedAt(v *time.Time) *AutomationCreat
 	return _c
 }
 
-// SetStatus sets the "status" field.
-func (_c *AutomationCreate) SetStatus(v automation.Status) *AutomationCreate {
-	_c.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_c *AutomationCreate) SetActivityState(v automation.ActivityState) *AutomationCreate {
+	_c.mutation.SetActivityState(v)
 	return _c
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableStatus(v *automation.Status) *AutomationCreate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_c *AutomationCreate) SetNillableActivityState(v *automation.ActivityState) *AutomationCreate {
 	if v != nil {
-		_c.SetStatus(*v)
+		_c.SetActivityState(*v)
 	}
 	return _c
 }
@@ -98,34 +98,6 @@ func (_c *AutomationCreate) SetActivatedAt(v time.Time) *AutomationCreate {
 func (_c *AutomationCreate) SetNillableActivatedAt(v *time.Time) *AutomationCreate {
 	if v != nil {
 		_c.SetActivatedAt(*v)
-	}
-	return _c
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_c *AutomationCreate) SetLiveVersionID(v int64) *AutomationCreate {
-	_c.mutation.SetLiveVersionID(v)
-	return _c
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableLiveVersionID(v *int64) *AutomationCreate {
-	if v != nil {
-		_c.SetLiveVersionID(*v)
-	}
-	return _c
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_c *AutomationCreate) SetDraftVersionID(v int64) *AutomationCreate {
-	_c.mutation.SetDraftVersionID(v)
-	return _c
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_c *AutomationCreate) SetNillableDraftVersionID(v *int64) *AutomationCreate {
-	if v != nil {
-		_c.SetDraftVersionID(*v)
 	}
 	return _c
 }
@@ -174,16 +146,6 @@ func (_c *AutomationCreate) AddVersions(v ...*AutomationVersion) *AutomationCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddVersionIDs(ids...)
-}
-
-// SetLiveVersion sets the "live_version" edge to the AutomationVersion entity.
-func (_c *AutomationCreate) SetLiveVersion(v *AutomationVersion) *AutomationCreate {
-	return _c.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the AutomationVersion entity.
-func (_c *AutomationCreate) SetDraftVersion(v *AutomationVersion) *AutomationCreate {
-	return _c.SetDraftVersionID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -263,9 +225,9 @@ func (_c *AutomationCreate) defaults() {
 		v := automation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		v := automation.DefaultStatus
-		_c.mutation.SetStatus(v)
+	if _, ok := _c.mutation.ActivityState(); !ok {
+		v := automation.DefaultActivityState
+		_c.mutation.SetActivityState(v)
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := automation.DefaultRevision()
@@ -284,12 +246,12 @@ func (_c *AutomationCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "Automation.workspace_id"`)}
 	}
-	if _, ok := _c.mutation.Status(); !ok {
-		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "Automation.status"`)}
+	if _, ok := _c.mutation.ActivityState(); !ok {
+		return &ValidationError{Name: "activity_state", err: errors.New(`ent: missing required field "Automation.activity_state"`)}
 	}
-	if v, ok := _c.mutation.Status(); ok {
-		if err := automation.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Automation.status": %w`, err)}
+	if v, ok := _c.mutation.ActivityState(); ok {
+		if err := automation.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Automation.activity_state": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
@@ -356,9 +318,9 @@ func (_c *AutomationCreate) createSpec() (*Automation, *sqlgraph.CreateSpec) {
 		_spec.SetField(automation.FieldArchivedAt, field.TypeTime, value)
 		_node.ArchivedAt = &value
 	}
-	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(automation.FieldStatus, field.TypeEnum, value)
-		_node.Status = value
+	if value, ok := _c.mutation.ActivityState(); ok {
+		_spec.SetField(automation.FieldActivityState, field.TypeEnum, value)
+		_node.ActivityState = value
 	}
 	if value, ok := _c.mutation.ActivatedAt(); ok {
 		_spec.SetField(automation.FieldActivatedAt, field.TypeTime, value)
@@ -403,40 +365,6 @@ func (_c *AutomationCreate) createSpec() (*Automation, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.LiveVersionTable,
-			Columns: []string{automation.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.LiveVersionID = &nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   automation.DraftVersionTable,
-			Columns: []string{automation.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.DraftVersionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.RunsIDs(); len(nodes) > 0 {
@@ -565,15 +493,15 @@ func (u *AutomationUpsert) ClearArchivedAt() *AutomationUpsert {
 	return u
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationUpsert) SetStatus(v automation.Status) *AutomationUpsert {
-	u.Set(automation.FieldStatus, v)
+// SetActivityState sets the "activity_state" field.
+func (u *AutomationUpsert) SetActivityState(v automation.ActivityState) *AutomationUpsert {
+	u.Set(automation.FieldActivityState, v)
 	return u
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationUpsert) UpdateStatus() *AutomationUpsert {
-	u.SetExcluded(automation.FieldStatus)
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *AutomationUpsert) UpdateActivityState() *AutomationUpsert {
+	u.SetExcluded(automation.FieldActivityState)
 	return u
 }
 
@@ -592,42 +520,6 @@ func (u *AutomationUpsert) UpdateActivatedAt() *AutomationUpsert {
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (u *AutomationUpsert) ClearActivatedAt() *AutomationUpsert {
 	u.SetNull(automation.FieldActivatedAt)
-	return u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *AutomationUpsert) SetLiveVersionID(v int64) *AutomationUpsert {
-	u.Set(automation.FieldLiveVersionID, v)
-	return u
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *AutomationUpsert) UpdateLiveVersionID() *AutomationUpsert {
-	u.SetExcluded(automation.FieldLiveVersionID)
-	return u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *AutomationUpsert) ClearLiveVersionID() *AutomationUpsert {
-	u.SetNull(automation.FieldLiveVersionID)
-	return u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *AutomationUpsert) SetDraftVersionID(v int64) *AutomationUpsert {
-	u.Set(automation.FieldDraftVersionID, v)
-	return u
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *AutomationUpsert) UpdateDraftVersionID() *AutomationUpsert {
-	u.SetExcluded(automation.FieldDraftVersionID)
-	return u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *AutomationUpsert) ClearDraftVersionID() *AutomationUpsert {
-	u.SetNull(automation.FieldDraftVersionID)
 	return u
 }
 
@@ -761,17 +653,17 @@ func (u *AutomationUpsertOne) ClearArchivedAt() *AutomationUpsertOne {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationUpsertOne) SetStatus(v automation.Status) *AutomationUpsertOne {
+// SetActivityState sets the "activity_state" field.
+func (u *AutomationUpsertOne) SetActivityState(v automation.ActivityState) *AutomationUpsertOne {
 	return u.Update(func(s *AutomationUpsert) {
-		s.SetStatus(v)
+		s.SetActivityState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationUpsertOne) UpdateStatus() *AutomationUpsertOne {
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *AutomationUpsertOne) UpdateActivityState() *AutomationUpsertOne {
 	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateStatus()
+		s.UpdateActivityState()
 	})
 }
 
@@ -793,48 +685,6 @@ func (u *AutomationUpsertOne) UpdateActivatedAt() *AutomationUpsertOne {
 func (u *AutomationUpsertOne) ClearActivatedAt() *AutomationUpsertOne {
 	return u.Update(func(s *AutomationUpsert) {
 		s.ClearActivatedAt()
-	})
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *AutomationUpsertOne) SetLiveVersionID(v int64) *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetLiveVersionID(v)
-	})
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *AutomationUpsertOne) UpdateLiveVersionID() *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateLiveVersionID()
-	})
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *AutomationUpsertOne) ClearLiveVersionID() *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.ClearLiveVersionID()
-	})
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *AutomationUpsertOne) SetDraftVersionID(v int64) *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetDraftVersionID(v)
-	})
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *AutomationUpsertOne) UpdateDraftVersionID() *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateDraftVersionID()
-	})
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *AutomationUpsertOne) ClearDraftVersionID() *AutomationUpsertOne {
-	return u.Update(func(s *AutomationUpsert) {
-		s.ClearDraftVersionID()
 	})
 }
 
@@ -1139,17 +989,17 @@ func (u *AutomationUpsertBulk) ClearArchivedAt() *AutomationUpsertBulk {
 	})
 }
 
-// SetStatus sets the "status" field.
-func (u *AutomationUpsertBulk) SetStatus(v automation.Status) *AutomationUpsertBulk {
+// SetActivityState sets the "activity_state" field.
+func (u *AutomationUpsertBulk) SetActivityState(v automation.ActivityState) *AutomationUpsertBulk {
 	return u.Update(func(s *AutomationUpsert) {
-		s.SetStatus(v)
+		s.SetActivityState(v)
 	})
 }
 
-// UpdateStatus sets the "status" field to the value that was provided on create.
-func (u *AutomationUpsertBulk) UpdateStatus() *AutomationUpsertBulk {
+// UpdateActivityState sets the "activity_state" field to the value that was provided on create.
+func (u *AutomationUpsertBulk) UpdateActivityState() *AutomationUpsertBulk {
 	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateStatus()
+		s.UpdateActivityState()
 	})
 }
 
@@ -1171,48 +1021,6 @@ func (u *AutomationUpsertBulk) UpdateActivatedAt() *AutomationUpsertBulk {
 func (u *AutomationUpsertBulk) ClearActivatedAt() *AutomationUpsertBulk {
 	return u.Update(func(s *AutomationUpsert) {
 		s.ClearActivatedAt()
-	})
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (u *AutomationUpsertBulk) SetLiveVersionID(v int64) *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetLiveVersionID(v)
-	})
-}
-
-// UpdateLiveVersionID sets the "live_version_id" field to the value that was provided on create.
-func (u *AutomationUpsertBulk) UpdateLiveVersionID() *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateLiveVersionID()
-	})
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (u *AutomationUpsertBulk) ClearLiveVersionID() *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.ClearLiveVersionID()
-	})
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (u *AutomationUpsertBulk) SetDraftVersionID(v int64) *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.SetDraftVersionID(v)
-	})
-}
-
-// UpdateDraftVersionID sets the "draft_version_id" field to the value that was provided on create.
-func (u *AutomationUpsertBulk) UpdateDraftVersionID() *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.UpdateDraftVersionID()
-	})
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (u *AutomationUpsertBulk) ClearDraftVersionID() *AutomationUpsertBulk {
-	return u.Update(func(s *AutomationUpsert) {
-		s.ClearDraftVersionID()
 	})
 }
 

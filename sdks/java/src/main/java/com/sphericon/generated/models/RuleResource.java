@@ -47,6 +47,14 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         return this.backingStore.get("activatedAt");
     }
     /**
+     * Gets the activityState property value. Whether it acts: active reacts to Events, inactive acts on nothing
+     * @return a {@link RuleActivityState}
+     */
+    @jakarta.annotation.Nullable
+    public RuleActivityState getActivityState() {
+        return this.backingStore.get("activityState");
+    }
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return a {@link Map<String, Object>}
      */
@@ -99,6 +107,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
         deserializerMap.put("activatedAt", (n) -> { this.setActivatedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("activityState", (n) -> { this.setActivityState(n.getEnumValue(RuleActivityState::forValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("discardedAt", (n) -> { this.setDiscardedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("draft", (n) -> { this.setDraft(n.getObjectValue(RuleVersion::createFromDiscriminatorValue)); });
@@ -106,7 +115,6 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(RuleVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
-        deserializerMap.put("status", (n) -> { this.setStatus(n.getEnumValue(RuleStatus::forValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -143,14 +151,6 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         return this.backingStore.get("revision");
     }
     /**
-     * Gets the status property value. Lifecycle status
-     * @return a {@link RuleStatus}
-     */
-    @jakarta.annotation.Nullable
-    public RuleStatus getStatus() {
-        return this.backingStore.get("status");
-    }
-    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -165,6 +165,7 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("activatedAt", this.getActivatedAt());
+        writer.writeEnumValue("activityState", this.getActivityState());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("discardedAt", this.getDiscardedAt());
         writer.writeObjectValue("draft", this.getDraft());
@@ -172,7 +173,6 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
         writer.writeObjectValue("live", this.getLive());
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("revision", this.getRevision());
-        writer.writeEnumValue("status", this.getStatus());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -182,6 +182,13 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void setActivatedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("activatedAt", value);
+    }
+    /**
+     * Sets the activityState property value. Whether it acts: active reacts to Events, inactive acts on nothing
+     * @param value Value to set for the activityState property.
+     */
+    public void setActivityState(@jakarta.annotation.Nullable final RuleActivityState value) {
+        this.backingStore.set("activityState", value);
     }
     /**
      * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -246,13 +253,6 @@ public class RuleResource implements AdditionalDataHolder, BackedModel, Parsable
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("revision", value);
-    }
-    /**
-     * Sets the status property value. Lifecycle status
-     * @param value Value to set for the status property.
-     */
-    public void setStatus(@jakarta.annotation.Nullable final RuleStatus value) {
-        this.backingStore.set("status", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

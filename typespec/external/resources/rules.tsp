@@ -20,8 +20,8 @@ model RuleResource {
   /** Rule name */
   name: string;
 
-  /** Lifecycle status */
-  status: RuleStatus;
+  /** Whether it acts: active reacts to Events, inactive acts on nothing */
+  activityState: RuleActivityState;
 
   /** What the Rule does now; null until it is first published */
   live: RuleVersion | null;
@@ -134,7 +134,7 @@ namespace RuleFirings {
 const ruleExample: RuleResource = #{
   id: "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
   name: "Tag buyers",
-  status: RuleStatus.active,
+  activityState: RuleActivityState.active,
   live: ruleVersionExample,
   draft: null,
   activatedAt: "2026-03-14T09:30:00Z",

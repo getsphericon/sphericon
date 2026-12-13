@@ -60,7 +60,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(id)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 	resumed := get()
-	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateActive, resumed.ActivityState)
 	assert.Equal(t, published.Live.Value, resumed.Live.Value, "Publish without a draft resumes the live version")
 
 	_, err = c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})

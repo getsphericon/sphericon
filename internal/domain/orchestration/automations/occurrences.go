@@ -46,7 +46,7 @@ const candidatePage = 500
 func (m *Module) DateDue(ctx context.Context, client *ent.Client) ([]*ent.Automation, error) {
 	return client.Automation.Query().
 		Where(
-			automation.StatusEQ(automation.StatusActive),
+			automation.ActivityStateEQ(automation.ActivityStateActive),
 			automation.ArchivedAtIsNil(),
 			automation.HasLiveVersionWith(automationversion.TriggerDateNotNil()),
 		).
@@ -106,7 +106,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 	if err != nil {
 		return err
 	}
-	live := a.Edges.LiveVersion
+	live := a.LiveVersion()
 	if !active(a) || live == nil || live.TriggerDate == nil {
 		return nil
 	}
@@ -280,7 +280,7 @@ func (m *StepExecution) decideOccurrence(ctx context.Context, s *ent.Scoped, c o
 	o := origin{Cause: byOccurrence{occurrence: occurrence}}
 	_, err := m.start(ctx, s, func(ts *ent.Scoped, pub events.Publisher) (entered, error) {
 		return m.enroll(ctx, ts, pub, c.automationID, c.contactID, o, func(a *ent.Automation, held *ent.Contact, o *origin) (bool, error) {
-			live := a.Edges.LiveVersion
+			live := a.LiveVersion()
 			if !active(a) || live.ID != c.versionID {
 				return false, nil
 			}

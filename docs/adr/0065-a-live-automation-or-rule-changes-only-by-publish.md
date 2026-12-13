@@ -46,6 +46,11 @@ stays authoring or ingest, as before.
   (authoring) drops the draft. There is no separate activate. The status is `active` or `inactive`;
   "draft" names only the draft version. An object never published is inactive and has no live
   version.
+  (Amended by #2541: the object no longer points at its live version and draft. Each version carries
+  its publication state, `draft`, `live` or `superseded`, and the database keeps one live version
+  and one draft per object; the object's status is its activity state, `active` or `inactive`. The
+  audit log names Publish, Deactivate and Revert by their own actions, `<entity>.publish`,
+  `<entity>.deactivate` and `<entity>.revert`, where they were all updates.)
 - **In-flight work stays on its version.** An Enrollment begins on the live version and stays on it,
   as ADR 0049 already had for the latest one. A Firing references the Rule version that fired and
   keeps no copy of the Actions.

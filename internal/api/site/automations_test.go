@@ -35,7 +35,7 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	assert.Equal(t, "Welcome series", res.Name)
-	assert.Equal(t, siteapi.AutomationStatusInactive, res.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateInactive, res.ActivityState)
 	assert.Equal(t, systemevent.ContactCreated, res.Draft.Value.Trigger.OneOf.EventTrigger.Action)
 
 	// Steps round-trip through the typed contract (stored as the executor's JSON
@@ -50,12 +50,12 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	act, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	actRes := act
-	assert.Equal(t, siteapi.AutomationStatusActive, actRes.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateActive, actRes.ActivityState)
 
 	deact, err := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	deactRes := deact
-	assert.Equal(t, siteapi.AutomationStatusInactive, deactRes.Status)
+	assert.Equal(t, siteapi.AutomationActivityStateInactive, deactRes.ActivityState)
 
 	// Fetch the created automation back by id (selection by key).
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: res.ID})

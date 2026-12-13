@@ -4,20 +4,20 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * Automation lifecycle status: active enrolls Contacts, inactive enrolls nobody
+ * Whether a Rule acts: active reacts to Events, inactive acts on nothing. Which version is live is thelive and draft of the Rule, not this state.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public enum AutomationStatus implements ValuedEnum {
+public enum RuleActivityState implements ValuedEnum {
     Active("active"),
     Inactive("inactive");
     public final String value;
-    AutomationStatus(final String value) {
+    RuleActivityState(final String value) {
         this.value = value;
     }
     @jakarta.annotation.Nonnull
     public String getValue() { return this.value; }
     @jakarta.annotation.Nullable
-    public static AutomationStatus forValue(@jakarta.annotation.Nonnull final String searchValue) {
+    public static RuleActivityState forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "active": return Active;

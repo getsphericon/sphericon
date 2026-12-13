@@ -72,16 +72,16 @@ func (_u *RuleUpdate) ClearDiscardedAt() *RuleUpdate {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *RuleUpdate) SetStatus(v rule.Status) *RuleUpdate {
-	_u.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_u *RuleUpdate) SetActivityState(v rule.ActivityState) *RuleUpdate {
+	_u.mutation.SetActivityState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableStatus(v *rule.Status) *RuleUpdate {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_u *RuleUpdate) SetNillableActivityState(v *rule.ActivityState) *RuleUpdate {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetActivityState(*v)
 	}
 	return _u
 }
@@ -103,46 +103,6 @@ func (_u *RuleUpdate) SetNillableActivatedAt(v *time.Time) *RuleUpdate {
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (_u *RuleUpdate) ClearActivatedAt() *RuleUpdate {
 	_u.mutation.ClearActivatedAt()
-	return _u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_u *RuleUpdate) SetLiveVersionID(v int64) *RuleUpdate {
-	_u.mutation.SetLiveVersionID(v)
-	return _u
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableLiveVersionID(v *int64) *RuleUpdate {
-	if v != nil {
-		_u.SetLiveVersionID(*v)
-	}
-	return _u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (_u *RuleUpdate) ClearLiveVersionID() *RuleUpdate {
-	_u.mutation.ClearLiveVersionID()
-	return _u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_u *RuleUpdate) SetDraftVersionID(v int64) *RuleUpdate {
-	_u.mutation.SetDraftVersionID(v)
-	return _u
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_u *RuleUpdate) SetNillableDraftVersionID(v *int64) *RuleUpdate {
-	if v != nil {
-		_u.SetDraftVersionID(*v)
-	}
-	return _u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (_u *RuleUpdate) ClearDraftVersionID() *RuleUpdate {
-	_u.mutation.ClearDraftVersionID()
 	return _u
 }
 
@@ -201,16 +161,6 @@ func (_u *RuleUpdate) AddVersions(v ...*RuleVersion) *RuleUpdate {
 	return _u.AddVersionIDs(ids...)
 }
 
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (_u *RuleUpdate) SetLiveVersion(v *RuleVersion) *RuleUpdate {
-	return _u.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (_u *RuleUpdate) SetDraftVersion(v *RuleVersion) *RuleUpdate {
-	return _u.SetDraftVersionID(v.ID)
-}
-
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
 func (_u *RuleUpdate) AddFiringIDs(ids ...int64) *RuleUpdate {
 	_u.mutation.AddFiringIDs(ids...)
@@ -256,18 +206,6 @@ func (_u *RuleUpdate) RemoveVersions(v ...*RuleVersion) *RuleUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVersionIDs(ids...)
-}
-
-// ClearLiveVersion clears the "live_version" edge to the RuleVersion entity.
-func (_u *RuleUpdate) ClearLiveVersion() *RuleUpdate {
-	_u.mutation.ClearLiveVersion()
-	return _u
-}
-
-// ClearDraftVersion clears the "draft_version" edge to the RuleVersion entity.
-func (_u *RuleUpdate) ClearDraftVersion() *RuleUpdate {
-	_u.mutation.ClearDraftVersion()
-	return _u
 }
 
 // ClearFirings clears all "firings" edges to the RuleFiring entity.
@@ -329,9 +267,9 @@ func (_u *RuleUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RuleUpdate) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := rule.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Rule.status": %w`, err)}
+	if v, ok := _u.mutation.ActivityState(); ok {
+		if err := rule.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Rule.activity_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Revision(); ok {
@@ -377,8 +315,8 @@ func (_u *RuleUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(rule.FieldDiscardedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(rule.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ActivityState(); ok {
+		_spec.SetField(rule.FieldActivityState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ActivatedAt(); ok {
 		_spec.SetField(rule.FieldActivatedAt, field.TypeTime, value)
@@ -459,64 +397,6 @@ func (_u *RuleUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Inverse: false,
 			Table:   rule.VersionsTable,
 			Columns: []string{rule.VersionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.LiveVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.LiveVersionTable,
-			Columns: []string{rule.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.LiveVersionTable,
-			Columns: []string{rule.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DraftVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.DraftVersionTable,
-			Columns: []string{rule.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.DraftVersionTable,
-			Columns: []string{rule.DraftVersionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
@@ -634,16 +514,16 @@ func (_u *RuleUpdateOne) ClearDiscardedAt() *RuleUpdateOne {
 	return _u
 }
 
-// SetStatus sets the "status" field.
-func (_u *RuleUpdateOne) SetStatus(v rule.Status) *RuleUpdateOne {
-	_u.mutation.SetStatus(v)
+// SetActivityState sets the "activity_state" field.
+func (_u *RuleUpdateOne) SetActivityState(v rule.ActivityState) *RuleUpdateOne {
+	_u.mutation.SetActivityState(v)
 	return _u
 }
 
-// SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableStatus(v *rule.Status) *RuleUpdateOne {
+// SetNillableActivityState sets the "activity_state" field if the given value is not nil.
+func (_u *RuleUpdateOne) SetNillableActivityState(v *rule.ActivityState) *RuleUpdateOne {
 	if v != nil {
-		_u.SetStatus(*v)
+		_u.SetActivityState(*v)
 	}
 	return _u
 }
@@ -665,46 +545,6 @@ func (_u *RuleUpdateOne) SetNillableActivatedAt(v *time.Time) *RuleUpdateOne {
 // ClearActivatedAt clears the value of the "activated_at" field.
 func (_u *RuleUpdateOne) ClearActivatedAt() *RuleUpdateOne {
 	_u.mutation.ClearActivatedAt()
-	return _u
-}
-
-// SetLiveVersionID sets the "live_version_id" field.
-func (_u *RuleUpdateOne) SetLiveVersionID(v int64) *RuleUpdateOne {
-	_u.mutation.SetLiveVersionID(v)
-	return _u
-}
-
-// SetNillableLiveVersionID sets the "live_version_id" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableLiveVersionID(v *int64) *RuleUpdateOne {
-	if v != nil {
-		_u.SetLiveVersionID(*v)
-	}
-	return _u
-}
-
-// ClearLiveVersionID clears the value of the "live_version_id" field.
-func (_u *RuleUpdateOne) ClearLiveVersionID() *RuleUpdateOne {
-	_u.mutation.ClearLiveVersionID()
-	return _u
-}
-
-// SetDraftVersionID sets the "draft_version_id" field.
-func (_u *RuleUpdateOne) SetDraftVersionID(v int64) *RuleUpdateOne {
-	_u.mutation.SetDraftVersionID(v)
-	return _u
-}
-
-// SetNillableDraftVersionID sets the "draft_version_id" field if the given value is not nil.
-func (_u *RuleUpdateOne) SetNillableDraftVersionID(v *int64) *RuleUpdateOne {
-	if v != nil {
-		_u.SetDraftVersionID(*v)
-	}
-	return _u
-}
-
-// ClearDraftVersionID clears the value of the "draft_version_id" field.
-func (_u *RuleUpdateOne) ClearDraftVersionID() *RuleUpdateOne {
-	_u.mutation.ClearDraftVersionID()
 	return _u
 }
 
@@ -763,16 +603,6 @@ func (_u *RuleUpdateOne) AddVersions(v ...*RuleVersion) *RuleUpdateOne {
 	return _u.AddVersionIDs(ids...)
 }
 
-// SetLiveVersion sets the "live_version" edge to the RuleVersion entity.
-func (_u *RuleUpdateOne) SetLiveVersion(v *RuleVersion) *RuleUpdateOne {
-	return _u.SetLiveVersionID(v.ID)
-}
-
-// SetDraftVersion sets the "draft_version" edge to the RuleVersion entity.
-func (_u *RuleUpdateOne) SetDraftVersion(v *RuleVersion) *RuleUpdateOne {
-	return _u.SetDraftVersionID(v.ID)
-}
-
 // AddFiringIDs adds the "firings" edge to the RuleFiring entity by IDs.
 func (_u *RuleUpdateOne) AddFiringIDs(ids ...int64) *RuleUpdateOne {
 	_u.mutation.AddFiringIDs(ids...)
@@ -818,18 +648,6 @@ func (_u *RuleUpdateOne) RemoveVersions(v ...*RuleVersion) *RuleUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVersionIDs(ids...)
-}
-
-// ClearLiveVersion clears the "live_version" edge to the RuleVersion entity.
-func (_u *RuleUpdateOne) ClearLiveVersion() *RuleUpdateOne {
-	_u.mutation.ClearLiveVersion()
-	return _u
-}
-
-// ClearDraftVersion clears the "draft_version" edge to the RuleVersion entity.
-func (_u *RuleUpdateOne) ClearDraftVersion() *RuleUpdateOne {
-	_u.mutation.ClearDraftVersion()
-	return _u
 }
 
 // ClearFirings clears all "firings" edges to the RuleFiring entity.
@@ -904,9 +722,9 @@ func (_u *RuleUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RuleUpdateOne) check() error {
-	if v, ok := _u.mutation.Status(); ok {
-		if err := rule.StatusValidator(v); err != nil {
-			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Rule.status": %w`, err)}
+	if v, ok := _u.mutation.ActivityState(); ok {
+		if err := rule.ActivityStateValidator(v); err != nil {
+			return &ValidationError{Name: "activity_state", err: fmt.Errorf(`ent: validator failed for field "Rule.activity_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.Revision(); ok {
@@ -969,8 +787,8 @@ func (_u *RuleUpdateOne) sqlSave(ctx context.Context) (_node *Rule, err error) {
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(rule.FieldDiscardedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(rule.FieldStatus, field.TypeEnum, value)
+	if value, ok := _u.mutation.ActivityState(); ok {
+		_spec.SetField(rule.FieldActivityState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ActivatedAt(); ok {
 		_spec.SetField(rule.FieldActivatedAt, field.TypeTime, value)
@@ -1051,64 +869,6 @@ func (_u *RuleUpdateOne) sqlSave(ctx context.Context) (_node *Rule, err error) {
 			Inverse: false,
 			Table:   rule.VersionsTable,
 			Columns: []string{rule.VersionsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.LiveVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.LiveVersionTable,
-			Columns: []string{rule.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.LiveVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.LiveVersionTable,
-			Columns: []string{rule.LiveVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.DraftVersionCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.DraftVersionTable,
-			Columns: []string{rule.DraftVersionColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DraftVersionIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   rule.DraftVersionTable,
-			Columns: []string{rule.DraftVersionColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),

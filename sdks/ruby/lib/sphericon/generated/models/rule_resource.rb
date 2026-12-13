@@ -21,6 +21,15 @@ module Sphericon
           @backing_store.set("activatedAt", value)
         end
 
+        # Whether it acts: active reacts to Events, inactive acts on nothing
+        def activity_state
+          @backing_store.get("activityState")
+        end
+
+        def activity_state=(value)
+          @backing_store.set("activityState", value)
+        end
+
         # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
         def additional_data
           @backing_store.get("AdditionalData")
@@ -96,15 +105,6 @@ module Sphericon
           @backing_store.set("revision", value)
         end
 
-        # Lifecycle status
-        def status
-          @backing_store.get("status")
-        end
-
-        def status=(value)
-          @backing_store.set("status", value)
-        end
-
         # Last update timestamp
         def updated_at
           @backing_store.get("updatedAt")
@@ -135,6 +135,7 @@ module Sphericon
         def get_field_deserializers
           {
             "activatedAt" => ->(n) { @backing_store.set("activatedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "activityState" => ->(n) { @backing_store.set("activityState", n.get_enum_value(Sphericon::Generated::Models::RuleActivityState)) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "draft" => ->(n) { @backing_store.set("draft", n.get_object_value(->(pn) { Sphericon::Generated::Models::RuleVersion.create_from_discriminator_value(pn) })) },
@@ -142,7 +143,6 @@ module Sphericon
             "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::RuleVersion.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "status" => ->(n) { @backing_store.set("status", n.get_enum_value(Sphericon::Generated::Models::RuleStatus)) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -154,6 +154,7 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_object_value("activatedAt", @backing_store.get("activatedAt"))
+          writer.write_enum_value("activityState", @backing_store.get("activityState"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("discardedAt", @backing_store.get("discardedAt"))
           writer.write_object_value("draft", @backing_store.get("draft"))
@@ -161,7 +162,6 @@ module Sphericon
           writer.write_object_value("live", @backing_store.get("live"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("revision", @backing_store.get("revision"))
-          writer.write_enum_value("status", @backing_store.get("status"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

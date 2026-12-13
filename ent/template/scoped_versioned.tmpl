@@ -1,8 +1,12 @@
 {{/*
 The storage half of a Versioned definition (ADR 0065, GLOSSARY: Versioned definition). Every
 entity of the Versioned kind (VersionedMixin's marker, internal/entgen) gets
-<N>Pointers on its scoped wrapper: the operations on its live and draft pointers and on its
-state, written through the scoped, audited builders. internal/domain/orchestration/versioneddefinition, the lifecycle shared by
+<N>VersionedStore on its scoped wrapper: the operations on its activity state and on the publication
+state of its versions, written through the scoped, audited builders. Which version is live and
+which is the draft is the version's own publication_state; the owner keeps no pointer, so the
+readers get them from what this file generates: <N>Query.WithLiveVersion and
+WithLiveAndDraftVersions, <N>.LiveVersion and DraftVersion, and the predicates HasLiveVersion(With)
+and HasDraftVersion(With) of the owner's package (where/additional/versioned). internal/domain/orchestration/versioneddefinition, the lifecycle shared by
 every Versioned definition, is written against VersionedStore and is their one caller; nothing
 is hand-written per entity.
 */}}
@@ -13,7 +17,11 @@ is hand-written per entity.
 import (
 	"context"
 	"errors"
+	"fmt"
+	"slices"
 	"time"
+
+	"entgo.io/ent/dialect/sql"
 
 	{{- range $n := $nodes }}
 	"{{ $.Config.Package }}/{{ $n.Package }}"
@@ -30,8 +38,9 @@ var ErrNotDiscardable = errors.New("ent: an archivable Versioned definition is a
 // never archived (ADR 0100).
 var ErrNotArchivable = errors.New("ent: a discardable Versioned definition is discarded, never archived")
 
-// VersionPosition is the state and pointers written together by a Versioned definition's machine.
-// A zero pointer means that there is no version in that position.
+// VersionPosition is what a Versioned definition's machine moves: its activity state, its deletion
+// markers and which version is live and which the draft, read from the versions' publication
+// state. A zero id means that there is no version in that position.
 type VersionPosition struct {
     Active    bool
     Archived  bool
@@ -45,7 +54,7 @@ type VersionPosition struct {
 
 // VersionState is a loaded position and its versions. Revision (ADR 0119) fences every write,
 // including an edit that rewrites the same draft, so a stale reader cannot accept an unchanged
-// status; Name is the row's, which a rename compares with.
+// activity state; Name is the row's, which a rename compares with.
 type VersionState[O, V any] struct {
     VersionPosition
     Row         *O
@@ -58,18 +67,19 @@ type VersionState[O, V any] struct {
 }
 
 // VersionedStore is the generated, scoped and audited storage of a Versioned definition.
-// Its one state writer compares the full position and revision before changing anything.
+// Its one state writer compares the owner's state and revision before changing anything, and moves
+// the versions' publication state in the same transaction.
 type VersionedStore[O, V any] interface {
     Load(ctx context.Context, id int64) (*O, error)
     Read(ctx context.Context, id int64) (VersionState[O, V], error)
     Position(ctx context.Context, id int64) (VersionState[O, V], error)
     CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
     Newest(ctx context.Context, id int64) (int, error)
-    DeleteVersion(ctx context.Context, id, versionID int64) error
+    DeleteDraft(ctx context.Context, id, versionID int64) error
 }
 
-// The store is the owner's <N>Pointers, bound where the owner called Pointers, which started the
-// write: a move on it carries that write on.
+// The store is the owner's <N>VersionedStore, bound where the owner called VersionedStore, which
+// started the write: a move on it carries that write on.
 const (
 	TypeOf_VersionPosition               = TypeOther
 	EntityOf_VersionPosition             = ""
@@ -82,7 +92,7 @@ const (
 	RoleOf_VersionedStore_Position       = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
-	RoleOf_VersionedStore_DeleteVersion  = RoleStep
+	RoleOf_VersionedStore_DeleteDraft    = RoleStep
 )
 
 {{ range $n := $nodes }}
@@ -93,9 +103,10 @@ const (
 {{ $of := versionOwnerField $n }}
 {{ $R := archivable $n }}
 
-var _ VersionedStore[{{ $N }}, {{ $V.Name }}] = (*{{ $N }}Pointers)(nil)
+var _ VersionedStore[{{ $N }}, {{ $V.Name }}] = (*{{ $N }}VersionedStore)(nil)
 
-// VersionState returns the {{ $N }}'s state and the versions loaded on its edges.
+// VersionState returns the {{ $N }}'s state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
 func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.Name }}] {
     st := VersionState[{{ $N }}, {{ $V.Name }}]{
         Row: {{ $n.Receiver }},
@@ -103,63 +114,123 @@ func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.N
         Name: {{ $n.Receiver }}.Name,
         Revision: {{ $n.Receiver }}.Revision,
         ActivatedAt: {{ $n.Receiver }}.ActivatedAt,
-        Live: {{ $n.Receiver }}.Edges.LiveVersion,
-        Draft: {{ $n.Receiver }}.Edges.DraftVersion,
+        Live: {{ $n.Receiver }}.LiveVersion(),
+        Draft: {{ $n.Receiver }}.DraftVersion(),
     }
-    st.Active = {{ $n.Receiver }}.Status == {{ $P }}.StatusActive
+    st.Active = {{ $n.Receiver }}.ActivityState == {{ $P }}.ActivityStateActive
     {{- if $R }}
     st.Archived = {{ $n.Receiver }}.ArchivedAt != nil
     {{- else }}
     st.Discarded = {{ $n.Receiver }}.DiscardedAt != nil
     {{- end }}
-    if {{ $n.Receiver }}.LiveVersionID != nil {
-        st.LiveID = *{{ $n.Receiver }}.LiveVersionID
+    if st.Live != nil {
+        st.LiveID = st.Live.ID
     }
-    if {{ $n.Receiver }}.DraftVersionID != nil {
-        st.DraftID = *{{ $n.Receiver }}.DraftVersionID
+    if st.Draft != nil {
+        st.DraftID = st.Draft.ID
     }
     return st
 }
 
-const RoleOf_{{ $N }}_VersionState = RoleNone
+// LiveVersion returns the {{ $N }}'s live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func ({{ $n.Receiver }} *{{ $N }}) LiveVersion() *{{ $V.Name }} {
+    return {{ $n.Receiver }}.versionIn({{ $VP }}.PublicationStateLive)
+}
 
-// {{ $N }}Pointers are the operations on the live and draft pointers and the state of the
-// Workspace's {{ $N }} rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
-type {{ $N }}Pointers struct {
+// DraftVersion returns the {{ $N }}'s draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func ({{ $n.Receiver }} *{{ $N }}) DraftVersion() *{{ $V.Name }} {
+    return {{ $n.Receiver }}.versionIn({{ $VP }}.PublicationStateDraft)
+}
+
+func ({{ $n.Receiver }} *{{ $N }}) versionIn(state {{ $VP }}.PublicationState) *{{ $V.Name }} {
+    for _, v := range {{ $n.Receiver }}.Edges.Versions {
+        if v.PublicationState == state {
+            return v
+        }
+    }
+    return nil
+}
+
+const (
+    RoleOf_{{ $N }}_VersionState = RoleNone
+    RoleOf_{{ $N }}_LiveVersion  = RoleNone
+    RoleOf_{{ $N }}_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the {{ $N }}'s live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *{{ $N }}Query) WithLiveVersion(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
+    return q.withPublication(opts, {{ $VP }}.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the {{ $N }}'s live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *{{ $N }}Query) WithLiveAndDraftVersions(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
+    return q.withPublication(opts, {{ $VP }}.PublicationStateLive, {{ $VP }}.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *{{ $N }}Query) withPublication(opts []func(*{{ $V.Name }}Query), states ...{{ $VP }}.PublicationState) *{{ $N }}Query {
+    return q.WithVersions(func(vq *{{ $V.Name }}Query) {
+        for _, opt := range opts {
+            opt(vq)
+        }
+        vq.Where({{ $VP }}.PublicationStateIn(states...))
+        vq.Modify(func(s *sql.Selector) {
+            if column := s.C({{ $VP }}.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+                s.AppendSelect(column)
+            }
+        })
+    })
+}
+
+const (
+    RoleOf_{{ $N }}Query_WithLiveVersion          = RoleStep
+    RoleOf_{{ $N }}Query_WithLiveAndDraftVersions = RoleStep
+)
+
+// {{ $N }}VersionedStore is the operations on the activity state of the Workspace's {{ $N }} rows,
+// a Versioned definition, and on the publication state of their versions.
+// internal/domain/orchestration/versioneddefinition is its one caller.
+type {{ $N }}VersionedStore struct {
 	t    *{{ $N }}Scoped
 	with []func(*{{ $V.Name }}Query)
 }
 
-// Pointers returns the pointer operations; with is applied to every version a read loads (its
-// child rows).
-func (t *{{ $N }}Scoped) Pointers(with ...func(*{{ $V.Name }}Query)) *{{ $N }}Pointers {
-	return &{{ $N }}Pointers{t: t, with: with}
+// VersionedStore returns the store of the {{ $N }}'s lifecycle; with is applied to every version a
+// read loads (its child rows).
+func (t *{{ $N }}Scoped) VersionedStore(with ...func(*{{ $V.Name }}Query)) *{{ $N }}VersionedStore {
+	return &{{ $N }}VersionedStore{t: t, with: with}
 }
 
-// Pointers starts the write of a Versioned definition's position, and each move on them starts one.
+// VersionedStore starts the write of a Versioned definition's position, and each move on it starts one.
 const (
-	TypeOf_{{ $N }}Pointers               = TypePointers
-	EntityOf_{{ $N }}Pointers             = "{{ $N }}"
-	RoleOf_{{ $N }}Scoped_Pointers        = RoleStart
-	RoleOf_{{ $N }}Pointers_Load           = RoleRead
-	RoleOf_{{ $N }}Pointers_Read           = RoleRead
-	RoleOf_{{ $N }}Pointers_Position       = RoleRead
-	RoleOf_{{ $N }}Pointers_Newest         = RoleRead
-	RoleOf_{{ $N }}Pointers_CompareAndSwap = RoleStart
-	RoleOf_{{ $N }}Pointers_DeleteVersion  = RoleStart
+	TypeOf_{{ $N }}VersionedStore               = TypeVersionedStore
+	EntityOf_{{ $N }}VersionedStore             = "{{ $N }}"
+	RoleOf_{{ $N }}Scoped_VersionedStore  = RoleStart
+	RoleOf_{{ $N }}VersionedStore_Load           = RoleRead
+	RoleOf_{{ $N }}VersionedStore_Read           = RoleRead
+	RoleOf_{{ $N }}VersionedStore_Position       = RoleRead
+	RoleOf_{{ $N }}VersionedStore_Newest         = RoleRead
+	RoleOf_{{ $N }}VersionedStore_CompareAndSwap = RoleStart
+	RoleOf_{{ $N }}VersionedStore_DeleteDraft    = RoleStart
 )
 
-func (p *{{ $N }}Pointers) query(id int64) *{{ $N }}Query {
-	return p.t.all().Where({{ $P }}.ID(id)).WithLiveVersion(p.with...).WithDraftVersion(p.with...)
+func (p *{{ $N }}VersionedStore) query(id int64) *{{ $N }}Query {
+	return p.t.all().Where({{ $P }}.ID(id)).WithLiveAndDraftVersions(p.with...)
 }
 
 // Load returns the {{ $N }} with the id, archived or not, with its live version and draft.
-func (p *{{ $N }}Pointers) Load(ctx context.Context, id int64) (*{{ $N }}, error) {
+func (p *{{ $N }}VersionedStore) Load(ctx context.Context, id int64) (*{{ $N }}, error) {
 	return p.query(id).Only(ctx)
 }
 
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
-func (p *{{ $N }}Pointers) Read(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
+func (p *{{ $N }}VersionedStore) Read(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
     row, err := p.Load(ctx, id)
     if err != nil {
         return VersionState[{{ $N }}, {{ $V.Name }}]{}, err
@@ -167,20 +238,28 @@ func (p *{{ $N }}Pointers) Read(ctx context.Context, id int64) (VersionState[{{ 
     return row.VersionState(), nil
 }
 
-// Position loads the position like Read, without the versions: for a move that writes the
+// Position loads the position like Read, without the versions' bodies: for a move that writes the
 // position and reads no definition.
-func (p *{{ $N }}Pointers) Position(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
-    row, err := p.t.all().Where({{ $P }}.ID(id)).Only(ctx)
+func (p *{{ $N }}VersionedStore) Position(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
+    row, err := p.t.all().Where({{ $P }}.ID(id)).
+        WithLiveAndDraftVersions(func(q *{{ $V.Name }}Query) { q.Select({{ $VP }}.FieldID) }).
+        Only(ctx)
     if err != nil {
         return VersionState[{{ $N }}, {{ $V.Name }}]{}, err
     }
-    return row.VersionState(), nil
+    st := row.VersionState()
+    st.Live, st.Draft = nil, nil
+    return st, nil
 }
 
-// CompareAndSwap writes status, pointers and deletion markers in one conditional update.
-// Matching Revision also fences an edit of an existing draft whose pointers do not change; the
-// Revision hook every client carries moves it by one with the write (ADR 0119).
-func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionState[{{ $N }}, {{ $V.Name }}], after VersionPosition, at time.Time) (bool, error) {
+// CompareAndSwap writes the activity state and the deletion markers in one conditional update of
+// the owner, then moves the versions' publication state in the same transaction: the old live
+// version to superseded before the draft to live, since the one-live index is checked per
+// statement. Matching Revision fences every move, an edit of an existing draft included: every
+// change of a version's publication state is a move, and the Revision hook every client carries
+// moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
+// sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
+func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before VersionState[{{ $N }}, {{ $V.Name }}], after VersionPosition, at time.Time) (bool, error) {
     {{- if $R }}
     if after.Discarded {
         return false, ErrNotDiscardable
@@ -195,21 +274,19 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
         u.SetName(after.Rename)
     }
     if before.Active {
-        u.Where({{ $P }}.StatusEQ({{ $P }}.StatusActive))
+        u.Where({{ $P }}.ActivityStateEQ({{ $P }}.ActivityStateActive))
     } else {
-        u.Where({{ $P }}.StatusEQ({{ $P }}.StatusInactive))
-    }
-    if before.LiveID == 0 {
-        u.Where({{ $P }}.LiveVersionIDIsNil())
-    } else {
-        u.Where({{ $P }}.LiveVersionIDEQ(before.LiveID))
-    }
-    if before.DraftID == 0 {
-        u.Where({{ $P }}.DraftVersionIDIsNil())
-    } else {
-        u.Where({{ $P }}.DraftVersionIDEQ(before.DraftID))
+        u.Where({{ $P }}.ActivityStateEQ({{ $P }}.ActivityStateInactive))
     }
     verb := "{{ verb $n "update" }}"
+    switch {
+    case after.Active && (!before.Active || after.LiveID != before.LiveID):
+        verb = "{{ verb $n "publish" }}"
+    case before.Active && !after.Active:
+        verb = "{{ verb $n "deactivate" }}"
+    case before.DraftID != 0 && after.DraftID == 0:
+        verb = "{{ verb $n "revert" }}"
+    }
     {{- if $R }}
     if before.Archived {
         u.Where({{ $P }}.ArchivedAtNotNil())
@@ -237,32 +314,52 @@ func (p *{{ $N }}Pointers) CompareAndSwap(ctx context.Context, before VersionSta
     }
     {{- end }}
     if after.Active {
-        u.SetStatus({{ $P }}.StatusActive)
+        u.SetActivityState({{ $P }}.ActivityStateActive)
         if !before.Active {
             u.SetActivatedAt(at)
         }
     } else {
-        u.SetStatus({{ $P }}.StatusInactive)
-    }
-    if after.LiveID == 0 {
-        u.ClearLiveVersionID()
-    } else {
-        u.SetLiveVersionID(after.LiveID)
-    }
-    if after.DraftID == 0 {
-        u.ClearDraftVersionID()
-    } else {
-        u.SetDraftVersionID(after.DraftID)
+        u.SetActivityState({{ $P }}.ActivityStateInactive)
     }
     _, err := u.move(ctx, verb)
     if IsNotFound(err) {
         return false, nil
     }
-    return err == nil, err
+    if err != nil {
+        return false, err
+    }
+    if after.LiveID != before.LiveID {
+        if before.LiveID != 0 {
+            if err := p.publication(ctx, before.ID, before.LiveID, {{ $VP }}.PublicationStateLive, {{ $VP }}.PublicationStateSuperseded); err != nil {
+                return false, err
+            }
+        }
+        if err := p.publication(ctx, before.ID, after.LiveID, {{ $VP }}.PublicationStateDraft, {{ $VP }}.PublicationStateLive); err != nil {
+            return false, err
+        }
+    }
+    return true, nil
+}
+
+// publication moves the {{ $N }}'s version from one publication state to the next. The owner's
+// move fenced it, so a version that is not in the state it is moved from is a broken invariant,
+// not a race.
+func (p *{{ $N }}VersionedStore) publication(ctx context.Context, id, versionID int64, from, to {{ $VP }}.PublicationState) error {
+    n, err := p.t.s.{{ $V.Name }}().Update().
+        Where({{ $VP }}.ID(versionID), {{ $VP }}.{{ $of.StructField }}(id), {{ $VP }}.PublicationStateEQ(from)).
+        SetPublicationState(to).
+        Save(ctx)
+    if err != nil {
+        return err
+    }
+    if n != 1 {
+        return fmt.Errorf("ent: {{ $N }} %d: version %d is not %s", id, versionID, from)
+    }
+    return nil
 }
 
 // Newest returns the number of the {{ $N }}'s newest version, 0 when it has none.
-func (p *{{ $N }}Pointers) Newest(ctx context.Context, id int64) (int, error) {
+func (p *{{ $N }}VersionedStore) Newest(ctx context.Context, id int64) (int, error) {
 	newest, err := p.t.s.{{ $V.Name }}().Query().
 		Where({{ $VP }}.{{ $of.StructField }}(id)).
 		Order(Desc({{ $VP }}.FieldVersion)).
@@ -275,10 +372,47 @@ func (p *{{ $N }}Pointers) Newest(ctx context.Context, id int64) (int, error) {
 	return newest[0], nil
 }
 
-// DeleteVersion removes the {{ $N }}'s version with the versionID.
-func (p *{{ $N }}Pointers) DeleteVersion(ctx context.Context, id, versionID int64) error {
-	return p.t.s.{{ $V.Name }}().DeleteOneID(versionID).Where({{ $VP }}.{{ $of.StructField }}(id)).Exec(ctx)
+// DeleteDraft removes the {{ $N }}'s draft with the versionID; any other version stays.
+func (p *{{ $N }}VersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
+	return p.t.s.{{ $V.Name }}().DeleteOneID(versionID).
+		Where({{ $VP }}.{{ $of.StructField }}(id), {{ $VP }}.PublicationStateEQ({{ $VP }}.PublicationStateDraft)).
+		Exec(ctx)
 }
 
 {{ end }}
+{{ end }}
+
+
+{{/* The owner package's predicates on its live version and draft: a Versioned definition keeps no
+pointer, so they filter its versions edge by the version's publication state. */}}
+{{ define "where/additional/versioned" }}
+{{- with $V := versionOf $ }}
+// HasLiveVersion reports whether the {{ $.Name }} has a live version.
+func HasLiveVersion() predicate.{{ $.Name }} {
+	return HasVersionsWith(predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "live")))
+}
+
+// HasLiveVersionWith reports whether the {{ $.Name }}'s live version meets preds.
+func HasLiveVersionWith(preds ...predicate.{{ $V.Name }}) predicate.{{ $.Name }} {
+	return HasVersionsWith(append(preds, predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "live")))...)
+}
+
+// HasDraftVersion reports whether the {{ $.Name }} has a draft.
+func HasDraftVersion() predicate.{{ $.Name }} {
+	return HasVersionsWith(predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "draft")))
+}
+
+// HasDraftVersionWith reports whether the {{ $.Name }}'s draft meets preds.
+func HasDraftVersionWith(preds ...predicate.{{ $V.Name }}) predicate.{{ $.Name }} {
+	return HasVersionsWith(append(preds, predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "draft")))...)
+}
+
+// ReadsOf_<function> names the entities the helpers above read besides the {{ $.Name }}.
+const (
+	ReadsOf_HasLiveVersion      = "{{ $V.Name }}"
+	ReadsOf_HasLiveVersionWith  = "{{ $V.Name }}"
+	ReadsOf_HasDraftVersion     = "{{ $V.Name }}"
+	ReadsOf_HasDraftVersionWith = "{{ $V.Name }}"
+)
+{{- end }}
 {{ end }}

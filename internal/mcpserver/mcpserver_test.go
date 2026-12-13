@@ -210,23 +210,23 @@ func TestMCPPublishNeedsMCPSendAndDeactivateDoesNot(t *testing.T) {
 	assert.Contains(t, refusedAutomation.Text, "mcp:send")
 	assert.True(t, refusedRule.IsError)
 	assert.Contains(t, refusedRule.Text, "mcp:send")
-	assert.Contains(t, unchanged, `"status":"inactive"`, "the refused call changed nothing")
+	assert.Contains(t, unchanged, `"activityState":"inactive"`, "the refused call changed nothing")
 
 	publisher := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 	publishedAutomation := call(t, publisher, "automations_publish", publishAutomation)
 	publishedRule := call(t, publisher, "rules_publish", publishRule)
 	require.False(t, publishedAutomation.IsError, publishedAutomation.Text)
 	require.False(t, publishedRule.IsError, publishedRule.Text)
-	assert.Contains(t, publishedAutomation.Text, `"status":"active"`)
-	assert.Contains(t, publishedRule.Text, `"status":"active"`)
+	assert.Contains(t, publishedAutomation.Text, `"activityState":"active"`)
+	assert.Contains(t, publishedRule.Text, `"activityState":"active"`)
 
 	author := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite))
 	deactivatedAutomation := call(t, author, "automations_deactivate", automationID)
 	deactivatedRule := call(t, author, "rules_deactivate", ruleID)
 	require.False(t, deactivatedAutomation.IsError, deactivatedAutomation.Text)
 	require.False(t, deactivatedRule.IsError, deactivatedRule.Text)
-	assert.Contains(t, deactivatedAutomation.Text, `"status":"inactive"`)
-	assert.Contains(t, deactivatedRule.Text, `"status":"inactive"`)
+	assert.Contains(t, deactivatedAutomation.Text, `"activityState":"inactive"`)
+	assert.Contains(t, deactivatedRule.Text, `"activityState":"inactive"`)
 }
 
 // Cancelling a sending Broadcast only narrows reach (ADR 0150): an Agent connection that cannot send sees

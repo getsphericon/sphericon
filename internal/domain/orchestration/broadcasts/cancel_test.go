@@ -178,25 +178,30 @@ func cancelOnceTheClaimCommits(d *delivery, cancelled chan<- broadcasts.Cancelle
 			if err != nil || done || !ok || !m.Op().Is(ent.OpCreate) {
 				return v, err
 			}
+			// A claim written outside a transaction is not the one this waits for.
 			tx, terr := claim.Tx()
-			if terr != nil {
-				return v, err
+			if terr == nil {
+				done = true
+				onCommitCancel(d, tx, cancelled)
 			}
-			done = true
-			tx.OnCommit(func(commit ent.Committer) ent.Committer {
-				return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
-					if err := commit.Commit(ctx, tx); err != nil {
-						return err
-					}
-					answer, err := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
-					if err != nil {
-						return err
-					}
-					cancelled <- answer
-					return nil
-				})
-			})
 			return v, err
+		})
+	})
+}
+
+// onCommitCancel cancels the sending Broadcast right after tx commits and hands over the answer.
+func onCommitCancel(d *delivery, tx *ent.Tx, cancelled chan<- broadcasts.Cancelled) {
+	tx.OnCommit(func(commit ent.Committer) ent.Committer {
+		return ent.CommitFunc(func(ctx context.Context, tx *ent.Tx) error {
+			if err := commit.Commit(ctx, tx); err != nil {
+				return err
+			}
+			answer, err := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
+			if err != nil {
+				return err
+			}
+			cancelled <- answer
+			return nil
 		})
 	})
 }

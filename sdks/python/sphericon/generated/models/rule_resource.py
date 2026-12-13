@@ -7,7 +7,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .rule_status import RuleStatus
+    from .rule_activity_state import RuleActivityState
     from .rule_version import RuleVersion
     from .timestamp import Timestamp
 
@@ -23,6 +23,8 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # When the Rule last became active by Publish. It acts only on Events recorded after it.
     activated_at: Optional[Timestamp] = None
+    # Whether it acts: active reacts to Events, inactive acts on nothing
+    activity_state: Optional[RuleActivityState] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept.
@@ -37,8 +39,6 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
     name: Optional[str] = None
     # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
     revision: Optional[int] = None
-    # Lifecycle status
-    status: Optional[RuleStatus] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -58,16 +58,17 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .rule_status import RuleStatus
+        from .rule_activity_state import RuleActivityState
         from .rule_version import RuleVersion
         from .timestamp import Timestamp
 
-        from .rule_status import RuleStatus
+        from .rule_activity_state import RuleActivityState
         from .rule_version import RuleVersion
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "activatedAt": lambda n : setattr(self, 'activated_at', n.get_object_value(Timestamp)),
+            "activityState": lambda n : setattr(self, 'activity_state', n.get_enum_value(RuleActivityState)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
             "draft": lambda n : setattr(self, 'draft', n.get_object_value(RuleVersion)),
@@ -75,7 +76,6 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
             "live": lambda n : setattr(self, 'live', n.get_object_value(RuleVersion)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
-            "status": lambda n : setattr(self, 'status', n.get_enum_value(RuleStatus)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -89,6 +89,7 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("activatedAt", self.activated_at)
+        writer.write_enum_value("activityState", self.activity_state)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_object_value("draft", self.draft)
@@ -96,7 +97,6 @@ class RuleResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("live", self.live)
         writer.write_str_value("name", self.name)
         writer.write_int_value("revision", self.revision)
-        writer.write_enum_value("status", self.status)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

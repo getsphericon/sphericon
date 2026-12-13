@@ -32,6 +32,8 @@ type RuleVersion struct {
 	RuleID int64 `json:"rule_id,omitempty"`
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
+	// PublicationState holds the value of the "publication_state" field.
+	PublicationState ruleversion.PublicationState `json:"publication_state,omitempty"`
 	// Condition holds the value of the "condition" field.
 	Condition conditiontree.Rule `json:"condition,omitempty"`
 	// Actions holds the value of the "actions" field.
@@ -106,6 +108,8 @@ func (*RuleVersion) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case ruleversion.FieldID, ruleversion.FieldWorkspaceID, ruleversion.FieldRuleID, ruleversion.FieldVersion:
 			values[i] = new(sql.NullInt64)
+		case ruleversion.FieldPublicationState:
+			values[i] = new(sql.NullString)
 		case ruleversion.FieldCreatedAt, ruleversion.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
@@ -158,6 +162,12 @@ func (_m *RuleVersion) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field version", values[i])
 			} else if value.Valid {
 				_m.Version = int(value.Int64)
+			}
+		case ruleversion.FieldPublicationState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field publication_state", values[i])
+			} else if value.Valid {
+				_m.PublicationState = ruleversion.PublicationState(value.String)
 			}
 		case ruleversion.FieldCondition:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -245,6 +255,9 @@ func (_m *RuleVersion) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Version))
+	builder.WriteString(", ")
+	builder.WriteString("publication_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PublicationState))
 	builder.WriteString(", ")
 	builder.WriteString("condition=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Condition))

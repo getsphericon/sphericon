@@ -255,6 +255,26 @@ func VersionLTE(v int) predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldLTE(FieldVersion, v))
 }
 
+// PublicationStateEQ applies the EQ predicate on the "publication_state" field.
+func PublicationStateEQ(v PublicationState) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldEQ(FieldPublicationState, v))
+}
+
+// PublicationStateNEQ applies the NEQ predicate on the "publication_state" field.
+func PublicationStateNEQ(v PublicationState) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNEQ(FieldPublicationState, v))
+}
+
+// PublicationStateIn applies the In predicate on the "publication_state" field.
+func PublicationStateIn(vs ...PublicationState) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldIn(FieldPublicationState, vs...))
+}
+
+// PublicationStateNotIn applies the NotIn predicate on the "publication_state" field.
+func PublicationStateNotIn(vs ...PublicationState) predicate.AutomationVersion {
+	return predicate.AutomationVersion(sql.FieldNotIn(FieldPublicationState, vs...))
+}
+
 // TriggerActionEQ applies the EQ predicate on the "trigger_action" field.
 func TriggerActionEQ(v string) predicate.AutomationVersion {
 	return predicate.AutomationVersion(sql.FieldEQ(FieldTriggerAction, v))

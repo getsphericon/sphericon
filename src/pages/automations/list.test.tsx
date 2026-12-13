@@ -49,7 +49,7 @@ const WELCOME: SiteAutomationResource = {
   revision: 1,
   id: testId(1),
   name: 'Welcome flow',
-  status: 'active',
+  activityState: 'active',
   live: {
     number: 1,
     trigger: {
@@ -71,7 +71,7 @@ const NURTURE: SiteAutomationResource = {
   ...WELCOME,
   id: testId(2),
   name: 'Nurture flow',
-  status: 'inactive',
+  activityState: 'inactive',
   live: null,
   draft: {
     number: 1,
@@ -92,7 +92,7 @@ const PAUSED: SiteAutomationResource = {
   ...WELCOME,
   id: testId(3),
   name: 'Paused flow',
-  status: 'inactive',
+  activityState: 'inactive',
 }
 
 test('lists automations with their status: Draft until first published', async () => {

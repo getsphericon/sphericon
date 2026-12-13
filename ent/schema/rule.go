@@ -14,9 +14,9 @@ import (
 
 // Rule is a stateless reaction to an Event (ADR 0054): when any of its Trigger events is
 // recorded for a Contact and its Condition holds, its Actions run at once. The definition
-// (Trigger events, Condition, Actions) lives in its Rule versions (ADR 0065): the Rule points
-// at its live version, what it does, and at its draft, the unpublished one above live. The
-// name and the status stay on the Rule. A Rule has Firings, which are history: Delete discards a
+// (Trigger events, Condition, Actions) lives in its Rule versions (ADR 0065): one is live, what
+// the Rule does, and one may be the draft, the unpublished one above live. The name and the
+// activity state stay on the Rule. A Rule has Firings, which are history: Delete discards a
 // Rule with Firings and purges one with none (ADR 0049, ADR 0098).
 type Rule struct {
 	ent.Schema
@@ -32,8 +32,8 @@ func (Rule) Annotations() []schema.Annotation {
 func (Rule) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		TimeMixin{}, WorkspaceMixin{Ref: "rules"}, DiscardMixin{},
-		// The status, activated_at (an active Rule reacts only to Events recorded at or after it)
-		// and the pointers to the live and draft versions.
+		// The activity state and activated_at (an active Rule reacts only to Events recorded at or
+		// after it).
 		VersionedMixin{Version: RuleVersion.Type}, RevisionMixin{},
 	}
 }
@@ -60,7 +60,7 @@ func (Rule) Edges() []ent.Edge {
 // events (rule_version_triggers), its Condition and its Actions. The live version is never
 // rewritten; the draft is rewritten in place until it is published. A Firing references the
 // version that fired. Not audited itself: the Rule's own entries say a draft was made, published
-// or reverted (its pointers move).
+// or reverted.
 type RuleVersion struct {
 	ent.Schema
 }

@@ -1,6 +1,6 @@
 from enum import Enum
 
-class RuleStatus(str, Enum):
+class RuleActivityState(str, Enum):
     Active = "active",
     Inactive = "inactive",
 
