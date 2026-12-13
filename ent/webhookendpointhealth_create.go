@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookEndpointHealthCreate is the builder for creating a WebhookEndpointHealth entity.
@@ -94,13 +94,13 @@ func (_c *WebhookEndpointHealthCreate) SetNillableFailingSince(v *time.Time) *We
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (_c *WebhookEndpointHealthCreate) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthCreate {
+func (_c *WebhookEndpointHealthCreate) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthCreate {
 	_c.mutation.SetLastErrorKind(v)
 	return _c
 }
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (_c *WebhookEndpointHealthCreate) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthCreate {
+func (_c *WebhookEndpointHealthCreate) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthCreate {
 	if v != nil {
 		_c.SetLastErrorKind(*v)
 	}
@@ -435,7 +435,7 @@ func (u *WebhookEndpointHealthUpsert) ClearFailingSince() *WebhookEndpointHealth
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (u *WebhookEndpointHealthUpsert) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthUpsert {
+func (u *WebhookEndpointHealthUpsert) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpsert {
 	u.Set(webhookendpointhealth.FieldLastErrorKind, v)
 	return u
 }
@@ -626,7 +626,7 @@ func (u *WebhookEndpointHealthUpsertOne) ClearFailingSince() *WebhookEndpointHea
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (u *WebhookEndpointHealthUpsertOne) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthUpsertOne {
+func (u *WebhookEndpointHealthUpsertOne) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpsertOne {
 	return u.Update(func(s *WebhookEndpointHealthUpsert) {
 		s.SetLastErrorKind(v)
 	})
@@ -993,7 +993,7 @@ func (u *WebhookEndpointHealthUpsertBulk) ClearFailingSince() *WebhookEndpointHe
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (u *WebhookEndpointHealthUpsertBulk) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthUpsertBulk {
+func (u *WebhookEndpointHealthUpsertBulk) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpsertBulk {
 	return u.Update(func(s *WebhookEndpointHealthUpsert) {
 		s.SetLastErrorKind(v)
 	})

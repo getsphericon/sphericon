@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -369,13 +370,13 @@ func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) 
 	res, err := moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsFailingID, systemevent.EmailOpened)
 	require.NoError(t, err)
 	assert.False(t, res.Delivered)
-	assert.Equal(t, webhook.KindHTTPStatus, res.Kind)
+	assert.Equal(t, webhookerror.HTTPStatus, res.Kind)
 	assert.Equal(t, http.StatusGone, res.Status)
 
 	// Without the allowlist the loopback receiver is a blocked address.
 	res, err = module(env, nil).TestSend(ctx, acme, fixtures.WebhookCodebasicsFailingID, systemevent.EmailOpened)
 	require.NoError(t, err)
-	assert.Equal(t, webhook.KindBlockedAddress, res.Kind)
+	assert.Equal(t, webhookerror.BlockedAddress, res.Kind)
 	assert.Zero(t, res.Status)
 
 	after, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
@@ -501,7 +502,7 @@ func (r *recording) record(sendErr error) {
 }
 
 func status(code int) error {
-	return &webhook.DeliveryError{Kind: webhook.KindHTTPStatus, Status: code}
+	return &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: code}
 }
 
 // A failed delivery is remembered with a closed error kind, the run keeps its start, and a
@@ -519,18 +520,18 @@ func TestRecordDeliveryRemembersFailuresAndASuccessClearsThem(t *testing.T) {
 	assert.Equal(t, 1, *e.Edges.Health.ConsecutiveFailures)
 	assert.True(t, r.now.Equal(*e.Edges.Health.FailingSince))
 	assert.True(t, r.now.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhook.KindHTTPStatus, *e.Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.HTTPStatus, *e.Edges.Health.LastErrorKind)
 	assert.Equal(t, http.StatusServiceUnavailable, *e.Edges.Health.LastErrorStatus)
 	assert.Nil(t, e.DisabledAt)
 
 	began := r.now
 	r.now = r.now.Add(90 * time.Minute)
-	r.record(&webhook.DeliveryError{Kind: webhook.KindBlockedAddress})
+	r.record(&webhook.DeliveryError{Kind: webhookerror.BlockedAddress})
 	e = r.endpoint()
 	assert.Equal(t, 2, *e.Edges.Health.ConsecutiveFailures)
 	assert.True(t, began.Equal(*e.Edges.Health.FailingSince))
 	assert.True(t, r.now.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhook.KindBlockedAddress, *e.Edges.Health.LastErrorKind)
+	assert.Equal(t, webhookerror.BlockedAddress, *e.Edges.Health.LastErrorKind)
 	assert.Nil(t, e.Edges.Health.LastErrorStatus)
 
 	r.record(nil)

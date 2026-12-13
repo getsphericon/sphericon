@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"slices"
 	"strconv"
 	"time"
@@ -83,7 +84,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -1323,7 +1323,7 @@ type Converter interface {
 	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) siteapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
-	WebhookErrorKindToResource(source webhook.ErrorKind) siteapi.WebhookErrorKind
+	WebhookErrorKindToResource(source webhookerror.Kind) siteapi.WebhookErrorKind
 	// What an HTTP step's dry run answered: the body when it rendered, else the error kind and its detail.
 	// goverter:map Body | optNonEmpty
 	// goverter:map ErrorKind | optDryRunErrorKind
@@ -2194,7 +2194,7 @@ func optStatus(status int) siteapi.OptInt32 {
 }
 
 // optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
-func optWebhookErrorKindOf(c Converter, kind webhook.ErrorKind) siteapi.OptWebhookErrorKind {
+func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) siteapi.OptWebhookErrorKind {
 	if kind == "" {
 		return siteapi.OptWebhookErrorKind{}
 	}
@@ -2206,7 +2206,7 @@ func presetParamsSchema(schema map[string]any) siteapi.JsonObject {
 	return siteapi.JsonObject(integrations.RawOf(schema))
 }
 
-func optWebhookErrorKind(c Converter, v *webhook.ErrorKind) siteapi.OptWebhookErrorKind {
+func optWebhookErrorKind(c Converter, v *webhookerror.Kind) siteapi.OptWebhookErrorKind {
 	return convert.OptVia[siteapi.OptWebhookErrorKind](v, c.WebhookErrorKindToResource)
 }
 

@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookAttempt is the model entity for the WebhookAttempt schema.
@@ -35,7 +35,7 @@ type WebhookAttempt struct {
 	// HTTPStatus holds the value of the "http_status" field.
 	HTTPStatus *int `json:"http_status,omitempty"`
 	// ErrorKind holds the value of the "error_kind" field.
-	ErrorKind *webhook.ErrorKind `json:"error_kind,omitempty"`
+	ErrorKind *webhookerror.Kind `json:"error_kind,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WebhookAttemptQuery when eager-loading is set.
 	Edges        WebhookAttemptEdges `json:"edges"`
@@ -154,8 +154,8 @@ func (_m *WebhookAttempt) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field error_kind", values[i])
 			} else if value.Valid {
-				_m.ErrorKind = new(webhook.ErrorKind)
-				*_m.ErrorKind = webhook.ErrorKind(value.String)
+				_m.ErrorKind = new(webhookerror.Kind)
+				*_m.ErrorKind = webhookerror.Kind(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

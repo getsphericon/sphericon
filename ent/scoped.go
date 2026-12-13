@@ -93,7 +93,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/apiversion"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -112,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // conflict is an upsert's conflict on the columns with its DO UPDATE part confined to rows of the
@@ -95031,7 +95031,7 @@ func (x *WebhookAttemptScopedCreate) SetNillableHTTPStatus(v *int) *WebhookAttem
 const RoleOf_WebhookAttemptScopedCreate_SetNillableHTTPStatus = RoleStep
 
 // SetErrorKind sets the "error_kind" field.
-func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhook.ErrorKind) *WebhookAttemptScopedCreate {
+func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhookerror.Kind) *WebhookAttemptScopedCreate {
 	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetErrorKind(v) })
 	return x
 }
@@ -95039,7 +95039,7 @@ func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhook.ErrorKind) *WebhookA
 const RoleOf_WebhookAttemptScopedCreate_SetErrorKind = RoleStep
 
 // SetNillableErrorKind sets the "error_kind" field if the given value is not nil.
-func (x *WebhookAttemptScopedCreate) SetNillableErrorKind(v *webhook.ErrorKind) *WebhookAttemptScopedCreate {
+func (x *WebhookAttemptScopedCreate) SetNillableErrorKind(v *webhookerror.Kind) *WebhookAttemptScopedCreate {
 	if v != nil {
 		x.SetErrorKind(*v)
 	}
@@ -97348,7 +97348,7 @@ func (x *WebhookEndpointHealthScopedCreate) SetNillableFailingSince(v *time.Time
 const RoleOf_WebhookEndpointHealthScopedCreate_SetNillableFailingSince = RoleStep
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (x *WebhookEndpointHealthScopedCreate) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthScopedCreate {
+func (x *WebhookEndpointHealthScopedCreate) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetLastErrorKind(v) })
 	return x
 }
@@ -97356,7 +97356,7 @@ func (x *WebhookEndpointHealthScopedCreate) SetLastErrorKind(v webhook.ErrorKind
 const RoleOf_WebhookEndpointHealthScopedCreate_SetLastErrorKind = RoleStep
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (x *WebhookEndpointHealthScopedCreate) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthScopedCreate {
+func (x *WebhookEndpointHealthScopedCreate) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthScopedCreate {
 	if v != nil {
 		x.SetLastErrorKind(*v)
 	}
@@ -97595,7 +97595,7 @@ func (u *WebhookEndpointHealthScopedUpsert) ClearFailingSince() *WebhookEndpoint
 const RoleOf_WebhookEndpointHealthScopedUpsert_ClearFailingSince = RoleStep
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (u *WebhookEndpointHealthScopedUpsert) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthScopedUpsert {
+func (u *WebhookEndpointHealthScopedUpsert) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthScopedUpsert {
 	u.u.Set(webhookendpointhealth.FieldLastErrorKind, v)
 	return u
 }
@@ -97925,7 +97925,7 @@ func (x *WebhookEndpointHealthScopedUpdateOne) ClearFailingSince() *WebhookEndpo
 const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearFailingSince = RoleStep
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (x *WebhookEndpointHealthScopedUpdateOne) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthScopedUpdateOne {
+func (x *WebhookEndpointHealthScopedUpdateOne) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.SetLastErrorKind(v) })
 	return x
 }
@@ -97933,7 +97933,7 @@ func (x *WebhookEndpointHealthScopedUpdateOne) SetLastErrorKind(v webhook.ErrorK
 const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetLastErrorKind = RoleStep
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (x *WebhookEndpointHealthScopedUpdateOne) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthScopedUpdateOne {
+func (x *WebhookEndpointHealthScopedUpdateOne) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthScopedUpdateOne {
 	if v != nil {
 		x.SetLastErrorKind(*v)
 	}
@@ -98162,7 +98162,7 @@ func (x *WebhookEndpointHealthScopedUpdate) ClearFailingSince() *WebhookEndpoint
 const RoleOf_WebhookEndpointHealthScopedUpdate_ClearFailingSince = RoleStep
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (x *WebhookEndpointHealthScopedUpdate) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthScopedUpdate {
+func (x *WebhookEndpointHealthScopedUpdate) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthScopedUpdate {
 	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.SetLastErrorKind(v) })
 	return x
 }
@@ -98170,7 +98170,7 @@ func (x *WebhookEndpointHealthScopedUpdate) SetLastErrorKind(v webhook.ErrorKind
 const RoleOf_WebhookEndpointHealthScopedUpdate_SetLastErrorKind = RoleStep
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (x *WebhookEndpointHealthScopedUpdate) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthScopedUpdate {
+func (x *WebhookEndpointHealthScopedUpdate) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthScopedUpdate {
 	if v != nil {
 		x.SetLastErrorKind(*v)
 	}

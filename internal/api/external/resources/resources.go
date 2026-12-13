@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"strconv"
 	"time"
 
@@ -59,7 +60,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/kernel/authorkind"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -1297,7 +1297,7 @@ type Converter interface {
 	WebhookDisabledReasonToResource(source webhookendpoint.DisabledReason) externalapi.WebhookDisabledReason
 	// What a delivery failed with: the kind a test send answers and a Webhook endpoint keeps.
 	// goverter:enum:transform value
-	WebhookErrorKindToResource(source webhook.ErrorKind) externalapi.WebhookErrorKind
+	WebhookErrorKindToResource(source webhookerror.Kind) externalapi.WebhookErrorKind
 }
 
 // ExportMapper adapts the Converter to dataexport.Mapper.
@@ -2245,7 +2245,7 @@ func optStatus(status int) externalapi.OptInt32 {
 }
 
 // optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
-func optWebhookErrorKindOf(c Converter, kind webhook.ErrorKind) externalapi.OptWebhookErrorKind {
+func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) externalapi.OptWebhookErrorKind {
 	if kind == "" {
 		return externalapi.OptWebhookErrorKind{}
 	}

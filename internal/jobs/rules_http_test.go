@@ -3,6 +3,7 @@ package jobs_test
 import (
 	"context"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"strings"
 	"testing"
@@ -201,7 +202,7 @@ func TestAnHTTPActionDoesNotCallABlockedAddress(t *testing.T) {
 	assert.Empty(t, h.rcv.received())
 	results := h.reload().Results
 	assert.Equal(t, ruleaction.Failed, results[0].Status)
-	assert.Equal(t, string(webhook.KindBlockedAddress), results[0].Detail)
+	assert.Equal(t, string(webhookerror.BlockedAddress), results[0].Detail)
 	assert.NotContains(t, results[0].Detail, fixtureHookHost, "the URL is a secret")
 	assert.NotContains(t, results[0].Detail, h.rcv.srv.URL)
 }

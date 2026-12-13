@@ -7,8 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookEndpointHealth is the current failure run of one webhook endpoint (ADR 0039, ADR 0168),
@@ -45,7 +44,7 @@ func (WebhookEndpointHealth) Fields() []ent.Field {
 			Nillable(),
 		// Closed kind of the latest failure; http_status carries last_error_status.
 		field.Enum("last_error_kind").
-			GoType(webhook.ErrorKind("")).
+			GoType(webhookerror.Kind("")).
 			Optional().
 			Nillable(),
 		field.Int("last_error_status").

@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"time"
 
 	"entgo.io/ent"
@@ -10,7 +11,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -171,7 +171,7 @@ func (AutomationRun) Fields() []ent.Field {
 		field.Enum("failure_kind").
 			// invalid_body is the step's own; the rest are the webhook delivery's, which the run
 			// stores as it gets them.
-			Values(append([]string{"invalid_body"}, webhook.ErrorKind("").Values()...)...).
+			Values(append([]string{"invalid_body"}, webhookerror.Kind("").Values()...)...).
 			Optional().
 			Nillable(),
 		field.Int("failure_status").

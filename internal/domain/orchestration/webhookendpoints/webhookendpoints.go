@@ -14,6 +14,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"net/url"
 	"slices"
@@ -105,7 +106,7 @@ func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.
 type TestResult struct {
 	Delivered bool
 	Status    int
-	Kind      webhook.ErrorKind
+	Kind      webhookerror.Kind
 }
 
 // ErrInvalidEventType means the event type to send a sample of is blank or too long.

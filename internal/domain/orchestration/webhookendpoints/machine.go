@@ -2,6 +2,7 @@ package webhookendpoints
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 	"net/http"
 	"time"
 
@@ -127,7 +128,7 @@ func disableReason(e *ent.WebhookEndpoint, failure *webhook.DeliveryError, now t
 	if failure == nil {
 		return ""
 	}
-	if failure.Kind == webhook.KindHTTPStatus && failure.Status == http.StatusGone {
+	if failure.Kind == webhookerror.HTTPStatus && failure.Status == http.StatusGone {
 		return webhookendpoint.DisabledReasonGone
 	}
 	h := HealthOf(e)

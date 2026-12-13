@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 
 	"github.com/riverqueue/river"
 
@@ -108,9 +109,9 @@ func (m *Module) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPI
 func failureDetail(err error) string {
 	d, ok := errors.AsType[*webhook.DeliveryError](err)
 	if !ok {
-		return string(webhook.KindNetwork)
+		return string(webhookerror.Network)
 	}
-	if d.Kind != webhook.KindHTTPStatus {
+	if d.Kind != webhookerror.HTTPStatus {
 		return string(d.Kind)
 	}
 	detail := fmt.Sprintf("%s %d", d.Kind, d.Status)

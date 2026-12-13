@@ -8,7 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 const (
@@ -87,7 +87,7 @@ var (
 )
 
 // ErrorKindValidator is a validator for the "error_kind" field enum values. It is called by the builders before save.
-func ErrorKindValidator(ek webhook.ErrorKind) error {
+func ErrorKindValidator(ek webhookerror.Kind) error {
 	switch ek {
 	case "timeout", "blocked_address", "http_status", "network":
 		return nil

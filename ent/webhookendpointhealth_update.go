@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/webhookerror"
 )
 
 // WebhookEndpointHealthUpdate is the builder for updating WebhookEndpointHealth entities.
@@ -99,13 +99,13 @@ func (_u *WebhookEndpointHealthUpdate) ClearFailingSince() *WebhookEndpointHealt
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (_u *WebhookEndpointHealthUpdate) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthUpdate {
+func (_u *WebhookEndpointHealthUpdate) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpdate {
 	_u.mutation.SetLastErrorKind(v)
 	return _u
 }
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdate) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthUpdate {
+func (_u *WebhookEndpointHealthUpdate) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthUpdate {
 	if v != nil {
 		_u.SetLastErrorKind(*v)
 	}
@@ -409,13 +409,13 @@ func (_u *WebhookEndpointHealthUpdateOne) ClearFailingSince() *WebhookEndpointHe
 }
 
 // SetLastErrorKind sets the "last_error_kind" field.
-func (_u *WebhookEndpointHealthUpdateOne) SetLastErrorKind(v webhook.ErrorKind) *WebhookEndpointHealthUpdateOne {
+func (_u *WebhookEndpointHealthUpdateOne) SetLastErrorKind(v webhookerror.Kind) *WebhookEndpointHealthUpdateOne {
 	_u.mutation.SetLastErrorKind(v)
 	return _u
 }
 
 // SetNillableLastErrorKind sets the "last_error_kind" field if the given value is not nil.
-func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastErrorKind(v *webhook.ErrorKind) *WebhookEndpointHealthUpdateOne {
+func (_u *WebhookEndpointHealthUpdateOne) SetNillableLastErrorKind(v *webhookerror.Kind) *WebhookEndpointHealthUpdateOne {
 	if v != nil {
 		_u.SetLastErrorKind(*v)
 	}
