@@ -129,7 +129,7 @@ import (
 // goverter:extend engagementTrackingIn
 // goverter:extend engagementTrackingObservationIn
 // goverter:extend timeIn
-// goverter:extend enrollmentStatusIn
+// goverter:extend enrollmentProgressStateIn
 type Inputs interface {
 	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:map Channel | consentChannelIn
@@ -534,8 +534,10 @@ func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64 {
 	return convert.KeyPtr[externalapi.EntityId](o)
 }
 
-// enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
-func enrollmentStatusIn(o externalapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
+// enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
+func enrollmentProgressStateIn(o externalapi.OptEnrollmentProgressState) string {
+	return string(o.Or(""))
+}
 
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }

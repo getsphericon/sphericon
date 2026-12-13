@@ -93,10 +93,10 @@ or `AGENTS.md`.
       records history, a setting its owner edits, the latest observation). A state with another name
       declares it too. A change to an archived row is an update conditioned on its not being
       archived, and a miss is the module's "archived" refusal; a lock is taken only where Live use
-      needs it.
-   8. A machine is named after the state it tracks (ADR 0243): an enum `<x>_state` in the schema and
-      `<x>State` in the API, `<x>` naming what changes (`delivery_state`, `publication_state`); a
-      moment `<x>_at`; never a bool. The generation refuses a machine named otherwise.
+      needs it. A machine is named after the state it tracks (ADR 0243): an enum `<x>_state` in the
+      schema and `<x>State` in the API, `<x>` naming what changes (`delivery_state`,
+      `publication_state`); a moment `<x>_at`; never a bool. The generation refuses a machine named
+      otherwise.
 8. **The database holds keys and indexes, and no logic.** Primary, unique and foreign keys, `NOT NULL`
    and indexes yes; CHECK constraints, functions, triggers and views no. A rule about a column's
    values and logic that runs on every write live in Go. Every reference to a row is a foreign key

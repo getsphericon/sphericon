@@ -134,7 +134,7 @@ import (
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastChannelPtrIn
-// goverter:extend enrollmentStatusIn
+// goverter:extend enrollmentProgressStateIn
 // goverter:extend automationsSortIn
 // goverter:extend sortDirectionIn
 // goverter:extend timeIn
@@ -315,7 +315,7 @@ type Inputs interface {
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
-	// The list's filter; the send states go member by member (BroadcastStatuses), the order by BroadcastsOrder
+	// The list's filter; the send states go member by member (BroadcastSendStates), the order by BroadcastsOrder
 	// (the contract declares its default).
 	// goverter:map SendState SendStates
 	// goverter:map Channel Channels
@@ -595,8 +595,8 @@ type Inputs interface {
 	// goverter:enum:map BroadcastSendStateSent SendStateSent
 	// goverter:enum:map BroadcastSendStateFailed SendStateFailed
 	// goverter:enum:map BroadcastSendStateCancelled SendStateCancelled
-	BroadcastStatus(source siteapi.BroadcastSendState) broadcast.SendState
-	BroadcastStatuses(source []siteapi.BroadcastSendState) []broadcast.SendState
+	BroadcastSendState(source siteapi.BroadcastSendState) broadcast.SendState
+	BroadcastSendStates(source []siteapi.BroadcastSendState) []broadcast.SendState
 	// goverter:enum:transform value
 	BroadcastsOrder(source siteapi.SiteBroadcastsOrder) broadcasts.Order
 	// goverter:enum:transform value
@@ -1369,8 +1369,8 @@ func broadcastChannelPtrIn(c Inputs, o siteapi.OptBroadcastChannel) *channels.Ch
 	return convert.PtrVia(o, c.BroadcastChannel)
 }
 
-// enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
-func enrollmentStatusIn(o siteapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
+// enrollmentProgressStateIn is the progress state the Enrollment list is narrowed to: empty for every one.
+func enrollmentProgressStateIn(o siteapi.OptEnrollmentProgressState) string { return string(o.Or("")) }
 
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {

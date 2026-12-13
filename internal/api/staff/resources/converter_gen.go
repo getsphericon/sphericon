@@ -238,7 +238,7 @@ func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staf
 	}
 	return staffapiStaffSignupItemResourceList
 }
-func (c *ConverterImpl) StaffInvitationDeliveryStatusToResource(source staffinvitation.DeliveryState) staff.StaffInvitationDeliveryState {
+func (c *ConverterImpl) StaffInvitationDeliveryStateToResource(source staffinvitation.DeliveryState) staff.StaffInvitationDeliveryState {
 	var staffapiStaffInvitationDeliveryState staff.StaffInvitationDeliveryState
 	switch source {
 	case staffinvitation.DefaultDeliveryState:
@@ -265,7 +265,7 @@ func (c *ConverterImpl) StaffInvitationToResource(source *ent.StaffInvitation) s
 			staffapiStaffInvitationResource.Permissions[i] = c.StaffPermissionToResource((*source).Permissions[i])
 		}
 		staffapiStaffInvitationResource.ExpiresAt = timestamp((*source).ExpiresAt)
-		staffapiStaffInvitationResource.DeliveryState = c.StaffInvitationDeliveryStatusToResource((*source).DeliveryState)
+		staffapiStaffInvitationResource.DeliveryState = c.StaffInvitationDeliveryStateToResource((*source).DeliveryState)
 	}
 	return staffapiStaffInvitationResource
 }

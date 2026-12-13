@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { BroadcastSendState } from '../generated/site/types.gen.ts'
 
-const STATUS_COLORS: Record<BroadcastSendState, string> = {
+const SEND_STATE_COLORS: Record<BroadcastSendState, string> = {
   draft: 'gray',
   scheduled: 'blue',
   sending: 'yellow',
@@ -13,7 +13,7 @@ const STATUS_COLORS: Record<BroadcastSendState, string> = {
   cancelled: 'orange',
 }
 
-// The status of a Broadcast, as the list and the report show it.
+// Where a Broadcast is in its sending, as the list and the report show it.
 export function BroadcastSendStateBadge({
   sendState,
   size = 'md',
@@ -23,7 +23,7 @@ export function BroadcastSendStateBadge({
 }) {
   const { t } = useTranslation()
   return (
-    <Badge color={STATUS_COLORS[sendState]} variant="light" size={size}>
+    <Badge color={SEND_STATE_COLORS[sendState]} variant="light" size={size}>
       {t(($) => $.broadcasts.status[sendState])}
     </Badge>
   )

@@ -77,7 +77,7 @@ func (TrackingDomain) Fields() []ent.Field {
 			Nillable(),
 		// When the serving state most recently changed (nil = never changed).
 		field.Time("serving_state_changed_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 	}

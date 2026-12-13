@@ -138,10 +138,10 @@ func (OutboundMessage) Fields() []ent.Field {
 		// Lease: a pending claim may be taken over by a retry only when its
 		// claimed_at is older than the lease, so an in-flight send is never raced.
 		field.Time("claimed_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Default(time.Now),
 		field.Time("sent_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// The delivery result (ADR 0053): each kind keeps the earliest Delivery notice that names

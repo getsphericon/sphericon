@@ -1098,7 +1098,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.SendState) site.BroadcastSendState {
+func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState) site.BroadcastSendState {
 	var siteapiBroadcastSendState site.BroadcastSendState
 	switch source {
 	case broadcast.DefaultSendState:
@@ -1152,7 +1152,7 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pBroadcastSendState = &source.Broadcast.SendState
 	}
 	if pBroadcastSendState != nil {
-		siteapiSiteBroadcastSummary.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
+		siteapiSiteBroadcastSummary.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -2412,7 +2412,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 		pBroadcastSendState = &source.Broadcast.SendState
 	}
 	if pBroadcastSendState != nil {
-		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
+		siteapiSiteEmailBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -2637,7 +2637,7 @@ func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.Fai
 	}
 	return siteapiEnrollmentFailureKind
 }
-func (c *ConverterImpl) EnrollmentStatusToResource(source automationrun.ProgressState) site.EnrollmentProgressState {
+func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.ProgressState) site.EnrollmentProgressState {
 	var siteapiEnrollmentProgressState site.EnrollmentProgressState
 	switch source {
 	case automationrun.DefaultProgressState:
@@ -2662,7 +2662,7 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.ID = EntityID((*source).ID)
 		siteapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
 		siteapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
-		siteapiEnrollmentResource.ProgressState = c.EnrollmentStatusToResource((*source).ProgressState)
+		siteapiEnrollmentResource.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
@@ -5032,7 +5032,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 		pBroadcastSendState = &source.Broadcast.SendState
 	}
 	if pBroadcastSendState != nil {
-		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
+		siteapiSiteSmsBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -5445,7 +5445,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 		pBroadcastSendState = &source.Broadcast.SendState
 	}
 	if pBroadcastSendState != nil {
-		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastStatusToResource(*pBroadcastSendState)
+		siteapiSiteTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource(*pBroadcastSendState)
 	}
 	var pHoldreasonReason *holdreason.Reason
 	if source.Broadcast != nil {
@@ -5625,7 +5625,7 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 	}
 	return siteapiSiteTrackingAttempt
 }
-func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.RotationState) site.TrackingDomainRotationState {
+func (c *ConverterImpl) TrackingDomainRotationStateToResource(source trackingdomain.RotationState) site.TrackingDomainRotationState {
 	var siteapiTrackingDomainRotationState site.TrackingDomainRotationState
 	switch source {
 	case trackingdomain.RotationStateCurrent:
@@ -5638,6 +5638,21 @@ func (c *ConverterImpl) TrackingDomainRoleToResource(source trackingdomain.Rotat
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTrackingDomainRotationState
+}
+func (c *ConverterImpl) TrackingDomainServingStateToResource(source trackingdomain.ServingState) site.TrackingDomainServingState {
+	var siteapiTrackingDomainServingState site.TrackingDomainServingState
+	switch source {
+	case trackingdomain.DefaultServingState:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
+	case trackingdomain.ServingStateDNSVerified:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStateDNSVerified
+	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
+	case trackingdomain.ServingStateServing:
+		siteapiTrackingDomainServingState = site.TrackingDomainServingStateServing
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiTrackingDomainServingState
 }
 func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) site.TrackingDomainResource {
 	var siteapiTrackingDomainResource site.TrackingDomainResource
@@ -5660,14 +5675,14 @@ func (c *ConverterImpl) TrackingDomainToResource(source trackingdomains.View) si
 		pTrackingdomainRotationState = &source.Domain.RotationState
 	}
 	if pTrackingdomainRotationState != nil {
-		siteapiTrackingDomainResource.RotationState = c.TrackingDomainRoleToResource(*pTrackingdomainRotationState)
+		siteapiTrackingDomainResource.RotationState = c.TrackingDomainRotationStateToResource(*pTrackingdomainRotationState)
 	}
 	var pTrackingdomainServingState *trackingdomain.ServingState
 	if source.Domain != nil {
 		pTrackingdomainServingState = &source.Domain.ServingState
 	}
 	if pTrackingdomainServingState != nil {
-		siteapiTrackingDomainResource.ServingState = c.TrackingStateToResource(*pTrackingdomainServingState)
+		siteapiTrackingDomainResource.ServingState = c.TrackingDomainServingStateToResource(*pTrackingdomainServingState)
 	}
 	var pTrackingdomainReason *trackingdomain.Reason
 	if source.Domain != nil {
@@ -5721,21 +5736,6 @@ func (c *ConverterImpl) TrackingReasonToResource(source trackingdomain.Reason) s
 	}
 	return siteapiTrackingReason
 }
-func (c *ConverterImpl) TrackingStateToResource(source trackingdomain.ServingState) site.TrackingDomainServingState {
-	var siteapiTrackingDomainServingState site.TrackingDomainServingState
-	switch source {
-	case trackingdomain.DefaultServingState:
-		siteapiTrackingDomainServingState = site.TrackingDomainServingStatePending
-	case trackingdomain.ServingStateDNSVerified:
-		siteapiTrackingDomainServingState = site.TrackingDomainServingStateDNSVerified
-	// Skipped ServingStatePending(pending) -> TrackingDomainServingStatePending(pending) because it duplicates DefaultServingState(pending) -> TrackingDomainServingStatePending(pending)
-	case trackingdomain.ServingStateServing:
-		siteapiTrackingDomainServingState = site.TrackingDomainServingStateServing
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiTrackingDomainServingState
-}
 func (c *ConverterImpl) TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *site.SiteTransactionalEmailsListOK {
 	var siteapiSiteTransactionalEmailsListOK site.SiteTransactionalEmailsListOK
 	siteapiSiteTransactionalEmailsListOK.Items = c.TransactionalMessagesToResources(source.Items)
@@ -5753,7 +5753,7 @@ func (c *ConverterImpl) TransactionalMessageToResource(source *ent.OutboundMessa
 		siteapiSiteTransactionalEmailResource.Destination = (*source).Destination
 		siteapiSiteTransactionalEmailResource.TemplateId = nilEntityID((*source).TemplateID)
 		siteapiSiteTransactionalEmailResource.ContactId = nilEntityID((*source).ContactID)
-		siteapiSiteTransactionalEmailResource.DeliveryState = transactionalStatus(source)
+		siteapiSiteTransactionalEmailResource.DeliveryState = transactionalDeliveryState(source)
 		siteapiSiteTransactionalEmailResource.Error = transactionalError(source)
 		siteapiSiteTransactionalEmailResource.Captured = (*source).Captured
 		siteapiSiteTransactionalEmailResource.CreatedAt = timestamp((*source).CreatedAt)

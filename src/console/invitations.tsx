@@ -187,8 +187,8 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
             id: 'delivery',
             header: t(($) => $.console.invitations.delivery.title),
             cell: ({ row: { original: invitation } }) => {
-              const { label: statusLabel, ...badge } = deliveryLabels[invitation.deliveryState]
-              return <DetailsBadge {...badge}>{statusLabel}</DetailsBadge>
+              const { label: deliveryLabel, ...badge } = deliveryLabels[invitation.deliveryState]
+              return <DetailsBadge {...badge}>{deliveryLabel}</DetailsBadge>
             },
           },
           {

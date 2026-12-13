@@ -312,7 +312,7 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	}
 	return broadcastsLocalScheduleInput
 }
-func (c *InputsImpl) BroadcastStatus(source site.BroadcastSendState) broadcast.SendState {
+func (c *InputsImpl) BroadcastSendState(source site.BroadcastSendState) broadcast.SendState {
 	var broadcastSendState broadcast.SendState
 	switch source {
 	case site.BroadcastSendStateCancelled:
@@ -332,12 +332,12 @@ func (c *InputsImpl) BroadcastStatus(source site.BroadcastSendState) broadcast.S
 	}
 	return broadcastSendState
 }
-func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastSendState) []broadcast.SendState {
+func (c *InputsImpl) BroadcastSendStates(source []site.BroadcastSendState) []broadcast.SendState {
 	var broadcastSendStateList []broadcast.SendState
 	if source != nil {
 		broadcastSendStateList = make([]broadcast.SendState, len(source))
 		for i := 0; i < len(source); i++ {
-			broadcastSendStateList[i] = c.BroadcastStatus(source[i])
+			broadcastSendStateList[i] = c.BroadcastSendState(source[i])
 		}
 	}
 	return broadcastSendStateList
@@ -346,7 +346,7 @@ func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) 
 	var broadcastsListFilter broadcasts.ListFilter
 	broadcastsListFilter.Archived = boolIn(source.Archived)
 	broadcastsListFilter.Search = stringIn(source.Search)
-	broadcastsListFilter.SendStates = c.BroadcastStatuses(source.SendState)
+	broadcastsListFilter.SendStates = c.BroadcastSendStates(source.SendState)
 	if source.Channel != nil {
 		broadcastsListFilter.Channels = make([]channels.Channel, len(source.Channel))
 		for i := 0; i < len(source.Channel); i++ {
@@ -859,7 +859,7 @@ func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.ProgressState = enrollmentStatusIn(source.ProgressState)
+	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(source.ProgressState)
 	automationsEnrollmentsFilter.Search = stringIn(source.Search)
 	return automationsEnrollmentsFilter
 }

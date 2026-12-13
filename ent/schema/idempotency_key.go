@@ -46,7 +46,7 @@ func (IdempotencyKey) Fields() []ent.Field {
 		// The answer of the first request: its status, the headers a client reads (Content-Type,
 		// Location, ETag) and its body.
 		field.Int("response_status").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.JSON("response_headers", map[string][]string{}).

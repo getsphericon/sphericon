@@ -60,7 +60,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// the Event a Rule fired on when a Rule's Action enrolled. An exit or goal Event ends it
 		// only when it occurred at this moment or later, so loaded or late history does not.
 		field.Time("began_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Default(time.Now).
 			Immutable().
 			Annotations(entsql.Default("CURRENT_TIMESTAMP")),
@@ -135,7 +135,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// unsubscribe ends it at its caller's clock. Null while it is active. The Automation report
 		// counts an outcome on the Report day of this moment and measures a duration from began_at.
 		field.Time("ended_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// The id of the Step of its version the Enrollment stands on, the Step its next job

@@ -149,23 +149,23 @@ func (Broadcast) Fields() []ent.Field {
 		// When the Broadcast began sending, set in the write that moves it to sending: one without it
 		// has no machine open yet (ADR 0189).
 		field.Time("sending_started_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.Time("sent_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When the Broadcast failed, set in the write that moves it to failed: Needs attention
 		// reads a recent failure from it, so a later edit of the row does not move its age.
 		field.Time("failed_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When the Broadcast was cancelled (ADR 0150), set in the write that moves it to cancelled:
 		// a cancelled Broadcast is finished, as a sent or failed one is.
 		field.Time("cancelled_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// No delivery figures are stored: they are derived from the recipients and their

@@ -46,14 +46,14 @@ func Attribute(reason string) State { return State{Form: FormAttribute, Reason: 
 
 // The reasons an attribute gives most often.
 const (
-	reasonHistory    = "records when something happened; no move is conditioned on it"
-	reasonWithStatus = "records a move of the row's status, written in the same compare-and-swap by its machine"
-	reasonExpiry     = "an expiry fixed when the row is written; a read compares it with the clock"
-	reasonLatest     = "the latest observation, overwritten by the next one"
-	reasonEarliest   = "the earliest observation: a report only ever moves it earlier"
-	reasonSetting    = "a setting its owner edits"
-	reasonFact       = "a fact of the row, fixed when it is written"
-	reasonBucket     = "the token bucket's refill clock, moved by every take"
-	reasonNotice     = "when the last notice went out, so the next one is not sent twice"
-	reasonFoundRun   = "an observation: the first check of a run that found it, cleared by the check that finds otherwise; it gates no move"
+	reasonHistory     = "records when something happened; no move is conditioned on it"
+	reasonWithMachine = "records a move of the row's machine, written in the same compare-and-swap by it"
+	reasonExpiry      = "an expiry fixed when the row is written; a read compares it with the clock"
+	reasonLatest      = "the latest observation, overwritten by the next one"
+	reasonEarliest    = "the earliest observation: a report only ever moves it earlier"
+	reasonSetting     = "a setting its owner edits"
+	reasonFact        = "a fact of the row, fixed when it is written"
+	reasonBucket      = "the token bucket's refill clock, moved by every take"
+	reasonNotice      = "when the last notice went out, so the next one is not sent twice"
+	reasonFoundRun    = "an observation: the first check of a run that found it, cleared by the check that finds otherwise; it gates no move"
 )

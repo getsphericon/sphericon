@@ -109,11 +109,11 @@ func (ContactImport) Fields() []ent.Field {
 			Default(0),
 		// When the run began and ended, written by the machine's moves.
 		field.Time("started_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		field.Time("ended_at").
-			Annotations(Attribute(reasonWithStatus)).
+			Annotations(Attribute(reasonWithMachine)).
 			Optional().
 			Nillable(),
 		// When a Member asked the running import to stop; the job reads it between batches.

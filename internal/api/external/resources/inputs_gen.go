@@ -559,7 +559,7 @@ func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) au
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
 	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsEnrollmentsFilter.ProgressState = enrollmentStatusIn(source.ProgressState)
+	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(source.ProgressState)
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
 }

@@ -13,7 +13,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
-const STATUS_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
+const DELIVERY_STATE_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
   pending: 'yellow',
   sent: 'teal',
   suppressed: 'gray',
@@ -28,7 +28,7 @@ function DeliveryStateBadge({
   deliveryState: SiteTransactionalEmailDeliveryState
 }) {
   return (
-    <Badge color={STATUS_COLORS[deliveryState]} variant="light">
+    <Badge color={DELIVERY_STATE_COLORS[deliveryState]} variant="light">
       {t(($) => $.transactionalEmails.status[deliveryState])}
     </Badge>
   )
