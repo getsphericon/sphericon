@@ -84,7 +84,6 @@ export function RulesListPage() {
             </ButtonLink>
           ),
         }}
-        rowClick={{ link: ruleDetail }}
         columns={[
           {
             accessorKey: 'name',

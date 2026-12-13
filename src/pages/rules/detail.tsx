@@ -31,7 +31,6 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
 import { ruleDraftActions } from './draftActions.ts'
 import { RuleActivityStateBadge } from './RuleActivityStateBadge.tsx'
@@ -200,8 +199,16 @@ function RuleDetail() {
           ),
         }}
         empty={{ title: t(($) => $.rules.noFirings) }}
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
+          {
+            accessorKey: 'contactId',
+            header: t(($) => $.rules.firingContact),
+            cell: ({ row: { original: record } }) => (
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                {record.contactId}
+              </ContactProfileLink>
+            ),
+          },
           {
             accessorKey: 'createdAt',
             header: t(($) => $.rules.firingFired),
@@ -212,15 +219,6 @@ function RuleDetail() {
             filterFn: selectFilterFn,
             header: t(($) => $.rules.firingAction),
             cell: ({ row: { original: record } }) => <EventActionCell action={record.action} />,
-          },
-          {
-            accessorKey: 'contactId',
-            header: t(($) => $.rules.firingContact),
-            cell: ({ row: { original: record } }) => (
-              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
-                {record.contactId}
-              </ContactProfileLink>
-            ),
           },
           {
             accessorKey: 'results',

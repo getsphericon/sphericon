@@ -49,7 +49,6 @@ function PersonalTokensTable({
   return (
     <DataTable
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={records}
       columns={[
         {

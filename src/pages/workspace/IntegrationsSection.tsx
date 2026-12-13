@@ -169,7 +169,6 @@ function IntegrationsList({
             refreshQueryKey={listOptions.queryKey}
             data={rows}
             getRowId={(record) => record.id}
-            rowClick={{ link: credentials }}
             columns={[
               {
                 accessorKey: 'name',

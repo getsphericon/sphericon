@@ -157,7 +157,6 @@ function MoveButtons({
 }) {
   const { t } = useTranslation()
   const title = items[index]?.title ?? ''
-  // The row opens the item; a move, a click on a button, stays on the list.
   const move = (by: number) => () => onMove(swapped(items, index, index + by))
 
   return (
@@ -259,7 +258,6 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
             ),
         },
       ]}
-      rowClick={{ link: signupItem }}
       emptyState={<EmptyState title={t(($) => $.console.signupItems.empty)} />}
     />
   )

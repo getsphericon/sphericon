@@ -17,7 +17,7 @@ import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnF
 import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { DataTable } from './DataTable.tsx'
-import type { RowClick } from './DataTable.tsx'
+import type { RowExpansion } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
@@ -48,8 +48,8 @@ interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey 
     description?: string
     action?: ReactNode
   }
-  // What a click on a row does (DataTable's RowClick); a clickable row highlights on hover.
-  rowClick: NoInfer<RowClick<TPage['items'][number]>>
+  // The details a row's chevron opens under it (DataTable's RowExpansion).
+  expand?: NoInfer<RowExpansion<TPage['items'][number]>>
   // A list that is the whole page puts its page header here (Cloudscape's full-page table): the
   // collection's name is the page title with `add` (an AddButton, AddButtonLink or AddSplitButton) beside
   // it, so the table does not repeat the title. The search and filters share the table toolbar.
@@ -128,7 +128,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   empty,
   loadErrorTitle,
   columns,
-  rowClick,
+  expand,
   onPageChange,
   sort,
   search,
@@ -181,7 +181,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         striped
         // The table is named by its collection, whether or not a page header shows the title.
         attributes={{ table: { 'aria-label': collection } }}
-        rowClick={rowClick}
+        {...(expand && { expand })}
         data={items}
         columns={columns}
         loading={list.isFetching}

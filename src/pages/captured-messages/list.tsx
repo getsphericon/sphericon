@@ -62,7 +62,6 @@ export function CapturedMessagesListPage() {
         ),
       }}
       empty={{ title: t(($) => $.capturedMessages.noRecords) }}
-      rowClick={{ link: capturedMessage }}
       columns={[
         {
           accessorKey: 'recipient',

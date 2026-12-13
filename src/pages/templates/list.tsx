@@ -60,7 +60,6 @@ export function TemplatesListPage() {
             </ButtonLink>
           ),
         }}
-        rowClick={{ link: templateEditor }}
         columns={[
           {
             accessorKey: 'name',

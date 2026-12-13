@@ -153,7 +153,6 @@ function VersionTable({ itemId }: { itemId: string }) {
   return (
     <DataTable
       refreshQueryKey={options.queryKey}
-      rowClick="none"
       data={versions}
       getRowId={(version) => version.label}
       emptyState={<EmptyState title={t(($) => $.console.signupItem.noVersions)} />}

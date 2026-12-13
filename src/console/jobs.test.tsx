@@ -89,7 +89,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   await expect.poll(() => cancellations).toEqual([`POST /staff/job-queue/jobs/${job.id}/cancel`])
 })
 
-test('the job list loads its second page with Load more and a click on a row opens its job', async () => {
+test('the job list loads its second page with Load more and the button of a row opens its job', async () => {
   const nextJob = { ...job, id: testId(742), kind: 'telemetry_report' }
   worker.use(
     signedInStaff([StaffPermission.JOBS_READ]),
@@ -121,7 +121,7 @@ test('the job list loads its second page with Load more and a click on a row ope
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
 
-  await screen.getByRole('cell', { name: 'telemetry_report' }).click()
+  await screen.getByRole('button', { name: nextJob.id }).click()
   const detail = screen.getByRole('dialog', { name: `Job ${nextJob.id}` })
   await expect.element(detail.getByText('telemetry_report')).toBeVisible()
 })

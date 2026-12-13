@@ -193,7 +193,6 @@ function OptOutTable({
   return (
     <Stack gap="xs">
       <DataTable
-        rowClick="none"
         withTableBorder
         data={records}
         getRowId={(record) => record.id}

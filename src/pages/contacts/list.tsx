@@ -38,7 +38,6 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
 import {
   contactsFilterQuery,
@@ -226,7 +225,6 @@ export function ContactsListPage() {
         // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
         // line, and the Channels column shows every state.
         columnVisibility={{ tags: false, emailState: false, smsState: false, telegramState: false }}
-        rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
             accessorKey: 'email',

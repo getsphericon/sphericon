@@ -31,7 +31,6 @@ import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { conditionText } from './conditionText.ts'
@@ -187,7 +186,6 @@ function SegmentContacts({
       }}
       searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
       switches={<Text fw={600}>{t(($) => $.segments.matchingContacts)}</Text>}
-      rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
       getRowId={(record) => record.id}
       emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
       tableActions={

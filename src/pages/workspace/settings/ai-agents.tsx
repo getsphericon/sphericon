@@ -89,7 +89,6 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
   return (
     <DataTable
       refreshQueryKey={listOptions.queryKey}
-      rowClick="none"
       data={records}
       columns={[
         {
