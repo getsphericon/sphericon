@@ -216,9 +216,9 @@ func (loop loopRenderer) render(iter iterable, w io.Writer, ctx render.Context) 
 	if err != nil {
 		return err
 	}
-	defer func(index, forloop any) {
-		ctx.Set(forloopVarName, index)
-		ctx.Set(loop.Variable, forloop)
+	defer func(prevForloop, prevVariable any) {
+		ctx.Set(forloopVarName, prevForloop)
+		ctx.Set(loop.Variable, prevVariable)
 	}(ctx.Get(forloopVarName), ctx.Get(loop.Variable))
 
 	cycleMap := map[string]int{}
