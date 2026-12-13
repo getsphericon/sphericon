@@ -792,7 +792,8 @@ var runInstant = sync.OnceValues(func() (time.Time, error) {
 // expects the day a fixture row falls on computes it from here, never from time.Now(): the run may
 // have passed midnight since its fixtures were loaded.
 func (env *TestEnv) FixturesNow() time.Time {
-	at, _ := runInstant() // read by the lease before any env exists, so it holds no error here
+	at, err := runInstant()
+	require.NoError(env.tb, err, "the test run's instant")
 	return at
 }
 
