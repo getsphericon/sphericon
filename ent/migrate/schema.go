@@ -2386,6 +2386,8 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "key", Type: field.TypeString},
 		{Name: "request_hash", Type: field.TypeString},
+		{Name: "generation", Type: field.TypeInt, Default: 1},
+		{Name: "leased_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "completed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "response_status", Type: field.TypeInt, Nullable: true},
 		{Name: "response_headers", Type: field.TypeJSON, Nullable: true},
@@ -2401,13 +2403,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "idempotency_keys_api_tokens_idempotency_keys",
-				Columns:    []*schema.Column{IdempotencyKeysColumns[9]},
+				Columns:    []*schema.Column{IdempotencyKeysColumns[11]},
 				RefColumns: []*schema.Column{APITokensColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "idempotency_keys_workspaces_idempotency_keys",
-				Columns:    []*schema.Column{IdempotencyKeysColumns[10]},
+				Columns:    []*schema.Column{IdempotencyKeysColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2416,7 +2418,7 @@ var (
 			{
 				Name:    "idempotencykey_workspace_id_api_token_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{IdempotencyKeysColumns[10], IdempotencyKeysColumns[9], IdempotencyKeysColumns[3]},
+				Columns: []*schema.Column{IdempotencyKeysColumns[12], IdempotencyKeysColumns[11], IdempotencyKeysColumns[3]},
 			},
 			{
 				Name:    "idempotencykey_created_at",

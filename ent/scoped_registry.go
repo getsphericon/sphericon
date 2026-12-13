@@ -3221,6 +3221,8 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetAPITokenID(remap("api_token", "ApiToken", src.APITokenID))
 				b.SetKey(src.Key)
 				b.SetRequestHash(src.RequestHash)
+				b.SetGeneration(src.Generation)
+				b.SetLeasedAt(src.LeasedAt)
 				if src.CompletedAt != nil {
 					b.SetCompletedAt(*src.CompletedAt)
 				}

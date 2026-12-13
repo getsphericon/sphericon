@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"net/http"
 	"testing"
 
@@ -57,4 +58,22 @@ func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	recorded, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination("held@example.com")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, recorded, "a hold records nothing")
+}
+
+// A Hold is reversible: its answer is not kept under the key, so a retry sends once the Hold lifts (ADR 0245).
+func TestAHeldSendsAnswerIsNotKeptUnderItsIdempotencyKey(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend))
+	params := externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString("held-key-1")}
+	input := &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held-key@example.com",
+	}
+
+	_, err := c.EmailsSend(ctx, input, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	kept, err := env.Unscoped.IdempotencyKey.Query().Where(idempotencykey.Key("held-key-1")).IDs(ctx)
+	require.NoError(t, err)
+	assert.Empty(t, kept, "a Held answer frees the key")
 }
