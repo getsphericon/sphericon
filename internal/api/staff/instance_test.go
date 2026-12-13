@@ -206,7 +206,7 @@ func TestTheConsoleShowsANewerRelease(t *testing.T) {
 		c.ReleaseCheck = true
 		c.IsDev = false // the Release check never runs in a development or test environment
 	}))
-	// test writes: the Release check is the operation under test: the console shows the newer release it found
+	// test writes: the Release check stores the newer release the console shows: the Instance's one row is every test's, so no fixture can hold a newer release
 	require.NoError(t, testhelper.Module[*instancestates.Module](h.env).CheckRelease(t.Context()))
 
 	state := instanceState(t, h.console(t))

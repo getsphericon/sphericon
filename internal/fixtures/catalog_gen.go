@@ -469,8 +469,16 @@ const (
 	AutomationEndingTagGoalName = "Qualify after onboarding"
 	// AutomationEndingTagGoalVersionID is from fixtures/automation_versions.
 	AutomationEndingTagGoalVersionID = 930021
+	// AutomationEnrollingCouponArrayID is from fixtures/automations.
+	AutomationEnrollingCouponArrayID = 1000100
+	// AutomationEnrollingCouponArrayName is from fixtures/automations.
+	AutomationEnrollingCouponArrayName = "Your coupon (array)"
 	// AutomationEnrollingCouponID is from fixtures/automations.
 	AutomationEnrollingCouponID = 947401
+	// AutomationEnrollingCouponInjectedID is from fixtures/automations.
+	AutomationEnrollingCouponInjectedID = 1000101
+	// AutomationEnrollingCouponInjectedName is from fixtures/automations.
+	AutomationEnrollingCouponInjectedName = "Your coupon (injected)"
 	// AutomationEnrollingCouponName is from fixtures/automations.
 	AutomationEnrollingCouponName = "Your coupon"
 	// AutomationEnrollingCouponVersionID is from fixtures/automation_versions.
@@ -1849,8 +1857,12 @@ const (
 	AutomationRunDeferringDeeID = 947501
 	// AutomationRunEndingClosingID is from fixtures/automation_runs.
 	AutomationRunEndingClosingID = 933538
+	// AutomationRunEnrollingCouponArrayID is from fixtures/automation_runs.
+	AutomationRunEnrollingCouponArrayID = 1000100
 	// AutomationRunEnrollingCouponCallingID is from fixtures/automation_runs.
 	AutomationRunEnrollingCouponCallingID = 974102
+	// AutomationRunEnrollingCouponInjectedID is from fixtures/automation_runs.
+	AutomationRunEnrollingCouponInjectedID = 1000101
 	// AutomationRunEnrollingPurchaseArrivedID is from fixtures/automation_runs.
 	AutomationRunEnrollingPurchaseArrivedID = 974101
 	// AutomationRunEnrollingPurchaseWaitingID is from fixtures/automation_runs.

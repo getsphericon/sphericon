@@ -22,7 +22,7 @@ func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	ctx := t.Context()
 
 	// ContactLiam holds the custom field "plan" set to "pro" in the fixtures.
-	params := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: siteapi.EntityId(idStr(fixtures.ContactLiamID))}
+	params := siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.ContactLiamID)}
 	res, err := c.SiteContactsGet(ctx, params)
 	require.NoError(t, err)
 	assert.JSONEq(t, `"pro"`, string(res.CustomFields.Value["plan"]))

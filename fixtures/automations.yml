@@ -2684,3 +2684,21 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.array, whose hook answered an array (AutomationRunEnrollingCouponArray), read by the external API's HTTP response test.
+- id: 1000100 # fixture: AutomationEnrollingCouponArray
+  revision: 1
+  name: Your coupon (array)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Enrolling: AutomationEnrollingCoupon's twin on coupon.injected, whose hook answered text addressed to an agent (AutomationRunEnrollingCouponInjected), read by the MCP enrollment test.
+- id: 1000101 # fixture: AutomationEnrollingCouponInjected
+  revision: 1
+  name: Your coupon (injected)
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

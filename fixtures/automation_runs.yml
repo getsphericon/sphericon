@@ -2775,7 +2775,7 @@
   began_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-# Enrolling: Eli standing on the HTTP step `coupon` of AutomationEnrollingCoupon, about to call its hook (the HTTP response tests of the external API and MCP).
+# Enrolling: Eli standing on the hour's wait after the HTTP step `coupon` of AutomationEnrollingCoupon, which kept the hook's answer {"code":"X1"} (the HTTP response tests of the external API).
 - id: 974102 # fixture: AutomationRunEnrollingCouponCalling
   automation_id: 947401
   version_id: 947401
@@ -2784,7 +2784,36 @@
   workspace_id: 947400
   progress_state: active
   event_action: coupon.requested
-  current_step_id: '94730000-0000-4000-8000-000000000011'
+  current_step_id: '94730000-0000-4000-8000-000000000012'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 0}}'
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+# Enrolling: Eli on the wait after the HTTP step of AutomationEnrollingCouponArray, whose hook answered a JSON array, which the step cannot keep (the HTTP response tests of the external API).
+- id: 1000100 # fixture: AutomationRunEnrollingCouponArray
+  automation_id: 1000100
+  version_id: 1000100
+  contact_id: 947401
+  ordinal: 1
+  workspace_id: 947400
+  progress_state: active
+  event_action: coupon.array
+  current_step_id: '94730000-0000-4000-8000-000000001012'
+  resume_at: '{{hoursAhead 1}}'
+  began_at: '{{hoursAgo 0}}'
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+# Enrolling: Eli on the wait after the HTTP step of AutomationEnrollingCouponInjected, whose hook answered with text addressed to an agent (the MCP enrollment test of the kept response).
+- id: 1000101 # fixture: AutomationRunEnrollingCouponInjected
+  automation_id: 1000101
+  version_id: 1000101
+  contact_id: 947401
+  ordinal: 1
+  workspace_id: 947400
+  progress_state: active
+  event_action: coupon.injected
+  current_step_id: '94730000-0000-4000-8000-000000002012'
+  resume_at: '{{hoursAhead 1}}'
   began_at: '{{hoursAgo 0}}'
   created_at: '{{hoursAgo 0}}'
   updated_at: '{{hoursAgo 0}}'

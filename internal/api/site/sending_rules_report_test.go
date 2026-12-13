@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -44,22 +43,14 @@ func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testi
 	assert.Equal(t, waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseSendCap: 1}), got.Stats.WaitingByCause)
 }
 
-// The sends a Sending window judged by a single zone (ADR 0134): Lacuna's Greeting texts Bea, whose
-// Boston number is in New York's zone alone. Only SMS has a window, so only SMS's figures count them.
+// The sends a Sending window judged by a single zone (ADR 0134): Pennant's offer went to its four
+// texters, each judged by one zone. Only SMS has a window, so only SMS's figures count them.
 func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.LacunaTwilio(t)
-	// test writes: the Broadcast's send is the step that makes the sends the report's figures count
-	sent := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsGreetingID)
-	require.NoError(t, sent)
 
-	sms, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastLacunaSmsGreetingID),
-	})
-	require.NoError(t, err)
+	figures := pennantFigures(t, env, fixtures.PennantID, fixtures.BroadcastPennantOfferID)
 
-	assert.EqualValues(t, 1, sms.Stats.SingleZoneCount)
+	assert.EqualValues(t, 4, figures.SingleZoneCount)
 }
 
 // A Broadcast no longer sending has no Recipient waiting: one deferred when it failed waits for

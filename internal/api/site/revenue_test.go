@@ -238,7 +238,7 @@ func backfillCompleted(t *testing.T, env *testhelper.TestEnv, old externalapi.Ti
 	in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"H-1"`, "total": `30.00`, "currency": `"USD"`})
 	in.OccurredAt = externalapi.NewOptNilTimestamp(old)
 
-	// test writes: the backfill load is the operation under test or the order the test starts the scenario with
+	// test writes: the backfill load is the operation under test: the Order it builds lands on the day it happened
 	_, err := newShopfront(t, env).api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
@@ -270,7 +270,7 @@ func TestAResentBackfillLoadChangesNothing(t *testing.T) {
 		in := orderInput("alice", "Order Completed", map[string]string{"order_id": `"` + orderID + `"`, "total": `30.00`, "currency": `"USD"`})
 		in.OccurredAt = occurred
 		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(clientEventID))
-		// test writes: the backfill load is the operation under test or the order the test starts the scenario with
+		// test writes: the backfill load, resent and repeated, is the operation under test: it changes nothing after the first
 		batch, err := api.EventsCreate(t.Context(), &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true), Events: []externalapi.EventInput{in}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
 		require.Equal(t, externalapi.EventResultStatusAccepted, batch.Results[0].Status, batch.Results[0].Error.Value.Detail.Or(""))

@@ -3346,3 +3346,24 @@
   workspace_id: 92
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Enrolling: the versions of AutomationEnrollingCoupon's twins, the same two Steps.
+- id: 1000100
+  automation_id: 1000100
+  trigger_action: coupon.array
+  exits: '[{"action":"subscription.cancelled"}]'
+  version: 1
+  publication_state: live
+  steps: '{"id":"94730000-0000-4000-8000-000000001010","steps":[{"body":"{}","id":"94730000-0000-4000-8000-000000001011","name":"coupon","type":"http","url":"{{ encrypt "https://hooks.example.com/coupons" }}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"},{"id":"94730000-0000-4000-8000-000000001012","seconds":3600,"type":"wait"}]}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 1000101
+  automation_id: 1000101
+  trigger_action: coupon.injected
+  exits: '[{"action":"subscription.cancelled"}]'
+  version: 1
+  publication_state: live
+  steps: '{"id":"94730000-0000-4000-8000-000000002010","steps":[{"body":"{}","id":"94730000-0000-4000-8000-000000002011","name":"coupon","type":"http","url":"{{ encrypt "https://hooks.example.com/coupons" }}","secret":"{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}"},{"id":"94730000-0000-4000-8000-000000002012","seconds":3600,"type":"wait"}]}'
+  workspace_id: 947400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
