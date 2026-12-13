@@ -3535,3 +3535,27 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft: a draft email Broadcast sent through the Workspace's Test inbox, for the external Test send that is captured there (internal/api/external/broadcasts_test.go).
+- id: 1000000 # fixture: TestInboxDraft
+  revision: 1
+  name: TestInboxDraft
+  collect_key: omck_test_testinboxdraft_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ExportMember: a Workspace whose member's Agent connection holds the export and suppression scopes beyond a member's Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
+- id: 1000010 # fixture: ExportMember
+  revision: 1
+  name: ExportMember
+  collect_key: omck_test_exportmember_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

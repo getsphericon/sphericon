@@ -2473,3 +2473,24 @@
   workspace_id: 998040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft's broadcast tokens (internal/api/external/broadcasts_test.go).
+- id: 909100 # key: [1000000, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
+  name: 'scoped broadcasts'
+  prefix: sc0000909100
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909100"}}'
+  scopes: '["broadcasts:read","broadcasts:write"]'
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Max's Agent connection in ExportMember: it holds export and suppression scopes beyond his Role, as an admin's does once made a member (internal/api/oauth/agent_connection_test.go).
+- id: 909101 # fixture: ExportMemberMaxAgentConnection
+  name: Fixture Connector
+  prefix: expmaxconn01
+  secret_hash: '{{secretHash "export-member-max-agent-connection-00000"}}'
+  scopes: '["contacts:export","suppressions:write"]'
+  workspace_id: 1000010
+  membership_id: 1000011
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

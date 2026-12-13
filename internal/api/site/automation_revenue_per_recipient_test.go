@@ -22,18 +22,6 @@ import (
 // texts, clicks and Orders are fixture rows (the Cartwheel Automations); a test that checks what a
 // write does to the figure makes that write.
 
-// textCarts has the shop report a cart left by each of the texters at phones, so the Automation
-// that starts on action texts each of them, and returns the times just before and just after.
-func textCarts(t *testing.T, env *testhelper.TestEnv, action string, phones ...string) (before, after time.Time) {
-	t.Helper()
-	before = time.Now()
-	for _, phone := range phones {
-		// test writes: the shop's cart event is what starts the Automation whose texts the callers follow, a click the click Event tests record
-		env.ShopEvent(t, fixtures.LacunaID, phone, action)
-	}
-	return before, time.Now()
-}
-
 // cartwheelAutomationPerRecipient reads a Cartwheel Automation's Revenue per recipient on its report,
 // and asserts that its amount is the report's revenue, as it is while no default withdrew a credited
 // text.

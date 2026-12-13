@@ -3263,3 +3263,17 @@
   workspace_id: 998230
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# TestInboxDraft's Test inbox (ADR 0058), the Integration its draft Broadcast is sent through (internal/api/external/broadcasts_test.go).
+- id: 1000000 # fixture: IntegrationTestInboxDraftInbox
+  revision: 1
+  ingest_key: omik_test_integrationtestinboxdraftinbox
+  name: Test inbox
+  channel: email
+  provider: inbox
+  config_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1194,3 +1194,9 @@
   workspace_id: 998230
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TestInboxDraft's Test inbox.
+- id: 1000000
+  integration_id: 1000000
+  workspace_id: 1000000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

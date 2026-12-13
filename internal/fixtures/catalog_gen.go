@@ -3997,6 +3997,12 @@ const (
 	BroadcastTelegramTooLongDraftID = 7348
 	// BroadcastTelegramTooLongDraftName is from fixtures/broadcasts.
 	BroadcastTelegramTooLongDraftName = "Telegram digest (too long)"
+	// BroadcastTestInboxDraftID is from fixtures/broadcasts.
+	BroadcastTestInboxDraftID = 1000000
+	// BroadcastTestInboxDraftName is from fixtures/broadcasts.
+	BroadcastTestInboxDraftName = "TestInboxDraft draft"
+	// BroadcastTestInboxDraftSubject is from fixtures/broadcasts.
+	BroadcastTestInboxDraftSubject = "TestInboxDraft draft"
 	// BroadcastTestSendFrozenDraftID is from fixtures/broadcasts.
 	BroadcastTestSendFrozenDraftID = 992010
 	// BroadcastTestSendFrozenDraftName is from fixtures/broadcasts.
@@ -7743,6 +7749,40 @@ const (
 	ExpiringOwnerName = "Expiring owner"
 	// ExpiringOwnerPassword is from fixtures/users.
 	ExpiringOwnerPassword = "password"
+	// ExportMemberCollectKey is from fixtures/workspaces.
+	ExportMemberCollectKey = "omck_test_exportmember_collect_key"
+	// ExportMemberID is from fixtures/workspaces.
+	ExportMemberID = 1000010
+	// ExportMemberMaxAgentConnectionID is from fixtures/api_tokens.
+	ExportMemberMaxAgentConnectionID = 909101
+	// ExportMemberMaxAgentConnectionName is from fixtures/api_tokens.
+	ExportMemberMaxAgentConnectionName = "Fixture Connector"
+	// ExportMemberMaxAgentConnectionPrefix is from fixtures/api_tokens.
+	ExportMemberMaxAgentConnectionPrefix = "expmaxconn01"
+	// ExportMemberMaxAgentConnectionSecret is from fixtures/api_tokens.
+	ExportMemberMaxAgentConnectionSecret = "export-member-max-agent-connection-00000"
+	// ExportMemberMaxEmail is from fixtures/users.
+	ExportMemberMaxEmail = "max@exportmember.test"
+	// ExportMemberMaxID is from fixtures/users.
+	ExportMemberMaxID = 1000011
+	// ExportMemberMaxMembershipID is from fixtures/memberships.
+	ExportMemberMaxMembershipID = 1000011
+	// ExportMemberMaxName is from fixtures/users.
+	ExportMemberMaxName = "Max"
+	// ExportMemberMaxPassword is from fixtures/users.
+	ExportMemberMaxPassword = "password"
+	// ExportMemberName is from fixtures/workspaces.
+	ExportMemberName = "ExportMember"
+	// ExportMemberOwnerEmail is from fixtures/users.
+	ExportMemberOwnerEmail = "olga@exportmember.test"
+	// ExportMemberOwnerID is from fixtures/users.
+	ExportMemberOwnerID = 1000010
+	// ExportMemberOwnerMembershipID is from fixtures/memberships.
+	ExportMemberOwnerMembershipID = 1000010
+	// ExportMemberOwnerName is from fixtures/users.
+	ExportMemberOwnerName = "Olga"
+	// ExportMemberOwnerPassword is from fixtures/users.
+	ExportMemberOwnerPassword = "password"
 	// FadingCollectKey is from fixtures/workspaces.
 	FadingCollectKey = "omck_test_fading_collect_key"
 	// FadingID is from fixtures/workspaces.
@@ -10203,6 +10243,14 @@ const (
 	IntegrationStrainedDefaultName = "Strained SMTP"
 	// IntegrationStrainedDefaultProvider is from fixtures/integrations.
 	IntegrationStrainedDefaultProvider = "smtp"
+	// IntegrationTestInboxDraftInboxID is from fixtures/integrations.
+	IntegrationTestInboxDraftInboxID = 1000000
+	// IntegrationTestInboxDraftInboxIngestKey is from fixtures/integrations.
+	IntegrationTestInboxDraftInboxIngestKey = "omik_test_integrationtestinboxdraftinbox"
+	// IntegrationTestInboxDraftInboxName is from fixtures/integrations.
+	IntegrationTestInboxDraftInboxName = "Test inbox"
+	// IntegrationTestInboxDraftInboxProvider is from fixtures/integrations.
+	IntegrationTestInboxDraftInboxProvider = "inbox"
 	// IntegrationTgBothGrantedID is from fixtures/integrations.
 	IntegrationTgBothGrantedID = 998210
 	// IntegrationTgBothGrantedIngestKey is from fixtures/integrations.
@@ -13013,6 +13061,10 @@ const (
 	SegmentSpellingVipsID = 950016
 	// SegmentSpellingVipsName is from fixtures/segments.
 	SegmentSpellingVipsName = "VIPs"
+	// SegmentTestInboxDraftAllID is from fixtures/segments.
+	SegmentTestInboxDraftAllID = 1000000
+	// SegmentTestInboxDraftAllName is from fixtures/segments.
+	SegmentTestInboxDraftAllName = "All contacts"
 	// SegmentTestSendFrozenAllID is from fixtures/segments.
 	SegmentTestSendFrozenAllID = 992010
 	// SegmentTestSendFrozenAllName is from fixtures/segments.
@@ -14683,6 +14735,12 @@ const (
 	TemplateWithVariablesName = "Order receipt"
 	// TemplateWithVariablesSubject is from fixtures/email_templates.
 	TemplateWithVariablesSubject = "{{`Hello {{ name }}`}}"
+	// TestInboxDraftCollectKey is from fixtures/workspaces.
+	TestInboxDraftCollectKey = "omck_test_testinboxdraft_collect_key"
+	// TestInboxDraftID is from fixtures/workspaces.
+	TestInboxDraftID = 1000000
+	// TestInboxDraftName is from fixtures/workspaces.
+	TestInboxDraftName = "TestInboxDraft"
 	// TestSendFrozenCollectKey is from fixtures/workspaces.
 	TestSendFrozenCollectKey = "omck_test_testsendfrozen_collect_key"
 	// TestSendFrozenFranMembershipID is from fixtures/memberships.

@@ -47,7 +47,20 @@ func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
 	phone := text.To
 	link := shortLink.FindStringSubmatch(text.Body)
 	require.NotNil(t, link, "the text to %s has no Short tracked link", phone)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, link[1], nil)
+	env.followShortPath(t, link[1])
+}
+
+// FollowShortLink follows, in a person's browser, the Short tracked link with the token (a
+// tracked_links row), and records the click.
+func (env *TestEnv) FollowShortLink(t *testing.T, token string) {
+	t.Helper()
+	env.followShortPath(t, "/c/"+token)
+}
+
+// followShortPath follows the Short tracked link at path in a person's browser.
+func (env *TestEnv) followShortPath(t *testing.T, path string) {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
 	req.Header.Set("User-Agent", personBrowser)
 	req.Header.Set("X-Forwarded-For", "192.0.2.10")
 	res := env.Serve(req)
