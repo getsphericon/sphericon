@@ -986,3 +986,57 @@
   workspace_id: 992000
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+# ImportedConsent: the imported Confirmations of Ann's address and Tess's number, whose consent stamps keep the day they were given, and the one of Cora's number.
+- id: 995020 # fixture: ConfirmationImportedConsentAnn
+  channel: email
+  destination: ann@importedconsent.example
+  provenance: imported
+  wording: Send me offers
+  source: old platform
+  brand: Imported consent
+  contact_id: 995020
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995021 # fixture: ConfirmationImportedConsentTess
+  channel: sms
+  destination: '+14155559960'
+  provenance: imported
+  wording: Send me offers
+  source: old platform
+  brand: Imported consent
+  contact_id: 995021
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995022 # fixture: ConfirmationImportedConsentCora
+  channel: sms
+  destination: '+14155559961'
+  provenance: imported
+  wording: Yes, text me offers. Reply STOP to opt out.
+  source: checkout form
+  brand: Imported consent
+  contact_id: 995022
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: Conrad's double opt-in on his address and his imported SMS Confirmation, whose stamps keep the day they were given.
+- id: 995030
+  channel: email
+  destination: conrad@timedconsent.example
+  provenance: double_opt_in
+  contact_id: 995031
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995031
+  channel: sms
+  destination: '+14155559972'
+  provenance: imported
+  wording: 'Text me offers from Tyrell. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Tyrell'
+  contact_id: 995031
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3230,3 +3230,64 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackOff: a Workspace whose Engagement tracking default is dont_track (ADR 0120). Alice refused tracking, Bob granted it, Liam recorded nothing; Nina and Noel have no email address. Read by the engagement tracking tests of internal/domain/contacts/engagementtracking and condition.
+- id: 995000 # fixture: TrackOff
+  revision: 1
+  name: Track off
+  collect_key: omck_test_trackoff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  engagement_tracking_default: dont_track
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: a Workspace whose Contact Tess has a phone that refused tracking and whose Contact Lia is Bound to a Telegram chat that granted it: what an Erasure keeps and drops of them (internal/usecase/contacterasure tracking_test.go).
+- id: 995010 # fixture: TrackErasure
+  revision: 1
+  name: Track erasure
+  collect_key: omck_test_trackerasure_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ImportedConsent: a Workspace whose Contact Ann has an imported email Confirmation and Tess an imported SMS Confirmation, both given on 2026-03-01 09:30 UTC, and whose Cora has a confirmed phone (internal/domain/contacts/channelstop email_test.go).
+- id: 995020 # fixture: ImportedConsent
+  revision: 1
+  name: Imported consent
+  collect_key: omck_test_importedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: a Workspace whose consent facts carry the time the person acted, not the time their row was written (ADR 0154): Olga stopped Broadcasts on 2025-06-01 12:00 UTC, Conrad confirmed on 2025-03-01 09:30 UTC (email and sms), Ula stopped one Automation and then everything (internal/domain/contacts/eligibility states_test.go).
+- id: 995030 # fixture: TimedConsent
+  revision: 1
+  name: Timed consent
+  collect_key: omck_test_timedconsent_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InvitedOscar: a Workspace that holds a pending member Invitation of Oscar (internal/domain/identity/users verification_test.go), kept off Acme so Acme's invitations stay as they are.
+- id: 995040 # fixture: InvitedOscar
+  revision: 1
+  name: Invited Oscar
+  collect_key: omck_test_invitedoscar_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

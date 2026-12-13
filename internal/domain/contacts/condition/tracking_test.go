@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -91,20 +90,13 @@ func TestAnEmailTrackingConsentConditionReadsTheContactsAddress(t *testing.T) {
 // Contact whose email is not tracked by the default alone is not set.
 func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := consentConditions{t: t, env: env, ws: fixtures.AcmeID}
-	c.record(channels.Email, fixtures.ContactAliceEmail, engagementtracking.Denied)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	ws, err := acme.Workspace(t.Context())
-	require.NoError(t, err)
-	// test writes: the Workspace default is the setting under test: the condition must ignore it for a recorded consent
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, new(ws.Revision), engagementtracking.DontTrack)
-	require.NoError(t, err)
+	c := consentConditions{t: t, env: env, ws: fixtures.TrackOffID}
 
 	denied := c.matching(tracking("email", text("eq", "denied")))
 	notSet := c.matching(tracking("email", presence("notSet")))
 
-	assert.Equal(t, []int64{fixtures.ContactAliceID}, denied)
-	assert.Contains(t, notSet, int64(fixtures.ContactBobID))
+	assert.Equal(t, []int64{fixtures.TrackOffAliceID}, denied)
+	assert.Contains(t, notSet, int64(fixtures.TrackOffLiamID))
 }
 
 // SMS reads the consent of the Contact's phone, as it was typed in any form of the number.

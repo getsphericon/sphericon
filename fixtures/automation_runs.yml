@@ -3513,3 +3513,15 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# HTTP execution ignores an Enrollment that was exited: Bob's, on the first Step of the same version (stepexecution_http_test.go).
+- id: 995050 # fixture: AutomationRunHTTPExited
+  automation_id: 5580
+  version_id: 5580
+  contact_id: 2
+  ordinal: 1
+  workspace_id: 1
+  progress_state: exited
+  current_step_id: '01900000-0000-0000-0000-000000000001'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

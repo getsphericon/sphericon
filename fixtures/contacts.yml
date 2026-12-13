@@ -5256,3 +5256,106 @@
   workspace_id: 992000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackOff: Alice, Bob and Liam have an email address; Nina and Noel have none.
+- id: 995000 # fixture: TrackOffAlice
+  source: manual
+  revision: 1
+  email: alice@trackoff.example
+  first_name: Alice
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995001 # fixture: TrackOffBob
+  source: manual
+  revision: 1
+  email: bob@trackoff.example
+  first_name: Bob
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995002 # fixture: TrackOffLiam
+  source: manual
+  revision: 1
+  email: liam@trackoff.example
+  first_name: Liam
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995003 # fixture: TrackOffNina
+  source: manual
+  revision: 1
+  first_name: Nina
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995004 # fixture: TrackOffNoel
+  source: manual
+  revision: 1
+  first_name: Noel
+  workspace_id: 995000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackErasure: Tess has a phone; Lia has a Telegram chat.
+- id: 995010 # fixture: TrackErasureTess
+  source: manual
+  revision: 1
+  phone: '+14155559950'
+  first_name: Tess
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995011 # fixture: TrackErasureLia
+  source: manual
+  revision: 1
+  first_name: Lia
+  workspace_id: 995010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ImportedConsent: Ann has an email address, Tess and Cora a phone each.
+- id: 995020 # fixture: ImportedConsentAnn
+  source: manual
+  revision: 1
+  email: ann@importedconsent.example
+  first_name: Ann
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995021 # fixture: ImportedConsentTess
+  source: manual
+  revision: 1
+  phone: '+14155559960'
+  first_name: Tess
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995022 # fixture: ImportedConsentCora
+  source: manual
+  revision: 1
+  phone: '+14155559961'
+  first_name: Cora
+  workspace_id: 995020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TimedConsent: Olga, Conrad and Ula.
+- id: 995030 # fixture: TimedConsentOlga
+  source: manual
+  revision: 1
+  email: olga@timedconsent.example
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995031 # fixture: TimedConsentConrad
+  source: manual
+  revision: 1
+  email: conrad@timedconsent.example
+  phone: '+14155559972'
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 995032 # fixture: TimedConsentUla
+  source: manual
+  revision: 1
+  email: ula@timedconsent.example
+  workspace_id: 995030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

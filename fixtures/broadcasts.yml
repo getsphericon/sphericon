@@ -4296,3 +4296,22 @@
   segment_id: 992010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcThrottle's sending Broadcast through its spent Integration, whose one recipient is Alice (delivery_test.go).
+- id: 995060 # fixture: BroadcastBcThrottleSpent
+  channel: email
+  revision: 1
+  name: BcThrottle spent
+  subject: Hello from BcThrottle
+  from_name: BcThrottle
+  from_email: hello@mail.bcthrottle.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  integration_id: 995060
+  workspace_id: 920200
+  segment_id: 920200
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

@@ -240,13 +240,8 @@ func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 
 func TestHTTPExecutionIgnoresAnExitedEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
+	runID := int64(fixtures.AutomationRunHTTPExitedID)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	pending, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	// test writes: the exit is the step under test: the HTTP execution must ignore the exited enrollment
-	_, err = env.ExitEnrollment(t.Context(), s, pending.AutomationID, pending.ContactID)
-	require.NoError(t, err)
 
 	decision, err := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, httpResponse{status: http.StatusNotFound}, executionNow).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 

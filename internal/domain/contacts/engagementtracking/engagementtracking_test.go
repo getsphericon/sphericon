@@ -10,11 +10,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -69,17 +67,12 @@ func TestTheSQLFormTracksOnlyAGrantUnderDontTrack(t *testing.T) {
 // and the consent where one is.
 func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the Workspace default is the setting under test: the effective consent follows it
-	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.TrackOffID)
 
-	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
+	liam, err := m.Of(t.Context(), s, channels.Email, fixtures.TrackOffLiamEmail)
 	require.NoError(t, err)
-	bob, err := m.Of(t.Context(), s, channels.Email, fixtures.ContactBobEmail)
+	bob, err := m.Of(t.Context(), s, channels.Email, fixtures.TrackOffBobEmail)
 	require.NoError(t, err)
 
 	assert.Equal(t, engagementtracking.DontTrack, liam.Effective, "nothing recorded: the default")
@@ -89,19 +82,14 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 // A refusal stands whatever the Workspace's default; a grant, and nothing recorded, are no refusal.
 func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: the Workspace default is the setting under test: a recorded refusal stands whatever it is
-	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
-		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.TrackOffID)
 
-	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactAliceEmail)
+	alice, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffAliceEmail)
 	require.NoError(t, err)
-	bob, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactBobEmail)
+	bob, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffBobEmail)
 	require.NoError(t, err)
-	liam, err := m.Refused(t.Context(), s, channels.Email, fixtures.ContactLiamEmail)
+	liam, err := m.Refused(t.Context(), s, channels.Email, fixtures.TrackOffLiamEmail)
 	require.NoError(t, err)
 
 	assert.True(t, alice, "denied")

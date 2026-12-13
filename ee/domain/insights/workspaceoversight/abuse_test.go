@@ -138,13 +138,12 @@ func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 func TestAnExemptWorkspaceHasNoWarningButKeepsItsRates(t *testing.T) {
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(8))
 	c, _ := h.staffSession(t)
-	h.setExempt(t, c, fixtures.SoylentID, true)
 
-	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
+	detail := h.workspaceDetail(t, c, fixtures.KramericaID)
 
 	assert.True(t, detail.Abuse.Warning.Null)
 	assert.True(t, detail.Abuse.Exempt)
-	assert.EqualValues(t, 8, detail.Deliverability.SendVolume)
+	assert.EqualValues(t, 40, detail.Deliverability.SendVolume, "Kramerica, exempt, sent 40 and half drew complaints")
 }
 
 // The detector judges the traffic of the "over the freeze limit" scenario in fixtures/events.yml

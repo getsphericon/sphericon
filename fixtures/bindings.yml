@@ -723,3 +723,14 @@
   workspace_id: 922140
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# TrackErasure: Lia's own chat.
+- id: 995010 # fixture: BindingTrackErasureLia
+  integration_id: 995010
+  channel: telegram
+  destination: '995010'
+  chat_id: '995010'
+  contact_id: 995011
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 995010
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
