@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/devdb"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,6 +43,12 @@ func TestAPIOfAnotherHandler(t *testing.T) {
 	_ = c.SiteTagsCreate(t.Context()) // want `^rule 10: a test writes rows through an API operation another handler serves`
 	_ = c.SiteTagsList(t.Context())
 	_ = c.SiteTagsCreate(t.Context()) // test writes: the created Tag is what the job picks up
+}
+
+// The Telemetry receiver is served outside this repository: a call through its client writes no row of ours.
+func TestAnAPIServedOutsideTheRepository(t *testing.T) {
+	c := &telemetryapi.Client{}
+	_ = c.TelemetryReportsSubmit(t.Context())
 }
 
 func TestHarnessHelper(t *testing.T) {

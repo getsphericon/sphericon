@@ -250,6 +250,8 @@ type setup struct {
 	turnstileURL app.TurnstileVerifyURL
 	// firstRun, set by WithFirstRun, empties the fixtures but the Staff members'.
 	firstRun func(txDB *sql.DB, cfg *config.Config, dir string) error
+	// defaultSendCap, set by WithDefaultSendCap, stores the default Send cap the Instance starts with.
+	defaultSendCap func(txDB *sql.DB) error
 }
 
 // WithMXLookup replaces the resolver of the Sending domain envelope exchangers.
@@ -374,6 +376,38 @@ func DuringCustomerSend(f func()) Option { return func(s *setup) { s.duringCusto
 // emptied but the Staff members', so there is no User, Workspace or Sign-up item, and a test of what
 // a first run does (sign-up is open whatever the switch) asks the real thing.
 func WithFirstRun() Option { return func(s *setup) { s.firstRun = emptyFixtures } }
+
+// WithDefaultSendCap builds the Instance with a default Send cap of perDay messages per rolling 24
+// hours already stored (ADR 0146), as a Staff member set it before the test begins. The default is the
+// Instance's one row, which a shared fixture would hand to every test that creates a Workspace, so
+// the option loads it for the tests that start from it; a test of the change itself makes it through
+// the console.
+func WithDefaultSendCap(perDay int) Option {
+	return func(s *setup) {
+		s.defaultSendCap = func(txDB *sql.DB) error { return storeDefaultSendCap(txDB, perDay) }
+	}
+}
+
+// seedInstance applies the options that change the Instance's rows before the env is built: the
+// first run's emptied fixtures (WithFirstRun) and a stored default Send cap (WithDefaultSendCap).
+func (s *setup) seedInstance(t *testing.T, txDB *sql.DB, cfg *config.Config) {
+	t.Helper()
+	if s.firstRun != nil {
+		require.NoError(t, s.firstRun(txDB, cfg, t.TempDir()))
+	}
+	if s.defaultSendCap != nil {
+		require.NoError(t, s.defaultSendCap(txDB), "store the default Send cap")
+	}
+}
+
+// storeDefaultSendCap stores the default of perDay messages in the one row the default has. Like
+// emptyFixtures it opens with a background context: Setup has none to pass, and WithDefaultSendCap only
+// names the function.
+func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
+	// raw sql: the fixture library loads YAML for every test, and a stored default would reach all of them; the row is made for this one Setup.
+	_, err := txDB.ExecContext(context.Background(), `INSERT INTO default_send_cap (id, per_day, created_at, updated_at) VALUES (1, $1, now(), now())`, perDay)
+	return err
+}
 
 // Committed builds the same Instance over a database of the test's own (RealDB) whose writes
 // really commit, for a test that cannot ride the rolled-back transaction: transactions that meet
@@ -506,9 +540,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		txDB.SetMaxOpenConns(committedConns)
 	}
 
-	if st.firstRun != nil {
-		require.NoError(t, st.firstRun(txDB, &cfg, t.TempDir()))
-	}
+	st.seedInstance(t, txDB, &cfg)
 
 	// Captured sends of the jobs tests work at once, for assertions.
 	systemMail := &CapturingSender{}

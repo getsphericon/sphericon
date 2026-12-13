@@ -4485,21 +4485,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
-- id: 1000200 # fixture: BroadcastPennantTwoOrdersWithdrawn
-  revision: 3
-  name: 'Pennant offer, two orders, withdrawn'
-  channel: 'sms'
-  text: '{{`Hi {{ first_name }}, see https://shop.test/offer?a=1&b=2`}}'
-  link_tracking: true
-  integration_id: 996000
-  send_state: 'sent'
-  sending_started_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  workspace_id: 996000
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{hoursAgo 6}}'
-
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400 # fixture: BroadcastReaderMail
   channel: email
@@ -4672,3 +4657,38 @@
   segment_id: 1020003
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+# ReviewScheduleAgain: the draft BroadcastReviewSchedule's twin, scheduled by a second User once the first Schedule made its hosts known
+# (internal/api/site/broadcast_review_hosts_test.go).
+- id: 1030000 # fixture: BroadcastReviewScheduleAgain
+  channel: email
+  revision: 1
+  name: Review hosts schedule again
+  subject: "A summer treat is coming \U0001F31E"
+  from_name: CodeBasics
+  from_email: hello@codebasics.dev
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\"><a href=\"https://news.shopfront.io/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">read</a><a href=\"https://acme.com/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">home</a><a href=\"https://{{`{{ shop_host }}`}}/\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">yours</a></p></td></tr>\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 12px\"><tr><td align=\"left\" style=\"text-align:left\"><img src=\"https://cdn.shopfront.io/i.png\" alt=\"Logo\" width=\"120\" style=\"display:block;width:100%;max-width:120px;height:auto;margin:0;border:0;outline:none;text-decoration:none\"></td></tr></table></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"link","href":"https://news.shopfront.io/","content":[{"type":"text","text":"read","styles":{}}]},{"type":"link","href":"https://acme.com/","content":[{"type":"text","text":"home","styles":{}}]},{"type":"link","href":"https://{{`{{ shop_host }}`}}/","content":[{"type":"text","text":"yours","styles":{}}]}]},{"type":"image","props":{"url":"https://cdn.shopfront.io/i.png","name":"Logo","previewWidth":120}}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: draft
+  workspace_id: 1
+  segment_id: 60001
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+# GlobexReaderLink: a Globex email Broadcast through its Test inbox whose one link goes to https://dest.test/a, sent to Globex's reader
+# (internal/api/tracking).
+- id: 1030001 # fixture: BroadcastGlobexReaderLink
+  channel: email
+  revision: 1
+  name: Globex reader link
+  subject: Globex reader link
+  from_name: Globex
+  from_email: hello@globex.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Read <a href=\"https://dest.test/a\" target=\"_blank\" style=\"color:#2563eb;text-decoration:underline\">this</a></p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Read ","styles":{}},{"type":"link","href":"https://dest.test/a","content":[{"type":"text","text":"this","styles":{}}]}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: draft
+  integration_id: 902
+  workspace_id: 2
+  segment_id: 60002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

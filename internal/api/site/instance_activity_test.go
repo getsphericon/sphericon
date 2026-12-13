@@ -392,7 +392,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 
 	const fieldAction = "contact.field_changed"
 	before := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, fieldAction)
-	// test writes: the Contact update over the external API is the step of the scenario that leaves ordinary events to erase
+	// test writes: the Contact update puts an ordinary contact.field_changed Event on the Internal Contact this very sign-up projects; no fixture row can name a Contact the test itself creates, and the erasure of that Event with the User is what is asserted
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 
 		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),

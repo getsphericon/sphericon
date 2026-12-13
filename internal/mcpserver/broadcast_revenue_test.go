@@ -31,14 +31,23 @@ func TestAnAgentReadsABroadcastsRevenuePerRecipientWithItsBasis(t *testing.T) {
 	assert.NotNil(t, perRecipient["creditClosesAt"])
 }
 
-// Over MCP too, a text whose tracking Pennant's default withdrew after its Order counts on neither
+// Over MCP too, a text whose tracking Pennant's default withdraws after its Order counts on neither
 // side of the figure, while the revenue keeps the Order (ADR 0120): Ada and Dot granted tracking, Bea
 // did not.
 func TestAnAgentReadsAWithdrawnTextOutOfABroadcastsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantTwoOrdersID)}
+	beforeRes := call(t, s, "broadcasts_report", args)
+	require.False(t, beforeRes.IsError, beforeRes.Text)
+	before := object(t, decode(t, beforeRes.Text), "revenuePerRecipient")
+	require.Equal(t, map[string]any{"reportingCurrency": "USD", "amount": float64(5000), "trackedMessages": float64(4), "value": float64(1250)},
+		lo.OmitByKeys(before, []string{"creditClosesAt"}), "all four texts are tracked before the withdrawal")
 
-	res := call(t, s, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastPennantTwoOrdersWithdrawnID)})
+	// test writes: the default turned off is the withdrawal under test: the credited text leaves the report's figure
+	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
+
+	res := call(t, s, "broadcasts_report", args)
 
 	require.False(t, res.IsError, res.Text)
 	report := decode(t, res.Text)

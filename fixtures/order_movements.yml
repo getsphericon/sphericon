@@ -417,46 +417,6 @@
   created_at: '{{hoursAgo 4}}'
   updated_at: '{{hoursAgo 4}}'
 
-# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
-- id: 1000200
-  order_id: 1000200
-  currency: 'USD'
-  kind: 'completed'
-  amount: 3000
-  occurred_at: '{{hoursAgo 4}}'
-  workspace_id: 996000
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-- id: 1000201
-  order_id: 1000201
-  currency: 'USD'
-  kind: 'completed'
-  amount: 2000
-  occurred_at: '{{hoursAgo 4}}'
-  workspace_id: 996000
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300
-  order_id: 1000300
-  currency: 'USD'
-  kind: 'completed'
-  amount: 3000
-  occurred_at: '{{hoursAgo 4}}'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-- id: 1000301
-  order_id: 1000301
-  currency: 'USD'
-  kind: 'completed'
-  amount: 2000
-  occurred_at: '{{hoursAgo 4}}'
-  workspace_id: 996100
-  created_at: '{{hoursAgo 4}}'
-  updated_at: '{{hoursAgo 4}}'
-
 # ReaderMail: a sent email Broadcast whose one message to the reader was opened and clicked, and an Order credited through the click, as they stand before the reader refuses tracking (internal/api/tracking/engagement_withdrawal_test.go).
 - id: 1000400
   order_id: 1000400

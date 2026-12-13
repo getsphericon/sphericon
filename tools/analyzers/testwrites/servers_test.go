@@ -28,6 +28,26 @@ func TestEachServerImportsTheClientItServes(t *testing.T) {
 	}
 }
 
+// TestEveryGeneratedClientHasAServerOrIsOutside keeps the analyzer from treating a generated client as
+// an API without saying who serves it: each package under gen/ is either in Servers, with the handler
+// that serves it, or in Outside, with the service that does and is not this repository's, never both.
+func TestEveryGeneratedClientHasAServerOrIsOutside(t *testing.T) {
+	root := filepath.Join("..", "..", "..")
+	dirs, err := filepath.Glob(filepath.Join(root, "gen", "*", "*.go"))
+	require.NoError(t, err)
+	require.NotEmpty(t, dirs)
+	for _, file := range dirs {
+		client := "gen/" + filepath.Base(filepath.Dir(file))
+		_, served := testwrites.Servers[client]
+		_, outside := testwrites.Outside[client]
+		assert.NotEqual(t, served, outside, "%s must be in exactly one of Servers (the handler that serves it) and Outside (a server outside this repository)", client)
+	}
+	for client := range testwrites.Outside {
+		assert.NotContains(t, testwrites.Servers, client)
+		assert.DirExists(t, filepath.Join(root, client))
+	}
+}
+
 // importsOf is the import paths of the Go files, tests aside, in the directory.
 func importsOf(t *testing.T, dir string) []string {
 	t.Helper()

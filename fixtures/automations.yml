@@ -2714,14 +2714,6 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300 # fixture: AutomationCartwheelCartTwoOrdersWithdrawn
-  revision: 1
-  name: 'Cartwheel cart, two orders, withdrawn'
-  activity_state: 'active'
-  workspace_id: 996100
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # Copies of Jobs greeting and Jobs single email with a trigger of their own, for the Enrollments of automation_runs.yml that
 # internal/jobs tests step.
 - id: 1010000 # fixture: AutomationJobsGreetingSteps
@@ -2778,3 +2770,12 @@
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# AutomationJobsHttpWait: an HTTP call to the Quahog hook host (http://hooks.quahog.test/notify, which the HTTP-step tests of internal/jobs
+# route to their receiver) and a wait after it, so the Enrollment stays active once the call moves it on (internal/jobs/automation_fence_test.go).
+- id: 1030000 # fixture: AutomationJobsHttpWait
+  revision: 1
+  name: Jobs HTTP then wait
+  activity_state: active
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

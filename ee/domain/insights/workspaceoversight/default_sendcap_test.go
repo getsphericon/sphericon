@@ -14,7 +14,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -92,9 +91,8 @@ func TestANewWorkspaceStartsWithTheDefaultSendCapAndKeepsItWhenTheDefaultChanges
 }
 
 func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
-	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }))
-	core, ee := h.consoles(t)
-	h.setDefaultSendCap(t, core, 750)
+	h := newHarness(t, testhelper.WithConfig(func(c *config.Config) { c.RequireEmailVerification = false }), testhelper.WithDefaultSendCap(750))
+	_, ee := h.consoles(t)
 
 	// test writes: the sign-up is the operation under test: the first Workspace it creates takes the default Send cap
 	_, err := h.env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
@@ -118,10 +116,7 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 // A self-hosted Instance has no Send caps: a default stored in its database (say, from a restored
 // dump) is not copied onto a new Workspace.
 func TestASelfHostedInstanceGivesANewWorkspaceNoSendCap(t *testing.T) {
-	h := newHarness(t, testhelper.WithMode(config.ModeSelfHosted))
-	// test writes: the stored default in a self-hosted Instance is the state the test checks a new Workspace ignores
-	_, err := suspension.NewDefaultSendCap(h.env.DB, true).SetIn(t.Context(), h.env.DB, new(500))
-	require.NoError(t, err)
+	h := newHarness(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithDefaultSendCap(500))
 
 	id := h.createWorkspace(t, "Self-hosted")
 

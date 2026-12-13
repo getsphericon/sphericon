@@ -271,10 +271,6 @@ const (
 	AutomationCartwheelCartTwoOrdersName = "Cartwheel cart, two orders"
 	// AutomationCartwheelCartTwoOrdersVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartTwoOrdersVersionID = 996103
-	// AutomationCartwheelCartTwoOrdersWithdrawnID is from fixtures/automations.
-	AutomationCartwheelCartTwoOrdersWithdrawnID = 1000300
-	// AutomationCartwheelCartTwoOrdersWithdrawnName is from fixtures/automations.
-	AutomationCartwheelCartTwoOrdersWithdrawnName = "Cartwheel cart, two orders, withdrawn"
 	// AutomationCartwheelCartUntrackedID is from fixtures/automations.
 	AutomationCartwheelCartUntrackedID = 996102
 	// AutomationCartwheelCartUntrackedName is from fixtures/automations.
@@ -1031,6 +1027,12 @@ const (
 	AutomationJobsGreetingStepsVersionID = 1010000
 	// AutomationJobsGreetingVersionID is from fixtures/automation_versions.
 	AutomationJobsGreetingVersionID = 5560
+	// AutomationJobsHttpWaitID is from fixtures/automations.
+	AutomationJobsHttpWaitID = 1030000
+	// AutomationJobsHttpWaitName is from fixtures/automations.
+	AutomationJobsHttpWaitName = "Jobs HTTP then wait"
+	// AutomationJobsHttpWaitVersionID is from fixtures/automation_versions.
+	AutomationJobsHttpWaitVersionID = 1030000
 	// AutomationJobsSMSBetweenEmailsID is from fixtures/automations.
 	AutomationJobsSMSBetweenEmailsID = 7520
 	// AutomationJobsSMSBetweenEmailsName is from fixtures/automations.
@@ -3401,6 +3403,12 @@ const (
 	BroadcastGlobexOnInboxName = "Globex on its inbox"
 	// BroadcastGlobexOnInboxSubject is from fixtures/broadcasts.
 	BroadcastGlobexOnInboxSubject = "Globex on its inbox"
+	// BroadcastGlobexReaderLinkID is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkID = 1030001
+	// BroadcastGlobexReaderLinkName is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkName = "Globex reader link"
+	// BroadcastGlobexReaderLinkSubject is from fixtures/broadcasts.
+	BroadcastGlobexReaderLinkSubject = "Globex reader link"
 	// BroadcastGlobexRecentSendsID is from fixtures/broadcasts.
 	BroadcastGlobexRecentSendsID = 7344
 	// BroadcastGlobexRecentSendsName is from fixtures/broadcasts.
@@ -3811,10 +3819,6 @@ const (
 	BroadcastPennantTwoOrdersID = 996004
 	// BroadcastPennantTwoOrdersName is from fixtures/broadcasts.
 	BroadcastPennantTwoOrdersName = "Pennant offer, two orders"
-	// BroadcastPennantTwoOrdersWithdrawnID is from fixtures/broadcasts.
-	BroadcastPennantTwoOrdersWithdrawnID = 1000200
-	// BroadcastPennantTwoOrdersWithdrawnName is from fixtures/broadcasts.
-	BroadcastPennantTwoOrdersWithdrawnName = "Pennant offer, two orders, withdrawn"
 	// BroadcastPennantUntrackedID is from fixtures/broadcasts.
 	BroadcastPennantUntrackedID = 996003
 	// BroadcastPennantUntrackedName is from fixtures/broadcasts.
@@ -3979,6 +3983,12 @@ const (
 	BroadcastReviewNewsName = "Review hosts news"
 	// BroadcastReviewNewsSubject is from fixtures/broadcasts.
 	BroadcastReviewNewsSubject = "A summer treat is coming 🌞"
+	// BroadcastReviewScheduleAgainID is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainID = 1030000
+	// BroadcastReviewScheduleAgainName is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainName = "Review hosts schedule again"
+	// BroadcastReviewScheduleAgainSubject is from fixtures/broadcasts.
+	BroadcastReviewScheduleAgainSubject = "A summer treat is coming 🌞"
 	// BroadcastReviewScheduleID is from fixtures/broadcasts.
 	BroadcastReviewScheduleID = 947963
 	// BroadcastReviewScheduleName is from fixtures/broadcasts.
@@ -8237,12 +8247,6 @@ const (
 	FrozenAuditEntryAction = "membership.update"
 	// FrozenAuditEntryID is from fixtures/audit_entries.
 	FrozenAuditEntryID = 902000
-	// FrozenByDetectorCollectKey is from fixtures/workspaces.
-	FrozenByDetectorCollectKey = "omck_test_frozenbydetector_collect_key"
-	// FrozenByDetectorID is from fixtures/workspaces.
-	FrozenByDetectorID = 1010001
-	// FrozenByDetectorName is from fixtures/workspaces.
-	FrozenByDetectorName = "Frozen by detector"
 	// FrozenCollectKey is from fixtures/workspaces.
 	FrozenCollectKey = "omck_test_frozen_collect_key"
 	// FrozenDoomedCollectKey is from fixtures/workspaces.
@@ -11891,6 +11895,10 @@ const (
 	OutboundMessageBystanderDestination = "ben@initech.test"
 	// OutboundMessageBystanderID is from fixtures/outbound_messages.
 	OutboundMessageBystanderID = 302
+	// OutboundMessageCartwheelAdaCartDestination is from fixtures/outbound_messages.
+	OutboundMessageCartwheelAdaCartDestination = "+16175559700"
+	// OutboundMessageCartwheelAdaCartID is from fixtures/outbound_messages.
+	OutboundMessageCartwheelAdaCartID = 996100
 	// OutboundMessageCeilingAliceSkippedDestination is from fixtures/outbound_messages.
 	OutboundMessageCeilingAliceSkippedDestination = "alice@capped.example.com"
 	// OutboundMessageCeilingAliceSkippedID is from fixtures/outbound_messages.
@@ -12061,6 +12069,10 @@ const (
 	OutboundMessagePatientSkippedDestination = "contact@patient.example.com"
 	// OutboundMessagePatientSkippedID is from fixtures/outbound_messages.
 	OutboundMessagePatientSkippedID = 903401
+	// OutboundMessagePennantAdaOfferDestination is from fixtures/outbound_messages.
+	OutboundMessagePennantAdaOfferDestination = "+16175559600"
+	// OutboundMessagePennantAdaOfferID is from fixtures/outbound_messages.
+	OutboundMessagePennantAdaOfferID = 996000
 	// OutboundMessagePostmarkAliceDestination is from fixtures/outbound_messages.
 	OutboundMessagePostmarkAliceDestination = "alice@example.com"
 	// OutboundMessagePostmarkAliceID is from fixtures/outbound_messages.
@@ -15337,12 +15349,6 @@ const (
 	TemplateControlledWithVariablesName = "Order receipt"
 	// TemplateControlledWithVariablesSubject is from fixtures/email_templates.
 	TemplateControlledWithVariablesSubject = "{{`Hello {{ name }}`}}"
-	// TemplateFrozenByDetectorID is from fixtures/email_templates.
-	TemplateFrozenByDetectorID = 1010001
-	// TemplateFrozenByDetectorName is from fixtures/email_templates.
-	TemplateFrozenByDetectorName = "Frozen notice"
-	// TemplateFrozenByDetectorSubject is from fixtures/email_templates.
-	TemplateFrozenByDetectorSubject = "Frozen notice"
 	// TemplateFrozenReceiptID is from fixtures/email_templates.
 	TemplateFrozenReceiptID = 902000
 	// TemplateFrozenReceiptName is from fixtures/email_templates.

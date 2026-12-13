@@ -3900,55 +3900,6 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300
-  automation_id: 1000300
-  version_id: 1000300
-  contact_id: 996100
-  ordinal: 1
-  workspace_id: 996100
-  progress_state: 'completed'
-  current_step_id: '000f3307-a000-4000-8000-000000000001'
-  began_at: '{{hoursAgo 6}}'
-  ended_at: '{{hoursAgo 6}}'
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000301
-  automation_id: 1000300
-  version_id: 1000300
-  contact_id: 996101
-  ordinal: 1
-  workspace_id: 996100
-  progress_state: 'completed'
-  current_step_id: '000f3307-a000-4000-8000-000000000001'
-  began_at: '{{hoursAgo 6}}'
-  ended_at: '{{hoursAgo 6}}'
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000302
-  automation_id: 1000300
-  version_id: 1000300
-  contact_id: 996102
-  ordinal: 1
-  workspace_id: 996100
-  progress_state: 'completed'
-  current_step_id: '000f3307-a000-4000-8000-000000000001'
-  began_at: '{{hoursAgo 6}}'
-  ended_at: '{{hoursAgo 6}}'
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000303
-  automation_id: 1000300
-  version_id: 1000300
-  contact_id: 996103
-  ordinal: 1
-  workspace_id: 996100
-  progress_state: 'completed'
-  current_step_id: '000f3307-a000-4000-8000-000000000001'
-  began_at: '{{hoursAgo 6}}'
-  ended_at: '{{hoursAgo 6}}'
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
 # Enrollments of the job tests (internal/jobs) not yet stepped: Alice in the greeting copy, Bob in the single email copy, Alice in
 # the Automation that ends early, Leo (opted out of the Welcome series) in the Welcome series.
 - id: 1010000 # fixture: AutomationRunJobsGreetingStepsAlice

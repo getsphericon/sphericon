@@ -20,10 +20,6 @@ import (
 // it, as the Event resource shows them; a Broadcast's text names the Broadcast and neither of the
 // others.
 
-// cartwheelCartStep is the Step of the cart Automation's version that texted Ada
-// (fixtures/outbound_messages.yml, the text 996100 of AutomationCartwheelCart).
-const cartwheelCartStep = "000f3304-a000-4000-8000-000000000001"
-
 // followTextOf follows the one tracked link of the fixture text with the id, as its reader did, so the
 // click is recorded now.
 func followTextOf(t *testing.T, env *testhelper.TestEnv, messageID int64) {
@@ -58,8 +54,8 @@ func isClickOfText(properties siteapi.JsonObject, messageID int64) bool {
 // The fixture texts nobody followed yet (fixtures/outbound_messages.yml): Ada's text of the Cartwheel
 // cart Automation and of the Pennant offer.
 const (
-	cartwheelAdaCartText = 996100
-	pennantAdaOfferText  = 996000
+	cartwheelAdaCartText = fixtures.OutboundMessageCartwheelAdaCartID
+	pennantAdaOfferText  = fixtures.OutboundMessagePennantAdaOfferID
 )
 
 // quoted is a property's value as JSON text.
@@ -94,7 +90,8 @@ func TestAClickOfAnAutomationTextNamesItsVersionAndStep(t *testing.T) {
 
 	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationCartwheelCartID, 10), string(listed[systemevent.AutomationIDProperty]))
 	assert.JSONEq(t, `1`, string(listed[systemevent.AutomationVersionProperty]), "the version by its number")
-	assert.JSONEq(t, quoted(cartwheelCartStep), string(listed[systemevent.AutomationStepIDProperty]))
+	step := testhelper.LatestSteps(t.Context(), t, env.Unscoped, fixtures.AutomationCartwheelCartID).Steps[0].ID
+	assert.JSONEq(t, quoted(step.String()), string(listed[systemevent.AutomationStepIDProperty]), "the Step that texted Ada, the cart Automation's only one")
 	assert.Equal(t, listed, exported, "the export shows the Event as the list does")
 }
 

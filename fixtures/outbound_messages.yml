@@ -7186,7 +7186,7 @@
   updated_at: '{{daysAgo 40}}'
 # Pennant and PennantBare: the revenue of SMS Broadcasts already sent, read by the revenue per recipient tests of
 # (the rows of the Broadcasts below Pennant's Broadcasts in broadcasts.yml)
-- id: 996000
+- id: 996000 # fixture: OutboundMessagePennantAdaOffer
   kind: 'broadcast'
   idempotency_key: 'broadcast:996000'
   channel: 'sms'
@@ -7675,7 +7675,7 @@
 # Cartwheel and CartwheelBare: the cart Automations whose texts were sent, followed and ordered from, as their tests read them
 # (the cart Automations of workspaces.yml's Cartwheel entry; texts 6 hours before the fixtures load, a click 5 hours before, an Order 4
 # hours before, unless said otherwise).
-- id: 996100
+- id: 996100 # fixture: OutboundMessageCartwheelAdaCart
   kind: 'automation'
   idempotency_key: 'automation:996100:000f3304-a000-4000-8000-000000000001'
   channel: 'sms'
@@ -8614,190 +8614,6 @@
   broadcast_recipient_id: 996213
   contact_id: 996204
   workspace_id: 996200
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-
-# PennantWithdrawn: BroadcastPennantTwoOrders as it stands once Pennant's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP broadcast report tests).
-- id: 1000200
-  kind: 'broadcast'
-  idempotency_key: 'broadcast:1000200'
-  channel: 'sms'
-  destination: '+16175559600'
-  sending_source: 'broadcasts'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000200'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  clicked_at: '{{hoursAgo 5}}'
-  broadcast_id: 1000200
-  integration_id: 996000
-  broadcast_recipient_id: 1000200
-  contact_id: 996000
-  workspace_id: 996000
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 5}}'
-- id: 1000201
-  kind: 'broadcast'
-  idempotency_key: 'broadcast:1000201'
-  channel: 'sms'
-  destination: '+16175559601'
-  sending_source: 'broadcasts'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000201'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  tracking_withdrawn_at: '{{hoursAgo 2}}'
-  clicked_at: '{{hoursAgo 5}}'
-  broadcast_id: 1000200
-  integration_id: 996000
-  broadcast_recipient_id: 1000201
-  contact_id: 996001
-  workspace_id: 996000
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 5}}'
-- id: 1000202
-  kind: 'broadcast'
-  idempotency_key: 'broadcast:1000202'
-  channel: 'sms'
-  destination: '+16175559602'
-  sending_source: 'broadcasts'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000202'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  tracking_withdrawn_at: '{{hoursAgo 2}}'
-  broadcast_id: 1000200
-  integration_id: 996000
-  broadcast_recipient_id: 1000202
-  contact_id: 996002
-  workspace_id: 996000
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000203
-  kind: 'broadcast'
-  idempotency_key: 'broadcast:1000203'
-  channel: 'sms'
-  destination: '+16175559603'
-  sending_source: 'broadcasts'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000203'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  broadcast_id: 1000200
-  integration_id: 996000
-  broadcast_recipient_id: 1000203
-  contact_id: 996003
-  workspace_id: 996000
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-
-# CartwheelWithdrawn: AutomationCartwheelCartTwoOrders as it stands once Cartwheel's default turned to dont_track (ADR 0120): the texts of the Destinations without a grant (Bea, Cyd) carry their withdrawal and the credit of Bea's Order is marked withdrawn; the Events stay (the external API and MCP automation report tests).
-- id: 1000300
-  kind: 'automation'
-  idempotency_key: 'automation:1000300:000f3307-a000-4000-8000-000000000001'
-  channel: 'sms'
-  destination: '+16175559700'
-  sending_source: 'automation'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000300'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  clicked_at: '{{hoursAgo 5}}'
-  automation_version_number: 1
-  automation_step_id: '000f3307-a000-4000-8000-000000000001'
-  automation_id: 1000300
-  automation_version_id: 1000300
-  integration_id: 996100
-  automation_run_id: 1000300
-  contact_id: 996100
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000301
-  kind: 'automation'
-  idempotency_key: 'automation:1000301:000f3307-a000-4000-8000-000000000001'
-  channel: 'sms'
-  destination: '+16175559701'
-  sending_source: 'automation'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000301'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  tracking_withdrawn_at: '{{hoursAgo 2}}'
-  clicked_at: '{{hoursAgo 5}}'
-  automation_version_number: 1
-  automation_step_id: '000f3307-a000-4000-8000-000000000001'
-  automation_id: 1000300
-  automation_version_id: 1000300
-  integration_id: 996100
-  automation_run_id: 1000301
-  contact_id: 996101
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000302
-  kind: 'automation'
-  idempotency_key: 'automation:1000302:000f3307-a000-4000-8000-000000000001'
-  channel: 'sms'
-  destination: '+16175559702'
-  sending_source: 'automation'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000302'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  tracking_withdrawn_at: '{{hoursAgo 2}}'
-  automation_version_number: 1
-  automation_step_id: '000f3307-a000-4000-8000-000000000001'
-  automation_id: 1000300
-  automation_version_id: 1000300
-  integration_id: 996100
-  automation_run_id: 1000302
-  contact_id: 996102
-  workspace_id: 996100
-  created_at: '{{hoursAgo 6}}'
-  updated_at: '{{hoursAgo 6}}'
-- id: 1000303
-  kind: 'automation'
-  idempotency_key: 'automation:1000303:000f3307-a000-4000-8000-000000000001'
-  channel: 'sms'
-  destination: '+16175559703'
-  sending_source: 'automation'
-  delivery_state: 'sent'
-  provider_message_id: 'SMfixture1000303'
-  window_zones: 'one_zone'
-  claimed_at: '{{hoursAgo 6}}'
-  sent_at: '{{hoursAgo 6}}'
-  tracked: true
-  tracking_decided_at: '{{hoursAgo 6}}'
-  automation_version_number: 1
-  automation_step_id: '000f3307-a000-4000-8000-000000000001'
-  automation_id: 1000300
-  automation_version_id: 1000300
-  integration_id: 996100
-  automation_run_id: 1000303
-  contact_id: 996103
-  workspace_id: 996100
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
 

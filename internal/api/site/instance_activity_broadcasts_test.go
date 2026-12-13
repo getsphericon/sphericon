@@ -11,7 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -125,4 +127,12 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 	assertBroadcastActivity(t, started, id, currentAt)
 	assert.Empty(t, started.SubjectId)
 	assert.True(t, started.ContactId.IsNull())
+}
+
+// unschedule clears the schedule of the Acme Broadcast id, as a person withdraws it.
+func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
+	t.Helper()
+	// test writes: the withdrawal of the schedule is the operation under test: its start must record no Instance activity
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	require.NoError(t, err)
 }

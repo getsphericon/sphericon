@@ -223,6 +223,9 @@ func TestStaffActivityDestinationRequiresLiveWorkspace(t *testing.T) {
 	c := h.console(t)
 	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{WorkspaceId: testhelper.EID[staffapi.EntityId](999999)})
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
+	assertActivityDestination(t, c, fixtures.ActivityDestinationID)
+	log := activityAudit(t, c)
+	assert.Empty(t, log, "the refused selection left the live selection as it was, and recorded nothing")
 }
 
 func TestActivityDestinationRequiresStaff(t *testing.T) {

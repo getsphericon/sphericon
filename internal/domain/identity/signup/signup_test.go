@@ -115,6 +115,12 @@ func signUpClosed(env *testhelper.TestEnv) option {
 	return func(cfg *signup.SignUpConfig) { cfg.Switch = signupswitch.New(env.DB, false) }
 }
 
+// signUpOpen runs the rig on an Instance whose sign-up is open: a Mode that opens it by default, which
+// no Staff member has changed, so the test reads an open switch and writes none.
+func signUpOpen(env *testhelper.TestEnv) option {
+	return func(cfg *signup.SignUpConfig) { cfg.Switch = signupswitch.New(env.DB, true) }
+}
+
 // build is the Sign-up over env, with a mail budget of budget per address.
 func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) rig {
 	t.Helper()
