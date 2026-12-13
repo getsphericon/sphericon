@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2606]
 terms: [Unconfirmed]
 ---
 

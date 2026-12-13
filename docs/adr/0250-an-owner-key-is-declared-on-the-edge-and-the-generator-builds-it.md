@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2609]
 ---
 
 # An owner key is declared on the edge, and the generator builds it

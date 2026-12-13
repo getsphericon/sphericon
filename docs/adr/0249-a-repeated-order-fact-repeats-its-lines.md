@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2610]
 ---
 
 # A repeated Order fact repeats its lines
