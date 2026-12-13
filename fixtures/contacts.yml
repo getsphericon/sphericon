@@ -5553,3 +5553,207 @@
   workspace_id: 998000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 998060 # fixture: MassiveAnnRefusedAnn
+  source: manual
+  revision: 1
+  email: ann@massiveannrefused.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998061 # fixture: MassiveAnnRefusedBob
+  source: manual
+  revision: 1
+  email: bob@massiveannrefused.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998062 # fixture: MassiveAnnRefusedCara
+  source: manual
+  revision: 1
+  email: cara@massiveannrefused.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998070 # fixture: MassiveRefusedAnn
+  source: manual
+  revision: 1
+  email: ann@massiverefused.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998071 # fixture: MassiveRefusedBob
+  source: manual
+  revision: 1
+  email: bob@massiverefused.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998072 # fixture: MassiveRefusedCara
+  source: manual
+  revision: 1
+  email: cara@massiverefused.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998080 # fixture: MassiveCaraGrantedAnn
+  source: manual
+  revision: 1
+  email: ann@massivecaragranted.test
+  first_name: Ann
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998081 # fixture: MassiveCaraGrantedBob
+  source: manual
+  revision: 1
+  email: bob@massivecaragranted.test
+  first_name: Bob
+  custom_fields: '{"plan":"free"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998082 # fixture: MassiveCaraGrantedCara
+  source: manual
+  revision: 1
+  email: cara@massivecaragranted.test
+  first_name: Cara
+  custom_fields: '{"plan":"pro"}'
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998090 # fixture: KrustyRefusedKim
+  source: manual
+  revision: 1
+  phone: '+13125557720'
+  first_name: Kim
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998091 # fixture: KrustyRefusedCora
+  source: manual
+  revision: 1
+  phone: '+13125557721'
+  first_name: Cora
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998200 # fixture: ContactTgOneOfTwoTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998201 # fixture: ContactTgOneOfTwoOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210 # fixture: ContactTgBothGrantedTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998211 # fixture: ContactTgBothGrantedOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220 # fixture: ContactTgOneDeniedTara
+  source: manual
+  revision: 1
+  first_name: Tara
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998221 # fixture: ContactTgOneDeniedOtis
+  source: manual
+  revision: 1
+  first_name: Otis
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998120 # fixture: TrackSplitAlice
+  source: manual
+  revision: 1
+  email: alice@tracksplit.test
+  first_name: Alice
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998121 # fixture: TrackSplitBob
+  source: manual
+  revision: 1
+  email: bob@tracksplit.test
+  first_name: Bob
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998122 # fixture: TrackSplitLiam
+  source: manual
+  revision: 1
+  email: liam@tracksplit.test
+  first_name: Liam
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998123 # fixture: TrackSplitNoEmail
+  source: manual
+  revision: 1
+  first_name: Jobs
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998130 # fixture: TrackSmsTexter
+  source: manual
+  revision: 1
+  email: texter@tracksms.test
+  phone: '+14155550810'
+  first_name: Tess
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998131 # fixture: TrackSmsOther
+  source: manual
+  revision: 1
+  email: sam@tracksms.test
+  phone: '+14155550811'
+  first_name: Sam
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998230 # fixture: TgVisitorLiam
+  source: manual
+  revision: 1
+  email: liam@tgvisitor.test
+  first_name: Liam
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998231 # fixture: TgVisitorEmma
+  source: manual
+  revision: 1
+  email: emma@tgvisitor.test
+  first_name: Emma
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

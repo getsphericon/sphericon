@@ -3858,3 +3858,15 @@
   progress_state: completed
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+# QuahogHookExited: Quinn's Enrollment, exited on the HTTP step before its job ran.
+- id: 998300 # fixture: AutomationRunQuahogHookExited
+  automation_id: 998300
+  version_id: 998300
+  contact_id: 7650
+  ordinal: 1
+  workspace_id: 92
+  progress_state: exited
+  current_step_id: '01900000-0000-0000-0000-000000000001'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

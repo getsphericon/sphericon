@@ -3203,3 +3203,63 @@
   workspace_id: 998040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TgOneOfTwo: its Telegram bot, which the fake Bot API does not know.
+- id: 998200 # fixture: IntegrationTgOneOfTwo
+  revision: 1
+  ingest_key: omik_test_integrationtgoneoftwo
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000000\",\"bot_id\":998200,\"username\":\"tgoneoftwo_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgoneoftwo-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgBothGranted: its Telegram bot, which the fake Bot API does not know.
+- id: 998210 # fixture: IntegrationTgBothGranted
+  revision: 1
+  ingest_key: omik_test_integrationtgbothgranted
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000000000\",\"bot_id\":998210,\"username\":\"tgbothgranted_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgbothgranted-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneDenied: its Telegram bot, which the fake Bot API does not know.
+- id: 998220 # fixture: IntegrationTgOneDenied
+  revision: 1
+  ingest_key: omik_test_integrationtgonedenied
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied00000000000000\",\"bot_id\":998220,\"username\":\"tgonedenied_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgonedenied-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor: its Telegram bot, which the fake Bot API does not know.
+- id: 998230 # fixture: IntegrationTgVisitor
+  revision: 1
+  ingest_key: omik_test_integrationtgvisitor
+  name: Bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor0000000000000\",\"bot_id\":998230,\"username\":\"tgvisitor_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgvisitor-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

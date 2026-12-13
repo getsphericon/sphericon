@@ -1140,3 +1140,53 @@
   workspace_id: 998050
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# MassiveAnnRefused.
+- id: 998060
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveRefused.
+- id: 998070
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveCaraGranted.
+- id: 998080
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# KrustyRefused.
+- id: 998090
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneOfTwo.
+- id: 998200
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgBothGranted.
+- id: 998210
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneDenied.
+- id: 998220
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSplit.
+- id: 998120
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSms.
+- id: 998130
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor.
+- id: 998230
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

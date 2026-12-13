@@ -188,3 +188,123 @@
   workspace_id: 996100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 998060
+  channel: email
+  destination: 'ann@massiveannrefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998060
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998070
+  channel: email
+  destination: 'ann@massiverefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998071
+  channel: email
+  destination: 'bob@massiverefused.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998070
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998080
+  channel: email
+  destination: 'cara@massivecaragranted.test'
+  state: granted
+  provenance: manual
+  workspace_id: 998080
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998090
+  channel: sms
+  destination: '+13125557720'
+  state: denied
+  provenance: manual
+  workspace_id: 998090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998200
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998211
+  channel: telegram
+  destination: '77002'
+  state: granted
+  provenance: manual
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220
+  channel: telegram
+  destination: '77001'
+  state: granted
+  provenance: manual
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998221
+  channel: telegram
+  destination: '77002'
+  state: denied
+  provenance: manual
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998120
+  channel: email
+  destination: 'alice@tracksplit.test'
+  state: denied
+  provenance: manual
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998121
+  channel: email
+  destination: 'bob@tracksplit.test'
+  state: granted
+  provenance: manual
+  workspace_id: 998120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998130
+  channel: sms
+  destination: '+14155550810'
+  state: denied
+  provenance: manual
+  workspace_id: 998130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998230
+  channel: telegram
+  destination: '70002'
+  state: denied
+  provenance: manual
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998231
+  channel: telegram
+  destination: '70001'
+  state: denied
+  provenance: manual
+  workspace_id: 998230
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

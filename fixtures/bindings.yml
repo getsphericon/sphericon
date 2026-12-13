@@ -785,3 +785,114 @@
   workspace_id: 996200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 998200
+  integration_id: 998200
+  channel: telegram
+  destination: '77001'
+  chat_id: '77001'
+  contact_id: 998200
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998201
+  integration_id: 998200
+  channel: telegram
+  destination: '77002'
+  chat_id: '77002'
+  contact_id: 998200
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998202
+  integration_id: 998200
+  channel: telegram
+  destination: '77003'
+  chat_id: '77003'
+  contact_id: 998201
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998210
+  integration_id: 998210
+  channel: telegram
+  destination: '77001'
+  chat_id: '77001'
+  contact_id: 998210
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998211
+  integration_id: 998210
+  channel: telegram
+  destination: '77002'
+  chat_id: '77002'
+  contact_id: 998210
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998212
+  integration_id: 998210
+  channel: telegram
+  destination: '77003'
+  chat_id: '77003'
+  contact_id: 998211
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998210
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998220
+  integration_id: 998220
+  channel: telegram
+  destination: '77001'
+  chat_id: '77001'
+  contact_id: 998220
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998221
+  integration_id: 998220
+  channel: telegram
+  destination: '77002'
+  chat_id: '77002'
+  contact_id: 998220
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 998222
+  integration_id: 998220
+  channel: telegram
+  destination: '77003'
+  chat_id: '77003'
+  contact_id: 998221
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 998220
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor: Liam's own chat, and a chat started from Emma's phone, which reaches no Contact.
+- id: 998230 # fixture: BindingTgVisitorLiam
+  integration_id: 998230
+  channel: telegram
+  destination: '70001'
+  chat_id: '70001'
+  contact_id: 998230
+  bound_at: '{{daysAgo 5}}'
+  workspace_id: 998230
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 998231 # fixture: BindingTgVisitorEmma
+  integration_id: 998230
+  channel: telegram
+  destination: '70002'
+  chat_id: '70002'
+  visitor_id: 998230
+  bound_at: '{{daysAgo 3}}'
+  workspace_id: 998230
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

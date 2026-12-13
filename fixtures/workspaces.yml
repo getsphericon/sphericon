@@ -3415,3 +3415,123 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# MassiveAnnRefused: Massive's three Contacts and their Events, with Ann's address refused tracking (condition unknown_engagement_test, branch_test).
+- id: 998060 # fixture: MassiveAnnRefused
+  revision: 1
+  name: MassiveAnnRefused
+  collect_key: omck_test_massiveannrefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveRefused: Massive's three Contacts and their Events, with Ann's and Bob's addresses refused tracking (condition unknown_engagement_test).
+- id: 998070 # fixture: MassiveRefused
+  revision: 1
+  name: MassiveRefused
+  collect_key: omck_test_massiverefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# MassiveCaraGranted: Massive's three Contacts and their Events, with Cara's address granted tracking (condition unknown_engagement_test).
+- id: 998080 # fixture: MassiveCaraGranted
+  revision: 1
+  name: MassiveCaraGranted
+  collect_key: omck_test_massivecaragranted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# KrustyRefused: Krusty's two texters, with Kim's phone refused tracking (condition unknown_engagement_test).
+- id: 998090 # fixture: KrustyRefused
+  revision: 1
+  name: KrustyRefused
+  collect_key: omck_test_krustyrefused_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneOfTwo: Duff's two Telegram chats of Tara and the one of Otis, with Tara's first chat granted tracking (condition tracking_test).
+- id: 998200 # fixture: TgOneOfTwo
+  revision: 1
+  name: TgOneOfTwo
+  collect_key: omck_test_tgoneoftwo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgBothGranted: Duff's Telegram chats, with both of Tara's granted tracking (condition tracking_test).
+- id: 998210 # fixture: TgBothGranted
+  revision: 1
+  name: TgBothGranted
+  collect_key: omck_test_tgbothgranted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgOneDenied: Duff's Telegram chats, with Tara's first granted and her second denied tracking (condition tracking_test, unknown_engagement_test).
+- id: 998220 # fixture: TgOneDenied
+  revision: 1
+  name: TgOneDenied
+  collect_key: omck_test_tgonedenied_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSplit: four Contacts on the email consent condition: Alice's address refused tracking, Bob's granted, Liam's with nothing recorded and a Contact with no email (condition tracking_test).
+- id: 998120 # fixture: TrackSplit
+  revision: 1
+  name: TrackSplit
+  collect_key: omck_test_tracksplit_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TrackSms: two Contacts on the SMS consent condition: Tess, whose phone refused tracking, and Sam with a phone of its own (condition tracking_test).
+- id: 998130 # fixture: TrackSms
+  revision: 1
+  name: TrackSms
+  collect_key: omck_test_tracksms_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TgVisitor: Liam's own Telegram chat and a chat of Emma's Visitor, both refused tracking: the Visitor's chat reaches no Contact (condition tracking_test).
+- id: 998230 # fixture: TgVisitor
+  revision: 1
+  name: TgVisitor
+  collect_key: omck_test_tgvisitor_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

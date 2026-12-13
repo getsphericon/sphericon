@@ -8242,3 +8242,198 @@
   occurred_at: '{{hoursAgo 5}}'
   created_at: '{{hoursAgo 5}}'
   updated_at: '{{hoursAgo 5}}'
+# MassiveAnnRefused: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998400
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998401
+  contact_id: 998060
+  action: purchase
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998402
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998403
+  contact_id: 998060
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998404
+  contact_id: 998061
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998405
+  contact_id: 998061
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998406
+  contact_id: 998061
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998407
+  contact_id: 998062
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998408
+  contact_id: 998062
+  action: email.opened
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998410
+  visitor_id: anon-massiveannrefused
+  action: page_view
+  workspace_id: 998060
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# MassiveRefused: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998420
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998421
+  contact_id: 998070
+  action: purchase
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998422
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998423
+  contact_id: 998070
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998424
+  contact_id: 998071
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998425
+  contact_id: 998071
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998426
+  contact_id: 998071
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998427
+  contact_id: 998072
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998428
+  contact_id: 998072
+  action: email.opened
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998430
+  visitor_id: anon-massiverefused
+  action: page_view
+  workspace_id: 998070
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# MassiveCaraGranted: Massive's Events (the tests of internal/domain/contacts/condition).
+- id: 998440
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998441
+  contact_id: 998080
+  action: purchase
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 998442
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998443
+  contact_id: 998080
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 998444
+  contact_id: 998081
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998445
+  contact_id: 998081
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998446
+  contact_id: 998081
+  action: email.opened
+  properties: '{"machine":true}'
+  machine: true
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 998447
+  contact_id: 998082
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 998448
+  contact_id: 998082
+  action: email.opened
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 998450
+  visitor_id: anon-massivecaragranted
+  action: page_view
+  workspace_id: 998080
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
