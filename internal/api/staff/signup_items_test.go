@@ -3,6 +3,7 @@ package staff_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -10,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,17 +25,6 @@ func (h *harness) console(t *testing.T) *staffapi.Client {
 	t.Helper()
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 	return h.env.StaffWithToken(t, cookie.Value)
-}
-
-// markMailings brings the fixture item id into effect as the one that stands for consent to the
-// operator's mailings. The mark moves the service feed of Users, so it is written through
-// env.Feed, in a transaction of the bus as the console writes it.
-func (h *harness) markMailings(t *testing.T, id int64) {
-	t.Helper()
-	h.env.PutSignupItemsInEffect(t.Context(), id)
-	h.env.Feed(t, func(tx *ent.Client) error {
-		return tx.SignupItem.UpdateOneID(id).SetMailingsConsent(true).Exec(t.Context())
-	})
 }
 
 // addItem adds a Sign-up item through the console and returns it.
@@ -74,6 +63,14 @@ func (h *harness) visibleItems(t *testing.T) []siteapi.SiteSignupItem {
 	res, err := h.env.SiteAnonymous(t).SiteLegalDocumentsSignupItems(t.Context())
 	require.NoError(t, err)
 	return res.Items
+}
+
+// termsVersion is the version the sign-up form shows for the Terms, failing when it shows none.
+func (h *harness) termsVersion(t *testing.T) siteapi.LegalDocumentLabel {
+	t.Helper()
+	item, ok := lo.Find(h.visibleItems(t), func(i siteapi.SiteSignupItem) bool { return string(i.Key) == fixtures.ServiceTermsKey })
+	require.True(t, ok, "the form shows the Terms")
+	return item.Version
 }
 
 // publicDocument is what a visitor reads on the public page of key.
@@ -120,12 +117,26 @@ func request(t *testing.T, h http.Handler, method, path string, cookie *http.Coo
 	return rec
 }
 
+// The Instance before anyone signed up has no Sign-up item: nothing is asked of a visitor.
 func TestWithNoSignupItemsTheAnonymousItemsReadIsEmpty(t *testing.T) {
-	h := newHarness(t)
+	h := newHarness(t, testhelper.WithFirstRun())
 
 	items := h.visibleItems(t)
 
 	assert.Empty(t, items)
+}
+
+// RetiredOffers is deleted and PartnerOffers has no published version: neither is asked.
+func TestTheAnonymousItemsReadHoldsTheItemsInEffectWithAVersionOnly(t *testing.T) {
+	h := newHarness(t)
+
+	items := h.visibleItems(t)
+
+	asked := lo.Map(items, func(it siteapi.SiteSignupItem, _ int) siteapi.SignupItemKey { return it.Key })
+	// Neither the deleted RetiredOffers nor the unpublished PartnerOffers is among them.
+	assert.Equal(t, []siteapi.SignupItemKey{
+		siteapi.SignupItemKey(fixtures.ServiceTermsKey), siteapi.SignupItemKey(fixtures.OperatorNewsKey), siteapi.SignupItemKey(fixtures.DataNoticeKey),
+	}, asked)
 }
 
 func TestAnAddedItemWithoutAPublishedVersionIsListedInTheConsoleButNotToVisitors(t *testing.T) {
@@ -143,8 +154,8 @@ func TestAnAddedItemWithoutAPublishedVersionIsListedInTheConsoleButNotToVisitors
 	added, ok := lo.Find(listed.Items, func(it staffapi.StaffSignupItemResource) bool { return it.Key == "terms" })
 	require.True(t, ok, "the added item is listed")
 	assert.EqualValues(t, "Terms of service", added.Title)
-	visible := h.visibleItems(t)
-	assert.Empty(t, visible, "an item without a published version is not asked")
+	asked := h.askedKeys(t)
+	assert.NotContains(t, asked, siteapi.SignupItemKey("terms"), "an item without a published version is not asked")
 	testhelper.SiteRefusal(t, testhelper.ErrOf(h.publicDocument(t, "terms")), http.StatusNotFound, "a draft has no public page")
 }
 
@@ -161,7 +172,9 @@ func TestAPublishedItemIsAskedAndItsDocumentIsReadAnonymously(t *testing.T) {
 	require.True(t, item.CurrentVersion.Set)
 	assert.EqualValues(t, "2026-10", item.CurrentVersion.Value.Label)
 	visible := h.visibleItems(t)
-	assert.Equal(t, []siteapi.SiteSignupItem{{Key: "privacy-notice", Title: "Privacy notice", Kind: siteapi.SignupItemKindNotice, Version: "2026-10"}}, visible)
+	privacy, asked := lo.Find(visible, func(it siteapi.SiteSignupItem) bool { return it.Key == "privacy-notice" })
+	require.True(t, asked, "the form asks it")
+	assert.Equal(t, siteapi.SiteSignupItem{Key: "privacy-notice", Title: "Privacy notice", Kind: siteapi.SignupItemKindNotice, Version: "2026-10"}, privacy)
 	doc := h.readDocument(t, "privacy-notice")
 	assert.EqualValues(t, "2026-10", doc.Version)
 	assert.Equal(t, "Privacy notice", doc.Title)
@@ -177,16 +190,17 @@ func TestTheItemsAreAskedInTheOrderTheyWereAdded(t *testing.T) {
 		published(t, c, it.ID, "v1")
 	}
 
-	visible := h.visibleItems(t)
+	added := h.askedKeys(t)
 
-	asked := lo.Map(visible, func(it siteapi.SiteSignupItem, _ int) siteapi.SignupItemKey { return it.Key })
+	asked := lo.Filter(added, func(key siteapi.SignupItemKey, _ int) bool {
+		return slices.Contains([]siteapi.SignupItemKey{"terms", "privacy", "news"}, key)
+	})
 	assert.Equal(t, []siteapi.SignupItemKey{"terms", "privacy", "news"}, asked)
 }
 
 func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	edited := saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "third text")
@@ -195,22 +209,21 @@ func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, edited.CurrentVersion.Value.Label)
 	unchanged := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, before, unchanged)
-	visibleBefore := h.visibleItems(t)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visibleBefore[0].Version)
+	version := h.termsVersion(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, version)
 
 	published(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
 
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.EqualValues(t, "third text", after.Markdown)
 	assert.EqualValues(t, "2026-03", after.Version)
-	visibleAfter := h.visibleItems(t)
-	assert.EqualValues(t, "2026-03", visibleAfter[0].Version)
+	version = h.termsVersion(t)
+	assert.EqualValues(t, "2026-03", version)
 }
 
 func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
 
@@ -225,7 +238,6 @@ func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
 	for _, method := range []string{http.MethodPut, http.MethodPatch, http.MethodDelete} {
@@ -240,7 +252,6 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 func TestAPublishedLabelIsStoredWithoutTheSpacesAroundIt(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
 
 	item := published(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "  2026-03 ")
@@ -251,27 +262,25 @@ func TestAPublishedLabelIsStoredWithoutTheSpacesAroundIt(t *testing.T) {
 func TestABlankLabelIsRefusedOnItsField(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
 
 	_, err := publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "   ")
 
 	refused := refusedFields(t, err)
 	assert.Equal(t, []string{"/label"}, refused)
-	visible := h.visibleItems(t)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
+	version := h.termsVersion(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, version, "no version is published")
 }
 
 func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
 	_, err := publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
 
 	refused(t, err)
-	visible := h.visibleItems(t)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
+	version := h.termsVersion(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, version, "no version is published")
 }
 
 // The console's editor holds the draft as it is read: an item with none reads a blank one, which
@@ -279,7 +288,6 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{ID: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
 	require.NoError(t, err)
 	assert.Empty(t, read.Draft, "no draft is written yet")
@@ -288,8 +296,8 @@ func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	_, err = publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
 
 	refused(t, err)
-	visible := h.visibleItems(t)
-	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
+	version := h.termsVersion(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, version, "no version is published")
 }
 
 func TestATakenKeyIsRefused(t *testing.T) {
@@ -318,7 +326,6 @@ func TestAnItemOfAnotherKindIsAddedWithoutTheMailingsConsentItWasSent(t *testing
 func TestMarkingAnItemOfAnotherKindAsTheMailingsConsentIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.DataNoticeID)
 
 	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
@@ -329,8 +336,6 @@ func TestMarkingAnItemOfAnotherKindAsTheMailingsConsentIsRefused(t *testing.T) {
 func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.markMailings(t, fixtures.OperatorNewsID)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.PartnerOffersID)
 
 	_, added := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "events", Title: "Events", Kind: staffapi.SignupItemKindOptionalConsent, MailingsConsent: staffapi.NewOptBool(true)})
 	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
@@ -346,8 +351,6 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 func TestTheMailingsConsentMovesOnceItIsUnmarked(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	h.markMailings(t, fixtures.OperatorNewsID)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.PartnerOffersID)
 
 	update(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(false)})
 	moved := update(t, c, testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})

@@ -32,7 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -57,12 +56,11 @@ func memberStatus(updateID, user int64, status string) string {
 		updateID, user, user, status)
 }
 
-// boundBob binds the opt-out user to Bob on Acme's second fixture bot and returns the bot.
+// boundBob adds bot A of JlTgBob to the fake Bot API and returns it: the bot Bob is Bound to as the
+// opt-out user (BindingJlTgBobBob), the Workspace whose Contacts a stop of that user reaches.
 func boundBob(t *testing.T, env *testhelper.TestEnv) testhelper.TelegramBot {
 	t.Helper()
-	bot := env.AcmeSecondTelegram(t)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, optOutUser, 900)
-	return bot
+	return env.JlTelegram(t, fixtures.JlTgBobID, fixtures.IntegrationJlTgBobBotAID)
 }
 
 func mustInt(t *testing.T, s string) int64 {
@@ -130,7 +128,7 @@ func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T
 			assert.Equal(t, w.via, string(lo.FromPtr(row.Via)), "the opt-out keeps how the person stopped")
 			recorded := env.QueuedMessages(t, systemevent.TelegramUnsubscribed)
 			recordedContacts := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
-			require.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID)}, recordedContacts)
+			require.Equal(t, []string{strconv.Itoa(fixtures.ContactJlTgBobBobID)}, recordedContacts)
 			assert.Equal(t, w.via, recorded[0].Data["via"])
 			assert.Equal(t, strconv.FormatInt(optOutUser, 10), recorded[0].Data["destination"], "the Event names the user")
 			received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
@@ -147,11 +145,11 @@ func TestStoppingTwiceRecordsOneOptOut(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, optOutUser, "/stop"))
 
 	optedOutUsers := env.Unscoped.Unsubscribe.Query().
-		Where(unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.ChannelEQ(channels.Telegram)).
+		Where(unsubscribe.WorkspaceID(fixtures.JlTgBobID), unsubscribe.ChannelEQ(channels.Telegram)).
 		Select(unsubscribe.FieldDestination).StringsX(t.Context())
 	assert.Equal(t, []string{strconv.Itoa(optOutUser)}, optedOutUsers)
 	unsubscribed := unsubscribedContacts(t, env)
-	assert.Equal(t, []int64{fixtures.ContactBobID}, unsubscribed)
+	assert.Equal(t, []int64{fixtures.ContactJlTgBobBobID}, unsubscribed)
 }
 
 func TestAStopFromAnUnknownDestinationIsKeptAndNothingElseIsRecorded(t *testing.T) {
@@ -171,12 +169,9 @@ func TestAStopFromAnUnknownDestinationIsKeptAndNothingElseIsRecorded(t *testing.
 func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	automationID := telegramAutomation(t, env,
-		telegramStep(bot, "Telegram"),
-		automationstep.New(automationstep.Email{Subject: "Still here", Doc: paragraphDoc("mail")}),
-	)
+	automationID := int64(fixtures.AutomationJlTgBobThenEmailID)
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, optOutUser, "/stop"))
-	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
+	runID := standingOn(t, env, automationID, fixtures.ContactJlTgBobBobID)
 
 	runSteps(t, env)
 
@@ -189,12 +184,12 @@ func TestAStopSkipsTheNextTelegramStepAndTheEmailStepsStillSend(t *testing.T) {
 
 func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	env := testhelper.Setup(t)
-	botA := boundBob(t, env)
-	botB := env.AcmeTelegram(t)
-	env.BindTelegram(t, botB, fixtures.ContactBobID, optOutUser, 901)
-	automationID := telegramAutomation(t, env, telegramStep(botB, "From B"))
+	// Bob is Bound to the user on both bots (BindingJlTgBothBotsOnA, BindingJlTgBothBotsOnB); the Automation sends through bot B.
+	botA := env.JlTelegram(t, fixtures.JlTgBothBotsID, fixtures.IntegrationJlTgBothBotsBotAID)
+	env.JlTelegram(t, fixtures.JlTgBothBotsID, fixtures.IntegrationJlTgBothBotsBotBID)
+	automationID := int64(fixtures.AutomationJlTgBothBotsFromBID)
 	env.PostTelegramUpdate(t, botA, testhelper.TelegramMessage(1001, optOutUser, "STOP"))
-	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
+	runID := standingOn(t, env, automationID, fixtures.ContactJlTgBothBotsBobID)
 
 	runSteps(t, env)
 
@@ -230,7 +225,7 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 
 			stillStopped := optedOut(t, env, optOutUser)
 			assert.False(t, stillStopped)
-			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 			require.NoError(t, err)
 			assert.True(t, d.Eligible)
 		})
@@ -261,9 +256,8 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 	for name, update := range returns {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			bot := boundBob(t, env)
-			other := env.AcmeTelegram(t)
-			env.BindTelegram(t, other, fixtures.ContactCarolID, optOutUser, 901)
+			// Bob is Bound to the user on bot A and Carol on bot B (BindingJlTgCarolBobOnA, BindingJlTgCarolCarolOnB).
+			bot := env.JlTelegram(t, fixtures.JlTgCarolID, fixtures.IntegrationJlTgCarolBotAID)
 			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
 
 			env.PostTelegramUpdate(t, bot, update(1002))
@@ -271,8 +265,8 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 
 			returned := resubscribed(t, env)
 			assert.ElementsMatch(t, []string{
-				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser),
-				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactCarolID, bot.Integration.ID, optOutUser),
+				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactJlTgCarolBobID, bot.Integration.ID, optOutUser),
+				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactJlTgCarolCarolID, bot.Integration.ID, optOutUser),
 			}, returned)
 		})
 	}
@@ -289,7 +283,7 @@ func TestRestartingABlockedBotRecordsOneReturn(t *testing.T) {
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1003, optOutUser, "/start"))
 
 	returned := resubscribed(t, env)
-	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactBobID, bot.Integration.ID, optOutUser)}, returned)
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactJlTgBobBobID, bot.Integration.ID, optOutUser)}, returned)
 }
 
 // The telegram.resubscribed an unblock records is read back as a return (ADR 0141): the Consent
@@ -302,7 +296,7 @@ func TestAnUnblockThatLiftsTheOptOutIsAReturnInTheConsentHistory(t *testing.T) {
 
 	env.PostTelegramUpdate(t, bot, memberStatus(1002, optOutUser, "member"))
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), fixtures.ContactJlTgBobBobID)
 	require.NoError(t, err)
 	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
 	require.True(t, ok)
@@ -326,15 +320,16 @@ func TestAnUnblockThatLiftsTheOptOutIsAReturnInTheConsentHistory(t *testing.T) {
 func TestAStartThatBindsAChatRecordsTelegramBoundAndNoResubscribed(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	other := env.AcmeTelegram(t)
+	other := env.JlTelegram(t, fixtures.JlTgBobID, fixtures.IntegrationJlTgBobBotBID)
 	// A minute before the start: two bots' observations are ordered by when they occurred.
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessageAt(1001, optOutUser, time.Date(2025, 12, 31, 23, 59, 0, 0, time.UTC).Unix(), "/stop"))
 
-	env.BindTelegram(t, other, fixtures.ContactBobID, optOutUser, 1002)
+	// test writes: the Binding the start of the second bot makes is the operation under test: the new Binding is the evidence of the return.
+	env.BindTelegramIn(t, fixtures.JlTgBobID, other, fixtures.ContactJlTgBobBobID, optOutUser, 1002)
 
 	stillStopped := optedOut(t, env, optOutUser)
 	assert.False(t, stillStopped)
-	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID, "integrationId": other.Integration.ID})
+	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactJlTgBobBobID, "integrationId": other.Integration.ID})
 	returned := resubscribed(t, env)
 	assert.Empty(t, returned)
 }
@@ -361,12 +356,12 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 		{ID: "1", Destination: strconv.Itoa(optOutUser), Reachable: false, Reason: preset.Deactivated},
 	}}
 
-	err := callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.AcmeID)), callbackinterpretation.InterpretInput{Integration: row, Preset: "telegram", Result: res})
+	err := callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), time.Now), bindings.NewChats(env.Bus, time.Now), time.Now).Interpret(t.Context(), events.Ingest(env.DB.Scoped(fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Preset: "telegram", Result: res})
 
 	require.NoError(t, err)
-	bound := env.Unscoped.Binding.Query().Where(binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
+	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
 	assert.Empty(t, bound)
-	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactBobID})
+	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactJlTgBobBobID})
 	stopped := optedOut(t, env, optOutUser)
 	assert.False(t, stopped)
 	unsubscribed := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, nil)
@@ -376,10 +371,8 @@ func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	id := testhelper.Key(bot.Integration.ID)
-	step := automationstep.New(automationstep.Telegram{IntegrationID: &id, Text: "Hello", UnsubscribeButton: "Stop messages"})
-	automationID := telegramAutomation(t, env, step)
-	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
+	automationID := int64(fixtures.AutomationJlTgBobUnsubscribeButtonID)
+	runID := standingOn(t, env, automationID, fixtures.ContactJlTgBobBobID)
 	runSteps(t, env)
 	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
 	sentChats := requestParams(sends, "chat_id")
@@ -395,7 +388,7 @@ func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{
-		"contactId": fixtures.ContactBobID, "via": events.UnsubscribedByButton,
+		"contactId": fixtures.ContactJlTgBobBobID, "via": events.UnsubscribedByButton,
 	})
 	assert.Equal(t, strconv.FormatInt(automationID, 10), fmt.Sprint(unsubscribed.Data["automationId"]), "attributed to the Automation the message came from")
 	answers := env.Telegram.RequestsOf(telegramtest.AnswerCallbackQuery)
@@ -431,11 +424,11 @@ func TestAnAnswerThatFailsDoesNotFailTheRecordedPress(t *testing.T) {
 
 func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := boundBob(t, env)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 4102, 902)
-	automationID := telegramAutomation(t, env, telegramStep(bot, "Hello"))
+	// Bob is Bound to two chats of the bot, users 4101 and 4102 (BindingJlTgTwoChatsFirst, BindingJlTgTwoChatsSecond).
+	env.JlTelegram(t, fixtures.JlTgTwoChatsID, fixtures.IntegrationJlTgTwoChatsBotID)
+	automationID := int64(fixtures.AutomationJlTgTwoChatsHelloID)
 	env.Telegram.FailChat(telegramtest.SendMessage, optOutUser, telegramtest.Blocked)
-	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
+	runID := standingOn(t, env, automationID, fixtures.ContactJlTgTwoChatsBobID)
 
 	runSteps(t, env)
 
@@ -444,7 +437,7 @@ func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 	accepted := optedOut(t, env, 4102)
 	assert.False(t, accepted)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByBlock, "automationId": automationID})
-	assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
+	assert.Equal(t, strconv.Itoa(fixtures.ContactJlTgTwoChatsBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.Equal(t, "4102", msg.Destination, "the first Binding that accepted it, not the blocked one")
@@ -452,10 +445,10 @@ func TestABlockedSendIsTheOptOutAndTheBindingIsNotAccepted(t *testing.T) {
 
 func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := boundBob(t, env)
-	automationID := telegramAutomation(t, env, telegramStep(bot, "Hello"))
+	boundBob(t, env)
+	automationID := int64(fixtures.AutomationJlTgBobHelloID)
 	env.Telegram.FailChat(telegramtest.SendMessage, optOutUser, telegramtest.Blocked)
-	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
+	runID := standingOn(t, env, automationID, fixtures.ContactJlTgBobBobID)
 
 	runSteps(t, env)
 
@@ -469,7 +462,7 @@ func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	boundBob(t, env)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlTgBobID, apitokens.ScopeContactsWrite))
 
 	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelTelegram),
@@ -483,7 +476,7 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByManual})
-	assert.Equal(t, strconv.Itoa(fixtures.ContactBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
+	assert.Equal(t, strconv.Itoa(fixtures.ContactJlTgBobBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 }
 
 func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
@@ -515,21 +508,19 @@ func TestAManualTelegramDestinationThatIsNoUserIdIsRefused(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
-// stopFrom is Bob stopping in Telegram from a message of Acme that came from broadcastID or
+// stopFrom is Bob stopping in Telegram from a message of JlTgBob that came from broadcastID or
 // automationID, through the button on a received message (the Channel stops' StopTelegram).
 func stopFrom(t *testing.T, env *testhelper.TestEnv, broadcastID, automationID int64) {
 	t.Helper()
-	msg := &ent.OutboundMessage{ContactID: new(int64(fixtures.ContactBobID))}
+	msg := &ent.OutboundMessage{ContactID: new(int64(fixtures.ContactJlTgBobBobID))}
 	if broadcastID != 0 {
-		// The parked recipient has received its message in this scenario.
-		msg = env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-			SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
-			SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).SaveX(t.Context())
+		// The parked recipient has received its message, a fixture.
+		msg = env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageJlTgBobStopID)
 	}
 	if automationID != 0 {
 		msg.AutomationID = &automationID
 	}
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), func(ts *ent.Scoped, _ events.Publisher) error {
 		return testhelper.Module[*channelstop.Module](env).StopTelegram(t.Context(), ts, channelstop.TelegramStop{
 			Destination: strconv.Itoa(optOutUser), Via: events.UnsubscribedByButton,
 			OutboundMessageID: msg.ID, ContactID: lo.FromPtr(msg.ContactID), BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
@@ -546,12 +537,12 @@ func TestATelegramStopOfABroadcastsMessageCountsTheUnsubscribeOnceItsConsumerRun
 	env := testhelper.Setup(t)
 	boundBob(t, env)
 
-	stopFrom(t, env, fixtures.BroadcastArchivedID, 0)
-	before := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientParkedBobID).UnsubscribedAt
+	stopFrom(t, env, fixtures.BroadcastJlTgBobArchivedID, 0)
+	before := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientJlTgBobBobID).UnsubscribedAt
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-	counted := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientParkedBobID).UnsubscribedAt
+	counted := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientJlTgBobBobID).UnsubscribedAt
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
-	again := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientParkedBobID).UnsubscribedAt
+	again := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientJlTgBobBobID).UnsubscribedAt
 
 	assert.Nil(t, before, "the opt-out's transaction leaves the count to the consumer")
 	require.NotNil(t, counted)
@@ -563,12 +554,12 @@ func TestATelegramStopOfAMessageWithoutABroadcastCountsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	boundBob(t, env)
 
-	stopFrom(t, env, 0, fixtures.AutomationArchivedID)
+	stopFrom(t, env, 0, fixtures.AutomationJlTgBobHelloID)
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 
 	attributed := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	assert.Empty(t, attributed)
-	assert.Nil(t, env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientParkedBobID).UnsubscribedAt)
+	assert.Nil(t, env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientJlTgBobBobID).UnsubscribedAt)
 }
 
 // A `/start` lifts an opt-out of everything a Telegram unsubscribe link made, so a second click on
@@ -577,19 +568,15 @@ func TestATelegramStopOfAMessageWithoutABroadcastCountsNothing(t *testing.T) {
 func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	// The parked recipient has received its message in this scenario.
-	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).
-		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
-		OutboundMessageID: fixtures.OutboundMessageParkedClaimID,
+		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
+		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
 	clock := testhelper.NewClock(time.Now())
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), clock.Now)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := env.DB.Scoped(fixtures.JlTgBobID)
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
 	firstOptOut := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
@@ -608,16 +595,16 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
 	).OnlyX(t.Context())
 	recorded := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, map[string]any{
-		"contactId": fixtures.ContactBobID, "broadcastId": fixtures.BroadcastArchivedID, "via": events.UnsubscribedByLink,
+		"contactId": fixtures.ContactJlTgBobBobID, "broadcastId": fixtures.BroadcastJlTgBobArchivedID, "via": events.UnsubscribedByLink,
 	})
 	recordedKeys := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) any { return m.Data["dedupId"] })
 	assert.Equal(t, []any{
-		fmt.Sprintf("opt-out:%d/unsubscribed/%d", firstOptOut.ID, fixtures.ContactBobID),
-		fmt.Sprintf("opt-out:%d/unsubscribed/%d", secondOptOut.ID, fixtures.ContactBobID),
+		fmt.Sprintf("opt-out:%d/unsubscribed/%d", firstOptOut.ID, fixtures.ContactJlTgBobBobID),
+		fmt.Sprintf("opt-out:%d/unsubscribed/%d", secondOptOut.ID, fixtures.ContactJlTgBobBobID),
 	}, recordedKeys, "each opt-out records its own Event")
 	attributed := queuedArgs[jobs.BroadcastUnsubscribeEventArgs](t, env, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 	attributedMessages := lo.Map(attributed, func(args jobs.BroadcastUnsubscribeEventArgs, _ int) int64 { return args.MessageID })
-	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID, fixtures.OutboundMessageParkedClaimID}, attributedMessages,
+	assert.Equal(t, []int64{fixtures.OutboundMessageJlTgBobStopID, fixtures.OutboundMessageJlTgBobStopID}, attributedMessages,
 		"and its own attribution fact")
 }
 
@@ -626,19 +613,15 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)
-	// The parked recipient has received its message through the bot in this scenario.
-	env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
-		SetDeliveryState(outboundmessage.DeliveryStateSent).SetChannel(channels.Telegram).SetIntegrationID(testhelper.Key(bot.Integration.ID)).
-		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
-		OutboundMessageID: fixtures.OutboundMessageParkedClaimID,
+		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
+		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
 		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), time.Now)
 
-	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), link))
+	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))
 
 	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
 	bots := lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })

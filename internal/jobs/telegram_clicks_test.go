@@ -96,14 +96,13 @@ func leadsNowhere(t *testing.T, resp *httptest.ResponseRecorder, msg string) {
 
 func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecordAClick(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	automationID := int64(fixtures.AutomationJobsTelegramLinkAndButtonID)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 701001, 701001)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramLinkAndButtonBobID)
+	bot := env.JtTelegram(t)
+	automationID := int64(fixtures.AutomationJtTelegramJobsLinkAndButtonID)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsLinkAndButtonBobID)
 	runSteps(t, env)
 
-	text, buttons := shortPaths(t, env, "701001")
-	tracked := trackedLinksOf(t, env, outboundmessage.AutomationRunID(fixtures.AutomationRunJobsTelegramLinkAndButtonBobID))
+	text, buttons := shortPaths(t, env, "555011")
+	tracked := trackedLinksOf(t, env, outboundmessage.AutomationRunID(fixtures.AutomationRunJtTelegramJobsLinkAndButtonBobID))
 	trackedPaths := shortPathsOf(tracked)
 	require.Equal(t, trackedPaths, append(text, buttons...))
 	trackedURLs := destinationsOf(tracked)
@@ -117,7 +116,7 @@ func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecord
 		assert.Equal(t, http.StatusFound, resp.Code)
 		assert.Equal(t, target, resp.Header().Get("Location"))
 		env.QueuedOne(t, systemevent.TelegramClicked, map[string]any{
-			"contactId": fixtures.ContactBobID, "url": target, "automationId": automationID, "integrationId": bot.Integration.ID,
+			"contactId": fixtures.ContactJtTelegramBobID, "url": target, "automationId": automationID, "integrationId": bot.Integration.ID,
 		})
 	}
 	clicks := testhelper.Queued[*events.TelegramClicked](t, env, systemevent.TelegramClicked)
@@ -131,37 +130,35 @@ func TestALinkAndAButtonOfASentTelegramMessageAreShortLinksThatRedirectAndRecord
 // (ADR 0191), as the Event resource shows them beside the Automation.
 func TestAClickOfAnAutomationTelegramMessageNamesItsVersionAndStep(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 701001, 701001)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramLinkAndButtonBobID)
+	env.JtTelegram(t)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsLinkAndButtonBobID)
 	runSteps(t, env)
-	text, _ := shortPaths(t, env, "701001")
+	text, _ := shortPaths(t, env, "555011")
 	require.NotEmpty(t, text)
 	follow(t, env, text[0], browserUA)
 
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.JtTelegramOwnerEmail)
 	page, err := john.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString(systemevent.TelegramClicked),
-		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactBobID)),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JtTelegramID), Action: siteapi.NewOptString(systemevent.TelegramClicked),
+		ContactId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactJtTelegramBobID)),
 	})
 	require.NoError(t, err)
 
 	actions := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) string { return e.Action })
 	require.Equal(t, []string{systemevent.TelegramClicked}, actions, "the one click")
 	click := page.Items[0].Properties.Value
-	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationJobsTelegramLinkAndButtonID, 10), string(click[systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationJtTelegramJobsLinkAndButtonID, 10), string(click[systemevent.AutomationIDProperty]))
 	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
-	assert.JSONEq(t, `"c8fc3bb4-c049-5b2f-882e-a269977ee912"`, string(click[systemevent.AutomationStepIDProperty]), "the Telegram Step")
+	assert.JSONEq(t, `"f792b7c4-ee46-511f-a7e2-51020fc68313"`, string(click[systemevent.AutomationStepIDProperty]), "the Telegram Step")
 }
 
 func TestTheSameUrlOfAMessageKeepsOneShortLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 702001, 702001)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramSameURLBobID)
+	env.JtTelegram(t)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsSameURLBobID)
 	runSteps(t, env)
 
-	text, buttons := shortPaths(t, env, "702001")
+	text, buttons := shortPaths(t, env, "555011")
 
 	assert.Equal(t, []string{text[0], text[0]}, text)
 	assert.Equal(t, text[:1], buttons, "the text and the button share the token")
@@ -172,14 +169,13 @@ func TestTheSameUrlOfAMessageKeepsOneShortLink(t *testing.T) {
 
 func TestTheUnsubscribeLinkOfATelegramMessageIsNotTracked(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 703001, 703001)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramOfferAndStopBobID)
+	env.JtTelegram(t)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsOfferAndStopBobID)
 	runSteps(t, env)
 
 	sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
 	sentChats := requestParams(sends, "chat_id")
-	require.Equal(t, []string{"703001"}, sentChats)
+	require.Equal(t, []string{"555011"}, sentChats)
 	hrefs := hrefOf.FindAllStringSubmatch(sends[0].String("text"), -1)
 	routes := lo.Map(hrefs, func(m []string, _ int) string {
 		route := routeOf.FindStringSubmatch(m[1])
@@ -244,8 +240,8 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTelegram(t)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramOfferLiamID)
+	env.JtTelegram(t)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsOfferLiamID)
 	runSteps(t, env)
 	text, _ := shortPaths(t, env, "70001") // Liam's fixture chat
 	consume := func() []jobs.EvaluateTriggerArgs {
@@ -258,10 +254,10 @@ func TestAnAutomationTriggeredByATelegramClickIgnoresAMachineClick(t *testing.T)
 	follow(t, env, text[0], browserUA)
 	triggers := consume()
 	triggered := triggerContacts(triggers)
-	require.Equal(t, []int64{fixtures.ContactLiamID}, triggered)
+	require.Equal(t, []int64{fixtures.ContactJtTelegramLiamID}, triggered)
 	require.NoError(t, jobs.NewEvaluateTriggerWorker(env.Unscoped, testhelper.Module[*automations.StepExecution](env)).Work(ctx, job(triggers[0])))
 	run, err := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.AutomationID(fixtures.AutomationOnTelegramClickedID), automationrun.ContactID(fixtures.ContactLiamID)).Only(ctx)
+		Where(automationrun.AutomationID(fixtures.AutomationJtTelegramOnClickedID), automationrun.ContactID(fixtures.ContactJtTelegramLiamID)).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.TelegramClicked, *run.EventAction)
 	assert.Equal(t, textLink, run.EventProperties["url"])

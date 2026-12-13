@@ -24,17 +24,16 @@ import (
 func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.SetUpAcmeConfirmationEmail(t)
 	sender := &refusingSender{err: validation.Refuse("test: refused", i18n.ErrorsNameEmpty)}
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.AcmeID), confirmationrequests.SendArgs{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	require.True(t, validation.IsRefusal(out.Err), "the refusal ends the job")
 	msg := env.Unscoped.OutboundMessage.Query().
-		Where(outboundmessage.Destination(fixtures.ContactAliceEmail), outboundmessage.KindEQ(outboundmessage.KindConfirmation)).OnlyX(ctx)
+		Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail), outboundmessage.KindEQ(outboundmessage.KindConfirmation)).OnlyX(ctx)
 	assert.Equal(t, outboundmessage.DeliveryStateFailed, msg.DeliveryState)
 }
 
@@ -43,17 +42,16 @@ func TestARefusedConfirmationEmailFailsOnTheAttemptThatEndsItsJob(t *testing.T) 
 func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.SetUpAcmeConfirmationEmail(t)
 	sender := &refusingSender{err: fmt.Errorf("ses: send: %w: AccessDeniedException", messaging.ErrRefused)}
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
 
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.AcmeID), confirmationrequests.SendArgs{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
 	}, jobrun.Attempt{Number: 1, Limit: confirmationrequests.Attempts})
 
 	assert.Positive(t, out.Wait, "the job waits on the hold")
 	require.NoError(t, out.Err)
-	failed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactAliceEmail),
+	failed := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail),
 		outboundmessage.KindEQ(outboundmessage.KindConfirmation), outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed)).ExistX(ctx)
 	assert.False(t, failed)
 }

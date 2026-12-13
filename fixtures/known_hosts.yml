@@ -13,3 +13,10 @@
   workspace_id: 2
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+# InRazedAll: its known hosts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+  host: 'acme.com'
+  user_id: 1
+  workspace_id: 985000

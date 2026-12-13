@@ -7,7 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -26,21 +28,26 @@ func TestSmsReceivedTriggersExitsAndCompletesButSmsSentDoesNot(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	received, confirmed, sent := systemevent.SmsReceived, systemevent.SmsConfirmed, systemevent.SmsSent
 
+	// test writes: the Create under test: it accepts the sms Events that are what the person does as a Trigger, an exit and a goal
 	onReply, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Reply", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: received}}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged}}, GoalEvent: &eventmatcher.Matcher{Action: confirmed},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onReply.ID)
+	// test writes: the Create under test: it accepts the sms Events that are what the person does as a Trigger, an exit and a goal
 	ending, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Ends on a reply", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: confirmed}}, ExitEvents: []eventmatcher.Matcher{{Action: received}},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, ending.ID)
 
+	// test writes: the Create under test: it refuses sms.sent as a Trigger
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Sent", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: sent}}, ExitEvents: []eventmatcher.Matcher{}})
 	require.ErrorIs(t, err, automations.ErrInvalidTrigger)
+	// test writes: the Create under test: it refuses sms.sent as an exit
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Exit", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: received}}, ExitEvents: []eventmatcher.Matcher{{Action: sent}}})
 	require.ErrorIs(t, err, automations.ErrInvalidExitEvent)
+	// test writes: the Create under test: it refuses sms.sent as a goal
 	_, err = m.Create(t.Context(), s, automations.CreateInput{Name: "Goal", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: received}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: sent}})
 	require.ErrorIs(t, err, automations.ErrInvalidGoalEvent)
 }
@@ -53,11 +60,13 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	delivered, undelivered := systemevent.SmsDelivered, systemevent.SmsUndelivered
 
+	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onUndelivered, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Undelivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: undelivered}}, ExitEvents: []eventmatcher.Matcher{{Action: delivered}},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onUndelivered.ID)
+	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal
 	onDelivered, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Delivered", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered}}, ExitEvents: []eventmatcher.Matcher{}, GoalEvent: &eventmatcher.Matcher{Action: undelivered},
 	})
@@ -73,11 +82,13 @@ func TestSmsUnsubscribedTriggersAndExits(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	unsubscribed, confirmed := systemevent.SmsUnsubscribed, systemevent.SmsConfirmed
 
+	// test writes: the Create under test: it accepts sms.unsubscribed as a Trigger and an exit
 	onStop, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Unsubscribed", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: unsubscribed}}, ExitEvents: []eventmatcher.Matcher{{Action: confirmed}},
 	})
 	require.NoError(t, err)
 	assert.NotZero(t, onStop.ID)
+	// test writes: the Create under test: it accepts sms.unsubscribed as a Trigger and an exit
 	onConsent, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Confirmed", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: confirmed}}, ExitEvents: []eventmatcher.Matcher{{Action: unsubscribed}},
 	})
@@ -112,19 +123,22 @@ func TestPublishIsRefusedForAnSMSStepThatCannotSend(t *testing.T) {
 	}
 }
 
+// AutomationOrSmsDraft is a draft whose one text Step names IntegrationOrSmsTwilio, the Workspace's default.
 func TestPublishSendsAnSMSStepThroughItsTwilioIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	env.OrSmsTwilio(t)
+	s := env.DB.Scoped(fixtures.OrSmsID)
 	m := testhelper.Module[*automations.Module](env)
-	id := testhelper.Key(env.AcmeTwilio(t).Integration.ID)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
-		Steps: steps(smsVia(&id, "Hi")),
-	})
-	require.NoError(t, err)
 
-	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
+	// test writes: the Publish under test: it arms the text Step, whose Twilio Integration can send
+	published, err := m.Publish(t.Context(), s, fixtures.AutomationOrSmsDraftID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationOrSmsDraftID))
 
 	require.NoError(t, err)
+	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
+	live, draft := versioneddefinition.LiveAndDraft(published)
+	require.NotNil(t, live)
+	assert.Equal(t, int64(fixtures.AutomationOrSmsDraftVersionID), live.ID, "the draft went live")
+	assert.Nil(t, draft)
 }
 
 func TestAnSMSStepNeedsATextThatRenders(t *testing.T) {

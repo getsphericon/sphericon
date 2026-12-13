@@ -198,6 +198,16 @@ func (s *Server) AddAPIKey(account Account) APIKey {
 	return k
 }
 
+// AddAPIKeyOf adds an API key of the account with the SID and secret the test names, such as the
+// ones a fixture Integration stores.
+func (s *Server) AddAPIKeyOf(account Account, keySID, secret string) APIKey {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	k := APIKey{SID: keySID, Secret: secret}
+	s.keys[k.SID] = struct{ account, secret string }{account.SID, k.Secret}
+	return k
+}
+
 // RevokeAPIKey deletes the key: Twilio refuses it from then on.
 func (s *Server) RevokeAPIKey(key APIKey) {
 	s.mu.Lock()
@@ -214,11 +224,32 @@ func (s *Server) AddNumber(account Account, number string) string {
 	return n.sid
 }
 
+// AddNumberWired adds a phone number (E.164) to the account whose inbound webhook is already inboundURL,
+// as a number an Integration with callbacks set has been pointed at, and returns its SID.
+func (s *Server) AddNumberWired(account Account, number, inboundURL string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := &sender{account: account.SID, sid: sid("ON"), number: number}
+	n.webhooks.Inbound = inboundURL
+	s.numbers[n.sid] = n
+	return n.sid
+}
+
 // AddMessagingService adds a Messaging Service to the account and returns its SID.
 func (s *Server) AddMessagingService(account Account) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	m := &sender{account: account.SID, sid: sid("MG")}
+	s.services[m.sid] = m
+	return m.sid
+}
+
+// AddMessagingServiceOf adds a Messaging Service of the account with the SID the test names, such
+// as the one a fixture Integration stores as its sender.
+func (s *Server) AddMessagingServiceOf(account Account, serviceSID string) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m := &sender{account: account.SID, sid: serviceSID}
 	s.services[m.sid] = m
 	return m.sid
 }

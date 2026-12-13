@@ -16,15 +16,14 @@ import (
 // From, and the Automation stays as it was.
 func TestSitePublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.LapsedOwnerEmail)
 	ctx := t.Context()
-	env.LoseAcmeDefaultFromDomain(t)
 
-	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(fixtures.AutomationWinBackID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.AutomationWinBackID)})
+	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(fixtures.AutomationLapsedWinBackID)))},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LapsedID), ID: idStr(fixtures.AutomationLapsedWinBackID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeUnverifiedFrom, refused.Code)
-	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationAcmeDefaultName)
-	assert.Contains(t, refused.Detail.Value, testhelper.AcmeDefaultFrom)
+	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationLapsedDefaultName)
+	assert.Contains(t, refused.Detail.Value, "hello@"+fixtures.SendingDomainLapsedDomain)
 }

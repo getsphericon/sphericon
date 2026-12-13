@@ -9,6 +9,7 @@ import (
 
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -201,8 +202,8 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	}))
 	erased := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).IDsX(t.Context())
 	assert.Empty(t, erased)
-	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).OnlyX(t.Context())
-	assert.Equal(t, events.NameMessageUnsubscribed, acme.Name)
+	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).AllX(t.Context())
+	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), events.NameMessageUnsubscribed)
 	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)

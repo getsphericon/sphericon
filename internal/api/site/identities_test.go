@@ -281,7 +281,8 @@ func TestIdentitiesALinkFlowOfASessionThatEndedIsRefused(t *testing.T) {
 	b := signedIn(t, env, fake, mary)
 	started := startLink(t, b, "google", fixtures.MemberMaryPassword)
 	callback := fake.Authorize(t, providerURL(t, started), maryAtWork)
-	_, err := env.DB.User.Update().Where(entuser.Email(fixtures.MemberMaryEmail)).AddSessionEpoch(1).Save(t.Context())
+	// test writes: signing out everywhere is what ends the session the link flow began in, which the callback must then refuse
+	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteUserSignOutEverywhere(t.Context())
 	require.NoError(t, err)
 
 	resp := b.Get(t, callback)

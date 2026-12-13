@@ -3,7 +3,6 @@ package jobs_test
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -29,10 +28,11 @@ import (
 // fixture Automation emails through the default, waits, emails through the Mailgun relay, then
 // applies the tag "walked-past".
 
-// automationReport is the Automation's report, read through /api.
+// automationReport is the Automation's report, read through /api by the fixture token of the Automation's Workspace.
 func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64) *externalapi.AutomationReport {
 	t.Helper()
-	report, err := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
+	ws := env.Unscoped.Automation.GetX(t.Context(), automationID).WorkspaceID
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAutomationsRead)).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
 	require.NoError(t, err)
 	return report
 }
@@ -160,21 +160,27 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 	}
 }
 
+// controlledSender sends as Controlled's Sending domain, as fakeSender does as Acme's.
+type controlledSender struct{ fakeSender }
+
+func (*controlledSender) DefaultFrom() (address, name string) {
+	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
+}
+
 // An Enrollment of a Contact in the Control group (ADR 0163) skips its sends with control_group and
-// goes on to the Steps after them, as past any Skipped send. testhelper.HoldoutSalt draws Alice into
-// Acme's group.
+// goes on to the Steps after them, as past any Skipped send. Controlled's open period draws its
+// Member into the group.
 func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
-	runID := int64(fixtures.AutomationRunJobsEmailsThenTagAliceID)
+	runID := int64(fixtures.AutomationRunControlledEmailsThenTagMemberID)
 	queueStep(t, env, runID)
-	fs := &fakeSender{}
+	fs := &controlledSender{}
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
 
 	assert.Empty(t, fs.sent, "no email goes out")
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
-	tags := tagNames(t, env, fixtures.ContactAliceID)
+	tags := tagNames(t, env, fixtures.ContactControlledMemberID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 	records := stepRecordsOf(t, env, runID)
 	assert.Equal(t, []skipreason.Reason{skipreason.ControlGroup, "", skipreason.ControlGroup, ""},
@@ -204,20 +210,15 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 // cannot send, asking again later, neither moved on nor ended, and nothing falls back to the
 // default.
 func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
-	unusable := map[string]func(env *testhelper.TestEnv){
-		"disabled": func(env *testhelper.TestEnv) {
-			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(t.Context())
-		},
-		"archived": func(env *testhelper.TestEnv) {
-			require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().Discard(t.Context(), fixtures.IntegrationAcmeMailgunID, time.Now()))
-		},
+	// Gone's two relays: one fixture holds disabled and one archived, each with an Automation through it.
+	unusable := map[string]int64{
+		"disabled": fixtures.AutomationRunGoneRelayDisabledAliceID,
+		"archived": fixtures.AutomationRunGoneRelayArchivedAliceID,
 	}
-	for name, makeUnusable := range unusable {
+	for name, runID := range unusable {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			makeUnusable(env)
-			runID := int64(fixtures.AutomationRunJobsEmailsThenTagAliceID)
 			queueStep(t, env, runID)
 			fs := &fakeSender{}
 			var through []int64
@@ -231,7 +232,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			require.True(t, stepped)
 
 			assert.Equal(t, []string{"First"}, subjectsOf(fs), "the default's step sent")
-			assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, through, "nothing fell back to the default")
+			assert.Equal(t, []int64{fixtures.IntegrationGoneDefaultID}, through, "nothing fell back to the default")
 			run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 			assert.Equal(t, automationrun.ProgressStateActive, run.ProgressState)
 			heldStep := env.StepIDAt(t, runID, 2)
@@ -239,7 +240,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			heldJob := stepJob(t, env, runID, 2)
 			queued := queuedSteps(t, env)
 			assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
-			tags := tagNames(t, env, fixtures.ContactAliceID)
+			tags := tagNames(t, env, fixtures.ContactGoneAliceID)
 			assert.NotContains(t, tags, "walked-past")
 		})
 	}

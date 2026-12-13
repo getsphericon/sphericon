@@ -9,10 +9,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The figures of several Broadcasts come from their rows in one read; a Broadcast with no
@@ -44,9 +44,9 @@ func TestStatsOfNoBroadcastsIsEmpty(t *testing.T) {
 // The figures are live: while the Broadcast is sending, what has gone out is already counted
 // and the rest is pending, not zero until it finishes.
 func TestFiguresAreLiveWhileSending(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	first := d.recipient(fixtures.ContactAliceID)
-	d.recipient(fixtures.ContactBobID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchABID)
+	first := d.recipient(fixtures.ContactDispatchAliceID)
+	d.recipient(fixtures.ContactDispatchBobID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, first))
 
@@ -57,15 +57,14 @@ func TestFiguresAreLiveWhileSending(t *testing.T) {
 
 // A recipient is pending until its message leaves pending: no message, or one still claimed.
 func TestPendingMatchesRecipientsWhoseSendHasNotEnded(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	unsent := d.recipient(fixtures.ContactAliceID)
-	claimed := d.recipient(fixtures.ContactBobID)
-	d.claim(claimed, 0)
-	sent := d.recipient(fixtures.ContactCarolID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchABCID)
+	unsent := d.recipient(fixtures.ContactDispatchAliceID)
+	claimed := d.recipient(fixtures.ContactDispatchBobID) // Bob's message in this Broadcast is pending, claimed
+	sent := d.recipient(fixtures.ContactDispatchCarolID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, sent))
 
 	ids, err := d.s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID), broadcasts.Pending()).
+		Where(broadcastrecipient.BroadcastID(d.broadcastID), broadcasts.Pending()).
 		IDs(d.t.Context())
 
 	require.NoError(t, err)
@@ -73,16 +72,18 @@ func TestPendingMatchesRecipientsWhoseSendHasNotEnded(t *testing.T) {
 }
 
 func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	first := d.recipient(fixtures.ContactAliceID)
-	second := d.recipient(fixtures.ContactBobID)
-	d.claim(second, 0)
+	clock := testhelper.NewClock(time.Now())
+	d := newDispatchDelivery(t, clock.Now, fixtures.BroadcastDispatchABID)
+	first := d.recipient(fixtures.ContactDispatchAliceID)
+	second := d.recipient(fixtures.ContactDispatchBobID)
+	d.atBobsClaim(clock)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, first))
 	assert.Equal(t, broadcast.SendStateSending, d.broadcastRow().SendState, "a claimed send is still pending")
 
-	d.env.Unscoped.OutboundMessage.Update().Where(outboundmessage.BroadcastRecipientID(second)).SetDeliveryState(outboundmessage.DeliveryStateSent).ExecX(d.t.Context()) // the claimed send ends
-	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, fixtures.BroadcastSendingID))
+	clock.Advance(time.Hour) // the claimed send's lease runs out, and its send ends (Bob opted out: skipped)
+	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, second))
+	require.NoError(t, d.broadcasts().Finalize(d.t.Context(), d.s, d.broadcastID))
 	assert.Equal(t, broadcast.SendStateSent, d.broadcastRow().SendState)
 	assert.NotNil(t, d.broadcastRow().SentAt)
 }
@@ -90,8 +91,8 @@ func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {
 // Opens, clicks and unsubscribes each count once: the call that sets one reports it, a repeat
 // does not, so the event is published once.
 func TestEngagementIsRecordedOnce(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	messageID := d.messageOf(id).ID
 

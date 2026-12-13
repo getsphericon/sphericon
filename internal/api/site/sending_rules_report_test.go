@@ -1,20 +1,14 @@
 package site_test
 
 import (
-	"context"
 	"testing"
-	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,26 +29,14 @@ func waitingFor(counted map[siteapi.DeferralCause]int32) []siteapi.DeferralCause
 }
 
 // A sending Broadcast's figures count its Recipients Skipped by reason and its pending ones waiting
-// now by cause (ADR 0178): Alice is suppressed, so Send-eligibility skips her; Carol finds the Send
-// cap spent and waits for it. Every other reason and cause reads zero.
+// now by cause (ADR 0178): Alice is suppressed in the Capped Workspace, so Send-eligibility skipped
+// her; Carol found the Send cap spent and waits for it (fixtures). Every other reason and cause reads zero.
 func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	alice := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
-	carol := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID)
-	env.SuppressDestination(ctx, fixtures.ContactAliceEmail)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
-	env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
-	del := testhelper.Module[*broadcasts.Delivery](env)
-	skipped := del.SendRecipient(ctx, s, alice)
-	waits := del.SendRecipient(ctx, s, carol)
-	require.NoError(t, skipped)
-	var deferred *broadcasts.DeferredError
-	require.ErrorAs(t, waits, &deferred)
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
+	got, err := env.SiteActor(t, fixtures.CeilingMemberEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingACID),
 	})
 	require.NoError(t, err)
 
@@ -84,19 +66,14 @@ func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	carol := env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactCarolID)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
-	env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
-	waits := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, s, carol)
-	var deferred *broadcasts.DeferredError
-	require.ErrorAs(t, waits, &deferred)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID)})
+	// Carol of BroadcastCeilingC waits for the Send cap (fixtures).
+	c := env.SiteActor(t, fixtures.CeilingOwnerEmail)
+	// test writes: the cancellation is the operation under test.
+	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID)})
 	require.NoError(t, err)
 
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSendingID),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID),
 	})
 	require.NoError(t, err)
 
@@ -104,43 +81,24 @@ func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 }
 
 // An Automation's send Step counts its messages Skipped by reason and the active Enrollments whose
-// send waits there now by cause (ADR 0178). Acme's default Integration lets one email out a day and
-// a receipt took it: the Hold demo's Contact waits at the email Step on the Provider limit, while
-// Alice, suppressed, is Skipped there by Send-eligibility and moves on.
+// send waits there now by cause (ADR 0178). Holding's default Integration lets one email out a day and
+// its limiter holds no token left: the Hold demo's Contact waits at the email Step on the Provider limit, while
+// Ethan, suppressed, is Skipped there by Send-eligibility and moves on.
 func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).ExecX(ctx)
-	receipt, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, acme, outboundmessages.Request{
-		Ref: outboundmessages.TransactionalRef{}, Key: "tx:receipt", Destination: "a@example.com",
-		Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
-	})
-	require.NoError(t, err)
-	require.Equal(t, outboundmessages.Sent, receipt.Outcome)
-	env.SuppressDestination(ctx, fixtures.ContactAliceEmail)
-	stepper := unfencedStepper(env)
-	for _, contactID := range []int64{fixtures.ContactAliceID, fixtures.ContactHoldDemoID} {
-		require.NoError(t, stepper.OnEvent(ctx, acme, automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	}
-	ranFirst := env.RunNextStep(t, stepper)
-	require.True(t, ranFirst)
-	ranSecond := env.RunNextStep(t, stepper)
-	require.True(t, ranSecond)
-	waiting := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID), automationrun.ContactID(fixtures.ContactHoldDemoID)).OnlyX(ctx)
-	step := env.StepIDAt(t, waiting.ID, 0)
 
-	report, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationHoldDemoID),
+	report, err := env.SiteActor(t, fixtures.HoldingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.HoldingID), AutomationId: idStr(fixtures.AutomationHoldingID),
 	})
 	require.NoError(t, err)
 
-	// Nothing went out, and Acme has no Reporting currency: no Revenue per recipient.
+	// Nothing went out, and Holding has no Reporting currency: no Revenue per recipient.
 	none := siteapi.RevenuePerRecipient{
 		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
 	}
 	figures := siteapi.AutomationStepFigures{
-		StepId: siteapi.StepId(step), Skipped: 1,
+		StepId: siteapi.StepId(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
 		SkippedByReason:     skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}),
 		WaitingByCause:      waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseProviderLimit: 1}),
 		RevenuePerRecipient: none,
@@ -152,11 +110,5 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	}}, report.VersionSteps)
 }
 
-// unfencedStepper is the Step execution over the Instance's Outbound send, without the fence a send
-// takes on a pool connection of its own: the test's database is one transaction on one connection.
-func unfencedStepper(env *testhelper.TestEnv) *automations.StepExecution {
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
-	}
-	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, nil, time.Now)
-}
+// holdingEmailStepID is the id of the email Step of AutomationHolding's version (fixtures/automation_versions.yml).
+const holdingEmailStepID = "1c7f087b-436d-5b5a-b11e-da4433bba846"

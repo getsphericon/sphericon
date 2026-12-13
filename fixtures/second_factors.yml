@@ -39,3 +39,26 @@
   confirmed_at: '{{daysAgo 105}}'
   created_at: '{{daysAgo 105}}'
   updated_at: '{{daysAgo 105}}'
+# The Second factors of DemotedReese and OwnedReese.
+- id: 950030 # fixture: DemotedReeseSecondFactor
+  user_id: 950031
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # fixture: OwnedReeseSecondFactor
+  user_id: 950033
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The Second factor of Uma.
+- id: 946950 # fixture: UmaSecondFactor
+  user_id: 946950
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

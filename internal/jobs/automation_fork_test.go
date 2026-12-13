@@ -17,21 +17,17 @@ import (
 )
 
 // An End inside a fork's path completes the Enrollment there (ADR 0124): the Steps after the fork
-// never run for it. Alice, with the Tag, takes the path that ends; Bob, without, takes otherwise and
+// never run for it. The JcFlow Contact with the Tag takes the path that ends; the one without takes otherwise and
 // goes on to the Step after the Branch.
 func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *testing.T) {
 	env := testhelper.Setup(t)
-	ends, otherwise := automationstep.NewID(), automationstep.NewID()
-	end := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.End{}}
-	branch := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(ends, condOf(t, hasTag("ends-early")), tagStep("before-end"), end)},
-		Otherwise: plainPath(otherwise),
-	}}
-	after := tagStep("after-fork")
-	auto := publishedBranching(t, env, fixtures.AcmeID, branch, after)
-	tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, "ends-early")
-	alice := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
-	bob := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactBobID)
+	auto := int64(fixtures.AutomationJbBranchEndsID)
+	def := definitionOf(t, env, auto)
+	after := def.Steps[1]
+	ends := branchOf(t, def.Steps[0]).Paths[0]
+	end := ends.Steps[len(ends.Steps)-1]
+	alice := standingOn(t, env, auto, fixtures.ContactJcFlowEndsTaggedID)
+	bob := standingOn(t, env, auto, fixtures.ContactJcFlowEndsUntaggedID)
 
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
 
@@ -79,31 +75,26 @@ func placeOf(t *testing.T, env *testhelper.TestEnv, runID int64) place {
 	return place{run.ProgressState, lo.FromPtr(run.CurrentStepID), records, queuedSteps(t, env)}
 }
 
-// holding is a Wait that keeps the Enrollment on its path while a test delivers the fork's job
-// again.
-func holding() automationstep.Step { return automationstep.New(automationstep.Wait{Seconds: 3600}) }
-
 // A Branch's job delivered again for the same Enrollment does not decide it again (#1564): Alice,
 // without the Tag, took otherwise; she has the Tag by the time the job comes again, and still her
 // record, her place on otherwise and the queued jobs are as they were.
 func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	env := testhelper.Setup(t)
-	tagged, otherwise := automationstep.NewID(), automationstep.NewID()
-	branch := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Branch{
-		Paths:     []automationstep.BranchPath{pathOf(tagged, condOf(t, hasTag("redelivered")), holding())},
-		Otherwise: plainPath(otherwise, holding()),
-	}}
-	auto := publishedBranching(t, env, fixtures.AcmeID, branch)
-	alice := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
+	auto := int64(fixtures.AutomationJbBranchRedeliveredID)
+	branch := definitionOf(t, env, auto).Steps[0]
+	otherwise := branchOf(t, branch).Otherwise.ID
+	alice := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "the Branch's job")
 	before := placeOf(t, env, alice)
 	rec := recordOf(t, env, alice, branch.ID)
 	require.Equal(t, otherwise, tookPath(rec))
-	tagContact(t, env, fixtures.AcmeID, fixtures.ContactAliceID, "redelivered")
+	// test writes: the Tag that would send a fresh decision down another path, applied after the Branch took its path, is the
+	// change under test: the redelivered job must keep the path taken.
+	tagContact(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceID, "redelivered")
 
-	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, branch.ID))
+	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.JcTrackID), alice, branch.ID))
 
 	after := placeOf(t, env, alice)
 	assert.Equal(t, before, after)
@@ -114,21 +105,18 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 // are as they were.
 func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	env := testhelper.Setup(t)
-	split := automationstep.Step{ID: pinnedSplitID, Payload: automationstep.Split{Paths: []automationstep.SplitPath{
-		{ID: variantPathID, Weight: 50, Steps: []automationstep.Step{holding()}},
-		{ID: holdoutPathID, Weight: 50, Steps: []automationstep.Step{holding()}},
-	}}}
-	auto := publishedSplitting(t, env, split)
-	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now())
-	alice := onlyEnrollment(t, env, auto.ID, fixtures.ContactAliceID)
+	auto := int64(fixtures.AutomationJbSplitRedeliveredID)
+	split := definitionOf(t, env, auto).Steps[0]
+	variant := splitOf(t, split).Paths[0].ID
+	alice := standingOn(t, env, auto, fixtures.ContactAliceID)
 	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "the Split's job")
 	before := placeOf(t, env, alice)
-	rec := recordOf(t, env, alice, pinnedSplitID)
-	require.Equal(t, variantPathID, tookPath(rec))
+	rec := recordOf(t, env, alice, split.ID)
+	require.Equal(t, variant, tookPath(rec))
 
-	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, pinnedSplitID))
+	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, split.ID))
 
 	after := placeOf(t, env, alice)
 	assert.Equal(t, before, after)

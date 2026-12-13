@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -17,18 +16,11 @@ import (
 // User of one Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain,
 // and every row still carries them.
 func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
 	// Pru belongs to Cyberdyne alone; Dora to PiedPiper and Aviato, as the fixtures have them. Each
-	// has a fixture Hold, lapsed until the test lifts it, a Send cap and a serving Tracking domain.
-	holdOf := map[int64]int64{
-		fixtures.CyberdyneID: fixtures.HoldCyberdyneLapsedID,
-		fixtures.PiedPiperID: fixtures.HoldPiedPiperLapsedID,
-		fixtures.AviatoID:    fixtures.HoldAviatoLapsedID,
-	}
-	for ws, hold := range holdOf {
-		env.ExtendHold(ctx, ws, hold, time.Now().Add(time.Hour))
-	}
+	// has a fixture Hold, active inside the window of the fixtures' Staff holds the Instance clock
+	// stands in, a Send cap and a serving Tracking domain.
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
+	ctx := t.Context()
 	one := env.SiteActor(t, fixtures.ProviderOnlyOwnerPruEmail)
 	several := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
 	n := testhelper.CountQueries(env)

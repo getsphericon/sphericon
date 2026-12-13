@@ -13,7 +13,6 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"testing"
-	"time"
 
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/samber/lo"
@@ -293,31 +292,34 @@ func urls(page *siteapi.SiteImagesListOK) []string {
 	return lo.Map(page.Items, func(img siteapi.SiteImage, _ int) string { return img.URL })
 }
 
-// The library lists the Workspace's uploads newest first, a page at a time, for a Member to reuse
-// one; another Workspace's pictures are not among them. Acme's fixture Image, uploaded days ago, is
-// its oldest.
-func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
+// The library lists the Workspace's pictures newest first, a page at a time, for a Member to reuse
+// one; another Workspace's pictures are not among them. SqLists holds four Images, the First the
+// newest.
+func TestTheLibraryListsTheWorkspacesPicturesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := uploader(t, env, fixtures.MemberMaryEmail)
-	first, err := uploadImage(t, member, pngFile(t, 2, 2))
-	require.NoError(t, err)
-	second, err := uploadImage(t, member, jpegFile(t))
-	require.NoError(t, err)
-	third, err := uploadImage(t, member, animatedGIF(t))
-	require.NoError(t, err)
+	owner := uploader(t, env, fixtures.SqOwnerEmail)
 
-	newest, err := listImages(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 2)
+	sq := testhelper.EID[siteapi.EntityId](fixtures.SqListsID)
+	whole, err := listImages(t, owner, sq, 1, 100)
 	require.NoError(t, err)
-	oldest, err := listImages(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 2, 2)
+	newest, err := listImages(t, owner, sq, 1, 2)
+	require.NoError(t, err)
+	next, err := listImages(t, owner, sq, 2, 2)
 	require.NoError(t, err)
 	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID), 1, 100)
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{third.URL, second.URL}, urls(newest))
-	assert.Equal(t, []string{first.URL, fixtures.ImageAcmeLogoURL}, urls(oldest))
-	assert.Equal(t, int32(4), newest.TotalItems)
-	assert.Equal(t, int32(2), newest.TotalPages)
-	assert.Equal(t, []string{fixtures.ImageGlobexLogoURL}, urls(globex))
+	named := []string{fixtures.ImageSqListsFirstURL, fixtures.ImageSqListsSecondURL, fixtures.ImageSqListsThirdURL, fixtures.ImageSqListsFourthURL}
+	assert.Equal(t, named, urls(whole), "newest first")
+	assert.EqualValues(t, 4, whole.TotalItems)
+	assert.EqualValues(t, 1, whole.TotalPages)
+	assert.Equal(t, named[:2], urls(newest))
+	assert.EqualValues(t, 4, newest.TotalItems)
+	assert.EqualValues(t, 2, newest.TotalPages)
+	assert.Equal(t, named[2:], urls(next), "the second page of two starts with the picture after them")
+	assert.Contains(t, urls(globex), fixtures.ImageGlobexLogoURL)
+	assert.NotContains(t, urls(globex), fixtures.ImageSqListsFirstURL, "another Workspace's pictures are not among them")
+	assert.NotContains(t, urls(whole), fixtures.ImageGlobexLogoURL)
 }
 
 // Every Member of the Workspace may list its library; someone outside it is answered as for a
@@ -339,16 +341,15 @@ func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 // A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
 // are not found, while another Workspace's pictures still serve. The image route reads only the
 // storage, so an address that is not found is a key the storage no longer holds: the erase queues
-// the deletion of the files, and the job removes them. Umbrella's and Globex's fixture Images are
-// stored.
+// the deletion of the files, and the job removes them. Razed's (past its window) and Globex's fixture
+// Images are stored.
 func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
 
 	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
-	erased := fetch(t, env, onAppRoute(env, fixtures.ImageUmbrellaBannerKey))
+	erased := fetch(t, env, onAppRoute(env, fixtures.ImageRazedBannerKey))
 	kept := fetch(t, env, onAppRoute(env, fixtures.ImageGlobexLogoKey))
 
 	assert.Equal(t, http.StatusNotFound, erased.status)

@@ -21,7 +21,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -392,9 +391,9 @@ func TestHTTPStepOfAnErasedContactSendsNothing(t *testing.T) {
 	h := newHTTPStepHarness(t)
 	runID := int64(fixtures.AutomationRunQuahogHookID)
 	step := h.httpStepOf(runID)
-	h.Feed(t, func(tx *ent.Client) error {
-		return testhelper.UnscopedOf(tx).Contact.DeleteOneID(fixtures.ContactQuahogQuinnID).Exec(t.Context())
-	})
+	// test writes: the Erasure of the Contact after its step was queued is the change under test: the step job finds the Enrollment
+	// gone with it and calls nothing.
+	eraseContactIn(t, h.TestEnv, fixtures.QuahogID, fixtures.ContactQuahogQuinnID)
 
 	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), runID, step, 1))
 	assert.Empty(t, h.rcv.received())

@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -232,6 +233,8 @@ type setup struct {
 	certs preset.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
 	oauthFetcher webhook.Doer
+	// receiver is the base URL every Webhook delivery goes to; empty is the production client.
+	receiver string
 	// noSystemFrom gives the System sender no default From (it is not a DefaultFromer).
 	noSystemFrom bool
 	// txt is the TXT resolver Sending domain and Join domain verification use; nil is the
@@ -297,6 +300,50 @@ func (allAccept) LookupNetIP(context.Context, string, string) ([]netip.Addr, err
 // so a test serves the domains of its addresses (dnstest.Resolver). The default gives every domain
 // a mail exchanger, as the fixtures' addresses are at no real domain.
 func WithMailResolver(r addresscheck.Resolver) Option { return func(s *setup) { s.mail = r } }
+
+// WithWebhookReceiver sends every Webhook delivery, test delivery, Rule HTTP action and Automation
+// HTTP step to the receiver at base, whatever URL the fixture endpoint names, through the production
+// client that checks addresses against an allowlist holding only the receiver's host: a test keeps
+// the fixture endpoints as committed and still reads the receiver's answer.
+//
+// It bypasses the production allowlist (which refuses a loopback receiver) and rewrites the host of
+// every request to the receiver's, so the URL a delivery was meant for never reaches the guard: a test
+// of the URL guard (which hosts a Webhook endpoint, Rule action or HTTP step may name) must not use it,
+// and builds the endpoint with the URL under test instead.
+func WithWebhookReceiver(base string) Option { return func(s *setup) { s.receiver = base } }
+
+// fetcher is the client that downloads OAuth Client ID Metadata Documents: the test's own, or the production one.
+func (s *setup) fetcher(cfg *config.Config) webhook.Doer {
+	if s.oauthFetcher != nil {
+		return s.oauthFetcher
+	}
+	return oauthclients.NewFetcher(cfg.OutboundAllow)
+}
+
+// provideReceiver gives the injector the delivery client of WithWebhookReceiver, when one is set.
+func (s *setup) provideReceiver(t *testing.T, injector do.Injector) {
+	t.Helper()
+	if s.receiver == "" {
+		return
+	}
+	to, err := url.Parse(s.receiver)
+	require.NoError(t, err, "parse the webhook receiver")
+	allow, err := webhook.ParseAllowlist(to.Host)
+	require.NoError(t, err, "allow the webhook receiver")
+	do.OverrideValue(injector, app.DeliveryClient{Doer: redirectedDoer{to: to, next: webhook.NewClientAllowing(webhook.DeliveryTimeout, allow)}})
+}
+
+// redirectedDoer sends a request to another host and port, through next.
+type redirectedDoer struct {
+	to   *url.URL
+	next webhook.Doer
+}
+
+func (d redirectedDoer) Do(req *http.Request) (*http.Response, error) {
+	moved := req.Clone(req.Context())
+	moved.URL.Scheme, moved.URL.Host, moved.Host = d.to.Scheme, d.to.Host, d.to.Host
+	return d.next.Do(moved)
+}
 
 // WithOAuthFetcher replaces the client that downloads OAuth Client ID Metadata Documents, so a
 // test serves a document from an httptest TLS server (the production client refuses loopback).
@@ -482,10 +529,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	if st.certs != nil {
 		certs = st.certs
 	}
-	oauthFetcher := st.oauthFetcher
-	if oauthFetcher == nil {
-		oauthFetcher = oauthclients.NewFetcher(cfg.OutboundAllow)
-	}
+	oauthFetcher := st.fetcher(&cfg)
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
 	cfg.TelegramBotAPIURL = botAPI.URL()
@@ -513,6 +557,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	// under the test's transaction.
 	do.OverrideValue[apisite.Migrations](injector, nil)
 	do.OverrideValue(injector, app.OAuthFetcher{Doer: oauthFetcher})
+	st.provideReceiver(t, injector)
 	do.OverrideValue(injector, st.signinEndpoints)
 	if st.turnstileURL != "" {
 		do.OverrideValue(injector, st.turnstileURL)
@@ -720,11 +765,11 @@ func (c injectClient) Do(r *http.Request) (*http.Response, error) {
 
 func (c injectClient) RoundTrip(r *http.Request) (*http.Response, error) { return c.Do(r) }
 
-// newCleaner is a Cleaner of a database of the process's own, leased next to the one at url and
+// newCleaner is a Cleaner of a database of the process's own, leased next to the one at dsn and
 // cloned from a template that holds the schema and the fixtures (postgres.WithTemplate of
 // dbcleaner), so packages run in parallel without sharing rows or locks.
-func newCleaner(url string, cfg *config.Config, opts ...dbcleaner.Option) *dbcleaner.Cleaner {
-	return dbcleaner.New(dbcleanerpg.Dialect(dbcleanerpg.WithTemplate(fixturesTemplate{cfg: cfg})), url, opts...)
+func newCleaner(dsn string, cfg *config.Config, opts ...dbcleaner.Option) *dbcleaner.Cleaner {
+	return dbcleaner.New(dbcleanerpg.Dialect(dbcleanerpg.WithTemplate(fixturesTemplate{cfg: cfg})), dsn, opts...)
 }
 
 // fixturesTemplate is the pgtestdb.Migrator that builds the templates the worker databases are

@@ -478,3 +478,711 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# PostalGap's owner.
+- id: 900000 # fixture: PostalGapOwnerPat
+  name: Pat
+  email: pat@postalgap.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 900100 # fixture: PostlessOwner
+  name: Postless owner
+  email: owner@postless.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 900200 # fixture: PostlessBareOwner
+  name: PostlessBare owner
+  email: owner@postlessbare.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 900300 # fixture: PostlessSmsOwner
+  name: PostlessSms owner
+  email: owner@postlesssms.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 900400 # fixture: LapsedOwner
+  name: Lapsed owner
+  email: owner@lapsed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Tally's owner.
+- id: 970000 # fixture: TallyOwnerTess
+  name: Tess
+  email: tess@tally.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 970001 # fixture: MailroomOwnerMia
+  name: Mia
+  email: mia@mailroom.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 970002 # fixture: QuietOwnerQuin
+  name: Quin
+  email: quin@quiet.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 970003 # fixture: EventideOwnerEvie
+  name: Evie
+  email: evie@eventide.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Quota's owner.
+- id: 975000 # fixture: QuotaOwnerQuinn
+  name: Quinn
+  email: quinn@quota.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975010 # fixture: TrailOwnerTess
+  name: Tess
+  email: tess@trail.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975011 # fixture: TrailMemberMoe
+  name: Moe
+  email: moe@trail.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975020 # fixture: FilingOwnerFran
+  name: Fran
+  email: fran@filing.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975040 # fixture: InboxesOwnerIvy
+  name: Ivy
+  email: ivy@inboxes.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975050 # fixture: OptinOwnerOlga
+  name: Olga
+  email: olga@optin.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975060 # fixture: ShopfrontOwnerSheila
+  name: Sheila
+  email: sheila@shopfront.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 975061 # fixture: ShopfrontMemberSam
+  name: Sam
+  email: sam@shopfront.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Reach and Controlled: the owners and members (Users).
+- id: 904000 # fixture: ReachOwner
+  name: Reach owner
+  email: owner@reach.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 904100 # fixture: ControlledOwner
+  name: Controlled owner
+  email: owner@controlled.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Nobot: the owners and members (Users).
+- id: 901000 # fixture: NobotOwner
+  name: Nobot owner
+  email: owner@nobot.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Frozen, Doomed, DoomedCo, Razed, Fading and Thawing: the owners and members (Users).
+- id: 902000 # fixture: FrozenOwner
+  name: Frozen owner
+  email: owner@frozen.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 902100 # fixture: DoomedOwner
+  name: Doomed owner
+  email: owner@doomed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 902101 # fixture: DoomedCoOwner
+  name: Doomed co-owner
+  email: coowner@doomed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 902200 # fixture: RazedOwner
+  name: Razed owner
+  email: owner@razed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 902600 # fixture: FadingOwner
+  name: Fading owner
+  email: owner@fading.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 902700 # fixture: ThawingOwner
+  name: Thawing owner
+  email: owner@thawing.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Dispatch, Muted, Patient and Inflight: the owners and members (Users).
+- id: 903100 # fixture: DispatchOwner
+  name: Dispatch owner
+  email: owner@dispatch.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 903101 # fixture: DispatchMember
+  name: Dispatch member
+  email: member@dispatch.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 903200 # fixture: MutedOwner
+  name: Muted owner
+  email: owner@muted.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 903201 # fixture: MutedMember
+  name: Muted member
+  email: member@muted.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 903400 # fixture: PatientOwner
+  name: Patient owner
+  email: owner@patient.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 903300 # fixture: InflightOwner
+  name: Inflight owner
+  email: owner@inflight.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# The owner of Hooked, who the owner notice of a retired webhook endpoint goes to.
+- id: 930201 # fixture: HookedOwner
+  name: Hal
+  email: hal@hooked.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Postmaster: the owners and members (Users).
+- id: 980020 # fixture: PostmasterOwner
+  name: Postmaster owner
+  email: owner@postmaster.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Paced through Smuggler: the owners and members (Users).
+- id: 910100 # fixture: PacedOwner
+  name: Paced owner
+  email: owner@paced.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910300 # fixture: PacerOwner
+  name: Pacer owner
+  email: owner@pacer.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910200 # fixture: CappedOwner
+  name: Capped owner
+  email: owner@capped.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910400 # fixture: GoneOwner
+  name: Gone owner
+  email: owner@gone.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910500 # fixture: BerlinOwner
+  name: Berlin owner
+  email: owner@berlin.test
+  password_hash: '{{argonHash "password"}}'
+  timezone: Europe/Berlin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910501 # fixture: KeysOwner
+  name: Keys owner
+  email: owner@keys.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 910600 # fixture: SmugglerOwner
+  name: Smuggler owner
+  email: owner@smuggler.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# DemotedAbe, DemotedReese, OwnedAbe and OwnedReese: the Abe and Reese of each scenario (reset_test.go in secondfactors).
+- id: 950030 # fixture: DemotedAbe
+  name: Abe
+  email: abe@demotedabe.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 950031 # fixture: DemotedReese
+  name: Reese
+  email: reese@demotedabe.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 950032 # fixture: OwnedAbe
+  name: Abe
+  email: abe@ownedreese.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 950033 # fixture: OwnedReese
+  name: Reese
+  email: reese@ownedreese.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# DomCap1: the owner who connects its Twilio account (sms_test.go).
+- id: 950080 # fixture: DomCap1Owner
+  name: Cora
+  email: cora@domcap1.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Unrouted through Archiving: the owners and members (Users).
+- id: 946000 # fixture: UnroutedOwner
+  name: Unrouted owner
+  email: owner@unrouted.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946100 # fixture: CeilingOwner
+  name: Ceiling owner
+  email: owner@ceiling.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946101 # fixture: CeilingMember
+  name: Ceiling member
+  email: member@ceiling.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946200 # fixture: ThrottledOwner
+  name: Throttled owner
+  email: owner@throttled.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946300 # fixture: OvercapOwner
+  name: Overcap owner
+  email: owner@overcap.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946400 # fixture: AllowanceOwner
+  name: Allowance owner
+  email: owner@allowance.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946500 # fixture: MeteredOwner
+  name: Metered owner
+  email: owner@metered.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946700 # fixture: ExpiringOwner
+  name: Expiring owner
+  email: owner@expiring.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946800 # fixture: TokyoOwner
+  name: Tokyo owner
+  email: owner@tokyo.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946900 # fixture: OddregionOwner
+  name: Oddregion owner
+  email: owner@oddregion.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946950 # fixture: UnverifiedUma
+  name: Uma
+  email: uma@unverified.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 946960 # fixture: DualingOwner
+  name: Dualing owner
+  email: owner@dualing.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946961 # fixture: DualingMember
+  name: Dualing member
+  email: member@dualing.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 946990 # fixture: HollowOwner
+  name: Hollow owner
+  email: owner@hollow.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947000 # fixture: MailedOwner
+  name: Mailed owner
+  email: owner@mailed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947100 # fixture: CrackedOwner
+  name: Cracked owner
+  email: owner@cracked.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947200 # fixture: ForkingOwner
+  name: Forking owner
+  email: owner@forking.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947300 # fixture: ConfirmingOwner
+  name: Confirming owner
+  email: owner@confirming.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947400 # fixture: EnrollingOwner
+  name: Enrolling owner
+  email: owner@enrolling.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947500 # fixture: DeferringOwner
+  name: Deferring owner
+  email: owner@deferring.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947600 # fixture: SpentOwner
+  name: Spent owner
+  email: owner@spent.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947700 # fixture: UnsubscribingOwner
+  name: Unsubscribing owner
+  email: owner@unsubscribing.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947800 # fixture: HoldingOwner
+  name: Holding owner
+  email: owner@holding.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947900 # fixture: HistoricOwner
+  name: Historic owner
+  email: owner@historic.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 947950 # fixture: ArchivingOwner
+  name: Archiving owner
+  email: owner@archiving.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# SxTokens: the owner of the Workspace of the token list tests (tokens_test.go of the site API).
+- id: 944200 # fixture: SxTokensOwner
+  name: Sx Tokens Owner
+  email: sxtokens-owner@example.com
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# InRazedAll: the Owner of the Workspace deleted past its window that holds a row of every entity (workspacedeletion erase_test).
+- id: 985000 # fixture: InRazedAllOwner
+  name: InRazedAll owner
+  email: owner@inrazedall.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc sms: its owner, who reads its Integrations through the Site API.
+- id: 928020 # fixture: JcSmsOwner
+  name: Jc sms owner
+  email: owner@jcsms.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc window: its owner, who reads its Integrations through the Site API.
+- id: 928030 # fixture: JcWindowOwner
+  name: Jc window owner
+  email: owner@jcwindow.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc window auto: its owner, who reads its Integrations through the Site API.
+- id: 928040 # fixture: JcWindowAutoOwner
+  name: Jc window auto owner
+  email: owner@jcwindowauto.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc track: its owner, who reads its Integrations through the Site API.
+- id: 928200 # fixture: JcTrackOwner
+  name: Jc track owner
+  email: owner@jctrack.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc attention: its owner, who reads its Integrations through the Site API.
+- id: 928220 # fixture: JcAttentionOwner
+  name: Jc attention owner
+  email: owner@jcattention.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jc cap: its owner, who reads its Integrations through the Site API.
+- id: 928230 # fixture: JcCapOwner
+  name: Jc cap owner
+  email: owner@jccap.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JtJoin: its Owner and its other Member.
+- id: 919300 # fixture: JtJoinOwner
+  name: Jt join owner
+  email: owner@jtjoin.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 919301 # fixture: JtJoinMember
+  name: Jt join member
+  email: member@jtjoin.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+
+# JtTelegram: its Owner, who reads its Integrations through the Site API.
+- id: 919400 # fixture: JtTelegramOwner
+  name: Jt telegram owner
+  email: owner@jttelegram.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JcPostlessObserved: its Owner, who saves the postal address the missing-address item resolves on (internal/jobs attention_postal_test.go).
+- id: 919600 # fixture: JcPostlessObservedOwner
+  name: Jc postless observed owner
+  email: owner@jcpostlessobserved.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Sq Workspaces: the owner of the Twilio, export, confirmation and lists Workspaces, and a member of the confirmation one.
+- id: 974000 # fixture: SqOwner
+  name: Sq owner
+  email: owner@sq.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 974001 # fixture: SqMember
+  name: Sq member
+  email: member@sq.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JlTelegram: the Owner of every JlTg Workspace, who reads their Integrations through the Site API (env.JlTelegram).
+- id: 922100 # fixture: JlTelegramOwner
+  name: Jl telegram owner
+  email: owner@jltelegram.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

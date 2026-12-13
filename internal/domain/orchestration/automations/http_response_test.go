@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,53 +27,42 @@ import (
 // The kept response (ADR 0161): an HTTP step that gets a 2xx keeps its status and, when it is a JSON
 // object, its body, which the Steps after it read as `http.<name>`.
 
-// couponStep is the HTTP step named `coupon` the Automations of these tests start with.
-var couponStep = automationstep.HTTP{Name: "coupon", URL: "https://hooks.example.com/coupons", Body: "{}"}
-
-// respondedFlow is a live Automation, on an env whose clock the test moves, whose first Step is
-// couponStep, followed by the Steps then.
+// respondedFlow is a live Automation of the fixtures, on an env whose clock the test moves, whose first
+// Step is the HTTP step named `coupon`, followed by the Steps its definition holds; trigger is the
+// action it starts on. Its fixture Enrollment (runID, of contact) stands on the HTTP step, the clock
+// at the moment it reached it.
 type respondedFlow struct {
 	env          *testhelper.TestEnv
 	clock        *testhelper.Clock
 	automationID int64
+	trigger      string
 	call         automationstep.ID
+	runID        int64
+	contact      *ent.Contact
 }
 
-// respondThen publishes the Automation of respondedFlow on an env of its own.
-func respondThen(t *testing.T, then ...automationstep.Step) respondedFlow {
+// respondOn stands the fixture Enrollment runID, which stands on its Automation's HTTP step, on an
+// env of its own.
+func respondOn(t *testing.T, runID int64) respondedFlow {
 	t.Helper()
 	env, clock := awaitedEnv(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	root := automationstep.Root(append([]automationstep.Step{{Payload: couponStep}}, then...)...)
-	a, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Your coupon", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: awaitedTrigger}}, Steps: &root,
-	})
+	run, _ := standingOn(t, env, clock, runID)
+	version := liveVersionOf(t, env, run.AutomationID)
+	contact, err := env.Unscoped.Contact.Get(t.Context(), run.ContactID)
 	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	live, err := m.Get(ctx, s, a.ID)
-	require.NoError(t, err)
-	version, _ := versioneddefinition.LiveAndDraft(live)
-	return respondedFlow{env: env, clock: clock, automationID: a.ID, call: version.Steps.Steps[0].ID}
-}
-
-// enroll enrolls the Contact on the Trigger's Event, occurred now, and returns its Enrollment,
-// standing on the HTTP step, its call queued.
-func (f respondedFlow) enroll(t *testing.T, c *ent.Contact) int64 {
-	t.Helper()
-	handStored(t, f.env, c.ID, awaitedTrigger, collected(c.ID, awaitedTrigger, f.clock.Now(), nil))
-	run := onlyRun(t, f.env, f.automationID, c.ID)
-	return run.ID
+	return respondedFlow{
+		env: env, clock: clock, automationID: run.AutomationID, trigger: version.TriggerAction, call: version.Steps.Steps[0].ID,
+		runID: runID, contact: contact,
+	}
 }
 
 // answer makes the call of the HTTP step the Enrollment stands on, the hook answering status with
 // body.
 func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string) {
 	t.Helper()
+	// test writes: the hook's answer is the operation under test: the step keeps or drops it
 	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status, body: body}, f.clock.Now)
-	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
+	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
 	require.NoError(t, err)
@@ -97,11 +85,6 @@ func (f respondedFlow) record(t *testing.T, runID int64, step automationstep.ID)
 	return found
 }
 
-// couponMail is an email that prints the kept response's status and the body's code.
-func couponMail() automationstep.Step {
-	return automationstep.Step{Payload: automationstep.Email{Subject: "Your coupon", Doc: paragraph("Coupon [{{ http.coupon.body.code }}] answered [{{ http.coupon.status }}]")}}
-}
-
 // An email after the HTTP step prints the code the hook answered with. A body the step cannot keep
 // prints nothing, the status still prints, and the step's record says why the body was dropped.
 func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
@@ -118,9 +101,8 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 		"a NUL inside":  {http.StatusOK, `{"code":"X\u00001"}`, "Coupon [] answered [200]", new(automationstep.BodyNotJSON)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := respondThen(t, automationstep.Step{Payload: automationstep.Wait{Seconds: 60}}, couponMail())
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := respondOn(t, fixtures.AutomationRunRespondedMailID)
+			contact, runID := f.contact, f.runID
 
 			f.answer(t, runID, c.status, c.body)
 			record := f.record(t, runID, f.call)
@@ -140,13 +122,9 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 
 // A Contact's custom field named `http` never stands in for the responses an Enrollment keeps.
 func TestACustomFieldNamedHTTPNeverStandsInForTheKeptResponse(t *testing.T) {
-	f := respondThen(t, couponMail())
-	contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-	_, err := f.env.DB.Scoped(fixtures.AcmeID).Contact().UpdateOneID(contact.ID).
-		SetCustomFields(map[string]any{"http": map[string]any{"coupon": map[string]any{"status": 999, "body": map[string]any{"code": "forged"}}}}).
-		Save(t.Context())
-	require.NoError(t, err)
-	runID := f.enroll(t, contact)
+	// The fixture Contact holds the forged `http` custom field, status 999 and code "forged".
+	f := respondOn(t, fixtures.AutomationRunRespondedMailAtOnceID)
+	contact, runID := f.contact, f.runID
 
 	f.answer(t, runID, http.StatusOK, `<p>no json</p>`)
 	f.run(t)
@@ -156,9 +134,6 @@ func TestACustomFieldNamedHTTPNeverStandsInForTheKeptResponse(t *testing.T) {
 	require.Equal(t, []string{"Your coupon"}, subjects)
 	assert.Contains(t, sent[0].Text, "Coupon [] answered [200]")
 }
-
-// couponIs is a test that the code the HTTP step coupon kept is X1.
-const couponIs = `{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`
 
 // A Branch testing the kept response's code takes its path when the hook answered X1, and goes
 // otherwise when it answered another code or a body the step could not keep: with no copy the test
@@ -173,9 +148,8 @@ func TestABranchTestsTheKeptResponse(t *testing.T) {
 		"no body kept":      {`not json`, func(b automationstep.Branch) automationstep.ID { return b.Otherwise.ID }},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := respondThen(t, judging(t, couponIs))
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := respondOn(t, fixtures.AutomationRunRespondedBranchID)
+			runID := f.runID
 			branch := f.branch(t)
 
 			f.answer(t, runID, http.StatusOK, c.body)
@@ -191,7 +165,7 @@ func TestABranchTestsTheKeptResponse(t *testing.T) {
 // branch is the live version's Branch judgeID.
 func (f respondedFlow) branch(t *testing.T) automationstep.Branch {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID)
+	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), f.automationID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	st, ok := automationstep.NewIndex(version.Steps).Step(judgeID)
@@ -210,9 +184,8 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 		"a dropped body": {`<html></html>`, new(automationstep.BodyNotJSON)},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := respondThen(t, automationstep.Step{Payload: automationstep.Wait{Seconds: 60}})
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := respondOn(t, fixtures.AutomationRunRespondedWaitID)
+			runID := f.runID
 			f.answer(t, runID, http.StatusOK, c.body)
 			whileRunning := f.record(t, runID, f.call)
 
@@ -233,9 +206,8 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 // An HTTP step that is the Enrollment's last Step completes it and keeps no response, only why it
 // dropped a body: nothing comes after it to read one.
 func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
-	f := respondThen(t)
-	contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-	runID := f.enroll(t, contact)
+	f := respondOn(t, fixtures.AutomationRunRespondedBareID)
+	runID := f.runID
 
 	f.answer(t, runID, http.StatusOK, `{"code":"X1"}`)
 
@@ -248,12 +220,11 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 
 // The Enrollment resource returns the responses its HTTP steps kept, by name, while it runs.
 func TestAnEnrollmentReturnsItsKeptResponses(t *testing.T) {
-	f := respondThen(t, automationstep.Step{Payload: automationstep.Wait{Seconds: 60}})
-	contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-	runID := f.enroll(t, contact)
+	f := respondOn(t, fixtures.AutomationRunRespondedWaitID)
+	runID := f.runID
 	f.answer(t, runID, http.StatusAccepted, `{"code":"X1"}`)
 
-	run, err := testhelper.Module[*automations.Module](f.env).Enrollment(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID, runID)
+	run, err := testhelper.Module[*automations.Module](f.env).Enrollment(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), f.automationID, runID)
 	require.NoError(t, err)
 	kept := automations.KeptResponses(run)
 

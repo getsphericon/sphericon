@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -102,11 +100,8 @@ func TestSecondFactorResetNeedsAMembershipInTheWorkspace(t *testing.T) {
 
 func TestAdminCannotResetAnOwnersSecondFactor(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Feed(t, func(tx *ent.Client) error {
-		return testhelper.UnscopedOf(tx).Membership.UpdateOneID(fixtures.GlobexMaryMembershipID).SetRole(membership.RoleAdmin).Exec(t.Context())
-	})
 
-	err := resetSecondFactor(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), fixtures.GlobexOwnerMembershipID)
+	err := resetSecondFactor(t, env, fixtures.AdminAliceEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.AcmeOwnerMembershipID)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, problem.Code)

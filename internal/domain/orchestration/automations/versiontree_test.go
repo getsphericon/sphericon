@@ -92,6 +92,7 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 	loaded := loads.all()
 	assert.Equal(t, []int64{version.ID}, loaded, "an unwritten version's steps are read once")
 
+	// test writes: the write is what the cache must notice: a version written again is read again
 	require.NoError(t, s.AutomationVersion().UpdateOneID(version.ID).SetSteps(version.Steps).Exec(ctx))
 	_, err = steps.ExecuteHTTP(ctx, s, in)
 	require.NoError(t, err)

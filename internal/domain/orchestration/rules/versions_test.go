@@ -35,6 +35,7 @@ func appliedTags(t *testing.T, v *ent.RuleVersion) []string {
 func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the Create under test: it stores the definition as the draft of an inactive Rule
 	r, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Create(t.Context(), acme(env), rules.CreateInput{
 		Name: "new", TriggerEvents: []string{"signed_up"}, Actions: tagAction("fresh"),
 	})

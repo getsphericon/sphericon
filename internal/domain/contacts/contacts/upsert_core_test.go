@@ -85,6 +85,7 @@ func TestNoCustomFieldTakesTheKeyOfACoreAttribute(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
+	// test writes: the refused Create is the operation under test
 	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{
 		Email: new("reserved@example.com"), CustomFields: map[string]any{"country": "DE"}})
 	assert.ErrorIs(t, err, contacts.ErrReservedKey)

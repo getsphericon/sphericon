@@ -7,3 +7,29 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its attention baselines rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  workspace_id: 985000
+# JcPostlessObserved observed its subscribed endpoint a day ago and stored no item.
+- id: 928000
+  workspace_id: 928000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# JcAttention observed its subscribed endpoint a day ago and stored no item.
+- id: 928220
+  workspace_id: 928220
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# JtAttnHeld observed its subscribed endpoint a day ago and stored no item.
+- id: 919100
+  workspace_id: 919100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+# JtNoDmarc observed its subscribed endpoint a day ago and stored no item.
+- id: 919200
+  workspace_id: 919200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

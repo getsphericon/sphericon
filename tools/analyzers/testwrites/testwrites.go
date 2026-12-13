@@ -1,17 +1,27 @@
-// Package testwrites enforces rule 10 of docs/standards/review-rules.md: a test creates rows itself only
-// when creating them is the operation under test. A call that starts a create through ent (`Create`,
-// `CreateBulk`, `MapCreateBulk` of the raw client, a transaction's or a scoped wrapper: a method the
-// manifest of roles, read through entx, gives the role Start and that returns a create builder) in a
-// `_test.go` file must carry a comment `// test writes: <why the write is the subject>` on the line
-// above the statement that holds it, or trailing on its line. Generated files (moq's mocks) are not
-// checked. The test harness
-// (internal/testhelper) is checked like a test: a helper that creates a row for every test that calls it
-// is setup the fixtures should hold, so it names its reason too. The end-to-end suite sits behind the
-// `e2e` build tag, which the lint run sets (`.golangci.yml`), so it is read here.
+// Package testwrites enforces rule 10 of docs/standards/review-rules.md: a test creates, changes or deletes
+// rows itself only when that write is the operation under test. Two kinds of call in a `_test.go` file must
+// carry a comment `// test writes: <why the write is the subject>` on the line above the statement that
+// holds it, or trailing on its line:
+//
+//   - a call that starts a create, an update or a delete through ent (`Create`, `CreateBulk`,
+//     `MapCreateBulk`, `Update`, `UpdateOne`, `UpdateOneID`, `Delete`, `DeleteOne`, `DeleteOneID` of the
+//     raw client, a transaction's, a scoped wrapper's or an entity's own `Update`: a method the manifest
+//     of roles, read through entx, gives the role Start and that returns a create, an update or a delete
+//     builder);
+//   - a call of an exported function or method whose name starts with `Create` in a package of the
+//     domain or the use case tier (tier.IsCore): a module's own create, which leaves rows as ent's
+//     does.
+//
+// Generated files (moq's mocks) are not checked. The test harness (internal/testhelper) is checked like
+// a test: a helper writes a row only when that write is what its caller checks, and names that reason.
+// The end-to-end suite sits behind the `e2e` build tag, which the lint run sets (`.golangci.yml`), so it
+// is read here.
 package testwrites
 
 import (
 	"go/ast"
+	"go/types"
+	"strings"
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/inspect"
@@ -25,13 +35,13 @@ import (
 
 const marker = "test writes:"
 
-const fix = "add a fixture row (see internal/AGENTS.md); if creating it is the operation under test, write `// " +
+const fix = "add or change a fixture row (see internal/AGENTS.md); if the write is the operation under test, write `// " +
 	marker + " <reason>` on the line above"
 
-// Analyzer reports an inline creation in a test that gives no reason.
+// Analyzer reports an inline write in a test that gives no reason.
 var Analyzer = &analysis.Analyzer{
 	Name:     "testwrites",
-	Doc:      "refuses an ent Create or CreateBulk in a test without a `test writes:` reason comment",
+	Doc:      "refuses an ent create, update or delete, or a domain module's Create, in a test without a `test writes:` reason comment",
 	Requires: []*analysis.Analyzer{inspect.Analyzer},
 	Run:      run,
 }
@@ -47,11 +57,11 @@ func run(pass *analysis.Pass) (any, error) {
 		}
 		for cur := range fileCur.Preorder((*ast.CallExpr)(nil)) {
 			call, isNode := cur.Node().(*ast.CallExpr)
-			if !isNode || !isCreate(pass, call) || reason.Given(pass.Fset, cur, marker) {
+			if !isNode || !isWrite(pass, call) || reason.Given(pass.Fset, cur, marker) {
 				continue
 			}
 			rule.Report(pass, call.Pos(), 10,
-				"a test creates a row inline and gives no reason that the write is the operation under test", fix)
+				"a test writes a row inline and gives no reason that the write is the operation under test", fix)
 		}
 	}
 	return nil, nil
@@ -69,17 +79,37 @@ func inScope(pass *analysis.Pass, file *ast.File) bool {
 	return analysisx.InTestFile(pass, file.FileStart) || pass.Pkg.Path() == harness
 }
 
-// isCreate reports whether the call starts a create through ent: a method the manifest gives the
-// role Start that returns a create builder, raw or scoped.
-func isCreate(pass *analysis.Pass, call *ast.CallExpr) bool {
+// isWrite reports whether the call writes rows: it starts a create, an update or a delete through ent,
+// or it is a module's create.
+func isWrite(pass *analysis.Pass, call *ast.CallExpr) bool {
 	sel, ok := call.Fun.(*ast.SelectorExpr)
 	if !ok {
 		return false
 	}
+	return startsEntWrite(pass, sel) || isModuleCreate(pass, sel)
+}
+
+// startsEntWrite reports whether the selector names a method the manifest gives the role Start that
+// returns a create, an update or a delete builder, raw or scoped.
+func startsEntWrite(pass *analysis.Pass, sel *ast.SelectorExpr) bool {
 	fn, named, ok := entx.Method(pass.TypesInfo, sel)
 	if !ok || entx.RoleOf(named, sel.Sel.Name) != entx.Start {
 		return false
 	}
-	kind := entx.ResultKind(fn)
-	return kind == entx.Create || kind == entx.ScopedCreate
+	switch entx.ResultKind(fn) {
+	case entx.Create, entx.ScopedCreate, entx.Update, entx.ScopedUpdate, entx.Delete, entx.ScopedDelete:
+		return true
+	default:
+		return false
+	}
+}
+
+// isModuleCreate reports whether the selector names an exported function or method whose name starts
+// with `Create`, declared in a package of the domain or the use case tier.
+func isModuleCreate(pass *analysis.Pass, sel *ast.SelectorExpr) bool {
+	fn, ok := pass.TypesInfo.Uses[sel.Sel].(*types.Func)
+	if !ok || fn.Pkg() == nil || !fn.Exported() || !strings.HasPrefix(fn.Name(), "Create") {
+		return false
+	}
+	return tier.IsCore(fn.Pkg().Path())
 }

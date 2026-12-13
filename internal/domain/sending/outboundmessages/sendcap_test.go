@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
@@ -23,16 +24,13 @@ import (
 // (spec #803: "on the order of 10 minutes"), so a raised Send cap is noticed within it.
 const sendCapBound = 10 * time.Minute
 
-// capped sets the Workspace's Send cap, as a Staff member would (nil clears it).
+// capped sets the Workspace's Send cap, as a Staff member would (nil clears it). It is for a test
+// whose scenario changes the cap mid-way and checks that change; a cap the test starts from is the
+// fixture Workspace it names.
 func capped(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay *int) {
 	t.Helper()
-	upd := env.DB.Workspace.UpdateOneID(workspaceID)
-	if perDay == nil {
-		upd.ClearSendCap()
-	} else {
-		upd.SetSendCap(*perDay)
-	}
-	upd.ExecX(t.Context())
+	_, err := testhelper.Module[*suspension.Suspender](env).SetSendCap(t.Context(), workspaceID, suspension.SetSendCapInput{By: suspension.System, SendCap: perDay})
+	require.NoError(t, err)
 }
 
 // sendCapModule is the send path of an Instance with Send caps, on the test's clock.
@@ -44,7 +42,7 @@ func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *tes
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(2))
+	send := sendIn(fixtures.DomCap2ID, fixtures.ContactDomCap2ID)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -68,12 +66,12 @@ func TestSpentSendCapIsADeferralWithTheWaitUntilTheWorkspaceBucketRefills(t *tes
 
 // However long the Workspace bucket takes to refill and however many sends wait behind this one,
 // a Send cap Deferral asks again within the bound, jitter included, so a raised Send cap takes
-// effect within minutes. A Provider limit Deferral keeps its own, longer ceiling.
+// effect within minutes.
 func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(1))
+	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -86,12 +84,22 @@ func TestASendCapDeferralRetriesWithinTheBound(t *testing.T) {
 		assert.True(t, retry.Wanted)
 		assert.LessOrEqual(t, retry.After, sendCapBound, "backlog %d", backlog)
 	}
+}
 
-	capped(t, env, fixtures.AcmeID, nil)
-	limited(t, env, nil, new(1))
-	uncapped := send(t, m, env, "bc:2")
-	require.Equal(t, outboundmessages.Sent, uncapped.Outcome)
+// A Provider limit Deferral keeps its own ceiling, longer than the Send cap's bound: Acme has no
+// Send cap, and its Integration is limited to 2 a day.
+func TestAProviderLimitDeferralKeepsItsOwnLongerCeiling(t *testing.T) {
+	c := startClock()
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := sendCapModule(env)
+	send := sendVia(fixtures.IntegrationAcmeLimitD2ID)
+
+	first := send(t, m, env, "bc:1")
+	require.Equal(t, outboundmessages.Sent, first.Outcome)
+	second := send(t, m, env, "bc:2")
+	require.Equal(t, outboundmessages.Sent, second.Outcome)
 	byProvider := send(t, m, env, "bc:3")
+
 	require.Equal(t, outboundmessages.Deferral, byProvider.Outcome)
 	assert.Equal(t, deferralcause.ProviderLimit, byProvider.Cause)
 	assert.Greater(t, byProvider.Retry(0, time.Now()).After, sendCapBound, "the Provider limit keeps its hour")
@@ -103,14 +111,15 @@ func TestARaisedSendCapRefillsAtTheNewRate(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(1))
+	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	spent := send(t, m, env, "bc:2")
 	require.Equal(t, 24*time.Hour, spent.Wait)
 
-	capped(t, env, fixtures.AcmeID, new(1000))
+	// The transition under test: a Staff member raises the spent cap.
+	capped(t, env, fixtures.DomCap1ID, new(1000))
 	res := send(t, m, env, "bc:2")
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
 	assert.Equal(t, 86400*time.Millisecond, res.Wait, "1000 per 24 hours refills one token every 86.4 seconds")
@@ -126,11 +135,11 @@ func TestTransactionalSendsIgnoreTheSendCapButSpendIt(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(2))
+	send := sendIn(fixtures.DomCap2ID, fixtures.ContactDomCap2ID)
 	ctx := t.Context()
 
 	for i := range 3 {
-		res, err := m.Send(ctx, acme(env), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
+		res, err := m.Send(ctx, env.DB.Scoped(fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome, "Transactional is never deferred")
 	}
@@ -148,16 +157,17 @@ func TestARaisedSendCapKeepsATransactionalDebtInMessages(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(2))
+	send := sendIn(fixtures.DomCap2ID, fixtures.ContactDomCap2ID)
 	for i := range 3 {
-		res, err := m.Send(t.Context(), acme(env), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
+		res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
 	before := send(t, m, env, "bc:1")
 	require.Equal(t, 24*time.Hour, before.Wait)
 
-	capped(t, env, fixtures.AcmeID, new(1000))
+	// The transition under test: the cap is raised over the debt.
+	capped(t, env, fixtures.DomCap2ID, new(1000))
 	res := send(t, m, env, "bc:1")
 
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
@@ -176,8 +186,7 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		c := startClock()
 		env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 		m := sendCapModule(env)
-		capped(t, env, fixtures.AcmeID, new(2))
-		limited(t, env, new(1), nil)
+		send := sendIn(fixtures.DomCap2Sec1ID, fixtures.ContactDomCap2Sec1ID)
 
 		first := send(t, m, env, "bc:1")
 		require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -200,8 +209,7 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 		c := startClock()
 		env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 		m := sendCapModule(env)
-		capped(t, env, fixtures.AcmeID, new(1))
-		limited(t, env, nil, new(2))
+		send := sendIn(fixtures.DomCap1Day2ID, fixtures.ContactDomCap1Day2ID)
 
 		first := send(t, m, env, "bc:1")
 		require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -211,7 +219,8 @@ func TestWorkspaceAndIntegrationBucketsAreSpentTogetherOrNotAtAll(t *testing.T) 
 			require.Equal(t, deferralcause.SendCap, res.Cause)
 		}
 
-		capped(t, env, fixtures.AcmeID, nil)
+		// The transition under test: the spent cap is lifted.
+		capped(t, env, fixtures.DomCap1Day2ID, nil)
 		second := send(t, m, env, "bc:2")
 		assert.Equal(t, outboundmessages.Sent, second.Outcome, "the denied attempts left the Provider limit's second token")
 		third := send(t, m, env, "bc:3")
@@ -226,13 +235,15 @@ func TestSendsWithoutASendCapSpendNothingFromIt(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
+	send := sendIn(fixtures.DomNoCapID, fixtures.ContactDomNoCapID)
 
 	for i := range 3 {
 		res := send(t, m, env, fmt.Sprintf("bc:free-%d", i))
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
 
-	capped(t, env, fixtures.AcmeID, new(3))
+	// The transition under test: a cap is set after sends that spent nothing from it.
+	capped(t, env, fixtures.DomNoCapID, new(3))
 	for i := range 3 {
 		res := send(t, m, env, fmt.Sprintf("bc:capped-%d", i))
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -245,8 +256,11 @@ func TestSendsWithoutASendCapSpendNothingFromIt(t *testing.T) {
 func TestTestInboxSendsCountAgainstTheSendCap(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := pinewoodInboxModule(t, env, outboundmessages.Config{SendCaps: true})
-	capped(t, env, fixtures.PinewoodID, new(2))
+	m := inboxModule(t, env, fixtures.DomInboxCapID, fixtures.IntegrationDomInboxCapID, outboundmessages.Config{SendCaps: true})
+	sendToReader := func(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, key string) outboundmessages.Result {
+		t.Helper()
+		return sendToReaderIn(t, env, m, fixtures.DomInboxCapID, fixtures.ContactDomInboxCapID, key)
+	}
 
 	first := sendToReader(t, env, m, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -262,7 +276,7 @@ func TestTestInboxSendsCountAgainstTheSendCap(t *testing.T) {
 func TestTheInstanceSendPathEnforcesTheSendCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*outboundmessages.Module](env)
-	capped(t, env, fixtures.AcmeID, new(1))
+	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
 
 	first := send(t, m, env, "bc:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
@@ -276,7 +290,7 @@ func TestTheInstanceSendPathEnforcesTheSendCap(t *testing.T) {
 func TestASelfHostedInstanceIgnoresAStoredSendCap(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 	m := testhelper.Module[*outboundmessages.Module](env)
-	capped(t, env, fixtures.AcmeID, new(1))
+	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
 
 	for i := range 3 {
 		res := send(t, m, env, fmt.Sprintf("bc:%d", i))

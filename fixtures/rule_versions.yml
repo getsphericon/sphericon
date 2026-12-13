@@ -279,7 +279,7 @@
   version: 1
   publication_state: live
   actions: '[{"type":"enroll_automation","automation_id":15537}]'
-  workspace_id: 1553
+  workspace_id: 928103
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 
@@ -302,3 +302,74 @@
   workspace_id: 20
   created_at: '{{daysAgo 106}}'
   updated_at: '{{daysAgo 106}}'
+# OrScenarios: the version of the HTTP rule with an invalid body.
+- id: 930091 # fixture: RuleHTTPInvalidBodyVersion
+  rule_id: 930091
+  version: 1
+  publication_state: live
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/notify" }}","body":"{\"n\":{{`{{`}} event.properties.n | default: 0 }}}"}]'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 930024 # fixture: RuleEnrollOnEndingRuledVersion
+  rule_id: 930024
+  version: 1
+  publication_state: live
+  actions: '[{"type":"enroll_automation","automation_id":930024}]'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# SxCursor: the versions of its two Rules.
+- id: 944101
+  rule_id: 944101
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"sxcursor-a"}]'
+  workspace_id: 944100
+  created_at: '{{daysAgo 35}}'
+  updated_at: '{{daysAgo 35}}'
+- id: 944102
+  rule_id: 944102
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"sxcursor-b"}]'
+  workspace_id: 944100
+  created_at: '{{daysAgo 34}}'
+  updated_at: '{{daysAgo 34}}'
+# InRazedAll: its rule versions rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+  version: 1
+  publication_state: live
+  condition: '{"combinator":"and","entries":[],"kind":"group"}'
+  actions: '[{"tag":"rule-clicked","type":"apply_tag"}]'
+  rule_id: 985000
+  workspace_id: 985000
+- id: 985001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  version: 2
+  publication_state: draft
+  condition: '{"combinator":"and","entries":[],"kind":"group"}'
+  actions: '[{"tag":"rule-clicked-v2","type":"apply_tag"}]'
+  rule_id: 985000
+  workspace_id: 985000
+# OrRules: the live version of RuleOrRulesHook: one HTTP Action with a sealed URL, header and signing secret.
+- id: 938041 # fixture: RuleOrRulesHookVersion
+  rule_id: 938041
+  version: 1
+  publication_state: live
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/services/T000/B000/secret-path" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer hunter2" }}"}],"body":"{\"email\":\"{{ "{{ email }}" }}\"}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"}]'
+  workspace_id: 938040
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 2}}'
+# OrScenarios: the live version of RuleOrScenariosClicked.
+- id: 938210 # fixture: RuleOrScenariosClickedVersion
+  rule_id: 938210
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"rule-clicked"}]'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

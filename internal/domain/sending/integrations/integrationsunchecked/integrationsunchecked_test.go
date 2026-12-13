@@ -30,9 +30,15 @@ type opened struct {
 // transaction that holds the lock.
 func deletion(t *testing.T, env *testhelper.TestEnv, id int64, then func(ctx context.Context, o opened) error) error {
 	t.Helper()
+	return deletionIn(t, env, fixtures.AcmeID, id, then)
+}
+
+// deletionIn is deletion of an Integration of the Workspace ws, under its lock.
+func deletionIn(t *testing.T, env *testhelper.TestEnv, ws, id int64, then func(ctx context.Context, o opened) error) error {
+	t.Helper()
 	ctx := t.Context()
 	m := integrationsunchecked.New(env.Bus, time.Now)
-	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
+	return env.Bus.WithinWorkspaceLockTx(ctx, env.DB.Scoped(ws), func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		d, err := m.DeletionIn(ctx, wl, id)
 		if err != nil {
 			return err
@@ -133,9 +139,8 @@ func TestTheDeletionOfATelegramIntegrationQueuesTheReleaseOfItsWebhook(t *testin
 
 	t.Run("a disabled bot holds no webhook", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeTelegramID).SetEnabled(false).ExecX(t.Context())
 
-		err := deletion(t, env, fixtures.IntegrationAcmeTelegramID, apply)
+		err := deletionIn(t, env, fixtures.DomUnpluggedID, fixtures.IntegrationUnpluggedTelegramID, apply)
 
 		require.NoError(t, err)
 		queued := releases(t, env)

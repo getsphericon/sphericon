@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -32,19 +31,21 @@ import (
 // The kept Event (ADR 0136): a Wait for event that takes `arrived` on an Event keeps a copy of it,
 // which the Steps after it bind as `awaited.<name>`, beside `event`, the triggering Event.
 
-// awaitedTrigger and awaitedAction are what the Automations of these tests start on and await.
-const (
-	awaitedTrigger = "trial.started"
-	awaitedAction  = "order.created"
-)
+// awaitedAction is what the Automations of these tests await.
+const awaitedAction = "order.created"
 
-// awaitedFlow is a live Automation, on an env whose clock the test moves, whose first Step waits an
-// hour for an order under the name `purchase`, both its paths empty, followed by the Steps then.
+// awaitedFlow is a live Automation of the fixtures, on an env whose clock the test moves, whose first
+// Step waits an hour for an order under the name `purchase`, both its paths empty, followed by the
+// Steps its definition holds; trigger is the action it starts on. Its fixture Enrollment (runID, of
+// contact) stands on the wait, the clock at the moment it reached it.
 type awaitedFlow struct {
 	env          *testhelper.TestEnv
 	clock        *testhelper.Clock
 	automationID int64
+	trigger      string
 	wait         automationstep.ID
+	runID        int64
+	contact      *ent.Contact
 }
 
 // awaitedEnv is an env whose clock the test moves.
@@ -54,51 +55,33 @@ func awaitedEnv(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 	return testhelper.Setup(t, testhelper.WithClock(clock.Now)), clock
 }
 
-// awaitThen publishes the Automation of awaitedFlow on an env of its own.
-func awaitThen(t *testing.T, then ...automationstep.Payload) awaitedFlow {
+// awaitFlow stands the fixture Enrollment runID, which stands on the Wait for event of its Automation,
+// on an env of its own.
+func awaitFlow(t *testing.T, runID int64) awaitedFlow {
 	t.Helper()
 	env, clock := awaitedEnv(t)
-	return awaitThenOn(t, env, clock, ending{}, then...)
+	return awaitFlowOn(t, env, clock, runID)
 }
 
-// awaitThenOn publishes the Automation of awaitedFlow on env, whose clock is clock, ended by the
-// matchers of e.
-func awaitThenOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, e ending, then ...automationstep.Payload) awaitedFlow {
+// awaitFlowOn stands the fixture Enrollment runID on env, whose clock is clock, which it moves to the
+// moment the Enrollment reached the Wait for event; the wait's job is queued for its deadline.
+func awaitFlowOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, runID int64) awaitedFlow {
 	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	wait := automationstep.WaitForEvent{
-		Name: "purchase", TimeoutSeconds: int(waitTimeout / time.Second),
-		Awaits:  automationstep.AwaitedEvent{Matchers: []eventmatcher.Matcher{{Action: awaitedAction}}},
-		Arrived: automationstep.Root(), TimedOut: automationstep.Root(),
+	run, record := standingOn(t, env, clock, runID)
+	version := liveVersionOf(t, env, run.AutomationID)
+	contact, err := env.Unscoped.Contact.Get(t.Context(), run.ContactID)
+	require.NoError(t, err)
+	queueTimeout(t, env, run, record)
+	return awaitedFlow{
+		env: env, clock: clock, automationID: run.AutomationID, trigger: version.TriggerAction, wait: version.Steps.Steps[0].ID,
+		runID: runID, contact: contact,
 	}
-	a, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Thanks for the purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: awaitedTrigger}},
-		ExitEvents: e.exits, GoalEvent: e.goal,
-		Steps: steps(append([]automationstep.Payload{wait}, then...)...),
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	live, err := m.Get(ctx, s, a.ID)
-	require.NoError(t, err)
-	version, _ := versioneddefinition.LiveAndDraft(live)
-	return awaitedFlow{env: env, clock: clock, automationID: a.ID, wait: version.Steps.Steps[0].ID}
-}
-
-// enroll enrolls the Contact on the Trigger's Event, occurred now, and returns its Enrollment,
-// standing on the Wait for event.
-func (f awaitedFlow) enroll(t *testing.T, c *ent.Contact) int64 {
-	t.Helper()
-	handStored(t, f.env, c.ID, awaitedTrigger, collected(c.ID, awaitedTrigger, f.clock.Now(), map[string]any{"plan": "pro"}))
-	run := onlyRun(t, f.env, f.automationID, c.ID)
-	return run.ID
 }
 
 // order records the Contact's order of product, occurred now.
 func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 	t.Helper()
+	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
 	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": product}))
 }
 
@@ -107,14 +90,6 @@ func (f awaitedFlow) order(t *testing.T, c *ent.Contact, product string) {
 func (f awaitedFlow) run(t *testing.T) {
 	t.Helper()
 	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
-}
-
-// thanks is an email that names the awaited order's product and action and the triggering Event.
-func thanks() automationstep.Email {
-	return automationstep.Email{
-		Subject: "Thanks",
-		Doc:     paragraph("Thanks for [{{ awaited.purchase.properties.product }}] of [{{ awaited.purchase.action }}], since {{ event.action }} on {{ event.properties.plan }}"),
-	}
 }
 
 // An email after the Wait for event prints the product of the order it arrived on. After
@@ -128,15 +103,14 @@ func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 			t.Helper()
 			f.clock.Advance(time.Minute)
 			f.order(t, c, "Lamp")
-		}, "Thanks for [Lamp] of [order.created], since trial.started on pro"},
+		}, "Thanks for [Lamp] of [order.created], since awaited_thanks_started on pro"},
 		"timed out": {func(_ *testing.T, f awaitedFlow, _ *ent.Contact) {
 			f.clock.Advance(waitTimeout)
-		}, "Thanks for [] of [], since trial.started on pro"},
+		}, "Thanks for [] of [], since awaited_thanks_started on pro"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitThen(t, thanks())
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			f.enroll(t, contact)
+			f := awaitFlow(t, fixtures.AutomationRunAwaitedThanksID)
+			contact := f.contact
 
 			c.order(t, f, contact)
 			f.run(t)
@@ -152,15 +126,11 @@ func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 // A text and a Telegram message after the Wait for event print the awaited order's product, as an
 // email does, and `event` still prints the triggering Event.
 func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) {
-	const text = "Thanks for {{ awaited.purchase.properties.product }}, since {{ event.action }}"
 	t.Run("sms", func(t *testing.T) {
 		env, clock := awaitedEnv(t)
-		account := env.AcmeTwilio(t)
-		id := testhelper.Key(account.Integration.ID)
-		f := awaitThenOn(t, env, clock, ending{}, automationstep.SMS{IntegrationID: &id, Text: text})
-		contact, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactTexterConfirmedID)
-		require.NoError(t, err)
-		f.enroll(t, contact)
+		env.OrScenariosTwilio(t)
+		f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedTextID)
+		contact := f.contact
 
 		f.clock.Advance(time.Minute)
 		f.order(t, contact, "Lamp")
@@ -168,17 +138,13 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 
 		sent := env.Twilio.Messages()
 		bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
-		assert.Equal(t, []string{"Thanks for Lamp, since trial.started"}, bodies)
+		assert.Equal(t, []string{"Thanks for Lamp, since awaited_text_started"}, bodies)
 	})
 	t.Run("telegram", func(t *testing.T) {
 		env, clock := awaitedEnv(t)
-		bot := env.AcmeTelegram(t)
-		env.BindTelegram(t, bot, fixtures.ContactBobID, 555001, 555001)
-		id := testhelper.Key(bot.Integration.ID)
-		f := awaitThenOn(t, env, clock, ending{}, automationstep.Telegram{IntegrationID: &id, Text: text})
-		contact, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactBobID)
-		require.NoError(t, err)
-		f.enroll(t, contact)
+		env.OrScenariosTelegram(t) // the fake Telegram of the bot Liam is bound to (BindingOrScenariosLiam)
+		f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedTelegramID)
+		contact := f.contact
 
 		f.clock.Advance(time.Minute)
 		f.order(t, contact, "Lamp")
@@ -186,7 +152,7 @@ func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) 
 
 		sends := env.Telegram.RequestsOf(telegramtest.SendMessage)
 		texts := lo.Map(sends, func(r telegramtest.Request, _ int) string { return r.String("text") })
-		assert.Equal(t, []string{"Thanks for Lamp, since trial.started"}, texts)
+		assert.Equal(t, []string{"Thanks for Lamp, since awaited_telegram_started"}, texts)
 	})
 }
 
@@ -213,24 +179,20 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			t.Helper()
 			f.clock.Advance(time.Minute)
 			f.order(t, c, `Lamp "XL"`)
-		}, `{"product": "Lamp \"XL\"", "trigger": "trial.started"}`},
+		}, `{"product": "Lamp \"XL\"", "trigger": "awaited_hook_started"}`},
 		"timed out": {func(_ *testing.T, f awaitedFlow, _ *ent.Contact) {
 			f.clock.Advance(waitTimeout)
-		}, `{"product": "", "trigger": "trial.started"}`},
+		}, `{"product": "", "trigger": "awaited_hook_started"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitThen(t, automationstep.HTTP{
-				Name: "notify",
-				URL:  "https://hooks.example.com/orders", Body: `{"product": "{{ awaited.purchase.properties.product }}", "trigger": "{{ event.action }}"}`,
-			})
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := awaitFlow(t, fixtures.AutomationRunAwaitedHookID)
+			contact, runID := f.contact, f.runID
 			c.order(t, f, contact)
 			f.run(t)
 			var body string
 			stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, capturedCall{body: &body}, f.clock.Now)
 
-			_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
+			_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 			})
 
@@ -243,9 +205,8 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 // The timeout's job, finding orders that occurred within the window but were recorded late, takes
 // `arrived` on the first to occur and keeps it, whichever was recorded first.
 func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
-	f := awaitThen(t, thanks())
-	contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-	f.enroll(t, contact)
+	f := awaitFlow(t, fixtures.AutomationRunAwaitedThanksID)
+	contact := f.contact
 	deadline := f.clock.Now().Add(waitTimeout)
 
 	f.clock.Set(deadline.Add(5 * time.Minute))
@@ -254,6 +215,7 @@ func TestTheTimeoutKeepsTheFirstEventToOccur(t *testing.T) {
 		product string
 		at      time.Time
 	}{{"Second", deadline.Add(-time.Minute)}, {"First", deadline.Add(-30 * time.Minute)}} {
+		// test writes: the late-recorded orders are the Events the timeout's job finds, the operation under test
 		require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(contact.ID, awaitedAction, order.at, map[string]any{"product": order.product})))
 	}
 	f.run(t)
@@ -278,7 +240,7 @@ func (f awaitedFlow) keptOf(t *testing.T, runID int64) (action *string, path aut
 // arrivedPath is the id of the Wait for event's `arrived` path.
 func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID)
+	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), f.automationID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	return version.Steps.Steps[0].Payload.(automationstep.WaitForEvent).Arrived.ID
@@ -288,7 +250,7 @@ func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
 	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status}, f.clock.Now)
-	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
+	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
 	require.NoError(t, err)
@@ -304,10 +266,12 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	}{
 		"an exit event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
+			// test writes: the exit Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, cancelled, collected(c.ID, cancelled, f.clock.Now(), nil))
 		}, automationrun.ProgressStateExited},
 		"the goal event": {func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
+			// test writes: the goal Event's arrival is what ends the Enrollment, the operation under test
 			handStored(t, f.env, c.ID, upgraded, collected(c.ID, upgraded, f.clock.Now(), nil))
 		}, automationrun.ProgressStateGoalReached},
 		"a refused call": {func(t *testing.T, f awaitedFlow, _ *ent.Contact, runID int64) {
@@ -325,10 +289,8 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env, clock := awaitedEnv(t)
-			f := awaitThenOn(t, env, clock, ending{exits: []eventmatcher.Matcher{{Action: cancelled}}, goal: &eventmatcher.Matcher{Action: upgraded}},
-				automationstep.Wait{Seconds: 3600}, automationstep.HTTP{Name: "notify", URL: "https://hooks.example.com/orders", Body: "{}"})
-			contact := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedEndingID)
+			contact, runID := f.contact, f.runID
 			f.clock.Advance(time.Minute)
 			f.order(t, contact, "Lamp")
 			whileRunning, _ := f.keptOf(t, runID)
@@ -349,9 +311,8 @@ func TestTheKeptEventIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 // A Wait for event that is the Enrollment's last Step completes it as it arrives, and keeps no
 // copy: nothing comes after it to read one.
 func TestAWaitForEventThatCompletesTheEnrollmentKeepsNoCopy(t *testing.T) {
-	f := awaitThen(t)
-	contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-	runID := f.enroll(t, contact)
+	f := awaitFlow(t, fixtures.AutomationRunAwaitedBareID)
+	contact, runID := f.contact, f.runID
 
 	f.clock.Advance(time.Minute)
 	f.order(t, contact, "Lamp")
@@ -374,27 +335,27 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 		"at the wake": func(t *testing.T, f awaitedFlow, c *ent.Contact, _ int64) {
 			t.Helper()
 			f.clock.Advance(time.Minute)
+			// test writes: the arrival of the awaited Event, which the refusal then deletes, is the operation under test
 			require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"product": "Lamp"})))
-			stored := f.env.StoredEvents(t, awaitedAction)
-			storedFor := lo.Map(stored, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
-			require.Equal(t, []int64{c.ID}, storedFor)
-			deleteOnceRead(f.env, awaitedAction)
+			stored := storedFor(t, f.env, c.ID, awaitedAction)
+			require.Equal(t, []int64{c.ID}, lo.Map(stored, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) }), "one Event is stored for the Contact")
+			deleteOnceRead(f.env, c.ID, awaitedAction)
 			in := automations.OnEventInput{ContactID: c.ID, Event: automations.Event{Action: awaitedAction, SourceID: *stored[0].SourceID, OccurredAt: stored[0].OccurredAt}}
-			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).OnEvent(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), in))
+			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).OnEvent(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), in))
 		},
 		"at the timeout": func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64) {
 			t.Helper()
 			f.clock.Advance(waitTimeout + 5*time.Minute)
 			// Recorded within the window, its trigger job not yet run.
+			// test writes: the Event recorded within the window, which the refusal then deletes, is what the timeout reads, the operation under test
 			require.NoError(t, f.env.Publisher().Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now().Add(-30*time.Minute), map[string]any{"product": "Lamp"})))
-			deleteOnceRead(f.env, awaitedAction)
-			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).Step(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), runID, f.wait))
+			deleteOnceRead(f.env, c.ID, awaitedAction)
+			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).Step(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), runID, f.wait))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitThen(t, automationstep.Wait{Seconds: 3600})
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := awaitFlow(t, fixtures.AutomationRunAwaitedHourAfterID)
+			contact, runID := f.contact, f.runID
 
 			arrive(t, f, contact, runID)
 
@@ -402,26 +363,33 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			assert.Nil(t, kept, "no copy of an Event that is gone")
 			arrivedPath := f.arrivedPath(t)
 			assert.Equal(t, arrivedPath, path, "the path taken stays")
-			stored := f.env.StoredEvents(t, awaitedAction)
+			stored := storedFor(t, f.env, contact.ID, awaitedAction)
 			assert.Empty(t, stored, "the refusal deleted the Event")
 		})
 	}
 }
 
-// deleteOnceRead deletes the first stored Event of the action a read of the env's client returns,
+// storedFor is the Events of the action stored for the Contact: the fixtures hold others of the action for other Contacts.
+func storedFor(t *testing.T, env *testhelper.TestEnv, contactID int64, action string) []*ent.Event {
+	t.Helper()
+	return lo.Filter(env.StoredEvents(t, action), func(e *ent.Event, _ int) bool { return lo.FromPtr(e.ContactID) == contactID })
+}
+
+// deleteOnceRead deletes the first stored Event of the Contact and action a read of the env's client returns,
 // right after that read, as a refusal of tracking that commits between a read of an Event and a
 // write that depends on it does.
-func deleteOnceRead(env *testhelper.TestEnv, action string) {
+func deleteOnceRead(env *testhelper.TestEnv, contactID int64, action string) {
 	done := false
 	env.Unscoped.Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
 		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
 			v, err := next.Query(ctx, q)
 			rows, _ := v.([]*ent.Event)
-			read, ok := lo.Find(rows, func(e *ent.Event) bool { return e.Action == action })
+			read, ok := lo.Find(rows, func(e *ent.Event) bool { return e.Action == action && lo.FromPtr(e.ContactID) == contactID })
 			if err != nil || done || !ok {
 				return v, err
 			}
 			done = true
+			// test writes: the refusal of tracking's delete that commits between the read of the Event and the move is the race under test
 			return v, env.Unscoped.Event.DeleteOneID(read.ID).Exec(ctx)
 		})
 	}))

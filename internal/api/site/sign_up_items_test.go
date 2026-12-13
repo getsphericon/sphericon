@@ -20,12 +20,7 @@ import (
 )
 
 // The Sign-up items on the password Sign-up (ADR 0062): the fixture items, a required acceptance,
-// an optional consent and a notice, are put in effect by each test that asks them.
-
-func withSignupItems(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID)
-}
+// an optional consent and a notice, are in effect on the fixture Instance.
 
 func itemAnswer(key, label string, accepted bool) siteapi.SiteSignupItemAnswer {
 	return siteapi.SiteSignupItemAnswer{Key: siteapi.SignupItemKey(key), Version: siteapi.LegalDocumentLabel(label), Accepted: siteapi.NewOptBool(accepted)}
@@ -55,7 +50,6 @@ func currentAnswers(t *testing.T, env *testhelper.TestEnv, userID int64) []strin
 
 func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItems(t, env)
 
 	err := signUpAnswering(t, env, "grace@example.com", newsUnticked, termsUnticked)
 
@@ -71,9 +65,10 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 
 func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItems(t, env)
 
-	err := trySignUpWithPassword(t, env, " ", "grace@example.com", formPassword)
+	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
+		Name: " ", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword), SignupItems: []siteapi.SiteSignupItemAnswer{newsUnticked},
+	})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/name", "/signupItems"}, slices.Sorted(maps.Keys(testhelper.FieldDetails(problem.Errors))))
@@ -82,7 +77,6 @@ func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 
 func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItems(t, env)
 
 	err := signUpAnswering(t, env, "grace@example.com", termsTicked, newsUnticked)
 
@@ -98,9 +92,9 @@ func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t 
 
 func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItems(t, env)
 	cases := map[string]siteapi.SiteSignupItemAnswer{
 		"unknown item":  itemAnswer("no-such-item", fixtures.ServiceTermsCurrentLabel, true),
+		"deleted item":  itemAnswer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentLabel, true),
 		"stale version": itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleLabel, true),
 	}
 	for name, wrong := range cases {
@@ -115,8 +109,33 @@ func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
 	}
 }
 
-func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
+// The harness answers nothing for a request: a form that carries no answers, an omitted list or an
+// empty one, is refused, as the server's own check of a required acceptance not answered at all.
+func TestASignUpWithoutTheAnswersListIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
+	cases := map[string]string{
+		"an omitted list": `{"name":"Grace Hopper","email":"grace@example.com","password":"` + formPassword + `"}`,
+		"an empty list":   `{"name":"Grace Hopper","email":"grace@example.com","password":"` + formPassword + `","signupItems":[]}`,
+	}
+	for name, body := range cases {
+		t.Run(name, func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/auth/sign-up", strings.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+
+			rec := env.Serve(req)
+
+			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+			assert.Contains(t, rec.Body.String(), "signupItems")
+			exists := userExists(t, env, "grace@example.com")
+			assert.False(t, exists)
+		})
+	}
+}
+
+// The Instance before anyone signed up has no Sign-up item: a Sign-up asks nothing, sends no answers
+// and records nothing.
+func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithFirstRun())
 
 	err := signUpAnswering(t, env, "grace@example.com")
 
@@ -126,11 +145,22 @@ func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
 	assert.Empty(t, answers)
 }
 
+// RetiredOffers is deleted: a Sign-up does not ask it and records nothing for it.
+func TestADeletedItemIsNotAskedAndRecordsNothingOnASignUp(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := signUpAnswering(t, env, "grace@example.com", termsTicked)
+
+	require.NoError(t, err)
+	grace := userByEmail(t, env, "grace@example.com")
+	answers := currentAnswers(t, env, grace.ID)
+	assert.Equal(t, []string{fixtures.ServiceTermsKey + ": accepted", fixtures.DataNoticeKey + ": shown"}, answers)
+}
+
 // The record keeps the client's address as the rate limiter resolves it (the rightmost entry our
 // one proxy appended) and the user agent.
 func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	env := testhelper.Setup(t)
-	withSignupItems(t, env)
 	input := siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword),
 		SignupItems: []siteapi.SiteSignupItemAnswer{termsTicked},

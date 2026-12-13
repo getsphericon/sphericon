@@ -81,22 +81,21 @@ func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	assert.Equal(t, new(channels.SMS), o.CreditedChannel)
 }
 
-// Bob follows the short link of the text of the Telegram message an Automation sent him.
+// Bob, who the fixtures bind to the JtTelegram bot, follows the short link of the text of the Telegram message an Automation sent him.
 func TestAnOrderAfterAClickOnATelegramShortLinkNamesTheClickedMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	automationID := int64(fixtures.AutomationJobsTelegramLinkAndButtonID)
-	env.BindTelegram(t, bot, fixtures.ContactBobID, 701001, 701001)
-	queueStep(t, env, fixtures.AutomationRunJobsTelegramLinkAndButtonBobID)
+	env.JtTelegram(t)
+	automationID := int64(fixtures.AutomationJtTelegramJobsLinkAndButtonID)
+	queueStep(t, env, fixtures.AutomationRunJtTelegramJobsLinkAndButtonBobID)
 	runSteps(t, env)
-	text, _ := shortPaths(t, env, "701001")
+	text, _ := shortPaths(t, env, "555011")
 	require.NotEmpty(t, text)
 	resp := follow(t, env, text[0], browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
-	sent, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID), outboundmessage.ContactID(fixtures.ContactBobID)).Only(t.Context())
+	sent, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationID(automationID), outboundmessage.ContactID(fixtures.ContactJtTelegramBobID)).Only(t.Context())
 	require.NoError(t, err)
 
-	o := orderAfterClick(t, env, fixtures.AcmeID, fixtures.ContactBobID)
+	o := orderAfterClick(t, env, fixtures.JtTelegramID, fixtures.ContactJtTelegramBobID)
 
 	assert.Nil(t, o.BroadcastID)
 	require.NotNil(t, o.AutomationID)

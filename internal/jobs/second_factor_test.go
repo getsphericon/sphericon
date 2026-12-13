@@ -73,12 +73,13 @@ func TestSecondFactorReminderIsSentOnceADayBeforeTheDeadline(t *testing.T) {
 // The deadline is printed in the User time zone (ADR 0068), with the zone's name.
 func TestSecondFactorReminderShowsTheDeadlineInTheUserTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.User.UpdateOneID(fixtures.UmbrellaOwnerRitaID).SetTimezone("Europe/Berlin").Exec(t.Context()))
+	// Berlin's owner joined on 2026-01-01, after its requirement started: her grace ends 2026-01-08 00:00 UTC, 01:00 in her zone.
+	berlinDeadline := time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC)
 
-	remind(t, env, ritaDeadline.Add(-12*time.Hour))
+	remind(t, env, berlinDeadline.Add(-12*time.Hour))
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env))
-	assert.Contains(t, msgs[0].Text, "2026-03-08 01:00 Europe/Berlin")
+	require.Equal(t, []string{fixtures.BerlinOwnerEmail}, recipients(env))
+	assert.Contains(t, msgs[0].Text, "2026-01-08 01:00 Europe/Berlin")
 }
 
 func TestNoSecondFactorReminderForAUserWhoEnrolledOrWhoseGraceEnded(t *testing.T) {
@@ -101,6 +102,7 @@ func TestSecondFactorReminderIsSentAgainForARestartedRequirement(t *testing.T) {
 
 	// Switched off and on again a month later: a new grace for everyone.
 	restart := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	// test writes: the requirement's restart, its start moving a month on, is the change the reminder sweep is checked against.
 	_, err := env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(restart).Save(t.Context())
 	require.NoError(t, err)
 
@@ -131,15 +133,14 @@ func TestAFailedSecondFactorReminderIsRetriedByItsSendJob(t *testing.T) {
 // names the Passkey as a way out.
 func TestAPasskeyHolderWithoutASecondFactorIsRemindedAndToldBothWaysOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	started := time.Date(2026, 4, 1, 12, 0, 0, 0, time.UTC)
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GlobexID).SetSecondFactorRequiredAt(started).Exec(t.Context()))
+	started := time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC) // Keys' requirement
 
 	remind(t, env, started.Add(6*24*time.Hour+time.Hour))
 
-	pat := env.SystemMail.To(fixtures.PasskeyPatEmail)
+	pat := env.SystemMail.To(fixtures.KeysOwnerEmail)
 	patReminders := lo.Map(pat, func(m messaging.EmailMessage, _ int) string { return m.Subject })
-	require.Equal(t, []string{"One day left to set up two-factor authentication for " + fixtures.GlobexName}, patReminders,
-		"Pat holds a Passkey and no Second factor: her password sessions are withheld")
+	require.Equal(t, []string{"One day left to set up two-factor authentication for " + fixtures.KeysName}, patReminders,
+		"Keys' owner holds a Passkey and no Second factor: her password sessions are withheld")
 	assert.Contains(t, pat[0].Text, "Passkey")
 	assert.Contains(t, pat[0].Text, env.AppURL+"/account/security")
 }

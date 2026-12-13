@@ -7,7 +7,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -41,25 +40,36 @@ func failBroadcastReads(env *testhelper.TestEnv) {
 	}))
 }
 
+// listAllAcme reads every page of Acme's Broadcasts, newest first.
+func listAllAcme(t *testing.T, env *testhelper.TestEnv) []*ent.Broadcast {
+	t.Helper()
+	m := testhelper.Module[*broadcasts.Module](env)
+	var all []*ent.Broadcast
+	for number, pages := 1, 1; number <= pages; number++ {
+		page, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: number, PageSize: 100}, broadcasts.ListFilter{})
+		require.NoError(t, err)
+		all = append(all, page.Items...)
+		pages = page.TotalPages
+	}
+	return all
+}
+
 func TestListIsNewestFirstAndWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := testhelper.Module[*broadcasts.Module](env)
 
-	page, err := m.List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, broadcasts.ListFilter{})
-	require.NoError(t, err)
-	all, err := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Order(ent.Desc(broadcast.FieldID)).IDs(t.Context())
-	require.NoError(t, err)
-	require.Greater(t, page.TotalItems, 2)
-	for _, b := range page.Items {
+	ids := lo.Map(listAllAcme(t, env), func(b *ent.Broadcast, _ int) int64 {
 		assert.EqualValues(t, fixtures.AcmeID, b.WorkspaceID)
-	}
-	ids := lo.Map(page.Items, func(b *ent.Broadcast, _ int) int64 { return b.ID })
-	assert.Equal(t, all, ids, "every Broadcast of the Workspace, on one page")
+		return b.ID
+	})
+	named := []int64{fixtures.BroadcastSentID, fixtures.BroadcastFailedID, fixtures.BroadcastSendingID, fixtures.BroadcastScheduledID, fixtures.BroadcastDraftID}
+	listedNamed := lo.Filter(ids, func(id int64, _ int) bool { return lo.Contains(named, id) })
+	assert.Equal(t, named, listedNamed, "newest first")
 	assert.IsDecreasing(t, ids, "newest first")
 }
 
 func TestCreateReportsErrors(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: Create is the operation under test: its store fails and it reports the error.
 	_, err := testhelper.Module[*broadcasts.Module](env).Create(canceled(), env.DB.Scoped(fixtures.AcmeID), broadcasts.CreateInput{})
 	assert.Error(t, err)
 }
@@ -69,6 +79,7 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	name, subject, from := "N", "S", "a@"+fixtures.SendingDomainVerifiedDomain
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]`)
 
+	// test writes: Create is the operation under test: the draft it stores carries the given fields.
 	b, err := testhelper.Module[*broadcasts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
@@ -90,6 +101,7 @@ func TestCreateRefusesABroadcastWithNoContent(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	name := "No content yet"
 
+	// test writes: Create is the operation under test: it refuses content-less input before storing anything.
 	_, err := testhelper.Module[*broadcasts.Module](env).Create(ctx, s, broadcasts.CreateInput{Name: &name})
 	require.ErrorIs(t, err, broadcasts.ErrNoChannel)
 
@@ -167,8 +179,7 @@ func TestReport(t *testing.T) {
 	ctx := t.Context()
 
 	// The figures are the rows': 11 recipients of the sent Broadcast, all sent, 5 opened and 2
-	// clicked in the fixtures; one more unsubscribes now.
-	env.Unscoped.BroadcastRecipient.UpdateOneID(fixtures.BroadcastRecipientSentID).SetUnsubscribedAt(time.Now()).ExecX(ctx)
+	// clicked in the fixtures, none unsubscribed.
 	r, err := m.Report(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSentID)
 	require.NoError(t, err)
 	assert.Equal(t, broadcast.SendStateSent, r.SendState)
@@ -176,9 +187,15 @@ func TestReport(t *testing.T) {
 	assert.Equal(t, 11, r.Sent)
 	assert.Equal(t, 5, *r.Opened)
 	assert.Equal(t, 2, r.Clicked)
-	assert.Equal(t, 1, r.Unsubscribed)
+	assert.Zero(t, r.Unsubscribed)
 	assert.InDelta(t, 5.0/11, *r.OpenRate, 1e-6)
 	assert.InDelta(t, 2.0/11, r.ClickRate, 1e-6)
+
+	// BcRelay's sent Broadcast has one of its three recipients unsubscribed through it.
+	u, err := m.Report(ctx, env.DB.Scoped(fixtures.BcRelayID), fixtures.BroadcastBcRelaySentID)
+	require.NoError(t, err)
+	assert.Equal(t, 3, u.Recipients)
+	assert.Equal(t, 1, u.Unsubscribed)
 
 	zero, err := m.Report(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
@@ -313,6 +330,7 @@ func TestCreateAndUpdateRefuseABlankName(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 
 	for _, name := range []string{"", "  \t\n"} {
+		// test writes: Create is the operation under test: it refuses a blank name.
 		_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name})
 		require.ErrorIs(t, err, validation.ErrNameBlank)
 
@@ -333,6 +351,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 	name := "Refused"
 	button := telegramrender.Button{Label: "Go", URL: "https://example.com"}
 
+	// test writes: Create is the operation under test: it refuses Telegram content field by field.
 	_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
 		Text:              new("{% if %}"),
 		ImageURL:          new("http://example.com/a.png"),
@@ -344,6 +363,7 @@ func TestCreateRefusesTelegramContentByField(t *testing.T) {
 		lo.Map(form.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name }))
 	assert.Contains(t, form.Detail(), "text, image and unsubscribe button")
 
+	// test writes: Create is the operation under test: it refuses too many buttons by the kernel's bound.
 	_, err = m.Create(ctx, s, broadcasts.CreateInput{Name: &name, Content: broadcasts.TelegramContentInput{
 		Buttons: new(slices.Repeat([]telegramrender.Button{button}, bounds.TelegramButtonsMaxItems+1)),
 	}})

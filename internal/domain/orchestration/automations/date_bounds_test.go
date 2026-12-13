@@ -28,9 +28,11 @@ func TestADateOutOfItsBoundsIsRefusedOnItsField(t *testing.T) {
 		Field: datetrigger.Field{Kind: datetrigger.Birthday}, Recurrence: localcalendar.Yearly, LocalTime: "9:00",
 	}}})
 
+	// test writes: the Create under test: it refuses a date Trigger whose offset is beyond a year, on its field
 	_, trigger := m.Create(ctx, acme, automations.CreateInput{Name: "A year and a day", Trigger: automations.DateTrigger{Date: datetrigger.Date{
 		Field: datetrigger.Field{Kind: datetrigger.Birthday}, Recurrence: localcalendar.Yearly, OffsetDays: 366, LocalTime: "10:00",
 	}}})
+	// test writes: the Create under test: it refuses a Wait until whose local time is not HH:MM, on its field
 	_, step := m.Create(ctx, acme, automations.CreateInput{
 		Name: "At nine", Trigger: automations.DateTrigger{Date: birthday(0, "10:00")}, Steps: new(automationstep.Root(wait)),
 	})

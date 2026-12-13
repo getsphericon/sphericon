@@ -19,7 +19,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
-	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -79,6 +78,8 @@ type hookRetryHarness struct {
 	worker *rivertest.Worker[jobs.DeliverWebhookArgs, *sql.Tx]
 	tx     *sql.Tx
 	now    time.Time
+	// endpointID is the endpoint the job delivers to, WebhookCodebasics unless a test names another.
+	endpointID int64
 }
 
 func newHookRetryHarness(t *testing.T, status int, retryAfter string) *hookRetryHarness {
@@ -93,17 +94,16 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 	env := newRiverEnv(t)
 	ctx := t.Context()
 	receiverURL, allow := newRetryReceiver(t, status, retryAfter)
-	_, err := env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().UpdateOneID(fixtures.WebhookCodebasicsID).SetURL(receiverURL).Save(ctx)
-	require.NoError(t, err)
 
-	h := &hookRetryHarness{t: t, env: env, clock: &riversharedtest.TimeStub{}, now: now}
+	h := &hookRetryHarness{t: t, env: env, clock: &riversharedtest.TimeStub{}, now: now, endpointID: fixtures.WebhookCodebasicsID}
 	h.clock.StubNow(h.now)
-	w := deliverWebhookWorker(env.TestEnv, webhook.NewClientAllowing(2*time.Second, allow), h.clock.Now)
+	w := deliverWebhookWorker(env.TestEnv, toReceiver(receiverURL, webhook.NewClientAllowing(2*time.Second, allow)), h.clock.Now)
 	// river's rows live in a database of their own: rivertest hands the job to the worker inside a
 	// transaction, which would hold the one connection the test's txdb has, and the worker reads
 	// and writes the endpoint through it.
 	queueDB := testhelper.RealDB(t)
 	h.worker = rivertest.NewWorker(t, riverdatabasesql.New(queueDB), &river.Config{Test: river.TestConfig{Time: h.clock}}, river.Worker[jobs.DeliverWebhookArgs](w))
+	var err error
 	h.tx, err = queueDB.BeginTx(ctx, nil)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = h.tx.Rollback() })
@@ -115,7 +115,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) {
 	h.t.Helper()
 	inserted, err := h.env.queue.InsertTx(context.Background(), h.tx, jobs.DeliverWebhookArgs{
-		WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`),
+		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`),
 	}, &river.InsertOpts{MaxAttempts: maxAttempts})
 	require.NoError(h.t, err)
 	// The clock moves only after the insert, so a test can age the job.
@@ -124,7 +124,7 @@ func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) 
 }
 
 func (h *hookRetryHarness) endpoint() *ent.WebhookEndpoint {
-	return h.env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(context.Background())
+	return h.env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().Query().Where(webhookendpoint.ID(h.endpointID)).WithHealth().OnlyX(context.Background())
 }
 
 func TestDeliverWebhookRetriesOnTheHookPolicy(t *testing.T) {
@@ -167,9 +167,7 @@ func TestDeliverWebhookRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
 func TestDeliverWebhookRateLimitLeavesAFailingRunAsItWas(t *testing.T) {
 	now := time.Now().UTC().Truncate(time.Second)
 	h := newHookRetryHarnessAt(t, http.StatusTooManyRequests, httpDate(now.Add(10*time.Minute)), now)
-	_, err := h.env.DB.Scoped(fixtures.AcmeID).WebhookEndpointHealth().Update().Where(webhookendpointhealth.WebhookEndpointID(fixtures.WebhookCodebasicsID)).
-		SetConsecutiveFailures(3).SetFailingSince(h.now.Add(-time.Hour)).Save(t.Context())
-	require.NoError(t, err)
+	h.endpointID = fixtures.WebhookAcmeFailingID // already failing: 3 failures, since an hour ago
 
 	res, err := h.work(webhook.HookMaxAttempts())
 	require.NoError(t, err)

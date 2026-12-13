@@ -28,11 +28,11 @@ func mustExport(ctx context.Context, t *testing.T, c *siteapi.Client, p siteapi.
 	return res
 }
 
-// The filter tests run on Globex's fixture log: its base entry (user 2, membership.update,
+// The filter tests run on Filing's fixture log: its base entry (user 2, membership.update,
 // January) plus the four fixture entries that differ in every filterable column.
 func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	day := func(m time.Month) siteapi.OptTimestamp {
 		return siteapi.NewOptTimestamp(siteapi.Timestamp(time.Date(2026, m, 1, 0, 0, 0, 0, time.UTC)))
@@ -89,7 +89,7 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tc.list.WorkspaceId, tc.export.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.GlobexID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+			tc.list.WorkspaceId, tc.export.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.FilingID), testhelper.EID[siteapi.EntityId](fixtures.FilingID)
 			res, err := owner.SiteAuditList(ctx, tc.list)
 			require.NoError(t, err)
 			page := res
@@ -104,21 +104,21 @@ func TestAuditFiltersNarrowListAndExportAlike(t *testing.T) {
 
 func TestAuditFilteredCursorPaginates(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	owner := env.SiteActor(t, fixtures.FilingOwnerFranEmail)
 	ctx := t.Context()
 	params := siteapi.SiteAuditListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FilingID), TargetType: siteapi.NewOptString("integration"), Limit: siteapi.NewOptInt32(1),
 	}
 	res, err := owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)
 	p1 := res
-	require.Equal(t, []string{"integration.delete"}, actions(p1.Items))
+	require.Equal(t, []int64{fixtures.FilingAuditIntegrationDeleteID}, auditEntryIDs(p1.Items))
 	require.False(t, p1.NextCursor.IsNull())
 
 	params.Cursor = siteapi.NewOptString(p1.NextCursor.Value)
 	res, err = owner.SiteAuditList(ctx, params)
 	require.NoError(t, err)
 	p2 := res
-	assert.Equal(t, []string{"integration.update"}, actions(p2.Items))
+	assert.Equal(t, []int64{fixtures.FilingAuditIntegrationUpdateID}, auditEntryIDs(p2.Items))
 	assert.Empty(t, p2.NextCursor.Value)
 }

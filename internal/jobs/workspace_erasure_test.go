@@ -18,15 +18,14 @@ import (
 // The job is a trigger: at its clock it erases a Workspace whose window has passed.
 func TestErasureJobTriggersTheModuleAtItsClock(t *testing.T) {
 	env := testhelper.Setup(t)
-	now := time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-testhelper.DeletionWindow-time.Hour))
+	now := env.AfterDeletion(t, fixtures.RazedID, testhelper.DeletionWindow+time.Hour)
 	clock := func() time.Time { return now }
 	deletion := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
 	w := jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Deletion: deletion})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.EraseWorkspacesArgs{})))
 
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 	require.NotNil(t, ws.ErasedAt)
 	assert.True(t, now.Equal(*ws.ErasedAt))
 }

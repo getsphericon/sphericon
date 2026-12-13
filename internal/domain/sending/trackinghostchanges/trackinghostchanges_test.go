@@ -33,8 +33,8 @@ func logged(t *testing.T, env *testhelper.TestEnv, host string) []trackinghostch
 func TestAHostThatFallsBackToPendingIsRemoved(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	// test writes: the hook fires on this write
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the hook fires on this write
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
 			SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
@@ -49,6 +49,7 @@ func TestDeletingAHostLogsItOnlyWhenItWasVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, id := range []int64{fixtures.TrackingDomainRetiredID, fixtures.TrackingDomainReplacementID} {
 		env.Feed(t, func(tx *ent.Client) error {
+			// test writes: the hook fires on this delete
 			return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().DeleteOneID(id).Exec(t.Context())
 		})
 	}
@@ -83,8 +84,8 @@ func TestACreatedHostIsLoggedOnlyWhenItIsAlreadyVerified(t *testing.T) {
 func TestRetiringAServingHostLogsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	// test writes: the hook fires on this write
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the hook fires on this write
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			UpdateOneID(fixtures.TrackingDomainServingID).
 			SetRotationState(trackingdomain.RotationStateRetired).Exec(t.Context())
@@ -100,10 +101,12 @@ func TestPlainClientRefusesAChangeToAVerifiedHost(t *testing.T) {
 	// env.DB is the plain client, as production builds it: it carries the Guards.
 	client := testhelper.Setup(t).DB
 
+	// test writes: the guard refuses this write
 	err := testhelper.UnscopedOf(client).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).
 		SetServingState(trackingdomain.ServingStatePending).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 
+	// test writes: the guard refuses this delete
 	err = testhelper.UnscopedOf(client).TrackingDomain.DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	require.ErrorIs(t, err, trackinghostchanges.ErrNeedsTransaction)
 }
@@ -136,6 +139,7 @@ func TestAChangeInAnyTransactionIsLogged(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
+	// test writes: a Tracking host change in a plain transaction being logged is the subject
 	err = testhelper.UnscopedOf(tx.Client()).TrackingDomain.UpdateOneID(fixtures.TrackingDomainServingID).SetServingState(trackingdomain.ServingStatePending).Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()

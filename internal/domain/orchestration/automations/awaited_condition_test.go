@@ -126,13 +126,14 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 // orderOf records the Contact's order.created of the total, occurred now.
 func (f awaitedFlow) orderOf(t *testing.T, c *ent.Contact, total float64) {
 	t.Helper()
+	// test writes: the order's arrival is the operation under test: it wakes the Enrollment standing on the Wait for event
 	handStored(t, f.env, c.ID, awaitedAction, collected(c.ID, awaitedAction, f.clock.Now(), map[string]any{"total": total}))
 }
 
 // recordOf is the Enrollment's record of the Step the version's root path holds at i.
 func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.AutomationStepRecord, automationstep.Step) {
 	t.Helper()
-	ctx, s := t.Context(), f.env.DB.Scoped(fixtures.AcmeID)
+	ctx, s := t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](f.env)
 	live, err := m.Get(ctx, s, f.automationID)
 	require.NoError(t, err)
@@ -169,9 +170,8 @@ func TestABranchRoutesByTheAwaitedEvent(t *testing.T) {
 		}, false, conditiontree.TruthFalse},
 	} {
 		t.Run(name, func(t *testing.T) {
-			f := awaitThen(t, judging(t, awaitedOver100("purchase")).Payload)
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := awaitFlow(t, fixtures.AutomationRunAwaitedJudgedID)
+			contact, runID := f.contact, f.runID
 
 			c.order(t, f, contact)
 			f.run(t)
@@ -199,21 +199,13 @@ func TestAWaitForEventsConditionReadsTheEarlierAwaitedEvent(t *testing.T) {
 		"an order of 50":  {50, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			review := automationstep.WaitForEvent{
-				Name: "review", TimeoutSeconds: int(waitTimeout / time.Second),
-				Awaits: automationstep.AwaitedEvent{
-					Matchers:  []eventmatcher.Matcher{{Action: reviewed}},
-					Condition: waitCondition(t, awaitedOver100("purchase")),
-				},
-				Arrived: automationstep.Root(), TimedOut: automationstep.Root(),
-			}
-			f := awaitThen(t, review)
-			contact := enrollable(t, f.env.DB.Scoped(fixtures.AcmeID), 0)
-			runID := f.enroll(t, contact)
+			f := awaitFlow(t, fixtures.AutomationRunAwaitedReviewedID)
+			contact, runID := f.contact, f.runID
 			f.clock.Advance(time.Minute)
 			f.orderOf(t, contact, c.total)
 
 			f.clock.Advance(time.Minute)
+			// test writes: the review's arrival is the operation under test: it wakes the second Wait for event
 			handStored(t, f.env, contact.ID, reviewed, collected(contact.ID, reviewed, f.clock.Now(), map[string]any{"stars": 5}))
 
 			record, st := f.recordOf(t, runID, 1)

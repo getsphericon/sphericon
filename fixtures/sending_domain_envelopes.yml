@@ -28,3 +28,19 @@
   workspace_id: 2
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its sending domain envelopes rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 1}}'
+  state: 'custom'
+  mail_from_domain: 'bounce.mail.acme.com'
+  mail_from_status: 'success'
+  mail_from_on_mx_failure: 'fall_back'
+  record_host: 'bounce.mail.acme.com'
+  mx_exchanger: 'feedback-smtp.eu-west-1.amazonses.com'
+  mail_from_mx_status: 'found'
+  mail_from_spf_status: 'found'
+  checked_at: '{{daysAgo 1}}'
+  integration_id: 985001
+  sending_domain_id: 985000
+  workspace_id: 985000

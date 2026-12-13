@@ -118,7 +118,6 @@ func TestCompletionAliasesGiveTheSameCreditedRevenueAtAnUpdatesTime(t *testing.T
 
 func TestAnUnattributedOrderIsCreditedToNoBroadcastAndNoAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	newShop(t, env).at(noonDaysAgo(3), "Order Completed", orderProps("U-1", "20.00"))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})

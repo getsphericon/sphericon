@@ -46,12 +46,11 @@ func TestUpdateTrimsThePostalAddress(t *testing.T) {
 // edit omits the address, is renamed though its email is armed.
 func TestARenameWithoutAPostalAddressIsNotRefusedWhileEmailIsArmed(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	const name = "Acme Renamed"
+	const name = "Postless Renamed"
 
-	_, err := updateAs(t, env, fixtures.OwnerJohnID, fixtures.AcmeID, name, patch.Keep[postaladdress.Address]())
+	_, err := updateAs(t, env, fixtures.PostlessOwnerID, fixtures.PostlessID, name, patch.Keep[postaladdress.Address]())
 
 	require.NoError(t, err)
-	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID)
 	assert.Equal(t, name, stored.Name)
 }

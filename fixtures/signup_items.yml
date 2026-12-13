@@ -1,14 +1,16 @@
-# Sign-up items (ADR 0062), one of each kind and a second optional consent, all deleted: the
-# Instance of the fixtures asks and lists nothing, and a test that needs the items in use brings
-# them back with env.PutSignupItemsInEffect. ServiceTerms has two published versions, so its first is
-# a stale one; PartnerOffers has none, so it is never asked.
+# Sign-up items (ADR 0062), one of each kind and a second optional consent, all in effect: the
+# Instance of the fixtures asks ServiceTerms (required), OperatorNews (optional) and DataNotice
+# (notice), in that order, and a test that sets up an account answers the required one
+# (testhelper.RequiredSignupAnswers). OperatorNews stands for consent to the operator's mailings, as
+# an operator marks one item; MemberMary alone has answered it (declined). ServiceTerms has two
+# published versions, so its first is a stale one; PartnerOffers has none, so it is never asked and
+# only listed. RetiredOffers, at the end, is a deleted one.
 - id: 1 # fixture: ServiceTerms
   key: service-terms
   title: Terms of service
   kind: required_acceptance
   position: 1
   mailings_consent: false
-  discarded_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 2 # fixture: OperatorNews
@@ -16,8 +18,7 @@
   title: News from us
   kind: optional_consent
   position: 2
-  mailings_consent: false
-  discarded_at: '2026-01-01 00:00:00'
+  mailings_consent: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 3 # fixture: DataNotice
@@ -26,7 +27,6 @@
   kind: notice
   position: 3
   mailings_consent: false
-  discarded_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4 # fixture: PartnerOffers
@@ -35,6 +35,15 @@
   kind: optional_consent
   position: 4
   mailings_consent: false
-  discarded_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# RetiredOffers: an optional consent a Staff member deleted; its version and MemberMary's answer stay.
+- id: 901000 # fixture: RetiredOffers
+  key: retired-offers
+  title: Offers we stopped
+  kind: optional_consent
+  position: 5
+  mailings_consent: false
+  discarded_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

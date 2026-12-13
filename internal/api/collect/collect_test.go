@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -34,15 +33,13 @@ func TestCollectKeyAuth(t *testing.T) {
 func TestCollectKeyOfADeletedWorkspaceIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
+	doomed := env.CollectWithKey(t, fixtures.DoomedCollectKey)
 
-	err := env.CollectAcme(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	err := doomed.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).ClearDiscardedAt().Exec(ctx)
-	})
-	err = env.CollectAcme(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	env.RestoreDoomed(t) // the restore is what lifts the refusal, and that is what the test checks
+	err = doomed.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
 	require.NoError(t, err, "restored, the key works again")
 }
 

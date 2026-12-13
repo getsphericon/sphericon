@@ -27,9 +27,16 @@ import (
 // test moves, with the settings cfg.
 func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundmessages.Module {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.PinewoodID)
+	return inboxModule(t, env, fixtures.PinewoodID, fixtures.IntegrationPinewoodInboxID, cfg)
+}
+
+// inboxModule is the send path of the Test inbox Integration of the fixture Workspace ws, whose
+// messages the Workspace keeps captured.
+func inboxModule(t *testing.T, env *testhelper.TestEnv, ws, integrationID int64, cfg outboundmessages.Config) *outboundmessages.Module {
+	t.Helper()
+	s := env.DB.Scoped(ws)
 	built, err := inbox.Descriptor().Build(nil, messaging.Deps{
-		Capturer: capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, fixtures.IntegrationPinewoodInboxID),
+		Capturer: capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, integrationID),
 	})
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)
@@ -48,7 +55,13 @@ func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmess
 // sendToReader sends a marketing message to Pinewood's Contact.
 func sendToReader(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, key string) outboundmessages.Result {
 	t.Helper()
-	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.PinewoodID), marketing(t, env, key, fixtures.ContactPinewoodReaderID))
+	return sendToReaderIn(t, env, m, fixtures.PinewoodID, fixtures.ContactPinewoodReaderID, key)
+}
+
+// sendToReaderIn sends a marketing message to the Contact of the fixture Workspace ws.
+func sendToReaderIn(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws, contactID int64, key string) outboundmessages.Result {
+	t.Helper()
+	res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
 	require.NoError(t, err)
 	return res
 }
@@ -91,10 +104,10 @@ func TestTestInboxDefersTheMessageAfterItsDailyCeilingAndSendsItLater(t *testing
 func TestTestInboxHonoursALowerUserLimit(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	ctx := t.Context()
-	m := pinewoodInboxModule(t, env, outboundmessages.Config{})
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationPinewoodInboxID).SetMaxPerDay(2).ExecX(ctx)
-	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
+	m := inboxModule(t, env, fixtures.DomInboxLimitID, fixtures.IntegrationDomInboxLimitID, outboundmessages.Config{})
+	sendTo := func(key string) outboundmessages.Result {
+		return sendToReaderIn(t, env, m, fixtures.DomInboxLimitID, fixtures.ContactDomInboxLimitID, key)
+	}
 
 	require.Equal(t, outboundmessages.Sent, sendTo("lo:1").Outcome)
 	require.Equal(t, outboundmessages.Sent, sendTo("lo:2").Outcome)

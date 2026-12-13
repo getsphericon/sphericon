@@ -165,6 +165,7 @@ func globexVerifies(_ context.Context, m ent.Mutation) bool {
 // first, as a concurrent check that found its record would.
 func heldAgainJustBefore(next ent.Mutator) ent.Mutator {
 	return hook.JoinDomainFunc(func(ctx context.Context, m *ent.JoinDomainMutation) (ent.Value, error) {
+		// test writes: a concurrent check simulated inside a hook is the race under test
 		if err := testhelper.UnscopedOf(m.Client()).JoinDomain.UpdateOneID(fixtures.JoinDomainAcmeHeldID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
 			return nil, err
 		}
@@ -268,6 +269,7 @@ func verifiedOnceJustBefore() ent.Hook {
 				return next.Mutate(ctx, m)
 			}
 			done = true
+			// test writes: a concurrent check simulated inside a hook is the race under test
 			if err := testhelper.UnscopedOf(m.Client()).JoinDomain.UpdateOneID(fixtures.JoinDomainPendingID).SetVerifiedAt(time.Now()).Exec(ctx); err != nil {
 				return nil, err
 			}

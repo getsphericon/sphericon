@@ -77,9 +77,8 @@ func TestAClosedInstanceStillSignsInAndLinksExistingUsers(t *testing.T) {
 func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAdmitsIt(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
 	setSignUpSwitch(t, env, true)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 	setSignUpSwitch(t, env, false)
 
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)
@@ -92,10 +91,9 @@ func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAd
 func TestAPendingSignUpOfAJoinDomainAddressCompletesOnAClosedInstance(t *testing.T) {
 	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
 	setSignUpSwitch(t, env, true)
-	withSignupItems(t, env)
 	enableAcmeJoin(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWithGitHub(t, fake, b, colleague))
+	token := pendingToken(t, signInGitHubHolding(t, fake, b, colleague))
 	setSignUpSwitch(t, env, false)
 
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)

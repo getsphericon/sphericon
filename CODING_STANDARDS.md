@@ -18,7 +18,8 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   the calls and their arguments. A row count, collection length, call count or before/after delta
   cannot establish which entity changed. The same rule applies to a quantity saved in a variable
   or returned by a helper. A count returned as the operation's public result, such as a Segment's
-  audience size, may itself be asserted, against the figure the fixtures give. A fuzz target has no
+  audience size, may itself be asserted, against the figure the fixtures give, over the test's own
+  fixture scope (review rule 11). A fuzz target has no
   expected entity, so a bound on the size of what the input produced is a property it may assert.
   The `no-go-quantity-assertions` and `no-ts-quantity-assertions` rules enforce these checks.
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
@@ -179,15 +180,19 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   currency, shows a dash for null and says while the figure still accrues. Both read the same
   words, which a test of `typespec/lib` keeps in step.
 - **Rule 7, a state is moved by a conditional write.** Each state-shaped field in `ent/schema` carries `schema.Machine()`, `schema.Latch()` or `schema.Attribute(reason)`, a `schema.State` (`ent/schema/state.go`, ADR 0109); the generation (`internal/entgen`) fails on a `_at` field, an enum named `status`, `state`, `<x>_status` or `<x>_state` or a bool without one, and on a machine not named after the state it tracks (an enum `<x>_state`, a moment `<x>_at`, never a bool; ADR 0243). It generates the machine and latch fields into `ent/stateform.go`, with the methods of the update and upsert builders that set or clear each (`SetsState_<Type>_<Method>`, `ClearsState_<Type>_<Method>`, the manifest of roles), and the analyzer `statemoment` reads them, never a method's name: a machine field is set or cleared only inside the `Write` of a `lifecycle.Storage{...}` literal, with a `.Where(...)` on the state it leaves (a machine constructor takes the `lifecycle.Storage` from its caller, as `newMachine` of `secondfactors` does), and a latch only inside the closure passed to `lifecycle.Latch`, conditioned on `<Field>IsNil()`, and never cleared. A lost race is `lifecycle.ErrInvalidTransition`, which the caller handles. A refusal of the state is named in the table, beside its condition (`lifecycle.Refusing(m).Unless(refused, refusal)`, or `Ignore(trigger, Refuse(refusal))` for a trigger the state has no move for, ADR 0208), and a module checks nothing the table decides; work that must run before the write decides by firing the table over a write that stores nothing (`lifecycle.Decide`). The machines move to it one module at a time: a new machine starts there, an older one moves when its module is next changed. Creation, the generated `ent` package and test code (the harness included) are not checked.
-- **Rule 10, `testwrites`.** A call that starts a create through ent (`Create`, `CreateBulk`, `MapCreateBulk` of the
-  raw client, a transaction's client or a scoped wrapper: a method the manifest of roles gives the role Start
-  and that returns a create builder) in a `_test.go` file, `e2e/` included (the lint run sets the `e2e` tag), needs
+- **Rule 10, `testwrites`.** A call that starts a create, an update or a delete through ent (`Create`,
+  `CreateBulk`, `MapCreateBulk`, `Update`, `UpdateOne`, `UpdateOneID`, `Delete`, `DeleteOne`, `DeleteOneID` of
+  the raw client, a transaction's client or a scoped wrapper, or an entity's own `Update`: a method the manifest
+  of roles gives the role Start and that returns a create, an update or a delete builder), and a call of an
+  exported `Create*` of a domain or use case package, in a
+  `_test.go` file, `e2e/` included (the lint run sets the `e2e` tag), needs
   `// test writes: <why the write is the operation under test>` on the line above its statement or trailing on
   its line; an empty reason is still a finding, there is no baseline file, and generated files (moq's mocks) are skipped.
-  What counts as the operation under test is rule 10; any other test takes its rows from `fixtures/`
-  (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a test: a
-  helper that creates a row for every test that calls it is setup the fixtures should hold, so it names
-  its reason too.
+  What counts as the operation under test is rule 10; any other test takes its rows, in the state it needs,
+  from `fixtures/` (add a row, `internal/AGENTS.md`). The test harness (`internal/testhelper`) is read like a
+  test: a helper writes a row only when that write is what its caller checks, and names that reason. A
+  module's or an API's call made to prepare state is outside what the analyzer reads and is setup all the
+  same (rule 10).
 - **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
   `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a

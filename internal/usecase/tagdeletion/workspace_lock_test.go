@@ -35,6 +35,7 @@ func TestDeletingATagWaitsForASegmentSavedNamingIt(t *testing.T) {
 	var saved int64
 	save := testhelper.Writer{Name: "save", Run: func() error {
 		cond := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"` + fixtures.TagUnusedName + `","operator":"has"}]}`
+		// test writes: the save of a Segment is the writer that races the Tag's deletion for the Workspace's lock
 		seg, err := saving.Create(ctx, s, segments.CreateInput{Name: "Unused tag holders", Condition: new(testhelper.SegmentCondition(t, cond))})
 		if seg != nil {
 			saved = seg.ID

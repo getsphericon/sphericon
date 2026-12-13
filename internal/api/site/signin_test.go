@@ -58,11 +58,19 @@ func startSignin(t *testing.T, b *testhelper.RedirectBrowser, returnTo string) s
 	return resp.Header.Get("Location")
 }
 
-// signInWith runs the whole round trip for who and returns the callback's answer.
-func signInWith(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, returnTo string) testhelper.Reply {
+// signInHolding runs the whole round trip for who and returns the callback's own answer: for a new
+// person of the fixture Instance, which asks Sign-up items, the redirect to the pending sign-up.
+func signInHolding(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, returnTo string) testhelper.Reply {
 	t.Helper()
 	authURL := startSignin(t, b, returnTo)
 	return b.Get(t, fake.Authorize(t, authURL, who))
+}
+
+// signInWith is signInHolding for a person who answers the screen of a pending sign-up, as the
+// required acceptance asks: the answer is the redirect the callback gives when nothing is asked.
+func signInWith(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, returnTo string) testhelper.Reply {
+	t.Helper()
+	return b.AnswerPending(t, signInHolding(t, fake, b, who, returnTo))
 }
 
 // refusalCode is the Reason in the `error` of the page (the login page, or the settings page
@@ -256,7 +264,8 @@ func TestSigninACallbackCannotBeReplayed(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := env.NewRedirectBrowser(t)
 	authURL := startSignin(t, b, "")
-	callback := fake.Authorize(t, authURL, newcomer)
+	maryNow := testhelper.SigninIdentity{Subject: fixtures.MaryGoogleIdentitySubject, Email: "mary@elsewhere.test", EmailVerified: false}
+	callback := fake.Authorize(t, authURL, maryNow)
 	b.Get(t, callback)
 
 	resp := b.Get(t, callback)

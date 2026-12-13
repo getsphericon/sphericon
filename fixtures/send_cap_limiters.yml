@@ -13,3 +13,79 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Dispatch and Muted: the send cap limiters.
+- id: 903100 # fixture: SendCapLimiterDispatch
+  refilled_at: '1999-12-31 00:00:00+00'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903200 # fixture: SendCapLimiterMuted
+  refilled_at: '1999-12-31 00:00:00+00'
+  workspace_id: 903200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# BcCap2Spent's bucket, emptied at the fixtures' now: its three tokens of the day are gone, and its refill counts from here.
+- id: 920440 # fixture: SendCapLimiterBcCap2Spent
+  day_tokens: 0
+  refilled_at: '{{hoursAgo 0}}'
+  workspace_id: 920440
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Paced and Capped: the send cap limiters.
+- id: 910100 # fixture: SendCapLimiterPaced
+  refilled_at: '1999-12-31 00:00:00+00'
+  workspace_id: 910100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 910200 # fixture: SendCapLimiterCapped
+  refilled_at: '1999-12-31 00:00:00+00'
+  workspace_id: 910200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# The buckets of DrainFull, DrainQuarter, DrainDebt and DrainIdle: 100 tokens refilled now, 25 refilled three hours ago, 50 in
+# debt refilled now, and none refilled 48 hours ago.
+- id: 950050
+  day_tokens: 100
+  refilled_at: '{{now}}'
+  workspace_id: 950050
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 950051
+  day_tokens: 25
+  refilled_at: '{{hoursAgo 3}}'
+  workspace_id: 950051
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 950052
+  day_tokens: -50
+  refilled_at: '{{now}}'
+  workspace_id: 950052
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 950053
+  day_tokens: 0
+  refilled_at: '{{hoursAgo 48}}'
+  workspace_id: 950053
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 48}}'
+# Ceiling: the send cap limiters.
+- id: 946100 # fixture: SendCapLimiterCeiling
+  refilled_at: '{{now}}'
+  day_tokens: 0
+  workspace_id: 946100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# InRazedAll: its send cap limiters rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  refilled_at: '1999-12-31 00:00:00'
+  workspace_id: 985000
+# JcDrained's bucket: no token left, refilled at the start of a testing/synctest bubble (2000-01-01 00:00 UTC), so the day's one
+# send is already spent when a test inside a bubble starts.
+- id: 928010 # fixture: SendCapLimiterJcDrained
+  day_tokens: 0
+  refilled_at: '2000-01-01 00:00:00+00'
+  workspace_id: 928010
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -13,14 +13,10 @@ import (
 
 // The hosts of a review reach an agent wrapped as data, and so does the URL as written of a link
 // whose host is decided per recipient (ADR 0132): whoever wrote the message chose them. Fixture:
-// Acme's draft Broadcast, its stored body set to one with a new host and a per-recipient link,
-// which the editor's links render to.
+// Acme's Review hosts agent draft Broadcast, whose stored body has a new host and a per-recipient link.
 func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
-	env.Unscoped.Broadcast.UpdateOneID(id).
-		SetBody(`<p><a href="https://news.shopfront.io/">read</a><a href="https://{{ shop_host }}/offer">yours</a></p>`).
-		ExecX(t.Context())
+	id := int64(fixtures.BroadcastReviewAgentID)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 
 	res := call(t, s, "broadcasts_review", map[string]any{"id": testhelper.ID(id)})

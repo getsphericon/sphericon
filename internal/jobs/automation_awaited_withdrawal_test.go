@@ -9,10 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -20,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -29,48 +25,18 @@ import (
 // A refusal of tracking reaches a kept Event too (ADR 0120, ADR 0136): an open or click a Wait for
 // event kept as `awaited.<name>` is deleted with the Destination's other opens and clicks.
 
-// The Triggers the Automations of these tests start on.
-const (
-	clickFlowTrigger    = "welcome.started"
-	purchaseFlowTrigger = "trial.started"
-)
-
-// awaitedOf is a live Automation of Acme, started by trigger, whose Steps are steps, and the id of
-// its Wait for event and of that Step's `arrived` path.
+// awaitedOf is a live fixture Automation of JcTrack and the id of its Wait for event and of that Step's
+// `arrived` path.
 type awaitedOf struct {
 	automationID  int64
 	wait, arrived automationstep.ID
 }
 
-// publishedAwaiting makes an Automation of Acme started by trigger: the Steps before, a Wait for
-// event of an hour under name for an Event of action, then an hour's wait and the Steps after, and
-// publishes it.
-func publishedAwaiting(t *testing.T, env *testhelper.TestEnv, trigger, name, action string, before, after []automationstep.Step) awaitedOf {
+// awaitedIn reads the Wait for event at the index of the root path of the fixture Automation.
+func awaitedIn(t *testing.T, env *testhelper.TestEnv, automationID int64, at int) awaitedOf {
 	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	wait := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.WaitForEvent{
-		Name: name, TimeoutSeconds: 3600, Awaits: automationstep.AwaitedEvent{Matchers: []eventmatcher.Matcher{{Action: action}}},
-		Arrived: plainPath(automationstep.NewID()), TimedOut: plainPath(automationstep.NewID()),
-	}}
-	steps := lo.Flatten([][]automationstep.Step{before, {wait, {ID: automationstep.NewID(), Payload: automationstep.Wait{Seconds: 3600}}}, after})
-	root := automationstep.Root(steps...)
-	a, err := m.Create(ctx, s, automations.CreateInput{Name: "Awaiting " + name, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: trigger}}, Steps: &root})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	return awaitedOf{automationID: a.ID, wait: wait.ID, arrived: wait.Payload.(automationstep.WaitForEvent).Arrived.ID}
-}
-
-// enrollOn enrolls the Contact of Acme on the Trigger's Event, occurred now on the clock, and
-// returns its one Enrollment in the Automation.
-func enrollOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, trigger string, automationID, contactID int64) int64 {
-	t.Helper()
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: trigger, OccurredAt: clock.Now()}})
-	require.NoError(t, err)
-	return enrollmentOf(t, env, automationID, contactID)
+	wait := definitionOf(t, env, automationID).Steps[at]
+	return awaitedOf{automationID: automationID, wait: wait.ID, arrived: waitForEventOf(t, wait).Arrived.ID}
 }
 
 // clickAs records a person's click on a link of the message, and works the trigger job the click
@@ -90,7 +56,7 @@ func clickAs(t *testing.T, env *testhelper.TestEnv, messageID int64) {
 // queues.
 func orderAs(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, contactID int64) {
 	t.Helper()
-	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: "order.created", Properties: map[string]any{"product": "Lamp"}, OccurredAt: clock.Now()}
+	ev := &events.CollectedEvent{WorkspaceID: fixtures.JcTrackID, ContactID: contactID, Action: "order.created", Properties: map[string]any{"product": "Lamp"}, OccurredAt: clock.Now()}
 	require.NoError(t, env.Publisher().Publish(t.Context(), ev))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 }
@@ -116,31 +82,31 @@ func thanksSent(fs *fakeSender) []messaging.EmailMessage {
 func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.JcTrackID)
 	fs := &fakeSender{}
 	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
-	welcome := welcomeEmail()
-	thanks := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Thanks", Doc: paragraphDoc("Clicked [{{ awaited.click.action }}]")}}
-	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, []automationstep.Step{thanks})
-	purchases := publishedAwaiting(t, env, purchaseFlowTrigger, "purchase", "order.created", nil, nil)
-	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)
-	bob := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactBobID)
+	welcome := definitionOf(t, env, fixtures.AutomationJbAwaitClickThanksID).Steps[0]
+	clicks := awaitedIn(t, env, fixtures.AutomationJbAwaitClickThanksID, 1)
+	purchases := awaitedIn(t, env, fixtures.AutomationJbAwaitPurchaseID, 0)
+	alice := standingOn(t, env, clicks.automationID, fixtures.ContactJcTrackAliceID)
+	bob := standingOn(t, env, clicks.automationID, fixtures.ContactJcTrackBobID)
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "Alice's welcome is sent")
 	stepped = env.RunNextStep(t, stepper)
 	require.True(t, stepped, "Bob's welcome is sent")
-	alicesOrder := enrollOn(t, env, clock, purchaseFlowTrigger, purchases.automationID, fixtures.ContactAliceID)
+	alicesOrder := standingOn(t, env, purchases.automationID, fixtures.ContactJcTrackAliceID)
 
 	alicesWelcome := sentMessageOf(t, env, alice, welcome.ID)
 	bobsWelcome := sentMessageOf(t, env, bob, welcome.ID)
 	clickAs(t, env, alicesWelcome)
 	clickAs(t, env, bobsWelcome)
-	orderAs(t, env, clock, fixtures.ContactAliceID)
+	orderAs(t, env, clock, fixtures.ContactJcTrackAliceID)
 	keptClick, path := keptBy(t, env, alice, clicks.wait)
 	require.Equal(t, systemevent.EmailClicked, keptClick, "the click is kept")
 	require.Equal(t, clicks.arrived, path)
 
-	refuseTracking(t, env)
+	// test writes: the refusal of tracking after the click is kept, and its reach-back, are the change under test.
+	refuseTracking(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceEmail)
 
 	aliceClick, alicePath := keptBy(t, env, alice, clicks.wait)
 	bobClick, _ := keptBy(t, env, bob, clicks.wait)
@@ -150,7 +116,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	assert.Equal(t, systemevent.EmailClicked, bobClick, "Bob's click is another Destination's")
 	assert.Equal(t, "order.created", aliceOrder, "an order is no open or click")
 
-	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(ctx, s, trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.ContactAliceEmail})
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(ctx, s, trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.ContactJcTrackAliceEmail})
 	require.NoError(t, err)
 
 	againAlice, againPath := keptBy(t, env, alice, clicks.wait)
@@ -163,51 +129,29 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 
 	thanksMails := thanksSent(fs)
 	thanked := lo.Map(thanksMails, func(m messaging.EmailMessage, _ int) string { return m.To })
-	require.ElementsMatch(t, []string{fixtures.ContactAliceEmail, fixtures.ContactBobEmail}, thanked)
+	require.ElementsMatch(t, []string{fixtures.ContactJcTrackAliceEmail, fixtures.ContactJcTrackBobEmail}, thanked)
 	byAddress := lo.KeyBy(thanksMails, func(m messaging.EmailMessage) string { return m.To })
-	alicesThanks := byAddress[fixtures.ContactAliceEmail].Text
-	bobsThanks := byAddress[fixtures.ContactBobEmail].Text
+	alicesThanks := byAddress[fixtures.ContactJcTrackAliceEmail].Text
+	bobsThanks := byAddress[fixtures.ContactJcTrackBobEmail].Text
 	assert.Contains(t, alicesThanks, "Clicked []", "a later Step reads the name as absent")
 	assert.Contains(t, bobsThanks, "Clicked [email.clicked]")
 }
 
-// moveAddress gives the Acme Contact the address, as its Owner does in the app.
-func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address string) {
-	t.Helper()
-	ctx := t.Context()
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	body := testhelper.SiteContactEdit(ctx, t, john, fixtures.AcmeID, contactID, func(in *siteapi.SiteUpdateContactInput) {
-		in.Email = address
-	})
-	_, err := john.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](contactID)})
-	require.NoError(t, err)
-}
-
-// Alice clicks her welcome email and a Wait for event keeps the click; she then moves to another
-// address, and Bob takes her old one and refuses its tracking. An Erasure of Bob before that
-// refusal's reach-back runs does the reach-back's work itself (ADR 0120): it deletes the click of
-// Alice's earlier message to the address, and with it the copy her Enrollment kept (ADR 0136),
-// whose path stays.
+// Alice clicked her welcome email and a Wait for event kept the click; she then moved to another
+// address, and Bob took her old one and refused its tracking (AutomationRunJlWithdrawalAlice). An
+// Erasure of Bob before that refusal's reach-back runs does the reach-back's work itself (ADR 0120):
+// it deletes the click of Alice's earlier message to the address, and with it the copy her
+// Enrollment kept (ADR 0136), whose path stays.
 func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *testing.T) {
-	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
-	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
-	welcome := welcomeEmail()
-	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, nil)
-	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)
-	stepped := env.RunNextStep(t, stepper)
-	require.True(t, stepped, "Alice's welcome is sent")
-	clickAs(t, env, sentMessageOf(t, env, alice, welcome.ID))
-	keptClick, _ := keptBy(t, env, alice, clicks.wait)
+	env := testhelper.Setup(t)
+	alice := int64(fixtures.AutomationRunJlWithdrawalAliceID)
+	clicks := awaitedIn(t, env, fixtures.AutomationJlAwaitClickID, 1)
+	keptClick, keptPath := keptBy(t, env, alice, clicks.wait)
 	require.Equal(t, systemevent.EmailClicked, keptClick, "the click is kept")
-	moveAddress(t, env, fixtures.ContactAliceID, "alice.moved@example.com")
-	moveAddress(t, env, fixtures.ContactBobID, fixtures.ContactAliceEmail)
-	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
-	})
-	require.NoError(t, err)
+	require.Equal(t, clicks.arrived, keptPath)
 
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactBobID)})
+	// test writes: Bob's Erasure before the reach-back of the refusal of his address's tracking is the operation under test: the Erasure does the reach-back's work itself.
+	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWithdrawalID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactJlWithdrawalBobID)})
 	require.NoError(t, err)
 
 	aliceClick, alicePath := keptBy(t, env, alice, clicks.wait)

@@ -33,7 +33,7 @@ func surveyOn(t *testing.T, opts ...testhelper.Option) *testhelper.TestEnv {
 func signUpForSurvey(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 	t.Helper()
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(),
-		&siteapi.SiteSignUpInput{Name: "Newcomer", Email: surveyEmail, Password: siteapi.NewOptString(formPassword)})
+		&siteapi.SiteSignUpInput{Name: "Newcomer", Email: surveyEmail, Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()})
 	require.NoError(t, err)
 	return env.SiteActor(t, surveyEmail)
 }
@@ -202,7 +202,7 @@ func TestAnInvitedUserIsNeverAsked(t *testing.T) {
 	env := surveyOn(t)
 	token := fixtures.InvitationAcmeSurveyToken
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(formPassword)},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	require.NoError(t, err)
 
@@ -213,6 +213,7 @@ func TestAnInvitedUserIsNeverAsked(t *testing.T) {
 
 func TestTheFirstOwnerMadeByTheOperatorIsNeverAsked(t *testing.T) {
 	env := surveyOn(t)
+	// test writes: CreateOwner is the operation under test: the survey is never asked of the Owner it makes
 	_, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), surveyEmail, "Ada Lovelace")
 	require.NoError(t, err)
 
@@ -294,7 +295,7 @@ func TestAnUnverifiedUserWhoAcceptsAnInvitationIsNeverAsked(t *testing.T) {
 	token := fixtures.InvitationAcmeSurveyToken
 
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(formPassword)},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 
 	require.NoError(t, err)

@@ -181,6 +181,7 @@ func TestTelegramConditions(t *testing.T) {
 	assert.ElementsMatch(t, []int64{emma, alice}, matching(unbound))
 
 	// Live: unbinding Liam moves him to the complement.
+	// test writes: the unbinding is the transition: the condition reads bindings live, so Liam leaves the first result and joins the second
 	env.Unscoped.Binding.DeleteOneID(fixtures.BindingLiamID).ExecX(ctx)
 	assert.Empty(t, matching(bound))
 	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching(unbound))

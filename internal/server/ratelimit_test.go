@@ -137,7 +137,7 @@ func TestARejectionCarriesCORSHeaders(t *testing.T) {
 func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{SignupIP: 1}))
 	client := env.SiteAnonymous(t)
-	input := &siteapi.SiteSignUpInput{Name: "Eve", Email: "eve@example.test", Password: siteapi.NewOptString("eve-password-1")}
+	input := &siteapi.SiteSignUpInput{Name: "Eve", Email: "eve@example.test", Password: siteapi.NewOptString("eve-password-1"), SignupItems: testhelper.RequiredSignupAnswers()}
 
 	_, err := client.SiteAuthSignUp(t.Context(), input)
 	require.NoError(t, err)

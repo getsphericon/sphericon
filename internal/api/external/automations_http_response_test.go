@@ -15,15 +15,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -138,37 +135,24 @@ func (h hookAnswer) Do(*http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: h.status, Body: io.NopCloser(strings.NewReader(h.body))}, nil
 }
 
-// couponing publishes an Automation on trial.started whose HTTP step `coupon` is followed by an
-// hour's wait, enrolls Alice, makes the call with the hook answering body and returns the ids of
-// the Automation and of her Enrollment, standing on the wait.
+// couponing makes the call of Eli's Enrollment in the fixture Automation on coupon.requested, which
+// stands on its HTTP step `coupon` (followed by an hour's wait), with the hook answering body, and
+// returns the ids of the Automation and of his Enrollment, standing on the wait.
 func couponing(t *testing.T, env *testhelper.TestEnv, body string) (automationID, runID int64) {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	steps := automationstep.Root(
-		automationstep.New(automationstep.HTTP{Name: "coupon", URL: "https://hooks.example.com/coupons", Body: "{}"}),
-		automationstep.New(automationstep.Wait{Seconds: 3600}),
-	)
-	a, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Your coupon", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "trial.started"}},
-		ExitEvents: []eventmatcher.Matcher{{Action: "subscription.cancelled"}}, Steps: &steps,
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	recordFor(t, env, "trial.started", nil)
-	runID, err = env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(a.ID)).OnlyID(ctx)
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.EnrollingID)
+	runID = int64(fixtures.AutomationRunEnrollingCouponCallingID)
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
 	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), unfenced, env.Cipher, hookAnswer{status: http.StatusOK, body: body}, time.Now)
-	_, err = stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
+	// test writes: the call of the HTTP step, which keeps the response, is the operation under test.
+	_, err := stepper.ExecuteHTTP(ctx, s, automations.ExecuteHTTPInput{
 		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
 	require.NoError(t, err)
-	return a.ID, runID
+	return fixtures.AutomationEnrollingCouponID, runID
 }
 
 // An Enrollment returns the response its HTTP step kept by the Step's name while it runs, in the
@@ -176,7 +160,7 @@ func couponing(t *testing.T, env *testhelper.TestEnv, body string) (automationID
 func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := couponing(t, env, `{"code":"X1"}`)
 	get := externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)}
 
@@ -184,6 +168,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	require.NoError(t, err)
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(automationID)})
 	require.NoError(t, err)
+	// test writes: the exit on subscription.cancelled is the operation under test.
 	recordFor(t, env, "subscription.cancelled", nil)
 	ended, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
@@ -205,7 +190,7 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 // A body the step could not keep is returned as dropped, with why, and no body.
 func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := couponing(t, env, `["X1"]`)
 
 	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{AutomationId: entityIDString(automationID), EnrollmentId: entityIDString(runID)})

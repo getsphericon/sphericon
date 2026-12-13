@@ -76,7 +76,7 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 
 	marys := personalTokensOf(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	marysIDs := lo.Map(marys, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID })
-	assert.Equal(t, []siteapi.EntityId{minted.Resource.ID}, marysIDs)
+	assert.Equal(t, []siteapi.EntityId{minted.Resource.ID, testhelper.EID[siteapi.EntityId](fixtures.AcmeMaryPersonalTokenID)}, marysIDs, "the minted one, then the one Mary holds already")
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceTokens, err := john.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
@@ -85,7 +85,8 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	assert.NotContains(t, tokenIDs, minted.Resource.ID, "a Personal token is not the Workspace's API token")
 	connected, err := john.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Empty(t, connected, "a Personal token is not an Agent connection")
+	connectedIDs := lo.Map(connected, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID })
+	assert.NotContains(t, connectedIDs, minted.Resource.ID, "a Personal token is not an Agent connection")
 }
 
 // The mint form offers a lifetime in days, which the contract takes as it is: the server sets the
@@ -151,7 +152,7 @@ func TestAPersonalTokenCarriesOnlyWhatTheRoleMayGrant(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.ProblemCodePermissionRequired, refused.Code)
-	stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeMemberMembershipID)).Exist(t.Context())
+	stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeMemberMembershipID), apitoken.Name("hooks")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, stored)
 }
@@ -171,7 +172,7 @@ func TestAPersonalTokenNeverCarriesATokenOnlyScope(t *testing.T) {
 			valid := &siteapi.SiteCreatePersonalTokenInput{Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}}
 
 			_, mintErr := owner.SitePersonalTokensCreate(t.Context(), valid, siteapi.SitePersonalTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-			stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID)).Exist(t.Context())
+			stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID), apitoken.Name("script")).Exist(t.Context())
 			require.NoError(t, err)
 
 			refused := testhelper.SiteRefusal(t, mintErr, http.StatusBadRequest)

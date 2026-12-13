@@ -125,3 +125,36 @@
     created_at: '2026-02-25 12:00:00+00',
     updated_at: '2026-02-25 12:00:00+00',
   }
+# SxCursor: two Skipped entries of SxCursorAutomationA.
+- {
+    id: 944101, # fixture: SxCursorSkippedA
+    automation_id: 944101,
+    contact_id: 944101,
+    workspace_id: 944100,
+    source_id: 'fixture:sxcursor-skipped-a',
+    reason: once,
+    occurred_at: '{{daysAgo 5}}',
+    created_at: '{{daysAgo 5}}',
+    updated_at: '{{daysAgo 5}}',
+  }
+- {
+    id: 944102, # fixture: SxCursorSkippedB
+    automation_id: 944101,
+    contact_id: 944102,
+    workspace_id: 944100,
+    source_id: 'fixture:sxcursor-skipped-b',
+    reason: once,
+    occurred_at: '{{daysAgo 4}}',
+    created_at: '{{daysAgo 4}}',
+    updated_at: '{{daysAgo 4}}',
+  }
+# InRazedAll: its automation skipped entries rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  source_id: 'fixture:skipped-welcome-liam'
+  reason: 'once'
+  occurred_at: '{{daysAgo 1}}'
+  automation_id: 985000
+  contact_id: 985000
+  workspace_id: 985000

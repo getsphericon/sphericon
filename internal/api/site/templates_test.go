@@ -3,7 +3,6 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -47,14 +46,12 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 // A test-send that is held (here: a suspended Workspace) is rejected with 400.
 func TestSiteBroadcastsTestSendHeldIs400(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.FrozenOwnerEmail)
 	ctx := t.Context()
-
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
 
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{
 		Email: "qa@test.dev",
-	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.FrozenID), ID: idStr(fixtures.BroadcastFrozenDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 

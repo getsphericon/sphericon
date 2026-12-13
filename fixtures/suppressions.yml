@@ -246,3 +246,230 @@
   workspace_id: 2232
   created_at: '2026-01-04 00:00:00'
   updated_at: '2026-01-05 00:00:00'
+# Tally: the Suppressions.
+- id: 970000
+  channel: email
+  destination: bounced@tally.test
+  reason: bounce
+  contact_id: 970001
+  workspace_id: 970000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# Reach and Erased: the Suppressions.
+- id: 904000 # fixture: SuppressionReachProSuppressed
+  channel: email
+  destination: pro.suppressed@reach.example.com
+  reason: manual
+  contact_id: 904001
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904200 # fixture: SuppressionErasedTexterSms
+  channel: sms
+  destination: '+14155559200'
+  reason: manual
+  contact_id: 904200
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Muted: the Suppressions.
+- id: 903201 # fixture: SuppressionMutedAlice
+  channel: email
+  destination: alice@muted.example.com
+  reason: bounce
+  contact_id: 903211
+  workspace_id: 903200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Overlap: Suppressed is suppressed and also opted out of Broadcasts; ConfirmedSuppressed is confirmed and suppressed.
+- id: 950010
+  channel: email
+  destination: suppressed@overlap.test
+  reason: bounce
+  contact_id: 950011
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950011
+  channel: email
+  destination: confirmed-suppressed@overlap.test
+  reason: bounce
+  contact_id: 950012
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hashed: HashedSuppressed's number is suppressed for a bounce under the number and for a complaint under its hash.
+- id: 950020
+  channel: sms
+  destination: '+14155559502'
+  reason: bounce
+  contact_id: 950021
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950021
+  channel: sms
+  # sha256 of +14155559502
+  destination: 470da0e5981ec928c664a04bd77fe28a92dafcf0b95541854950b147cc63c766
+  reason: complaint
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats: the Telegram chats of the Contacts that have a suppressed one (chat ids 95001 to 95010, two per Contact).
+- id: 950030 # first chat of ChatsSuppressedFree
+  channel: telegram
+  destination: '95001'
+  reason: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # first chat of ChatsSuppressedStopped
+  channel: telegram
+  destination: '95003'
+  reason: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950032 # second chat of ChatsStoppedSuppressed
+  channel: telegram
+  destination: '95006'
+  reason: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950033 # first chat of ChatsSuppressedBoth
+  channel: telegram
+  destination: '95007'
+  reason: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950034 # second chat of ChatsSuppressedBoth
+  channel: telegram
+  destination: '95008'
+  reason: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Ceiling and Holding: the Suppressions.
+- id: 946101 # fixture: SuppressionCeilingAlice
+  channel: email
+  destination: alice@capped.example.com
+  reason: bounce
+  contact_id: 946111
+  workspace_id: 946100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 947801 # fixture: SuppressionHoldingEthan
+  channel: email
+  destination: ethan@holding.test
+  reason: bounce
+  contact_id: 947801
+  workspace_id: 947800
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# SxCursor: three Suppressions on addresses no Contact holds (lists_cursor_test.go, consent_records_test.go).
+- id: 944101 # fixture: SxCursorSuppressionA
+  channel: email
+  destination: sxcursor-page-a@example.com
+  reason: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 944102 # fixture: SxCursorSuppressionB
+  channel: email
+  destination: sxcursor-page-b@example.com
+  reason: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 19}}'
+  updated_at: '{{daysAgo 19}}'
+- id: 944103 # fixture: SxCursorSuppressionC
+  channel: email
+  destination: sxcursor-page-c@example.com
+  reason: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 18}}'
+  updated_at: '{{daysAgo 18}}'
+# InRazedAll: its suppressions rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+  channel: 'email'
+  destination: 'ethan.data+inrazedall@codebasics.dev'
+  reason: 'bounce'
+  contact_id: 985001
+  workspace_id: 985000
+# JcSms: Cyd's suppressed phone.
+- id: 928020 # fixture: SuppressionJcSmsCyd
+  channel: sms
+  destination: '+16175559823'
+  reason: manual
+  contact_id: 928023
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# OrWindowNY: Sal's confirmed phone is suppressed.
+- id: 938056 # fixture: SuppressionOrWindowNYSal
+  channel: sms
+  destination: '+16175559856'
+  reason: manual
+  contact_id: 938056
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# JcTrack: the suppressed address of ContactJcTrackSuppressed.
+- id: 928200 # fixture: SuppressionJcTrackSuppressed
+  channel: email
+  destination: sam@jctrack.example
+  reason: bounce
+  contact_id: 928203
+  workspace_id: 928200
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# SqConfirmer: the Suppression of its bounced Contact; SqLists: three active Suppressions (newest last) and a lifted one.
+- id: 974030 # fixture: SuppressionSqConfirmerBounced
+  channel: email
+  destination: bounced@sqconfirmer.test
+  reason: bounce
+  contact_id: 974033
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974040 # fixture: SuppressionSqListsFirst
+  channel: email
+  destination: first@sqlists.test
+  reason: bounce
+  workspace_id: 974040
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 974041 # fixture: SuppressionSqListsSecond
+  channel: email
+  destination: second@sqlists.test
+  reason: complaint
+  workspace_id: 974040
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 974042 # fixture: SuppressionSqListsThird
+  channel: email
+  destination: third@sqlists.test
+  reason: manual
+  workspace_id: 974040
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 974043 # fixture: SuppressionSqListsLifted
+  channel: email
+  destination: lifted@sqlists.test
+  reason: manual
+  lifted_at: '{{daysAgo 1}}'
+  workspace_id: 974040
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 1}}'
+# Erased: the Suppression of the number of ContactErasedExporter, for the export test of internal/jobs (sms_erasure_test.go).
+- id: 913800 # fixture: SuppressionErasedExporterSms
+  channel: sms
+  destination: '+14155559201'
+  reason: manual
+  contact_id: 913800
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

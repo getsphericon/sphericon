@@ -3,7 +3,6 @@ package external_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -47,12 +46,10 @@ func TestExternalEmailsSendFailedRenderKeepsItsAnswerUnderTheIdempotencyKey(t *t
 func TestExternalEmailsSendIsHeldWhileTheWorkspaceIsSuspended(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	tmpl := variablesTemplate(env.Unscoped)
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend))
 
 	_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId: templateID(tmpl), Destination: "held@example.com",
+		TemplateId: entityIDString(fixtures.TemplateFrozenReceiptID), Destination: "held@example.com",
 	}, externalapi.EmailsSendParams{})
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)

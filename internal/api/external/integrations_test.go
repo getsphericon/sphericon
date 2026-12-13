@@ -22,42 +22,55 @@ func TestExternalIntegrationsListReportsProviderLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
+	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeContactsRead)).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "integrations:read is required")
 
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).SetMaxPerDay(50000).ExecX(ctx)
-
-	list, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
+	list, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead)).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
+	metered, err := env.DB.Scoped(fixtures.MeteredID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
-	require.Equal(t, acme, listed, "Acme's Integrations, newest first")
+	require.Equal(t, metered, listed, "Metered's Integrations, newest first")
 	for _, it := range list.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name, "Globex's Integrations are not visible")
 	}
 
 	def, found := lo.Find(list.Items, func(it externalapi.IntegrationResource) bool {
-		return testhelper.Key(it.ID) == fixtures.IntegrationAcmeDefaultID
+		return testhelper.Key(it.ID) == fixtures.IntegrationMeteredDefaultID
 	})
 	require.True(t, found, "the default Integration is listed")
-	assert.Equal(t, entityIDString(fixtures.IntegrationAcmeDefaultID), def.ID)
-	assert.Equal(t, fixtures.IntegrationAcmeDefaultName, def.Name)
+	assert.Equal(t, entityIDString(fixtures.IntegrationMeteredDefaultID), def.ID)
+	assert.Equal(t, fixtures.IntegrationMeteredDefaultName, def.Name)
 	assert.True(t, def.IsDefault)
 	assert.Equal(t, int32(14), def.ProviderLimit.PerSecond.Limit.Or(0))
 	assert.Equal(t, externalapi.ProviderLimitSourceManual, def.ProviderLimit.PerSecond.Source.Or(""))
 	assert.Equal(t, int32(50000), def.ProviderLimit.PerDay.Limit.Or(0))
-	assert.Equal(t, int32(2), def.ProviderLimit.SentLast24h, "two sends in the last 24 hours; the third is older")
 	assert.Empty(t, def.ProviderLimit.Warnings)
 
 	ses, found := lo.Find(list.Items, func(it externalapi.IntegrationResource) bool {
-		return testhelper.Key(it.ID) == fixtures.IntegrationAcmeSesID
+		return testhelper.Key(it.ID) == fixtures.IntegrationMeteredSesID
 	})
 	require.True(t, found, "the SES Integration is listed")
 	assert.True(t, ses.ProviderLimit.PerSecond.Limit.Null)
 	assert.True(t, ses.ProviderLimit.PerSecond.Source.Null)
 	assert.Equal(t, []externalapi.ProviderLimitWarning{externalapi.ProviderLimitWarningUnlimited}, ses.ProviderLimit.Warnings)
-	assert.Equal(t, int32(1), ses.ProviderLimit.SentLast24h)
+}
+
+// Each Integration reports its own sends of the last 24 hours: Quota sent two through its default
+// one inside the window, a third before it, and one through its SES one.
+func TestExternalIntegrationsListReportsTheSendsOfEachIntegrationOfTheLast24Hours(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.QuotaID, apitokens.ScopeIntegrationsRead))
+
+	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
+	require.NoError(t, err)
+
+	sent := map[int64]int32{}
+	for _, it := range list.Items {
+		sent[testhelper.Key(it.ID)] = it.ProviderLimit.SentLast24h
+	}
+	assert.Equal(t, int32(2), sent[fixtures.IntegrationQuotaDefaultID], "two sends in the last 24 hours; the third is older")
+	assert.Equal(t, int32(1), sent[fixtures.IntegrationQuotaSesID])
 }
 
 func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {

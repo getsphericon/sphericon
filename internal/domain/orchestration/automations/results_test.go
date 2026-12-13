@@ -25,10 +25,10 @@ import (
 // current period is 11-17 March and the previous one 4-10 March.
 var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
-func resultsAt(t *testing.T, env *testhelper.TestEnv, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
+func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
 	t.Helper()
 	m := automations.New(env.Cipher, env.Bus, testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), func() time.Time { return now })
-	report, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.GothamID), id, p)
+	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, p)
 	require.NoError(t, err)
 	return report.Results
 }
@@ -45,7 +45,7 @@ func usd(c orders.Credited) orders.Revenue {
 func TestResultsCountWhatHappenedInEachPeriodByReportDay(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, automations.ResultCounts{Entered: 4, Completed: 1, GoalReached: 1, Exited: 1, Failed: 1}, results.Current.ResultCounts,
 		"entered by when each began, an outcome by when it ended: the failure of an Enrollment that began on 9 March counts now")
@@ -60,7 +60,7 @@ func TestResultsCountWhatHappenedInEachPeriodByReportDay(t *testing.T) {
 func TestResultsHaveADayForEachReportDayOfThePeriod(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, []automations.ResultsPoint{
 		{Date: "2026-03-11", Entered: 1, Failed: 1},
@@ -76,7 +76,7 @@ func TestResultsHaveADayForEachReportDayOfThePeriod(t *testing.T) {
 func TestTheAverageDurationIsOverTheEnrollmentsThatEndedInThePeriod(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, new(85050*time.Second), results.Current.AverageDuration,
 		"24 h, 6 h, 24 h and 40.5 h; the active Enrollment has no duration yet")
@@ -86,7 +86,7 @@ func TestTheAverageDurationIsOverTheEnrollmentsThatEndedInThePeriod(t *testing.T
 func TestAPeriodInWhichNoEnrollmentEndedHasNoAverageDuration(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, time.Date(2026, 4, 30, 12, 0, 0, 0, time.UTC))
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, time.Date(2026, 4, 30, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, automations.ResultCounts{}, results.Current.ResultCounts)
 	assert.Nil(t, results.Current.AverageDuration)
@@ -97,7 +97,7 @@ func TestAPeriodInWhichNoEnrollmentEndedHasNoAverageDuration(t *testing.T) {
 func TestTheRevenueOfAPeriodIsTheMovementsOfTheCreditedOrdersInIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, usd(orders.Credited{Orders: 1, Amount: 3500}), results.Current.Revenue,
 		"50.00 completed on 12 March less 10.00 on 13 March and the 5.00 refund of the older Order on 15 March; the EUR Order counts nowhere")
@@ -107,7 +107,7 @@ func TestTheRevenueOfAPeriodIsTheMovementsOfTheCreditedOrdersInIt(t *testing.T) 
 func TestALongerPeriodTakesInBothPeriodsOfAShorterOne(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod14Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod14Days, gothamToday)
 
 	assert.Equal(t, automations.ResultCounts{Entered: 7, Completed: 2, GoalReached: 2, Exited: 2, Failed: 1}, results.Current.ResultCounts)
 	assert.Equal(t, automations.ResultCounts{Entered: 2, Completed: 1}, results.Previous.ResultCounts,
@@ -119,12 +119,11 @@ func TestALongerPeriodTakesInBothPeriodsOfAShorterOne(t *testing.T) {
 	}, dates)
 }
 
+// Fixtures: GothamUtc holds Gotham results again in a Workspace that reports in UTC.
 func TestAZoneChangeMovesResultsToOtherDays(t *testing.T) {
 	env := testhelper.Setup(t)
-	inNewYork := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
-
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
-	inUTC := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	inNewYork := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	inUTC := resultsAt(t, env, fixtures.GothamUtcID, fixtures.AutomationGothamUtcResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, 1, inNewYork.Current.Completed, "in New York the completion at 03:59Z on 11 March is on 10 March")
 	assert.Equal(t, automations.ResultCounts{Entered: 4, Completed: 2, GoalReached: 1, Exited: 1, Failed: 1}, inUTC.Current.ResultCounts,
@@ -145,7 +144,7 @@ func TestResultsOfAnotherWorkspacesAutomationAreNotFound(t *testing.T) {
 func TestResultsCountTheContactsAndTheSkippedEntriesByReason(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	results := resultsAt(t, env, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
+	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, automations.ReportPeriod7Days, gothamToday)
 
 	assert.Equal(t, 4, results.Current.Contacts)
 	assert.Equal(t, 3, results.Previous.Contacts)

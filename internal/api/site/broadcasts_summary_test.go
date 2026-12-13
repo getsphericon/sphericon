@@ -51,8 +51,8 @@ func TestSiteBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
 
 func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	// The Telegram draft names no Integration: it schedules through the Telegram default.
-	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
+	// The Telegram draft names no Integration: it schedules through the Telegram default, Acme's bot.
+	env.AcmeTelegram(t)
 	env.AcmeTwilio(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

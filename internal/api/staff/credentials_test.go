@@ -16,47 +16,45 @@ import (
 func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).SetPermissions(nil).ExecX(ctx)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.session(t, fixtures.StaffNoGrantEmail, fixtures.StaffNoGrantPassword, fixtures.StaffNoGrantTotpSecret)
 	actor := h.env.StaffWithToken(t, cookie.Value)
 	change := &staffapi.StaffChangePasswordInput{
-		CurrentPassword: fixtures.StaffEnrolledPassword,
+		CurrentPassword: fixtures.StaffNoGrantPassword,
 		NewPassword:     "a replacement staff password",
-		Code:            h.code(t, fixtures.StaffEnrolledTotpSecret),
+		Code:            h.code(t, fixtures.StaffNoGrantTotpSecret),
 	}
 	_, err := actor.StaffMeChangePassword(ctx, change)
 	requireProblem(t, err, http.StatusBadRequest)
 
 	h.clock.Advance(30 * time.Second)
-	change.Code = h.code(t, fixtures.StaffEnrolledTotpSecret)
+	change.Code = h.code(t, fixtures.StaffNoGrantTotpSecret)
 	out, err := actor.StaffMeChangePassword(ctx, change)
 	require.NoError(t, err)
 	cleared := parseCookie(t, out.SetCookie)
 	assert.Negative(t, cleared.MaxAge)
 	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
-	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)), http.StatusUnauthorized)
+	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, fixtures.StaffNoGrantEmail, fixtures.StaffNoGrantPassword)), http.StatusUnauthorized)
 
 	h.clock.Advance(30 * time.Second)
-	signedIn := h.session(t, fixtures.StaffEnrolledEmail, change.NewPassword, fixtures.StaffEnrolledTotpSecret)
+	signedIn := h.session(t, fixtures.StaffNoGrantEmail, change.NewPassword, fixtures.StaffNoGrantTotpSecret)
 	assert.NotEmpty(t, signedIn.Value)
 }
 
 func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).SetPermissions(nil).ExecX(ctx)
-	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
+	cookie := h.session(t, fixtures.StaffNoGrantEmail, fixtures.StaffNoGrantPassword, fixtures.StaffNoGrantTotpSecret)
 	actor := h.env.StaffWithToken(t, cookie.Value)
 	start, err := actor.StaffMeStartAuthenticatorReplacement(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "no-store", start.CacheControl)
-	assert.NotEqual(t, fixtures.StaffEnrolledTotpSecret, start.Response.Enrolment.Secret)
+	assert.NotEqual(t, fixtures.StaffNoGrantTotpSecret, start.Response.Enrolment.Secret)
 
 	h.clock.Advance(30 * time.Second)
 	change := &staffapi.StaffReplaceAuthenticatorInput{
 		Challenge:       start.Response.Challenge,
-		CurrentPassword: fixtures.StaffEnrolledPassword,
-		Code:            h.code(t, fixtures.StaffEnrolledTotpSecret),
+		CurrentPassword: fixtures.StaffNoGrantPassword,
+		Code:            h.code(t, fixtures.StaffNoGrantTotpSecret),
 		NewCode:         "invalid",
 	}
 	_, err = actor.StaffMeReplaceAuthenticator(ctx, change)
@@ -72,8 +70,8 @@ func TestStaffAuthenticatorIsReplacedOnlyAfterBothCodesAreProven(t *testing.T) {
 	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 
 	h.clock.Advance(30 * time.Second)
-	challenge := h.challenge(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword)
-	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffEnrolledTotpSecret))), http.StatusUnauthorized)
+	challenge := h.challenge(t, fixtures.StaffNoGrantEmail, fixtures.StaffNoGrantPassword)
+	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffNoGrantTotpSecret))), http.StatusUnauthorized)
 	_, err = h.secondStep(t, challenge.Challenge, h.code(t, start.Response.Enrolment.Secret))
 	require.NoError(t, err)
 }

@@ -18,15 +18,14 @@ import (
 func TestExternalPublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
-	env.LoseAcmeDefaultFromDomain(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LapsedID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish))
 
-	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
+	_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: entityIDString(fixtures.AutomationLapsedWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationLapsedWinBackID))})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeUnverifiedFrom, refused.Code)
-	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationAcmeDefaultName)
-	assert.Contains(t, refused.Detail.Value, testhelper.AcmeDefaultFrom)
+	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationLapsedDefaultName)
+	assert.Contains(t, refused.Detail.Value, "hello@"+fixtures.SendingDomainLapsedDomain)
 }
 
 // A send step through a verified Sending domain is published, and so is one through a Test inbox,

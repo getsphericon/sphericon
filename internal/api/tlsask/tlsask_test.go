@@ -6,7 +6,6 @@ import (
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -72,17 +71,15 @@ func TestTLSAskIsNotOnThePublicMux(t *testing.T) {
 // certificates for them (ADR 0043); restoring brings them back.
 func TestTLSAskRefusesTheHostsOfADeletedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	host := fixtures.TrackingDomainServingHost
+	host := fixtures.TrackingDomainFadingServingHost
 	live := ask(t, env.Internal, host)
 	require.Equal(t, http.StatusOK, live)
 
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now())
+	env.DeleteFading(t) // the live-to-deleted transition is what the test checks
 	deleted := ask(t, env.Internal, host)
 	assert.Equal(t, http.StatusNotFound, deleted)
 
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.UmbrellaID).ClearDiscardedAt().Exec(t.Context())
-	})
+	env.RestoreFading(t)
 	restored := ask(t, env.Internal, host)
 	assert.Equal(t, http.StatusOK, restored)
 }
@@ -95,6 +92,7 @@ func TestTLSAskRefusesAHostThatWent(t *testing.T) {
 	require.Equal(t, http.StatusOK, live)
 
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the deletion is what the test checks, the same host asks 200 before it and 404 after
 		return tx.Scoped(fixtures.UmbrellaID).TrackingDomain().
 			DeleteOneID(fixtures.TrackingDomainRetiredID).Exec(t.Context())
 	})

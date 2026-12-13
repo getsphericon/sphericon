@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -93,24 +92,23 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	f := runFiring(t, env, fixtures.RuleFiringPendingID)
-	env.Unscoped.Tag.Delete().Where(tag.Name("rule-clicked")).ExecX(ctx)
 
-	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, f.ID)
+	// RuleFiringDone is finished (its apply_tag succeeded) and Alice, its Contact, does not hold the Tag: a second
+	// run that applied the Action again would show it.
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, fixtures.RuleFiringDoneID)
 
 	require.NoError(t, err)
-	tags := tagNames(t, env, fixtures.ContactBobID)
-	assert.Empty(t, tags, "the Action did not run a second time")
-	results := env.Unscoped.RuleFiring.GetX(ctx, f.ID).Results
+	tags := tagNames(t, env, fixtures.ContactAliceID)
+	assert.Equal(t, []string{"newsletter", "vip"}, tags, "the Action did not run a second time")
+	results := env.Unscoped.RuleFiring.GetX(ctx, fixtures.RuleFiringDoneID).Results
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
 }
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	env.Unscoped.RuleFiring.Delete().Where(rulefiring.ID(fixtures.RuleFiringPendingID)).ExecX(t.Context())
 
-	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, fixtures.RuleFiringPendingID)
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, 999999)
 
 	assert.NoError(t, err)
 }

@@ -9,5 +9,6 @@ import (
 )
 
 func TestTestwrites(t *testing.T) {
-	analysistest.Run(t, analysistest.TestData(), testwrites.Analyzer, "bad", "clean", "github.com/getsphericon/sphericon/internal/testhelper")
+	analysistest.Run(t, analysistest.TestData(), testwrites.Analyzer, "bad", "clean", "github.com/getsphericon/sphericon/internal/testhelper",
+		"github.com/getsphericon/sphericon/internal/jobs/modulewrites")
 }

@@ -10,6 +10,10 @@ or `AGENTS.md`.
 
 - A check is turned on at once and the violations it finds are fixed, with no baseline of known
   violations.
+- What a rule allows is written here and changes only here, in a change the owner asked for. A
+  directory's `AGENTS.md`, `CODING_STANDARDS.md` and every other guide apply a rule as written and
+  name it by number; the one exception to a rule is the marked reason its check reads
+  (`// test writes:`, `// raw sql:`), given call by call.
 - A rule that needs Go types is checked by an analyzer of our own; one that needs only syntax, by an
   ast-grep rule. Which rules have a check, and how to add one, is in "Project checks" of
   `CODING_STANDARDS.md`: this file does not list them.
@@ -129,14 +133,19 @@ or `AGENTS.md`.
 
 ## Tests
 
-10. **Test data comes only from fixtures.** A test creates rows itself only when creating them is the
-    operation under test (a write through the client, the scoped wrapper or the bus). A shape the
-    shared set cannot hold (an old schema for a migration, a generated volume) is solved by tooling
-    for fixtures, not by an exception.
+10. **Test data comes only from fixtures.** A test creates, changes or deletes rows itself only when
+    that write is the operation under test (a write through the client, the scoped wrapper, a module,
+    an API or the bus). The state a test starts from is a fixture row already in it, never a write of
+    any kind made to prepare it: a module's or an API's call is kept only when its change is what the
+    test asserts. A shape the shared set cannot hold (an old schema for a migration, a generated
+    volume) is solved by tooling for fixtures, not by an exception.
 11. **A test asserts the result on a real database.** Calls to mocks are not asserted: no test checks
     what was called, how often or with which arguments. An outside boundary (mail, a provider's HTTP)
     may be replaced by a stub, as long as the test looks at what was left behind and not at the calls.
-    The facts asserted are business facts, not accidents: no row counts of a whole table or raw ids.
+    The facts asserted are business facts, not accidents: no row counts of a whole table or raw ids,
+    and a figure or a list counts only the rows of the test's own fixture scope (a Workspace no other
+    test adds to, or the rows the test names), never a total over the instance or a Workspace other
+    tests share.
     An expected value is not computed by the code under test, and a test does not assert against the
     constant it protects; what the app sends out is tested as delivered (ADR 0024).
     A test is black-box: it sits in the package's `_test` package and goes through what the package

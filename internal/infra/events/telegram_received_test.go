@@ -109,7 +109,6 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	envelopes := env.QueuedEnvelopes(t, systemevent.TelegramReceived)
 	keys := lo.Map(envelopes, func(e events.Envelope, _ int) string { return e.DedupKey })
 	require.Equal(t, []string{fmt.Sprintf("telegram:%s:9", bot.Integration.ID)}, keys)
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.TelegramReceived}).ExecX(t.Context())
 
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelopes[0])
 
@@ -118,7 +117,7 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	})
 	contacts := lo.Map(triggers, func(args map[string]any, _ int) any { return args["contact_id"] })
 	assert.Equal(t, []any{float64(fixtures.ContactLiamID)}, contacts)
-	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsID })
+	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsTelegramID })
 	require.True(t, ok, "the subscribed endpoint gets a delivery")
 	assert.Equal(t, systemevent.TelegramReceived, delivered.EventName)
 }

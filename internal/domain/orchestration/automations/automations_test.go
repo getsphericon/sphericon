@@ -66,6 +66,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 
+	// test writes: the Create under test: the draft it stores, its steps encoded and its status
 	a, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
 		Name: "Onboarding", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}},
 		Steps: steps(automationstep.ApplyTag{Tag: " new "}, automationstep.Wait{Seconds: 5}),
@@ -79,6 +80,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	assert.Nil(t, live, "nothing is live until it is published")
 	assert.Equal(t, "signup", draft.TriggerAction)
 
+	// test writes: the Create under test: a draft with no steps
 	bare, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "No steps", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "x"}}})
 	require.NoError(t, err)
 	bareSteps := draftSteps(t, bare)
@@ -121,6 +123,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 			"step " + id.String() + " (apply_tag)",
 		},
 	} {
+		// test writes: the Create under test: it refuses an invalid step and stores nothing
 		_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: c.refused})
 		require.ErrorIs(t, err, automations.ErrInvalidStep, name)
 		require.ErrorContains(t, err, c.names, name)
@@ -309,6 +312,7 @@ func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 
+	// test writes: the Create under test: each email step saves the Integration it sends through
 	a, err := m.Create(ctx, acme, automations.CreateInput{
 		Name: "Onboarding", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}},
 		Steps: steps(emailVia(&mailgun), automationstep.Wait{Seconds: 60}, emailVia(nil)),
@@ -339,6 +343,7 @@ func TestAnAutomationRefusesAStepIntegrationThatIsMissingOrArchived(t *testing.T
 
 	for name, id := range map[string]int64{"unknown": 999999, "archived": fixtures.IntegrationAcmeMailgunID} {
 		sending := steps(emailVia(nil), emailVia(&id))
+		// test writes: the Create under test: it refuses a step whose Integration is missing or archived
 		_, err := m.Create(ctx, acme, automations.CreateInput{Name: "X", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: sending})
 		require.ErrorIs(t, err, automations.ErrIntegrationNotFound, name)
 

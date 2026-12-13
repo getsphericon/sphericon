@@ -41,10 +41,12 @@ func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 	ctx := t.Context()
 	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: the audited create through the scoped wrapper records its entry and diff
 	created, err := s.Tag().Create().SetName("audited").SetNameKey("audited").Save(ctx)
 	require.NoError(t, err)
+	// test writes: the audited update through the scoped wrapper records its entry and diff
 	require.NoError(t, s.Tag().UpdateOneID(created.ID).SetName("renamed").Exec(ctx))
+	// test writes: the audited delete through the scoped wrapper records its entry and diff
 	require.NoError(t, s.Tag().DeleteOneID(created.ID).Exec(ctx))
 
 	got := auditEntries(t, env)
@@ -72,12 +74,14 @@ func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {
 	ctx := t.Context()
 	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: an audited bulk create through the scoped wrapper records one entry per row
 	_, err := s.Tag().CreateBulk(s.Tag().Create().SetName("bulk-a").SetNameKey("bulk-a"), s.Tag().Create().SetName("bulk-b").SetNameKey("bulk-b")).Save(ctx)
 	require.NoError(t, err)
+	// test writes: an audited bulk update through the scoped wrapper records one entry per row
 	n, err := s.Tag().Update().Where(tag.Name("bulk-a")).SetName("bulk-c").Save(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, 1, n)
+	// test writes: an audited bulk delete through the scoped wrapper records one entry per row
 	n, err = s.Tag().Delete().Where(tag.NameHasPrefix("bulk-")).Exec(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, 2, n)
@@ -97,7 +101,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	boom := errors.New("boom")
 
 	// A failed audited write (unique name) leaves no entry.
-	// test writes: the scoped wrapper is the subject
+	// test writes: a failed audited create through the scoped wrapper leaves no entry
 	_, err := s.Tag().Create().SetName("vip").SetNameKey("vip").Save(ctx)
 	require.Error(t, err)
 	entries := auditEntries(t, env)
@@ -105,7 +109,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 
 	// An outer transaction that rolls back takes the entry with it.
 	err = env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: the scoped wrapper is the subject
+		// test writes: an audited create rolled back with its transaction leaves no entry
 		require.NoError(t, ts.Tag().Create().SetName("rolled-back").SetNameKey("rolled-back").Exec(ctx))
 		return boom
 	})
@@ -118,7 +122,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 
 	// One that commits keeps the mutation and the entry, under the scope's actor.
 	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: the scoped wrapper is the subject
+		// test writes: an audited create committed with its transaction keeps its entry under the scope's actor
 		return ts.Tag().Create().SetName("kept").SetNameKey("kept").Exec(ctx)
 	}))
 	got := auditEntries(t, env)
@@ -149,7 +153,7 @@ func TestAuditedWriteJoinsTheTransactionOfItsScope(t *testing.T) {
 	opener, pub := &countingOpener{}, &recordingPublisher{}
 	s := env.DB.Scoped(acme).As(johnActor, opener).InTx(env.DB, pub)
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: an audited create in a scope bound to a transaction joins it instead of opening one
 	require.NoError(t, s.Tag().Create().SetName("joined").SetNameKey("joined").Exec(t.Context()))
 
 	assert.Zero(t, opener.calls)
@@ -162,7 +166,7 @@ func TestAuditedActorWithoutAnOpenerIsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(acme).As(johnActor, nil)
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: an audited create of a scope with no opener is refused
 	err := s.Tag().Create().SetName("no-opener").SetNameKey("no-opener").Exec(t.Context())
 	require.ErrorIs(t, err, ent.ErrAuditUnavailable)
 }
@@ -173,11 +177,11 @@ func TestIngestAndAnonymousScopesAreNeverAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: an ingest scope's create takes the plain path with no entry
 	require.NoError(t, events.Ingest(env.DB.Scoped(acme)).Tag().Create().SetName("ingested").SetNameKey("ingested").Exec(ctx))
-	// test writes: the scoped wrapper is the subject
+	// test writes: an actor-less scope's create takes the plain path with no entry
 	require.NoError(t, env.DB.Scoped(acme).Tag().Create().SetName("anonymous").SetNameKey("anonymous").Exec(ctx))
-	// test writes: the scoped wrapper is the subject
+	// test writes: a system actor's create is recorded and labelled
 	require.NoError(t, env.Bus.Act(env.DB.Scoped(acme), events.Actor{Kind: events.ActorSystem}).Tag().Create().SetName("by-system").SetNameKey("by-system").Exec(ctx))
 
 	got := auditEntries(t, env)
@@ -193,7 +197,7 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 	ctx := t.Context()
 	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
 	upsert := func(name string) error {
-		// test writes: the scoped wrapper is the subject
+		// test writes: an audited upsert through the scoped wrapper records only the insert
 		return s.Tag().Create().SetName(name).SetNameKey(name).OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).DoNothing().Exec(ctx)
 	}
 
@@ -204,7 +208,7 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 	targets := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action + ":" + e.TargetName })
 	assert.Equal(t, []string{"tag.create:upserted"}, targets)
 
-	// test writes: the scoped wrapper is the subject
+	// test writes: an audited upsert that updates on conflict is refused
 	err := s.Tag().Create().SetName("x").SetNameKey("x").OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).Ignore().Exec(ctx)
 	require.ErrorIs(t, err, ent.ErrAuditUpsert)
 }
@@ -256,10 +260,12 @@ func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *te
 		remap := remapInto(ctx, t, env.DB, entities, acme)
 		_, err = e.Replant(ctx, s, foreign[0], ent.ReplantCreate, remap)
 		require.NoError(t, err, e.Name)
-		// The planted row has the newest id; a fixture row may have rows that stand on it.
-		ids, err = e.IDs(ctx, env.DB, acme)
+		// The planted row is the one Acme gained: the sequence may hand out an id below a fixture row's.
+		after, err := e.IDs(ctx, env.DB, acme)
 		require.NoError(t, err)
-		planted := slices.Max(ids)
+		gained, _ := lo.Difference(after, ids)
+		require.NotEmpty(t, gained, e.Name)
+		planted := slices.Max(gained)
 		// Touch moves only updated_at, which no diff carries.
 		require.NoError(t, e.Touch(ctx, s, planted), e.Name)
 		require.NoError(t, e.Delete(ctx, s, planted), e.Name)

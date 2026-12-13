@@ -123,17 +123,10 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 	})
 }
 
-// liftHold sets the expiry of the fixture Workspace's Staff hold, a real row: a future one
-// makes it active, a past one lapses it.
-func liftHold(t *testing.T, env *testhelper.TestEnv, expires time.Time) {
-	t.Helper()
-	env.Unscoped.Hold.UpdateOneID(fixtures.HoldAcmeLapsedID).SetExpiresAt(expires).ExecX(t.Context())
-}
-
 // Send and Preflight read one gate and agree, on real rows, on an active Staff hold and a
 // lapsed one; the send goes out again once the hold lapses.
 func TestSendAndPreflightAgreeOnAStaffHold(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := testhelper.SetupInStaffHoldWindow(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := newModule(env)
@@ -153,30 +146,28 @@ func TestSendAndPreflightAgreeOnAStaffHold(t *testing.T) {
 		assert.Zero(t, res.MessageID, "a hold records nothing")
 	}
 
+	clock.Set(env.FixturesNow())
 	agree("tx:lapsed", "")
-	liftHold(t, env, time.Now().Add(time.Hour))
+	clock.Set(env.FixturesNow().Add(-testhelper.StaffHoldWindowAgo))
 	agree("tx:active", holdreason.StaffHold)
 	lapsed := byKey(t, env, "tx:lapsed")
 	sent := env.CustomerMail.Messages()
 	assert.Equal(t, []int64{lapsed.ID}, outboundIDs(sent), "only the lapsed-hold send went out")
-	liftHold(t, env, time.Now().Add(-time.Hour))
+	clock.Set(env.FixturesNow())
 	agree("tx:active", "")
 }
 
+// Frozen is suspended and held by Staff, FrozenDoomed is both and deleted too.
 func TestDeletionIsReportedBeforeSuspensionAndStaffHolds(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
 	m := newModule(env)
 
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-	res, err := m.Send(ctx, s, transactional("tx:susp", "a@example.com"))
+	res, err := m.Send(ctx, env.DB.Scoped(fixtures.FrozenID), transactional("tx:susp", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
 
-	liftHold(t, env, time.Now().Add(time.Hour))
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
-	res, err = m.Send(ctx, s, transactional("tx:both", "a@example.com"))
+	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenDoomedID), transactional("tx:both", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
 	assert.Empty(t, env.CustomerMail.Messages())
@@ -185,7 +176,7 @@ func TestDeletionIsReportedBeforeSuspensionAndStaffHolds(t *testing.T) {
 // A core-only instance (no `staff` license) honors deletion and suspension and ignores Staff
 // holds.
 func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := outboundmessages.New(
@@ -197,31 +188,28 @@ func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *tes
 		outboundmessages.Config{},
 		time.Now,
 	)
-	liftHold(t, env, time.Now().Add(time.Hour))
 
 	res, err := m.Send(ctx, s, transactional("tx:core", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome, "the Staff hold is ignored")
 
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-	res, err = m.Send(ctx, s, transactional("tx:core-susp", "a@example.com"))
+	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenID), transactional("tx:core-susp", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
 
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
-	res, err = m.Send(ctx, s, transactional("tx:core-del", "a@example.com"))
+	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenDoomedID), transactional("tx:core-del", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
 }
 
 func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupAtStaleClaim(t)
 	ctx := t.Context()
 	req := transactional(staleClaimKey, "lease.demo@codebasics.dev")
 
 	// A claim ten minutes old is stale under the default five-minute lease but live
 	// under an hour-long one.
-	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now().Add(-10*time.Minute))
+	clock.Advance(10 * time.Minute)
 	_, err := configured(env, outboundmessages.Config{Lease: time.Hour}).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	assert.Empty(t, env.CustomerMail.Messages())
@@ -508,6 +496,7 @@ func TestClaimErrors(t *testing.T) {
 			if m.Op().Is(ent.OpUpdate) && !raced {
 				raced = true
 				// The other retry refreshes the claim token just before our conditional update.
+				// test writes: a concurrent retry simulated inside a hook is the race under test
 				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(staleClaimKey)).
 					SetClaimedAt(time.Now().Add(-30 * time.Minute)).ExecX(ctx)
 			}
@@ -561,6 +550,7 @@ func TestFinishErrors(t *testing.T) {
 		const key = "transactional:fixture-stale-claim"
 		onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
 			if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateSkipped {
+				// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 				env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(key)).
 					SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 			}
@@ -581,6 +571,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 	onOutboundMutation(env, func(ctx context.Context, m *ent.OutboundMessageMutation, next ent.Mutator) (ent.Value, error) {
 		if st, ok := m.DeliveryState(); ok && st == outboundmessage.DeliveryStateFailed {
 			// Another attempt takes the claim over just before this one writes.
+			// test writes: another attempt taking the claim over, simulated inside a hook, is the race under test
 			env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 				SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		}
@@ -616,6 +607,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 	ctx := t.Context()
 	req := transactional("tx:stale-sent", "a@example.com")
 	slow := takeoverSender{EmailSender: env.CustomerMail, takeOver: func(ctx context.Context) {
+		// test writes: another attempt taking the claim over while the provider's call runs is the race under test
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 			SetClaimedAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 	}}
@@ -712,8 +704,7 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 
 	t.Run("held", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.FrozenID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorIs(t, err, outboundmessages.ErrHeld)
 		assert.Equal(t, "the message was not sent: sending is suspended for this workspace", validation.Message(err))
 	})

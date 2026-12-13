@@ -2,36 +2,54 @@ package db_test
 
 import (
 	"database/sql"
+	"fmt"
+	"io/fs"
+	"strings"
 	"testing"
 	"testing/fstest"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/app/entclient"
+	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Three Majors: the last release of Major 1 is v0.4.7, of Major 2 is v0.5.2.
-var majors = []db.Major{
-	{Major: 1, Floor: "v0.0.0"},
-	{Major: 2, Floor: "v0.4.7"},
-	{Major: 3, Floor: "v0.5.2"},
-}
+// Releases a build can be, relative to any floor the migrations leave: older than every floor, and
+// newer than every floor and than the later Majors' floors below.
+const (
+	olderBuild = "v0.0.1"
+	newerBuild = "v999.0.0"
+)
 
-func migratedAt(t *testing.T, major int, floor string) *sql.DB {
+// migrated is an empty database as the migrations leave it, and the state they leave: the Major and
+// floor the database "was left at". Each test declares the binary's table around that state.
+func migrated(t *testing.T) (*sql.DB, db.SchemaState) {
 	t.Helper()
 	sqlDB := openEmpty(t)
 	_, err := db.Migrate(t.Context(), sqlDB)
 	require.NoError(t, err)
-	require.NoError(t, entclient.Core.New(sqlDB).SchemaState.UpdateOneID(1).SetMajor(major).SetFloor(floor).Exec(t.Context()))
-	return sqlDB
+	return sqlDB, heldState(t, sqlDB)
 }
 
-func guard(version string, autoMigrate bool) db.Guard {
+// tableFrom is a binary's table of Majors: the held Major and `ahead` later ones, the held Major with its
+// own floor and each later one with a floor of its own, as the release that ends the Major before it.
+func tableFrom(held db.SchemaState, ahead int) []db.Major {
+	table := []db.Major{{Major: held.Major, Floor: held.Floor}}
+	for m := held.Major + 1; m <= held.Major+ahead; m++ {
+		table = append(table, db.Major{Major: m, Floor: later(m - held.Major)})
+	}
+	return table
+}
+
+// later is the floor of the Major n after the held one: above every floor the migrations write.
+func later(n int) string { return fmt.Sprintf("v%d.0.0", 900+n) }
+
+func guard(version string, autoMigrate bool, majors []db.Major) db.Guard {
 	return db.Guard{
 		Build:       buildinfo.Info{Version: version, Commit: "abc1234", Date: "2026-10-18T10:00:00Z"},
 		AutoMigrate: autoMigrate,
@@ -59,63 +77,64 @@ func TestMigrateLeavesTheSchemaStateRowTheBinaryExpects(t *testing.T) {
 }
 
 func TestGuardLetsABinaryOfTheDatabasesMajorStart(t *testing.T) {
-	sqlDB := migratedAt(t, 3, "v0.5.2")
+	sqlDB, was := migrated(t)
 
-	require.NoError(t, guard("v0.6.0", false).Check(t.Context(), sqlDB))
+	require.NoError(t, guard(newerBuild, false, tableFrom(was, 0)).Check(t.Context(), sqlDB))
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
+	assert.Equal(t, was, held)
 }
 
 func TestGuardRefusesABinaryOlderThanTheFloorAndNamesTheRelease(t *testing.T) {
-	sqlDB := migratedAt(t, 3, "v0.5.2")
+	sqlDB, was := migrated(t)
 
-	err := guard("v0.5.1", false).Check(t.Context(), sqlDB)
+	err := guard(olderBuild, false, tableFrom(was, 0)).Check(t.Context(), sqlDB)
 
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, err.Error(), "sphericon v0.5.1 (commit abc1234, built 2026-10-18T10:00:00Z)")
-	assert.Contains(t, err.Error(), "v0.5.2 or newer")
+	assert.Contains(t, err.Error(), "sphericon "+olderBuild+" (commit abc1234, built 2026-10-18T10:00:00Z)")
+	assert.Contains(t, err.Error(), was.Floor+" or newer")
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
+	assert.Equal(t, was, held)
 }
 
 // The last release of a Major is the floor of the next one: it runs on the next schema.
 func TestGuardLetsTheLastReleaseOfAMajorStartOnTheNextMajorsSchema(t *testing.T) {
-	sqlDB := migratedAt(t, 3, "v0.5.2")
+	sqlDB, was := migrated(t)
 
-	require.NoError(t, guard("v0.5.2", false).Check(t.Context(), sqlDB))
+	require.NoError(t, guard(was.Floor, false, tableFrom(was, 0)).Check(t.Context(), sqlDB))
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 3, Floor: "v0.5.2"}, held)
+	assert.Equal(t, was, held)
 }
 
 func TestGuardRefusesASkippedMajorAndNamesTheReleaseToInstallFirst(t *testing.T) {
-	sqlDB := migratedAt(t, 1, "v0.0.0")
+	sqlDB, was := migrated(t)
 
-	err := guard("v0.6.0", true).Check(t.Context(), sqlDB)
+	err := guard(newerBuild, true, tableFrom(was, 2)).Check(t.Context(), sqlDB)
 
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, err.Error(), "install v0.4.7 first")
-	assert.Contains(t, err.Error(), "sphericon v0.6.0 (commit abc1234")
+	assert.Contains(t, err.Error(), "install "+later(1)+" first")
+	assert.Contains(t, err.Error(), "sphericon "+newerBuild+" (commit abc1234")
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 1, Floor: "v0.0.0"}, held)
+	assert.Equal(t, was, held)
 }
 
 func TestGuardRefusesOneMajorAheadAndNamesMigrateUnlessAutoMigrateIsOn(t *testing.T) {
-	sqlDB := migratedAt(t, 2, "v0.4.7")
+	sqlDB, was := migrated(t)
+	table := tableFrom(was, 1)
 
-	err := guard("v0.6.0", false).Check(t.Context(), sqlDB)
+	err := guard(newerBuild, false, table).Check(t.Context(), sqlDB)
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
 	assert.Contains(t, err.Error(), "sphericon migrate")
-	assert.Contains(t, err.Error(), "sphericon v0.6.0 (commit abc1234")
+	assert.Contains(t, err.Error(), "sphericon "+newerBuild+" (commit abc1234")
 	assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 
-	require.NoError(t, guard("v0.6.0", true).Check(t.Context(), sqlDB))
+	require.NoError(t, guard(newerBuild, true, table).Check(t.Context(), sqlDB))
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, held)
+	assert.Equal(t, was, held)
 }
 
 func TestGuardRefusesPendingMigrationsAndNamesMigrateUnlessAutoMigrateIsOn(t *testing.T) {
@@ -125,8 +144,7 @@ func TestGuardRefusesPendingMigrationsAndNamesMigrateUnlessAutoMigrateIsOn(t *te
 		"20200101000000_one.sql": {Data: []byte("-- +goose Up\nSELECT 1;\n")},
 	})
 	require.NoError(t, err)
-	g := guard("v0.6.0", false)
-	g.Majors = majors[:1]
+	g := guard(newerBuild, false, db.Majors[len(db.Majors)-1:])
 
 	err = g.Check(t.Context(), sqlDB)
 	var refusal *db.RefusalError
@@ -147,7 +165,7 @@ func TestGuardRefusesPendingMigrationsAndNamesMigrateUnlessAutoMigrateIsOn(t *te
 func TestGuardLetsAnyBinaryMigrateAnEmptyDatabase(t *testing.T) {
 	sqlDB := openEmpty(t)
 
-	err := guard("v0.6.0", true).Check(t.Context(), sqlDB)
+	err := guard(newerBuild, true, db.Majors).Check(t.Context(), sqlDB)
 
 	require.NoError(t, err)
 }
@@ -156,30 +174,51 @@ func TestGuardLetsAnyBinaryMigrateAnEmptyDatabase(t *testing.T) {
 // binary's schema (the history before it was collapsed): it is refused, auto-migrate or not, and
 // left as it is, never migrated over.
 func TestGuardRefusesADatabaseOfAMajorBeforeTheTableAndNamesANewDatabase(t *testing.T) {
-	sqlDB := migratedAt(t, 2, "v0.4.7")
-	collapsed := []db.Major{{Major: 3, Floor: "v0.5.2"}}
+	sqlDB, was := migrated(t)
+	collapsed := tableFrom(was, 1)[1:]
 
 	for _, g := range []db.Guard{
-		{Build: guard("v0.6.0", true).Build, AutoMigrate: true, Majors: collapsed},
-		{Build: guard("dev", false).Build, AllowPending: true, Majors: collapsed},
+		{Build: guard(newerBuild, true, nil).Build, AutoMigrate: true, Majors: collapsed},
+		{Build: guard("dev", false, nil).Build, AllowPending: true, Majors: collapsed},
 	} {
 		err := g.Check(t.Context(), sqlDB)
 
 		var refusal *db.RefusalError
 		require.ErrorAs(t, err, &refusal)
-		assert.Contains(t, err.Error(), "it is at Major 2, and this binary's migrations begin at Major 3")
+		assert.Contains(t, err.Error(), fmt.Sprintf("it is at Major %d, and this binary's migrations begin at Major %d", was.Major, was.Major+1))
 		assert.Contains(t, err.Error(), "mise run db:reset")
 		assert.Contains(t, err.Error(), db.UpgradeGuideURL)
 	}
 	held := heldState(t, sqlDB)
-	assert.Equal(t, db.SchemaState{Major: 2, Floor: "v0.4.7"}, held)
+	assert.Equal(t, was, held)
 }
 
-// The binary refuses the previous baseline even with auto-migrate on.
-func TestGuardRefusesADatabaseFromBeforeTheCollapse(t *testing.T) {
-	sqlDB := migratedAt(t, 4, "v0.7.0")
+// releaseLeft is the migration set that reproduces the database an older release left: the schema
+// state table as the real init migration declares it (read from the embedded migrations, not
+// copied) and the state row that release's migration wrote, at the Major and floor it held. No
+// migrated database can be at an older Major, so the guard's input is built this way.
+func releaseLeft(t *testing.T, major int, floor string) fstest.MapFS {
+	t.Helper()
+	init, err := fs.ReadFile(sphericon.MigrationsFS, "migrations/20261209141915_init.sql")
+	require.NoError(t, err)
+	ddl, found := lo.Find(strings.Split(string(init), "\n"), func(line string) bool {
+		return strings.HasPrefix(line, `CREATE TABLE "schema_state"`)
+	})
+	require.True(t, found, "the init migration declares the schema_state table")
+	return fstest.MapFS{
+		"20200101000000_release.sql": {Data: []byte("-- +goose Up\n" + ddl + "\n" +
+			fmt.Sprintf("INSERT INTO \"schema_state\" (\"id\", \"major\", \"floor\") VALUES (1, %d, '%s');\n", major, floor))},
+	}
+}
 
-	err := db.Guard{Build: buildinfo.Info{Version: "dev"}, AutoMigrate: true}.Check(t.Context(), sqlDB)
+// The binary refuses the previous baseline even with auto-migrate on. The database is built as that
+// release left it: a state table holding Major 4 and v0.7.0.
+func TestGuardRefusesADatabaseFromBeforeTheCollapse(t *testing.T) {
+	sqlDB := openEmpty(t)
+	_, err := db.MigrateFS(t.Context(), sqlDB, releaseLeft(t, 4, "v0.7.0"))
+	require.NoError(t, err)
+
+	err = db.Guard{Build: buildinfo.Info{Version: "dev"}, AutoMigrate: true}.Check(t.Context(), sqlDB)
 
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
@@ -211,9 +250,9 @@ func TestMigrateRefusesADatabaseFromBeforeTheStateTableAndAppliesNothing(t *test
 
 // A build with no release (go run, a dev image) is never older than a floor.
 func TestGuardLetsADevelopmentBuildStart(t *testing.T) {
-	sqlDB := migratedAt(t, 3, "v0.5.2")
+	sqlDB, was := migrated(t)
 
-	require.NoError(t, guard("dev", false).Check(t.Context(), sqlDB))
+	require.NoError(t, guard("dev", false, tableFrom(was, 0)).Check(t.Context(), sqlDB))
 }
 
 // A database from before the state row has no table: it is Major 1.

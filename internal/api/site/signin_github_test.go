@@ -26,11 +26,19 @@ func githubEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *t
 	return testhelper.Setup(t, append([]testhelper.Option{testhelper.WithSigninGitHub(fake)}, opts...)...), fake
 }
 
-func signInWithGitHub(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) testhelper.Reply {
+// signInGitHubHolding is the round trip through GitHub, answered by the callback itself: for a new
+// person of the fixture Instance the redirect to the pending sign-up.
+func signInGitHubHolding(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) testhelper.Reply {
 	t.Helper()
 	resp := b.Get(t, signinGitHubStartPath)
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	return b.Get(t, fake.Authorize(t, resp.Header.Get("Location"), who))
+}
+
+// signInWithGitHub is signInGitHubHolding for a person who answers the pending sign-up.
+func signInWithGitHub(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) testhelper.Reply {
+	t.Helper()
+	return b.AnswerPending(t, signInGitHubHolding(t, fake, b, who))
 }
 
 func TestSigninGitHubANewPersonIsSignedUpFromTheirPrimaryVerifiedEmail(t *testing.T) {

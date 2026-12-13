@@ -28,7 +28,6 @@ func (r rig) openReference(t *testing.T) string {
 // Workspace, as at the end of a provider sign-in.
 func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	done, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted, newsUnticked})
 
@@ -51,7 +50,6 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 // login, and the pending sign-up stays open for the corrected answers.
 func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{newsUnticked})
 
@@ -65,7 +63,6 @@ func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *test
 // A reference that names nothing open completes nothing, before the answers are checked.
 func TestAReferenceThatNamesNothingOpenCompletesNothing(t *testing.T) {
 	r := newRig(t, 5)
-	r.withItems(t)
 
 	_, err := r.module.CompletePendingSignup(t.Context(), "forged", nil)
 

@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -245,26 +244,18 @@ func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked
 
 func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Feed(t, func(tx *ent.Client) error {
-		acme := tx.Scoped(fixtures.AcmeID)
-		// John is no longer Acme's only Owner, so his deletion goes through.
-		if err := acme.Membership().UpdateOneID(fixtures.AcmeMemberMembershipID).SetRole(membership.RoleOwner).Exec(t.Context()); err != nil {
-			return err
-		}
-		// A Contact that carries the User's address (a fixture Contact moves to it).
-		return acme.Contact().UpdateOneID(fixtures.ContactAliceID).SetEmail(fixtures.OwnerJohnEmail).SetFirstName("Johnny").Exec(t.Context())
-	})
-	staffBefore := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffAlsoCustomerID)
+	staffBefore := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
 
-	err := deleteUser(t, env.SiteActor(t, fixtures.OwnerJohnEmail), &siteapi.SiteDeleteUserInput{
-		Email: fixtures.OwnerJohnEmail, CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
+	err := deleteUser(t, env.SiteActor(t, fixtures.DualingMemberEmail), &siteapi.SiteDeleteUserInput{
+		Email: fixtures.DualingMemberEmail, CurrentPassword: siteapi.NewOptString(fixtures.DualingMemberPassword),
 	})
 	require.NoError(t, err)
 
-	contactAfter, err := env.DB.Scoped(fixtures.AcmeID).Contact().Get(t.Context(), fixtures.ContactAliceID)
+	contactAfter, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
 	require.NoError(t, err)
-	assert.Equal(t, new("Johnny"), contactAfter.FirstName)
-	staffAfter := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffAlsoCustomerID)
+	assert.Equal(t, new("Dual"), contactAfter.FirstName)
+	assert.Equal(t, new(fixtures.DualingMemberEmail), contactAfter.Email)
+	staffAfter := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
 	assert.Equal(t, staffBefore.Email, staffAfter.Email)
 	assert.Equal(t, staffBefore.PasswordHash, staffAfter.PasswordHash)
 	assert.Equal(t, staffBefore.TotpSecretEncrypted, staffAfter.TotpSecretEncrypted)

@@ -42,25 +42,23 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 	assert.Equal(t, int64(fixtures.ContactTexterID), *v.ContactID)
 }
 
-// A local number is read with the country of the Contact the email finds, so it is not refused; the
-// claim gives that Contact no phone (ADR 0171).
+// A local number is read with the country of the Contact the email finds (Noah's, DE), so it is not
+// refused; the claim gives that Contact no phone (ADR 0171).
 func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGivesItNone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.CollectAcme(t)
 	ctx := t.Context()
-	_, err := env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).SetCountry("DE").Save(ctx)
-	require.NoError(t, err)
 
-	_, err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-alice",
-		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
+	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+		VisitorId: "dev-noah",
+		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactNoahEmail),
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("030 1234567")),
 	})
 	require.NoError(t, err)
 
-	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
+	noah, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactNoahID)
 	require.NoError(t, err)
-	assert.Nil(t, alice.Phone, "a claim fills no alias key of a Contact that exists")
+	assert.Nil(t, noah.Phone, "a claim fills no alias key of a Contact that exists")
 }
 
 func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {

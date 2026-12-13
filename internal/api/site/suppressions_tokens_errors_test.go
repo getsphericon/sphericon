@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -17,26 +16,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// SqLists holds three active Suppressions, the Third the newest, and a lifted one the list leaves out.
 func TestSiteSuppressionsListPaginatesAndIsScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	ctx := t.Context()
 
 	page, err := c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(2),
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqListsID), Page: siteapi.NewOptInt32(1), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
-	newest := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().
-		Where(suppression.LiftedAtIsNil()).Order(ent.Desc(suppression.FieldID)).Limit(2).IDsX(ctx)
 	pageIDs := lo.Map(page.Items, func(item siteapi.SiteSuppressionResource, _ int) int64 { return testhelper.Key(item.ID) })
-	assert.Equal(t, newest, pageIDs)
-	assert.Greater(t, page.TotalItems, int32(2))
-	assert.Greater(t, page.Items[0].ID, page.Items[1].ID, "newest first")
+	assert.Equal(t, []int64{fixtures.SuppressionSqListsThirdID, fixtures.SuppressionSqListsSecondID}, pageIDs, "newest first")
+	assert.EqualValues(t, 3, page.TotalItems)
+	assert.EqualValues(t, 2, page.TotalPages)
 
 	_, err = c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err = env.SiteAnonymous(t).SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqListsID)})
 	require.Error(t, err)
 }
 

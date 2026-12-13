@@ -73,10 +73,9 @@ func providerScreenAnswers(t *testing.T, env *testhelper.TestEnv, email string) 
 
 func TestSigninWithSignupItemsHoldsANewPersonPendingAndCreatesNoUser(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
 
-	resp := signInWith(t, fake, b, newcomer, "")
+	resp := signInHolding(t, fake, b, newcomer, "")
 
 	token := pendingToken(t, resp)
 	status := meStatus(t, b)
@@ -90,9 +89,8 @@ func TestSigninWithSignupItemsHoldsANewPersonPendingAndCreatesNoUser(t *testing.
 
 func TestSigninHeldPendingKeepsWhereTheFlowBegan(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 
-	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "/w/next")
+	resp := signInHolding(t, fake, env.NewRedirectBrowser(t), newcomer, "/w/next")
 
 	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
@@ -101,9 +99,8 @@ func TestSigninHeldPendingKeepsWhereTheFlowBegan(t *testing.T) {
 
 func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)
 
@@ -123,15 +120,14 @@ func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t
 		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
 	}, answers)
 	again := env.NewRedirectBrowser(t)
-	next := signInWith(t, fake, again, newcomer, "")
+	next := signInHolding(t, fake, again, newcomer, "")
 	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
 }
 
 func TestAPendingSignupIsSubmittedOnce(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 	submitPending(t, b, token, termsTicked)
 
 	resp := submitPending(t, env.NewRedirectBrowser(t), token, termsTicked)
@@ -141,9 +137,8 @@ func TestAPendingSignupIsSubmittedOnce(t *testing.T) {
 
 func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 
 	refused := submitPending(t, b, token, newsUnticked, termsUnticked)
 
@@ -169,9 +164,8 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 
 func TestDecliningLeavesNoUserAndNoPendingSignup(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 
 	resp := declinePending(t, b, token)
 
@@ -188,9 +182,8 @@ func TestDecliningLeavesNoUserAndNoPendingSignup(t *testing.T) {
 
 func TestAnExpiredPendingSignupCanNoLongerBeSubmitted(t *testing.T) {
 	env, fake, clock := signinEnvOnClock(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
 	clock.Advance(11 * time.Minute)
 
 	resp := submitPending(t, b, token, termsTicked)
@@ -204,7 +197,6 @@ func TestAnExpiredPendingSignupCanNoLongerBeSubmitted(t *testing.T) {
 
 func TestAForgedPendingReferenceIsRefused(t *testing.T) {
 	env, _ := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
 
 	resp := submitPending(t, b, "not-a-reference", termsTicked)
@@ -214,11 +206,10 @@ func TestAForgedPendingReferenceIsRefused(t *testing.T) {
 
 func TestAKnownLinkedIdentitySignsInWithoutTheItems(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
 	maryNow := testhelper.SigninIdentity{Subject: fixtures.MaryGoogleIdentitySubject, Email: "mary@elsewhere.test"}
 
-	resp := signInWith(t, fake, b, maryNow, "")
+	resp := signInHolding(t, fake, b, maryNow, "")
 
 	assert.Equal(t, "/", resp.Header.Get("Location"))
 	status := meStatus(t, b)
@@ -228,9 +219,8 @@ func TestAKnownLinkedIdentitySignsInWithoutTheItems(t *testing.T) {
 func TestAnInvitationSignupWaitsForTheItemsAndAcceptsTheInvitationOnSubmit(t *testing.T) {
 	env, fake := signinEnv(t)
 	invite := fixtures.InvitationAcmeNinaToken
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInToAccept(t, fake, b, newcomer, invite))
+	token := pendingToken(t, signInToAcceptHolding(t, fake, b, newcomer, invite))
 	pending := pendingInvitationIDs(t, env, newcomer.Email)
 	assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, pending, "nothing is accepted before the answers")
 
@@ -252,10 +242,9 @@ var victimWithGoogle = testhelper.SigninIdentity{Subject: "google-subject-of-vic
 
 func TestATakeoverWaitsForTheItemsAndLeavesTheUnverifiedUserAsItWas(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
 
-	pendingToken(t, signInWith(t, fake, b, victimWithGoogle, ""))
+	pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
 
 	status := meStatus(t, b)
 	assert.Equal(t, http.StatusUnauthorized, status, "no session exists before the answers")
@@ -267,10 +256,9 @@ func TestATakeoverWaitsForTheItemsAndLeavesTheUnverifiedUserAsItWas(t *testing.T
 
 func TestSubmittingTheAnswersTakesTheUnverifiedUserOverWithItsConsentRecords(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	squatter := userByEmail(t, env, victimWithGoogle.Email)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, victimWithGoogle, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
 
 	resp := submitPending(t, b, token, termsTicked, newsUnticked)
 
@@ -289,17 +277,17 @@ func TestSubmittingTheAnswersTakesTheUnverifiedUserOverWithItsConsentRecords(t *
 		fixtures.DataNoticeKey + ": shown (" + string(consentrecord.SourceProviderScreen) + ")",
 	}, answers)
 	again := env.NewRedirectBrowser(t)
-	next := signInWith(t, fake, again, victimWithGoogle, "")
+	next := signInHolding(t, fake, again, victimWithGoogle, "")
 	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
 }
 
 func TestATakeoverIsGoneOnceThePersonWhoSignedUpVerifiesTheAddress(t *testing.T) {
 	env, fake := signinEnv(t)
-	withSignupItems(t, env)
 	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInWith(t, fake, b, victimWithGoogle, ""))
+	token := pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
 	squatter := userByEmail(t, env, victimWithGoogle.Email)
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the person who signed up verifying the address while the provider sign-in waits on its pending screen is the concurrent writer the submission is tested against
 		return tx.User.UpdateOneID(squatter.ID).SetEmailVerifiedAt(time.Now()).Exec(t.Context())
 	})
 

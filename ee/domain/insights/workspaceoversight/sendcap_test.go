@@ -159,11 +159,11 @@ func TestTheSendCapOfAnUnknownWorkspaceIsNotFound(t *testing.T) {
 func TestASelfHostedInstanceHasNoSendCapInTheConsole(t *testing.T) {
 	h := newHarness(t, testhelper.WithMode(config.ModeSelfHosted))
 	c, _ := h.staffSession(t)
-	h.env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(500).ExecX(t.Context())
+	// PiedPiper's fixture row holds a stored Send cap
 
-	_, setErr := h.trySetSendCap(t, c, fixtures.AcmeID, 1000)
-	_, clearErr := h.tryClearSendCap(t, c, fixtures.AcmeID)
-	detail := h.workspaceDetail(t, c, fixtures.AcmeID)
+	_, setErr := h.trySetSendCap(t, c, fixtures.PiedPiperID, 1000)
+	_, clearErr := h.tryClearSendCap(t, c, fixtures.PiedPiperID)
+	detail := h.workspaceDetail(t, c, fixtures.PiedPiperID)
 	entries, _ := sendCapChanges(t, h.env)
 	testhelper.StaffeeRefusal(t, setErr, http.StatusNotFound)
 	testhelper.StaffeeRefusal(t, clearErr, http.StatusNotFound)

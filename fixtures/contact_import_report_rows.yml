@@ -15,3 +15,12 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its contact import report rows rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  row: 2
+  cells: '["","Nobody"]'
+  issues: '[{"message":"the row names no subject ID, email or phone","reason":"noKey"}]'
+  contact_import_id: 985000
+  workspace_id: 985000

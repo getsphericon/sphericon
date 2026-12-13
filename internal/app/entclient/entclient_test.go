@@ -31,12 +31,15 @@ func TestEveryUpdateThatChangesSomethingMovesTheRevision(t *testing.T) {
 	}
 	before := revision()
 
+	// test writes: the update of an edited row moving its revision is the subject
 	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetURL("https://hooks.example.com/renamed").ExecX(ctx)
 	assert.Equal(t, before+1, revision(), "a column an editor sends")
 
+	// test writes: the update of a column no editor sends moving the revision is the subject
 	env.Unscoped.WebhookEndpoint.UpdateOneID(id).AddHealthGeneration(1).ExecX(ctx)
 	assert.Equal(t, before+2, revision(), "a column no editor sends")
 
+	// test writes: the job's update moving the revision is the subject
 	env.Unscoped.WebhookEndpoint.UpdateOneID(id).SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonGone).ExecX(ctx)
 	assert.Equal(t, before+3, revision(), "a job's write")
 }
@@ -48,6 +51,7 @@ func TestAnUpdateOfNoColumnMovesTheRevision(t *testing.T) {
 	ctx := t.Context()
 	before := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).Revision
 
+	// test writes: an update that names no column moving the revision is the subject
 	env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).ExecX(ctx)
 
 	assert.Equal(t, before+1, env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID).Revision)
@@ -61,6 +65,7 @@ func TestAnUpdateThatChangesNothingWritesNothing(t *testing.T) {
 	ctx := t.Context()
 	before := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
+	// test writes: an update that changes nothing writing nothing is the subject
 	got := env.Unscoped.EmailTemplate.UpdateOneID(before.ID).SetName(before.Name).SetSubject(before.Subject).SaveX(ctx)
 
 	after := env.Unscoped.EmailTemplate.GetX(ctx, before.ID)
@@ -71,94 +76,100 @@ func TestAnUpdateThatChangesNothingWritesNothing(t *testing.T) {
 
 // What a write that changes nothing is: a JSON value compares by value, whatever the order of its
 // keys, and a time at the microseconds Postgres keeps; an edge change, a sealed column (sealed anew,
-// the same plaintext reads as new ciphertext) and a no-op over a stale revision are no no-ops.
+// the same plaintext reads as new ciphertext) and a no-op over a stale revision are no no-ops. Each
+// case writes over the state a fixture row holds: Acme holds no second-factor requirement, Umbrella
+// holds one since 2026-03-01.
 func TestWhatAnUnchangedWriteIs(t *testing.T) {
-	moment := time.Date(2026, 3, 1, 12, 0, 0, 123456789, time.UTC)
 	cases := []struct {
 		name      string
-		prepare   func(ctx context.Context, env *testhelper.TestEnv) // the stored state the write compares with
-		write     func(ctx context.Context, env *testhelper.TestEnv) error
+		workspace int64 // the Workspace whose stamp the write is compared on
+		write     func(ctx context.Context, t *testing.T, env *testhelper.TestEnv) error
 		unchanged bool
 	}{
 		{
-			name: "JSON with its keys reordered",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1,"b":{"c":2,"d":3}}`)).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"b":{"d":3,"c":2},"a":1}`)).Exec(ctx)
-			},
-			unchanged: true,
-		},
-		{
-			name: "JSON of another value",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":1}`)).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`{"a":2}`)).Exec(ctx)
-			},
-		},
-		{
-			name: "a time with nanoseconds",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment.Add(100 * time.Nanosecond)).Exec(ctx)
+			name:      "JSON with its keys reordered",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, t *testing.T, env *testhelper.TestEnv) error {
+				t.Helper()
+				// The stored document read back and written with its keys in another order.
+				var doc []map[string]any
+				require.NoError(t, json.Unmarshal(env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Doc, &doc))
+				reordered, err := json.Marshal(doc)
+				require.NoError(t, err)
+				require.NotEqual(t, string(env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Doc), string(reordered), "the keys are in another order")
+				// test writes: a JSON value compared by value, whatever its key order, is the subject
+				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(reordered).Exec(ctx)
 			},
 			unchanged: true,
 		},
 		{
-			name: "a time a microsecond later",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment.Add(time.Microsecond)).Exec(ctx)
-			},
-		},
-		{
-			name: "a sealed column sealed anew",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, `{"key":"same"}`)).Exec(ctx)
+			name:      "JSON of another value",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				// test writes: a JSON value of another value moving the revision is the subject
+				return env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetDoc(json.RawMessage(`[{"a":2}]`)).Exec(ctx)
 			},
 		},
 		{
-			name: "a column cleared that holds nothing",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().ExecX(ctx)
+			name:      "a time with nanoseconds",
+			workspace: fixtures.UmbrellaID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				stored := *env.DB.Workspace.GetX(ctx, fixtures.UmbrellaID).SecondFactorRequiredAt
+				// test writes: a time compared at the microseconds Postgres keeps is the subject
+				return env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(stored.Add(100 * time.Nanosecond)).Exec(ctx)
 			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
+			unchanged: true,
+		},
+		{
+			name:      "a time a microsecond later",
+			workspace: fixtures.UmbrellaID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				stored := *env.DB.Workspace.GetX(ctx, fixtures.UmbrellaID).SecondFactorRequiredAt
+				// test writes: a time a microsecond later moving the revision is the subject
+				return env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(stored.Add(time.Microsecond)).Exec(ctx)
+			},
+		},
+		{
+			name:      "a sealed column sealed anew",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, t *testing.T, env *testhelper.TestEnv) error {
+				t.Helper()
+				plaintext, err := testhelper.Cipher(t).Decrypt(env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeDefaultID).ConfigEncrypted)
+				require.NoError(t, err)
+				// test writes: a sealed column sealed anew moving the revision is the subject
+				return env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetConfigEncrypted(seal(t, string(plaintext))).Exec(ctx)
+			},
+		},
+		{
+			name:      "a column cleared that holds nothing",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				// test writes: clearing a column that holds nothing changing nothing is the subject
 				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().Exec(ctx)
 			},
 			unchanged: true,
 		},
 		{
-			name: "a column cleared that holds a value",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().Exec(ctx)
-			},
-		},
-		{
-			name: "a value set where the row holds nothing",
-			prepare: func(ctx context.Context, env *testhelper.TestEnv) {
-				env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSecondFactorRequiredAt().ExecX(ctx)
-			},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
-				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(moment).Exec(ctx)
+			name:      "a column cleared that holds a value",
+			workspace: fixtures.UmbrellaID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				// test writes: clearing a column that holds a value moving the revision is the subject
+				return env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).ClearSecondFactorRequiredAt().Exec(ctx)
 			},
 		},
 		{
-			name:    "an edge change, even one that moves no row",
-			prepare: func(context.Context, *testhelper.TestEnv) {},
-			write: func(ctx context.Context, env *testhelper.TestEnv) error {
+			name:      "a value set where the row holds nothing",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				// test writes: setting a value where the row holds nothing moving the revision is the subject
+				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSecondFactorRequiredAt(time.Date(2026, 3, 1, 12, 0, 0, 123456789, time.UTC)).Exec(ctx)
+			},
+		},
+		{
+			name:      "an edge change, even one that moves no row",
+			workspace: fixtures.AcmeID,
+			write: func(ctx context.Context, _ *testing.T, env *testhelper.TestEnv) error {
+				// test writes: an edge change that moves no row moving the revision is the subject
 				return env.DB.Workspace.UpdateOneID(fixtures.AcmeID).RemoveTagIDs(fixtures.TagGlobexID).Exec(ctx)
 			},
 		},
@@ -167,11 +178,10 @@ func TestWhatAnUnchangedWriteIs(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			tc.prepare(ctx, env)
-			before := revisionOf(ctx, env)
+			before := revisionOf(ctx, env, tc.workspace)
 
-			err := tc.write(ctx, env)
-			after := revisionOf(ctx, env)
+			err := tc.write(ctx, t, env)
+			after := revisionOf(ctx, env, tc.workspace)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.unchanged, before == after, "the write leaves the revision and updated_at: %v", tc.unchanged)
@@ -185,6 +195,7 @@ func TestANoOpOverAStaleRevisionIsRefused(t *testing.T) {
 	ctx := t.Context()
 	before := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
+	// test writes: a no-op write over a stale revision being refused is the subject
 	err := env.Unscoped.EmailTemplate.UpdateOneID(before.ID).Where(emailtemplate.Revision(before.Revision - 1)).SetName(before.Name).Exec(ctx)
 
 	assert.True(t, ent.IsNotFound(err), "%v", err)
@@ -197,6 +208,7 @@ func TestAChangeIsWrittenWithoutReadingTheRowFirst(t *testing.T) {
 	ctx := t.Context()
 	queries := testhelper.CountQueries(env)
 
+	// test writes: the statements a changing write sends are the subject
 	env.Unscoped.EmailTemplate.UpdateOneID(fixtures.TemplateWelcomeID).SetName("Renamed").ExecX(ctx)
 
 	read := queries.Load()
@@ -211,6 +223,7 @@ func TestAConditionedWriteMovesOnlyItsRow(t *testing.T) {
 	other := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateAuthoredID).Revision
 	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
+	// test writes: the condition of a conditioned write moving only its row is the subject
 	env.Unscoped.EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).SetSubject("Renamed").ExecX(ctx)
 
 	assert.Equal(t, welcome.Revision+1, env.Unscoped.EmailTemplate.GetX(ctx, welcome.ID).Revision)
@@ -225,8 +238,11 @@ func TestANoOpInsideATransactionKeepsItsOtherWrites(t *testing.T) {
 	welcome := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
 	env.Feed(t, func(tx *ent.Client) error {
+		// test writes: the writes before and after a no-op committing with the transaction are the subject
 		testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetName("Before").ExecX(ctx)
+		// test writes: a no-op inside a transaction is the subject
 		testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(welcome.ID).SetName(welcome.Name).ExecX(ctx)
+		// test writes: the writes before and after a no-op committing with the transaction are the subject
 		return testhelper.UnscopedOf(tx).EmailTemplate.UpdateOneID(fixtures.TemplateAuthoredID).SetSubject("After").Exec(ctx)
 	})
 
@@ -243,6 +259,7 @@ func TestANoOpTakesNoPositionInTheFeed(t *testing.T) {
 	ctx := t.Context()
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
 	discard := func(tx *ent.Client) error {
+		// test writes: a discard repeated at the moment the Workspace holds taking no feed position is the subject
 		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
 	}
 	position := func() int64 {
@@ -263,12 +280,11 @@ func TestANoOpTakesNoPositionInTheFeed(t *testing.T) {
 func TestAGuardRefusesANoOpOfAColumnItKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	env.Feed(t, func(tx *ent.Client) error {
-		return tx.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
-	})
+	// Bluth is discarded already: the write names the moment it holds.
+	at := *env.DB.Workspace.GetX(ctx, fixtures.BluthID).DiscardedAt
 
-	err := env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetDiscardedAt(at).Exec(ctx)
+	// test writes: the guard refusing a no-op write of a column it keeps is the subject
+	err := env.DB.Workspace.UpdateOneID(fixtures.BluthID).SetDiscardedAt(at).Exec(ctx)
 
 	assert.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 }
@@ -279,9 +295,9 @@ type stamp struct {
 	templateAt, workspaceAt, integrationAt time.Time
 }
 
-func revisionOf(ctx context.Context, env *testhelper.TestEnv) stamp {
+func revisionOf(ctx context.Context, env *testhelper.TestEnv, workspace int64) stamp {
 	tpl := env.Unscoped.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
+	ws := env.DB.Workspace.GetX(ctx, workspace)
 	in := env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeDefaultID)
 	return stamp{tpl.Revision, ws.Revision, in.Revision, tpl.UpdatedAt.UTC(), ws.UpdatedAt.UTC(), in.UpdatedAt.UTC()}
 }

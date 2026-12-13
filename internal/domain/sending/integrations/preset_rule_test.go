@@ -36,6 +36,7 @@ func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.Updat
 func TestATelegramIntegrationIsCreatedNamingNoPreset(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the refused Create is the operation under test
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:   "Bot",
 		Config: integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: "7001:AAfixturetokenacmebot00000000000000"}},

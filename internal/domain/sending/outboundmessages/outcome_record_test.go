@@ -56,6 +56,7 @@ func TestTheSkippedReasonColumnIsEverySkippedReason(t *testing.T) {
 func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the write is the operation under test: the column's validator refuses a reason outside the list.
 	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
 		SetDeliveryState(outboundmessage.DeliveryStateSkipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
 

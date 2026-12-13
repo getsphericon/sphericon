@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -110,7 +111,9 @@ func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 	inNewYork := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
 
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
+	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	require.NoError(t, err)
 	inUTC := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
 	email, emailInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Email)), subscribedByDay(subscribedOn(inUTC, channels.Email))
 	telegram, telegramInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Telegram)), subscribedByDay(subscribedOn(inUTC, channels.Telegram))
@@ -164,13 +167,11 @@ func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T)
 }
 
 // A bot that cannot send reaches nobody: the Bindings of a disabled bot leave Telegram's number.
-// Without Lacuna's first bot only Cal is left, on the other two.
+// Benched's first bot is disabled, so only Cal is left, on its second.
 func TestTheCurrentNumberLeavesOutTheBindingsOfADisabledBot(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.LacunaID)
-	require.NoError(t, s.Integration().UpdateOneID(fixtures.IntegrationLacunaTelegramID).SetEnabled(false).Exec(t.Context()))
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), s, analyticsreport.Window7Days)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.BenchedID), analyticsreport.Window7Days)
 
 	require.NoError(t, err)
 	assert.Equal(t, 1, currentOf(report)[channels.Telegram])

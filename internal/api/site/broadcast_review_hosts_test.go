@@ -35,15 +35,6 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 	return lo.FilterMap(r.Hosts, func(h siteapi.ReviewHost, _ int) (string, bool) { return h.Host.Value, h.New })
 }
 
-// writeBody stores html as the body of the Acme email Broadcast id. The review reads the stored
-// body, so the test gives it the very spellings of a host it is about (a port, an upper-case or a
-// Unicode name), which no render of a document writes.
-func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
-	t.Helper()
-	err := env.DB.Scoped(fixtures.AcmeID).Broadcast().UpdateOneID(id).SetBody(html).Exec(t.Context())
-	require.NoError(t, err)
-}
-
 var (
 	linkUse  = []siteapi.HostUse{siteapi.HostUseLink}
 	imageUse = []siteapi.HostUse{siteapi.HostUseImage}
@@ -57,15 +48,7 @@ var (
 // knows acme.com.
 func TestTheReviewListsEachHostOnceWithWhatUsesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p>
-		<a href="https://acme.com/a">known</a> <a href="https://ACME.com:443/b">known again</a>
-		<a href="https://evil.acme.com/c">a subdomain</a>
-		<a href="https://münchen.de/d">unicode</a> <a href="https://xn--mnchen-3ya.de/e">ascii</a>
-		<img src="https://cdn.shopfront.io/logo.png"> <a href="https://cdn.shopfront.io/page">both</a>
-		<a href="https://{{ shop_host }}/offer">per recipient</a>
-		<a href="mailto:help@acme.com">mail</a> <a href="tel:+15550100">call</a>
-	</p>`)
+	id := int64(fixtures.BroadcastReviewListID)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
@@ -82,9 +65,7 @@ func TestTheReviewListsEachHostOnceWithWhatUsesIt(t *testing.T) {
 // Fixture: Acme's Sending domain mail.acme.com and its Tracking domain t.acme.com.
 func TestTheSendingAndTrackingDomainsAreNeverNew(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p><img src="https://mail.acme.com/logo.png"><a href="https://t.acme.com/r">track</a>`+
-		`<a href="https://news.shopfront.io/">new</a></p>`)
+	id := int64(fixtures.BroadcastReviewDomainsID)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
@@ -117,9 +98,7 @@ func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 // Schedule by another User.
 func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a><img src="https://cdn.shopfront.io/i.png">`+
-		`<a href="https://acme.com/">home</a><a href="https://{{ shop_host }}/">yours</a></p>`)
+	id := int64(fixtures.BroadcastReviewScheduleID)
 	before := reviewOf(t, env, id)
 	require.Equal(t, []string{"cdn.shopfront.io", "news.shopfront.io"}, newHosts(before))
 
@@ -158,8 +137,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			id := int64(fixtures.BroadcastDraftID)
-			writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
+			id := int64(fixtures.BroadcastReviewNewsID)
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
@@ -175,8 +153,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 // A Test send, even by a User in the app, makes no host known.
 func TestATestSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
+	id := int64(fixtures.BroadcastReviewNewsID)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
@@ -191,16 +168,13 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 }
 
 // A Transactional send of a Template that links to a host makes the host known to no review.
-// Fixture: Acme's Template with variables, whose stored body the test makes link to
-// news.shopfront.io, as writeBody does a Broadcast's.
+// Fixture: Acme's Receipt template for the review tests, whose stored body links to news.shopfront.io,
+// and the draft Broadcast that links to the same host.
 func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
-	err := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().UpdateOneID(fixtures.TemplateWithVariablesID).SetBody(body).Exec(ctx)
-	require.NoError(t, err)
-	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
+	_, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateReviewHostsID),
 		Destination: "customer@shop.test",
 		Variables:   externalapi.NewOptJsonObject(externalapi.JsonObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
 	}, externalapi.EmailsSendParams{})
@@ -208,8 +182,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{"customer@shop.test"}, recipients)
-	id := int64(fixtures.BroadcastDraftID)
-	writeBody(t, env, id, body)
+	id := int64(fixtures.BroadcastReviewNewsID)
 
 	review := reviewOf(t, env, id)
 	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))

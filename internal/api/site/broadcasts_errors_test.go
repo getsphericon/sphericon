@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -106,28 +105,27 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	})
 }
 
+// SqLists holds six Broadcasts, listed newest first: the three SMS ones, the Telegram one, the two email ones.
 func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	ctx := t.Context()
+	sq := testhelper.EID[siteapi.EntityId](fixtures.SqListsID)
 
-	res, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
+	page, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{
+		WorkspaceId: sq, Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(2),
 	})
 	require.NoError(t, err)
-	page := res
-	all, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	pageIDs := broadcastIDs(page.Items)
-	assert.Equal(t, lo.Slice(broadcastIDs(all.Items), 2, 4), pageIDs, "the third and fourth Broadcasts")
+
+	assert.Equal(t, []int64{fixtures.BroadcastSqListsSmsOneID, fixtures.BroadcastSqListsTelegramID}, broadcastIDs(page.Items), "the third and fourth Broadcasts")
 	assert.EqualValues(t, 2, page.Page)
-	assert.Greater(t, page.TotalItems, int32(4))
-	assert.Greater(t, page.TotalPages, int32(2))
+	assert.EqualValues(t, 6, page.TotalItems)
+	assert.EqualValues(t, 3, page.TotalPages)
 
 	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: sq})
 	require.Error(t, err)
 }
 

@@ -248,7 +248,7 @@
   name: Enroll on a goal
   activity_state: active
   activated_at: '{{daysAgo 12}}'
-  workspace_id: 1553
+  workspace_id: 928103
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 
@@ -272,3 +272,67 @@
   workspace_id: 20
   created_at: '{{daysAgo 106}}'
   updated_at: '{{daysAgo 90}}'
+# An HTTP Action whose body cannot render, pending on its Firing (rule_firings.yml): the execution test
+# of the rendered body reads it as RuleHTTPExecution's others do.
+- id: 930091 # fixture: RuleHTTPInvalidBody
+  revision: 1
+  name: Execute an HTTP action with a body that cannot render
+  activity_state: active
+  activated_at: '{{daysAgo 2}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 2}}'
+# Enrolls Contacts in AutomationEndingRuled on its goal's action: the Event a Rule fired on, which
+# never ends the Enrollment it made (the Automations tests of endings).
+- id: 930024 # fixture: RuleEnrollOnEndingRuled
+  revision: 1
+  name: Enroll on the goal of the Ending ruled Automation
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# SxCursor: two Rules, each with one version and one Trigger, the first with two Firings (lists_cursor_test.go).
+- id: 944101 # fixture: SxCursorRuleA
+  revision: 1
+  name: SxCursor rule A
+  activity_state: active
+  activated_at: '{{daysAgo 30}}'
+  workspace_id: 944100
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 944102 # fixture: SxCursorRuleB
+  revision: 1
+  name: SxCursor rule B
+  activity_state: active
+  activated_at: '{{daysAgo 29}}'
+  workspace_id: 944100
+  created_at: '{{daysAgo 39}}'
+  updated_at: '{{daysAgo 29}}'
+# InRazedAll: its rules rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 30}}'
+  activity_state: 'active'
+  activated_at: '{{daysAgo 30}}'
+  revision: 1
+  name: 'Tag a Contact who clicked'
+  workspace_id: 985000
+# OrRules: the published Rule whose HTTP Action the edit test changes (TestEditingAnHTTPActionKeepsWhatIsNotResent).
+- id: 938041 # fixture: RuleOrRulesHook
+  revision: 1
+  name: Call the hook
+  activity_state: active
+  activated_at: '{{daysAgo 2}}'
+  workspace_id: 938040
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 2}}'
+# OrScenarios: a Rule with the two Firings the Enroll Action tests hand over, one finished and one whose Actions are still to run.
+- id: 938210 # fixture: RuleOrScenariosClicked
+  revision: 1
+  name: Tag a Contact who clicked
+  activity_state: active
+  activated_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

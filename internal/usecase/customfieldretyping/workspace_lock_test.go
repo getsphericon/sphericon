@@ -50,6 +50,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 		return err
 	}}
 	r.saveSegment = testhelper.Writer{Name: "save", Run: func() error {
+		// test writes: the save of a Segment is the writer that races the retype for the Workspace's lock
 		seg, err := save.Create(ctx, s, segments.CreateInput{Name: "Has it lately", Condition: new(testhelper.SegmentCondition(t, dateHasIt))})
 		if seg != nil {
 			*r.savedID = seg.ID
@@ -57,6 +58,7 @@ func newRetypeRace(t *testing.T) *retypeRace {
 		return err
 	}}
 	r.saveRule = testhelper.Writer{Name: "save", Run: func() error {
+		// test writes: the save of a Rule is the writer that races the retype for the Workspace's lock
 		rl, err := ruleset.Create(ctx, s, rules.CreateInput{Name: "Has it lately", TriggerEvents: []string{"x"}, Condition: new(testhelper.RuleCondition(t, dateHasIt))})
 		if rl != nil {
 			*r.savedID = rl.ID

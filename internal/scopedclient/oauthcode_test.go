@@ -20,6 +20,7 @@ func TestAnOAuthCodeOfOneWorkspaceCannotBeClaimedInAnother(t *testing.T) {
 	ctx := t.Context()
 	globexScope := env.DB.Scoped(globex)
 
+	// test writes: a claim of another Workspace's code through the scoped wrapper is the operation under test.
 	claimed, err := globexScope.OAuthCode().Update().
 		Where(oauthcode.ID(fixtures.OAuthCodeAcmeID), oauthcode.UsedAtIsNil()).
 		SetUsedAt(time.Now()).
@@ -30,7 +31,7 @@ func TestAnOAuthCodeOfOneWorkspaceCannotBeClaimedInAnother(t *testing.T) {
 	assert.Zero(t, claimed)
 	assert.Nil(t, code.UsedAt, "Acme's code is left unused")
 
-	// test writes: issuing a code across Workspaces is the operation under test.
+	// test writes: issuing a code across Workspaces through the scoped wrapper is the operation under test.
 	_, err = globexScope.OAuthCode().Create().
 		SetCodeHash("a-code-for-acme-in-globex").
 		SetClientID(code.ClientID).

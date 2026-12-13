@@ -236,16 +236,14 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.UnsubscribeFromEverything(ctx, fixtures.ContactAliceEmail)
-	env.UnsubscribeFromBroadcasts(ctx, fixtures.ContactAliceEmail)
 	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
-		Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+		Destination: fixtures.ContactReachLeftEmail, WorkspaceID: fixtures.ReachID, ContactID: fixtures.ContactReachLeftID,
 	})
 	require.NoError(t, err)
 	token := tokenAfter(t, url, "/e/confirm/")
 	check := func(source sendingsource.Source) eligibility.Decision {
-		d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
-			Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Mode: eligibility.Marketing(source),
+		d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.ReachID), eligibility.CheckInput{
+			Channel: channels.Email, Destination: fixtures.ContactReachLeftEmail, Mode: eligibility.Marketing(source),
 		})
 		require.NoError(t, err)
 		return d
@@ -257,7 +255,7 @@ func TestSitePublicConfirmationLiftsAnOptOutOfEverything(t *testing.T) {
 	err = anon.SitePublicConfirmationsPerform(ctx, params)
 	require.NoError(t, err)
 
-	fromAutomation := check(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
+	fromAutomation := check(sendingsource.Automation(fixtures.AutomationReachActiveID))
 	fromBroadcasts := check(sendingsource.Broadcasts())
 	queued := env.QueuedMessages(t, systemevent.EmailResubscribed, systemevent.MarketingConfirmed)
 	assert.True(t, fromAutomation.Eligible, "the opt-out of everything is lifted")

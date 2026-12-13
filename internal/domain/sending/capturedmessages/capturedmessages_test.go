@@ -115,41 +115,46 @@ func TestConcurrentCapturesNeverLeaveMoreThanTheCap(t *testing.T) {
 	assert.ElementsMatch(t, newest, left, "the newest messages, as many as the cap")
 }
 
+// The purge runs across the instance, so the tests name the rows of their fixtures rather than
+// count the instance: every message past the window goes, the named ones among them, and a named
+// one inside the window stays.
 func TestPurgeDeletesMessagesPastTheRetentionWindowAcrossWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	before := env.Unscoped.CapturedMessage.Query().IDsX(ctx)
+	window := 7 * 24 * time.Hour
+	expired := idsOlderThan(t, env, window)
+	require.Subset(t, expired, []int64{fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID},
+		"the fixtures hold Umbrella's two messages past the window")
 
-	deleted, err := capturedmessages.New(1, time.Now).Purge(ctx, env.Unscoped, 7*24*time.Hour, 1)
+	_, err := capturedmessages.New(1, time.Now).Purge(ctx, env.Unscoped, window, 1)
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 2, deleted, "in batches of one, every expired message still goes")
-	left := env.Unscoped.CapturedMessage.Query().IDsX(ctx)
-	assert.ElementsMatch(t, lo.Without(before, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID), left)
-	assert.False(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.IDIn(
-		fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID)).ExistX(ctx))
+	assert.False(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.IDIn(expired...)).ExistX(ctx), "in batches of one, every expired message still goes")
 	assert.True(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageAcmeArchivedInboxID)).ExistX(ctx), "six days old, inside the window")
 }
 
 func TestPurgeFollowsTheWindowItIsGiven(t *testing.T) {
 	env := testhelper.Setup(t)
-	// Five days: past the window are the messages of six, nine and ten days ago, which a seven-day
-	// window keeps one of.
+	ctx := t.Context()
+	// Five days: past the window are Acme's archived message of six days ago and Umbrella's of nine
+	// and ten, which a seven-day window keeps the first of.
 	window := 5 * 24 * time.Hour
-	cutoff := time.Now().Add(-window)
-	older := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.CreatedAtLT(cutoff)).IDsX(t.Context())
-	require.ElementsMatch(t, []int64{
+	expired := idsOlderThan(t, env, window)
+	require.Subset(t, expired, []int64{
 		fixtures.CapturedMessageAcmeArchivedInboxID, fixtures.CapturedMessageUmbrellaExpiredOneID, fixtures.CapturedMessageUmbrellaExpiredTwoID,
-	}, older, "the fixtures hold messages of more than five days old")
-	newer := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.CreatedAtGTE(cutoff)).IDsX(t.Context())
+	}, "the fixtures hold messages of more than five days old")
 
-	deleted, err := capturedmessages.New(1, time.Now).Purge(t.Context(), env.Unscoped, window, 100)
+	_, err := capturedmessages.New(1, time.Now).Purge(ctx, env.Unscoped, window, 100)
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 3, deleted, "every message older than the window goes")
-	left := env.Unscoped.CapturedMessage.Query().IDsX(t.Context())
-	assert.ElementsMatch(t, newer, left, "the newer ones stay")
-	assert.Contains(t, left, int64(fixtures.CapturedMessageGlobexNewsletterID), "three days old, inside the window")
+	assert.False(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.IDIn(expired...)).ExistX(ctx), "every message older than the window goes")
+	assert.True(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexNewsletterID)).ExistX(ctx), "three days old, inside the window")
+}
+
+// idsOlderThan names the captured messages of every Workspace older than the window.
+func idsOlderThan(t *testing.T, env *testhelper.TestEnv, window time.Duration) []int64 {
+	t.Helper()
+	return env.Unscoped.CapturedMessage.Query().Where(capturedmessage.CreatedAtLT(time.Now().Add(-window))).IDsX(t.Context())
 }
 
 func TestPurgeWithAZeroWindowDeletesNothing(t *testing.T) {

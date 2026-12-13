@@ -89,6 +89,14 @@ func noPrep(*testing.T, *rig) {}
 
 func newRig(t *testing.T, version string, edit func(*config.Config), observe ...func(*http.Request)) *rig {
 	t.Helper()
+	r := newUnacknowledgedRig(t, version, edit, observe...)
+	require.NoError(t, r.mod.AcknowledgeNotice(t.Context()))
+	return r
+}
+
+// newUnacknowledgedRig is a rig on the Instance as the fixtures hold it: its notice is not acknowledged.
+func newUnacknowledgedRig(t *testing.T, version string, edit func(*config.Config), observe ...func(*http.Request)) *rig {
+	t.Helper()
 	env := testhelper.Setup(t)
 	recv := newReceiver(t, http.StatusNoContent, observe...)
 	cfg := &config.Config{}
@@ -103,8 +111,6 @@ func newRig(t *testing.T, version string, edit func(*config.Config), observe ...
 	require.NoError(t, err)
 	mod := instancestates.New(env.Unscoped, instancestates.EnvironmentOf(cfg, version, time.Time{}, nil), clk.Now,
 		nil, nil, nil, nil, host, client, slog.Default())
-	err = mod.AcknowledgeNotice(t.Context())
-	require.NoError(t, err)
 	return &rig{mod: mod, recv: recv, clock: clk, db: env.DB, host: host}
 }
 
@@ -229,10 +235,6 @@ func TestSenderStaysSilent(t *testing.T) {
 		"development environment": {"1.4.2", func(c *config.Config) { c.IsDev = true }, noPrep},
 		"dev build":               {"dev", nil, noPrep},
 		"prerelease build":        {"1.5.0-rc.1", nil, noPrep},
-		"notice not acknowledged": {"1.4.2", nil, func(t *testing.T, r *rig) {
-			t.Helper()
-			require.NoError(t, r.db.InstanceState.UpdateOneID(1).ClearNoticeAcknowledgedAt().Exec(t.Context()))
-		}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := newRig(t, c.version, c.edit)
@@ -246,6 +248,18 @@ func TestSenderStaysSilent(t *testing.T) {
 			assert.Nil(t, sent)
 		})
 	}
+}
+
+// The Instance the fixtures hold has not acknowledged the telemetry notice: it sends nothing.
+func TestSenderStaysSilentWhileTheNoticeIsNotAcknowledged(t *testing.T) {
+	r := newUnacknowledgedRig(t, "1.4.2", nil)
+	r.firstSend(t)
+
+	require.NoError(t, r.mod.SendTelemetryReport(t.Context()))
+
+	assert.Empty(t, r.recv.got())
+	sent := r.lastSent(t)
+	assert.Nil(t, sent)
 }
 
 func TestSenderSendsWhenTheEnvironmentTurnsItOnWithoutTheStaffMembersChoice(t *testing.T) {

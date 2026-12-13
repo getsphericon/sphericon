@@ -24,7 +24,13 @@ import (
 // stored opens the config an Integration keeps, as the provider reads it.
 func stored[T any](t *testing.T, env *testhelper.TestEnv, id int64) T {
 	t.Helper()
-	row := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(id)).OnlyX(t.Context())
+	return storedIn[T](t, env, fixtures.AcmeID, id)
+}
+
+// storedIn is stored for an Integration of the Workspace ws.
+func storedIn[T any](t *testing.T, env *testhelper.TestEnv, ws, id int64) T {
+	t.Helper()
+	row := env.DB.Scoped(ws).Integration().Query().Where(integration.ID(id)).OnlyX(t.Context())
 	plain, err := env.Cipher.Decrypt(row.ConfigEncrypted)
 	require.NoError(t, err)
 	var c T
@@ -39,7 +45,12 @@ func editSMTP(env *testhelper.TestEnv, id int64, c integrations.SMTPConfig) erro
 }
 
 func editSES(env *testhelper.TestEnv, id int64, c integrations.SESConfig) error {
-	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(fixtures.AcmeID), id,
+	return editSESIn(env, fixtures.AcmeID, id, c)
+}
+
+// editSESIn is editSES on an Integration of the Workspace ws.
+func editSESIn(env *testhelper.TestEnv, ws, id int64, c integrations.SESConfig) error {
+	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(ws), id,
 		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(integrations.ConfigInput{SES: &c})})
 	return err
 }
@@ -98,37 +109,24 @@ func TestAnSMTPRelayWithoutAPasswordMovesFreely(t *testing.T) {
 
 const compatibleEndpoint = "https://email.example.com"
 
-// compatibleReady makes the fixture's SES Integration an SES-compatible service with the Provider
-// limit it requires: which kind of SES an Integration is, is fixed when it is created (ADR 0234).
-func compatibleReady(t *testing.T, env *testhelper.TestEnv) int64 {
-	t.Helper()
-	config, err := json.Marshal(ses.Config{
-		Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test",
-	})
-	require.NoError(t, err)
-	sealed, err := env.Cipher.Encrypt(config)
-	require.NoError(t, err)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).
-		SetConfigEncrypted(sealed).SetMaxPerSecond(1).SetMaxPerDay(200).ExecX(t.Context())
-	return fixtures.IntegrationAcmeSesID
-}
+// compatibleReady is the fixture's SES-compatible service with the Provider limit it requires (the
+// Integration of Compat): which kind of SES an Integration is, is fixed when it is created (ADR 0234).
+const compatibleReady = int64(fixtures.IntegrationCompatSesID)
 
 func TestABlankSESSecretKeepsTheStoredOneForTheSameDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := compatibleReady(t, env)
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
+	id := compatibleReady
 
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "new@acme.test"}))
+	require.NoError(t, editSESIn(env, fixtures.DomCompatID, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "new@acme.test"}))
 
-	got := stored[ses.Config](t, env, id)
+	got := storedIn[ses.Config](t, env, fixtures.DomCompatID, id)
 	assert.Equal(t, "stored", got.SecretAccessKey)
 	assert.Equal(t, "new@acme.test", got.From, "the other fields take the edit")
 }
 
 func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := compatibleReady(t, env)
-	require.NoError(t, editSES(env, id, integrations.SESConfig{Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "stored", Endpoint: compatibleEndpoint, From: "a@acme.test"}))
+	id := compatibleReady
 
 	for name, moved := range map[string]integrations.SESConfig{
 		"region":   {Region: "us-east-1", AccessKeyID: "AKIA1234", Endpoint: compatibleEndpoint, From: "a@acme.test"},
@@ -137,8 +135,8 @@ func TestABlankSESSecretIsRefusedForAMovedDestination(t *testing.T) {
 		"cleared":  {Region: "eu-west-1", AccessKeyID: "AKIA1234", From: "a@acme.test"},
 	} {
 		var verr *validation.RefusalError
-		require.ErrorAs(t, editSES(env, id, moved), &verr, name)
+		require.ErrorAs(t, editSESIn(env, fixtures.DomCompatID, id, moved), &verr, name)
 	}
-	got := stored[ses.Config](t, env, id)
+	got := storedIn[ses.Config](t, env, fixtures.DomCompatID, id)
 	assert.Equal(t, compatibleEndpoint, got.Endpoint, "the stored secret never follows a moved destination")
 }

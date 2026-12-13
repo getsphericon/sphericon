@@ -3,7 +3,6 @@ package external_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -12,7 +11,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -37,21 +35,19 @@ func TestAttentionGetShowsTheLostDomain(t *testing.T) {
 	assert.False(t, lost.Since.Null)
 }
 
-// A held Broadcast reads with the Channel it sends on. Fixtures: Meridian's newsletter is held for
-// its unverified domain; its Telegram Broadcast is held here for want of an Integration.
+// A held Broadcast reads with the Channel it sends on. Fixtures: Unrouted's newsletter is held for
+// its unverified domain; its Telegram Broadcast is held for want of an Integration.
 func TestAttentionGetShowsAHeldBroadcastWithItsChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.MeridianID).Broadcast().UpdateOneID(fixtures.BroadcastMeridianTelegramID).
-		SetHoldReason(holdreason.NoIntegration).Exec(t.Context()))
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeridianID, apitokens.ScopeAttentionRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnroutedID, apitokens.ScopeAttentionRead))
 	report, err := c.AttentionGet(t.Context())
 	require.NoError(t, err)
 
-	email, ok := attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianFromNewsID, externalapi.BroadcastChannelEmail))
+	email, ok := attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastUnroutedNewsletterID, externalapi.BroadcastChannelEmail))
 	require.True(t, ok)
 	assert.Equal(t, externalapi.AttentionSeverityBlocked, email.Severity)
 	assert.True(t, email.Since.Null)
-	_, ok = attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianTelegramID, externalapi.BroadcastChannelTelegram))
+	_, ok = attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastUnroutedTelegramID, externalapi.BroadcastChannelTelegram))
 	assert.True(t, ok)
 }
 
@@ -64,8 +60,7 @@ func heldBroadcast(id int64, channel externalapi.BroadcastChannel) externalapi.A
 
 func TestAttentionGetShowsMissingPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	report, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeAttentionRead)).AttentionGet(t.Context())
 	require.NoError(t, err)
 	assert.Contains(t, report.Items, externalapi.AttentionItem{
 		Kind: externalapi.AttentionKindPostalAddressMissing, Severity: externalapi.AttentionSeverityBlocked,
@@ -87,16 +82,16 @@ func TestAttentionGetRequiresItsReadScope(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
+// Frozen is suspended and held by Staff: its report holds the one item its SMTP Integration earns
+// (no Preset) and none for the suspension or the hold, since the standing is the Workspace's, not an
+// item to fix.
 func TestAttentionGetOmitsWorkspaceStanding(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	client := env.ExternalScoped(t, apitokens.ScopeAttentionRead)
-	before, err := client.AttentionGet(ctx)
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeAttentionRead))
+
+	report, err := client.AttentionGet(t.Context())
+
 	require.NoError(t, err)
-	now := env.FixturesNow()
-	env.SuspendWorkspace(ctx, fixtures.AcmeID, now)
-	env.ExtendHold(ctx, fixtures.AcmeID, fixtures.HoldAcmeLapsedID, now.Add(time.Hour))
-	after, err := client.AttentionGet(ctx)
-	require.NoError(t, err)
-	require.ElementsMatch(t, before.Items, after.Items)
+	kinds := lo.Map(report.Items, func(item externalapi.AttentionItem, _ int) externalapi.AttentionKind { return item.Kind })
+	assert.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindIntegrationNoPreset}, kinds)
 }

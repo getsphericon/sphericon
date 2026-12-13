@@ -40,6 +40,23 @@ func (c *Clock) Advance(d time.Duration) {
 	c.at = c.at.Add(d)
 }
 
+// StaffHoldWindowAgo is how long before FixturesNow a clock stands inside the window of the
+// fixtures' Staff holds: they began two to three days before FixturesNow and lapsed one day before
+// it, so an hour before they lapse every one of them is active, with no row written, and moving
+// the clock on two hours lapses them.
+const StaffHoldWindowAgo = 25 * time.Hour
+
+// SetupInStaffHoldWindow is Setup with the Instance's clock, returned, standing inside the window of
+// the fixtures' Staff holds (StaffHoldWindowAgo): a test that wants a Workspace frozen moves the
+// clock there, and moves it on to FixturesNow or after for the hold to lapse.
+func SetupInStaffHoldWindow(t *testing.T, opts ...Option) (*TestEnv, *Clock) {
+	t.Helper()
+	clock := NewClock(time.Now())
+	env := Setup(t, append(opts, WithClock(clock.Now))...)
+	clock.Set(env.FixturesNow().Add(-StaffHoldWindowAgo))
+	return env, clock
+}
+
 // SetupAtFixturesNow is Setup with the Instance's clock standing at FixturesNow, the instant the
 // fixtures' relative dates count from, so a report's days are known.
 func SetupAtFixturesNow(t *testing.T, opts ...Option) *TestEnv {

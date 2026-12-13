@@ -19,3 +19,15 @@ func TestWriteIsTheSubject(t *testing.T) {
 		SetName("a").
 		SaveX()
 }
+
+func TestUpdateIsTheSubject(t *testing.T) {
+	c := &ent.Client{}
+	// test writes: the hook fires on this update
+	c.Tag.UpdateOneID(1).SetName("b").ExecX()
+}
+
+func TestDeleteIsTheSubject(t *testing.T) {
+	c := &ent.Client{}
+	// test writes: the guard refuses this delete
+	c.Tag.DeleteOneID(1)
+}

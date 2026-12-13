@@ -12,7 +12,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -98,12 +97,12 @@ func TestAnOutsiderReadsNoReport(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
-// The Send cap is the Workspace's own and has no start: its item reads with neither.
+// The Send cap is the Workspace's own and has no start: its item reads with neither. Fixture:
+// Spent's cap of one a day is used up by a message sent two hours ago.
 func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(t.Context())
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	items := attentionOf(t, env.SiteActor(t, fixtures.SpentOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.SpentID))
 
 	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
 	require.True(t, ok)
@@ -131,57 +130,46 @@ func broadcastSubject(id int64, name string, channel siteapi.BroadcastChannel) s
 	})}
 }
 
-// A Broadcast reads with its own Channel. Fixtures: Meridian's Telegram Broadcast is scheduled;
-// here it is held for want of an Integration.
+// A Broadcast reads with its own Channel. Fixtures: Unrouted's Telegram Broadcast is held for want
+// of an Integration.
 func TestAHeldTelegramBroadcastReadsWithItsChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.MeridianID).Broadcast().UpdateOneID(fixtures.BroadcastMeridianTelegramID).
-		SetHoldReason(holdreason.NoIntegration).Exec(t.Context()))
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), testhelper.EID[siteapi.EntityId](fixtures.MeridianID))
+	items := attentionOf(t, env.SiteActor(t, fixtures.UnroutedOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.UnroutedID))
 
-	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianTelegramID)
+	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastUnroutedTelegramID)
 	require.True(t, ok)
-	assert.Equal(t, broadcastSubject(fixtures.BroadcastMeridianTelegramID, fixtures.BroadcastMeridianTelegramName, siteapi.BroadcastChannelTelegram), held.Subject.Value)
+	assert.Equal(t, broadcastSubject(fixtures.BroadcastUnroutedTelegramID, fixtures.BroadcastUnroutedTelegramName, siteapi.BroadcastChannelTelegram), held.Subject.Value)
 }
 
-// Fixtures: Capton's sooner Broadcast goes to three Contacts, more than a Send cap of 2 lets out at
-// its start. The item reads with the report's audience and finish, the finish in whole seconds.
+// Fixtures: Overcap's sooner Broadcast goes to three Contacts, more than its Send cap of 2 lets out
+// at its start. The item reads with the report's audience and finish, the finish in whole seconds.
 func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.CaptonID).SetSendCap(2).ExecX(t.Context())
-	start := time.Now().Add(2 * time.Hour)
-	capton := env.DB.Scoped(fixtures.CaptonID)
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetScheduledAt(start).Exec(t.Context()))
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonLaterID).SetScheduledAt(start.Add(30*time.Hour)).Exec(t.Context()))
-	held, ok := lo.Find(reportOf(t, env, fixtures.CaptonID), func(i needsattentionreport.Item) bool {
+	held, ok := lo.Find(reportOf(t, env, fixtures.OvercapID), func(i needsattentionreport.Item) bool {
 		return i.Kind == needsattentionreport.KindScheduledBroadcastOverSendCap
 	})
 	require.True(t, ok)
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.CaptonOwnerCleoEmail), testhelper.EID[siteapi.EntityId](fixtures.CaptonID))
+	items := attentionOf(t, env.SiteActor(t, fixtures.OvercapOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.OvercapID))
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
+	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastOvercapSoonerID)
 	require.True(t, ok)
 	assert.EqualValues(t, held.Count, item.Count)
-	assert.Equal(t, broadcastSubject(fixtures.BroadcastCaptonSoonerID, fixtures.BroadcastCaptonSoonerName, siteapi.BroadcastChannelEmail), item.Subject.Value)
+	assert.Equal(t, broadcastSubject(fixtures.BroadcastOvercapSoonerID, fixtures.BroadcastOvercapSoonerName, siteapi.BroadcastChannelEmail), item.Subject.Value)
 	got := time.Time(item.EstimatedCompletionAt.Value)
 	assert.True(t, held.EstimatedCompletionAt.Truncate(time.Second).Equal(got), "expected %v in whole seconds, got %v", *held.EstimatedCompletionAt, got)
 }
 
 // Severity is what happens to sending now (ADR 0209): a Workspace without a postal address sends no
 // marketing email, so its item is blocked; a Sending domain without DMARC has its bulk mail rejected
-// or spam-foldered, so its item is degraded. Fixtures: Acme's Sending domain lost.acme.com lost its
-// DKIM record, two of its enabled Integrations name no Preset (ADR 0232) and two of its Webhook
-// endpoints disabled themselves; its address and the DMARC record
-// of mail.acme.com are cleared here.
+// or spam-foldered, so its item is degraded. Fixtures: Postless has no address, and its Sending
+// domain mail.postless.test was checked and has no DMARC record, its active Automation cannot send
+// without the address and its default Integration names no Preset.
 func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	items := attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.PostlessID))
 
 	type graded struct {
 		Kind     siteapi.AttentionKind
@@ -189,12 +177,9 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 	}
 	got := lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} })
 	assert.Equal(t, []graded{
-		{siteapi.AttentionKindSendingDomainVerificationLost, siteapi.AttentionSeverityBlocked},
+		{siteapi.AttentionKindAutomationCannotSend, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindIntegrationNoPreset, siteapi.AttentionSeverityDegraded},
-		{siteapi.AttentionKindIntegrationNoPreset, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
-		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
-		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
 	}, got)
 }

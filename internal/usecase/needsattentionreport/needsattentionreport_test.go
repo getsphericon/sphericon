@@ -3,7 +3,6 @@ package needsattentionreport_test
 import (
 	"context"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -120,15 +118,15 @@ func TestTheProviderStandingOfAnIntegrationIsAnItem(t *testing.T) {
 	assert.Equal(t, needsattentionreport.SeverityDegraded, sandbox.Severity)
 }
 
+// Fixtures: Refused's relay had its credentials refused at the moment its provider state holds.
 func TestAnIntegrationWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
-	refusedAt := time.Now().Add(-time.Hour).Truncate(time.Microsecond)
-	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
-		SetProviderRefusedAt(refusedAt).Exec(t.Context()))
+	refusedAt := *env.Unscoped.IntegrationProviderState.Query().
+		Where(integrationproviderstate.IntegrationID(fixtures.IntegrationRefusedRelayID)).OnlyX(t.Context()).ProviderRefusedAt
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.RefusedID)
 
-	refused, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderRefused, fixtures.IntegrationAcmeDefaultID)
+	refused, ok := itemAbout(items, needsattentionreport.KindIntegrationProviderRefused, fixtures.IntegrationRefusedRelayID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, refused.Severity)
 	require.NotNil(t, refused.Since)
@@ -136,25 +134,24 @@ func TestAnIntegrationWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRe
 }
 
 // When a provider limit is spent is the integrations module's to test (ProviderStandings).
-// Fixtures: Acme's default Integration sent messages over the last 24 hours.
+// Fixtures: Strained's default Integration sent two messages over the last 24 hours, under a
+// Provider limit of one a day.
 func TestASpentProviderLimitIsAnItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).Exec(t.Context()))
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.StrainedID)
 
-	spent, ok := itemAbout(items, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationAcmeDefaultID)
+	spent, ok := itemAbout(items, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationStrainedDefaultID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, spent.Severity)
 }
 
-// Fixtures: Acme sent messages over the last 24 hours; the harness runs in the saas Mode, which
-// has Send caps.
+// Fixtures: Strained sent two messages over the last 24 hours under a Send cap of one; the harness
+// runs in the saas Mode, which has Send caps.
 func TestASpentSendCapIsAnItemOfTheWorkspaceItself(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(t.Context())
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.StrainedID)
 
 	capped, ok := itemOfKind(items, needsattentionreport.KindSendCapSpent)
 	require.True(t, ok)
@@ -175,45 +172,40 @@ func TestTheRunsOfAnAutomationThatFailedThisWeekAreOneItemWithTheirCount(t *test
 	assert.NotNil(t, failed.Since, "when the first of them failed")
 }
 
+// Fixtures: Noticing's Broadcast BroadcastNoticingFailed failed a day ago.
 func TestABroadcastThatFailedThisWeekIsAnItemSinceItFailed(t *testing.T) {
 	env := testhelper.Setup(t)
-	failedAt := time.Now().AddDate(0, 0, -2).Truncate(time.Microsecond)
-	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Broadcast().UpdateOneID(fixtures.BroadcastFailedID).SetFailedAt(failedAt).Exec(t.Context()))
+	failedAt := *env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastNoticingFailedID).FailedAt
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.NoticingID)
 
-	failed, ok := itemAbout(items, needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID)
+	failed, ok := itemAbout(items, needsattentionreport.KindBroadcastFailed, fixtures.BroadcastNoticingFailedID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityNotice, failed.Severity)
 	require.NotNil(t, failed.Since)
 	assert.True(t, failedAt.Equal(*failed.Since), "since is when it failed, got %v", *failed.Since)
 }
 
+// Fixtures: Noticing's Broadcast BroadcastNoticingFailedLongAgo failed eight days ago and was edited
+// an hour ago.
 func TestABroadcastThatFailedLongAgoIsNoItemAfterAnEdit(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).
-		SetFailedAt(time.Now().AddDate(0, 0, -8)).Exec(t.Context()))
-	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).SetName("Renamed today").Exec(t.Context()))
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.NoticingID)
 
-	_, failed := itemAbout(items, needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID)
+	_, failed := itemAbout(items, needsattentionreport.KindBroadcastFailed, fixtures.BroadcastNoticingFailedLongAgoID)
 	assert.False(t, failed, "a rename does not bring back a failure of eight days ago")
 }
 
 // Within a severity the older problem comes first, whichever reader found it; one with no start
 // comes last (TestABlockedItemWithAStartComesBeforeOneWithNone).
-// Fixtures: Acme's Webhook endpoint WebhookCodebasicsDisabled disabled itself three days ago and
-// WebhookCodebasicsGone five hours ago; its failed Broadcast is set to have failed a day ago, after
+// Fixtures: Noticing's Webhook endpoint WebhookNoticingDisabled was disabled three days ago and
+// WebhookNoticingGone disabled itself five hours ago; its failed Broadcast failed a day ago, after
 // the first and before the second.
 func TestNoticesComeOldestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).
-		SetFailedAt(env.FixturesNow().AddDate(0, 0, -1)).Exec(t.Context()))
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.NoticingID)
 
 	type about struct {
 		Kind needsattentionreport.Kind
@@ -223,57 +215,53 @@ func TestNoticesComeOldestFirst(t *testing.T) {
 		return about{i.Kind, lo.FromPtr(i.Subject).ID}, i.Severity == needsattentionreport.SeverityNotice
 	})
 	assert.Equal(t, []about{
-		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsDisabledID},
-		{needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID},
-		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsGoneID},
+		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookNoticingDisabledID},
+		{needsattentionreport.KindBroadcastFailed, fixtures.BroadcastNoticingFailedID},
+		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookNoticingGoneID},
 	}, notices)
 }
 
 // A blocked problem with a start comes before one with none, though its reader yields it later.
-// Fixtures: Meridian's default Integration is set to be stopped by its provider, which records no
-// start, and its relay, read after it, to have had its credentials refused an hour ago.
+// Fixtures: Refused's default Integration was stopped by its provider, which records no start, and
+// its relay, read after it, had its credentials refused.
 func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianDefaultID)).
-		SetProviderEnforcement(providers.EnforcementShutdown).Exec(ctx))
-	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianRelayID)).
-		SetProviderRefusedAt(env.FixturesNow().Add(-time.Hour)).Exec(ctx))
 
-	items := itemsOf(t, env, fixtures.MeridianID)
+	items := itemsOf(t, env, fixtures.RefusedID)
 
 	first, ok := lo.Find(items, func(i needsattentionreport.Item) bool { return i.Severity == needsattentionreport.SeverityBlocked })
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.KindIntegrationProviderRefused, first.Kind)
-	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName, Channel: channels.Email}, first.Subject)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationRefusedRelayID, Name: fixtures.IntegrationRefusedRelayName, Channel: channels.Email}, first.Subject)
 }
 
 // A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which
 // the sendingdomains module tests (NotBulkReady): Gmail and Yahoo reject or spam-folder its bulk mail,
 // so it is degraded (ADR 0209), an item that names it. Fixtures: mail.acme.com is verified and its
-// last lookup found a record.
+// last lookup found a record; Strained's verified domain's last lookup found none.
 func TestAVerifiedDomainWithoutADMARCRecordIsDegraded(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
+	withRecord := itemsOf(t, env, fixtures.AcmeID)
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.StrainedID)
 
-	degraded, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
+	_, acmeListed := itemAbout(withRecord, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
+	assert.False(t, acmeListed)
+	degraded, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainStrainedID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityDegraded, degraded.Severity)
-	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, degraded.Subject.Name)
+	assert.Equal(t, fixtures.SendingDomainStrainedDomain, degraded.Subject.Name)
 	assert.Nil(t, degraded.Since)
 }
 
-// Acme has email Integrations: while its postal address is empty its marketing email cannot be
-// armed (ADR 0156), so the item is blocked (ADR 0209).
+// Fixtures: Acme has email Integrations and an address; Postless has email Integrations and none.
+// While its postal address is empty a Workspace's marketing email cannot be armed (ADR 0156), so the
+// item is blocked (ADR 0209).
 func TestAWorkspaceWithAnEmailIntegrationAndNoPostalAddressNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t)
 	withAddress := kinds(itemsOf(t, env, fixtures.AcmeID))
-	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.PostlessID)
 
 	assert.NotContains(t, withAddress, needsattentionreport.KindPostalAddressMissing)
 	missing, ok := itemOfKind(items, needsattentionreport.KindPostalAddressMissing)

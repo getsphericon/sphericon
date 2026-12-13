@@ -55,16 +55,8 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
 
 	client := externalClient(t, a)
-	// The endpoint that never answers is the Workspace's only one, so the Event has one delivery.
-	others, err := client.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
-	require.NoError(t, err)
-	for _, w := range others.Items {
-		_, err := client.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{
-			Enabled: externalapi.NewOptBool(false),
-		}, externalapi.WebhooksUpdateParams{ID: w.ID, IfMatch: testhelper.ETag(int64(w.Revision))})
-		require.NoError(t, err)
-	}
-	_, err = client.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
+	// Acme's own endpoints get their delivery too; the test reads the one of the endpoint that never answers.
+	created, err := client.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
 		URL: endpoint.URL, EventTypes: []string{systemevent.ContactCreated},
 	}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
@@ -83,15 +75,25 @@ func TestCloseGivesARunningJobItsAttemptBack(t *testing.T) {
 	t.Cleanup(func() { cleanup.Close(pool, "pool") })
 	res, err := testhelper.RiverClientOn(t, pool).JobList(t.Context(), river.NewJobListParams().Kinds(jobkind.DeliverWebhook.Kind))
 	require.NoError(t, err)
-	deliveryIDs := make([]string, 0, len(res.Jobs))
-	for _, listed := range res.Jobs {
-		var args jobs.DeliverWebhookArgs
-		require.NoError(t, json.Unmarshal(listed.EncodedArgs, &args))
-		deliveryIDs = append(deliveryIDs, args.DeliveryID)
-	}
-	require.Equal(t, []string{held}, deliveryIDs, "the job is the delivery the endpoint held")
-	job := res.Jobs[0]
+	own, deliveryIDs := deliveriesTo(t, res.Jobs, testhelper.Key(created.Response.ID))
+	require.Equal(t, []string{held}, deliveryIDs, "the endpoint's one job is the delivery it held")
+	job := own[0]
 
 	assert.Equal(t, rivertype.JobStateAvailable, job.State)
 	assert.Equal(t, 0, job.Attempt, "the interrupted run costs no attempt")
+}
+
+// deliveriesTo is the webhook delivery jobs of the endpoint among listed, with their delivery ids. The
+// Workspace's other endpoints, and the other fixture Workspaces the app's start evaluates, queue
+// deliveries of their own.
+func deliveriesTo(t *testing.T, listed []*rivertype.JobRow, endpointID int64) (own []*rivertype.JobRow, deliveryIDs []string) {
+	t.Helper()
+	for _, row := range listed {
+		var args jobs.DeliverWebhookArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		if args.EndpointID == endpointID {
+			own, deliveryIDs = append(own, row), append(deliveryIDs, args.DeliveryID)
+		}
+	}
+	return own, deliveryIDs
 }

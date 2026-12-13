@@ -46,9 +46,6 @@ func TestReportFromFixturesIsValidAndBucketed(t *testing.T) {
 	assert.Equal(t, "1.4.2", report.AppVersion)
 	assert.Equal(t, telemetryapi.TelemetryDeployShapeContainer, report.DeployShape)
 	assert.Equal(t, telemetryapi.TelemetryLocaleEn, report.Locale)
-	assert.Equal(t, telemetryapi.OrderOfMagnitude1099, report.Workspaces)
-	assert.Equal(t, telemetryapi.OrderOfMagnitude100999, report.Contacts)
-	assert.Equal(t, telemetryapi.OrderOfMagnitude100999, report.EmailsSent30d)
 	assert.True(t, report.UsedBroadcasts30d)
 	assert.True(t, report.AutomationsActive)
 	assert.True(t, report.UsedTracker30d)
@@ -58,6 +55,29 @@ func TestReportFromFixturesIsValidAndBucketed(t *testing.T) {
 		telemetryapi.TelemetryIntegrationKindSMTP, telemetryapi.TelemetryIntegrationKindSes,
 	}, report.IntegrationKinds)
 	assert.GreaterOrEqual(t, int(report.PostgresMajor), 12)
+}
+
+// A count is reported as the order of magnitude it falls in, never as itself: each boundary reads on
+// the side it belongs to.
+func TestACountIsReportedAsItsOrderOfMagnitude(t *testing.T) {
+	for count, want := range map[int]telemetryapi.OrderOfMagnitude{
+		0:         telemetryapi.OrderOfMagnitude0,
+		1:         telemetryapi.OrderOfMagnitude19,
+		9:         telemetryapi.OrderOfMagnitude19,
+		10:        telemetryapi.OrderOfMagnitude1099,
+		99:        telemetryapi.OrderOfMagnitude1099,
+		100:       telemetryapi.OrderOfMagnitude100999,
+		999:       telemetryapi.OrderOfMagnitude100999,
+		1_000:     telemetryapi.OrderOfMagnitude10009999,
+		9_999:     telemetryapi.OrderOfMagnitude10009999,
+		10_000:    telemetryapi.OrderOfMagnitude1000099999,
+		99_999:    telemetryapi.OrderOfMagnitude1000099999,
+		100_000:   telemetryapi.OrderOfMagnitude100000999999,
+		999_999:   telemetryapi.OrderOfMagnitude100000999999,
+		1_000_000: telemetryapi.OrderOfMagnitude1000000,
+	} {
+		assert.Equal(t, want, instancestates.Bucket(count), "%d", count)
+	}
 }
 
 func TestReportNamesNeitherAWorkspaceNorAPerson(t *testing.T) {

@@ -29,7 +29,7 @@ func guardedEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *
 // signUpWithToken is a password Sign-up carrying a bot-check token ("" sends none).
 func signUpWithToken(t *testing.T, env *testhelper.TestEnv, email, token string) *httptest.ResponseRecorder {
 	t.Helper()
-	body := map[string]any{"name": "Grace Hopper", "email": email, "password": formPassword}
+	body := map[string]any{"name": "Grace Hopper", "email": email, "password": formPassword, "signupItems": testhelper.RequiredSignupAnswers()}
 	if token != "" {
 		body["turnstileToken"] = token
 	}

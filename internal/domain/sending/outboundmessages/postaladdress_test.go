@@ -22,17 +22,16 @@ func postalAddressMissing(t *testing.T, env *testhelper.TestEnv, workspaceID int
 	return missing
 }
 
-// Fixtures: Acme has email Integrations; Lacuna sends SMS and Telegram only.
+// Fixtures: Acme and Postless have email Integrations, Acme an address and Postless none; Sandbox has
+// no Integration and no address.
 func TestOnlyAWorkspaceThatSendsEmailMissesItsPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	withAddress := postalAddressMissing(t, env, fixtures.AcmeID)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	env.ClearPostalAddress(t, fixtures.LacunaID)
 
-	acme := postalAddressMissing(t, env, fixtures.AcmeID)
-	lacuna := postalAddressMissing(t, env, fixtures.LacunaID)
+	withAddress := postalAddressMissing(t, env, fixtures.AcmeID)
+	postless := postalAddressMissing(t, env, fixtures.PostlessID)
+	sandbox := postalAddressMissing(t, env, fixtures.SandboxID)
 
 	assert.False(t, withAddress)
-	assert.True(t, acme, "its marketing email cannot be armed")
-	assert.False(t, lacuna, "a Workspace that sends no email needs no address")
+	assert.True(t, postless, "its marketing email cannot be armed")
+	assert.False(t, sandbox, "a Workspace that sends no email needs no address")
 }

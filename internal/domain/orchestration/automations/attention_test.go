@@ -8,12 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -28,25 +25,23 @@ func cannotSend(t *testing.T, env *testhelper.TestEnv, workspaceID int64) map[in
 	return lo.SliceToMap(unsendable, func(u automations.Unsendable) (int64, holdreason.Reason) { return u.Automation.ID, u.Hold })
 }
 
-// Fixtures: the Workspace default's sender sends from hello@codebasics.dev.
+// Fixtures: Lapsed's default sender sends from hello@codebasics.dev, whose Sending domain lost its
+// verification; both its active Automations send an email through it.
 func TestAnActiveAutomationWhoseFromDomainIsNotVerifiedCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.LoseAcmeDefaultFromDomain(t)
 
-	held := cannotSend(t, env, fixtures.AcmeID)
+	held := cannotSend(t, env, fixtures.LapsedID)
 
-	assert.Equal(t, holdreason.UnverifiedDomain, held[fixtures.AutomationWelcomeSeriesID])
-	assert.Contains(t, held, int64(fixtures.AutomationHoldDemoID), "every Automation that cannot send is one of its own")
+	assert.Equal(t, holdreason.UnverifiedDomain, held[fixtures.AutomationLapsedActiveID])
+	assert.Equal(t, holdreason.UnverifiedDomain, held[fixtures.AutomationLapsedActiveSecondID], "every Automation that cannot send is one of its own")
 }
 
 func TestAnActiveAutomationWhoseProviderStoppedTheAccountCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
-		SetProviderEnforcement(providers.EnforcementShutdown).Exec(t.Context()))
 
-	held := cannotSend(t, env, fixtures.AcmeID)
+	held := cannotSend(t, env, fixtures.MeridianID)
 
-	assert.Equal(t, holdreason.ProviderStopped, held[fixtures.AutomationWelcomeSeriesID])
+	assert.Equal(t, holdreason.ProviderStopped, held[fixtures.AutomationMeridianStoppedID])
 }
 
 // Fixtures: the provider stopped the Integration each of Meridian's Automations below sends through,
@@ -72,17 +67,12 @@ func TestAnEmailStepOnlyInTheDraftDoesNotKeepAnAutomationFromSending(t *testing.
 	assert.NotContains(t, held, int64(fixtures.AutomationMeridianDraftOnlyID), "a draft sends nothing until it is published")
 }
 
-// The default is stopped too, so the suspension is what leaves every Automation out: a
-// Workspace-level hold is no hold of an Automation's own source.
+// Fixtures: Silenced is suspended and its provider stopped the Integration its Automation sends through,
+// so the suspension is what leaves every Automation out: a Workspace-level hold is no hold of an Automation's own source.
 func TestNoAutomationOfASuspendedWorkspaceCannotSendForItsOwnSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
-		SetProviderEnforcement(providers.EnforcementShutdown).Exec(t.Context()))
-	suspended, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "abuse"})
-	require.NoError(t, err)
-	require.True(t, suspended)
 
-	held := cannotSend(t, env, fixtures.AcmeID)
+	held := cannotSend(t, env, fixtures.SilencedID)
 
 	assert.Empty(t, held)
 }

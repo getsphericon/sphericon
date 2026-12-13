@@ -142,9 +142,8 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 // its code (ADR 0156), so it asks a person to set the address instead of retrying.
 func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.ClearPostalAddress(t, fixtures.AcmeID)
-	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
+	args := map[string]any{"id": testhelper.ID(fixtures.BroadcastPostlessDraftID), "scheduledAt": "2099-01-01T00:00:00Z", "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
 	res := call(t, s, "broadcasts_schedule", args)
 
@@ -152,7 +151,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	answer := res.Text
 	assert.Contains(t, answer, "HTTP 409 Conflict")
 	assert.Contains(t, answer, `"postal_address_required"`)
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState
+	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
 	assert.Equal(t, broadcast.SendStateDraft, status)
 }
 
@@ -484,32 +483,48 @@ type integrationLimitItem struct {
 // with the same scope the /api read needs.
 func TestMCPIntegrationsListReadsProviderLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(14).ExecX(t.Context())
 
-	denied := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "integrations_list", nil)
+	denied := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeContactsRead)), "integrations_list", nil)
 	assert.True(t, denied.IsError, "integrations:read is required")
 
-	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
+	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
 	require.False(t, res.IsError, res.Text)
 	var page struct {
 		Items []integrationLimitItem `json:"items"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
-	defaultID := strconv.Itoa(fixtures.IntegrationAcmeDefaultID)
+	defaultID := strconv.Itoa(fixtures.IntegrationMeteredDefaultID)
 	def, found := lo.Find(page.Items, func(it integrationLimitItem) bool { return it.ID == defaultID })
 	require.True(t, found, "the default Integration is listed")
 	assert.Equal(t, 14, def.ProviderLimit.PerSecond.Limit)
 	assert.Equal(t, "manual", def.ProviderLimit.PerSecond.Source)
-	assert.Equal(t, 2, def.ProviderLimit.SentLast24h)
+}
+
+// The Integration list carries the sends each one made over the last 24 hours: Quota sent two
+// through its default one inside the window, a third before it, and one through its SES one.
+func TestMCPIntegrationsListReadsTheSendsOfTheLast24Hours(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.QuotaID, apitokens.ScopeIntegrationsRead)), "integrations_list", nil)
+	require.False(t, res.IsError, res.Text)
+	var page struct {
+		Items []integrationLimitItem `json:"items"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
+	sent := map[string]int{}
+	for _, it := range page.Items {
+		sent[it.ID] = it.ProviderLimit.SentLast24h
+	}
+	assert.Equal(t, 2, sent[strconv.Itoa(fixtures.IntegrationQuotaDefaultID)])
+	assert.Equal(t, 1, sent[strconv.Itoa(fixtures.IntegrationQuotaSesID)])
 }
 
 // An agent reads its Workspace's Send cap and last-24-hour sends (ADR 0067) through the tool
 // projected from GET /workspace.
 func TestMCPWorkspaceGetReadsTheSendCap(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(5000).ExecX(t.Context())
 
-	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)), "workspace_get", nil)
+	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.AllowanceID, apitokens.ScopeContactsRead)), "workspace_get", nil)
 	require.False(t, res.IsError, res.Text)
 	var ws struct {
 		SendCap struct {

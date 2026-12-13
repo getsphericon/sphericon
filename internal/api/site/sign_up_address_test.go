@@ -85,6 +85,7 @@ func TestARefusedAddressSpendsNoVerificationBudget(t *testing.T) {
 	dns.Serve("gone.test", "mx.gone.test")
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Ada", Email: "ada@gone.test", Password: siteapi.NewOptString(formPassword),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 
 	require.NoError(t, err, "the first request of the address is not made to wait")

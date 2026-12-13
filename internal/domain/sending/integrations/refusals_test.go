@@ -18,6 +18,7 @@ import (
 func TestCreateRefusesASecondTestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the refused Create is the operation under test
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.GlobexID), integrations.CreateInput{
 		Name:   "Another inbox",
 		Config: integrations.ConfigInput{Inbox: &integrations.InboxConfig{}},
@@ -32,6 +33,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Use(defaultSavedJustBefore())
 
+	// test writes: the refused Create is the operation under test
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",
 		IsDefault: true,

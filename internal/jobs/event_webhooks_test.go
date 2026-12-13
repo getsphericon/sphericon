@@ -95,7 +95,6 @@ func TestAnEventIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 // can distinguish different facts and drop repeats; a repeat is not even published.
 func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailBounced}).ExecX(t.Context())
 	bounce := notice(systemevent.EmailBounced, systemevent.BounceKindHard, fixtures.ContactAliceEmail)
 	publishEvent(t, env, bounce)
 	publishEvent(t, env, bounce)
@@ -105,6 +104,7 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 	queued := env.QueuedDeliveries(t)
 	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
 	require.Equal(t, []string{systemevent.EmailBounced + ":" + bounce.DedupID}, deliveryIDs)
+	assert.EqualValues(t, fixtures.WebhookAcmeBouncesID, queued[0].EndpointID)
 	body := bodyOf(t, queued[0])
 	assert.Equal(t, systemevent.EmailBounced+":"+bounce.DedupID, body["id"])
 }
@@ -177,13 +177,11 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 // Only the opted-in endpoint receives either change.
 func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookInitechAuditID).
-		SetEventTypes([]string{"needs_attention.opened", "needs_attention.resolved"}).ExecX(t.Context())
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	resolved := start.Add(time.Minute)
 	change := events.AttentionChange{
-		WorkspaceID: fixtures.InitechID, Kind: "workspaceSuspended", ObjectType: "workspace",
-		ObjectID: testhelper.ID(fixtures.InitechID), StartedAt: start,
+		WorkspaceID: fixtures.PacedID, Kind: "workspaceSuspended", ObjectType: "workspace",
+		ObjectID: testhelper.ID(fixtures.PacedID), StartedAt: start,
 	}
 	publishEvent(t, env, &change)
 	publishEvent(t, env, &change)
@@ -200,13 +198,13 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
 	assert.Equal(t, lo.Uniq(deliveryIDs), deliveryIDs, "each change has an id of its own")
 	byName := make(map[string][]any)
-	object := map[string]any{"type": "workspace", "id": testhelper.ID(fixtures.InitechID)}
+	object := map[string]any{"type": "workspace", "id": testhelper.ID(fixtures.PacedID)}
 	for _, d := range queued {
-		assert.EqualValues(t, fixtures.WebhookInitechAuditID, d.EndpointID)
+		assert.EqualValues(t, fixtures.WebhookPacedAttentionID, d.EndpointID)
 		body := bodyOf(t, d)
 		assert.Equal(t, d.DeliveryID, body["id"])
 		assert.Equal(t, d.EventName, body["type"])
-		assert.Equal(t, testhelper.ID(fixtures.InitechID), body["workspaceId"])
+		assert.Equal(t, testhelper.ID(fixtures.PacedID), body["workspaceId"])
 		byName[d.EventName] = append(byName[d.EventName], body["data"])
 	}
 	assert.Equal(t, []any{map[string]any{

@@ -428,3 +428,275 @@
   written_at: '2026-01-01 00:00:00'
   send_locked: false
   workspace_id: 84
+# WonkaTokyoFlag's bare seen_at.
+- id: 950000
+  contact_id: 950000
+  kind: customField
+  key: 'seen_at'
+  date: '2026-01-01'
+  month_day: 101
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 950000
+# Tokyo: the Contact dates.
+- id: 946810
+  contact_id: 946810
+  kind: customField
+  key: 'trial_ends'
+  date: '2026-01-15'
+  month_day: 115
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 946800
+- id: 946811
+  contact_id: 946811
+  kind: customField
+  key: 'trial_ends'
+  date: '2026-01-15'
+  month_day: 115
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 946800
+- id: 946812
+  contact_id: 946812
+  kind: customField
+  key: 'trial_ends'
+  date: '2026-01-15'
+  month_day: 115
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 946800
+# InRazedAll: its contact dates rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+  kind: 'birthday'
+  key: ''
+  date: '1994-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  contact_id: 985000
+  workspace_id: 985000
+# OrDated: the keys of the dates its Contacts hold (see the first comment of this file), all written before the span of any of its
+# Automations; the two locked ones are send_locked, as a write through an Agent connection without mcp:send leaves them.
+- id: 938001
+  contact_id: 938001
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938002
+  contact_id: 938002
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938003
+  contact_id: 938003
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938004
+  contact_id: 938004
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938005
+  contact_id: 938005
+  kind: birthday
+  key: ''
+  date: '1990-09-14'
+  month_day: 914
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938006
+  contact_id: 938006
+  kind: birthday
+  key: ''
+  date: '1990-01-02'
+  month_day: 102
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938007
+  contact_id: 938007
+  kind: birthday
+  key: ''
+  date: '1992-02-29'
+  month_day: 229
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938008
+  contact_id: 938008
+  kind: birthday
+  key: ''
+  date: '1990-03-28'
+  month_day: 328
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938009
+  contact_id: 938009
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2027-03-20'
+  month_day: 320
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938010
+  contact_id: 938010
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2027-03-20'
+  month_day: 320
+  written_at: '2026-01-01 00:00:00'
+  send_locked: true
+  workspace_id: 938001
+- id: 938011
+  contact_id: 938011
+  kind: birthday
+  key: ''
+  date: '1990-09-10'
+  month_day: 910
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938012
+  contact_id: 938012
+  kind: birthday
+  key: ''
+  date: '1990-09-09'
+  month_day: 909
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938013
+  contact_id: 938013
+  kind: birthday
+  key: ''
+  date: '1990-09-10'
+  month_day: 910
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 938001
+- id: 938014
+  contact_id: 938014
+  kind: birthday
+  key: ''
+  date: '1990-09-10'
+  month_day: 910
+  written_at: '2026-01-01 00:00:00'
+  send_locked: true
+  workspace_id: 938001
+# OrDated: the locked birthdays of LockedFirst and LockedSecond (occurrences_test.go).
+- id: 933550
+  contact_id: 933550
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: true
+  workspace_id: 938001
+- id: 933551
+  contact_id: 933551
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: true
+  workspace_id: 938001
+# JeDated: the dates of Gwen.
+- id: 913700
+  contact_id: 913700
+  kind: birthday
+  key: ''
+  date: '1990-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913020
+- id: 913701
+  contact_id: 913700
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2030-03-14'
+  month_day: 314
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913020
+# JeNewYork: the dates of the Contacts that hold one.
+- id: 913710
+  contact_id: 913710
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2027-01-20'
+  month_day: 120
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030
+- id: 913711
+  contact_id: 913711
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2027-01-10'
+  month_day: 110
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030
+- id: 913714
+  contact_id: 913714
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2029-01-20'
+  month_day: 120
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030
+- id: 913715
+  contact_id: 913715
+  kind: birthday
+  key: ''
+  date: '1990-03-01'
+  month_day: 301
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030
+- id: 913716
+  contact_id: 913716
+  kind: birthday
+  key: ''
+  date: '1990-01-10'
+  month_day: 110
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030
+# JeNewYork: the date of ContactJeNewYorkTrialPastAgain.
+- id: 913717
+  contact_id: 913717
+  kind: customField
+  key: 'trial_ends_at'
+  date: '2026-12-01'
+  month_day: 1201
+  written_at: '2026-01-01 00:00:00'
+  send_locked: false
+  workspace_id: 913030

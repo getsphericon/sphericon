@@ -26,7 +26,6 @@ var startLinkIn = regexp.MustCompile(`https://t\.me/[A-Za-z0-9_]+\?start=[A-Za-z
 func TestAnEmailWithTheStartTagCarriesALinkThatBindsItsRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	env.MakeDefaultTelegram(t, bot)
 	req := withBody(marketing(t, env, "bc:start-link", fixtures.ContactAliceID), startLinkBody)
 
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
@@ -48,7 +47,7 @@ func TestAnEmailWithTheStartTagCarriesALinkThatBindsItsRecipient(t *testing.T) {
 
 func TestAnEmailWithoutTheStartTagIssuesNoToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
+	env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:no-tag", fixtures.ContactAliceID))
@@ -62,7 +61,7 @@ func TestAnEmailWithoutTheStartTagIssuesNoToken(t *testing.T) {
 // Each send, each render attempt, is a link of its own.
 func TestEachSendIssuesAFreshToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
+	env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	for _, key := range []string{"bc:fresh-1", "bc:fresh-2"} {
@@ -79,13 +78,13 @@ func TestEachSendIssuesAFreshToken(t *testing.T) {
 	assert.Equal(t, []*int64{new(int64(fixtures.ContactAliceID)), new(int64(fixtures.ContactAliceID))}, owners)
 }
 
-// The fixture Workspace has a Telegram Integration, but not a default one.
+// Nobot has a Telegram Integration, but not a default one.
 func TestTheStartTagRendersEmptyWithoutADefaultTelegramBot(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
-	req := withBody(marketing(t, env, "bc:no-bot", fixtures.ContactAliceID), `<p>Join: [{{ telegram_start_url }}]</p>`)
+	req := withBody(marketing(t, env, "bc:no-bot", fixtures.ContactNobotID), `<p>Join: [{{ telegram_start_url }}]</p>`)
 
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.NobotID), req)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -99,7 +98,7 @@ func TestTheStartTagRendersEmptyWithoutADefaultTelegramBot(t *testing.T) {
 // A Test send is a preview: a placeholder link, and nothing is issued.
 func TestAPreviewRendersAPlaceholderAndIssuesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
+	env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := testhelper.Module[*outboundmessages.Module](env).SendTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{

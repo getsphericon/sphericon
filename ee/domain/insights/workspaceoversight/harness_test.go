@@ -20,6 +20,15 @@ func newHarness(t *testing.T, opts ...testhelper.Option) *harness {
 	return &harness{env: testhelper.Setup(t, append([]testhelper.Option{testhelper.WithClock(c.Now)}, opts...)...), clock: c}
 }
 
+// newHarnessInHoldWindow is newHarness with the clock inside the window of the fixture Staff holds,
+// when Acme's three are active (testhelper.StaffHoldWindowAgo).
+func newHarnessInHoldWindow(t *testing.T, opts ...testhelper.Option) *harness {
+	t.Helper()
+	h := newHarness(t, opts...)
+	h.clock.Set(h.env.FixturesNow().Add(-testhelper.StaffHoldWindowAgo))
+	return h
+}
+
 // session runs the whole two-step login of an enrolled Staff member on the core surface and
 // returns the session cookie.
 func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {

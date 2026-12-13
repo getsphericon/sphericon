@@ -26,6 +26,7 @@ func TestCreatePersistsAndPublishesContactCreated(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
+	// test writes: Create is the operation under test
 	c, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{
 		Email:        new("  New.Person@Example.com "),
 		FirstName:    new("New"),
@@ -45,6 +46,7 @@ func TestCreateConflictOnAliasKey(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// Case and whitespace do not make a different email.
+	// test writes: the refused Create is the operation under test
 	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Email: new(" ALICE@example.com ")})
 	require.ErrorIs(t, err, contacts.ErrEmailTaken)
 	assert.Equal(t, contacts.FieldEmail, contacts.ErrEmailTaken.Field())
@@ -54,20 +56,18 @@ func TestCreateConflictOnAliasKey(t *testing.T) {
 func TestCreateConflictOnPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Phone: new("+14155550115")})
-	require.NoError(t, err)
 
-	_, err = m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Phone: new("+14155550115")})
+	// test writes: the refused Create is the operation under test
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{Phone: new(fixtures.ContactTexterPhone)})
 	require.ErrorIs(t, err, contacts.ErrPhoneTaken)
 }
 
 func TestCreateConflictOnSubjectID(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{SubjectID: new("user-new-1")})
-	require.NoError(t, err)
 
-	_, err = m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{SubjectID: new("user-new-1")})
+	// test writes: the refused Create is the operation under test
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceManual, contacts.CreateInput{SubjectID: new("job-anon")})
 	require.ErrorIs(t, err, contacts.ErrSubjectIDTaken)
 }
 

@@ -8,64 +8,49 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// sendingWithPending places n of the parked recipients on the sending Broadcast, which has none of
-// its own and no scheduled job ahead, so the ETA falls back to the Integration's rate.
-func sendingWithPending(t *testing.T, env *testhelper.TestEnv, n int) *broadcastsFixture {
+// The progress tests read sending Broadcasts whose three recipients (Alice, Bob and Carol, or Alice,
+// Carol and Liam of Relay) are pending, no scheduled job ahead, so the ETA falls back to the Integration's
+// rate. Each Workspace and Broadcast holds the limits its test needs (fixtures/workspaces.yml: Relay and
+// the Cap Workspaces), and the clock stands still at the fixtures' now, which their last scheduled
+// times count from.
+
+// detailOf is the Progress of the Broadcast of the Workspace, read at the fixtures' now.
+func detailOf(t *testing.T, env *testhelper.TestEnv, workspaceID, broadcastID int64) broadcasts.Detail {
 	t.Helper()
 	ctx := t.Context()
-	id := int64(fixtures.BroadcastSendingID)
-	contacts := []int64{fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactCarolID}
-	for _, c := range contacts[:n] {
-		env.PlaceRecipient(ctx, id, c)
-	}
-	return &broadcastsFixture{id: id}
-}
-
-type broadcastsFixture struct{ id int64 }
-
-// setupAt is the test environment with the Instance clock standing still at now: the clock the
-// progress estimate reads.
-func setupAt(t *testing.T, now time.Time) *testhelper.TestEnv {
-	t.Helper()
-	return testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(workspaceID), env.Unscoped.Broadcast.GetX(ctx, broadcastID))
+	require.NoError(t, err)
+	return detail
 }
 
 // With no job scheduled ahead the ETA is the remaining recipients at the effective
-// rate, and the effective rate includes the provider-discovered ceiling (ADR 0023).
+// rate, and the effective rate includes the provider-discovered ceiling (ADR 0023). Relay's Broadcasts
+// name the Integration with a manual limit of 2 per second, the provider's ceiling of 4, and a manual
+// limit of 10 with a ceiling of 1.
 func TestProgressETAFallsBackToTheEffectiveRate(t *testing.T) {
 	cases := []struct {
-		name   string
-		manual *int
-		prov   *int
-		want   time.Duration // for 3 pending
+		name      string
+		broadcast int64
+		want      time.Duration // for 3 pending
 	}{
-		{"manual only", new(2), nil, 1500 * time.Millisecond},
-		{"provider only", nil, new(4), 750 * time.Millisecond},
-		{"provider lower than manual", new(10), new(1), 3 * time.Second},
+		{"manual only", fixtures.BroadcastBcRelayCeilManualID, 1500 * time.Millisecond},
+		{"provider only", fixtures.BroadcastBcRelayCeilProviderID, 750 * time.Millisecond},
+		{"provider lower than manual", fixtures.BroadcastBcRelayCeilBothID, 3 * time.Second},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			now := time.Now()
-			env := setupAt(t, now)
-			ctx := t.Context()
-			f := sendingWithPending(t, env, 3)
-			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.manual).ExecX(ctx)
-			env.Unscoped.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationAcmeDefaultID)).
-				SetNillableProviderMaxPerSecond(c.prov).ExecX(ctx)
-			b := env.Unscoped.Broadcast.GetX(ctx, f.id)
+			env := testhelper.SetupAtFixturesNow(t)
 
-			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), b)
-			require.NoError(t, err)
-			p := detail.Progress
+			p := detailOf(t, env, fixtures.BcRelayID, c.broadcast).Progress
+
 			require.NotNil(t, p.EstimatedCompletion)
-			assert.WithinDuration(t, now.Add(c.want), *p.EstimatedCompletion, time.Millisecond)
+			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Millisecond)
 		})
 	}
 }
@@ -73,11 +58,9 @@ func TestProgressETAFallsBackToTheEffectiveRate(t *testing.T) {
 // Without any ceiling there is nothing to pace by, so no ETA.
 func TestProgressHasNoETAWithoutALimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	f := sendingWithPending(t, env, 3)
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
-	require.NoError(t, err)
-	p := detail.Progress
+
+	p := detailOf(t, env, fixtures.BcRelayID, fixtures.BroadcastBcRelayPending3ID).Progress
+
 	require.NotNil(t, p)
 	assert.Equal(t, 3, p.Remaining)
 	assert.Nil(t, p.EstimatedCompletion)
@@ -90,98 +73,77 @@ func TestProgressHasNoETAWithoutALimit(t *testing.T) {
 // Provider limit the Send cap alone gives the estimate.
 func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondItsTokens(t *testing.T) {
 	cases := []struct {
-		name    string
-		sendCap int
-		want    time.Duration // for 3 pending, a full bucket
+		name        string
+		workspaceID int64
+		broadcastID int64
+		want        time.Duration // for 3 pending, a full bucket
 	}{
-		{"two of three fit today", 2, 12 * time.Hour},
-		{"one of three fits today", 1, 48 * time.Hour},
+		{"two of three fit today", fixtures.BcCap2ID, fixtures.BroadcastBcCap2PlainID, 12 * time.Hour},
+		{"one of three fits today", fixtures.BcCap1ID, fixtures.BroadcastBcCap1Pending3ID, 48 * time.Hour},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			now := time.Now()
-			env := setupAt(t, now)
-			ctx := t.Context()
-			f := sendingWithPending(t, env, 3)
-			env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(c.sendCap).ExecX(ctx)
+			env := testhelper.SetupAtFixturesNow(t)
 
-			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
-			require.NoError(t, err)
-			p := detail.Progress
+			p := detailOf(t, env, c.workspaceID, c.broadcastID).Progress
+
 			assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
 			require.NotNil(t, p.EstimatedCompletion)
-			assert.WithinDuration(t, now.Add(c.want), *p.EstimatedCompletion, time.Second)
+			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Second)
 		})
 	}
 }
 
 // With both a Provider limit and a Send cap, the later of the two estimates is reported and names
 // its limit: the planner paces by the Provider limit (a recorded last scheduled time, or the rate),
-// and the Send cap only wins once the recipients outgrow its bucket.
+// and the Send cap only wins once the recipients outgrow its bucket. The Cap Workspaces' Broadcasts
+// were last scheduled an hour ago or an hour ahead, through an Integration of 1 per second or none.
 func TestProgressReportsTheLaterOfTheProviderLimitAndTheSendCap(t *testing.T) {
 	cases := []struct {
-		name          string
-		sendCap       int
-		perSecond     *int
-		lastScheduled time.Duration // from now; a passed one leaves the estimate to the rate
-		want          time.Duration // for 3 pending, a full bucket
-		wantLimit     deferralcause.Cause
+		name        string
+		workspaceID int64
+		broadcastID int64
+		want        time.Duration // for 3 pending, a full bucket
+		wantLimit   deferralcause.Cause
 	}{
-		{"the Send cap outlasts the rate", 2, new(1), -time.Hour, 12 * time.Hour, deferralcause.SendCap},
-		{"the bucket holds every recipient", 100, new(1), -time.Hour, 3 * time.Second, deferralcause.ProviderLimit},
-		{"the Send cap outlasts the schedule", 2, nil, time.Hour, 12 * time.Hour, deferralcause.SendCap},
-		{"the schedule outlasts a Send cap with room", 3, nil, time.Hour, time.Hour, deferralcause.ProviderLimit},
+		{"the Send cap outlasts the rate (cap 2, 1 per second, scheduled an hour ago)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2Slow1PastID, 12 * time.Hour, deferralcause.SendCap},
+		{"the bucket holds every recipient (cap 100, 1 per second, scheduled an hour ago)", fixtures.BcCap100ID, fixtures.BroadcastBcCap100Slow1PastID, 3 * time.Second, deferralcause.ProviderLimit},
+		{"the Send cap outlasts the schedule (cap 2, scheduled an hour ahead)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2FutureID, 12 * time.Hour, deferralcause.SendCap},
+		{"the schedule outlasts a Send cap with room (cap 3, scheduled an hour ahead)", fixtures.BcCap3ID, fixtures.BroadcastBcCap3FutureID, time.Hour, deferralcause.ProviderLimit},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			now := time.Now()
-			env := setupAt(t, now)
-			ctx := t.Context()
-			f := sendingWithPending(t, env, 3)
-			env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(c.sendCap).ExecX(ctx)
-			env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetNillableMaxPerSecond(c.perSecond).ExecX(ctx)
-			env.Unscoped.Broadcast.UpdateOneID(f.id).SetLastScheduledAt(now.Add(c.lastScheduled)).ExecX(ctx)
+			env := testhelper.SetupAtFixturesNow(t)
 
-			detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
-			require.NoError(t, err)
-			p := detail.Progress
+			p := detailOf(t, env, c.workspaceID, c.broadcastID).Progress
+
 			assert.Equal(t, c.wantLimit, p.LimitedBy)
 			require.NotNil(t, p.EstimatedCompletion)
-			assert.WithinDuration(t, now.Add(c.want), *p.EstimatedCompletion, time.Second)
+			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Second)
 		})
 	}
 }
 
 // The estimate reads the Send cap's bucket as it stands (ADR 0067): a bucket other sends (the
 // Transactional ones too) emptied just now pushes every remaining recipient a full 24h/cap further out.
+// Cap2Spent's bucket was emptied at the fixtures' now.
 func TestProgressCountsTheSendCapAlreadySpent(t *testing.T) {
-	now := time.Now()
-	env := setupAt(t, now)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	f := sendingWithPending(t, env, 3)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(2).ExecX(ctx)
-	env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(now).ExecX(ctx)
+	env := testhelper.SetupAtFixturesNow(t)
 
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, f.id))
-	require.NoError(t, err)
-	p := detail.Progress
+	p := detailOf(t, env, fixtures.BcCap2SpentID, fixtures.BroadcastBcCap2SpentPending3ID).Progress
+
 	assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
 	require.NotNil(t, p.EstimatedCompletion)
-	assert.WithinDuration(t, now.Add(36*time.Hour), *p.EstimatedCompletion, time.Minute)
+	assert.WithinDuration(t, env.FixturesNow().Add(36*time.Hour), *p.EstimatedCompletion, time.Minute)
 }
 
 // A self-hosted Instance has no Send cap: one stored on the Workspace (a restored dump) neither
-// slows the estimate nor is named as a limit.
+// slows the estimate nor is named as a limit. Cap1 stores a Send cap of 1.
 func TestProgressIgnoresAStoredSendCapOnSelfhosted(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	ctx := t.Context()
-	f := sendingWithPending(t, env, 3)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
 
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, f.id))
-	require.NoError(t, err)
-	p := detail.Progress
+	p := detailOf(t, env, fixtures.BcCap1ID, fixtures.BroadcastBcCap1Pending3ID).Progress
+
 	assert.Empty(t, p.LimitedBy)
 	assert.Nil(t, p.EstimatedCompletion)
 }
@@ -191,16 +153,13 @@ func TestProgressIgnoresAStoredSendCapOnSelfhosted(t *testing.T) {
 func TestDetailHasProgressOnlyWhileSending(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
 
-	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
+	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
 	require.NoError(t, err)
 	assert.Nil(t, sent.Progress)
 	assert.Equal(t, 11, sent.Stats.Sent)
 
-	f := sendingWithPending(t, env, 2)
-	sending, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, s, env.Unscoped.Broadcast.GetX(ctx, f.id))
-	require.NoError(t, err)
+	sending := detailOf(t, env, fixtures.BcRelayID, fixtures.BroadcastBcRelayPending3ID)
 	require.NotNil(t, sending.Progress)
 	assert.Equal(t, sending.Stats.Pending, sending.Progress.Remaining)
 	assert.Equal(t, sending.Stats.Processed(), sending.Progress.Processed)

@@ -37,13 +37,10 @@ func TestAddRefusesATakenKey(t *testing.T) {
 	assert.False(t, added)
 }
 
-// One item stands for consent to the operator's mailings: signupitem_mailings_consent refuses a
-// second, added or marked, and the first keeps the mark.
+// One item stands for consent to the operator's mailings (OperatorNews in the fixtures):
+// signupitem_mailings_consent refuses a second, added or marked, and the first keeps the mark.
 func TestASecondMailingsConsentIsRefused(t *testing.T) {
-	env, m := setup(t)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID, fixtures.PartnerOffersID)
-	_, err := m.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
-	require.NoError(t, err)
+	_, m := setup(t)
 
 	_, added := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: "events", Title: "Events", Kind: signupitem.KindOptionalConsent, MailingsConsent: true})
 	_, marked := m.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.PartnerOffersID, MailingsConsent: new(true)})
@@ -57,17 +54,14 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 
 // A label the item has already published under is refused by legaldocumentversion_item_id_label.
 func TestPublishRefusesALabelTheItemHas(t *testing.T) {
-	env, m := setup(t)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
-	_, err := m.SaveDraft(t.Context(), fixtures.ServiceTermsID, "a new text")
-	require.NoError(t, err)
+	_, m := setup(t)
 
-	_, err = m.Publish(t.Context(), fixtures.StaffEnrolledID, signupitems.PublishInput{ID: fixtures.ServiceTermsID, Label: fixtures.ServiceTermsCurrentLabel})
+	_, err := m.Publish(t.Context(), fixtures.StaffEnrolledID, signupitems.PublishInput{ID: fixtures.DataNoticeID, Label: fixtures.DataNoticeCurrentLabel})
 
 	require.ErrorIs(t, err, signupitems.ErrLabelTaken)
-	doc, err := m.Document(t.Context(), fixtures.ServiceTermsKey)
+	doc, err := m.Document(t.Context(), fixtures.DataNoticeKey)
 	require.NoError(t, err)
-	assert.NotEqual(t, "a new text", doc.Markdown, "the published version is unchanged")
+	assert.Equal(t, "We keep your address and the answers you give here.", doc.Markdown, "the published version is unchanged")
 }
 
 // The writes that read the items' positions queue behind the items' lock: two Reorders in opposite
@@ -76,7 +70,8 @@ func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	m := testhelper.Module[*signupitems.Module](env)
 	keys := []string{"privacy", "offers"}
-	ids := make([]int64, 0, len(keys))
+	// A Reorder names every item in effect: the fixture ones and the two added.
+	ids := append(make([]int64, 0, 4+len(keys)), fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.PartnerOffersID)
 	for _, key := range keys {
 		added, err := m.Add(t.Context(), fixtures.StaffEnrolledID, signupitems.Input{Key: key, Title: key, Kind: signupitem.KindNotice})
 		require.NoError(t, err)
@@ -111,7 +106,6 @@ func TestPositionWritesQueueBehindTheItemsLock(t *testing.T) {
 // naming the item by its key (ADR 0070); a change that changes nothing records nothing.
 func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 	env, m := setup(t)
-	env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
 	ctx := t.Context()
 	staff := int64(fixtures.StaffEnrolledID)
 
@@ -121,9 +115,10 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 	require.NoError(t, err, "the same title changes nothing")
 	_, err = m.Update(ctx, staff, signupitems.UpdateInput{ID: added.ID, Title: new("Upcoming events")})
 	require.NoError(t, err)
-	_, err = m.Reorder(ctx, staff, []int64{added.ID, fixtures.OperatorNewsID})
+	reordered := []int64{added.ID, fixtures.ServiceTermsID, fixtures.OperatorNewsID, fixtures.DataNoticeID, fixtures.PartnerOffersID}
+	_, err = m.Reorder(ctx, staff, reordered)
 	require.NoError(t, err)
-	_, err = m.Reorder(ctx, staff, []int64{added.ID, fixtures.OperatorNewsID})
+	_, err = m.Reorder(ctx, staff, reordered)
 	require.NoError(t, err, "the same order changes nothing")
 	_, err = m.SaveDraft(ctx, added.ID, "the text")
 	require.NoError(t, err)
@@ -143,11 +138,11 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 		require.NoError(t, err)
 		return e.Action + " " + string(diff)
 	})
-	news := fixtures.OperatorNewsKey
+	fixtureKeys := `"` + fixtures.ServiceTermsKey + `","` + fixtures.OperatorNewsKey + `","` + fixtures.DataNoticeKey + `","` + fixtures.PartnerOffersKey + `"`
 	assert.Equal(t, []string{
 		`instance.signup_item_add {"key":{"to":"events"},"kind":{"to":"notice"},"mailings_consent":{"to":false},"title":{"to":"Events"}}`,
 		`instance.signup_item_change {"key":{"from":"events","to":"events"},"title":{"from":"Events","to":"Upcoming events"}}`,
-		`instance.signup_items_reorder {"order":{"from":["` + news + `","events"],"to":["events","` + news + `"]}}`,
+		`instance.signup_items_reorder {"order":{"from":[` + fixtureKeys + `,"events"],"to":["events",` + fixtureKeys + `]}}`,
 		`instance.legal_document_publish {"key":{"from":"events","to":"events"},"version":{"to":"v1"}}`,
 		`instance.signup_item_delete {"key":{"from":"events"}}`,
 	}, got)

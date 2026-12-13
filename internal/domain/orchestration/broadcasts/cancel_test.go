@@ -45,12 +45,12 @@ func (d *delivery) messages(recipientID int64) []int64 {
 // the others send nothing and write nothing, on any attempt. The report counts them cancelled, with
 // nothing pending.
 func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	alice := d.recipient(fixtures.ContactAliceID)
-	carol := d.recipient(fixtures.ContactCarolID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchACID)
+	alice := d.recipient(fixtures.ContactDispatchAliceID)
+	carol := d.recipient(fixtures.ContactDispatchCarolID)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
 
-	cancelled, err := d.cancel(fixtures.BroadcastSendingID)
+	cancelled, err := d.cancel(d.broadcastID)
 	require.NoError(t, err)
 
 	assert.Equal(t, broadcast.SendStateCancelled, cancelled.Broadcast.SendState)
@@ -60,10 +60,10 @@ func TestCancelStopsTheRecipientsNotSentYet(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{}, first, "a queued job of a cancelled Broadcast is done")
 	assert.Equal(t, jobrun.Outcome{}, last, "its last attempt gives nothing up")
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo, "only the message sent before Cancel went out")
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentTo, "only the message sent before Cancel went out")
 	sent := d.messages(carol)
 	assert.Empty(t, sent)
-	assert.Equal(t, broadcast.SendStateCancelled, d.status(fixtures.BroadcastSendingID))
+	assert.Equal(t, broadcast.SendStateCancelled, d.status(d.broadcastID))
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Cancelled: 1}, d.stats())
 }
 
@@ -85,8 +85,8 @@ func TestAPlanOfACancelledBroadcastIsDone(t *testing.T) {
 // A claim racing the move loses: Cancel lands after the send job read the Broadcast as sending and
 // right after its claim was written, and the message still does not go out.
 func TestAClaimRacingCancelLoses(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	alice := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	alice := d.recipient(fixtures.ContactDispatchAliceID)
 	cancelled := make(chan broadcasts.Cancelled, 1)
 	cancelOnceTheClaimCommits(d, cancelled)
 
@@ -100,21 +100,20 @@ func TestAClaimRacingCancelLoses(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
 
-// A Skipped that races Cancel loses too: a Recipient Send-eligibility forbids (Alice opted out of
+// A Skipped that races Cancel loses too: a Recipient Send-eligibility forbids (Dan opted out of
 // Broadcasts) or with no address to send to is Skipped before any claim, and a Cancel that lands right after its row is written
 // withdraws it.
 func TestASkippedRacingCancelLoses(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.UnsubscribeFromBroadcasts(d.t.Context(), fixtures.ContactAliceEmail)
-	alice := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchDID)
+	dan := d.recipient(fixtures.ContactDispatchDanID)
 	cancelled := make(chan broadcasts.Cancelled, 1)
 	d.env.Unscoped.OutboundMessage.Use(cancelAfterTheClaim(d, cancelled))
 
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, alice))
+	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, dan))
 
 	answer := testhelper.Receive(t, cancelled, "Cancel landed after the Skipped row")
 	assert.Equal(t, broadcast.SendStateCancelled, answer.Broadcast.SendState)
-	sent := d.messages(alice)
+	sent := d.messages(dan)
 	assert.Empty(t, sent)
 	assert.Equal(t, broadcasts.Stats{Recipients: 1, Cancelled: 1}, d.stats())
 }
@@ -156,7 +155,7 @@ func cancelAfterTheClaim(d *delivery, cancelled chan<- broadcasts.Cancelled) ent
 				return v, err
 			}
 			done = true
-			answer, cerr := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
+			answer, cerr := d.module().Cancel(ctx, d.s, d.broadcastID)
 			if cerr != nil {
 				return v, cerr
 			}
@@ -196,7 +195,7 @@ func onCommitCancel(d *delivery, tx *ent.Tx, cancelled chan<- broadcasts.Cancell
 			if err := commit.Commit(ctx, tx); err != nil {
 				return err
 			}
-			answer, err := d.module().Cancel(ctx, d.s, fixtures.BroadcastSendingID)
+			answer, err := d.module().Cancel(ctx, d.s, d.broadcastID)
 			if err != nil {
 				return err
 			}
@@ -210,11 +209,10 @@ func onCommitCancel(d *delivery, tx *ent.Tx, cancelled chan<- broadcasts.Cancell
 // point of no return. Cancel does not count it among the unsent, and its send ends it as any other
 // (Bob opted out of Broadcasts, so it ends skipped, not withdrawn).
 func TestAMessageClaimedBeforeCancelGoesOn(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	bob := d.recipient(fixtures.ContactBobID)
-	d.claim(bob, time.Hour) // an attempt that died after its claim: its lease has run out
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchBID)
+	bob := d.recipient(fixtures.ContactDispatchBobID) // Bob's message holds a claim a day old: its lease has run out
 
-	cancelled, err := d.cancel(fixtures.BroadcastSendingID)
+	cancelled, err := d.cancel(d.broadcastID)
 	require.NoError(t, err)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
 
@@ -227,12 +225,13 @@ func TestAMessageClaimedBeforeCancelGoesOn(t *testing.T) {
 // and the question) is not taken over once its lease runs out: it is withdrawn, and the Recipient
 // reads as cancelled.
 func TestAClaimLeftBehindAfterCancelIsWithdrawn(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	bob := d.recipient(fixtures.ContactBobID)
-	_, err := d.cancel(fixtures.BroadcastSendingID)
+	clock := testhelper.NewClock(time.Now())
+	d := newDispatchDelivery(t, clock.Now, fixtures.BroadcastDispatchBID)
+	bob := d.recipient(fixtures.ContactDispatchBobID)
+	clock.Set(d.env.FixturesNow().Add(-2 * dispatchClaimedAgo)) // Cancel comes a day before Bob's fixture claim was taken
+	_, err := d.cancel(d.broadcastID)
 	require.NoError(t, err)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetCancelledAt(time.Now().Add(-2 * time.Hour)).ExecX(d.t.Context())
-	d.claim(bob, time.Hour) // written an hour after Cancel, its lease run out
+	clock.Set(d.env.FixturesNow()) // the claim is after Cancel, and its lease has run out
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, bob))
 
@@ -245,13 +244,12 @@ func TestAClaimLeftBehindAfterCancelIsWithdrawn(t *testing.T) {
 // A held Broadcast is sending: Cancel ends it like any other, and drops the hold reason, which no
 // later job writes back.
 func TestAHeldBroadcastIsCancelled(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	alice := d.recipient(fixtures.ContactAliceID)
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newFrozenDelivery(t)
+	alice := int64(fixtures.BroadcastRecipientFrozenPendingID)
 	held := d.deliver(alice, firstAttempt)
 	require.NotZero(t, held.Wait, "the suspension holds the send")
 
-	cancelled, err := d.cancel(fixtures.BroadcastSendingID)
+	cancelled, err := d.cancel(fixtures.BroadcastFrozenSendingID)
 	require.NoError(t, err)
 	after := d.deliver(alice, firstAttempt)
 
@@ -297,14 +295,14 @@ func TestACancelledBroadcastIsArchived(t *testing.T) {
 
 // The Recipients left unsent are counted, never written: a cancelled Broadcast has no row for them.
 func TestCancelWritesNoRowForTheUnsent(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	alice := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	alice := d.recipient(fixtures.ContactDispatchAliceID)
 
-	_, err := d.cancel(fixtures.BroadcastSendingID)
+	_, err := d.cancel(d.broadcastID)
 	require.NoError(t, err)
 
 	rows, err := d.env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastSendingID)).IDs(d.t.Context())
+		Where(broadcastrecipient.BroadcastID(d.broadcastID)).IDs(d.t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{alice}, rows)
 	sent := d.messages(alice)

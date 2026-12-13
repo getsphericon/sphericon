@@ -72,8 +72,7 @@ func TestAnonymousObservationsSurviveErasureInEitherHandlingOrder(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			at := time.Date(2026, 11, 7, 10, 0, 0, 0, time.UTC)
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-			require.NoError(t, env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageErasableTransactionalID).ClearContactID().Exec(t.Context()))
-			ids := []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageErasableTransactionalID, fixtures.OutboundMessageErasableAutomationID}
+			ids := []int64{fixtures.OutboundMessageErasableBroadcastID, fixtures.OutboundMessageErasableAnonymousID, fixtures.OutboundMessageErasableAutomationID}
 			for _, id := range ids {
 				msg := env.Unscoped.OutboundMessage.GetX(t.Context(), id)
 				contactID := lo.FromPtr(msg.ContactID)

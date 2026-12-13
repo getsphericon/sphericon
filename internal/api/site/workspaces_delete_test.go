@@ -162,12 +162,18 @@ func TestOnlyAnOwnerRestoresAndOnlyInsideTheWindow(t *testing.T) {
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesRestore(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a stranger cannot tell it exists")
+}
 
-	// Past the window the Workspace is no longer restorable.
-	env.DeleteWorkspace(t, fixtures.InitechID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
-	_, err = env.SiteActor(t, fixtures.InitechOwnerOlgaEmail).SiteWorkspacesRestore(ctx, params)
+// Past the window the Workspace is no longer restorable: Razed is deleted past it and not erased yet.
+func TestAWorkspaceIsNotRestorablePastItsWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.RazedOwnerEmail)
+
+	_, err := owner.SiteWorkspacesRestore(ctx, siteapi.SiteWorkspacesRestoreParams{ID: testhelper.EID[siteapi.EntityId](fixtures.RazedID)})
+
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "a Workspace past its window is a conflict")
-	deleted, err := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail).SiteWorkspacesListDeleted(ctx)
+	deleted, err := owner.SiteWorkspacesListDeleted(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, deleted)
 }

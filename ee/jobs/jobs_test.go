@@ -110,24 +110,23 @@ func TestTheUsageTickRefreshesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	assert.ElementsMatch(t, []string{string(usages.Contacts), string(usages.EmailsSent), string(usages.InFlightSends)}, globexMetrics)
 }
 
-// The abuse detector's tick queues a judgement per Workspace: Kramerica's freeze fails and stays
+// The abuse detector's tick queues a judgement per Workspace: Smuggler's freeze fails and stays
 // to retry, Vandelay is frozen all the same.
 func TestTheAbuseTickJudgesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
-	overDay := time.Now().Add(-3 * 24 * time.Hour) // Vandelay at 15% complaints, Kramerica at 50%
+	overDay := time.Now().Add(-100 * 24 * time.Hour) // Vandelay and Smuggler at 15% complaints
 	env := testhelper.Setup(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return overDay }))
-	env.DB.Workspace.UpdateOneID(fixtures.KramericaID).SetAbuseExempt(false).ExecX(t.Context())
 	// The suspension is written in a transaction of env.DB, which inherits its hooks.
-	env.DB.Use(failingRows(ent.TypeWorkspace, fixtures.KramericaID))
+	env.DB.Use(failingRows(ent.TypeWorkspace, fixtures.SmugglerID))
 	kind := jobs.WorkspaceAbuseDetectionArgs{}.Kind()
 
 	tick(t, env, jobs.AbuseDetectionArgs{})
 	env.TryPerformEnqueuedJobs(t, jobs.WorkspaceAbuseDetectionArgs{})
 
 	suspended := func(ws int64) bool { return env.DB.Workspace.GetX(t.Context(), ws).SuspendedAt != nil }
-	kramerica, kramericaSuspended := stateOf(t, env, kind, fixtures.KramericaID), suspended(fixtures.KramericaID)
+	smuggler, smugglerSuspended := stateOf(t, env, kind, fixtures.SmugglerID), suspended(fixtures.SmugglerID)
 	vandelay, vandelaySuspended := stateOf(t, env, kind, fixtures.VandelayID), suspended(fixtures.VandelayID)
-	assert.Equal(t, rivertype.JobStateRetryable, kramerica)
-	assert.False(t, kramericaSuspended)
+	assert.Equal(t, rivertype.JobStateRetryable, smuggler)
+	assert.False(t, smugglerSuspended)
 	assert.Equal(t, rivertype.JobStateCompleted, vandelay)
 	assert.True(t, vandelaySuspended)
 }
@@ -142,31 +141,29 @@ func entries(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
 	return env.DB.Scoped(ws).AuditEntry().Query().IDsX(t.Context())
 }
 
-// The retention tick queues a sweep per Workspace: Acme's prune fails and stays to retry, Globex
+// The retention tick queues a sweep per Workspace: Stuck's prune fails and stays to retry, Sweeper
 // prunes its own log.
 func TestTheRetentionTickPrunesEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
-	env.DB.Workspace.Update().SetRetentionDays(7).ExecX(t.Context())
-	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
+	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.StuckAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 
 	tick(t, env, jobs.RetentionPruneArgs{})
 	env.TryPerformEnqueuedJobs(t, jobs.WorkspaceRetentionPruneArgs{})
 
-	acme, acmeEntries := stateOf(t, env, kind, fixtures.AcmeID), entries(t, env, fixtures.AcmeID)
-	globex, globexEntries := stateOf(t, env, kind, fixtures.GlobexID), entries(t, env, fixtures.GlobexID)
-	assert.Equal(t, rivertype.JobStateRetryable, acme)
-	assert.Equal(t, []int64{fixtures.AcmeAuditEntryID}, acmeEntries)
-	assert.Equal(t, rivertype.JobStateCompleted, globex)
-	assert.Empty(t, globexEntries)
+	stuck, stuckEntries := stateOf(t, env, kind, fixtures.StuckID), entries(t, env, fixtures.StuckID)
+	sweeper, sweeperEntries := stateOf(t, env, kind, fixtures.SweeperID), entries(t, env, fixtures.SweeperID)
+	assert.Equal(t, rivertype.JobStateRetryable, stuck)
+	assert.Equal(t, []int64{fixtures.StuckAuditEntryID}, stuckEntries)
+	assert.Equal(t, rivertype.JobStateCompleted, sweeper)
+	assert.Empty(t, sweeperEntries)
 }
 
-// The retention tick clears the client details of each Workspace in a job of its own: Acme's
-// fails and stays to retry, Globex's entries lose theirs.
+// The retention tick clears the client details of each Workspace in a job of its own: Stuck's
+// fails and stays to retry, Forgetter's entries lose theirs.
 func TestTheRetentionTickForgetsTheClientsOfEachWorkspaceInAJobOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return juneFirst }))
-	env.Unscoped.AuditEntry.UpdateOneID(fixtures.AcmeAuditEntryID).SetIP("10.0.0.9").ExecX(t.Context())
-	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.AcmeAuditEntryID))
+	env.Unscoped.AuditEntry.Use(failingRows(ent.TypeAuditEntry, fixtures.StuckAuditEntryID))
 	kind := jobs.WorkspaceRetentionPruneArgs{}.Kind()
 
 	tick(t, env, jobs.RetentionPruneArgs{})
@@ -175,10 +172,10 @@ func TestTheRetentionTickForgetsTheClientsOfEachWorkspaceInAJobOfItsOwn(t *testi
 	ip := func(id int64) *string {
 		return env.Unscoped.AuditEntry.Query().Where(auditentry.ID(id)).OnlyX(t.Context()).IP
 	}
-	acme, acmeIP := stateOf(t, env, kind, fixtures.AcmeID), ip(fixtures.AcmeAuditEntryID)
-	globex, globexIP := stateOf(t, env, kind, fixtures.GlobexID), ip(fixtures.GlobexAuditIntegrationUpdateID)
-	assert.Equal(t, rivertype.JobStateRetryable, acme)
-	assert.NotNil(t, acmeIP)
-	assert.Equal(t, rivertype.JobStateCompleted, globex)
-	assert.Nil(t, globexIP)
+	stuck, stuckIP := stateOf(t, env, kind, fixtures.StuckID), ip(fixtures.StuckAuditEntryID)
+	forgetter, forgetterIP := stateOf(t, env, kind, fixtures.ForgetterID), ip(fixtures.ForgetterAuditEntryID)
+	assert.Equal(t, rivertype.JobStateRetryable, stuck)
+	assert.NotNil(t, stuckIP)
+	assert.Equal(t, rivertype.JobStateCompleted, forgetter)
+	assert.Nil(t, forgetterIP)
 }

@@ -15,15 +15,13 @@ import (
 
 func TestPruneNeverRemovesAClosedUsageSnapshot(t *testing.T) {
 	env := testhelper.Setup(t)
-	closed, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).IDs(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, []int64{fixtures.AcmeUsageSnapshotID}, closed, "the fixture snapshot of December 2025 is closed")
-	env.DB.Workspace.Update().SetRetentionDays(1).ExecX(t.Context())
+	closed := []int64{fixtures.ShredderUsageSnapshotID}
 
-	n := pruneEach(t, retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst.AddDate(5, 0, 0) }))
-
-	assert.Positive(t, n, "the prune ran and removed the old Audit entries")
-	kept, err := env.DB.Scoped(fixtures.AcmeID).Usage().Query().Where(entusage.FinalizedAtNotNil()).IDs(t.Context())
+	n, err := retention(env, testhelper.License(t, licensekey.FeatureRetention), func() time.Time { return febFirst.AddDate(5, 0, 0) }).Prune(t.Context(), fixtures.ShredderID)
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.AcmeUsageSnapshotID}, kept, "snapshots outlive the retention window")
+
+	assert.Equal(t, 1, n, "the prune ran and removed Shredder's one old Audit entry")
+	kept, err := env.DB.Scoped(fixtures.ShredderID).Usage().Query().Where(entusage.FinalizedAtNotNil()).IDs(t.Context())
+	require.NoError(t, err)
+	assert.ElementsMatch(t, closed, kept, "snapshots outlive the retention window")
 }

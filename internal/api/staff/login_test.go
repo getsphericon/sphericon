@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -340,7 +341,8 @@ func TestEndingAStaffMembersSessionsRejectsTheOldToken(t *testing.T) {
 	h := newHarness(t)
 	cookie := h.session(t, fixtures.StaffEnrolledEmail, fixtures.StaffEnrolledPassword, fixtures.StaffEnrolledTotpSecret)
 
-	h.env.DB.StaffMember.UpdateOneID(fixtures.StaffEnrolledID).AddSessionEpoch(1).ExecX(t.Context())
+	// test writes: ending the sessions is what the test checks, the token that worked before it is refused after it
+	require.NoError(t, testhelper.Module[*staffmembers.Module](h.env).EndSessions(t.Context(), fixtures.StaffEnrolledID))
 
 	requireProblem(t, testhelper.ErrOf(h.me(t, cookie.Value)), http.StatusUnauthorized)
 }

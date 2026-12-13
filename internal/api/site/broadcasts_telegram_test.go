@@ -147,6 +147,20 @@ func TestSiteTelegramBroadcastRefusesAnEmailIntegration(t *testing.T) {
 	testhelper.SiteRefusal(t, saved, http.StatusBadRequest, "nor is a Telegram draft saved onto one")
 }
 
+// A Telegram draft that names no Integration sends through the Telegram default, and a Workspace
+// with a bot and no default has none to schedule it through. Nobot is one.
+func TestSiteTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.NobotOwnerEmail)
+
+	_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
+		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)),
+		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.NobotID), ID: idStr(fixtures.BroadcastNobotTelegramDraftID)})
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+}
+
 func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -164,7 +178,6 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 		return err
 	}
 
-	noDefault := schedule(create("Hello", nil))
 	tooLong := schedule(create(strings.Repeat("é", 4097), &botID))
 	empty := schedule(create("  ", &botID))
 	okID := create("Hello", &botID)
@@ -173,7 +186,6 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "john@acme.test"},
 		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: acme(), ID: okID})
 
-	testhelper.SiteRefusal(t, noDefault, http.StatusConflict)
 	testhelper.SiteRefusal(t, tooLong, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, empty, http.StatusBadRequest, "a blank text would fail every recipient")
 	require.NoError(t, scheduled)

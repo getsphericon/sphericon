@@ -31,13 +31,20 @@ func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) stri
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
 }
 
-// signInToAccept is the round trip of a person who follows an Invitation link and chooses the
-// provider: `start` carries the link's token.
-func signInToAccept(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, token string) testhelper.Reply {
+// signInToAcceptHolding is the round trip of a person who follows an Invitation link and chooses the
+// provider (`start` carries the link's token), answered by the callback itself: for a new person of
+// the fixture Instance the redirect to the pending sign-up.
+func signInToAcceptHolding(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, token string) testhelper.Reply {
 	t.Helper()
 	resp := b.Get(t, signinStartPath+"?"+url.Values{"invitation": {token}}.Encode())
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	return b.Get(t, fake.Authorize(t, resp.Header.Get("Location"), who))
+}
+
+// signInToAccept is signInToAcceptHolding for a person who answers the pending sign-up.
+func signInToAccept(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, token string) testhelper.Reply {
+	t.Helper()
+	return b.AnswerPending(t, signInToAcceptHolding(t, fake, b, who, token))
 }
 
 // acmeRoleOf is the role email holds in Acme; the test fails when the User or the Membership is missing.

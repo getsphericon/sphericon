@@ -147,7 +147,7 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 func TestAnEventThatOccurredBeforeTheEnrollmentBeganEndsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := enrollable(t, s, 0)
+	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-time.Hour)
 	runID := triggerRecovery(t, env, c.ID, triggered)
 
@@ -165,7 +165,7 @@ func TestAnEventAfterTheTriggerEndsAnEnrollmentMadeAfterIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := enrollable(t, s, 0)
+	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-2 * time.Minute)
 	paid := triggered.Add(time.Minute)
 	runID := triggerRecovery(t, env, c.ID, triggered)
@@ -187,7 +187,7 @@ func TestAnEnrollmentEndsWhenItsEndingEventOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := enrollable(t, s, 0)
+	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-2 * time.Hour)
 	paid := triggered.Add(time.Hour)
 	runID := triggerRecovery(t, env, c.ID, triggered)
@@ -346,6 +346,7 @@ func TestCreateKeepsExitAndGoalEventsInTheDraft(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	paid := propertyEq(t, "status", "paid")
 
+	// test writes: the Create under test: it keeps the exit and goal events in the draft, trimmed and without repeats
 	created, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
 		Name: "Upsell", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "plan_limit_reached"}},
 		ExitEvents: []eventmatcher.Matcher{
@@ -386,6 +387,7 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 			m := testhelper.Module[*automations.Module](env)
 			tc.in.Name = "Refused"
 
+			// test writes: the Create under test: it refuses an exit or goal event that cannot end an Enrollment
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), tc.in)
 
 			require.ErrorIs(t, err, tc.want)
@@ -412,6 +414,7 @@ func TestASaveAcceptsExitAndGoalEventsSharingAnAction(t *testing.T) {
 			m := testhelper.Module[*automations.Module](env)
 			tc.in.Name = "Accepted"
 
+			// test writes: the Create under test: it accepts exit and goal events that share an action
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), tc.in)
 
 			require.NoError(t, err)

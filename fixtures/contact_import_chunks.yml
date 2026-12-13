@@ -13,3 +13,11 @@
   workspace_id: 1
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# InRazedAll: its contact import chunks rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  seq: 0
+  data: 'email,first_name'
+  contact_import_id: 985000
+  workspace_id: 985000

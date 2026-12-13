@@ -115,11 +115,7 @@ func TestAnExpiredAccessTokenIsRefused(t *testing.T) {
 	live := mcpStatus(t, env, valsAgentConnection)
 	require.NotEqual(t, http.StatusUnauthorized, live)
 
-	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
-	_, err := env.Unscoped.ApiToken.UpdateOneID(row.ID).SetExpiresAt(row.CreatedAt.Add(-time.Minute)).Save(t.Context())
-	require.NoError(t, err)
-
-	expired := mcpStatus(t, env, valsAgentConnection)
+	expired := mcpStatus(t, env, credentials.APIToken.Value(fixtures.ExpiredAgentConnectionPrefix, fixtures.ExpiredAgentConnectionSecret))
 	assert.Equal(t, http.StatusUnauthorized, expired)
 }
 
@@ -247,13 +243,8 @@ func TestRefreshRefusals(t *testing.T) {
 
 func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	row := agentConnection(t, env, fixtures.VehementOwnerAgentConnectionID)
-	_, err := env.DB.OAuthRefreshToken.UpdateOneID(fixtures.VehementOwnerRefreshID).
-		SetExpiresAt(row.CreatedAt.Add(-time.Minute)).
-		Save(t.Context())
-	require.NoError(t, err)
 
-	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
+	rec := exchange(t, env, refreshForm(fixtures.ExpiredRefreshToken))
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	refusal := decodeToken(t, rec)

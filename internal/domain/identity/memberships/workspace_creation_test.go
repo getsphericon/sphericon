@@ -29,6 +29,7 @@ func TestAWorkspaceIsCreatedWithItsOwnerTheSendCapItIsHandedAndItsAuditEntry(t *
 	var ws *ent.Workspace
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
+		// test writes: the Workspace's creation is the operation under test
 		ws, err = ms.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "  Second Brand  ", SendCap: new(500)})
 		return err
 	}))
@@ -60,6 +61,7 @@ func TestAnUnverifiedUserCreatesNoWorkspace(t *testing.T) {
 	ms := testhelper.Module[*memberships.Module](env)
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		// test writes: the refused creation is the operation under test
 		_, err := ms.CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Fresh"})
 		return err
 	})
@@ -78,12 +80,13 @@ func TestAWorkspaceHandedAnInvalidSendCapIsRefused(t *testing.T) {
 	creator := env.DB.User.GetX(ctx, fixtures.UmbrellaOwnerRitaID)
 
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		_, err := testhelper.Module[*memberships.Module](env).CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Capped", SendCap: new(0)})
+		// test writes: the refused creation is the operation under test
+		_, err := testhelper.Module[*memberships.Module](env).CreateWorkspaceIn(ctx, tx, memberships.CreateWorkspaceInput{Creator: creator, Name: "Refused send cap", SendCap: new(0)})
 		return err
 	})
 
 	require.ErrorIs(t, err, validation.ErrOutOfRange)
-	created, err := env.DB.Workspace.Query().Where(workspace.Name("Capped")).Exist(ctx)
+	created, err := env.DB.Workspace.Query().Where(workspace.Name("Refused send cap")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, created, "no Workspace is created")
 }

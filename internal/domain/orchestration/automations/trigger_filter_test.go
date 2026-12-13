@@ -10,12 +10,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
-	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -30,20 +28,6 @@ func propertyEq(t *testing.T, key, value string) *conditiontree.EventFilter {
 	return &conditiontree.EventFilter{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{leaf}}
 }
 
-// liveOn creates an Automation of no Steps whose Trigger is the matcher and publishes it, so it
-// enrolls (and completes at once). It returns its id.
-func liveOn(t *testing.T, env *testhelper.TestEnv, trigger eventmatcher.Matcher) int64 {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	a, err := m.Create(ctx, s, automations.CreateInput{Name: "Filtered " + trigger.Action, Trigger: automations.EventTrigger{Matcher: trigger}})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, a.ID, testhelper.AutomationRevisionIn(ctx, t, s, a.ID))
-	require.NoError(t, err)
-	return a.ID
-}
-
 // handStored publishes the event of the action, which stores its row, and hands that stored Event
 // to the Automations as its trigger job does.
 func handStored(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, ev events.DomainEvent) {
@@ -55,28 +39,27 @@ func handStored(t *testing.T, env *testhelper.TestEnv, contactID int64, action s
 // or an import's is history.
 func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action string, cause events.Cause, ev events.DomainEvent) {
 	t.Helper()
+	// test writes: the Event is the operation under test: every caller hands the Event whose arrival (an entry, an exit, a goal) it asserts
 	require.NoError(t, env.Publisher().Publish(events.WithCause(t.Context(), cause), ev))
 	stored := env.StoredEvents(t, action)
 	require.NotEmpty(t, stored)
 	last := stored[len(stored)-1]
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt}}
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
 }
 
 // tagged is contact.tagged of the Tag for the Contact.
 func tagged(contactID int64, tag string) *events.ContactTagChange {
-	return &events.ContactTagChange{Action: systemevent.ContactTagged, WorkspaceID: fixtures.AcmeID, ContactID: contactID, Tag: tag}
+	return &events.ContactTagChange{Action: systemevent.ContactTagged, WorkspaceID: fixtures.OrScenariosID, ContactID: contactID, Tag: tag}
 }
 
 // A Trigger on contact.tagged where tag is trial enrolls on that Tag only: another Tag enrolls no
 // one and is not a skipped entry (ADR 0133).
 func TestATriggerFilterOnTheTagEnrollsOnThatTagOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	_, err := tags.New().EnsureIn(t.Context(), s, "trial")
-	require.NoError(t, err)
-	id := liveOn(t, env, eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: propertyEq(t, "tag", "trial")})
-	onTrial, onVip := enrollable(t, s, 0), enrollable(t, s, 1)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	id := int64(fixtures.AutomationFilteredOnTagID)
+	onTrial, onVip := contactIn(t, s, fixtures.ContactOrScenariosBeaID), contactIn(t, s, fixtures.ContactOrScenariosCydID)
 
 	handStored(t, env, onVip.ID, systemevent.ContactTagged, tagged(onVip.ID, "vip"))
 	handStored(t, env, onTrial.ID, systemevent.ContactTagged, tagged(onTrial.ID, "trial"))
@@ -90,20 +73,23 @@ func TestATriggerFilterOnTheTagEnrollsOnThatTagOnly(t *testing.T) {
 	assert.Equal(t, []string{systemevent.ContactTagged}, triggers)
 }
 
-// A Trigger on order.completed where status is paid enrolls on a paid order and not on a failed
+// filteredOrderCompleted is the action AutomationFilteredOnStatus starts on.
+const filteredOrderCompleted = "filtered_order_completed"
+
+// A Trigger on filtered_order_completed, the action AutomationFilteredOnStatus starts on, where status is paid enrolls on a paid order and not on a failed
 // one.
 func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	id := liveOn(t, env, eventmatcher.Matcher{Action: "order.completed", Filter: propertyEq(t, "status", "paid")})
-	paid, failed := enrollable(t, s, 0), enrollable(t, s, 1)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	id := int64(fixtures.AutomationFilteredOnStatusID)
+	paid, failed := contactIn(t, s, fixtures.ContactOrScenariosBeaID), contactIn(t, s, fixtures.ContactOrScenariosCydID)
 	order := func(contactID int64, status string) *events.CollectedEvent {
-		return &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: "order.completed",
+		return &events.CollectedEvent{WorkspaceID: fixtures.OrScenariosID, ContactID: contactID, Action: filteredOrderCompleted,
 			Properties: map[string]any{"status": status}, OccurredAt: time.Now()}
 	}
 
-	handStored(t, env, failed.ID, "order.completed", order(failed.ID, "failed"))
-	handStored(t, env, paid.ID, "order.completed", order(paid.ID, "paid"))
+	handStored(t, env, failed.ID, filteredOrderCompleted, order(failed.ID, "failed"))
+	handStored(t, env, paid.ID, filteredOrderCompleted, order(paid.ID, "paid"))
 
 	failedRuns := runsOf(t, env, id, failed.ID)
 	assert.Empty(t, failedRuns)

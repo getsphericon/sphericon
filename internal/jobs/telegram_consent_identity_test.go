@@ -32,7 +32,7 @@ func TestMalformedTelegramIdentityCannotRedeemATokenOrResume(t *testing.T) {
 			assert.True(t, stopped)
 			token := env.Unscoped.StartToken.GetX(t.Context(), fixtures.StartTokenAcmeOpenID)
 			assert.Nil(t, token.UsedAt)
-			bound := env.Unscoped.Binding.Query().Where(binding.Destination("4101")).ExistX(t.Context())
+			bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.AcmeID), binding.Destination("4101")).ExistX(t.Context())
 			assert.False(t, bound)
 			resumes := env.QueuedEnvelopes(t, events.NameTelegramResumeObserved)
 			assert.Empty(t, resumes)

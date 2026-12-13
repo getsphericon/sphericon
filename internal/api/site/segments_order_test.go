@@ -187,6 +187,7 @@ func TestARevenueTestKeepsItsMembersWhenTheReportingCurrencyChanges(t *testing.T
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	before := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(30)))
 
+	// test writes: the switch of the Reporting currency from the one the first Order set is what the Segment must survive.
 	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "EUR")
 	after := previewCountIn(t, c, fixtures.AcmeID, orderRevenue("atLeast", 10000, "USD", within(30)))
 

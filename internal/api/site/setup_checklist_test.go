@@ -3,15 +3,12 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/integration"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -113,15 +110,7 @@ func TestSiteSetupChecklistCountsATelegramBot(t *testing.T) {
 }
 
 func TestSiteSetupChecklistIgnoresTestInboxesAndArchivedIntegrations(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := env.DB.Scoped(fixtures.GlobexID).Integration().Update().
-		Where(integration.ProviderNEQ(providers.Inbox)).
-		SetIsDefault(false).SetDiscardedAt(time.Now()).Save(t.Context())
-	require.NoError(t, err)
-
-	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	got, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
-	require.NoError(t, err)
+	got := setupChecklist(t, fixtures.HollowOwnerEmail, testhelper.EID[siteapi.EntityId](fixtures.HollowID))
 
 	assert.Equal(t, siteapi.SiteSetupSteps{Integration: todo, Contact: done}, got.Steps)
 	assert.True(t, got.CompletedAt.Null)

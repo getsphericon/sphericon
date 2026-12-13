@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"strconv"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -296,9 +295,8 @@ func TestEveryExportStreamOfASuspendedWorkspaceStillReads(t *testing.T) {
 	for _, stream := range allExportStreams {
 		t.Run(stream.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			env.SuspendWorkspace(t.Context(), stream.workspaceID, time.Now())
 
-			page := readExportStream(t, exportClient(t, env, stream.workspaceID), stream, "", 0)
+			page := readExportStream(t, exportClient(t, env, fixtures.FrozenID), stream, "", 0)
 
 			assert.NotEmpty(t, page.rows)
 		})
@@ -310,9 +308,9 @@ func TestEveryExportStreamOfADeletedWorkspaceDoesNotAuthenticate(t *testing.T) {
 		t.Run(stream.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			c := exportClient(t, env, stream.workspaceID)
+			c := exportClient(t, env, fixtures.FadingID)
 			readExportStream(t, c, stream, "", 0)
-			env.DeleteWorkspace(t, stream.workspaceID, time.Now())
+			env.DeleteFading(t) // the live-to-deleted transition is what the test checks
 
 			body, _, err := stream.call(ctx, c, exportParams{})
 

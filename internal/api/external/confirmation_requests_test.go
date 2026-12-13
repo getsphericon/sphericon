@@ -1,13 +1,11 @@
 package external_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"regexp"
 	"strings"
 	"testing"
 
-	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -27,10 +25,19 @@ import (
 // confirmToken is the token of the confirmation link in a message, as its Confirm button carries it.
 var confirmToken = regexp.MustCompile(`/e/confirm/([A-Za-z0-9_\-.]+)`)
 
-// requester is a client that may ask for confirmation emails.
+// confirmationFrom is the From of SqConfirmer's confirmation email (fixtures/workspaces.yml).
+const confirmationFrom = "hello@codebasics.dev"
+
+// requester is a client of SqConfirmer that may ask for confirmation emails.
 func requester(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
 	t.Helper()
-	return env.ExternalScoped(t, apitokens.ScopeConfirmationsSend, apitokens.ScopeContactsWrite)
+	return requesterOf(t, env, fixtures.SqConfirmerID)
+}
+
+// requesterOf is a client of the Workspace that may ask for confirmation emails.
+func requesterOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeConfirmationsSend, apitokens.ScopeContactsWrite))
 }
 
 func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (externalapi.ConfirmationRequestsCreateRes, error) {
@@ -40,22 +47,16 @@ func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (exte
 
 // An unconfirmed Contact of a Workspace that requires confirmed opt-in gets one confirmation email
 // from the request; following its link and pressing Confirm records a Confirmation of the double
-// opt-in, and the next Broadcast reaches them (ADR 0013).
+// opt-in, and the next Broadcast reaches them (ADR 0013). SqConfirmer requires it, with its
+// confirmation email set up.
 func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.SetUpAcmeConfirmationEmail(t)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetConfirmedOptIn(ctx,
-		&siteapi.SiteSetConfirmedOptInInput{Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	require.NoError(t, err)
 	c := requester(t, env)
-	const address = "late.reader@example.com"
-	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(address)}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-	contactID := testhelper.Key(created.Response.ID)
+	const address = fixtures.ContactSqConfirmerLateReaderEmail
+	contactID := int64(fixtures.ContactSqConfirmerLateReaderID)
 	audience := func() []int64 {
-		s := env.DB.Scoped(fixtures.AcmeID)
+		s := env.DB.Scoped(fixtures.SqConfirmerID)
 		p, err := eligibility.BroadcastAudience(channels.Email, 0)
 		require.NoError(t, err)
 		return s.Contact().Query().Where(p).IDsX(ctx)
@@ -71,13 +72,13 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 	mail := env.CustomerMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
 	require.Equal(t, []string{address}, recipients, "one confirmation email")
-	assert.Equal(t, testhelper.AcmeConfirmationFrom, mail[0].From)
+	assert.Equal(t, confirmationFrom, mail[0].From)
 	require.Regexp(t, confirmToken, mail[0].HTML, "the email carries its confirmation link")
 	link := confirmToken.FindStringSubmatch(mail[0].HTML)
 	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
 	require.NoError(t, err)
 
-	got := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID), confirmation.DestinationEQ(address)).OnlyX(ctx)
+	got := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.SqConfirmerID), confirmation.DestinationEQ(address)).OnlyX(ctx)
 	after := audience()
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got.Provenance)
 	assert.Contains(t, after, contactID, "the next Broadcast reaches them")
@@ -86,9 +87,8 @@ func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
 // An address that holds a Confirmation gets no email, and the answer says it is confirmed.
 func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.SetUpAcmeConfirmationEmail(t)
 
-	res, err := askConfirmation(t, requester(t, env), fixtures.ContactLiamID)
+	res, err := askConfirmation(t, requester(t, env), fixtures.ContactSqConfirmerConfirmedID)
 	require.NoError(t, err)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
 	assert.Equal(t, &externalapi.ConfirmationRequestsCreateOK{Status: externalapi.ConfirmationRequestStatusConfirmed}, res)
@@ -96,30 +96,22 @@ func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 }
 
 // The Workspace's request is refused for an address that opted out of everything or is suppressed,
-// naming which, and while no confirmation email is set up; none queues an email.
+// naming which, and while no confirmation email is set up (Acme has none); none queues an email.
 func TestAConfirmationRequestIsRefused(t *testing.T) {
 	cases := map[string]struct {
-		before func(t *testing.T, env *testhelper.TestEnv)
-		detail string
+		workspace int64
+		contact   int64
+		detail    string
 	}{
-		"no confirmation email": {func(*testing.T, *testhelper.TestEnv) {}, "confirmation email"},
-		"opted out of everything": {func(t *testing.T, env *testhelper.TestEnv) {
-			t.Helper()
-			env.SetUpAcmeConfirmationEmail(t)
-			env.UnsubscribeFromEverything(t.Context(), fixtures.ContactAliceEmail)
-		}, "opted out of everything"},
-		"suppressed": {func(t *testing.T, env *testhelper.TestEnv) {
-			t.Helper()
-			env.SetUpAcmeConfirmationEmail(t)
-			env.SuppressDestination(t.Context(), fixtures.ContactAliceEmail)
-		}, "suppressed"},
+		"no confirmation email":   {fixtures.AcmeID, fixtures.ContactAliceID, "confirmation email"},
+		"opted out of everything": {fixtures.SqConfirmerID, fixtures.ContactSqConfirmerLeftID, "opted out of everything"},
+		"suppressed":              {fixtures.SqConfirmerID, fixtures.ContactSqConfirmerBouncedID, "suppressed"},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			tc.before(t, env)
 
-			_, err := askConfirmation(t, requester(t, env), fixtures.ContactAliceID)
+			_, err := askConfirmation(t, requesterOf(t, env, tc.workspace), tc.contact)
 			p := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 			detail := strings.ToLower(p.Detail.Value)
 			queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
@@ -133,29 +125,19 @@ func TestAConfirmationRequestIsRefused(t *testing.T) {
 // Retry-After and queues nothing.
 func TestAFourthConfirmationRequestInADayIsRateLimited(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.SetUpAcmeConfirmationEmail(t)
-	c := requester(t, env)
-	for range 3 {
-		_, err := askConfirmation(t, c, fixtures.ContactAliceID)
-		require.NoError(t, err)
-	}
 
-	_, err := askConfirmation(t, c, fixtures.ContactAliceID)
+	// Rae's address has had its three confirmation emails of the day (fixtures).
+	_, err := askConfirmation(t, requester(t, env), fixtures.ContactSqConfirmerRaeID)
+
 	p := testhelper.ExternalRefusal(t, err, http.StatusTooManyRequests)
 	queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
-	queuedFor := lo.Map(queued, func(row *rivertype.JobRow, _ int) int64 {
-		var args confirmationrequests.SendArgs
-		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-		return args.ContactID
-	})
 	assert.Positive(t, p.RetryAfter.Value)
-	assert.Equal(t, []int64{fixtures.ContactAliceID, fixtures.ContactAliceID, fixtures.ContactAliceID}, queuedFor, "the three requests of the day, and no fourth")
+	assert.Empty(t, queued, "no fourth email is queued")
 }
 
 // A confirmation request is send-class: a token without confirmations:send is refused.
 func TestAConfirmationRequestNeedsTheConfirmationsSendScope(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.SetUpAcmeConfirmationEmail(t)
 
 	_, err := askConfirmation(t, env.ExternalScoped(t, apitokens.ScopeContactsWrite), fixtures.ContactAliceID)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)

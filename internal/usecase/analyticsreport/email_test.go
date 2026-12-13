@@ -49,12 +49,12 @@ func TestTheEmailReportCountsOnlyTheWorkspacesEmails(t *testing.T) {
 	}, withoutDays(report.Current))
 }
 
-// Fixtures (Acme, outbound_messages.yml): of the Broadcast emails sent three days ago, one was
+// Fixtures (Mailroom, outbound_messages.yml): of the Broadcast emails sent three days ago, one was
 // bounced and one marked as spam.
 func TestTheEmailReportCountsBouncedAndComplainedEmails(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.AcmeID, analyticsreport.Window7Days, env.FixturesNow())
+	report := emailAt(t, env, fixtures.MailroomID, analyticsreport.Window7Days, env.FixturesNow())
 
 	assert.Equal(t, 1, report.Current.Bounced)
 	assert.Equal(t, 1, report.Current.Complained)
@@ -160,22 +160,22 @@ func emailIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.
 	return emailAt(t, env, ws, w, env.FixturesNow())
 }
 
-// Fixtures (outbound_messages.yml): Acme sent 11 Broadcast emails (5 opened, 2 clicked) three days
-// ago, 10 (4, 1) nine days ago, 10 (5, 2) sixteen days ago, 9 (4, 1) twenty-four days ago, 10 (6, 3)
-// forty days ago and 10 (4, 1) seventy days ago. Four more unengaged marketing emails went out in
-// the last 30 hours (3 Broadcast ones and 1 Automation one) and are in every window's cohort.
+// Fixtures (outbound_messages.yml), Mailroom: of the Broadcast emails sent three days ago, B1 is
+// opened and clicked, B2 opened and B3 to B5 untouched, and an Automation one went out 20 hours ago,
+// untouched; sixteen days ago three more went out (opened and clicked, opened, untouched) and sixty
+// days ago two (opened, untouched). Two Transactional emails of two days ago are in no cohort.
 func TestTheEmailCohortIsTheTrackedEmailsOfTheWindow(t *testing.T) {
 	cases := []struct {
 		window                   analyticsreport.Window
 		tracked, opened, clicked int
 	}{
-		{analyticsreport.Window7Days, 15, 5, 2},
-		{analyticsreport.Window30Days, 44, 18, 6},
-		{analyticsreport.Window90Days, 64, 28, 10},
+		{analyticsreport.Window7Days, 6, 2, 1},
+		{analyticsreport.Window30Days, 9, 4, 2},
+		{analyticsreport.Window90Days, 11, 5, 2},
 	}
 	env := testhelper.Setup(t)
 	for _, c := range cases {
-		report := emailIn(t, env, fixtures.AcmeID, c.window).Current
+		report := emailIn(t, env, fixtures.MailroomID, c.window).Current
 		assert.Equal(t, c.tracked, report.Cohort.Tracked, c.window)
 		assert.Equal(t, c.opened, report.Opened, c.window)
 		assert.Equal(t, c.clicked, report.Cohort.Clicked, c.window)
@@ -185,16 +185,15 @@ func TestTheEmailCohortIsTheTrackedEmailsOfTheWindow(t *testing.T) {
 	}
 }
 
-// Fixtures (outbound_messages.yml), Acme's emails over the last 7 days: 14 Broadcast ones (11 three
-// days ago and 3 in the last 30 hours), 1 Automation one 20 hours ago and 6 Transactional ones one
-// to four days ago. The send of 8 days ago and the older ones are outside it, as are the messages
-// never sent (pending, skipped, failed).
+// Fixtures (outbound_messages.yml), Mailroom's emails over the last 7 days: 5 Broadcast ones (three
+// days ago), 1 Automation one 20 hours ago and 2 Transactional ones two days ago. The ones of sixteen
+// and sixty days ago are outside it.
 func TestTheEmailReportSplitsEveryEmailSentBySurface(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailIn(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
+	report := emailIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days)
 
-	assert.Equal(t, analyticsreport.Surfaces{Broadcast: 14, Automation: 1, Transactional: 6}, report.Current.Surfaces)
+	assert.Equal(t, analyticsreport.Surfaces{Broadcast: 5, Automation: 1, Transactional: 2}, report.Current.Surfaces)
 }
 
 // An Automation email is in the send cohort like a Broadcast one (ADR 0053): its first human open
@@ -203,36 +202,36 @@ func TestTheEmailReportSplitsEveryEmailSentBySurface(t *testing.T) {
 func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	mailroom := env.DB.Scoped(fixtures.MailroomID)
 	out := testhelper.Module[*outboundmessages.Module](env)
-	for _, id := range []int64{fixtures.OutboundMessageAutomationSentRecentlyID, fixtures.OutboundMessageWelcomeID} {
+	for _, id := range []int64{fixtures.OutboundMessageMailroomAutomationID, fixtures.OutboundMessageMailroomWelcomeID} {
 		for _, record := range []func(context.Context, *ent.Scoped, int64, time.Time) (bool, error){out.StampOpened, out.StampClicked} {
-			set, err := record(ctx, acme, id, env.FixturesNow())
+			set, err := record(ctx, mailroom, id, env.FixturesNow())
 			require.NoError(t, err)
 			require.True(t, set)
 		}
 	}
 
-	after := emailIn(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
+	after := emailIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days)
 
-	// The week's cohort is 15 emails, 5 opened and 2 clicked (the fixtures above
+	// The week's cohort is 6 emails, 2 opened and 1 clicked (the fixtures above
 	// TestTheEmailCohortIsTheTrackedEmailsOfTheWindow): the Automation's open and click are added,
 	// the Transactional one's are not.
-	assert.Equal(t, 15, after.Current.Cohort.Tracked)
-	assert.Equal(t, 6, after.Current.Opened, "only the Automation open")
-	assert.Equal(t, 3, after.Current.Cohort.Clicked, "only the Automation click")
+	assert.Equal(t, 6, after.Current.Cohort.Tracked)
+	assert.Equal(t, 3, after.Current.Opened, "only the Automation open")
+	assert.Equal(t, 2, after.Current.Cohort.Clicked, "only the Automation click")
 	seriesOpened := lo.SumBy(after.Series, func(p analyticsreport.EmailPoint) int { return p.Opened })
 	seriesClicked := lo.SumBy(after.Series, func(p analyticsreport.EmailPoint) int { return p.Clicked })
-	assert.Equal(t, 6, seriesOpened, "the series carries the Automation open")
-	assert.Equal(t, 3, seriesClicked, "the series carries the Automation click")
+	assert.Equal(t, 3, seriesOpened, "the series carries the Automation open")
+	assert.Equal(t, 2, seriesClicked, "the series carries the Automation click")
 }
 
-// A cohort with nothing sent, or nothing opened, has zero rates: Tyrell sent nothing in the
-// window, and Globex's one marketing email in it (a usage fixture) was never opened.
+// A cohort with nothing sent, or nothing opened, has zero rates: Tally sent nothing, and Quiet's one
+// marketing email in the window was never opened.
 func TestAnEmailCohortWithNothingSentOrOpenedHasZeroRates(t *testing.T) {
 	env := testhelper.Setup(t)
-	empty := emailIn(t, env, fixtures.TyrellID, analyticsreport.Window7Days).Current
-	unopened := emailIn(t, env, fixtures.GlobexID, analyticsreport.Window7Days).Current
+	empty := emailIn(t, env, fixtures.TallyID, analyticsreport.Window7Days).Current
+	unopened := emailIn(t, env, fixtures.QuietID, analyticsreport.Window7Days).Current
 
 	assert.Zero(t, empty.Cohort.Tracked)
 	assert.Zero(t, empty.OpenRate)

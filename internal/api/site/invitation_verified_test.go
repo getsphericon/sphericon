@@ -77,6 +77,7 @@ func TestAnInvitationForAnUnverifiedAddressNeedsNoSession(t *testing.T) {
 	// A signed-in stranger does not get in the way of the invitee's own accept.
 	err := acceptInvitation(t, env.SiteActor(t, fixtures.OwnerJaneEmail), token, &siteapi.SiteAcceptInvitationInput{
 		Name: siteapi.NewOptUserName("Victim"), Password: siteapi.NewOptString("victim-password-1"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	require.NoError(t, err)
 	member := isMemberOfAcme(t, env, fixtures.FreshUnverifiedUserEmail)
@@ -89,6 +90,7 @@ func TestAStaleSessionDoesNotBlockAnInvitationForAnUnverifiedAddress(t *testing.
 
 	err := acceptInvitation(t, env.SiteWithToken(t, "stale-garbage"), token, &siteapi.SiteAcceptInvitationInput{
 		Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString("newcomer-password-1"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	assert.NoError(t, err)
 }

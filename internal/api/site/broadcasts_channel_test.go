@@ -96,11 +96,11 @@ func TestSiteBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 // the SMS ones, and together they are all of them.
 func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	ctx := t.Context()
 	list := func(channel ...siteapi.BroadcastChannel) *siteapi.SiteBroadcastsListOK {
 		t.Helper()
-		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Channel: channel})
+		got, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqListsID), Channel: channel})
 		require.NoError(t, err)
 		page := got
 		return page
@@ -113,8 +113,11 @@ func TestSiteBroadcastsListFiltersByChannel(t *testing.T) {
 	channels := lo.Uniq(lo.Map(emailList.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.BroadcastChannel { return b.Channel }))
 
 	assert.Equal(t, []siteapi.BroadcastChannel{siteapi.BroadcastChannelEmail}, channels)
-	assert.Equal(t, []string{fixtures.BroadcastTelegramDraftName}, lo.Map(telegramList.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) }))
-	assert.ElementsMatch(t, []string{fixtures.BroadcastSmsDraftName, fixtures.BroadcastSmsBlankDraftName, fixtures.BroadcastSmsSentName},
-		lo.Map(smsList.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) }))
-	assert.Equal(t, everyList.TotalItems, emailList.TotalItems+telegramList.TotalItems+smsList.TotalItems)
+	names := func(l *siteapi.SiteBroadcastsListOK) []string {
+		return lo.Map(l.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) })
+	}
+	assert.ElementsMatch(t, []string{fixtures.BroadcastSqListsEmailOneName, fixtures.BroadcastSqListsEmailTwoName}, names(emailList))
+	assert.Equal(t, []string{fixtures.BroadcastSqListsTelegramName}, names(telegramList))
+	assert.ElementsMatch(t, []string{fixtures.BroadcastSqListsSmsOneName, fixtures.BroadcastSqListsSmsTwoName, fixtures.BroadcastSqListsSmsThreeName}, names(smsList))
+	assert.EqualValues(t, 6, everyList.TotalItems, "together they are all of them")
 }

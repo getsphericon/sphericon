@@ -132,10 +132,9 @@ func TestWarningsListsWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
 
 func TestStatusesPairUsageWithTheEffectiveLimits(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.DomQuotasID)
 	ctx := t.Context()
 
-	require.NoError(t, s.Integration().UpdateOneID(fixtures.IntegrationAcmeSesID).SetMaxPerSecond(5).SetMaxPerDay(1000).Exec(ctx))
 	rows, err := s.Integration().Query().WithProviderState().All(ctx)
 	require.NoError(t, err)
 	usage, err := reads.Usage(ctx, s)
@@ -154,7 +153,7 @@ func TestStatusesPairUsageWithTheEffectiveLimits(t *testing.T) {
 			assert.Equal(t, v.Limit == nil, v.Source == "", "a limit has a source exactly when it is set")
 		}
 	}
-	ses := got[fixtures.IntegrationAcmeSesID]
+	ses := got[fixtures.IntegrationQuotasBothID]
 	assert.Equal(t, providerlimit.Value{Limit: new(5), Source: providerlimit.SourceManual}, ses.PerSecond)
 	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, ses.PerDay)
 }
@@ -208,25 +207,21 @@ func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 func TestSendCapDrainIsTheTimeTheBucketTakesToHoldTheMessages(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	now := time.Now().Truncate(time.Second)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	now := env.FixturesNow().Truncate(time.Second)
 
+	// The bucket of each Workspace stands in the state its name gives (fixtures/send_cap_limiters.yml).
 	for name, tc := range map[string]struct {
-		tokens     float64
-		refilledAt time.Time
-		n          int
-		want       time.Duration
+		workspace int64
+		n         int
+		want      time.Duration
 	}{
-		"a full bucket within the cap":          {100, now, 100, 0},
-		"a full bucket beyond the cap":          {100, now, 150, 12 * time.Hour},
-		"a quarter refilled for three hours":    {25, now.Add(-3 * time.Hour), 50, 3 * time.Hour},
-		"a bucket in debt from Transactionals":  {-50, now, 50, 24 * time.Hour},
-		"a bucket that refilled to full and on": {0, now.Add(-48 * time.Hour), 100, 0},
+		"a full bucket within the cap":          {fixtures.DomDrainFullID, 100, 0},
+		"a full bucket beyond the cap":          {fixtures.DomDrainFullID, 150, 12 * time.Hour},
+		"a quarter refilled for three hours":    {fixtures.DomDrainQuarterID, 50, 3 * time.Hour},
+		"a bucket in debt from Transactionals":  {fixtures.DomDrainDebtID, 50, 24 * time.Hour},
+		"a bucket that refilled to full and on": {fixtures.DomDrainIdleID, 100, 0},
 	} {
-		require.NoError(t, acme.SendCapLimiter().UpdateOneID(fixtures.SendCapLimiterAcmeID).
-			SetDayTokens(tc.tokens).SetRefilledAt(tc.refilledAt).Exec(ctx))
-
-		got, err := reads.SendCapDrain(ctx, acme, providerlimit.DrainInput{SendCap: 100, N: tc.n, At: now})
+		got, err := reads.SendCapDrain(ctx, env.DB.Scoped(tc.workspace), providerlimit.DrainInput{SendCap: 100, N: tc.n, At: now})
 
 		require.NoError(t, err, name)
 		assert.Equal(t, tc.want, got, name)

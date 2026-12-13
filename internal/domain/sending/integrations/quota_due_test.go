@@ -2,7 +2,6 @@ package integrations_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -29,12 +28,11 @@ func TestIntegrationsDueForQuotaRefreshAreTheSESOnes(t *testing.T) {
 // provider is not asked for its quota.
 func TestIntegrationsDueForQuotaRefreshLeaveADeletedIntegrationOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeSesID).SetDiscardedAt(time.Now()).ExecX(t.Context())
 
 	due, err := testhelper.Module[*integrations.Module](env).DueForQuotaRefresh(t.Context(), env.Unscoped, 100)
 
 	require.NoError(t, err)
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })
-	assert.NotContains(t, ids, int64(fixtures.IntegrationAcmeSesID))
+	assert.NotContains(t, ids, int64(fixtures.IntegrationBygoneSesID))
 	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesNoPresetID))
 }

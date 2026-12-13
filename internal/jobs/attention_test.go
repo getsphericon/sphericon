@@ -7,16 +7,15 @@ import (
 	"time"
 
 	"github.com/foxcpp/go-mockdns"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,7 +31,12 @@ func TestAttentionTickQueuesOnlySubscribingWorkspaces(t *testing.T) {
 	for _, j := range queued {
 		ids = append(ids, j["workspaceId"])
 	}
-	require.ElementsMatch(t, []any{float64(fixtures.AcmeID), float64(fixtures.GlobexID)}, ids)
+	// Acme, Globex and Paced name an attention event in an endpoint's filter; Initech's endpoints select every
+	// event by an empty filter, which is not a subscription.
+	require.Contains(t, ids, float64(fixtures.AcmeID))
+	require.Contains(t, ids, float64(fixtures.GlobexID))
+	require.Contains(t, ids, float64(fixtures.PacedID))
+	require.NotContains(t, ids, float64(fixtures.InitechID))
 }
 
 func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
@@ -47,6 +51,7 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	present := dnstest.Resolver(t, map[string]mockdns.Zone{dom.DkimSelector + "._domainkey." + dom.Domain + ".": {TXT: []string{dom.DkimPublicKey}}})
 	recheck := func() {
 		t.Helper()
+		// test writes: re-checking the Sending domain while its record is missing, then present, is the operation under test: it opens and resolves the item.
 		require.NoError(t, testhelper.Module[*sendingdomains.Module](env).Recheck(ctx, scope, dom.ID))
 	}
 	resolver = present
@@ -74,42 +79,38 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	require.Equal(t, new(clock.Now()), resolution.Data.ResolvedAt)
 }
 
+// Fixtures: JtAttnHeld's only email Integration is disabled, its sending Broadcast is held for it and its active
+// Automation cannot send; its endpoint observed it a day ago, before either item, so the first observation here
+// finds both.
 func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.JtAttnHeldID)
 	ctx := t.Context()
-	tick := attentionReceiver(t, env, nil)
-	require.Empty(t, tick())
-	setRelayEnabled := func(enabled bool) {
-		t.Helper()
-		id := int64(fixtures.IntegrationAcmeMailgunID)
-		_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(enabled)})
-		require.NoError(t, err)
-	}
-	setRelayEnabled(false)
-	// The send worker records the hold when its provider cannot send.
-	err := env.SendBroadcastThrough(t, newMod(env, failingResolver(messaging.ErrNoProvider)), fixtures.BroadcastDraftID)
-	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
+	tick := attentionObserver(t, env, fixtures.WebhookJtAttnHeldID)
 	clock.Advance(time.Minute)
 	firstObservation := clock.Now()
+	type change struct{ eventName, kind, objectID string }
 	check := func(name string, at *time.Time) {
 		t.Helper()
-		wanted := map[string]string{testhelper.ID(fixtures.BroadcastDraftID): "broadcastHeld", testhelper.ID(fixtures.AutomationJobsEmailsThenTagID): "automationCannotSend"}
 		changes := tick()
+		got := lo.Map(changes, func(d attentionDelivery, _ int) change { return change{d.Type, d.Data.Kind, d.Data.Object.ID} })
+		require.ElementsMatch(t, []change{
+			{name, "broadcastHeld", testhelper.ID(fixtures.BroadcastJtAttnHeldID)},
+			{name, "automationCannotSend", testhelper.ID(fixtures.AutomationJtAttnHeldEmailID)},
+		}, got)
 		for _, d := range changes {
-			require.Equal(t, name, d.Type)
-			require.Equal(t, wanted[d.Data.Object.ID], d.Data.Kind)
-			delete(wanted, d.Data.Object.ID)
 			require.Equal(t, firstObservation, d.Data.StartedAt)
 			require.Equal(t, at, d.Data.ResolvedAt)
 		}
-		require.Empty(t, wanted, "every expected object was delivered")
 	}
 	check(events.NameAttentionOpened, nil)
 	require.Empty(t, tick())
-	setRelayEnabled(true)
-	err = env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(&fakeSender{})))
+	// test writes: enabling the relay, and the held Broadcast going out through it, is the transition under test: it resolves both items.
+	id := int64(fixtures.IntegrationJtAttnHeldRelayID)
+	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(true)})
+	require.NoError(t, err)
+	err = env.SendBroadcastThrough(t, newMod(env, resolvingTo(&fakeSender{})), fixtures.BroadcastJtAttnHeldID)
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	check(events.NameAttentionResolved, new(clock.Now()))
@@ -119,7 +120,7 @@ func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T)
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.CappedID)
 	clock.Set(env.FixturesNow().UTC().Truncate(time.Second))
 	report := testhelper.Module[*needsattentionreport.UseCase](env)
 	has := func(kind needsattentionreport.Kind) bool {
@@ -128,23 +129,21 @@ func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T)
 		require.NoError(t, err)
 		return slices.ContainsFunc(items, func(i needsattentionreport.Item) bool { return i.Kind == kind })
 	}
-	used, err := testhelper.Module[*providerlimit.Module](env).SentLast24h(ctx, s)
-	require.NoError(t, err)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(used + 1).ExecX(ctx)
-	require.NoError(t, s.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).SetFailedAt(clock.Now().Add(-7*24*time.Hour+time.Minute)).Exec(ctx))
-	tick := attentionReceiver(t, env, nil)
+	// Capped holds a Send cap of one, nothing sent, and a Broadcast that failed an hour short of a week ago.
+	tick := attentionReceiverOf(t, env, fixtures.CappedID, fixtures.WebhookCappedAttentionID, nil)
 	require.False(t, has(needsattentionreport.KindSendCapSpent))
 	require.True(t, has(needsattentionreport.KindBroadcastFailed))
 	require.Empty(t, tick())
+	// test writes: the Send taking the last place of the cap is the operation under test: spending it must stay silent at the receiver.
 	result, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, s, outboundmessages.Request{
-		Key: "attention-cap-spend", Destination: fixtures.ContactAliceEmail,
+		Key: "attention-cap-spend", Destination: fixtures.ContactCappedDanEmail,
 		Ref: outboundmessages.TransactionalRef{}, Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Received</p>"},
 	})
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, result.Outcome)
 	require.True(t, has(needsattentionreport.KindSendCapSpent))
 	require.Empty(t, tick())
-	clock.Advance(2 * time.Minute)
+	clock.Advance(2 * time.Hour)
 	require.False(t, has(needsattentionreport.KindBroadcastFailed))
 	require.Empty(t, tick())
 }

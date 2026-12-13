@@ -18,3 +18,13 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its download links rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  purpose: 'contacts_export'
+  token_hash: '638db703ec8a45610aade1f4ab679a63094719f161f04eb0db01e3b77824d55f'
+  session_hash: '563ac35b9b955bd90c70eedb8d8fcdd3fc7594ddae2362011a3292004a758e53'
+  payload: '{"columns":["email"]}'
+  expires_at: '{{daysAgo 1}}'
+  workspace_id: 985000

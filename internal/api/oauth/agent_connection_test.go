@@ -3,6 +3,7 @@ package oauth_test
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -52,10 +53,11 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	require.NoError(t, err)
 	agentConnections := listed
 	agentConnectionIDs := lo.Map(agentConnections, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID })
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](row.ID)}, agentConnectionIDs)
-	assert.Equal(t, "Fixture Connector", agentConnections[0].Name)
-	assert.Equal(t, fixtures.MemberMaryName, agentConnections[0].UserName)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID), agentConnections[0].UserId)
+	at := slices.Index(agentConnectionIDs, testhelper.EID[siteapi.EntityId](row.ID))
+	require.NotEqual(t, -1, at, "the new Agent connection is among hers")
+	assert.Equal(t, "Fixture Connector", agentConnections[at].Name)
+	assert.Equal(t, fixtures.MemberMaryName, agentConnections[at].UserName)
+	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID), agentConnections[at].UserId)
 
 	tokens, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -64,7 +66,8 @@ func TestAMemberMakesAnAgentConnectionOfHerOwn(t *testing.T) {
 	}
 	personalTokens, err := mary.SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Empty(t, personalTokens, "an Agent connection is not a Personal token")
+	personalIDs := lo.Map(personalTokens, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID })
+	assert.NotContains(t, personalIDs, testhelper.EID[siteapi.EntityId](row.ID), "an Agent connection is not a Personal token")
 }
 
 // An Agent connection pins the version of the external API that is current when it is made (ADR 0222).

@@ -2,7 +2,6 @@ package needsattentionreport_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,25 +18,23 @@ func cannotSendOf(items []needsattentionreport.Item, id int64) (needsattentionre
 }
 
 // Which Automations cannot send, and for what, is the automations module's to test (CannotSend).
-// Fixtures: the Jobs emails-then-tag Automation is active; its first email step goes through the
-// Workspace default, its second through the Mailgun relay. This test archives the relay: one held
-// step is enough.
+// Fixtures: Acme's Jobs emails-then-tag Automation is active and sends, its second email step going
+// through the Mailgun relay, which is kept, and its Welcome series sends through the default. Retired's
+// Automation sends through a relay that was archived: one held step is enough.
 func TestAnActiveAutomationWithAStepWhoseIntegrationIsArchivedCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	_, before := cannotSendOf(itemsOf(t, env, fixtures.AcmeID), fixtures.AutomationJobsEmailsThenTagID)
-	require.NoError(t, acme.Integration().UpdateOneID(fixtures.IntegrationAcmeMailgunID).
-		SetDiscardedAt(time.Now()).Exec(t.Context()))
+	acme := itemsOf(t, env, fixtures.AcmeID)
+	_, before := cannotSendOf(acme, fixtures.AutomationJobsEmailsThenTagID)
 
-	items := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.RetiredID)
 
 	assert.False(t, before, "it sends while its Integration is kept")
-	held, ok := cannotSendOf(items, fixtures.AutomationJobsEmailsThenTagID)
+	held, ok := cannotSendOf(items, fixtures.AutomationRetiredRelayID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, held.Severity)
-	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectAutomation, ID: fixtures.AutomationJobsEmailsThenTagID, Name: fixtures.AutomationJobsEmailsThenTagName}, held.Subject)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectAutomation, ID: fixtures.AutomationRetiredRelayID, Name: fixtures.AutomationRetiredRelayName}, held.Subject)
 	assert.Equal(t, new(holdreason.NoIntegration), held.HoldReason)
 	assert.Nil(t, held.Since, "no moment is stored for when a route started holding")
-	_, welcome := cannotSendOf(items, fixtures.AutomationWelcomeSeriesID)
-	assert.False(t, welcome, "the Automations on the default still send")
+	_, onDefault := cannotSendOf(acme, fixtures.AutomationWelcomeSeriesID)
+	assert.False(t, onDefault, "the Automations on the default still send")
 }

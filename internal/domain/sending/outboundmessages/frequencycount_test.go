@@ -8,12 +8,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,10 +43,17 @@ func counted(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channe
 // telegramToTia is the Telegram Broadcast message of key to Tia, who has two chats on Lacuna's bot.
 func telegramToTia(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot, key string) outboundmessages.Request {
 	t.Helper()
-	tia := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactLacunaTwoChatsID)
+	return telegramToIn(t, env, bot, fixtures.ContactLacunaTwoChatsID, fixtures.BroadcastLacunaTelegramHelloID, key)
+}
+
+// telegramToIn is the marketing Telegram Request of key to the Contact, through the bot, for the
+// Telegram Broadcast of the Contact's Workspace.
+func telegramToIn(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot, contactID, broadcastID int64, key string) outboundmessages.Request {
+	t.Helper()
+	tia := env.Unscoped.Contact.GetX(t.Context(), contactID)
 	integrationID := testhelper.Key(bot.Integration.ID)
 	return outboundmessages.Request{
-		Ref:           outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaTelegramHelloID},
+		Ref:           outboundmessages.BroadcastRef{BroadcastID: broadcastID},
 		Key:           key,
 		Contact:       tia,
 		Content:       outboundmessages.TelegramContent{Text: "Hello"},
@@ -76,23 +87,23 @@ func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T
 	assert.Equal(t, 1, places)
 }
 
-// Acme's SMS cap holds every number: a marketing text waits for its number's lock, and counts once it
+// DmTexter's SMS cap holds every number: a marketing text waits for its number's lock, and counts once it
 // is claimed.
 func TestAMarketingTextToACappedNumberWaitsForItsDestinationLock(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	account := connectConfirmedTexter(t, env)
-	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.AcmeID, string(channels.SMS), fixtures.ContactTexterPhone)
+	key := postgres.DestinationKey(frequencycap.LockKind, fixtures.DmTexterID, string(channels.SMS), fixtures.ContactDomTexterPhone)
 	var res outboundmessages.Result
 
 	errs := env.QueueBehindKey(t, key, testhelper.Writer{Name: "text", Run: func() error {
 		var err error
-		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), textTo(t, env, account, "count:sms"))
+		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), dmTexter(env), textTo(t, env, account, "count:sms"))
 		return err
 	}})
 
 	require.NoError(t, errs["text"])
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-	places := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)
+	places := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 1, places)
 }
 
@@ -116,14 +127,14 @@ func TestASendCapDeferralLeavesNoPlaceCounted(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	m := sendCapModule(env)
-	capped(t, env, fixtures.AcmeID, new(1))
+	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
 
 	first := send(t, m, env, "count:cap:1")
 	require.Equal(t, outboundmessages.Sent, first.Outcome)
 	res := send(t, m, env, "count:cap:2")
 
 	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	places := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
+	places := counted(t, env, fixtures.DomCap1ID, channels.Email, fixtures.ContactDomCap1Email)
 	assert.Equal(t, 1, places, "the deferred message holds no place")
 }
 
@@ -164,7 +175,12 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:skipped-claim", fixtures.ContactAliceID))
 	require.Error(t, err)
 	held := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
-	env.UnsubscribeFromBroadcasts(t.Context(), fixtures.ContactAliceEmail)
+	// The transition under test: the Contact opts out between the failed attempt and its retry.
+	_, err = testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), acme(env), unsubscribes.OptOut{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(),
+		ContactID: fixtures.ContactAliceID, Via: unsubscribe.ViaManual, At: consentstamps.At(time.Now()),
+	})
+	require.NoError(t, err)
 	res, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:skipped-claim", fixtures.ContactAliceID))
 
 	require.NoError(t, err)

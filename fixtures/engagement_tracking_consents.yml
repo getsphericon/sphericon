@@ -43,3 +43,80 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SxCursor: three Engagement tracking refusals on addresses no Contact holds (consent_records_test.go).
+- id: 944101 # fixture: SxCursorTrackingA
+  channel: email
+  destination: sxcursor-page-a@example.com
+  state: denied
+  provenance: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 944102 # fixture: SxCursorTrackingB
+  channel: email
+  destination: sxcursor-page-b@example.com
+  state: denied
+  provenance: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 19}}'
+  updated_at: '{{daysAgo 19}}'
+- id: 944103 # fixture: SxCursorTrackingC
+  channel: email
+  destination: sxcursor-page-c@example.com
+  state: denied
+  provenance: manual
+  workspace_id: 944100
+  created_at: '{{daysAgo 18}}'
+  updated_at: '{{daysAgo 18}}'
+# InRazedAll: its engagement tracking consents rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  channel: 'email'
+  destination: 'untracked+inrazedall@acme.example'
+  state: 'denied'
+  provenance: 'imported'
+  workspace_id: 985000
+# JcTrack: the addresses that refused tracking (Denied, ForkSecond, VipDenied).
+- id: 928200
+  channel: email
+  destination: dena@jctrack.example
+  state: denied
+  provenance: manual
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928201
+  channel: email
+  destination: carol@jctrack.example
+  state: denied
+  provenance: manual
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 928202
+  channel: email
+  destination: vic@jctrack.example
+  state: denied
+  provenance: manual
+  workspace_id: 928200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrScenarios: the address of Ruth refused tracking, so a count of its opens is unknown (the Waits for event tests of an unknown Condition).
+- id: 938200
+  channel: email
+  destination: ruth@orscenarios.example.com
+  state: denied
+  provenance: manual
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JlWithdrawal: the refusal of tracking of the old address of Alice, now Bob's, whose reach-back an Erasure of Bob does itself.
+- id: 922010
+  channel: email
+  destination: alice@jlwithdrawal.example.com
+  state: denied
+  provenance: manual
+  workspace_id: 922010
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

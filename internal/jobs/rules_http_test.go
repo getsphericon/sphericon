@@ -266,8 +266,7 @@ func TestAnHTTPActionAlreadyRecordedIsNotCalledAgain(t *testing.T) {
 
 func TestAnHTTPActionOfAnErasedFiringCallsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := pendingHTTPRule(t, env, fixtures.RuleFiringQuahogHookPendingID)
-	env.Unscoped.RuleFiring.DeleteOneID(h.firingID).ExecX(t.Context())
+	h := pendingHTTPRule(t, env, 999999) // a Firing that is gone: no row holds this id
 
 	require.NoError(t, h.attempt(h.allowing(), 1))
 

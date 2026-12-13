@@ -150,11 +150,17 @@ func TestReleaseCheckRunsWithTelemetryOff(t *testing.T) {
 }
 
 func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {
-	env, _ := releaseEnv(t, "0.2.0", "")
+	_, url := newReleases(t, "v0.2.0")
+	env, _ := releaseEnv(t, "0.2.0", url)
+	// test writes: the Instance's single row (every test reads it) is the state the check left before the
+	// upgrade: a stored release of 0.2.0, which an Instance running 0.2.0 no longer shows
+	env.DB.InstanceState.UpdateOneID(1).SetLatestRelease("0.2.0").ExecX(t.Context())
+	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+
 	row, err := testhelper.Module[*instancestates.Module](env).Ensure(t.Context())
 	require.NoError(t, err)
-	require.NoError(t, env.DB.InstanceState.UpdateOneID(row.ID).SetLatestRelease("0.2.0").Exec(t.Context()))
-
+	require.NotNil(t, row.LatestRelease)
+	assert.Equal(t, "0.2.0", *row.LatestRelease, "the stored release is still there, so the read is what hides it")
 	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.False(t, release.Set)
 }

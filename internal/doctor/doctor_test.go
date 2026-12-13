@@ -13,19 +13,14 @@ import (
 	"testing"
 	"time"
 
-	"entgo.io/ent/dialect"
-	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/doctor"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
@@ -340,19 +335,16 @@ func TestADeletedSendingDomainIsLeftOutOfTheDKIMCheck(t *testing.T) {
 	assert.NotContains(t, names, "dkim old.acme.com")
 }
 
+// Bygone is a deleted Workspace: its verified Sending domain and its sent mail on an origin the
+// Instance left are in the fixtures, and neither reaches the checks.
 func TestADeletedWorkspaceIsLeftOutOfTheWorkspaceChecks(t *testing.T) {
 	in := healthy(t)
-	// The plain client refuses a feed change outside a transaction, so the deletion goes
-	// through an unguarded client on the same database.
-	raw := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, in.DB)))
-	raw.Workspace.Update().Where(workspace.IDIn(fixtures.AcmeID, fixtures.InitechID)).
-		SetDiscardedAt(time.Now()).ExecX(t.Context())
 
 	r := doctor.Run(t.Context(), in)
 
-	for _, c := range r.Checks {
-		assert.NotEqual(t, "dkim mail.acme.com", c.Name)
-	}
+	names := lo.Map(r.Checks, func(c doctor.Check, _ int) string { return c.Name })
+	assert.Contains(t, names, "dkim mail.acme.com", "the Workspaces that are kept are checked")
+	assert.NotContains(t, names, "dkim mail.bygone.test")
 	sentMail := find(t, r, "app url in sent mail")
-	assert.NotEqual(t, doctor.Warn, sentMail.Status, "mail of a deleted Workspace is not read")
+	assert.NotContains(t, sentMail.Detail, "old.bygone.test", "mail of a deleted Workspace is not read")
 }

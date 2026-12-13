@@ -6,6 +6,6 @@ import "github.com/getsphericon/sphericon/ent"
 func Seed(c *ent.Client) {
 	c.Tag.Create().SaveX() // want `^rule 10:`
 
-	// test writes: the token is minted with the scopes the caller names, which no fixture can know
+	// test writes: the row is what every caller of the helper checks the hook of
 	c.Tag.Create().SaveX()
 }

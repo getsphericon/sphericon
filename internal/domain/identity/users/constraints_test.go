@@ -16,6 +16,7 @@ import (
 func TestCreatingAUserWithATakenAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: the refused CreateUser is the operation under test
 	_, err := testhelper.Module[*users.Module](env).CreateUser(t.Context(), users.CreateUserInput{Name: "Mallory", Email: fixtures.OwnerJohnEmail, PasswordHash: "hash"})
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)

@@ -48,3 +48,12 @@
   error_kind: timeout
   created_at: '{{hoursAgo 96}}'
   updated_at: '{{hoursAgo 96}}'
+# InRazedAll: its webhook attempt rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  delivery_id: 'evt_acme'
+  event_type: 'email.opened'
+  http_status: 200
+  webhook_endpoint_id: 985001
+  workspace_id: 985000

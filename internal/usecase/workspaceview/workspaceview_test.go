@@ -19,15 +19,14 @@ import (
 // The Workspace summary is the Workspace with what its sending stands on: an active Staff hold is
 // in it, and a Workspace without a Send cap has none.
 func TestOfReadsTheWorkspaceWithItsHolds(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.ExtendHold(t.Context(), fixtures.AcmeID, fixtures.HoldAcmeLapsedID, time.Now().Add(time.Hour))
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
 
 	sum, err := testhelper.Module[*workspaceview.UseCase](env).Of(t.Context(), env.DB.Scoped(fixtures.AcmeID))
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.AcmeID), sum.Workspace.ID)
 	holdIDs := lo.Map(sum.Holds, func(h *ent.Hold, _ int) int64 { return h.ID })
-	assert.Equal(t, []int64{fixtures.HoldAcmeLapsedID}, holdIDs)
+	assert.Contains(t, holdIDs, int64(fixtures.HoldAcmeLapsedID))
 	assert.Nil(t, sum.SendCap)
 }
 

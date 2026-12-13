@@ -991,3 +991,353 @@
   sunday_closes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcWindowLA and BcWindowBkk: the Sending windows, 8:00 to 20:00 every day.
+- id: 921600 # fixture: SendingWindowBcWindowLASMS
+  workspace_id: 920600
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 921620 # fixture: SendingWindowBcWindowBkkSMS
+  workspace_id: 920620
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomWindowOpen, DomWindow820 and DomWindowLate: the Sending windows.
+- id: 950090 # fixture: SendingWindowDomWindowOpen
+  workspace_id: 950090
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950091 # fixture: SendingWindowDomWindow820
+  workspace_id: 950091
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950092 # fixture: SendingWindowDomWindowLate
+  workspace_id: 950092
+  channel: sms
+  monday_opens: 540
+  monday_closes: 720
+  tuesday_opens: 540
+  tuesday_closes: 720
+  wednesday_opens: 540
+  wednesday_closes: 720
+  thursday_opens: 540
+  thursday_closes: 720
+  friday_opens: 540
+  friday_closes: 720
+  saturday_opens: 540
+  saturday_closes: 720
+  sunday_opens: 540
+  sunday_closes: 720
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DmTexter: the SMS Sending window, open all day every day.
+- id: 955100 # fixture: SendingWindowDmTexter
+  workspace_id: 955100
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# InRazedAll: its sending windows rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  channel: 'sms'
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  workspace_id: 985000
+# JcWindow: the SMS Sending window, 9:00 to 17:00 every day (the others of the fixtures are open all day).
+- id: 928030 # fixture: SendingWindowJcWindow
+  workspace_id: 928030
+  channel: sms
+  monday_opens: 540
+  monday_closes: 1020
+  tuesday_opens: 540
+  tuesday_closes: 1020
+  wednesday_opens: 540
+  wednesday_closes: 1020
+  thursday_opens: 540
+  thursday_closes: 1020
+  friday_opens: 540
+  friday_closes: 1020
+  saturday_opens: 540
+  saturday_closes: 1020
+  sunday_opens: 540
+  sunday_closes: 1020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: the SMS Sending window, 8:00 to 20:00 every day.
+- id: 928040 # fixture: SendingWindowJcWindowAuto
+  workspace_id: 928040
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcSms: the SMS Sending window every Workspace starts with, open all day so no test of its texts is held by the hour it runs at.
+- id: 928020 # fixture: SendingWindowJcSmsSMS
+  workspace_id: 928020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# OrDated's SMS Sending window, open all day every day, as every Workspace's.
+- id: 939001 # fixture: SendingWindowOrDatedSMS
+  workspace_id: 938001
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939020
+  workspace_id: 938020
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939030
+  workspace_id: 938030
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939040
+  workspace_id: 938040
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939050
+  workspace_id: 938050
+  channel: sms
+  monday_opens: 480
+  monday_closes: 1200
+  tuesday_opens: 480
+  tuesday_closes: 1200
+  wednesday_opens: 480
+  wednesday_closes: 1200
+  thursday_opens: 480
+  thursday_closes: 1200
+  friday_opens: 480
+  friday_closes: 1200
+  saturday_opens: 480
+  saturday_closes: 1200
+  sunday_opens: 480
+  sunday_closes: 1200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939060
+  workspace_id: 938060
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939080
+  workspace_id: 938080
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 939200
+  workspace_id: 938200
+  channel: sms
+  monday_opens: 0
+  monday_closes: 1440
+  tuesday_opens: 0
+  tuesday_closes: 1440
+  wednesday_opens: 0
+  wednesday_closes: 1440
+  thursday_opens: 0
+  thursday_closes: 1440
+  friday_opens: 0
+  friday_closes: 1440
+  saturday_opens: 0
+  saturday_closes: 1440
+  sunday_opens: 0
+  sunday_closes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

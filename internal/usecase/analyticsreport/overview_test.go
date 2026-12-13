@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -124,12 +125,12 @@ func TestTheTotalsRowSumsTheCountsOfTheRows(t *testing.T) {
 	}, ov.Totals)
 }
 
-// Globex has email and Telegram Integrations and no SMS one (integrations.yml), and in the last 7
+// Quiet has email and Telegram Integrations and no SMS one (integrations.yml), and in the last 7
 // days sent one email and nothing on Telegram or SMS: Telegram has a row of zeros, SMS none.
 func TestAChannelWithAnIntegrationAndNothingSentHasARowOfZeros(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window7Days)
+	ov := overviewIn(t, env, fixtures.QuietID, analyticsreport.Window7Days)
 
 	order := rowChannels(ov)
 	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram}, order)
@@ -162,14 +163,13 @@ func TestAChannelThatSentOnlyInThePeriodBeforeKeepsItsRow(t *testing.T) {
 	}, ov.Totals)
 }
 
-// Fixtures (outbound_messages.yml): of Acme's emails, 11 Broadcast ones (2 clicked) and a
-// Transactional one went out three days ago. Each row has one point per Report day ending today, and each figure of its series sums
+// Fixtures (outbound_messages.yml): of Mailroom's emails, 5 Broadcast ones (1 clicked) went out three days ago. Each row has one point per Report day ending today, and each figure of its series sums
 // to the row's.
 func TestEachRowsSeriesIsOneZeroFilledPointPerDayEndingToday(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	email := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window7Days, now), channels.Email)
+	email := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window7Days, now), channels.Email)
 
 	dates := pointDates(email.Series)
 	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 7), dates)
@@ -178,8 +178,8 @@ func TestEachRowsSeriesIsOneZeroFilledPointPerDayEndingToday(t *testing.T) {
 	assert.Equal(t, email.Current.Sent, sent, "the series reconciles with the row")
 	assert.Equal(t, email.Current.Clicked, clicked, "the series reconciles with the row")
 	threeDaysAgo := email.Series[3]
-	assert.Equal(t, 12, threeDaysAgo.Sent)
-	assert.Equal(t, 2, threeDaysAgo.Clicked)
+	assert.Equal(t, 5, threeDaysAgo.Sent)
+	assert.Equal(t, 1, threeDaysAgo.Clicked)
 	assert.Equal(t, analyticsreport.ChannelPoint{Date: email.Series[0].Date}, email.Series[0], "an empty day is all zeros")
 }
 
@@ -187,8 +187,8 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	month := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window30Days, now), channels.Email)
-	quarter := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window90Days, now), channels.Email)
+	month := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window30Days, now), channels.Email)
+	quarter := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window90Days, now), channels.Email)
 
 	monthDates := pointDates(month.Series)
 	quarterDates := pointDates(quarter.Series)
@@ -196,43 +196,35 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 90), quarterDates)
 }
 
-// The snapshot of the Contacts is their number now, whatever they opted out of: Initech's Erin is
-// suppressed after a bounce, Initech's Rita refused everything, and Globex's Pat opted out of
-// Broadcasts.
+// The snapshot of the Contacts is their number now, whatever they opted out of: Tally's Bea is
+// suppressed after a bounce, its Una opted out of Broadcasts and its Ria refused everything.
 func TestContactsAreTheirTotal(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
-	globex := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window30Days)
+	tally := overviewIn(t, env, fixtures.TallyID, analyticsreport.Window30Days)
 
-	assert.Equal(t, analyticsreport.Contacts{Total: 3}, initech.Contacts)
-	assert.Equal(t, analyticsreport.Contacts{Total: 2}, globex.Contacts)
+	assert.Equal(t, analyticsreport.Contacts{Total: 4}, tally.Contacts)
 }
 
 // The snapshot counts the Automations, the active ones among them, and the runs still active or
-// completed: Duff has one active Automation of three, and Gotham's one Automation has a run in
+// completed: Quiet has one active Automation of three, and Gotham's one Automation has a run in
 // every state, of which one is active and three completed.
 func TestAutomationsSnapshot(t *testing.T) {
 	env := testhelper.Setup(t)
-	duff := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+	quiet := overviewIn(t, env, fixtures.QuietID, analyticsreport.Window30Days)
 	gotham := overviewIn(t, env, fixtures.GothamID, analyticsreport.Window30Days)
 
-	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, duff.Automations)
+	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, quiet.Automations)
 	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0, RunsActive: 1, RunsCompleted: 3}, gotham.Automations,
 		"a run that reached its goal, exited or failed is not counted")
 }
 
-// An archived Automation is out of the counts, active or not: of Duff's three (automations.yml:
-// AutomationDuffDraft, AutomationDuffActive, AutomationDuffInactive), the active one and the
-// inactive one are archived, and only the draft is left.
+// An archived Automation is out of the counts, active or not: InQuietArchived is Quiet with its active
+// and its inactive Automation archived, so only the draft is left.
 func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	duff := env.DB.Scoped(fixtures.DuffID)
-	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffActiveID, env.FixturesNow()))
-	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffInactiveID, env.FixturesNow()))
 
-	after := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+	after := overviewIn(t, env, fixtures.InQuietArchivedID, analyticsreport.Window30Days)
 
 	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0}, after.Automations)
 }
@@ -295,7 +287,9 @@ func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
 	inNewYork := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
 
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
+	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	require.NoError(t, err)
 	inUTC := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
 
 	assert.Equal(t, 1, inNewYork["2026-03-07"])

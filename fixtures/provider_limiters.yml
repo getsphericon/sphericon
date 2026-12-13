@@ -14,3 +14,18 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Holding: the provider limiters.
+- id: 947801 # fixture: ProviderLimiterHolding
+  integration_id: 947801
+  refilled_at: '{{now}}'
+  day_tokens: 0
+  workspace_id: 947800
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# InRazedAll: its provider limiters rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  refilled_at: '{{daysAgo 1}}'
+  integration_id: 985001
+  workspace_id: 985000

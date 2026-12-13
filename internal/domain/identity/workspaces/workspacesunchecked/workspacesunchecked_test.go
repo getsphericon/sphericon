@@ -16,27 +16,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// erasedAt is the moment the tombstone tests erase at.
-var erasedAt = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
-
-// unchecked runs the moves of env at erasedAt.
-func unchecked(env *testhelper.TestEnv) *workspacesunchecked.Module {
-	return workspacesunchecked.New(env.Bus, func() time.Time { return erasedAt })
+// unchecked runs the moves of env at the moment at.
+func unchecked(env *testhelper.TestEnv, at time.Time) *workspacesunchecked.Module {
+	return workspacesunchecked.New(env.Bus, func() time.Time { return at })
 }
 
-// deletedAgo puts Initech into deletion, deleted ago before erasedAt.
-func deletedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
+// deletedAgo is the moment ago after RazedSecond's deletion: the Workspace the fixtures hold deleted
+// 40 days before the load, which a test meets inside its window or past it by standing its clock there.
+func deletedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) time.Time {
 	t.Helper()
-	env.DeleteWorkspace(t, fixtures.InitechID, erasedAt.Add(-ago))
+	return env.AfterDeletion(t, fixtures.RazedSecondID, ago)
 }
 
-// tombstone runs TombstoneIn on Initech at erasedAt in a transaction of its own.
-func tombstone(t *testing.T, env *testhelper.TestEnv) (bool, error) {
+// tombstone runs TombstoneIn on the Workspace at the moment in a transaction of its own.
+func tombstone(t *testing.T, env *testhelper.TestEnv, workspaceID int64, at time.Time) (bool, error) {
 	t.Helper()
 	var erased bool
 	var err error
 	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		erased, err = unchecked(env).TombstoneIn(t.Context(), tx, fixtures.InitechID)
+		erased, err = unchecked(env, at).TombstoneIn(t.Context(), tx, workspaceID)
 		return nil
 	})
 	require.NoError(t, txErr)
@@ -47,35 +45,31 @@ func tombstone(t *testing.T, env *testhelper.TestEnv) (bool, error) {
 // it keeps its name, so its Owner can still restore it.
 func TestTombstoneInRefusesAWorkspaceInsideItsWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 24*time.Hour)
-	name := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Name
+	at := deletedAgo(t, env, 24*time.Hour)
+	name := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID).Name
 
-	erased, err := tombstone(t, env)
+	erased, err := tombstone(t, env, fixtures.RazedSecondID, at)
 
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 	require.ErrorContains(t, err, "inside its deletion window")
 	assert.False(t, erased)
-	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	got := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
 	assert.Nil(t, got.ErasedAt)
 	assert.Equal(t, name, got.Name)
 }
 
-// A Workspace restored before its erase reached the tombstone is no longer pending deletion: the
-// erase is finished with nothing written, not refused, and the Workspace keeps its name.
+// A Workspace restored before its erase reached the tombstone is no longer pending deletion, as
+// the live Fading is not: the erase is finished with nothing written, not refused, and the
+// Workspace keeps its name.
 func TestTombstoneInFinishesAWorkspaceRestoredFirstAsANoOp(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 24*time.Hour)
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		_, err := unchecked(env).RestoreIn(t.Context(), tx, fixtures.InitechID, events.CLIStaff())
-		return err
-	}))
-	before := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	before := env.DB.Workspace.GetX(t.Context(), fixtures.FadingID)
 
-	erased, err := tombstone(t, env)
+	erased, err := tombstone(t, env, fixtures.FadingID, env.FixturesNow())
 
 	require.NoError(t, err)
 	assert.False(t, erased)
-	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	got := env.DB.Workspace.GetX(t.Context(), fixtures.FadingID)
 	assert.Nil(t, got.ErasedAt)
 	assert.Equal(t, before.Name, got.Name)
 	assert.Equal(t, before.CollectKey, got.CollectKey)
@@ -85,41 +79,38 @@ func TestTombstoneInFinishesAWorkspaceRestoredFirstAsANoOp(t *testing.T) {
 // nothing that names the Workspace left on its row.
 func TestTombstoneInErasesAWorkspacePastItsWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 31*24*time.Hour)
+	at := deletedAgo(t, env, testhelper.DeletionWindow+24*time.Hour)
 
-	erased, err := tombstone(t, env)
+	erased, err := tombstone(t, env, fixtures.RazedSecondID, at)
 
 	require.NoError(t, err)
 	assert.True(t, erased)
-	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
-	assert.Equal(t, erasedAt, got.ErasedAt.UTC())
+	got := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
+	assert.Equal(t, at.UTC(), got.ErasedAt.UTC())
 	assert.Empty(t, got.Name)
 }
 
-// A second erase of a Workspace erased already finds nothing pending: it is a no-op, and the
-// tombstone keeps the moment it was first written.
+// A second erase of a Workspace erased already (InErased) finds nothing pending: it is a no-op, and
+// the tombstone keeps the moment it was first written.
 func TestTombstoneInFinishesAWorkspaceErasedAlreadyAsANoOp(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 31*24*time.Hour)
-	_, err := tombstone(t, env)
-	require.NoError(t, err)
-	first := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	first := env.DB.Workspace.GetX(t.Context(), fixtures.InErasedID)
 
-	erased, err := tombstone(t, env)
+	erased, err := tombstone(t, env, fixtures.InErasedID, env.FixturesNow())
 
 	require.NoError(t, err)
 	assert.False(t, erased)
-	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	got := env.DB.Workspace.GetX(t.Context(), fixtures.InErasedID)
 	assert.Equal(t, first.ErasedAt, got.ErasedAt)
 	assert.Equal(t, first.CollectKey, got.CollectKey, "no fresh collect key is drawn")
 }
 
-// restoreIn runs RestoreIn on Initech at erasedAt in a transaction of its own.
-func restoreIn(t *testing.T, env *testhelper.TestEnv) error {
+// restoreIn runs RestoreIn on the Workspace at the moment in a transaction of its own.
+func restoreIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, at time.Time) error {
 	t.Helper()
 	var err error
 	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		_, err = unchecked(env).RestoreIn(t.Context(), tx, fixtures.InitechID, events.CLIStaff())
+		_, err = unchecked(env, at).RestoreIn(t.Context(), tx, workspaceID, events.CLIStaff())
 		return nil
 	})
 	require.NoError(t, txErr)
@@ -130,55 +121,59 @@ func restoreIn(t *testing.T, env *testhelper.TestEnv) error {
 // stays deleted.
 func TestRestoreInNamesAWorkspacePastItsWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 31*24*time.Hour)
-	before := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	at := deletedAgo(t, env, testhelper.DeletionWindow+24*time.Hour)
+	before := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
 
-	err := restoreIn(t, env)
+	err := restoreIn(t, env, fixtures.RazedSecondID, at)
 
 	require.ErrorIs(t, err, workspaces.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	assert.Equal(t, before.DiscardedAt, env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).DiscardedAt)
+	assert.Equal(t, before.DiscardedAt, env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID).DiscardedAt)
 }
 
 // An erased Workspace can no longer be restored either: the erased state names the refusal of the
 // restore it has no move for, and the tombstone stays.
 func TestRestoreInNamesAnErasedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	deletedAgo(t, env, 31*24*time.Hour)
-	_, err := tombstone(t, env)
-	require.NoError(t, err)
 
-	err = restoreIn(t, env)
+	err := restoreIn(t, env, fixtures.InErasedID, env.FixturesNow())
 
 	require.ErrorIs(t, err, workspaces.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
-	assert.NotNil(t, env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).ErasedAt)
+	assert.NotNil(t, env.DB.Workspace.GetX(t.Context(), fixtures.InErasedID).ErasedAt)
 }
 
-// switchAcme switches Acme's confirmed opt-in to on in a transaction of its own, as the Owner.
-func switchAcme(t *testing.T, env *testhelper.TestEnv, on bool) workspacesunchecked.SwitchedConfirmedOptIn {
+// switchAcme switches Acme's confirmed opt-in to on in a transaction of its own, as the Owner, and runs
+// meanwhile in it before the switch writes, as another writer's commit does.
+func switchAcme(t *testing.T, env *testhelper.TestEnv, on bool, meanwhile func(*ent.Scoped)) workspacesunchecked.SwitchedConfirmedOptIn {
 	t.Helper()
 	var switched workspacesunchecked.SwitchedConfirmedOptIn
 	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID).As(ent.Actor{Kind: ent.ActorUser, ID: "owner"}, nil),
 		func(ts *ent.Scoped, _ events.Publisher) error {
+			meanwhile(ts)
 			var err error
-			switched, err = unchecked(env).SwitchConfirmedOptInIn(t.Context(), ts, workspacesunchecked.SwitchConfirmedOptInInput{On: on, Recorded: 3})
+			switched, err = unchecked(env, env.FixturesNow()).SwitchConfirmedOptInIn(t.Context(), ts, workspacesunchecked.SwitchConfirmedOptInInput{On: on, Recorded: 3})
 			return err
 		})
 	require.NoError(t, err)
 	return switched
 }
 
-// A setting changed while the Confirmations were recorded does not undo the switch (it is decided
-// on its revision before), and a second switch to the same state writes nothing and has no entry.
+// A setting changed while the Confirmations were recorded, in the switch's transaction before it
+// writes, does not undo the switch (it is decided on its revision before), and a second switch to
+// the same state writes nothing and has no entry.
 func TestSwitchingConfirmedOptInHoldsOverAnotherSettingAndOnlyOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetName("Acme renamed").ExecX(t.Context())
 
-	first := switchAcme(t, env, true)
-	second := switchAcme(t, env, true)
+	first := switchAcme(t, env, true, func(ts *ent.Scoped) {
+		// test writes: a setting changed in the switch's transaction before its write, the change the switch must not undo
+		_, err := events.Unaudited(ts).UpdateWorkspace().SetName("Acme renamed").Save(t.Context())
+		require.NoError(t, err)
+	})
+	second := switchAcme(t, env, true, func(*ent.Scoped) {})
 
 	assert.True(t, first.Workspace.RequireConfirmedOptIn)
+	assert.Equal(t, "Acme renamed", first.Workspace.Name, "the other writer's setting stays")
 	require.NotNil(t, first.Audit)
 	assert.Equal(t, 3, first.Audit.Diff["confirmations_recorded"])
 	assert.True(t, second.Workspace.RequireConfirmedOptIn)

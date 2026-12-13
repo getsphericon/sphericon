@@ -374,3 +374,257 @@
   workspace_id: 2232
   created_at: '2025-07-01 00:00:00'
   updated_at: '2025-07-01 00:00:00'
+# Tally: the Unsubscribes.
+- id: 970000
+  channel: email
+  destination: unsubscribed@tally.test
+  sending_source: broadcasts
+  contact_id: 970002
+  workspace_id: 970000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# Optin: the Unsubscribes.
+- id: 975050 # fixture: UnsubscribeOptinBroadcastOptOut
+  channel: email
+  destination: bcast@optin.test
+  sending_source: broadcasts
+  contact_id: 975054
+  workspace_id: 975050
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
+- id: 975051 # fixture: UnsubscribeOptinGone
+  channel: email
+  destination: gone@optin.test
+  sending_source: everything
+  contact_id: 975056
+  workspace_id: 975050
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
+# Reach: the Unsubscribes.
+- id: 904000
+  channel: email
+  destination: team.optedout@reach.example.com
+  sending_source: broadcasts
+  contact_id: 904003
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904001
+  channel: email
+  destination: left@reach.example.com
+  sending_source: everything
+  contact_id: 904004
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904002
+  channel: email
+  destination: left@reach.example.com
+  sending_source: broadcasts
+  contact_id: 904004
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dispatch and Muted: the Unsubscribes.
+- id: 903101 # fixture: UnsubscribeDispatchBob
+  channel: email
+  destination: bob@dispatch.example.com
+  sending_source: broadcasts
+  contact_id: 903112
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903102 # fixture: UnsubscribeDispatchDan
+  channel: email
+  destination: dan@dispatch.example.com
+  sending_source: broadcasts
+  contact_id: 903114
+  workspace_id: 903100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903201 # fixture: UnsubscribeMutedUna
+  channel: email
+  destination: una@muted.example.com
+  sending_source: broadcasts
+  contact_id: 903213
+  workspace_id: 903200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Overlap: Suppressed also opted out of Broadcasts.
+- id: 950010
+  channel: email
+  destination: suppressed@overlap.test
+  sending_source: broadcasts
+  contact_id: 950011
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hashed: HashedOptedOut's opt-out of everything is kept by the hash of its number alone; HashedKeyed's is kept under
+# its number and under its hash, and the hash holds an opt-out of Broadcasts as well.
+- id: 950020
+  channel: sms
+  # sha256 of +14155559501
+  destination: 9e84d929b6eb8564ff630a17d589e602ce7d0cb0f9960257dc3b991e2209f4cd
+  sending_source: everything
+  contact_id: 950020
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950021
+  channel: sms
+  destination: '+14155559504'
+  sending_source: everything
+  contact_id: 950023
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950022
+  channel: sms
+  # sha256 of +14155559504
+  destination: e73f456feffe960f2090b879521d7cd9383e39d1e56e63dbacb55fcf826f9ed2
+  sending_source: everything
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950023
+  channel: sms
+  destination: e73f456feffe960f2090b879521d7cd9383e39d1e56e63dbacb55fcf826f9ed2
+  sending_source: broadcasts
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chats: the chats that stopped Broadcasts.
+- id: 950030 # second chat of ChatsSuppressedStopped
+  channel: telegram
+  destination: '95004'
+  sending_source: broadcasts
+  via: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950031 # first chat of ChatsStoppedSuppressed
+  channel: telegram
+  destination: '95005'
+  sending_source: broadcasts
+  via: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950032 # first chat of ChatsStoppedFree
+  channel: telegram
+  destination: '95009'
+  sending_source: broadcasts
+  via: manual
+  workspace_id: 950012
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BrokenOptOut: an opt-out of kind broadcasts that names an Automation.
+- id: 950040
+  channel: email
+  destination: contact@brokenoptout.test
+  sending_source: broadcasts
+  automation_id: 950013
+  contact_id: 950040
+  workspace_id: 950013
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ContactJbMovedTexter's opt-out of everything on the number +14155559151 it no longer has, the stamp of its stop, and the Events of
+# the stop and of a START that came late on the number: the Erasure of the Contact hashes them (internal/jobs sms_erasure_test.go).
+- id: 915210 # fixture: UnsubscribeJbMovedFormerNumber
+  channel: sms
+  destination: '+14155559151'
+  sending_source: everything
+  via: keyword
+  contact_id: 915210
+  workspace_id: 928020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ContactErasableOptedOut's opt-out of the Broadcasts, which must outlive its Erasure with no Suppression beside it
+# (collect_identify_after_erasure_test.go).
+- id: 944300 # fixture: UnsubscribeErasableOptedOut
+  channel: email
+  destination: opted-out-erin@initech.test
+  sending_source: broadcasts
+  contact_id: 944300
+  workspace_id: 3
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# SxCursor: three Unsubscribes on addresses no Contact holds (consent_records_test.go).
+- id: 944101 # fixture: SxCursorUnsubscribeA
+  channel: email
+  destination: sxcursor-page-a@example.com
+  sending_source: everything
+  workspace_id: 944100
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 944102 # fixture: SxCursorUnsubscribeB
+  channel: email
+  destination: sxcursor-page-b@example.com
+  sending_source: everything
+  workspace_id: 944100
+  created_at: '{{daysAgo 19}}'
+  updated_at: '{{daysAgo 19}}'
+- id: 944103 # fixture: SxCursorUnsubscribeC
+  channel: email
+  destination: sxcursor-page-c@example.com
+  sending_source: everything
+  workspace_id: 944100
+  created_at: '{{daysAgo 18}}'
+  updated_at: '{{daysAgo 18}}'
+# Tally: TallyRefuser's opt-outs of everything, by email and by a STOP text (analyticsreport overview_test).
+- id: 987000
+  channel: email
+  destination: refuser@tally.test
+  sending_source: everything
+  via: one_click
+  contact_id: 987000
+  workspace_id: 970000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 987001
+  channel: sms
+  destination: '+14155550987'
+  sending_source: everything
+  via: keyword
+  contact_id: 987000
+  workspace_id: 970000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+# InRazedAll: its unsubscribes rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
+  channel: 'email'
+  destination: 'bob+inrazedall@example.com'
+  sending_source: 'broadcasts'
+  contact_id: 985003
+  workspace_id: 985000
+# JcSms: Bea's opt-out of every text.
+- id: 928020 # fixture: UnsubscribeJcSmsBea
+  channel: sms
+  destination: '+16175559822'
+  sending_source: everything
+  via: manual
+  contact_id: 928022
+  workspace_id: 928020
+  created_at: '2026-02-02 00:00:00'
+  updated_at: '2026-02-02 00:00:00'
+# SqConfirmer: the opt-out of everything of its Contact that left.
+- id: 974030 # fixture: UnsubscribeSqConfirmerLeft
+  channel: email
+  destination: left@sqconfirmer.test
+  sending_source: everything
+  contact_id: 974032
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Erased: ContactErasedExporter's opt-out of every text, which an Erasure keeps by the number's hash (sms_erasure_test.go).
+- id: 913800 # fixture: UnsubscribeErasedExporterSms
+  channel: sms
+  destination: '+14155559201'
+  sending_source: everything
+  via: manual
+  contact_id: 913800
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

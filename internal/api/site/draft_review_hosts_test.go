@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"strings"
 	"testing"
 	"uuid"
 
@@ -9,8 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automationversion"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -135,35 +132,13 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	require.NoError(t, err)
 }
 
-// storeWelcomeEmailBody stores html as the body of the email Step at i of the Welcome series'
-// draft. The review reads the stored body, so the test gives it the hosts it is about, as
-// writeBody does a Broadcast's.
-func storeWelcomeEmailBody(t *testing.T, env *testhelper.TestEnv, i int, html string) {
-	t.Helper()
-	ctx := t.Context()
-	draft, err := env.Unscoped.AutomationVersion.Query().
-		Where(automationversion.AutomationID(fixtures.AutomationWelcomeSeriesID)).
-		Order(ent.Desc(automationversion.FieldVersion)).
-		First(ctx)
-	require.NoError(t, err)
-	email := storedEmail(t, draft.Steps, i)
-	email.Body = html
-	draft.Steps.Steps[i].Payload = email
-	env.Unscoped.AutomationVersion.UpdateOne(draft).SetSteps(draft.Steps).ExecX(ctx)
-}
-
-// welcomeEmail is an email Step of the Welcome series, written in the editor.
-var welcomeEmail = siteapi.EmailStepInput{Subject: "Welcome", Doc: siteapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Welcome"))}
-
 // An email Step's link to a new host is listed as new in the Automation's draft review, beside a
-// known host, its image and a link whose host is a merge tag. Fixture: Acme knows acme.com.
+// known host, its image and a link whose host is a merge tag. Fixture: Acme knows acme.com, and
+// the Review hosts messages Automation holds the draft.
 func TestAnEmailStepsLinkToANewHostIsListedNew(t *testing.T) {
 	env := testhelper.Setup(t)
-	editWelcomeSteps(t, env, welcomeEmail)
-	storeWelcomeEmailBody(t, env, 0, `<p><a href="https://news.shopfront.io/">read</a><img src="https://acme.com/logo.png">`+
-		`<a href="https://{{ shop_host }}/offer">yours</a></p>`)
 
-	got := draftHosts(automationReview(t, env, int64(fixtures.AutomationWelcomeSeriesID)).Hosts)
+	got := draftHosts(automationReview(t, env, int64(fixtures.AutomationReviewMessagesID)).Hosts)
 
 	assert.Equal(t, []reviewedHost{
 		{Host: "acme.com", New: false, Uses: imageUse},
@@ -194,23 +169,10 @@ func TestTheSMSAndTelegramStepsOfADraftListTheirHosts(t *testing.T) {
 	}, got)
 }
 
-// welcomeDraftReaching makes the Welcome series' draft link to news.shopfront.io in an email and
-// call api.shopfront.io in an HTTP step.
-func welcomeDraftReaching(t *testing.T, env *testhelper.TestEnv) {
+// knownToABroadcast is which of the hosts a Broadcast's review marks new: the Known hosts of the
+// Workspace, read through a send that is no Publish. The Broadcast's body links to each host.
+func knownToABroadcast(t *testing.T, env *testhelper.TestEnv, id int64) []string {
 	t.Helper()
-	editWelcomeSteps(t, env,
-		welcomeEmail,
-		siteapi.HttpStepInput{Name: "crm", Body: `{}`, URL: siteapi.NewOptString("https://api.shopfront.io/v1/contacts?key=s3cret")})
-	storeWelcomeEmailBody(t, env, 0, `<p><a href="https://news.shopfront.io/">read</a></p>`)
-}
-
-// knownToABroadcast is which of hosts a Broadcast's review marks new once its body links to each:
-// the Known hosts of the Workspace, read through a send that is no Publish.
-func knownToABroadcast(t *testing.T, env *testhelper.TestEnv, hosts ...string) []string {
-	t.Helper()
-	id := int64(fixtures.BroadcastDraftID)
-	links := lo.Map(hosts, func(h string, _ int) string { return `<a href="https://` + h + `/">x</a>` })
-	writeBody(t, env, id, "<p>"+strings.Join(links, "")+"</p>")
 	return newHosts(reviewOf(t, env, id))
 }
 
@@ -219,15 +181,14 @@ func knownToABroadcast(t *testing.T, env *testhelper.TestEnv, hosts ...string) [
 func TestPublishInTheAppMakesTheDraftsHostsKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	id := int64(fixtures.AutomationWelcomeSeriesID)
-	welcomeDraftReaching(t, env)
+	id := int64(fixtures.AutomationReviewPublishingID)
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsPublish(ctx,
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id))},
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
-	known := knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io")
+	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
 	assert.Empty(t, known)
 }
 
@@ -247,7 +208,7 @@ func TestPublishConfirmsOnlyTheHostsTheReviewListed(t *testing.T) {
 		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
-	known := knownToABroadcast(t, env, "hooks.slack.com", "api.shopfront.io")
+	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewSlackApiID))
 	assert.Equal(t, []string{"hooks.slack.com"}, known)
 }
 
@@ -273,14 +234,13 @@ func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			id := int64(fixtures.AutomationWelcomeSeriesID)
-			welcomeDraftReaching(t, env)
+			id := int64(fixtures.AutomationReviewPublishingID)
 
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).AutomationsPublish(ctx,
 				externalapi.AutomationsPublishParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 			require.NoError(t, err)
 
-			known := knownToABroadcast(t, env, "news.shopfront.io", "api.shopfront.io")
+			known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewNewsApiID))
 			assert.Equal(t, []string{"api.shopfront.io", "news.shopfront.io"}, known)
 		})
 	}
@@ -300,6 +260,6 @@ func TestPublishOfARuleInTheAppMakesItsHTTPHostKnown(t *testing.T) {
 		siteapi.SiteRulesPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
 	require.NoError(t, err)
 
-	known := knownToABroadcast(t, env, "crm.shopfront.io", "shop.shopfront.io")
+	known := knownToABroadcast(t, env, int64(fixtures.BroadcastReviewCrmShopID))
 	assert.Equal(t, []string{"shop.shopfront.io"}, known)
 }

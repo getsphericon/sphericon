@@ -31,3 +31,24 @@
   erased_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Frozen: the Erasures.
+- id: 902000 # fixture: FrozenErasure
+  workspace_id: 902000
+  erasure_key: fixture-frozen-erasure
+  subject_id: user-frozen-gone
+  visitors: '[]'
+  email_hash_encrypted: '{{ encrypt "5555555555555555555555555555555555555555555555555555555555555555" }}'
+  erased_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# InRazedAll: its erasures rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 500}}'
+  updated_at: '{{daysAgo 500}}'
+  erasure_key: 'fixture-acme-old-erasure'
+  contact_id: 7001
+  subject_id: 'user-old-7001'
+  email_hash_encrypted: 'AZnMUwZe+n1kyqSvPXrki1C3MQK96loPU7ypoIHr9c9htHpBVFVysSe9utKmPSvewADccdDdpb0Wyx1T7AtY+GPP37xIt+oICOhEDm3R2x02kdh0u7IZZNQdyuaIXj6YAQ=='
+  erased_at: '{{daysAgo 500}}'
+  workspace_id: 985000
+  visitors: '[{"namespace":"tracker","visitorId":"vis-old-7001"}]'

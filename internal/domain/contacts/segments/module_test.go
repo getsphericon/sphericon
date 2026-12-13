@@ -31,6 +31,7 @@ func TestCreateRejectsInvalidDefinition(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
 
+	// test writes: the refused Create is the operation under test
 	_, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Bad", Condition: new(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
@@ -47,6 +48,7 @@ func TestCreateRefusesAWindowOfNoDays(t *testing.T) {
 	def := `{"kind":"group","combinator":"and","entries":[` +
 		`{"kind":"event","action":"signup","operator":"atLeast","times":1,"withinDays":0}]}`
 
+	// test writes: the refused Create is the operation under test
 	_, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "No days", Condition: new(testhelper.SegmentCondition(t, def))})
 
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
@@ -59,14 +61,17 @@ func TestCreateAcceptsValidAndEmptyDefinition(t *testing.T) {
 	ctx := t.Context()
 
 	def := `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`
+	// test writes: Create is the operation under test
 	s, err := save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Good", Condition: new(testhelper.SegmentCondition(t, def))})
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, s.WorkspaceID)
 	saved := testhelper.Document(t, s.Condition)
 	assert.JSONEq(t, def, saved)
 
+	// test writes: Create is the operation under test
 	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Empty", Condition: &conditiontree.Segment{Group: conditiontree.Empty()}})
 	require.NoError(t, err)
+	// test writes: Create is the operation under test
 	_, err = save.Create(ctx, env.DB.Scoped(fixtures.AcmeID), segments.CreateInput{Name: "Nil"})
 	require.NoError(t, err)
 }
@@ -105,23 +110,23 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
 
-	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
+	ws := env.DB.Scoped(fixtures.DuffID)
+	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentDuffEndsSoonID)
 	require.NoError(t, err)
-	pred, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), stored.Condition)
+	pred, err := condition.New(time.Now).Compile(ctx, ws, stored.Condition)
 	require.NoError(t, err)
-	matched, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), pred).IDs(ctx)
+	matched, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.DuffID), pred).IDs(ctx)
 	require.NoError(t, err)
-	require.Contains(t, matched, int64(fixtures.ContactLiamID), "fixture segment should match someone")
+	require.Equal(t, []int64{fixtures.ContactDuffDatedID}, matched, "the fixtures give Duff's Segment one Contact")
 
-	// The fixtures put 13 Contacts of Acme on the pro plan.
-	preview, err := m.Preview(ctx, env.DB.Scoped(fixtures.AcmeID), segments.PreviewInput{Condition: &stored.Condition})
+	preview, err := m.Preview(ctx, ws, segments.PreviewInput{Condition: &stored.Condition})
 	require.NoError(t, err)
-	assert.Equal(t, 13, preview.Count)
+	assert.Equal(t, 1, preview.Count)
 	assert.Nil(t, preview.Recipients, "no Channel was asked for")
 
-	count, err := m.Count(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID)
+	count, err := m.Count(ctx, ws, fixtures.SegmentDuffEndsSoonID)
 	require.NoError(t, err)
-	assert.Equal(t, 13, count.Count)
+	assert.Equal(t, 1, count.Count)
 }
 
 // A Segment that counts opens leaves out a Contact whose address refused tracking, and its

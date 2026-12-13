@@ -4576,7 +4576,7 @@
   updated_at: '{{hoursAgo 120}}'
 
 # Bob's parked recipient (5711) on the archived Broadcast holds a pending message whose claim is a
-# day old: no live attempt. Delivery tests move the claim to now when they need a live one.
+# day old: no live attempt.
 - id: 5711 # fixture: OutboundMessageParkedClaim
   kind: broadcast
   idempotency_key: 'broadcast:5711'
@@ -6236,3 +6236,967 @@
   workspace_id: 20
   created_at: '{{hoursAgo 24}}'
   updated_at: '{{hoursAgo 24}}'
+# Mailroom (workspace 970001): the emails its report counts. Three days ago five Broadcast ones: B1 opened and clicked, B2 opened,
+# B3 untouched, B4 bounced, B5 marked as spam. An Automation one 20 hours ago and two Transactional ones two days ago, untouched.
+# Sixteen days ago three Broadcast ones (opened and clicked, opened, untouched) and sixty days ago two (opened, untouched).
+# Quiet (workspace 970002): one tracked Broadcast email, untouched, three days ago.
+- id: 970010
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970010'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970001
+  opened_at: '{{daysAgo 2}}'
+  clicked_at: '{{daysAgo 2}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970011
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970011'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970001
+  opened_at: '{{daysAgo 2}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970012
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970012'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970001
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970013
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970013'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970001
+  bounced_at: '{{daysAgo 3}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970014
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970014'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970001
+  complained_at: '{{daysAgo 2}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 970015 # fixture: OutboundMessageMailroomAutomation
+  kind: automation
+  idempotency_key: 'automation:tw-counts1-970015'
+  automation_id: 970001
+  automation_version_id: 970001
+  automation_version_number: 1
+  automation_step_id: '1d3c14bd-1c77-507c-abb1-c48326af4a01'
+  channel: email
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{hoursAgo 20}}'
+  claimed_at: '{{hoursAgo 20}}'
+  workspace_id: 970001
+  created_at: '{{hoursAgo 20}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 970016 # fixture: OutboundMessageMailroomWelcome
+  kind: transactional
+  idempotency_key: 'transactional:tw-counts1-970016'
+  channel: email
+  destination: txn970016@mailroom.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 970017
+  kind: transactional
+  idempotency_key: 'transactional:tw-counts1-970017'
+  channel: email
+  destination: txn970017@mailroom.test
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 970018
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970018'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 16}}'
+  claimed_at: '{{daysAgo 16}}'
+  broadcast_id: 970001
+  opened_at: '{{daysAgo 15}}'
+  clicked_at: '{{daysAgo 15}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 16}}'
+  updated_at: '{{daysAgo 16}}'
+- id: 970019
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970019'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 16}}'
+  claimed_at: '{{daysAgo 16}}'
+  broadcast_id: 970001
+  opened_at: '{{daysAgo 15}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 16}}'
+  updated_at: '{{daysAgo 16}}'
+- id: 970020
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970020'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 16}}'
+  claimed_at: '{{daysAgo 16}}'
+  broadcast_id: 970001
+  workspace_id: 970001
+  created_at: '{{daysAgo 16}}'
+  updated_at: '{{daysAgo 16}}'
+- id: 970021
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970021'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 60}}'
+  claimed_at: '{{daysAgo 60}}'
+  broadcast_id: 970001
+  opened_at: '{{daysAgo 59}}'
+  workspace_id: 970001
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 970022
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970022'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 60}}'
+  claimed_at: '{{daysAgo 60}}'
+  broadcast_id: 970001
+  workspace_id: 970001
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 970023
+  kind: broadcast
+  idempotency_key: 'broadcast:tw-counts1-970023'
+  channel: email
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 970002
+  workspace_id: 970002
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Quota: two sends inside the last 24 hours through the default Integration, a third older than that, and one
+# through the SES one.
+- id: 975000 # fixture: OutboundMessageQuotaSmtpRecent
+  kind: transactional
+  idempotency_key: 'transactional:quota-975000'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader975000@quota.test
+  integration_id: 975000
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 975000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 975001 # fixture: OutboundMessageQuotaSmtpEarlier
+  kind: transactional
+  idempotency_key: 'transactional:quota-975001'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader975001@quota.test
+  integration_id: 975000
+  sent_at: '{{hoursAgo 20}}'
+  claimed_at: '{{hoursAgo 20}}'
+  workspace_id: 975000
+  created_at: '{{hoursAgo 20}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 975002 # fixture: OutboundMessageQuotaSmtpOld
+  kind: transactional
+  idempotency_key: 'transactional:quota-975002'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader975002@quota.test
+  integration_id: 975000
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  workspace_id: 975000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 975003 # fixture: OutboundMessageQuotaSesRecent
+  kind: transactional
+  idempotency_key: 'transactional:quota-975003'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader975003@quota.test
+  integration_id: 975001
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  workspace_id: 975000
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# Frozen and Razed: the outbound messages.
+- id: 902000 # fixture: OutboundMessageFrozenSent
+  kind: transactional
+  idempotency_key: 'transactional:frozen-902000'
+  channel: email
+  destination: contact@frozen.example.com
+  contact_id: 902000
+  delivery_state: sent
+  tracked: false
+  sending_domain: mail.frozen.test
+  sent_at: '{{daysAgo 5}}'
+  claimed_at: '{{daysAgo 5}}'
+  workspace_id: 902000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 902200 # fixture: OutboundMessageRazedBroadcast
+  kind: broadcast
+  idempotency_key: 'broadcast:902200'
+  channel: email
+  subject: Razed launch news
+  destination: erasable@razed.example.com
+  contact_id: 902201
+  broadcast_id: 902201
+  broadcast_recipient_id: 902200
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.razed.test
+  sent_at: '{{daysAgo 43}}'
+  claimed_at: '{{daysAgo 43}}'
+  workspace_id: 902200
+  created_at: '{{daysAgo 43}}'
+  updated_at: '{{daysAgo 43}}'
+# Dispatch, Patient and Inflight: the outbound messages.
+- id: 903123
+  kind: broadcast
+  idempotency_key: 'broadcast:903123'
+  channel: email
+  destination: bob@dispatch.example.com
+  delivery_state: pending
+  broadcast_id: 903103
+  broadcast_recipient_id: 903123
+  contact_id: 903112
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903126
+  kind: broadcast
+  idempotency_key: 'broadcast:903126'
+  channel: email
+  destination: bob@dispatch.example.com
+  delivery_state: pending
+  broadcast_id: 903105
+  broadcast_recipient_id: 903126
+  contact_id: 903112
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903130
+  kind: broadcast
+  idempotency_key: 'broadcast:903130'
+  channel: email
+  destination: bob@dispatch.example.com
+  delivery_state: pending
+  broadcast_id: 903107
+  broadcast_recipient_id: 903130
+  contact_id: 903112
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903132
+  kind: broadcast
+  idempotency_key: 'broadcast:903132'
+  channel: email
+  destination: bob@dispatch.example.com
+  delivery_state: sent
+  broadcast_id: 903108
+  broadcast_recipient_id: 903132
+  contact_id: 903112
+  claimed_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903401 # fixture: OutboundMessagePatientSkipped
+  kind: broadcast
+  idempotency_key: 'patient:skipped-frequency-cap'
+  channel: email
+  destination: contact@patient.example.com
+  contact_id: 903400
+  delivery_state: skipped
+  skipped_reason: frequency_cap
+  broadcast_id: 903401
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 903400
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 903300 # fixture: OutboundMessageInflightClaim
+  kind: transactional
+  idempotency_key: 'transactional:fixture-inflight'
+  channel: email
+  destination: inflight@example.com
+  delivery_state: pending
+  claimed_at: '{{now}}'
+  workspace_id: 903300
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# Bygone: a sent message whose links were built on an origin the Instance has since left. The doctor does
+# not read the mail of a deleted Workspace (internal/doctor TestADeletedWorkspaceIsLeftOutOfTheWorkspaceChecks).
+- id: 960000 # fixture: OutboundMessageBygoneMovedOrigin
+  kind: transactional
+  idempotency_key: 'transactional:bygone-moved-origin'
+  channel: email
+  destination: moved@bygone.test
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.bygone.test
+  app_origin: 'https://old.bygone.test'
+  sent_at: '{{daysAgo 6}}'
+  claimed_at: '{{daysAgo 6}}'
+  workspace_id: 960000
+  created_at: '{{daysAgo 6}}'
+  updated_at: '{{daysAgo 6}}'
+# Strained's two sends of the last 24 hours, through its default Integration (a Send cap of 1 and a Provider limit of 1 a day).
+- id: 980050
+  kind: transactional
+  idempotency_key: 'transactional:strained-980050'
+  channel: email
+  subject: Strained
+  destination: reader980050@strained.example.com
+  delivery_state: sent
+  integration_id: 980050
+  sending_domain: mail.strained.test
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 980050
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 980051
+  kind: transactional
+  idempotency_key: 'transactional:strained-980051'
+  channel: email
+  subject: Strained
+  destination: reader980051@strained.example.com
+  delivery_state: sent
+  integration_id: 980050
+  sending_domain: mail.strained.test
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 980050
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Telegram messages of the archived Broadcast that Acme's contacts received, old enough to fall outside every
+# window of Provider usage and the reports: the stop tests of internal/jobs press the button of one, or follow
+# the unsubscribe link of one (TestATelegramLinkOptOutNamesTheBotOfItsMessage, TestTelegramButtonRollback...).
+# Liam's, received through Acme's first bot in the chat of Liam's own Binding (message 77 there).
+- id: 910001 # fixture: OutboundMessageTelegramLiamStop
+  kind: broadcast
+  idempotency_key: 'broadcast:fixture-telegram-liam-stop'
+  channel: telegram
+  destination: '70001'
+  contact_id: 100
+  sending_source: broadcasts
+  delivery_state: sent
+  broadcast_id: 107
+  integration_id: 9
+  provider_message_id: '77'
+  sent_at: '{{daysAgo 40}}'
+  claimed_at: '{{daysAgo 40}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Liam's, received through Acme's first bot in the chat Emma's Visitor Binding has too (message 78 there): the
+# message names Liam, and the Visitor's Binding reaches no Contact (ADR 0171).
+- id: 910002 # fixture: OutboundMessageTelegramLiamInEmmasChat
+  kind: broadcast
+  idempotency_key: 'broadcast:fixture-telegram-liam-emma-chat'
+  channel: telegram
+  destination: '70002'
+  contact_id: 100
+  sending_source: broadcasts
+  delivery_state: sent
+  broadcast_id: 107
+  integration_id: 9
+  provider_message_id: '78'
+  sent_at: '{{daysAgo 40}}'
+  claimed_at: '{{daysAgo 40}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Initech: a transactional message that never had a Contact, to erin's address: TestAnonymousObservationsSurviveErasureInEitherHandlingOrder (internal/jobs).
+- id: 910003 # fixture: OutboundMessageErasableAnonymous
+  kind: transactional
+  idempotency_key: 'transactional:txn-erasable-910003'
+  channel: email
+  destination: erin@initech.test
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.initech.test
+  sent_at: '2026-01-02 00:00:00'
+  claimed_at: '2026-01-02 00:00:00'
+  workspace_id: 3
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# Limits (workspace 950041): one message each Integration sent an hour ago.
+- id: 950041
+  kind: transactional
+  idempotency_key: 'transactional:limits-roomy-950041'
+  channel: email
+  destination: someone@limits.test
+  delivery_state: sent
+  tracked: false
+  sending_domain: limits.test
+  provider_message_id: '<fixture-950041@limits.test>'
+  integration_id: 950041
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 950041
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 950042
+  kind: transactional
+  idempotency_key: 'transactional:limits-spent-950042'
+  channel: email
+  destination: someone.else@limits.test
+  delivery_state: sent
+  tracked: false
+  sending_domain: limits.test
+  provider_message_id: '<fixture-950042@limits.test>'
+  integration_id: 950042
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 950041
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Throttled, Allowance, Mailed and Spent: the outbound messages.
+- id: 946222
+  kind: broadcast
+  idempotency_key: 'broadcast:946222'
+  channel: email
+  destination: bob@throttled.example.com
+  delivery_state: sent
+  broadcast_id: 946201
+  broadcast_recipient_id: 946222
+  contact_id: 946212
+  claimed_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  workspace_id: 946200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 946232
+  kind: broadcast
+  idempotency_key: 'broadcast:946232'
+  channel: email
+  destination: bob@throttled.example.com
+  delivery_state: sent
+  broadcast_id: 946202
+  broadcast_recipient_id: 946232
+  contact_id: 946212
+  claimed_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  workspace_id: 946200
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 946411
+  kind: transactional
+  idempotency_key: 'transactional:allowance-946411'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader946411@allowance.test
+  integration_id: 946401
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 946400
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 946412
+  kind: transactional
+  idempotency_key: 'transactional:allowance-946412'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader946412@allowance.test
+  integration_id: 946401
+  sent_at: '{{hoursAgo 20}}'
+  claimed_at: '{{hoursAgo 20}}'
+  workspace_id: 946400
+  created_at: '{{hoursAgo 20}}'
+  updated_at: '{{hoursAgo 20}}'
+- id: 946413
+  kind: transactional
+  idempotency_key: 'transactional:allowance-946413'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader946413@allowance.test
+  integration_id: 946401
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  workspace_id: 946400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 946414
+  kind: transactional
+  idempotency_key: 'transactional:allowance-946414'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader946414@allowance.test
+  integration_id: 946402
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  workspace_id: 946400
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 947001 # fixture: OutboundMessageMailedDelivered
+  kind: transactional
+  idempotency_key: 'transactional:mailed-947001'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader947001@mailed.test
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  delivered_at: '{{hoursAgo 1}}'
+  workspace_id: 947000
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 947002 # fixture: OutboundMessageMailedBounced
+  kind: transactional
+  idempotency_key: 'transactional:mailed-947002'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader947002@mailed.test
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  delivered_at: '{{hoursAgo 1}}'
+  bounced_at: '{{hoursAgo 1}}'
+  workspace_id: 947000
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 947601
+  kind: transactional
+  idempotency_key: 'transactional:spent-947601'
+  channel: email
+  delivery_state: sent
+  tracked: false
+  destination: reader@spent.test
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  workspace_id: 947600
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+# A copy of OutboundMessageSesAlice sent through IntegrationAcmeSesLive, for the hook test that test-sends through that Integration and posts its SES notices to its key.
+- id: 947610 # fixture: OutboundMessageSesAliceLive
+  kind: transactional
+  idempotency_key: 'transactional:ses-alice-live-947610'
+  channel: email
+  contact_id: 1
+  template_id: 1
+  delivery_state: sent
+  tracked: true
+  sending_domain: codebasics.dev
+  integration_id: 946601
+  destination: alice@example.com
+  provider_message_id: 'ses-msg-alice-1'
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# DomTelegram: the Broadcast message to Tia's first chat that took its place under the cap of one a day (FrequencyCountDomTelegramTiaChat); frequencycap_test.go.
+- id: 955000 # fixture: OutboundMessageDomTelegramTiaChat
+  kind: broadcast
+  idempotency_key: 'broadcast:domtelegram-955000'
+  broadcast_id: 950110
+  channel: telegram
+  destination: '77401'
+  contact_id: 950130
+  sending_source: broadcasts
+  delivery_state: sent
+  tracked: false
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 950093
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# InRazedAll: its outbound messages rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+  kind: 'transactional'
+  idempotency_key: 'transactional:txn-welcome-100'
+  channel: 'email'
+  destination: 'liam.python+inrazedall@codebasics.dev'
+  sending_domain: 'codebasics.dev'
+  provider_message_id: '<fixture-100+inrazedall@codebasics.dev>'
+  delivery_state: 'sent'
+  window_zones: 'unjudged'
+  claimed_at: '{{daysAgo 2}}'
+  sent_at: '{{daysAgo 2}}'
+  captured: false
+  tracked: true
+  subject: 'Welcome to Hexlet'
+  contact_id: 985000
+  template_id: 985000
+  workspace_id: 985000
+- id: 985001
+  created_at: '{{hoursAgo 30}}'
+  updated_at: '{{hoursAgo 30}}'
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:fixture-usage-109'
+  channel: 'email'
+  destination: 'usage.old+inrazedall@codebasics.dev'
+  delivery_state: 'sent'
+  window_zones: 'unjudged'
+  claimed_at: '{{hoursAgo 30}}'
+  sent_at: '{{hoursAgo 30}}'
+  captured: false
+  tracked: true
+  broadcast_id: 985002
+  integration_id: 985000
+  workspace_id: 985000
+# InQuietArchived: its outbound messages rows (copies of Quiet's, see its Workspace row).
+- id: 988100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  kind: 'broadcast'
+  idempotency_key: 'broadcast:tw-counts1-970023'
+  channel: 'email'
+  sending_source: 'broadcasts'
+  delivery_state: 'sent'
+  window_zones: 'unjudged'
+  claimed_at: '{{daysAgo 3}}'
+  sent_at: '{{daysAgo 3}}'
+  captured: false
+  tracked: true
+  broadcast_id: 988100
+  workspace_id: 988100
+# JcCap: the three Broadcast texts to Tess three hours ago, each of which took a place of the cap.
+- id: 928230 # fixture: OutboundMessageJcCapTess1
+  kind: broadcast
+  broadcast_id: 928230
+  idempotency_key: 'jccap:earlier:1'
+  channel: sms
+  destination: '+14155550930'
+  contact_id: 928230
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000928230'
+  sent_at: '{{hoursAgo 3}}'
+  claimed_at: '{{hoursAgo 3}}'
+  integration_id: 928230
+  workspace_id: 928230
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 928231 # fixture: OutboundMessageJcCapTess2
+  kind: broadcast
+  broadcast_id: 928230
+  idempotency_key: 'jccap:earlier:2'
+  channel: sms
+  destination: '+14155550930'
+  contact_id: 928230
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000928231'
+  sent_at: '{{hoursAgo 3}}'
+  claimed_at: '{{hoursAgo 3}}'
+  integration_id: 928230
+  workspace_id: 928230
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+- id: 928232 # fixture: OutboundMessageJcCapTess3
+  kind: broadcast
+  broadcast_id: 928230
+  idempotency_key: 'jccap:earlier:3'
+  channel: sms
+  destination: '+14155550930'
+  contact_id: 928230
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000928232'
+  sent_at: '{{hoursAgo 3}}'
+  claimed_at: '{{hoursAgo 3}}'
+  integration_id: 928230
+  workspace_id: 928230
+  created_at: '{{hoursAgo 3}}'
+  updated_at: '{{hoursAgo 3}}'
+# OrScenarios: a message of Ada's an open of which the Waits for event tests hand over as a machine open.
+- id: 938210 # fixture: OutboundMessageOrScenariosAda
+  kind: transactional
+  idempotency_key: 'transactional:orscenarios-938210'
+  channel: email
+  destination: ada@orscenarios.example.com
+  contact_id: 938210
+  delivery_state: sent
+  tracked: true
+  sending_domain: codebasics.dev
+  provider_message_id: '<fixture-938210@codebasics.dev>'
+  sent_at: '2026-01-01 00:00:00'
+  claimed_at: '2026-01-01 00:00:00'
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# DomWindow820: the three texts Ada Boston was sent earlier, which the cap of three a day counts (sendingwindow_test.go: a text at 22:00 is read against the window, not the cap).
+- id: 964000 # fixture: OutboundMessageDomWindow820Earlier1
+  kind: broadcast
+  broadcast_id: 950101
+  idempotency_key: 'domwindow820:earlier:1'
+  channel: sms
+  destination: '+16175559111'
+  contact_id: 950111
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000964000'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  integration_id: 950101
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 964001 # fixture: OutboundMessageDomWindow820Earlier2
+  kind: broadcast
+  broadcast_id: 950101
+  idempotency_key: 'domwindow820:earlier:2'
+  channel: sms
+  destination: '+16175559111'
+  contact_id: 950111
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000964001'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  integration_id: 950101
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 964002 # fixture: OutboundMessageDomWindow820Earlier3
+  kind: broadcast
+  broadcast_id: 950101
+  idempotency_key: 'domwindow820:earlier:3'
+  channel: sms
+  destination: '+16175559111'
+  contact_id: 950111
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000964002'
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  integration_id: 950101
+  workspace_id: 950091
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# DomWindow820: a text a Broadcast claimed and the provider has not accepted yet, which a final delivery report
+# lands on in no state (outboundmessages delivery_test).
+- id: 964003 # fixture: OutboundMessageDomWindow820Pending
+  kind: broadcast
+  broadcast_id: 950101
+  idempotency_key: 'domwindow820:pending'
+  channel: sms
+  destination: '+16175559111'
+  contact_id: 950111
+  sending_source: broadcasts
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  integration_id: 950101
+  workspace_id: 950091
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# JcWindow: the three Greeting texts to Bea, sent at the moment the fixtures load; each took a place of the SMS Frequency cap (TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens).
+- id: 919500 # fixture: OutboundMessageJcWindowBea1
+  kind: broadcast
+  broadcast_id: 928031
+  idempotency_key: 'jcwindow:earlier:1'
+  channel: sms
+  destination: '+16175559831'
+  contact_id: 928031
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000919500'
+  sent_at: '{{hoursAgo 0}}'
+  claimed_at: '{{hoursAgo 0}}'
+  integration_id: 928030
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+- id: 919501 # fixture: OutboundMessageJcWindowBea2
+  kind: broadcast
+  broadcast_id: 928031
+  idempotency_key: 'jcwindow:earlier:2'
+  channel: sms
+  destination: '+16175559831'
+  contact_id: 928031
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000919501'
+  sent_at: '{{hoursAgo 0}}'
+  claimed_at: '{{hoursAgo 0}}'
+  integration_id: 928030
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+- id: 919502 # fixture: OutboundMessageJcWindowBea3
+  kind: broadcast
+  broadcast_id: 928031
+  idempotency_key: 'jcwindow:earlier:3'
+  channel: sms
+  destination: '+16175559831'
+  contact_id: 928031
+  sending_source: broadcasts
+  delivery_state: sent
+  window_zones: one_zone
+  tracked: true
+  provider_message_id: 'SM00000000000000000000000000919502'
+  sent_at: '{{hoursAgo 0}}'
+  claimed_at: '{{hoursAgo 0}}'
+  integration_id: 928030
+  workspace_id: 928030
+  created_at: '{{hoursAgo 0}}'
+  updated_at: '{{hoursAgo 0}}'
+# Ceiling: Alice's message of BroadcastCeilingAC, skipped by Send-eligibility because she is suppressed. Holding: Ethan's message of the Hold demo, skipped for the same reason.
+- id: 974100 # fixture: OutboundMessageCeilingAliceSkipped
+  kind: broadcast
+  idempotency_key: 'broadcast:946121'
+  channel: email
+  destination: alice@capped.example.com
+  contact_id: 946111
+  sending_source: broadcasts
+  delivery_state: skipped
+  skipped_reason: suppressed
+  claimed_at: '{{hoursAgo 1}}'
+  broadcast_id: 946101
+  broadcast_recipient_id: 946121
+  workspace_id: 946100
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 974110 # fixture: OutboundMessageHoldingEthanSkipped
+  kind: automation
+  idempotency_key: 'automation:974110:1c7f087b-436d-5b5a-b11e-da4433bba846'
+  channel: email
+  destination: ethan@holding.test
+  contact_id: 947801
+  sending_source: automations
+  delivery_state: skipped
+  skipped_reason: suppressed
+  claimed_at: '{{hoursAgo 1}}'
+  automation_id: 947801
+  automation_run_id: 974110
+  automation_version_id: 947801
+  automation_version_number: 1
+  automation_step_id: '1c7f087b-436d-5b5a-b11e-da4433bba846'
+  workspace_id: 947800
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# JlWithdrawal: the welcome email of AutomationRunJlWithdrawalAlice, sent to the address Alice has left and clicked.
+- id: 922010 # fixture: OutboundMessageJlWithdrawalWelcome
+  kind: automation
+  idempotency_key: 'automation:922010:cae10187-ea9c-440b-9281-ef57f3fc69ba'
+  channel: email
+  subject: Welcome
+  destination: alice@jlwithdrawal.example.com
+  contact_id: 922010
+  automation_id: 922010
+  automation_run_id: 922010
+  automation_version_id: 922010
+  automation_version_number: 1
+  automation_step_id: 'cae10187-ea9c-440b-9281-ef57f3fc69ba'
+  delivery_state: sent
+  tracked: true
+  sending_domain: codebasics.dev
+  sent_at: '{{hoursAgo 2}}'
+  claimed_at: '{{hoursAgo 2}}'
+  clicked_at: '{{hoursAgo 1}}'
+  workspace_id: 922010
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 1}}'
+# JlTgBob: Bob's message of its archived Broadcast through bot A (message 79 there), old enough to fall outside every window; the stop tests of internal/jobs press the
+# button of it or follow the unsubscribe link of it.
+- id: 922101 # fixture: OutboundMessageJlTgBobStop
+  kind: broadcast
+  idempotency_key: 'broadcast:fixture-jltgbob-stop'
+  channel: telegram
+  destination: '4101'
+  contact_id: 922101
+  sending_source: broadcasts
+  delivery_state: sent
+  broadcast_id: 922101
+  broadcast_recipient_id: 922101
+  integration_id: 922101
+  provider_message_id: '79'
+  sent_at: '{{daysAgo 40}}'
+  claimed_at: '{{daysAgo 40}}'
+  workspace_id: 922101
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'

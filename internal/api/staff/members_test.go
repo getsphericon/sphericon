@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -137,9 +139,11 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	entries := auditPage(t, manager, staffapi.StaffInstanceListAuditEntriesParams{
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
-	require.NotEmpty(t, entries.Items)
-	assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID), entries.Items[0].Actor.Value.ID)
-	assert.EqualValues(t, fixtures.StaffAlsoCustomerEmail, entries.Items[0].Actor.Value.Email)
+	byThem, found := lo.Find(entries.Items, func(e staffapi.StaffInstanceAuditEntryResource) bool {
+		return e.Actor.Value.ID == testhelper.EID[staffapi.EntityId](fixtures.StaffAlsoCustomerID)
+	})
+	require.True(t, found, "their invitation is in the log")
+	assert.EqualValues(t, fixtures.StaffAlsoCustomerEmail, byThem.Actor.Value.Email)
 }
 
 func TestPendingInvitationsAndUnconfirmedAccountsDoNotReplaceLastAccessManager(t *testing.T) {
@@ -227,11 +231,22 @@ func requireStaffAccessAudit(t *testing.T, reader *staffapi.Client, action staff
 	entries := auditPage(t, reader, staffapi.StaffInstanceListAuditEntriesParams{
 		Action: staffapi.NewOptString(string(action)),
 	})
-	require.NotEmpty(t, entries.Items)
-	entry := entries.Items[0]
+	entry := auditEntryWithDiff(t, entries.Items, wantDiff)
 	assert.Equal(t, actorID, testhelper.Key(entry.Actor.Value.ID))
 	assert.Equal(t, action, entry.Action)
-	diff, err := json.Marshal(entry.Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, wantDiff, string(diff))
+}
+
+// auditEntryWithDiff is the entry whose diff is wantDiff, failing when the log has none: the entry
+// the test made is told from the others of its action by what it changed.
+func auditEntryWithDiff(t *testing.T, items []staffapi.StaffInstanceAuditEntryResource, wantDiff string) staffapi.StaffInstanceAuditEntryResource {
+	t.Helper()
+	var want any
+	require.NoError(t, json.Unmarshal([]byte(wantDiff), &want))
+	entry, found := lo.Find(items, func(e staffapi.StaffInstanceAuditEntryResource) bool {
+		raw, err := json.Marshal(e.Diff)
+		var got any
+		return err == nil && json.Unmarshal(raw, &got) == nil && reflect.DeepEqual(want, got)
+	})
+	require.True(t, found, "no entry with the diff %s", wantDiff)
+	return entry
 }

@@ -10,7 +10,6 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
-	enthold "github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -39,10 +38,17 @@ func newWorld(t *testing.T) world {
 	}
 }
 
-// until moves the expiry of a fixture hold of Acme: the fixture holds are all lapsed.
-func (w world) until(id int64, expires time.Time) {
-	w.env.ExtendHold(w.t.Context(), fixtures.AcmeID, id, expires)
+// inWindow is newWorld with the clock inside the window of Acme's fixture holds: they began two to three
+// days before FixturesNow and lapsed one day before it, so all three are active.
+func inWindow(t *testing.T) world {
+	t.Helper()
+	w := newWorld(t)
+	w.now = w.env.FixturesNow().Add(-testhelper.StaffHoldWindowAgo).Truncate(time.Microsecond)
+	return w
 }
+
+// fixtureHolds are the keys of Acme's three fixture holds, ordered by key.
+var fixtureHolds = []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondLapsedKey, fixtures.HoldAcmeThirdLapsedKey}
 
 // holds is the module at the world's clock, honouring Staff holds or not.
 func (w world) holds(staffHonoured bool) *holds.Holds {
@@ -51,7 +57,14 @@ func (w world) holds(staffHonoured bool) *holds.Holds {
 
 func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {
 	t.Helper()
-	st, err := w.holds(staffHonoured).Standing(w.t.Context(), w.s)
+	return w.standingOf(t, w.s, staffHonoured)
+}
+
+// standingOf is the standing of another Workspace of the fixtures: Frozen (suspended, held by Staff),
+// FrozenDoomed (also deleted).
+func (w world) standingOf(t *testing.T, s *ent.Scoped, staffHonoured bool) holds.Standing {
+	t.Helper()
+	st, err := w.holds(staffHonoured).Standing(w.t.Context(), s)
 	require.NoError(t, err)
 	return st
 }
@@ -65,60 +78,60 @@ func TestLiveWorkspaceWithOnlyLapsedHoldsIsNotFrozen(t *testing.T) {
 	assert.Empty(t, st.Holds())
 }
 
+// The fixture holds share one expiry: the clock stands an hour before it, at it, and an hour after.
 func TestAHoldIsActiveOnlyWhileItsExpiryIsAfterNow(t *testing.T) {
 	w := newWorld(t)
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
-	w.until(fixtures.HoldAcmeSecondLapsedID, w.now)
-	w.until(fixtures.HoldAcmeThirdLapsedID, w.now.Add(-time.Hour))
+	expiry := w.env.Unscoped.Hold.GetX(t.Context(), fixtures.HoldAcmeLapsedID).ExpiresAt
 
-	st := w.standing(t, true)
-	staffKeys := keys(st.Staff)
-	reason := st.Reason()
+	w.now = expiry.Add(-time.Hour)
+	before := w.standing(t, true)
+	beforeKeys := keys(before.Staff)
+	beforeReason := before.Reason()
+	w.now = expiry
+	at := w.standing(t, true)
+	w.now = expiry.Add(time.Hour)
+	after := w.standing(t, true)
 
-	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, staffKeys)
-	assert.Equal(t, holdreason.StaffHold, reason)
+	assert.Equal(t, fixtureHolds, beforeKeys)
+	assert.Equal(t, holdreason.StaffHold, beforeReason)
+	assert.Empty(t, at.Staff, "a hold expiring at this very moment is not active")
+	assert.Empty(t, after.Staff)
 }
 
 func TestASecondActiveHoldKeepsSendingFrozenAfterTheFirstIsCleared(t *testing.T) {
-	w := newWorld(t)
-	w.until(fixtures.HoldAcmeSecondLapsedID, w.now.Add(time.Hour))
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
+	w := inWindow(t)
 
 	both := w.standing(t, true)
 	bothKeys := keys(both.Staff)
-	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey, "lapsed-second"}, bothKeys, "ordered by key")
+	assert.Equal(t, fixtureHolds, bothKeys, "ordered by key")
 
-	_, err := w.s.Hold().Delete().Where(enthold.Key(fixtures.HoldAcmeLapsedKey)).Exec(w.t.Context())
+	// test writes: clearing the first hold is the transition: the test compares the standing before and after it
+	_, err := w.holds(true).Clear(w.t.Context(), w.s, holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey})
 	require.NoError(t, err)
 
 	cleared := w.standing(t, true)
 	clearedKeys := keys(cleared.Staff)
 	clearedReason := cleared.Reason()
-	assert.Equal(t, []string{"lapsed-second"}, clearedKeys)
+	assert.Equal(t, fixtureHolds[1:], clearedKeys)
 	assert.Equal(t, holdreason.StaffHold, clearedReason)
 }
 
 func TestSuspensionIsItsOwnSourceBesideStaffHolds(t *testing.T) {
 	w := newWorld(t)
-	w.env.SuspendWorkspace(w.t.Context(), fixtures.AcmeID, w.now)
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
 
-	st := w.standing(t, true)
+	st := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenID), true)
 	reason := st.Reason()
 	staffKeys := keys(st.Staff)
 
 	assert.Equal(t, holdreason.WorkspaceSuspended, reason, "suspension outranks Staff holds")
 	require.NotNil(t, st.SuspendedAt)
-	assert.Equal(t, []string{fixtures.HoldAcmeLapsedKey}, staffKeys, "never merged: the hold stays in its own list")
+	assert.Equal(t, []string{fixtures.HoldFrozenReviewKey}, staffKeys, "never merged: the hold stays in its own list")
 }
 
 func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 	w := newWorld(t)
-	w.env.SuspendWorkspace(w.t.Context(), fixtures.AcmeID, w.now)
-	w.env.DeleteWorkspace(t, fixtures.AcmeID, w.now)
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
 
-	st := w.standing(t, true)
+	st := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenDoomedID), true)
 	reason := st.Reason()
 	listed := keys(st.Holds())
 
@@ -127,25 +140,22 @@ func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 	assert.Equal(t, holds.KeyPendingDeletion, st.Deletion.Key)
 	assert.Equal(t, "this workspace is deleted and pending erasure", st.Deletion.Message)
 	assert.NotNil(t, st.SuspendedAt)
-	assert.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldAcmeLapsedKey}, listed)
+	assert.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldFrozenDoomedReviewKey}, listed)
 }
 
 func TestWithoutTheStaffLicenseHoldsAreIgnoredButDeletionAndSuspensionCount(t *testing.T) {
-	w := newWorld(t)
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
+	w := inWindow(t)
 
 	unlicensed := w.standing(t, false)
 	unlicensedReason := unlicensed.Reason()
 	assert.Empty(t, unlicensedReason)
 	assert.Empty(t, unlicensed.Staff)
 
-	w.env.SuspendWorkspace(w.t.Context(), fixtures.AcmeID, w.now)
-	suspended := w.standing(t, false)
+	suspended := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenID), false)
 	suspendedReason := suspended.Reason()
 	assert.Equal(t, holdreason.WorkspaceSuspended, suspendedReason)
 
-	w.env.DeleteWorkspace(t, fixtures.AcmeID, w.now)
-	deleted := w.standing(t, false)
+	deleted := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenDoomedID), false)
 	deletedReason := deleted.Reason()
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedReason)
 }
@@ -153,32 +163,30 @@ func TestWithoutTheStaffLicenseHoldsAreIgnoredButDeletionAndSuspensionCount(t *t
 // The module's one function decides whether Staff holds count: with it off they are ignored
 // while deletion and suspension still count; deletion is reported first.
 func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
-	w := newWorld(t)
-	w.until(fixtures.HoldAcmeLapsedID, w.now.Add(time.Hour))
+	w := inWindow(t)
 	clock := func() time.Time { return w.now }
 	on := holds.New(nil, func() bool { return true }, 0, clock)
 	off := holds.New(nil, func() bool { return false }, 0, clock)
-	reason := func(h *holds.Holds) holdreason.Reason {
+	reason := func(h *holds.Holds, s *ent.Scoped) holdreason.Reason {
 		t.Helper()
-		ws, err := w.s.Workspace(w.t.Context())
+		ws, err := s.Workspace(w.t.Context())
 		require.NoError(t, err)
-		got, err := h.ReasonOf(w.t.Context(), w.s, ws)
+		got, err := h.ReasonOf(w.t.Context(), s, ws)
 		require.NoError(t, err)
 		return got
 	}
+	frozen, frozenDoomed := w.env.DB.Scoped(fixtures.FrozenID), w.env.DB.Scoped(fixtures.FrozenDoomedID)
 
-	onReason := reason(on)
-	offReason := reason(off)
+	onReason := reason(on, w.s)
+	offReason := reason(off, w.s)
 	assert.Equal(t, holdreason.StaffHold, onReason)
 	assert.Empty(t, offReason)
 
-	w.env.SuspendWorkspace(w.t.Context(), fixtures.AcmeID, w.now)
-	suspendedOff := reason(off)
+	suspendedOff := reason(off, frozen)
 	assert.Equal(t, holdreason.WorkspaceSuspended, suspendedOff)
 
-	w.env.DeleteWorkspace(t, fixtures.AcmeID, w.now)
-	deletedOn := reason(on)
-	deletedOff := reason(off)
+	deletedOn := reason(on, frozenDoomed)
+	deletedOff := reason(off, frozenDoomed)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedOn)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedOff)
 }

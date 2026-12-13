@@ -67,9 +67,9 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 		PostgresMajor:      narrow.Int32(f.PostgresMajor),
 		Locale:             host.Locale,
 		InstanceAgeDays:    max(0, narrow.Int32(now.Sub(row.CreatedAt)/(24*time.Hour))),
-		Workspaces:         bucket(f.Workspaces),
-		Contacts:           bucket(f.Contacts),
-		EmailsSent30d:      bucket(f.EmailsSent),
+		Workspaces:         Bucket(f.Workspaces),
+		Contacts:           Bucket(f.Contacts),
+		EmailsSent30d:      Bucket(f.EmailsSent),
 		UsedBroadcasts30d:  f.UsedBroadcasts,
 		AutomationsActive:  f.AutomationsActive,
 		UsedTracker30d:     f.UsedTracker,
@@ -79,8 +79,9 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 	}, nil
 }
 
-// bucket rounds a count to its order of magnitude: the one place an exact number is dropped.
-func bucket(n int) telemetryapi.OrderOfMagnitude {
+// Bucket rounds a count to its order of magnitude: the one place an exact number is dropped. It is
+// exported for its tests: the report's figures are totals over the instance, which no test names.
+func Bucket(n int) telemetryapi.OrderOfMagnitude {
 	switch {
 	case n <= 0:
 		return telemetryapi.OrderOfMagnitude0

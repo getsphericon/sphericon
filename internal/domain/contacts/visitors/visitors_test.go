@@ -29,11 +29,9 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	at := time.Date(2026, 5, 1, 9, 0, 0, 0, time.UTC)
-	// A claim gives a Contact that exists no alias key (ADR 0171): Alice holds hers already.
-	require.NoError(t, env.Unscoped.Contact.UpdateOneID(fixtures.ContactAliceID).SetSubjectID("alice-1").Exec(ctx))
-
+	// A claim gives a Contact that exists no alias key (ADR 0171): the export subject holds its own already.
 	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
-		VisitorID: "dev-id", Email: new(fixtures.ContactAliceEmail), SubjectID: new("alice-1"),
+		VisitorID: "dev-id", Email: new(fixtures.ContactExportSubjectEmail), SubjectID: new("user:export-subject"),
 	}))
 
 	require.NoError(t, testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.AcmeID), []visitors.CollectEventInput{
@@ -46,9 +44,9 @@ func TestCollectCarriesTheIdentityTheDeviceResolvesTo(t *testing.T) {
 	require.Equal(t, []string{"dev-id", "dev-anon"}, visitorIDs)
 	known, anon := got[0], got[1]
 	assert.Equal(t, "signup", known.Action)
-	assert.EqualValues(t, fixtures.ContactAliceID, known.ContactID)
-	assert.Equal(t, fixtures.ContactAliceEmail, known.Email)
-	assert.Equal(t, "alice-1", known.SubjectID)
+	assert.EqualValues(t, fixtures.ContactExportSubjectID, known.ContactID)
+	assert.Equal(t, fixtures.ContactExportSubjectEmail, known.Email)
+	assert.Equal(t, "user:export-subject", known.SubjectID)
 	assert.Equal(t, "dev-id", known.VisitorID)
 	assert.Equal(t, "pro", known.Properties["plan"])
 	assert.True(t, known.OccurredAt.Equal(at))

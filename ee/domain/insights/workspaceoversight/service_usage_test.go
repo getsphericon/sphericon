@@ -49,16 +49,16 @@ func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsag
 func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 	h := newHarness(t)
 	now := time.Now().UTC()
-	h.env.ClaimOutbound(t.Context(), fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, now)
 	h.env.RefreshUsage(t, now)
 
-	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{})
+	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(100)})
 
-	acme := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricEmailsSent)
-	assert.False(t, acme.Final)
-	assert.WithinDuration(t, now, time.Time(acme.ComputedAt), time.Minute)
-	inFlight := usageOf(t, page, fixtures.AcmeID, serviceapi.UsageMetricInFlightSends)
-	assert.Positive(t, inFlight.Value, "the in-flight send is its own figure")
+	// The Inflight Workspace holds a send in flight, claimed at FixturesNow.
+	sent := usageOf(t, page, fixtures.InflightID, serviceapi.UsageMetricEmailsSent)
+	assert.False(t, sent.Final)
+	assert.WithinDuration(t, now, time.Time(sent.ComputedAt), time.Minute)
+	inFlight := usageOf(t, page, fixtures.InflightID, serviceapi.UsageMetricInFlightSends)
+	assert.EqualValues(t, 1, inFlight.Value, "the in-flight send is its own figure")
 	assert.Equal(t, usages.PeriodOf(now).Format("2006-01"), page.Items[0].Period)
 }
 

@@ -20,35 +20,43 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
-var now = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
-
-func setup(t *testing.T) (*testhelper.TestEnv, *workspacedeletion.UseCase) {
+// setup is the use case on a clock that stands ago after the deletion of Razed, the Workspace the
+// fixtures hold deleted past its window and not yet erased (RazedSecond is deleted at the same moment).
+func setup(t *testing.T, ago time.Duration) (*testhelper.TestEnv, *workspacedeletion.UseCase) {
 	t.Helper()
 	env := testhelper.Setup(t)
-	clock := func() time.Time { return now }
+	at := env.AfterDeletion(t, fixtures.RazedID, ago)
+	clock := func() time.Time { return at }
 	return env, workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
 }
 
-// deletedAgo puts Initech into deletion, deleted ago before now.
-func deletedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
+func razed(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 	t.Helper()
-	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-ago))
+	return env.DB.Workspace.GetX(t.Context(), fixtures.RazedID)
 }
 
-func initech(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
+// assertErased checks what a run that left Razed whole erased: RazedSecond and InRazedAll, past their window
+// besides Razed, each with its tombstone, and Doomed, inside its window, none. It names them rather than read the
+// run's count, which covers every Workspace of the instance past its window.
+func assertErased(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	return env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+	second := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
+	assert.NotNil(t, second.ErasedAt, "RazedSecond is past its window and is erased")
+	all := env.DB.Workspace.GetX(t.Context(), fixtures.InRazedAllID)
+	assert.NotNil(t, all.ErasedAt, "InRazedAll is past its window and is erased")
+	inside := env.DB.Workspace.GetX(t.Context(), fixtures.DoomedID)
+	assert.Nil(t, inside.ErasedAt, "Doomed is inside its window and is not erased")
 }
 
 // A live Workspace is not due: the erase leaves its name and its collect key.
 func TestEraseDueLeavesALiveWorkspace(t *testing.T) {
-	env, m := setup(t)
-	before := initech(t, env)
+	env, m := setup(t, 0)
+	before := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
 
 	_, err := m.EraseDue(t.Context())
 
 	require.NoError(t, err)
-	got := initech(t, env)
+	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
 	assert.Nil(t, got.ErasedAt)
 	assert.Equal(t, before.Name, got.Name, "a live Workspace keeps its name")
 	assert.Equal(t, before.CollectKey, got.CollectKey)
@@ -60,7 +68,7 @@ func TestEraseDueLeavesALiveWorkspace(t *testing.T) {
 func restoredJustBefore(next ent.Mutator) ent.Mutator {
 	return hook.WorkspaceFunc(func(ctx context.Context, m *ent.WorkspaceMutation) (ent.Value, error) {
 		// test writes: a concurrent mover simulated inside a hook is the race under test
-		if err := m.Client().Workspace.UpdateOneID(fixtures.InitechID).ClearDiscardedAt().Exec(ctx); err != nil {
+		if err := m.Client().Workspace.UpdateOneID(fixtures.RazedID).ClearDiscardedAt().Exec(ctx); err != nil {
 			return nil, err
 		}
 		return next.Mutate(ctx, m)
@@ -73,38 +81,35 @@ var tombstoneWrite = hook.And(hook.HasOp(ent.OpUpdate), hook.HasFields(workspace
 // An erase that read the Workspace as pending deletion loses to a restore that wrote first: the
 // stale move is finished, not an error, and no tombstone is written.
 func TestAnEraseThatLosesToARestoreIsFinishedWithoutATombstone(t *testing.T) {
-	env, m := setup(t)
-	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
-	name := initech(t, env).Name
+	env, m := setup(t, testhelper.DeletionWindow+time.Hour)
+	name := razed(t, env).Name
 	env.DB.Use(hook.If(restoredJustBefore, tombstoneWrite))
 
-	erased, err := m.EraseDue(t.Context())
+	_, err := m.EraseDue(t.Context())
 
 	require.NoError(t, err)
-	assert.Zero(t, erased)
-	got := initech(t, env)
+	assertErased(t, env)
+	got := razed(t, env)
 	assert.Nil(t, got.ErasedAt)
 	assert.Equal(t, name, got.Name)
 }
 
-// A Workspace whose erase fails does not stop the others: Initech, listed before Umbrella (by id,
-// workspaces.Module.DueForErase), fails on its Contacts, Umbrella is erased still, and the run
-// counts the one it tombstoned and reports the failure.
+// A Workspace whose erase fails does not stop the others: Razed, listed before RazedSecond (by id,
+// workspaces.Module.DueForErase), fails on its Contacts, RazedSecond and InRazedAll are erased still, and
+// the run counts at least those two it tombstoned and reports the failure.
 func TestAWorkspaceWhoseEraseFailsDoesNotStopTheOthers(t *testing.T) {
-	env, m := setup(t)
-	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
-	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-testhelper.DeletionWindow-time.Hour))
+	env, m := setup(t, testhelper.DeletionWindow+time.Hour)
 	down := errors.New("contacts down")
-	env.DB.Use(failingDeleteOf(fixtures.ContactErasableID, down))
+	env.DB.Use(failingDeleteOf(fixtures.ContactRazedErasableID, down))
 
-	erased, err := m.EraseDue(t.Context())
+	_, err := m.EraseDue(t.Context())
 
 	require.ErrorIs(t, err, down)
-	assert.Equal(t, 1, erased)
-	failed := initech(t, env)
+	assertErased(t, env)
+	failed := razed(t, env)
 	assert.Nil(t, failed.ErasedAt)
-	umbrella := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
-	assert.NotNil(t, umbrella.ErasedAt)
+	second := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
+	assert.NotNil(t, second.ErasedAt)
 }
 
 // failingDeleteOf is an ent hook that fails with err every delete of Contacts that takes the
@@ -124,19 +129,18 @@ func failingDeleteOf(id int64, err error) ent.Hook {
 	}, deletesOf(ent.TypeContact))
 }
 
-// An erase whose deletes keep writing rows gives up after its passes: each delete of Initech's
+// An erase whose deletes keep writing rows gives up after its passes: each delete of Razed's
 // Events writes another, so no pass finds nothing left, and the Workspace gets no tombstone.
 func TestAnEraseThatNeverSettlesWritesNoTombstone(t *testing.T) {
-	env, m := setup(t)
-	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	env, m := setup(t, testhelper.DeletionWindow+time.Hour)
 	var written []int64
 	env.DB.Use(writeEventAfterEventDelete(&written))
 
-	erased, err := m.EraseDue(t.Context())
+	_, err := m.EraseDue(t.Context())
 
 	require.ErrorContains(t, err, "rows are still being written")
-	require.NotEmpty(t, written, "deleting Initech's Events wrote more")
-	assert.Zero(t, erased)
-	unsettled := initech(t, env)
+	require.NotEmpty(t, written, "deleting Razed's Events wrote more")
+	assertErased(t, env)
+	unsettled := razed(t, env)
 	assert.Nil(t, unsettled.ErasedAt)
 }

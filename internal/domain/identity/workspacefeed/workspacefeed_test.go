@@ -23,6 +23,7 @@ func TestPlainClientRefusesAChangeToTheFeed(t *testing.T) {
 	_, err := client.Workspace.Create().SetName("Plain").Save(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 
+	// test writes: the hook fires on this write
 	err = client.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@plain.test").Exec(t.Context())
 	require.ErrorIs(t, err, workspacefeed.ErrNeedsTransaction)
 }
@@ -38,6 +39,7 @@ func TestAChangeInAnyTransactionTakesAPosition(t *testing.T) {
 	tx, err := client.Tx(ctx)
 	require.NoError(t, err)
 
+	// test writes: an owner change in a plain transaction taking a feed position is the subject
 	err = tx.User.UpdateOneID(fixtures.OwnerJohnID).SetEmail("moved@tx.test").Exec(ctx)
 	require.NoError(t, err)
 	err = tx.Commit()

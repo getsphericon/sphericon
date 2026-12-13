@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"errors"
-	"fmt"
 	"testing"
 	"time"
 
@@ -26,13 +25,24 @@ import (
 
 // The Sending window (ADR 0134) on the surfaces that send: a Broadcast Recipient outside its window
 // stays pending until it opens while the others go on schedule, and an Automation's text waits at
-// its step. The fixture windows are open all day: each test narrows the one it reads. One clock runs the Instance, set after the real one so the fixtures' times keep their
-// meaning.
+// its step. The fixture windows are open all day except these tests': JcWindow texts from 9:00 to
+// 17:00 and JcWindowAuto from 8:00 to 20:00. One clock runs the Instance, set after the real one so
+// the fixtures' times keep their meaning.
 
 // tomorrowAt is hour o'clock in loc on the day after today there.
 func tomorrowAt(loc *time.Location, hour int) time.Time {
 	day := time.Now().In(loc).AddDate(0, 0, 1)
 	return time.Date(day.Year(), day.Month(), day.Day(), hour, 0, 0, 0, loc)
+}
+
+// nextAt is the first hour o'clock in loc after from.
+func nextAt(loc *time.Location, from time.Time, hour int) time.Time {
+	day := from.In(loc)
+	at := time.Date(day.Year(), day.Month(), day.Day(), hour, 0, 0, 0, loc)
+	if !at.After(from) {
+		at = at.AddDate(0, 0, 1)
+	}
+	return at
 }
 
 // readsAt reports whether t reads as hour:00 in loc, give or take the minute of jitter a wake-up
@@ -47,39 +57,23 @@ var (
 	honolulu = lo.Must(time.LoadLocation("Pacific/Honolulu"))
 )
 
-const dotInHonolulu = "+18085557743"
-
-// Lacuna texts from 9:00 to 17:00, and its news Broadcast is sending to its four texters at 10:00
-// in New York. Ada's Boston number is texted on schedule; Bea's had three texts today and is
+// JcWindow texts from 9:00 to 17:00, and its news Broadcast is sending to its four texters at 10:00
+// in New York. Ada's Boston number is texted on schedule; Bea's had three texts today (the fixtures hold them,
+// counted at the moment they load, and the clock is the next 10:00 in New York after it) and is
 // Skipped for the cap; Cyd's time zone says Tokyo, whose 9:00 to 17:00 never meets New York's, so
 // she has no local time; Dot moved to a Honolulu number, where it is 5:00, so she waits. The report
 // counts each, and the one send judged by a single zone. At 9:00 in Honolulu Dot's text goes too.
 func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t *testing.T) {
-	c := testhelper.NewClock(tomorrowAt(newYork, 10))
+	c := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	c.Set(nextAt(newYork, env.FixturesNow(), 10))
 	ctx := t.Context()
-	account := env.LacunaTwilio(t)
+	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
-	lacuna := env.DB.Scoped(fixtures.LacunaID)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	bea := env.Unscoped.Contact.GetX(ctx, fixtures.ContactLacunaBeaID)
-	integrationID := testhelper.Key(account.Integration.ID)
-	for i := range 3 {
-		res, err := mod.Send(ctx, lacuna, outboundmessages.Request{
-			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastLacunaSmsGreetingID}, Key: fmt.Sprintf("earlier:%d", i),
-			Contact: bea, Destination: *bea.Phone, IntegrationID: &integrationID, Content: outboundmessages.SMSContent{Text: "Sale"},
-		})
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
-	env.WindowSMS(t, fixtures.LacunaID, 9*time.Hour, 17*time.Hour)
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaCydID).SetTimeZone("Asia/Tokyo").ExecX(ctx)
-	env.Unscoped.Contact.UpdateOneID(fixtures.ContactLacunaDotID).SetPhone(dotInHonolulu).ExecX(ctx)
-	env.Unscoped.Confirmation.UpdateOneID(fixtures.ConfirmationLacunaDotID).SetDestination(dotInHonolulu).ExecX(ctx)
+	id := int64(fixtures.BroadcastJcWindowHelloID)
 	ids, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
-	env.Unscoped.Broadcast.UpdateOneID(id).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
-	dot := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaDotID)).OnlyX(ctx)
+	dot := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowDotID)).OnlyX(ctx)
 	errs := lo.Map(ids, func(rid int64, _ int) error { return deliverRecipient(ctx, env, mod, rid) })
 
 	waitingRecipients := lo.Filter(ids, func(_ int64, i int) bool { return errs[i] != nil })
@@ -89,8 +83,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	require.True(t, ok)
 	assert.Equal(t, deferralcause.SendingWindow, waits.Cause)
 	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
-	bea3 := []string{fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaBeaPhone}
-	assert.Equal(t, append(bea3, fixtures.ContactLacunaAdaPhone), texted, "Bea's three earlier texts, then Ada's on schedule")
+	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone}, texted, "Ada's text goes on schedule; Bea's is Skipped for the cap, so nothing is texted to her")
 	waiting := env.Unscoped.BroadcastRecipient.GetX(ctx, dot.ID)
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(waiting.DeferralCause))
 	require.NotNil(t, waiting.DeferredUntil)
@@ -105,7 +98,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	require.NoError(t, deliverRecipient(ctx, env, mod, dot.ID))
 
 	texted = lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
-	assert.Equal(t, append(bea3, fixtures.ContactLacunaAdaPhone, dotInHonolulu), texted, "Dot is texted when her window opens")
+	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone, fixtures.ContactJcWindowDotPhone}, texted, "Dot is texted when her window opens")
 	assert.Equal(t, broadcast.SendStateSent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	after := figuresOf(t, env, id)
 	assert.Equal(t, 2, after.Sent)
@@ -113,7 +106,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	assert.Empty(t, after.Waiting)
 }
 
-// ContactTexter's Enrollment stands on a text at 22:00 in Los Angeles, his number's zone: the step
+// Tess's Enrollment (JcWindowAuto) stands on a text at 22:00 in Los Angeles, his number's zone: the step
 // waits, queued for 8:00 there with no more than a minute of jitter and the wait shown on the
 // Enrollment; at 8:00 the text is sent and the Enrollment goes on.
 func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T) {
@@ -121,11 +114,9 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	c := testhelper.NewClock(tomorrowAt(losAngeles, 22))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
-	env.AcmeTwilio(t)
-	confirmSMS(t, env, fixtures.ContactTexterPhone)
-	env.WindowSMS(t, fixtures.AcmeID, 8*time.Hour, 20*time.Hour)
+	env.JcWindowAutoTwilio(t)
 	stepper := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now)
-	runID := int64(fixtures.AutomationRunJobsSMSHiThenTagTexterID)
+	runID := int64(fixtures.AutomationRunJcWindowAutoHiThenTagTessID)
 	queueStep(t, env, runID)
 
 	ran := env.RunNextStep(t, stepper)
@@ -150,7 +141,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 
 	texts := env.Twilio.Messages()
 	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
-	require.Equal(t, []string{fixtures.ContactTexterPhone}, textedTo)
+	require.Equal(t, []string{fixtures.ContactJcWindowAutoTessPhone}, textedTo)
 	assert.Contains(t, texts[0].Body, "Hi")
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
@@ -158,7 +149,7 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	assert.Equal(t, outboundmessage.WindowZonesOneZone, msg.WindowZones)
 }
 
-// Lacuna texts from 9:00 to 17:00 and its news Broadcast reaches Ada's Boston number at 6:00 in New
+// JcWindow texts from 9:00 to 17:00 and its news Broadcast reaches Ada's Boston number at 6:00 in New
 // York: her text waits, and waits again at 7:00. When her window opens it goes out, and its message
 // keeps since when it waited, the first Deferral's moment, and why.
 func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
@@ -166,14 +157,12 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	c := testhelper.NewClock(first)
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
-	env.LacunaTwilio(t)
+	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
-	id := int64(fixtures.BroadcastLacunaSmsHelloID)
-	env.WindowSMS(t, fixtures.LacunaID, 9*time.Hour, 17*time.Hour)
+	id := int64(fixtures.BroadcastJcWindowHelloID)
 	_, err := planAudience(ctx, env, mod, id)
 	require.NoError(t, err)
-	env.Unscoped.Broadcast.UpdateOneID(id).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(ctx)
-	ada := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactLacunaAdaID)).OnlyX(ctx)
+	ada := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowAdaID)).OnlyX(ctx)
 	atSix := deliverRecipient(ctx, env, mod, ada.ID)
 	require.Error(t, atSix, "6:00 is outside the window")
 	c.Set(tomorrowAt(newYork, 7))

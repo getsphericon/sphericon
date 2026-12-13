@@ -61,7 +61,7 @@ func TestSiteEventsListFilterByEmail(t *testing.T) {
 	require.NoError(t, err)
 
 	// The email filter selects only alice's events (case-insensitively); bob's are
-	// excluded. Alice's single seeded event is her page_view.
+	// excluded. Her newest event is the page_view.
 	require.NotEmpty(t, ok.Items)
 	for _, it := range ok.Items {
 		require.False(t, it.Email.Null)
@@ -143,7 +143,13 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 // acmeToday is the instant at in Acme's time zone, whose date is its Report day.
 func acmeToday(t *testing.T, env *testhelper.TestEnv, at time.Time) time.Time {
 	t.Helper()
-	acme, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+	return todayIn(t, env, fixtures.AcmeID, at)
+}
+
+// todayIn is at in the time zone of the Workspace.
+func todayIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, at time.Time) time.Time {
+	t.Helper()
+	acme, err := env.DB.Workspace.Get(t.Context(), workspaceID)
 	require.NoError(t, err)
 	loc, err := timezone.Location(acme.Timezone)
 	require.NoError(t, err)

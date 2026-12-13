@@ -31,3 +31,34 @@
   workspace_id: 2
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# InRazedAll: its contact imports rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  member_name: 'John'
+  progress_state: 'done'
+  delimiter: 'comma'
+  header: '["email","first_name"]'
+  size: 64
+  row_count: 2
+  malformed_rows: 0
+  mapping: '{"columns":[{"key":"email","kind":"key"},{"attribute":"firstName","kind":"attribute"}],"decimalSeparator":"point"}'
+  only_add_new: false
+  as_new_sign_ups: false
+  checkpoint_row: 0
+  checkpoint_chunk: 0
+  checkpoint_offset: 0
+  checkpoint_contact_floor: 0
+  recoveries: 0
+  processed: 2
+  created: 1
+  updated: 0
+  refused: 1
+  dropped: 0
+  opted_out: 0
+  suppressed: 0
+  started_at: '{{daysAgo 3}}'
+  ended_at: '{{daysAgo 3}}'
+  report_expires_at: '{{daysAhead 4}}'
+  membership_id: 985000
+  workspace_id: 985000

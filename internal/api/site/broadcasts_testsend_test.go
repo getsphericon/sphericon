@@ -196,9 +196,9 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastGlobexID).SetIntegrationID(fixtures.IntegrationGlobexInboxID).ExecX(t.Context())
 
-	res, err := testSendAsJane(env, c, "stranger@example.com")
+	res, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(fixtures.BroadcastGlobexOnInboxID)})
 	require.NoError(t, err)
 
 	got := res

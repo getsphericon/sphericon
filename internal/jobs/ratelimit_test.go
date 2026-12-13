@@ -84,12 +84,10 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		ctx := e.workCtx()
 		now := time.Now()
 		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-		e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
-
-		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastPacedTwoID)
 		require.NoError(t, err)
 		audience := recipientContacts(t, e.TestEnv, ids)
-		require.Subset(t, audience, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
+		require.Subset(t, audience, []int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID},
 			"the fixture audience must outgrow one second of capacity")
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
 
@@ -104,7 +102,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 		assert.LessOrEqual(t, elapsed.Seconds(), n/2*1.2+2, "close to the limit, not far below it")
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
-		assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
+		assert.Equal(t, broadcast.SendStateSent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedTwoID).SendState)
 	})
 }
 
@@ -119,17 +117,18 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		now := time.Now()
 		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
 
-		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastPacedPlainID)
 		require.NoError(t, err)
 		audience := recipientContacts(t, e.TestEnv, ids)
-		require.Subset(t, audience, []int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID},
+		require.Subset(t, audience, []int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID},
 			"the fixture audience must outgrow a Send cap of more than one")
-		sendCap := len(ids) - 1
-		e.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(sendCap).ExecX(ctx)
+		const sendCap = 3 // Paced's Send cap
+		require.ElementsMatch(t, []int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID, fixtures.ContactPacedDanID}, audience,
+			"the audience outgrows the Send cap by one")
 		perToken := 24 * time.Hour / time.Duration(sendCap)
 
 		detail, err := broadcasts.New(e.Bus, mod, linkclick.New(), testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv)).
-			Detail(ctx, e.DB.Scoped(fixtures.AcmeID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID))
+			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)
 		assert.Equal(t, deferralcause.SendCap, detail.Progress.LimitedBy)
@@ -143,7 +142,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 		elapsed := now.Sub(start)
 		assert.GreaterOrEqual(t, elapsed, perToken-time.Second, "never faster than the Send cap")
 		assert.LessOrEqual(t, elapsed, perToken+10*time.Minute, "the last one goes within the bound of its token")
-		finished := e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+		finished := e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID)
 		planned := recipientEmails(t, e.TestEnv, ids)
 		assert.ElementsMatch(t, planned, e.sender.recipients(), "every recipient sent exactly once")
 		assert.Equal(t, broadcast.SendStateSent, finished.SendState)
@@ -160,18 +159,15 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		ctx := t.Context()
 		fs := &fakeSender{}
 		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-		env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(ctx)
-
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-		runID := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID)).OnlyIDX(ctx)
+		runID := standingOn(t, env, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 
 		for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-			res, err := mod.Send(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
+			res, err := mod.Send(ctx, env.DB.Scoped(fixtures.CappedID), outboundmessages.Request{
 				Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 				Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
 			})
 			require.NoError(t, err)
-			require.Equal(t, outboundmessages.Sent, res.Outcome, "Transactional is never delayed")
+			require.Equal(t, outboundmessages.Sent, res.Outcome, "Transactional is never delayed: %+v", res)
 		}
 		transactional := []string{"a@example.com", "a@example.com", "a@example.com"}
 		require.Equal(t, transactional, fs.recipients())
@@ -194,7 +190,7 @@ func TestAutomationStepDefersWhenTransactionalTrafficSpendsTheLimit(t *testing.T
 		synctest.Sleep(3 * time.Second)
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)
-		withStep := slices.Concat(transactional, []string{fixtures.ContactHoldDemoEmail})
+		withStep := slices.Concat(transactional, []string{fixtures.ContactCappedDanEmail})
 		assert.Equal(t, withStep, fs.recipients(), "the step sends once capacity returns")
 		assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "and leaves its one Step")
 	})
@@ -209,12 +205,8 @@ func TestAutomationStepDeferredBySendCapAsksAgainWithinTheBound(t *testing.T) {
 		ctx := t.Context()
 		fs := &fakeSender{}
 		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
-		env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
-		// The day's one token went to another send just now.
-		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
-
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-		runID := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID)).OnlyIDX(ctx)
+		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
+		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 
 		before := time.Now()
 		ran := env.RunNextStep(t, stepperWith(env, mod))
@@ -243,11 +235,8 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		ctx := t.Context()
 		fs := &fakeSender{}
 		mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{SendCaps: true}, time.Now)
-		env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetSendCap(1).ExecX(ctx)
-		// The day's one token went to another send just now.
-		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(0).SetRefilledAt(time.Now()).ExecX(ctx)
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-		runID := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID)).OnlyIDX(ctx)
+		// JcDrained's Send cap of one a day is spent: its bucket is empty from the start of the bubble.
+		runID := standingOn(t, env, fixtures.AutomationJcDrainedStepID, fixtures.ContactJcDrainedDanID)
 		step := stepperWith(env, mod)
 
 		first := time.Now()
@@ -272,12 +261,13 @@ func TestAnAutomationSendTheSendCapDefersRecordsItsWait(t *testing.T) {
 		assert.True(t, again.ResumeAt.After(firstRetry), "and waits until its own retry")
 		assert.Empty(t, fs.sent, "the step has not sent")
 
-		// A token is back.
-		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterAcmeID).SetDayTokens(1).SetRefilledAt(time.Now()).ExecX(ctx)
+		// test writes: a token coming back to the Send cap's bucket while the step waits is the change under test: the step's next retry
+		// finds it and sends, and the Enrollment's wait is cleared.
+		env.Unscoped.SendCapLimiter.UpdateOneID(fixtures.SendCapLimiterJcDrainedID).SetDayTokens(1).SetRefilledAt(time.Now()).ExecX(ctx)
 		synctest.Sleep(time.Until(*again.ResumeAt))
 		ran = env.RunNextStep(t, step)
 		require.True(t, ran)
-		require.Equal(t, []string{fixtures.ContactHoldDemoEmail}, fs.recipients(), "the step sends")
+		require.Equal(t, []string{fixtures.ContactJcDrainedDanEmail}, fs.recipients(), "the step sends")
 		sent := env.Unscoped.AutomationRun.GetX(ctx, runID)
 		assert.Equal(t, automationrun.ProgressStateCompleted, sent.ProgressState)
 		assert.Nil(t, sent.DeferredSince, "the Enrollment no longer waits")
@@ -296,8 +286,7 @@ func TestAnAutomationSendThatNeverWaitedRecordsNoWait(t *testing.T) {
 	ctx := t.Context()
 	fs := &fakeSender{}
 	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-	runID := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID)).OnlyIDX(ctx)
+	runID := standingOn(t, env, fixtures.AutomationHoldDemoEnrolledID, fixtures.ContactHoldDemoID)
 
 	ran := env.RunNextStep(t, stepperWith(env, mod))
 	require.True(t, ran)
@@ -314,19 +303,16 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 		e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithoutLicense()))
 		ctx := e.workCtx()
 		mod := outboundmessages.New(e.Bus, testhelper.Module[*holds.Holds](e.TestEnv), resolvingTo(e.sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.TestEnv), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-		e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(ctx)
-
-		require.NoError(t, testhelper.Module[*automations.StepExecution](e.TestEnv).OnEvent(ctx, e.DB.Scoped(fixtures.AcmeID), automations.OnEventInput{ContactID: fixtures.ContactHoldDemoID, Event: automations.Event{Action: "hold_demo", OccurredAt: time.Now()}}))
-		runID := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationHoldDemoID)).OnlyIDX(ctx)
+		runID := standingOn(t, e.TestEnv, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)
 		ran := e.RunNextStep(t, stepperWith(e.TestEnv, mod))
 		require.True(t, ran)
 		require.Equal(t, automationrun.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState, "the first send takes the only token and the Enrollment moves on")
-		require.Equal(t, []string{fixtures.ContactHoldDemoEmail}, e.sender.recipients())
+		require.Equal(t, []string{fixtures.ContactCappedDanEmail}, e.sender.recipients())
 
-		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastDraftID)
+		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastCappedHelloID)
 		require.NoError(t, err)
 		w := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, mod))
-		err = w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastDraftID}))
+		err = w.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastCappedHelloID}))
 		var snooze *river.JobSnoozeError
 		require.ErrorAs(t, err, &snooze, "the Broadcast recipient finds the Automation's spend")
 	})

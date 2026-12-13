@@ -223,18 +223,18 @@ func TestSiteWorkspaceUpdateTakesTheWorkspaceAsRead(t *testing.T) {
 }
 
 // The address a rename sends back as read is kept and not checked again, though its country's
-// layout refuses it now (an address saved without the postal code its layout now requires).
+// layout refuses it now (an address saved without the postal code its layout now requires): the
+// fixture Workspace PostalGap holds one.
 func TestSiteWorkspaceRenameKeepsTheAddressAsReadUnchecked(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	c := env.SiteActor(t, fixtures.PostalGapOwnerPatEmail)
 	ctx := t.Context()
-	env.ClearPostalCode(t, fixtures.AcmeID)
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostalGapID)})
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
 	body.Name = "Renamed"
 
-	saved, err := c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	saved, err := c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostalGapID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", saved.Workspace.Name)

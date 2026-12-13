@@ -23,15 +23,14 @@ import (
 // most (ADR 0137, ADR 0178). Every Workspace caps SMS at three a day (fixtures/frequency_caps.yml).
 // One clock runs the Instance, so the count, the Enrollment's wait and the step's job agree.
 
-// cappedTexter is a test of the cap on ContactTexter's confirmed number: the Instance on the clock
-// and its Twilio account. ContactTexter's Enrollment (AutomationRunJobsSMSHiThenTagTexter) stands
+// cappedTexter is a test of the cap on ContactJcCapTess's confirmed number: the Instance on the clock
+// and its Twilio account. Tess's Enrollment (AutomationRunJcCapHiThenTagTess) stands
 // on a text, then a tag.
 type cappedTexter struct {
 	env     *testhelper.TestEnv
 	clock   *testhelper.Clock
 	account testhelper.TwilioAccount
 	stepper *automations.StepExecution
-	start   time.Time
 	texted  int
 }
 
@@ -39,32 +38,31 @@ func newCappedTexter(t *testing.T) *cappedTexter {
 	t.Helper()
 	c := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	account := env.AcmeTwilio(t)
-	confirmSMS(t, env, fixtures.ContactTexterPhone)
+	account := env.JcCapTwilio(t)
 	return &cappedTexter{
-		env: env, clock: c, account: account, stepper: stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now), start: c.Now(),
+		env: env, clock: c, account: account, stepper: stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now),
 	}
 }
 
-// queueText queues the step ContactTexter's Enrollment stands on, the text, and returns the
+// queueText queues the step Tess's Enrollment stands on, the text, and returns the
 // Enrollment.
 func (ct *cappedTexter) queueText(t *testing.T) int64 {
 	t.Helper()
-	runID := int64(fixtures.AutomationRunJobsSMSHiThenTagTexterID)
+	runID := int64(fixtures.AutomationRunJcCapHiThenTagTessID)
 	queueStep(t, ct.env, runID)
 	return runID
 }
 
 // broadcastTexts sends n Broadcast texts to the number now, each under a key of its own, and
-// requires each Sent: each takes a place.
+// requires each Sent: each takes a place. A test that calls it asserts what those newer places do.
 func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	t.Helper()
-	c := ct.env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactTexterID)
+	c := ct.env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactJcCapTessID)
 	id := testhelper.Key(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
-		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
-			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
+		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.JcCapID), outboundmessages.Request{
+			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastJcCapNewsID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
 			Destination: *c.Phone, Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 		})
 		require.NoError(t, err)
@@ -72,27 +70,33 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	}
 }
 
-// nextStepAt is when the one queued step job, that of the text of ContactTexter's Enrollment, is
+// firstPlaceFrees is when the first of the three fixture places is a day old: the count of
+// FrequencyCountJcCapTess1, the oldest (five hours ago, the others four and three), plus the cap's
+// period. A release read from the newest place would come two hours later.
+func (ct *cappedTexter) firstPlaceFrees(t *testing.T) time.Time {
+	t.Helper()
+	place := ct.env.Unscoped.FrequencyCount.GetX(t.Context(), fixtures.FrequencyCountJcCapTess1ID)
+	return place.CountedAt.Add(24 * time.Hour)
+}
+
+// nextStepAt is when the one queued step job, that of the text of Tess's Enrollment, is
 // due.
 func (ct *cappedTexter) nextStepAt(t *testing.T) time.Time {
 	t.Helper()
-	textJob := stepJob(t, ct.env, fixtures.AutomationRunJobsSMSHiThenTagTexterID, 0)
+	textJob := stepJob(t, ct.env, fixtures.AutomationRunJcCapHiThenTagTessID, 0)
 	queued := queuedSteps(t, ct.env)
 	require.Equal(t, []map[string]any{textJob}, queued, "the text step's job is the one queued")
 	at := ct.env.JobSchedules(t, automations.RunStepArgs{}.Kind())
 	return at[0]
 }
 
-// The number got three Broadcast texts an hour apart: the Automation's text an hour after the last
-// waits, its step queued for when the first is a day old (with less than a minute of jitter) and
-// the wait shown on the Enrollment; then it is sent and the Enrollment goes on.
+// The number got three Broadcast texts five, four and three hours ago (fixtures:
+// FrequencyCountJcCapTess1 to 3): the Automation's text waits, its step queued for when the oldest is
+// a day old (with less than a minute of jitter) and the wait shown on the Enrollment; then it is sent
+// and the Enrollment goes on.
 func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) {
 	ct := newCappedTexter(t)
 	ctx := t.Context()
-	for range 3 {
-		ct.broadcastTexts(t, 1)
-		ct.clock.Advance(time.Hour)
-	}
 	runID := ct.queueText(t)
 	waitedFrom := ct.clock.Now()
 
@@ -100,7 +104,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	require.True(t, stepped)
 
 	due := ct.nextStepAt(t)
-	release := ct.start.Add(24 * time.Hour)
+	release := ct.firstPlaceFrees(t)
 	assert.False(t, due.Before(release), "queued at the release moment")
 	assert.Less(t, due.Sub(release), time.Minute, "with no more than a minute of jitter")
 	waiting := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -113,13 +117,13 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	require.NotNil(t, waiting.ResumeAt)
 	assert.WithinDuration(t, due, *waiting.ResumeAt, time.Microsecond, "until when it waits")
 	early := textBodies(ct.env.Twilio.Messages())
-	assert.Equal(t, []string{"Sale", "Sale", "Sale"}, early, "the Automation's text is not sent yet")
+	assert.Empty(t, early, "the Automation's text is not sent yet")
 
 	ct.clock.Set(due)
 	ct.env.RunQueuedSteps(t, ct.stepper)
 
 	texts := textBodies(ct.env.Twilio.Messages())
-	require.Equal(t, []string{"Sale", "Sale", "Sale", "Hi"}, texts)
+	require.Equal(t, []string{"Hi"}, texts)
 	done := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, automationrun.ProgressStateCompleted, done.ProgressState)
 	msg := ct.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
@@ -133,17 +137,20 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *testing.T) {
 	ct := newCappedTexter(t)
 	ctx := t.Context()
-	ct.broadcastTexts(t, 3)
-	ct.clock.Advance(time.Hour)
 	runID := ct.queueText(t)
 	waitedFrom := ct.clock.Now()
 	stepped := ct.env.RunNextStep(t, ct.stepper)
 	require.True(t, stepped)
-	ct.clock.Set(ct.nextStepAt(t))
-	ct.broadcastTexts(t, 3)
-
-	stepped = ct.env.RunNextStep(t, ct.stepper)
-	require.True(t, stepped)
+	// The three places free one after another, an hour apart; each is taken by a newer Broadcast text as it frees, before the Automation
+	// asks again.
+	for range 3 {
+		ct.clock.Set(ct.nextStepAt(t))
+		// test writes: the newer Broadcast text that takes the place that just freed, after the Automation's wait began, is the change
+		// under test: the Automation must find no place free again and skip at the bound.
+		ct.broadcastTexts(t, 1)
+		stepped = ct.env.RunNextStep(t, ct.stepper)
+		require.True(t, stepped)
+	}
 
 	bound := waitedFrom.Add(24 * time.Hour)
 	due := ct.nextStepAt(t)
@@ -165,5 +172,5 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	require.NotNil(t, skipped.DeferredSince)
 	assert.WithinDuration(t, waitedFrom, *skipped.DeferredSince, time.Microsecond)
 	texts := textBodies(ct.env.Twilio.Messages())
-	assert.Equal(t, []string{"Sale", "Sale", "Sale", "Sale", "Sale", "Sale"}, texts, "only the Broadcast texts went")
+	assert.Equal(t, []string{"Sale", "Sale", "Sale"}, texts, "only the newer Broadcast texts went")
 }

@@ -69,15 +69,6 @@ func userEntry(t *testing.T, entries []serviceapi.ServiceUserResource, id int64)
 	return found
 }
 
-// markMailings makes the fixture OperatorNews item, which MemberMary declined at sign-up, the one
-// that stands for consent to the operator's mailings, as a Staff member does in the console.
-func markMailings(t *testing.T, h *harness) {
-	t.Helper()
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
-	_, err := testhelper.Module[*signupitems.Module](h.env).Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
-	require.NoError(t, err)
-}
-
 // decide records the User's decision on the mailings item, as account settings do.
 func decide(t *testing.T, h *harness, userID int64, decision consentrecord.Decision) {
 	t.Helper()
@@ -95,12 +86,9 @@ func TestTheUserFeedFromAnEmptyCursorListsCurrentAndDeletedUsers(t *testing.T) {
 
 	entries, _ := usersFrom(t, controlPlane(t, h), "")
 
-	want, err := h.env.DB.User.Query().IDs(t.Context())
-	require.NoError(t, err)
 	tombstone := h.env.DB.UserTombstone.GetX(t.Context(), fixtures.DeletedUserTombstoneID)
-	want = append(want, tombstone.UserID)
 	got := userIDs(entries)
-	assert.ElementsMatch(t, want, got)
+	assert.Subset(t, got, []int64{fixtures.OwnerJohnID, fixtures.OwnerJaneID, fixtures.MemberMaryID, tombstone.UserID}, "current and deleted Users are listed")
 	deleted := userEntry(t, entries, tombstone.UserID)
 	deletedAt, ok := deleted.DeletedAt.Get()
 	require.True(t, ok)
@@ -109,7 +97,7 @@ func TestTheUserFeedFromAnEmptyCursorListsCurrentAndDeletedUsers(t *testing.T) {
 	assert.Equal(t, fixtures.OwnerJohnEmail, string(john.Email.Value))
 	assert.NotEmpty(t, john.Name.Value)
 	assert.True(t, john.DeletedAt.IsNull())
-	assert.False(t, john.MailingsConsent, "no item stands for the mailings consent")
+	assert.False(t, john.MailingsConsent, "John has not answered the mailings item")
 	assert.True(t, john.MailingsConsentChangedAt.IsNull())
 }
 
@@ -172,7 +160,6 @@ func TestEndingTheSessionsIsNotAnEntry(t *testing.T) {
 func TestAMailingsDecisionIsANewEntryWithTheConsentAndItsTime(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
-	markMailings(t, h)
 	_, saved := usersFrom(t, c, "")
 
 	decide(t, h, fixtures.OwnerJohnID, consentrecord.DecisionAccepted)
@@ -193,10 +180,9 @@ func TestAMailingsDecisionIsANewEntryWithTheConsentAndItsTime(t *testing.T) {
 func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
-	markMailings(t, h)
 	_, saved := usersFrom(t, c, "")
 	consents, err := testhelper.Module[*consentrecords.Module](h.env).Check(t.Context(),
-		[]consentrecords.Answer{{Key: fixtures.OperatorNewsKey, Version: fixtures.OperatorNewsCurrentLabel, Accepted: true}},
+		append(testhelper.RequiredAnswers(), consentrecords.Answer{Key: fixtures.OperatorNewsKey, Version: fixtures.OperatorNewsCurrentLabel, Accepted: true}),
 		consentrecord.SourceSignUpForm)
 	require.NoError(t, err)
 
@@ -213,7 +199,6 @@ func TestASignUpThatAcceptsTheMailingsIsOneEntryWithTheConsent(t *testing.T) {
 func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
-	markMailings(t, h)
 	_, saved := usersFrom(t, c, "")
 
 	err := h.env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
@@ -231,24 +216,24 @@ func TestADecisionOnAnotherItemIsNotAnEntry(t *testing.T) {
 func TestMarkingOrUnmarkingTheMailingsItemPutsItsAnswerersBackInTheFeed(t *testing.T) {
 	h := newHarness(t)
 	c := controlPlane(t, h)
-	h.env.PutSignupItemsInEffect(t.Context(), fixtures.OperatorNewsID)
 	items := testhelper.Module[*signupitems.Module](h.env)
 	_, saved := usersFrom(t, c, "")
 
-	// MemberMary declined OperatorNews at sign-up: once it stands for the mailings consent, that
-	// decline is her consent.
-	_, err := items.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
+	// MemberMary declined OperatorNews, the mailings item of the fixtures, at sign-up.
+	// test writes: unmarking the item is the transition under test, which puts its answerers back in the feed
+	_, err := items.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(false)})
 	require.NoError(t, err)
 	got, saved := usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(got))
-	assert.False(t, got[0].MailingsConsent)
-	assert.False(t, got[0].MailingsConsentChangedAt.IsNull(), "she has answered the item")
+	assert.True(t, got[0].MailingsConsentChangedAt.IsNull(), "no item stands for the mailings consent any more")
 
-	_, err = items.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(false)})
+	// test writes: marking the item is the transition under test: once it stands for the mailings consent again, her decline is her consent
+	_, err = items.Update(t.Context(), fixtures.StaffEnrolledID, signupitems.UpdateInput{ID: fixtures.OperatorNewsID, MailingsConsent: new(true)})
 	require.NoError(t, err)
 	got, _ = usersFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.MemberMaryID}, userIDs(got))
-	assert.True(t, got[0].MailingsConsentChangedAt.IsNull(), "no item stands for the mailings consent any more")
+	assert.False(t, got[0].MailingsConsent)
+	assert.False(t, got[0].MailingsConsentChangedAt.IsNull(), "she has answered the item")
 }
 
 func TestADeletedUserIsATombstone(t *testing.T) {

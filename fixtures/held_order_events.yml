@@ -21,3 +21,14 @@
   workspace_id: 2
   created_at: '{{daysAgo 200}}'
   updated_at: '{{daysAgo 200}}'
+# InRazedAll: its held order events rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 200}}'
+  updated_at: '{{daysAgo 200}}'
+  order_id: 'fixture-order-held'
+  kind: 'refunded'
+  properties: '{"currency":"USD","order_id":"fixture-order-held","total":5}'
+  event_id: 'fixture-held-event-1'
+  occurred_at: '{{daysAgo 200}}'
+  submicro_nanos: 0
+  workspace_id: 985000

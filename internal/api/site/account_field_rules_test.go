@@ -26,6 +26,7 @@ func TestSigningUpWithANameThatBreaksALineIsRefused(t *testing.T) {
 
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace\r\nBcc: all@example.com", Email: "grace@example.com", Password: siteapi.NewOptString("grace-password-1"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
@@ -37,6 +38,7 @@ func TestSigningUpATakenAddressWithABadNameIsAnsweredAsANewOne(t *testing.T) {
 
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "John\u2028Smith", Email: fixtures.OwnerJohnEmail, Password: siteapi.NewOptString("john-password-12"),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
@@ -48,7 +50,7 @@ func TestAcceptingAnInvitationWithATooLongNameIsRefusedByTheContract(t *testing.
 	token := fixtures.InvitationAcmeNewcomerToken
 
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName(siteapi.UserName(strings.Repeat("a", 101))), Password: siteapi.NewOptString(formPassword)},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName(siteapi.UserName(strings.Repeat("a", 101))), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -61,7 +63,7 @@ func TestAcceptingAnInvitationWithAnInvisibleNameIsRefused(t *testing.T) {
 	token := fixtures.InvitationAcmeNewcomerToken
 
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("\u200b\u200d"), Password: siteapi.NewOptString(formPassword)},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("\u200b\u200d"), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/name": {badNameMessage}}, testhelper.FieldDetails(problem.Errors))
@@ -88,6 +90,7 @@ func TestSigningUpWithAPasswordOfSpacesIsRefused(t *testing.T) {
 
 	_, err := env.SiteAnonymous(t).SiteAuthSignUp(t.Context(), &siteapi.SiteSignUpInput{
 		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString("        "),
+		SignupItems: testhelper.RequiredSignupAnswers(),
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/password": {"the password must not be only spaces"}}, testhelper.FieldDetails(problem.Errors))
@@ -133,7 +136,7 @@ func TestAcceptingAnInvitationWithAShortPasswordIsRefused(t *testing.T) {
 	token := fixtures.InvitationAcmeNewcomerToken
 
 	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString("1")},
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString("1"), SignupItems: testhelper.RequiredSignupAnswers()},
 		siteapi.SitePublicInvitationsAcceptParams{Token: token})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string][]string{"/password": {shortPasswordMessage}}, testhelper.FieldDetails(problem.Errors))

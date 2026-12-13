@@ -138,7 +138,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 
 func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpResult {
 	t.Helper()
-	res, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: name, Email: email, Password: password})
+	res, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: name, Email: email, Password: password, SignupItems: requiredAnswers})
 	require.NoError(t, err)
 	return res
 }
@@ -239,17 +239,17 @@ func TestAClosedSignUpRefusesBeforeTheFormOrTheBudgetIsTouched(t *testing.T) {
 	closeSignUp(t, env)
 	r := build(t, env, 1)
 
-	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "", Email: "not-an-address", Password: ""})
+	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "", Email: "not-an-address", Password: "", SignupItems: requiredAnswers})
 
 	require.ErrorIs(t, err, signup.ErrSignupClosed)
-	_, err = r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Grace", Email: "grace@example.com", Password: "grace-password-1"})
+	_, err = r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Grace", Email: "grace@example.com", Password: "grace-password-1", SignupItems: requiredAnswers})
 	require.ErrorIs(t, err, signup.ErrSignupClosed, "the budget of the address is untouched, so it is still closed rather than throttled")
 }
 
 func TestARefusedFormNamesEveryFieldAndCostsNothing(t *testing.T) {
 	r := newRig(t, 5)
 
-	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "  ", Email: "not-an-address", Password: "short"})
+	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "  ", Email: "not-an-address", Password: "short", SignupItems: requiredAnswers})
 
 	fields, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "got %v", err)
@@ -281,7 +281,7 @@ func TestWithVerificationOffATakenAddressIsTheAnswer(t *testing.T) {
 	r := newRig(t, 5, verificationOff)
 	john := r.user(t, fixtures.OwnerJohnEmail)
 
-	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Mallory", Email: fixtures.OwnerJohnEmail, Password: password})
+	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: "Mallory", Email: fixtures.OwnerJohnEmail, Password: password, SignupItems: requiredAnswers})
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)
 	published := r.queue.published(t)

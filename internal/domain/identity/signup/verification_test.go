@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -23,15 +24,13 @@ func TestVerifyEmailLandsOnlyOnAnUnverifiedUser(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 	creation := signup.New(env.Bus, acc, nil, nil, testhelper.Passwords(), testhelper.Module[*memberships.Module](env),
 		testhelper.Module[*suspension.DefaultSendCap](env), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), signup.SignUpConfig{}, signup.SignInConfig{}, time.Now)
-	u, err := acc.CreateUnverified(t.Context(), users.NewUser{Name: "Grace", Email: "grace@example.com", PasswordHash: "signed-up-hash"})
-	require.NoError(t, err)
 
-	_, err = creation.VerifyEmail(t.Context(), signup.VerifyEmailInput{UserID: u.ID, PasswordHash: new("hash-one")})
+	_, err := creation.VerifyEmail(t.Context(), signup.VerifyEmailInput{UserID: fixtures.FreshUnverifiedUserID, PasswordHash: new("hash-one")})
 	require.NoError(t, err)
-	_, err = creation.VerifyEmail(t.Context(), signup.VerifyEmailInput{UserID: u.ID, PasswordHash: new("hash-two")})
+	_, err = creation.VerifyEmail(t.Context(), signup.VerifyEmailInput{UserID: fixtures.FreshUnverifiedUserID, PasswordHash: new("hash-two")})
 	require.ErrorIs(t, err, users.ErrAlreadyVerified)
 
-	stored, err := acc.User(t.Context(), u.ID)
+	stored, err := acc.User(t.Context(), fixtures.FreshUnverifiedUserID)
 	require.NoError(t, err)
 	assert.Equal(t, "hash-one", stored.PasswordHash, "the second submission overwrote nothing")
 	assert.EqualValues(t, 1, stored.SessionEpoch, "verification ends earlier sessions once")

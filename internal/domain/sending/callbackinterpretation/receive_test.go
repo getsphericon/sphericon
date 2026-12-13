@@ -71,9 +71,8 @@ func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
 // A Workspace in its deletion window takes no new data (ADR 0043).
 func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.DeleteWorkspace(t, fixtures.AcmeID, receiveClock)
 
-	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericAIngestKey, secretGenericA, fixtures.ContactAliceEmail))
+	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationDoomedGenericIngestKey, secretGenericA, fixtures.ContactDoomedEmail))
 
 	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)

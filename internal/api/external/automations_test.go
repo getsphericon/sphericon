@@ -8,13 +8,31 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// The SxCursor Workspace holds three Automations and an archived one: the list serves the three newest
+// first and leaves the archived one out, and a page of one starts with the newest and hands out a cursor.
+func TestExternalAutomationsListNewestFirstWithoutTheArchived(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead))
+
+	list, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	listedIDs := lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
+	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID}, listedIDs,
+		"the Automations, newest first, with the archived one left out")
+
+	first, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	firstIDs := lo.Map(first.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
+	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID}, firstIDs, "a page of one is the newest")
+	assert.False(t, first.NextCursor.Null, "more follow")
+}
 
 // Fixture automation AutomationWelcomeSeries is active with email, wait, email steps live and a
 // draft that rewords the first email; AutomationTagOnEngagement carries apply_tag and remove_tag
@@ -23,22 +41,6 @@ func TestExternalAutomationsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-
-	listed, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{Limit: externalapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	kept, err := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).
-		Order(ent.Desc(automation.FieldCreatedAt), ent.Desc(automation.FieldID)).IDs(ctx)
-	require.NoError(t, err)
-	listedIDs := lo.Map(listed.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
-	assert.Equal(t, kept, listedIDs, "the kept Automations, newest first")
-	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.AutomationList, error) {
-		return c.AutomationsList(ctx, externalapi.AutomationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)})
-	})
-	pagedIDs := lo.Map(pages, func(p []externalapi.AutomationResource, _ int) []int64 {
-		return lo.Map(p, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
-	})
-	assert.Equal(t, lo.Chunk(kept, 1), pagedIDs, "a page of one for each kept Automation")
-	assert.Equal(t, lo.LastOrEmpty(kept), testhelper.Key(lo.Must(lo.Last(lo.Flatten(pages))).ID), "the last page holds the oldest")
 
 	a, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)

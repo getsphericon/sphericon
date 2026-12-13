@@ -32,9 +32,10 @@ import (
 type mailbox struct {
 	sent []messaging.EmailMessage
 	err  error
+	from string // the From the provider defaults to, on the Workspace's verified domain
 }
 
-func (m *mailbox) DefaultFrom() (address, name string) { return "hello@codebasics.dev", "CodeBasics" }
+func (m *mailbox) DefaultFrom() (address, name string) { return m.from, "Sender" }
 
 func (m *mailbox) Send(_ context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	if m.err != nil {
@@ -71,21 +72,65 @@ type delivery struct {
 	sched *recordingScheduler
 	del   *broadcasts.Delivery
 	s     *ent.Scoped
+	// broadcastID is the sending Broadcast the delivery is about: Acme's, with its audience of its own
+	// to plan, or one of the Dispatch, Relay and other scenario Workspaces whose recipients the fixtures place.
+	broadcastID int64
 }
 
 // newDelivery builds the delivery over an Outbound send module on a clock of the test's.
 func newDelivery(t *testing.T, now func() time.Time) *delivery {
 	t.Helper()
+	return newDeliveryOf(t, now, fixtures.AcmeID, fixtures.BroadcastSendingID)
+}
+
+// newDispatchDelivery is newDelivery for a sending Broadcast of the Dispatch Workspace, whose recipients
+// the fixtures have placed (BroadcastDispatchAC has Alice's and Carol's).
+func newDispatchDelivery(t *testing.T, now func() time.Time, broadcastID int64) *delivery {
+	t.Helper()
+	return newDeliveryOf(t, now, fixtures.DispatchID, broadcastID)
+}
+
+// newRelayDelivery is newDelivery over Relay, whose Broadcasts are in the state each test needs.
+func newRelayDelivery(t *testing.T, now func() time.Time) *delivery {
+	t.Helper()
+	return newDeliveryOf(t, now, fixtures.BcRelayID, fixtures.BroadcastBcRelayDraftID)
+}
+
+// providerFrom is the From the provider of a scenario Workspace defaults to, on its verified domain.
+var providerFrom = map[int64]string{
+	fixtures.DispatchID:   "hello@mail.dispatch.test",
+	fixtures.BcRelayID:    "hello@" + fixtures.SendingDomainBcRelayDomain,
+	fixtures.BcThrottleID: "hello@" + fixtures.SendingDomainBcThrottleDomain,
+	fixtures.BcPacerID:    "hello@" + fixtures.SendingDomainBcPacerDomain,
+
+	fixtures.OrRelayFrozenID: "hello@" + fixtures.SendingDomainOrRelayFrozenDomain,
+}
+
+func newDeliveryOf(t *testing.T, now func() time.Time, workspaceID, broadcastID int64) *delivery {
+	t.Helper()
 	env := testhelper.Setup(t, testhelper.WithClock(now))
-	box := &mailbox{}
+	from, ok := providerFrom[workspaceID]
+	if !ok {
+		from = "hello@codebasics.dev"
+	}
+	box := &mailbox{from: from}
 	res := &provider{sender: box}
 	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, now)
 	sched := &recordingScheduler{}
 	return &delivery{
 		t: t, env: env, box: box, res: res,
 		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched),
-		s: env.DB.Scoped(fixtures.AcmeID),
+		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
 	}
+}
+
+// newFrozenDelivery is newDelivery over Frozen, a Workspace the fixtures hold suspended, with its
+// sending Broadcast and its one pending recipient (BroadcastRecipientFrozenPending).
+func newFrozenDelivery(t *testing.T) *delivery {
+	t.Helper()
+	d := newDelivery(t, time.Now)
+	d.s, d.broadcastID = d.env.DB.Scoped(fixtures.FrozenID), fixtures.BroadcastFrozenSendingID
+	return d
 }
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
@@ -99,9 +144,9 @@ func (d *delivery) detail() (broadcasts.Detail, error) {
 	return d.broadcasts().Detail(d.t.Context(), d.s, d.broadcastRow())
 }
 
-// recipient adds a pending recipient row for a Contact to the sending Broadcast.
+// recipient is the recipient row the fixtures give a Contact on the sending Broadcast.
 func (d *delivery) recipient(contactID int64) int64 {
-	return d.env.PlaceRecipient(d.t.Context(), fixtures.BroadcastSendingID, contactID)
+	return d.env.RecipientOf(d.t.Context(), d.broadcastID, contactID)
 }
 
 func (d *delivery) recipientRow(id int64) *ent.BroadcastRecipient {
@@ -109,14 +154,14 @@ func (d *delivery) recipientRow(id int64) *ent.BroadcastRecipient {
 }
 
 func (d *delivery) broadcastRow() *ent.Broadcast {
-	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastSendingID)
+	return d.env.Unscoped.Broadcast.GetX(d.t.Context(), d.broadcastID)
 }
 
 // stats is the sending Broadcast's delivery figures, read from its rows.
 func (d *delivery) stats() broadcasts.Stats {
-	figures, err := d.broadcasts().StatsOf(d.t.Context(), d.s, fixtures.BroadcastSendingID)
+	figures, err := d.broadcasts().StatsOf(d.t.Context(), d.s, d.broadcastID)
 	require.NoError(d.t, err)
-	return counts(figures[fixtures.BroadcastSendingID])
+	return counts(figures[d.broadcastID])
 }
 
 // counts is the Stats without when the last tracked message went out, which depends on the clock
@@ -139,16 +184,21 @@ func (d *delivery) messageOf(recipientID int64) *ent.OutboundMessage {
 		Where(outboundmessage.BroadcastRecipientID(recipientID)).OnlyX(d.t.Context())
 }
 
-// claim moves the claim of a placed recipient's pending Outbound message (only Bob's has one) to
-// `age` ago: another attempt's claim, live while younger than the lease.
-func (d *delivery) claim(recipientID int64, age time.Duration) {
-	d.env.ClaimRecipient(d.t.Context(), recipientID, age)
+// dispatchClaimedAgo is how long before FixturesNow the fixtures' pending claims of Bob's messages
+// in the Dispatch Workspace were taken: a clock standing there finds each of them live, and one
+// past the lease finds it abandoned.
+const dispatchClaimedAgo = 24 * time.Hour
+
+// atBobsClaim stands the clock at the moment Bob's pending message in the Dispatch Workspace was
+// claimed (dispatchClaimedAgo before FixturesNow): that claim is another attempt's, live there.
+func (d *delivery) atBobsClaim(clock *testhelper.Clock) {
+	clock.Set(d.env.FixturesNow().Add(-dispatchClaimedAgo))
 }
 
+// Relay's held Broadcast was held for a Workspace-level reason, which its send lifts.
 func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason(holdreason.WorkspaceSuspended).ExecX(d.t.Context())
+	d := newDeliveryOf(t, time.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayHeldID)
+	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -156,7 +206,7 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 	assert.Equal(t, outboundmessage.DeliveryStateSent, msg.DeliveryState)
 	assert.NotNil(t, msg.SentAt)
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
+	assert.Equal(t, []string{fixtures.ContactBcRelayAliceEmail}, sentTo)
 	b := d.broadcastRow()
 	assert.Nil(t, b.HoldReason, "a send clears the hold reason")
 	assert.Equal(t, broadcast.SendStateSent, b.SendState, "the last pending recipient settles the Broadcast")
@@ -164,22 +214,19 @@ func TestSentRecipientIsRecordedAndSettlesTheBroadcast(t *testing.T) {
 }
 
 func TestSendRecipientIsIdempotent(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)
+	id := d.recipient(fixtures.ContactDispatchAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	sentTo := d.box.recipients()
-	assert.Equal(t, []string{fixtures.ContactAliceEmail}, sentTo)
+	assert.Equal(t, []string{fixtures.ContactDispatchAliceEmail}, sentTo)
 }
 
 func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Feed(t, func(tx *ent.Client) error {
-		return testhelper.UnscopedOf(tx).Contact.UpdateOneID(fixtures.ContactAliceID).ClearEmail().Exec(d.t.Context())
-	})
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDeliveryOf(t, time.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayNoEmailID)
+	id := d.recipient(fixtures.ContactBcRelayNoEmailID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -189,14 +236,12 @@ func TestRecipientWithoutEmailIsSkippedNoDestination(t *testing.T) {
 	msg := d.messageOf(id)
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState, "every recipient ends with exactly one message")
 	assert.Equal(t, skipreason.NoDestination, *msg.SkippedReason)
-	assert.EqualValues(t, fixtures.BroadcastSendingID, *msg.BroadcastID)
+	assert.Equal(t, d.broadcastID, *msg.BroadcastID)
 }
 
 func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
-	alice := d.env.Unscoped.Contact.GetX(d.t.Context(), fixtures.ContactAliceID)
-	d.env.SuppressDestination(d.t.Context(), *alice.Email)
+	d := newDeliveryOf(t, time.Now, fixtures.MutedID, fixtures.BroadcastMutedAID) // Alice is suppressed in Muted
+	id := d.recipient(fixtures.ContactMutedAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -206,25 +251,25 @@ func TestSuppressedRecipientIsSkippedNotFailed(t *testing.T) {
 }
 
 // A recipient in the Control group (ADR 0163) is Skipped with control_group: no marketing reaches
-// it. testhelper.HoldoutSalt draws Alice into Acme's group.
+// it. Controlled's open period draws its Member into the group.
 func TestRecipientInTheControlGroupIsSkipped(t *testing.T) {
 	d := newDelivery(t, time.Now)
-	d.env.OpenControlGroup(d.t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
-	id := d.recipient(fixtures.ContactAliceID)
+	s := d.env.DB.Scoped(fixtures.ControlledID)
 
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
+	require.NoError(t, d.del.SendRecipient(d.t.Context(), s, fixtures.BroadcastRecipientControlledMemberID))
 
-	msg := d.messageOf(id)
+	msg := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientID(fixtures.BroadcastRecipientControlledMemberID)).OnlyX(d.t.Context())
 	assert.Equal(t, outboundmessage.DeliveryStateSkipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.ControlGroup, *msg.SkippedReason)
-	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.ControlGroup: 1}}, d.stats())
+	figures, err := d.broadcasts().StatsOf(d.t.Context(), s, fixtures.BroadcastControlledSendingID)
+	require.NoError(t, err)
+	assert.Equal(t, broadcasts.Stats{Recipients: 1, Skipped: 1, SkippedBy: map[skipreason.Reason]int{skipreason.ControlGroup: 1}}, counts(figures[fixtures.BroadcastControlledSendingID]))
 	assert.Empty(t, d.box.sent)
 }
 
 func TestRecipientThatCannotRenderFails(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetSubject("{% if %}broken").ExecX(d.t.Context())
+	d := newDeliveryOf(t, time.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelaySendingBrokenID)
+	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
@@ -235,24 +280,21 @@ func TestRecipientThatCannotRenderFails(t *testing.T) {
 
 // The message goes out through the Integration the Broadcast names, not the default.
 func TestRecipientIsSentThroughTheBroadcastsOwnIntegration(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDeliveryOf(t, time.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayMailgunID)
+	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	msg := d.messageOf(id)
 	require.NotNil(t, msg.IntegrationID)
 	stamped := *msg.IntegrationID
-	assert.EqualValues(t, fixtures.IntegrationAcmeMailgunID, stamped)
+	assert.EqualValues(t, fixtures.IntegrationBcRelayMailgunID, stamped)
 }
 
 // A named Integration that cannot send holds the recipient: nothing falls back to the default.
 func TestRecipientIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetEnabled(false).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
-	id := d.recipient(fixtures.ContactAliceID)
+	d := newDeliveryOf(t, time.Now, fixtures.BcRelayID, fixtures.BroadcastBcRelayOffID)
+	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, id)
 
@@ -264,9 +306,8 @@ func TestRecipientIsHeldWhenTheBroadcastsIntegrationIsDisabled(t *testing.T) {
 }
 
 func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	id := d.recipient(fixtures.ContactAliceID)
-	d.env.SuspendWorkspace(d.t.Context(), fixtures.AcmeID, fixedNow)
+	d := newFrozenDelivery(t)
+	id := int64(fixtures.BroadcastRecipientFrozenPendingID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, id)
 
@@ -282,10 +323,9 @@ func TestHeldRecipientStaysPendingAndRecordsTheHold(t *testing.T) {
 
 // A recipient that finds the Provider limit spent is deferred: it stays pending, sleeps until a
 // token is due and puts no hold on the Broadcast. On a clock that stands still, so no token
-// refills between the sends.
+// refills between the sends. Throttle's default Integration is limited to 1 per second.
 func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
 	// Transactional traffic spends the Integration's capacity and is itself never slowed.
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
@@ -295,7 +335,7 @@ func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	second := d.recipient(fixtures.ContactAliceID)
+	second := d.recipient(fixtures.ContactBcThrottleAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, second)
 
@@ -312,8 +352,8 @@ func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 
 // A deferred recipient that is decided waits no more: its release moment and its cause are cleared.
 func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(1).ExecX(d.t.Context())
+	clock := testhelper.NewClock(fixedNow)
+	d := newDeliveryOf(t, clock.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
@@ -322,12 +362,12 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactBcThrottleAliceID)
 	var deferred *broadcasts.DeferredError
 	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, id), &deferred)
 
-	// The limit is lifted.
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).ClearMaxPerSecond().ExecX(d.t.Context())
+	// The bucket refills, a minute on.
+	clock.Advance(time.Minute)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, id))
 
 	assert.Equal(t, outboundmessage.DeliveryStateSent, d.messageOf(id).DeliveryState)
@@ -340,19 +380,17 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 // default is unlimited, the named one has its capacity spent. On a clock that stands still, so no
 // token refills between the sends.
 func TestDeferralFollowsTheBroadcastsOwnIntegration(t *testing.T) {
-	d := newDelivery(t, atFixedNow())
-	mailgun := int64(fixtures.IntegrationAcmeMailgunID)
-	d.env.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeMailgunID).SetMaxPerSecond(1).ExecX(d.t.Context())
-	d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetIntegrationID(fixtures.IntegrationAcmeMailgunID).ExecX(d.t.Context())
+	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelaySlow1ID)
+	slow := int64(fixtures.IntegrationBcRelaySlow1ID)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
-			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"}, IntegrationID: &mailgun,
+			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"}, IntegrationID: &slow,
 		})
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
-	id := d.recipient(fixtures.ContactAliceID)
+	id := d.recipient(fixtures.ContactBcRelayAliceID)
 
 	err := d.del.SendRecipient(d.t.Context(), d.s, id)
 

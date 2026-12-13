@@ -12,24 +12,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// limitSpent is whether Acme's default Integration sent its Provider limit per day of perDay.
-func limitSpent(t *testing.T, env *testhelper.TestEnv, perDay int) bool {
+// limitSpent is whether the Integration of Limits sent its Provider limit per day.
+func limitSpent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(perDay).Exec(t.Context()))
-	standings, err := testhelper.Module[*integrations.Module](env).ProviderStandings(t.Context(), acme)
+	limits := env.DB.Scoped(fixtures.DomLimitsID)
+	standings, err := testhelper.Module[*integrations.Module](env).ProviderStandings(t.Context(), limits)
 	require.NoError(t, err)
 	byID := lo.KeyBy(standings, func(st integrations.ProviderStanding) int64 { return st.Integration.ID })
-	require.Contains(t, byID, int64(fixtures.IntegrationAcmeDefaultID))
-	return byID[fixtures.IntegrationAcmeDefaultID].LimitSpent
+	require.Contains(t, byID, id)
+	return byID[id].LimitSpent
 }
 
-// Fixtures: Acme's default Integration sent messages over the last 24 hours.
+// Fixtures: each Integration of Limits sent a message over the last 24 hours; the Provider limit
+// per day of the one is 1000 and of the other 1.
 func TestAProviderLimitIsSpentOnceTheLast24HoursSentIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	roomy := limitSpent(t, env, 1000)
-	spent := limitSpent(t, env, 1)
+	roomy := limitSpent(t, env, fixtures.IntegrationLimitsRoomyID)
+	spent := limitSpent(t, env, fixtures.IntegrationLimitsSpentID)
 
 	assert.False(t, roomy)
 	assert.True(t, spent)

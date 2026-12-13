@@ -20,3 +20,14 @@
   workspace_id: 2
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'
+# InRazedAll: its idempotency keys rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+  key: 'fixture-key-production'
+  request_hash: 'fixture-request-hash'
+  completed_at: '{{daysAgo 0}}'
+  response_status: 201
+  response_headers: '{"Location":["/api/contacts/1"]}'
+  api_token_id: 909750
+  workspace_id: 985000

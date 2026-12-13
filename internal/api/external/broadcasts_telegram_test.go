@@ -53,7 +53,21 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	assert.Zero(t, figures.PendingCount)
 }
 
-func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndForAnOverLongText(t *testing.T) {
+// A Telegram draft that names no Integration sends through the Telegram default, and a Workspace
+// with a bot and no default has none to schedule it through. Nobot is one.
+func TestExternalTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.NobotID, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsSend))
+
+	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+		externalapi.BroadcastsScheduleParams{
+			IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)), ID: entityIDString(fixtures.BroadcastNobotTelegramDraftID),
+		})
+
+	testhelper.ExternalRefusal(t, err, http.StatusConflict, "the Channel has no default Integration to send through")
+}
+
+func TestExternalTelegramBroadcastScheduleIsRefusedForAnOverLongText(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	bot := env.AcmeTelegram(t)
@@ -74,11 +88,9 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForARouteThatCannotSendAndFor
 	}
 	botID := testhelper.Key(bot.Integration.ID)
 
-	noDefault := schedule(entityIDString(fixtures.BroadcastTelegramDraftID))
 	tooLong := schedule(create(strings.Repeat("a", 4097), botID))
 	atTheLimit := schedule(create(strings.Repeat("a", 4096), botID))
 
-	testhelper.ExternalRefusal(t, noDefault, http.StatusConflict, "the Channel has no default Integration to send through")
 	testhelper.ExternalRefusal(t, tooLong, http.StatusBadRequest)
 	assert.NoError(t, atTheLimit)
 }

@@ -14,6 +14,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -210,7 +211,9 @@ func TestTheWindowIsTheWorkspacesAndAChangeLaterMovesNoOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	first := placeOrder(t, env, fixtures.ContactClickerWindowChangeID, "C-1")
 
-	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.EmporiumID).SetAttributionWindowDays(1).Exec(t.Context()))
+	// The window change is the transition under test: an Order recorded before it keeps the credit it got.
+	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), env.DB.Scoped(fixtures.EmporiumID), workspaces.SetRevenueSettingsInput{AttributionWindowDays: new(1)})
+	require.NoError(t, err)
 	second := placeOrder(t, env, fixtures.ContactClickerWindowChangeID, "C-2")
 
 	b1, _ := creditedTo(orderOf(t, env, first.OrderID))

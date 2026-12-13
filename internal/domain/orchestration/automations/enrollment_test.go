@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -18,18 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// enrollable is the nth Contact of the Workspace, by id, that no Automation has enrolled yet.
-func enrollable(t *testing.T, s *ent.Scoped, nth int) *ent.Contact {
+// contactIn is the fixture Contact of the Workspace with the id.
+func contactIn(t *testing.T, s *ent.Scoped, id int64) *ent.Contact {
 	t.Helper()
-	enrolledIDs, err := s.AutomationRun().Query().Select(automationrun.FieldContactID).Ints(t.Context())
+	c, err := s.Contact().Get(t.Context(), id)
 	require.NoError(t, err)
-	enrolled := lo.Map(enrolledIDs, func(id int, _ int) int64 { return int64(id) })
-	free, err := s.Contact().Query().
-		Where(contact.EmailNotNil(), contact.IDNotIn(enrolled...)).
-		Order(ent.Asc(contact.FieldID)).Limit(nth + 1).All(t.Context())
-	require.NoError(t, err)
-	c, err := lo.Nth(free, nth)
-	require.NoError(t, err, "the fixtures hold enough Contacts no Automation has enrolled")
 	return c
 }
 
@@ -52,7 +44,7 @@ func TestEnrollIsOnceEverPerContactAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := enrollable(t, s, 0)
+	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 
 	enrolled, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
@@ -74,7 +66,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	c := enrollable(t, s, 0)
+	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 
 	_, err := enrollNow(t, env, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
@@ -144,7 +136,7 @@ func TestEnrollRefusesAContactOrAutomationOfAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	globex := env.DB.Scoped(fixtures.GlobexID)
-	c := enrollable(t, acme, 0)
+	c := contactIn(t, acme, fixtures.ContactDanielSqlID)
 
 	_, err := enrollNow(t, env, globex, fixtures.AutomationGlobexID, c.ID)
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace, "Globex cannot enroll an Acme Contact")

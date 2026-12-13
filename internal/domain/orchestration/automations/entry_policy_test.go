@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,30 +25,11 @@ import (
 // Enrollment numbered by its ordinal; under `once` it enrolls once, ever.
 
 const (
-	// repeatTrigger starts the Automation againAutomation makes; repeatExit ends its Enrollment.
-	repeatTrigger = "repeat_purchase"
-	repeatExit    = "repeat_refunded"
+	// repeatTrigger starts AutomationRepeatsAgain, under `again` with the default cooldown, an hour;
+	// repeatExit ends its Enrollment. Its one Step, a month's wait, keeps an Enrollment active until then.
+	repeatTrigger = "repeats_again_purchase"
+	repeatExit    = "repeats_again_refunded"
 )
-
-// againAutomation creates and publishes an Automation under `again` with the default cooldown, an
-// hour: repeatTrigger enrolls, repeatExit exits, and its one Step, a month's wait, keeps an
-// Enrollment active until then.
-func againAutomation(t *testing.T, env *testhelper.TestEnv) int64 {
-	t.Helper()
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	created, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Repeat purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
-		Entry:      automations.Entry{Policy: automationversion.EntryPolicyAgain},
-		ExitEvents: []eventmatcher.Matcher{{Action: repeatExit}},
-		Steps:      new(automationstep.Root(automationstep.New(automationstep.Wait{Seconds: 30 * 24 * 3600}))),
-	})
-	require.NoError(t, err)
-	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
-	require.NoError(t, err)
-	return created.ID
-}
 
 // reasonsBySource is why each of the Contact's entries into the Automation was skipped, by the
 // source id of the Event that tried.
@@ -75,8 +55,8 @@ func byOrdinal(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 // triggering Event begins a second Enrollment, the Contact's second in the Automation.
 func TestAgainEnrollsOnceMoreAfterTheEnrollmentEndedAndTheCooldownPassed(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(280))
 
@@ -100,8 +80,8 @@ func TestAgainEnrollsOnceMoreAfterTheEnrollmentEndedAndTheCooldownPassed(t *test
 // `cooldown`, though that Enrollment ended; one while it is active records `active_enrollment`.
 func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-while-active", moment(290))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(280))
@@ -123,8 +103,8 @@ func TestAgainRecordsTheCooldownAndTheActiveEnrollment(t *testing.T) {
 // second beside it, however long before it occurred.
 func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(30))
 
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-backdated", moment(600))
@@ -140,7 +120,7 @@ func TestAnEventOlderThanTheActiveEnrollmentRecordsActiveEnrollment(t *testing.T
 // Event no longer stored, so the Enrollment would begin now.
 func enrollOnFiringResult(t *testing.T, env *testhelper.TestEnv, automationID, contactID, firingID int64) automations.EnrollOnRuleResult {
 	t.Helper()
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.OrScenariosID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: "evt-not-stored"})
 	require.NoError(t, err)
 	return made
@@ -151,19 +131,19 @@ func enrollOnFiringResult(t *testing.T, env *testhelper.TestEnv, automationID, c
 // is skipped as `active_enrollment`, which the result names.
 func TestARulesEnrollActionEnrollsAgainUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(280))
 
-	made := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringDoneID)
-	refused := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringPendingID)
+	made := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID)
+	refused := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosPendingID)
 
 	assert.Equal(t, automations.EnrollOnRuleResult{Enrolled: true}, made)
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonActiveEnrollment}, refused)
 	runs := byOrdinal(t, env, automationID, c.ID)
 	firings := runFirings(runs)
-	require.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringDoneID))}, firings)
+	require.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringOrScenariosDoneID))}, firings)
 	assert.Equal(t, 2, runs[1].Ordinal)
 }
 
@@ -171,17 +151,17 @@ func TestARulesEnrollActionEnrollsAgainUnderAgain(t *testing.T) {
 // `cooldown`, and the result names it.
 func TestARulesEnrollActionWithinTheCooldownRecordsCooldown(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(30))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(20))
 
-	refused := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringDoneID)
+	refused := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID)
 
 	assert.Equal(t, automations.EnrollOnRuleResult{Skipped: automationskippedentry.ReasonCooldown}, refused)
 	skipped := skippedOf(t, env, automationID, c.ID)
 	skippedOn := skippedFirings(skipped)
-	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringDoneID))}, skippedOn)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringOrScenariosDoneID))}, skippedOn)
 	assert.Equal(t, automationskippedentry.ReasonCooldown, skipped[0].Reason)
 }
 
@@ -189,8 +169,8 @@ func TestARulesEnrollActionWithinTheCooldownRecordsCooldown(t *testing.T) {
 // only, and the module's Exit too: the ended ones keep how and when they ended.
 func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	firstEnd := moment(280)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", firstEnd)
@@ -198,7 +178,7 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-second-refund", moment(150))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-third", moment(100))
 
-	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), automationID, c.ID)
+	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 
 	require.NoError(t, err)
 	assert.True(t, exited)
@@ -208,7 +188,7 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	statuses := lo.Map(runs, func(r *ent.AutomationRun, _ int) automationrun.ProgressState { return r.ProgressState })
 	assert.Equal(t, []automationrun.ProgressState{automationrun.ProgressStateExited, automationrun.ProgressStateExited, automationrun.ProgressStateExited}, statuses)
 	assert.True(t, firstEnd.Equal(lo.FromPtr(runs[0].EndedAt)), "the first keeps the moment its exit Event occurred")
-	again, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), automationID, c.ID)
+	again, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 	require.NoError(t, err)
 	assert.False(t, again, "no Enrollment is active any more")
 }
@@ -217,14 +197,14 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 // and the entry the cooldown refused.
 func TestTheReportCountsEveryEnrollmentOfAContactAndTheCooldown(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(280))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-within-the-cooldown", moment(270))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(200))
 
-	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), automationID, automations.ReportPeriod7Days)
+	report, err := testhelper.Module[*automations.Module](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportPeriod7Days)
 
 	require.NoError(t, err)
 	current := report.Results.Current
@@ -239,11 +219,13 @@ func TestTheReportCountsEveryEnrollmentOfAContactAndTheCooldown(t *testing.T) {
 func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 
+	// test writes: the Create under test: a version made without an Entry policy gets `once` and an hour's cooldown
 	plain, err := m.Create(ctx, s, automations.CreateInput{Name: "Plain", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}}})
 	require.NoError(t, err)
+	// test writes: the Create under test: it refuses a cooldown under an hour, naming the field
 	_, refused := m.Create(ctx, s, automations.CreateInput{
 		Name: "Too often", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
 		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownHours: new(0)},
@@ -263,9 +245,9 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
-	automationID := againAutomation(t, env)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
 
 	edited, err := m.Update(ctx, s, automationID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, automationID)),
@@ -285,8 +267,8 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 // after a long Enrollment ended, hours after it began, enrolls.
 func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", moment(300))
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(100))
 
@@ -303,21 +285,21 @@ func TestTheCooldownCountsFromTheBeginningOfThePreviousEnrollment(t *testing.T) 
 // no new entry: it makes nothing and records no skip, and so is a Firing run again.
 func TestAnEntryHandledAgainUnderAgainRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	automationID := againAutomation(t, env)
-	c := enrollable(t, env.DB.Scoped(fixtures.AcmeID), 0)
+	automationID := int64(fixtures.AutomationRepeatsAgainID)
+	c := contactIn(t, env.DB.Scoped(fixtures.OrScenariosID), fixtures.ContactOrScenariosBeaID)
 	first := moment(300)
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", first)
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-refund", moment(280))
-	made := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringDoneID)
+	made := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID)
 
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-first", first)
-	again := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringDoneID)
+	again := enrollOnFiringResult(t, env, automationID, c.ID, fixtures.RuleFiringOrScenariosDoneID)
 
 	assert.True(t, made.Enrolled)
 	assert.Equal(t, automations.EnrollOnRuleResult{}, again)
 	runs := byOrdinal(t, env, automationID, c.ID)
 	firings := runFirings(runs)
-	assert.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringDoneID))}, firings)
+	assert.Equal(t, []*int64{nil, new(int64(fixtures.RuleFiringOrScenariosDoneID))}, firings)
 	skipped := skippedOf(t, env, automationID, c.ID)
 	assert.Empty(t, skipped)
 }

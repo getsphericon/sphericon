@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/segment"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,24 +34,20 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(tc.edit))
-			list := siteapi.SiteBroadcastsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-			before, err := c.SiteBroadcastsList(ctx, list)
-			require.NoError(t, err)
 
-			_, err = edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
+			_, err := edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
 				SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
 			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-			after, listErr := c.SiteBroadcastsList(ctx, list)
+			stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Typo")).Exist(ctx)
 
-			require.NoError(t, listErr)
+			require.NoError(t, existsErr)
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			reasons := testhelper.FieldDetails(refused.Errors)[tc.path]
 			assert.Equal(t, []string{unknownProperty}, reasons)
-			assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+			assert.False(t, stored, "a refused create stores nothing")
 		})
 	}
 }
@@ -76,24 +74,20 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
 		entries := body["condition"].(map[string]any)["entries"].([]any)
 		entries[0].(map[string]any)["bogus"] = true
 	}))
-	list := siteapi.SiteSegmentsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
-	before, err := c.SiteSegmentsList(ctx, list)
-	require.NoError(t, err)
 
-	_, err = edited.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
+	_, err := edited.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Pros",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	after, listErr := c.SiteSegmentsList(ctx, list)
+	stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Segment().Query().Where(segment.Name("Pros")).Exist(ctx)
 
-	require.NoError(t, listErr)
+	require.NoError(t, existsErr)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	reasons := testhelper.FieldDetails(refused.Errors)["/condition/entries/0/bogus"]
 	assert.Equal(t, []string{unknownProperty}, reasons)
-	assert.Equal(t, before.TotalItems, after.TotalItems, "a refused create stores nothing")
+	assert.False(t, stored, "a refused create stores nothing")
 }

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
-	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -77,9 +76,11 @@ func TestAnExemptWorkspaceStaysListedAndCanStillBeSuspendedByHand(t *testing.T) 
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString(testhelper.ID(fixtures.KramericaID))})
 	change := h.suspend(t, c, fixtures.KramericaID, "verified abuse")
 
-	ids := lo.Map(page.Items, func(w staffeeapi.StaffWorkspaceResource, _ int) staffeeapi.EntityId { return w.ID })
-	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.KramericaID)}, ids)
-	assert.True(t, page.Items[0].Exempt)
+	kramerica, found := lo.Find(page.Items, func(w staffeeapi.StaffWorkspaceResource) bool {
+		return w.ID == testhelper.EID[staffeeapi.EntityId](fixtures.KramericaID)
+	})
+	require.True(t, found)
+	assert.True(t, kramerica.Exempt)
 	assert.True(t, change.Changed)
 }
 
@@ -99,21 +100,28 @@ func TestUnsuspendingFromTheConsoleRecordsTheClearance(t *testing.T) {
 func TestTheListSurfacesWarnedAndSystemFrozenWorkspaces(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
-	h.env.DB.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(fixtures.GlobexID)).SetAbuseWarningNotifiedAt(time.Now()).ExecX(t.Context())
 
 	frozen := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewSystemFrozen}})
 	warned := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewWarned}})
 
-	assert.Equal(t, []string{fixtures.NakatomiName}, names(frozen.Items), "Hooli and Monarch were suspended by a StaffMember and Sirius from the command line, not by the system")
-	assert.Equal(t, []string{"Globex"}, names(warned.Items))
-	assert.True(t, warned.Items[0].Warned)
+	frozenNames := names(frozen.Items)
+	assert.Subset(t, frozenNames, []string{fixtures.NakatomiName, fixtures.SilencedName}, "the system froze Nakatomi and Silenced")
+	assert.NotContains(t, frozenNames, fixtures.HooliName, "a StaffMember suspended Hooli")
+	assert.NotContains(t, frozenNames, fixtures.MonarchName, "a StaffMember suspended Monarch")
+	assert.NotContains(t, frozenNames, fixtures.SiriusName, "Sirius was suspended from the command line")
+	warnedNames := names(warned.Items)
+	assert.Subset(t, warnedNames, []string{fixtures.SoylentName}, "Soylent's standing holds a warning notice")
+	assert.NotContains(t, warnedNames, fixtures.NakatomiName, "the system froze Nakatomi without a warning")
+	assert.NotContains(t, warnedNames, fixtures.HooliName, "Hooli was suspended by a StaffMember")
+	soylent, found := lo.Find(warned.Items, func(w staffeeapi.StaffWorkspaceResource) bool { return w.Name == fixtures.SoylentName })
+	require.True(t, found)
+	assert.True(t, soylent.Warned)
 }
 
 func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(8)) // Soylent: 8 sent, 1 hard bounce, 1 complaint
 	c, _ := h.staffSession(t)
-	notified := time.Now().Add(-time.Hour)
-	h.env.DB.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(fixtures.SoylentID)).SetAbuseWarningNotifiedAt(notified).ExecX(t.Context())
+	notified := h.env.FixturesNow().Add(-time.Hour) // the fixture's warning notice of Soylent, an hour before the fixtures load
 
 	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
 

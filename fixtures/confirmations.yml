@@ -361,3 +361,574 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Optin: the Confirmations.
+- id: 975050 # fixture: ConfirmationOptinConfirmed
+  channel: email
+  destination: confirmed@optin.test
+  provenance: double_opt_in
+  contact_id: 975055
+  workspace_id: 975050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Controlled: the Confirmations.
+- id: 904100
+  channel: sms
+  destination: '+14155559100'
+  provenance: imported
+  wording: Yes, text me offers from Controlled. Reply STOP to opt out.
+  source: checkout form
+  brand: Controlled
+  contact_id: 904100
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904101
+  channel: sms
+  destination: '+14155559101'
+  provenance: imported
+  wording: Yes, text me offers from Controlled. Reply STOP to opt out.
+  source: checkout form
+  brand: Controlled
+  contact_id: 904101
+  workspace_id: 904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# BcWindowLA and BcWindowBkk: the Confirmations.
+- id: 920601
+  channel: sms
+  destination: '+16175559601'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowLA. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowLA
+  contact_id: 920601
+  workspace_id: 920600
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920602
+  channel: sms
+  destination: '+16175559602'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowLA. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowLA
+  contact_id: 920602
+  workspace_id: 920600
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920603
+  channel: sms
+  destination: '+16175559603'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowLA. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowLA
+  contact_id: 920603
+  workspace_id: 920600
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920604
+  channel: sms
+  destination: '+16175559604'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowLA. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowLA
+  contact_id: 920604
+  workspace_id: 920600
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920621
+  channel: sms
+  destination: '+16175559621'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowBkk. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowBkk
+  contact_id: 920621
+  workspace_id: 920620
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920622
+  channel: sms
+  destination: '+16175559622'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowBkk. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowBkk
+  contact_id: 920622
+  workspace_id: 920620
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920623
+  channel: sms
+  destination: '+16175559623'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowBkk. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowBkk
+  contact_id: 920623
+  workspace_id: 920620
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 920624
+  channel: sms
+  destination: '+16175559624'
+  provenance: imported
+  wording: Yes, text me offers from BcWindowBkk. Reply STOP to opt out.
+  source: checkout form
+  brand: BcWindowBkk
+  contact_id: 920624
+  workspace_id: 920620
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# Pacer: the Confirmations.
+- id: 910300 # fixture: ConfirmationPacerAda
+  channel: sms
+  destination: '+16175559100'
+  provenance: imported
+  wording: Yes, text me offers from Pacer. Reply STOP to opt out.
+  source: checkout form
+  brand: Pacer
+  contact_id: 910300
+  workspace_id: 910300
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 910301 # fixture: ConfirmationPacerBea
+  channel: sms
+  destination: '+16175559101'
+  provenance: imported
+  wording: Yes, text me offers from Pacer. Reply STOP to opt out.
+  source: checkout form
+  brand: Pacer
+  contact_id: 910301
+  workspace_id: 910300
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 910302 # fixture: ConfirmationPacerCyd
+  channel: sms
+  destination: '+16175559102'
+  provenance: imported
+  wording: Yes, text me offers from Pacer. Reply STOP to opt out.
+  source: checkout form
+  brand: Pacer
+  contact_id: 910302
+  workspace_id: 910300
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 910303 # fixture: ConfirmationPacerDot
+  channel: sms
+  destination: '+18085557743'
+  provenance: imported
+  wording: Yes, text me offers from Pacer. Reply STOP to opt out.
+  source: checkout form
+  brand: Pacer
+  contact_id: 910303
+  workspace_id: 910300
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# Overlap: ConfirmedSuppressed confirmed by double opt-in.
+- id: 950010
+  channel: email
+  destination: confirmed-suppressed@overlap.test
+  provenance: double_opt_in
+  contact_id: 950012
+  workspace_id: 950010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Hashed: sms always needs a Confirmation. The numbers of HashedOptedOut, HashedConfirmed and HashedKeyed are
+# imported-confirmed; HashedSuppressed's is confirmed imported under the number and by double opt-in under its hash.
+- id: 950020
+  channel: sms
+  destination: '+14155559501'
+  provenance: imported
+  wording: 'Text me offers from Hashed. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Hashed'
+  contact_id: 950020
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950021
+  channel: sms
+  destination: '+14155559502'
+  provenance: imported
+  wording: 'Text me offers from Hashed. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Hashed'
+  contact_id: 950021
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950022
+  channel: sms
+  # sha256 of +14155559502
+  destination: 470da0e5981ec928c664a04bd77fe28a92dafcf0b95541854950b147cc63c766
+  provenance: double_opt_in
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950023
+  channel: sms
+  destination: '+14155559503'
+  provenance: imported
+  wording: 'Text me offers from Hashed. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Hashed'
+  contact_id: 950022
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950024
+  channel: sms
+  destination: '+14155559504'
+  provenance: imported
+  wording: 'Text me offers from Hashed. Reply STOP to opt out.'
+  source: 'checkout form'
+  brand: 'Hashed'
+  contact_id: 950023
+  workspace_id: 950011
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950080 # fixture: ConfirmationDomCap1Texter
+  channel: sms
+  destination: '+14155559580'
+  provenance: imported
+  wording: Text me offers from DomCap1. Reply STOP to opt out.
+  source: checkout form
+  brand: DomCap1
+  contact_id: 950080
+  workspace_id: 950062
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950082 # fixture: ConfirmationDomTexter
+  channel: sms
+  destination: '+14155559582'
+  provenance: imported
+  wording: Text me offers from DmTexter. Reply STOP to opt out.
+  source: checkout form
+  brand: DmTexter
+  contact_id: 950082
+  workspace_id: 955100
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 950110 # fixture: ConfirmationDomWindowOpenAdaBoston
+  channel: sms
+  destination: '+16175559101'
+  provenance: imported
+  wording: Yes, text me offers from DomWindowOpen. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindowOpen
+  contact_id: 950110
+  workspace_id: 950090
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950111 # fixture: ConfirmationDomWindow820AdaBoston
+  channel: sms
+  destination: '+16175559111'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950111
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950112 # fixture: ConfirmationDomWindow820AdaTollFree
+  channel: sms
+  destination: '+18005550100'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950112
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950113 # fixture: ConfirmationDomWindow820AdaGlobal
+  channel: sms
+  destination: '+80012345678'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950113
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950114 # fixture: ConfirmationDomWindow820AdaGlobalNewYork
+  channel: sms
+  destination: '+80012345679'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950114
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950115 # fixture: ConfirmationDomWindow820AdaTokyo
+  channel: sms
+  destination: '+16175559112'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950115
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950116 # fixture: ConfirmationDomWindow820AdaMars
+  channel: sms
+  destination: '+16175559113'
+  provenance: imported
+  wording: Yes, text me offers from DomWindow820. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindow820
+  contact_id: 950116
+  workspace_id: 950091
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 950117 # fixture: ConfirmationDomWindowLateAdaTollFree
+  channel: sms
+  destination: '+18005550100'
+  provenance: imported
+  wording: Yes, text me offers from DomWindowLate. Reply STOP to opt out.
+  source: checkout form
+  brand: DomWindowLate
+  contact_id: 950117
+  workspace_id: 950092
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SxCursor: three SMS Confirmations of numbers no Contact holds (consent_records_test.go).
+- id: 944101 # fixture: SxCursorConfirmationA
+  channel: sms
+  destination: '+14155550911'
+  provenance: imported
+  workspace_id: 944100
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 944102 # fixture: SxCursorConfirmationB
+  channel: sms
+  destination: '+14155550912'
+  provenance: imported
+  workspace_id: 944100
+  created_at: '{{daysAgo 19}}'
+  updated_at: '{{daysAgo 19}}'
+- id: 944103 # fixture: SxCursorConfirmationC
+  channel: sms
+  destination: '+14155550913'
+  provenance: imported
+  workspace_id: 944100
+  created_at: '{{daysAgo 18}}'
+  updated_at: '{{daysAgo 18}}'
+# InRazedAll: its confirmations rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  channel: 'email'
+  destination: 'liam.python+inrazedall@codebasics.dev'
+  provenance: 'double_opt_in'
+  contact_id: 985000
+  workspace_id: 985000
+# JcSms: the SMS Confirmations of Tess, Bea, Cyd and Dot, and one recorded for a number no Contact holds yet
+# (ConfirmationJcSmsContactless): the Confirmation of a number before any Contact had it.
+- id: 928020 # fixture: ConfirmationJcSmsTess
+  channel: sms
+  destination: '+14155550920'
+  provenance: imported
+  wording: Yes, text me offers from Jc sms. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc sms
+  contact_id: 928020
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928021 # fixture: ConfirmationJcSmsContactless
+  channel: sms
+  destination: '+14155550177'
+  provenance: imported
+  wording: Yes, text me offers from Jc sms. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc sms
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928022 # fixture: ConfirmationJcSmsBea
+  channel: sms
+  destination: '+16175559822'
+  provenance: imported
+  wording: Yes, text me offers from Jc sms. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc sms
+  contact_id: 928022
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928023 # fixture: ConfirmationJcSmsCyd
+  channel: sms
+  destination: '+16175559823'
+  provenance: imported
+  wording: Yes, text me offers from Jc sms. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc sms
+  contact_id: 928023
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928024 # fixture: ConfirmationJcSmsDot
+  channel: sms
+  destination: '+16175559824'
+  provenance: imported
+  wording: Yes, text me offers from Jc sms. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc sms
+  contact_id: 928024
+  workspace_id: 928020
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# JcWindow: the SMS Confirmations of its four texters.
+- id: 928030 # fixture: ConfirmationJcWindowAda
+  channel: sms
+  destination: '+16175559830'
+  provenance: imported
+  wording: Yes, text me offers from Jc window. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window
+  contact_id: 928030
+  workspace_id: 928030
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928031 # fixture: ConfirmationJcWindowBea
+  channel: sms
+  destination: '+16175559831'
+  provenance: imported
+  wording: Yes, text me offers from Jc window. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window
+  contact_id: 928031
+  workspace_id: 928030
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928032 # fixture: ConfirmationJcWindowCyd
+  channel: sms
+  destination: '+16175559832'
+  provenance: imported
+  wording: Yes, text me offers from Jc window. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window
+  contact_id: 928032
+  workspace_id: 928030
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928033 # fixture: ConfirmationJcWindowDot
+  channel: sms
+  destination: '+18085557743'
+  provenance: imported
+  wording: Yes, text me offers from Jc window. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window
+  contact_id: 928033
+  workspace_id: 928030
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# JcWindowAuto: Tess's SMS Confirmation.
+- id: 928040 # fixture: ConfirmationJcWindowAutoTess
+  channel: sms
+  destination: '+14155550840'
+  provenance: imported
+  wording: Yes, text me offers from Jc window auto. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window auto
+  contact_id: 928040
+  workspace_id: 928040
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# OrWindowNY: the SMS Confirmations of its confirmed phones, Sal's suppressed one too.
+- id: 938051
+  channel: sms
+  destination: '+16175559851'
+  provenance: imported
+  wording: Yes, text me offers from OrWindowNY. Reply STOP to opt out.
+  source: checkout form
+  brand: OrWindowNY
+  contact_id: 938051
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 938052
+  channel: sms
+  destination: '+16175559852'
+  provenance: imported
+  wording: Yes, text me offers from OrWindowNY. Reply STOP to opt out.
+  source: checkout form
+  brand: OrWindowNY
+  contact_id: 938052
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 938053
+  channel: sms
+  destination: '+16175559853'
+  provenance: imported
+  wording: Yes, text me offers from OrWindowNY. Reply STOP to opt out.
+  source: checkout form
+  brand: OrWindowNY
+  contact_id: 938053
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 938054
+  channel: sms
+  destination: '+16175559854'
+  provenance: imported
+  wording: Yes, text me offers from OrWindowNY. Reply STOP to opt out.
+  source: checkout form
+  brand: OrWindowNY
+  contact_id: 938054
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 938056
+  channel: sms
+  destination: '+16175559856'
+  provenance: imported
+  wording: Yes, text me offers from OrWindowNY. Reply STOP to opt out.
+  source: checkout form
+  brand: OrWindowNY
+  contact_id: 938056
+  workspace_id: 938050
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 928230 # fixture: ConfirmationJcCapTess
+  channel: sms
+  destination: '+14155550930'
+  provenance: imported
+  wording: Yes, text me offers from Jc cap. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc cap
+  contact_id: 928230
+  workspace_id: 928230
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+# OrScenarios: the SMS Confirmation of Tessa's number.
+- id: 938220 # fixture: ConfirmationOrScenariosTessa
+  channel: sms
+  destination: '+13125559220'
+  provenance: imported
+  wording: Yes, text me offers from OrScenarios. Reply STOP to opt out.
+  source: checkout form
+  brand: OrScenarios
+  contact_id: 938220
+  workspace_id: 938200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SqConfirmer: the Confirmation of its confirmed Contact.
+- id: 974030 # fixture: ConfirmationSqConfirmerConfirmed
+  channel: email
+  destination: confirmed@sqconfirmer.test
+  provenance: double_opt_in
+  contact_id: 974031
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

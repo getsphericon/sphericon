@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,6 +21,7 @@ func idsOf(cs []*ent.Contact) []int64 {
 // makePro makes a Contact of Acme a member of the Pro plan Segment.
 func makePro(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
+	// test writes: the member added between two pages is the writer the keyset cursor is read against
 	err := env.DB.Scoped(fixtures.AcmeID).Contact().UpdateOneID(id).
 		SetCustomFields(map[string]any{"plan": "pro"}).Exec(t.Context())
 	require.NoError(t, err)
@@ -40,13 +40,12 @@ func TestContactsReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	members := idsOf(before.Items)
 	require.Subset(t, members, []int64{fixtures.ContactLiamID, fixtures.ContactOptedOutOfWelcomeID, fixtures.ContactExportSubjectID},
 		"the fixture's pro-plan Contacts are members")
-	all, err := ws.Contact().Query().Order(ent.Asc(contact.FieldID)).IDs(t.Context())
-	require.NoError(t, err)
-	outsiders := lo.Without(all, members...)
-	earlier, found := lo.Find(outsiders, func(id int64) bool { return id < members[1] })
-	require.True(t, found)
-	later, found := lo.Find(outsiders, func(id int64) bool { return id > members[1] })
-	require.True(t, found)
+	// Two named Contacts that are not pro: Alice's id is before the cursor of the first page, Texter's after it.
+	earlier, later := int64(fixtures.ContactAliceID), int64(fixtures.ContactTexterID)
+	require.NotContains(t, members, earlier)
+	require.NotContains(t, members, later)
+	require.Less(t, earlier, members[1])
+	require.Greater(t, later, members[1])
 
 	first, err := m.Contacts(t.Context(), ws, segments.ContactsInput{SegmentID: &segmentID, Limit: 2})
 	require.NoError(t, err)
@@ -65,20 +64,25 @@ func TestContactsReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	assert.IsIncreasing(t, read)
 }
 
-// Without a Segment the cursor reads every Contact of the Workspace.
+// Without a Segment the cursor reads every Contact of the Workspace: Tyrell's seven matrix Contacts
+// all come, in id order, across a page of three and the rest.
 func TestContactsWithoutASegmentReadsEveryContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ws := env.DB.Scoped(fixtures.TyrellID)
-	all, err := ws.Contact().Query().Order(ent.Asc(contact.FieldID)).IDs(t.Context())
-	require.NoError(t, err)
 
 	first, err := m.Contacts(t.Context(), ws, segments.ContactsInput{Limit: 3})
 	require.NoError(t, err)
-	rest, err := m.Contacts(t.Context(), ws, segments.ContactsInput{After: first.Next, Limit: len(all)})
+	rest, err := m.Contacts(t.Context(), ws, segments.ContactsInput{After: first.Next, Limit: 1000})
 	require.NoError(t, err)
 
-	assert.Equal(t, all, append(idsOf(first.Items), idsOf(rest.Items)...))
+	read := append(idsOf(first.Items), idsOf(rest.Items)...)
+	assert.Subset(t, read, []int64{
+		fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixSuppressedID, fixtures.TyrellMatrixUnsubEverythingID,
+		fixtures.TyrellMatrixUnsubBroadcastsID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixConfirmedID,
+		fixtures.TyrellMatrixConfirmedSuppressedID,
+	})
+	assert.IsIncreasing(t, read)
 	assert.Zero(t, rest.Next, "the last page has no next")
 }
 

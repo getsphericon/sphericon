@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -58,8 +57,6 @@ func (e *riverEnv) broadcastRecipients(t *testing.T, id int64) []*ent.BroadcastR
 
 func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 	t.Helper()
-	require.NoError(t, armed(e.workCtx(), e.Unscoped, id))
-	e.Unscoped.Broadcast.UpdateOneID(id).SetSendState(broadcast.SendStateSending).SetSendingStartedAt(time.Now()).ExecX(e.workCtx())
 	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
 	require.NoError(t, w.Work(e.workCtx(), job(broadcasts.SendArgs{BroadcastID: id})))
 }
@@ -69,9 +66,8 @@ func (e *riverEnv) planBroadcast(t *testing.T, id int64) {
 func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 	at := time.Now().Add(time.Hour)
 	e := riverEnvOf(t, testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at })))
-	e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(e.workCtx())
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID)
+	e.planBroadcast(t, fixtures.BroadcastPacedTwoID)
 
 	times := e.recipientJobTimes(t)
 	require.NotEmpty(t, times)
@@ -81,16 +77,14 @@ func TestThePlanStartsAtOutboundSendsClock(t *testing.T) {
 // The river adapter inserts each recipient job at the time the module computed for it.
 func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 	e := newRiverEnv(t)
-	ctx := e.workCtx()
-	e.Unscoped.Integration.UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerSecond(2).ExecX(ctx)
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID)
+	e.planBroadcast(t, fixtures.BroadcastPacedTwoID)
 
-	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
+	recipients := e.broadcastRecipients(t, fixtures.BroadcastPacedTwoID)
 	planned := e.recipientJobRecipients(t)
 	require.ElementsMatch(t, lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID }), planned, "one job per recipient")
 	require.Subset(t, lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
-		[]int64{fixtures.ContactAliceID, fixtures.ContactCarolID, fixtures.ContactLiamID}, "three recipients at least, so two gaps")
+		[]int64{fixtures.ContactPacedAnnID, fixtures.ContactPacedBenID, fixtures.ContactPacedCatID}, "three recipients at least, so two gaps")
 	times := e.recipientJobTimes(t)
 	for i := 1; i < len(times); i++ {
 		assert.InDelta(t, 500*time.Millisecond, times[i].Sub(times[i-1]), float64(5*time.Millisecond), "one over the rate")
@@ -102,11 +96,11 @@ func TestRiverAdapterSchedulesRecipientJobsAtTheModulesTimes(t *testing.T) {
 func TestARetriedPlanLeavesOneJobPerRecipient(t *testing.T) {
 	e := newRiverEnv(t)
 
-	e.planBroadcast(t, fixtures.BroadcastDraftID)
+	e.planBroadcast(t, fixtures.BroadcastPacedPlainID)
 	first := e.recipientJobRecipients(t)
-	e.planBroadcast(t, fixtures.BroadcastDraftID)
+	e.planBroadcast(t, fixtures.BroadcastPacedPlainID)
 
-	recipients := e.broadcastRecipients(t, fixtures.BroadcastDraftID)
+	recipients := e.broadcastRecipients(t, fixtures.BroadcastPacedPlainID)
 	recipientIDs := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
 	require.NotEmpty(t, recipientIDs)
 	require.ElementsMatch(t, recipientIDs, first, "the first plan queues one job per recipient")

@@ -30,9 +30,8 @@ func TestOnlyABroadcastToSendHeldByItsOwnSourceIsHeld(t *testing.T) {
 
 func TestABroadcastFailedBeforeTheMomentAskedIsNotFailedSinceIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	failedAt := time.Now().AddDate(0, 0, -2).Truncate(time.Microsecond)
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).SetFailedAt(failedAt).Exec(t.Context()))
+	failedAt := *env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastFailedID).FailedAt
 	m := testhelper.Module[*broadcasts.Module](env)
 
 	since, err := m.FailedSince(t.Context(), acme, failedAt)
@@ -46,31 +45,19 @@ func TestABroadcastFailedBeforeTheMomentAskedIsNotFailedSinceIt(t *testing.T) {
 	assert.NotContains(t, afterIDs, int64(fixtures.BroadcastFailedID))
 }
 
-// withScheduledCapton places Capton's two Broadcasts, each to the same three Contacts, to start in 2 and 3
-// hours from now (the fixtures' own times are as of when the template database was loaded); its
-// Send cap bucket is full.
-func withScheduledCapton(t *testing.T) *testhelper.TestEnv {
+// overSendCap is the Workspace's scheduled Broadcasts a Send cap of perDay will not let out in full,
+// judged on a clock at the fixtures' now, which their times (in 2 and 3 hours) count from.
+func overSendCap(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay int) []broadcasts.OverSendCap {
 	t.Helper()
-	env := testhelper.Setup(t)
-	capton := env.DB.Scoped(fixtures.CaptonID)
-	now := time.Now()
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetScheduledAt(now.Add(2*time.Hour)).Exec(t.Context()))
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonLaterID).SetScheduledAt(now.Add(3*time.Hour)).Exec(t.Context()))
-	return env
-}
-
-// overSendCap is Capton's scheduled Broadcasts a Send cap of perDay will not let out in full.
-func overSendCap(t *testing.T, env *testhelper.TestEnv, perDay int) []broadcasts.OverSendCap {
-	t.Helper()
-	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverSendCap(t.Context(), env.DB.Scoped(fixtures.CaptonID), perDay)
+	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverSendCap(t.Context(), env.DB.Scoped(workspaceID), perDay)
 	require.NoError(t, err)
 	return over
 }
 
-// startOf is when the Capton Broadcast id is scheduled to start.
-func startOf(t *testing.T, env *testhelper.TestEnv, id int64) time.Time {
+// startOf is when the Broadcast id of the Workspace is scheduled to start.
+func startOf(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) time.Time {
 	t.Helper()
-	b, err := env.DB.Scoped(fixtures.CaptonID).Broadcast().Get(t.Context(), id)
+	b, err := env.DB.Scoped(workspaceID).Broadcast().Get(t.Context(), id)
 	require.NoError(t, err)
 	return *b.ScheduledAt
 }
@@ -80,11 +67,12 @@ func overIDs(over []broadcasts.OverSendCap) []int64 {
 	return lo.Map(over, func(o broadcasts.OverSendCap, _ int) int64 { return o.Broadcast.ID })
 }
 
-// Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out from the full bucket.
+// Under a Send cap of 6 both Broadcasts, 6 Contacts in all, go out from the full bucket. Capton's
+// Broadcasts are each to the same three Contacts and its sending one is held, so it takes nothing.
 func TestScheduledBroadcastsTheSendCapLetsOutAreNotOverIt(t *testing.T) {
-	env := withScheduledCapton(t)
+	env := testhelper.SetupAtFixturesNow(t)
 
-	over := overSendCap(t, env, 6)
+	over := overSendCap(t, env, fixtures.CaptonID, 6)
 
 	assert.Empty(t, over)
 }
@@ -92,10 +80,10 @@ func TestScheduledBroadcastsTheSendCapLetsOutAreNotOverIt(t *testing.T) {
 // Under a Send cap of 4 each Broadcast fits alone, but they draw from the same bucket: the later one
 // waits for the earlier one's audience too, 2 of 6 beyond the bucket, 12 hours at 4 per 24 hours.
 func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
-	env := withScheduledCapton(t)
-	finish := startOf(t, env, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
+	env := testhelper.SetupAtFixturesNow(t)
+	finish := startOf(t, env, fixtures.CaptonID, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
 
-	over := overSendCap(t, env, 4)
+	over := overSendCap(t, env, fixtures.CaptonID, 4)
 
 	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, overIDs(over))
 	assert.Equal(t, 3, over[0].Audience, "its own audience, not the sum")
@@ -104,39 +92,35 @@ func TestScheduledBroadcastsAreJudgedTogetherInTheOrderTheyStart(t *testing.T) {
 
 // A Broadcast already sending draws its remaining recipients from the bucket before any that has yet
 // to start: under a Send cap of 6, its 3 and the sooner one's 3 fill the bucket, and the later one's 3
-// wait for half of it to refill, 12 hours at 6 per 24 hours.
+// wait for half of it to refill, 12 hours at 6 per 24 hours. SendcapOpen's sending Broadcast is not held.
 func TestTheRecipientsLeftToASendingBroadcastComeBeforeTheScheduledOnes(t *testing.T) {
-	env := withScheduledCapton(t)
-	lift := env.DB.Scoped(fixtures.CaptonID).Broadcast().UpdateOneID(fixtures.BroadcastCaptonSendingID).ClearHoldReason()
-	require.NoError(t, lift.Exec(t.Context()))
-	finish := startOf(t, env, fixtures.BroadcastCaptonLaterID).Add(12 * time.Hour)
+	env := testhelper.SetupAtFixturesNow(t)
+	finish := startOf(t, env, fixtures.BcSendcapOpenID, fixtures.BroadcastBcSendcapOpenLaterID).Add(12 * time.Hour)
 
-	over := overSendCap(t, env, 6)
+	over := overSendCap(t, env, fixtures.BcSendcapOpenID, 6)
 
-	require.Equal(t, []int64{fixtures.BroadcastCaptonLaterID}, overIDs(over))
+	require.Equal(t, []int64{fixtures.BroadcastBcSendcapOpenLaterID}, overIDs(over))
 	assert.True(t, finish.Equal(over[0].FinishAt), "expected to finish at %v, got %v", finish, over[0].FinishAt)
 }
 
+// Capton's Broadcasts start in 2 and 3 hours: on a clock 28 hours before the fixtures' now they
+// start after the next 24 hours.
 func TestABroadcastScheduledAfterTheNext24HoursIsNotJudged(t *testing.T) {
-	env := withScheduledCapton(t)
-	capton := env.DB.Scoped(fixtures.CaptonID)
-	later := time.Now().Add(30 * time.Hour)
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetScheduledAt(later).Exec(t.Context()))
-	require.NoError(t, capton.Broadcast().UpdateOneID(fixtures.BroadcastCaptonLaterID).SetScheduledAt(later).Exec(t.Context()))
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().Add(-28 * time.Hour))
 
-	over := overSendCap(t, env, 2)
+	over := overSendCap(t, env, fixtures.CaptonID, 2)
 
 	assert.Empty(t, over)
 }
 
 // A held Broadcast takes nothing from the bucket while it is held: the later one, alone, fits a
-// Send cap of 4.
+// Send cap of 4. SendcapHeld's sooner Broadcast is held for lack of an Integration.
 func TestAHeldScheduledBroadcastTakesNothingFromTheOthers(t *testing.T) {
-	env := withScheduledCapton(t)
-	hold := env.DB.Scoped(fixtures.CaptonID).Broadcast().UpdateOneID(fixtures.BroadcastCaptonSoonerID).SetHoldReason(holdreason.NoIntegration)
-	require.NoError(t, hold.Exec(t.Context()))
+	env := testhelper.SetupAtFixturesNow(t)
 
-	over := overSendCap(t, env, 4)
+	over := overSendCap(t, env, fixtures.BcSendcapHeldID, 4)
 
 	assert.Empty(t, over)
 }

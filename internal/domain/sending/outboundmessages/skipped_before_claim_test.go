@@ -137,17 +137,16 @@ func TestTwoSendsRacingToASkippedDecisionLeaveOneRow(t *testing.T) {
 // A pending claim already under the key is judged before anything is written: a live one is a send
 // in progress and stays as it is, and a lapsed one is adopted and Skipped.
 func TestASkippedDecisionAdoptsAPendingClaimFirst(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupAtStaleClaim(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	const key = "transactional:fixture-stale-claim"
 	req := transactional(key, suppressd)
-	claimedAt := time.Now().Truncate(time.Microsecond)
-	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, claimedAt)
+	claimedAt := byKey(t, env, key).ClaimedAt
 
 	_, err := newModule(env).Send(ctx, s, req)
 	live := byKey(t, env, key)
-	env.ClaimOutbound(ctx, fixtures.AcmeID, fixtures.OutboundMessageStaleClaimID, time.Now().Add(-time.Hour))
+	clock.Advance(time.Hour)
 	res, rerr := newModule(env).Send(ctx, s, req)
 	require.NoError(t, rerr)
 

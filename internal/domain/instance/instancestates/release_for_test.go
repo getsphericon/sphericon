@@ -68,9 +68,8 @@ func TestSomeoneWhoOwnsNoWorkspaceIsRefusedTheRelease(t *testing.T) {
 func TestAnOwnerOfADeletedWorkspaceOnlyIsRefusedTheRelease(t *testing.T) {
 	env := testhelper.Setup(t)
 	mod := releaseFound(t, env)
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now())
 
-	_, err := mod.ReleaseFor(t.Context(), fixtures.OwnerJohnID)
+	_, err := mod.ReleaseFor(t.Context(), fixtures.DoomedOwnerID)
 
 	require.ErrorIs(t, err, memberships.Refusal(memberships.PermReleaseRead))
 }

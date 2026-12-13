@@ -320,16 +320,15 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 func TestAOneClickUnsubscribeReachesAWebhookWithHowThePersonStopped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailUnsubscribed}).ExecX(ctx)
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
-		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactUnsubscribingUnaEmail,
+		WorkspaceID: fixtures.UnsubscribingID, ContactID: fixtures.ContactUnsubscribingUnaID,
 	})
 	require.Equal(t, http.StatusNoContent, env.Serve(httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil)).Code)
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	d, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsID })
+	d, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookUnsubscribingID })
 	require.True(t, ok, "a delivery to the endpoint")
 	assert.Equal(t, systemevent.EmailUnsubscribed, d.EventName)
 	var body struct {

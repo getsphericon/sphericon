@@ -371,9 +371,8 @@ func TestExternalBroadcastSegmentRefusesAForeignSegment(t *testing.T) {
 func TestExternalBroadcastCancelEndsASendingBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.PlaceRecipient(ctx, fixtures.BroadcastSendingID, fixtures.ContactAliceID)
-	c := env.ExternalScoped(t, authorScopes...)
-	sending := entityIDString(fixtures.BroadcastSendingID)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DispatchID, authorScopes...))
+	sending := entityIDString(fixtures.BroadcastDispatchAID)
 
 	b, err := c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: sending})
 	require.NoError(t, err)
