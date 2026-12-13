@@ -3768,8 +3768,7 @@ export default interface Resources {
       "linkTrackingHint": "Each link goes out as a short link on your Tracking domain, so you see its clicks. The count includes the short links. Turn it off to keep your links as written.",
       "previewFailedTitle": "The preview failed",
       "previewRefusedTitle": "The text cannot be rendered",
-      "segments": "{{count, number}} segment" | "{{count, number}} segments",
-      "tooLong": "Too long: a text may take {{limit, number}} characters in {{encoding}}. Shorten it to save."
+      "segments": "{{count, number}} segment" | "{{count, number}} segments"
     },
     "suppressions": {
       "addSuppression": "Add suppression",
@@ -3869,13 +3868,10 @@ export default interface Resources {
       "previewRefusedTitle": "The text cannot be rendered",
       "removeButton": "Remove button {{n, number}}",
       "spoiler": "Spoiler",
-      "tooLong": "Telegram takes up to {{limit, number}} characters in {{what}}: it cannot go out until it is shorter",
       "unsubscribeDefault": "Unsubscribe",
       "unsubscribeHint": "A button under the message that stops all of your Telegram messages to the person",
       "unsubscribeLabel": "Unsubscribe button label",
-      "unsubscribeToggle": "Unsubscribe button",
-      "whatCaption": "a caption",
-      "whatText": "a message"
+      "unsubscribeToggle": "Unsubscribe button"
     },
     "templates": {
       "addTemplate": "Add template",

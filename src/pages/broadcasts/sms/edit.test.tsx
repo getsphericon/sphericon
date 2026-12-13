@@ -4,6 +4,7 @@ import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsOutsideWindow,
+  handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteIntegrationsList,
   handleSiteSegmentsPreview,
@@ -207,6 +208,32 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
     .element(dialog.getByText(/4 of them \(40%\) would wait for their sending window/))
     .toBeVisible()
   expect(asked).toEqual([{ condition: EVERYONE.condition, channel: 'sms' }])
+})
+
+// Send now asks the server first, through the review its confirmation shows (ADR 0203): a text it
+// cannot send is refused at content.text, shown at the text input, and nothing opens.
+test('Send now on an SMS broadcast whose review refuses its text shows it at the text and opens nothing', async () => {
+  serve()
+  worker.use(
+    handleSiteBroadcastsReview(() =>
+      problem(400, {
+        errors: { 'content.text': ['the text is empty: write what the message says first'] },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  await expect
+    .element(screen.getByText('the text is empty: write what the message says first'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('textbox', { name: /^Message/ }))
+    .toHaveAttribute('aria-invalid', 'true')
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
+    .not.toBeInTheDocument()
 })
 
 // SMS's endpoint finds no Broadcast of another Channel (ADR 0210): an email Broadcast's id at the

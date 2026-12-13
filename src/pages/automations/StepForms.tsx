@@ -43,35 +43,34 @@ interface StepFormProps<K extends EditedKind> {
   bound: BoundTags
 }
 
-// A send Step's panel has no rule of its own to check: its message is the content editors'
-// (Broadcasts edit theirs alike) and the server checks it. So a Telegram or SMS panel is no form:
-// each control writes its part of the draft into the flow as it changes, as the Trigger's controls
-// do, through draftEdit. An email's message is the shared fields of a form (EmailContentFields), so
-// its panel is that form, with no rule of its own either.
+// draftEdit writes a part of a panel's draft into the flow as it changes, as the Trigger's controls
+// do: the panel of a Step whose controls are no form's (a Wait until's) edits through it.
 function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => void) {
   return (patch: Partial<S['draft']>) => onEdit({ ...step, draft: { ...step.draft, ...patch } })
 }
 
-// An email step's panel holds its message, written in Email blocks (ADR 0218): it is one form, whose
-// every change goes back to the flow as the step's draft.
+// useSendStepForm is the form of a send Step's panel (email, Telegram, SMS): its message is the
+// content fields a Broadcast's form shows too, and its Integration the picker's. It has no rule of
+// its own to check, since the server checks the message, so it validates nothing itself; a refusal
+// set on its fields shows at their inputs (ADR 0203). Each change goes back to the flow as the step's
+// draft (TanStack Form's own listener), the draft the canvas draws and a Save sends.
+function useSendStepForm<TDraft>(draft: TDraft, onEdit: (draft: TDraft) => void) {
+  return useAppForm({
+    defaultValues: draft,
+    listeners: { onChange: ({ formApi }) => onEdit(formApi.state.values) },
+  })
+}
+
+// An email step's panel holds its message, written in Email blocks (ADR 0218).
 function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useAppForm({
-    defaultValues: step.draft,
-    listeners: { onChange: ({ formApi }) => onEdit({ ...step, draft: formApi.state.values }) },
-  })
+  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
 
   return (
     <Stack>
-      <form.Field name="integrationId">
-        {(field) => (
-          <IntegrationControl
-            channel="email"
-            value={field.state.value}
-            onChange={(integrationId) => field.handleChange(integrationId)}
-          />
-        )}
-      </form.Field>
+      <form.AppField name="integrationId">
+        {() => <IntegrationControl channel="email" />}
+      </form.AppField>
       <form.AppField name="subject">
         {(field) => <field.TextField label={t(($) => $.automations.emailSubjectLabel)} />}
       </form.AppField>
@@ -82,38 +81,42 @@ function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
 }
 
 function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
-  const { draft } = step
-  const edit = draftEdit(step, onEdit)
+  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
 
   return (
     <Stack>
-      <IntegrationControl
-        channel="telegram"
-        value={draft.integrationId}
-        onChange={(integrationId) => edit({ integrationId })}
-      />
+      <form.AppField name="integrationId">
+        {() => <IntegrationControl channel="telegram" />}
+      </form.AppField>
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
-      <TelegramContentEditor bound={bound} value={draft} onChange={(content) => edit(content)} />
+      <TelegramContentEditor
+        form={form}
+        fields={{
+          text: 'text',
+          imageUrl: 'imageUrl',
+          buttons: 'buttons',
+          linkPreview: 'linkPreview',
+          unsubscribeButton: 'unsubscribeButton',
+        }}
+        bound={bound}
+      />
     </Stack>
   )
 }
 
 function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
-  const { draft } = step
-  const edit = draftEdit(step, onEdit)
+  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
 
   return (
     <Stack>
-      <IntegrationControl
-        channel="sms"
-        value={draft.integrationId}
-        onChange={(integrationId) => edit({ integrationId })}
-      />
+      <form.AppField name="integrationId">
+        {() => <IntegrationControl channel="sms" />}
+      </form.AppField>
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <SmsContentEditor
+        form={form}
+        fields={{ text: 'text', linkTracking: 'linkTracking' }}
         bound={bound}
-        value={draft}
-        onChange={({ text, linkTracking }) => edit({ text, linkTracking })}
       />
     </Stack>
   )
