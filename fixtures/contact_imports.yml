@@ -90,7 +90,8 @@
   workspace_id: 991000
   created_at: '{{now}}'
   updated_at: '{{now}}'
-# JcImportBig: the Owner's import of 1500 addresses, running with no job (contact_import_sweep_test.go).
+# JcImportBig: the Owner's import of 1500 addresses, running with no job: its first try wrote the first batch of 1000 and kept
+# its checkpoint, then its process died (contact_import_sweep_test.go; the Contacts of the batch are ContactJcImportBig rows).
 - id: 991002 # fixture: ContactImportJcImportBigRunning
   membership_id: 991001
   member_name: John
@@ -101,6 +102,12 @@
   row_count: 1500
   malformed_rows: 0
   mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point"}'
+  checkpoint_row: 1000
+  checkpoint_chunk: 0
+  checkpoint_offset: 16899
+  checkpoint_contact_floor: 1051000
+  processed: 1000
+  created: 1000
   started_at: '{{hoursAgo 1}}'
   workspace_id: 991001
   created_at: '{{hoursAgo 1}}'

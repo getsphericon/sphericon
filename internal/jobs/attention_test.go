@@ -132,7 +132,7 @@ func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T)
 		return slices.ContainsFunc(items, func(i needsattentionreport.Item) bool { return i.Kind == kind })
 	}
 	// Capped holds a Send cap of one, nothing sent, and a Broadcast that failed an hour short of a week ago.
-	tick := attentionReceiverOf(t, env, fixtures.CappedID, fixtures.WebhookCappedAttentionID, nil)
+	tick := attentionObserver(t, env, fixtures.WebhookCappedAttentionID)
 	require.False(t, has(needsattentionreport.KindSendCapSpent))
 	require.True(t, has(needsattentionreport.KindBroadcastFailed))
 	require.Empty(t, tick())

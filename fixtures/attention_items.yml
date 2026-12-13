@@ -24,3 +24,12 @@
   object_id: '3DNbjOmJdSoUddFP3TcITf'
   started_at: '{{daysAgo 2}}'
   workspace_id: 985000
+# Thawing: its suspension, the one blocked item standing when it observed its endpoint.
+- id: 1050000
+  workspace_id: 902700
+  kind: workspaceSuspended
+  object_type: workspace
+  object_id: '902700'
+  started_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

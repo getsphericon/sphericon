@@ -335,3 +335,84 @@
   workspace_id: 1020001
   created_at: '2026-01-07 00:00:00'
   updated_at: '2026-01-07 00:00:00'
+# Granting (see workspaces.yml)
+- id: 1050000
+  channel: telegram
+  destination: '105105'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050001
+  channel: telegram
+  destination: '105201'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050002
+  channel: telegram
+  destination: '105203'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050003
+  channel: telegram
+  destination: '105204'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050004
+  channel: telegram
+  destination: '105205'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050005
+  channel: telegram
+  destination: '105301'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050006
+  channel: telegram
+  destination: '105302'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050007
+  channel: telegram
+  destination: '105303'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050008
+  channel: telegram
+  destination: '105304'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1050009
+  channel: telegram
+  destination: '105305'
+  state: granted
+  provenance: manual
+  workspace_id: 1050000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3932,3 +3932,27 @@
   postal_postal_code: '62701'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Granting: Telegram and SMS Broadcasts already sent, each a group of Contacts of its own, with the chats that granted tracking in
+# each group and the Workspace default still tracking; the default-off withdrawal tests of internal/jobs (tracking_withdrawal_test.go)
+# turn it off and read what the withdrawal left tracked. FayOnly: only Fay's chat granted, Bea texted without a grant.
+# AllButTiaOther: every chat granted but Tia's second. All: every chat granted.
+- id: 1050000 # fixture: Granting
+  revision: 1
+  name: 'Granting'
+  collect_key: 'omck_test_granting_collect_key'
+  reporting_currency: 'USD'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Renewal: a Workspace with a lapsed Staff hold and an endpoint subscribed to the Needs attention changes, which it has observed with
+# nothing blocked: the renewal of the hold opens an item (internal/jobs attention_standing_test.go).
+- id: 1050100 # fixture: Renewal
+  revision: 1
+  name: Renewal
+  collect_key: omck_test_renewal_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

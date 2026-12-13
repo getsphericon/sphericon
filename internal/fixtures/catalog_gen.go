@@ -3443,6 +3443,22 @@ const (
 	BroadcastGothamProviderMixName = "Gotham provider mix"
 	// BroadcastGothamProviderMixSubject is from fixtures/broadcasts.
 	BroadcastGothamProviderMixSubject = "Gotham provider mix"
+	// BroadcastGrantingAllButTiaOtherTelegramID is from fixtures/broadcasts.
+	BroadcastGrantingAllButTiaOtherTelegramID = 1050002
+	// BroadcastGrantingAllButTiaOtherTelegramName is from fixtures/broadcasts.
+	BroadcastGrantingAllButTiaOtherTelegramName = "Granting Telegram AllButTiaOther"
+	// BroadcastGrantingAllTelegramID is from fixtures/broadcasts.
+	BroadcastGrantingAllTelegramID = 1050003
+	// BroadcastGrantingAllTelegramName is from fixtures/broadcasts.
+	BroadcastGrantingAllTelegramName = "Granting Telegram All"
+	// BroadcastGrantingFayOnlySmsID is from fixtures/broadcasts.
+	BroadcastGrantingFayOnlySmsID = 1050000
+	// BroadcastGrantingFayOnlySmsName is from fixtures/broadcasts.
+	BroadcastGrantingFayOnlySmsName = "Granting SMS links"
+	// BroadcastGrantingFayOnlyTelegramID is from fixtures/broadcasts.
+	BroadcastGrantingFayOnlyTelegramID = 1050001
+	// BroadcastGrantingFayOnlyTelegramName is from fixtures/broadcasts.
+	BroadcastGrantingFayOnlyTelegramName = "Granting Telegram FayOnly"
 	// BroadcastHistoricDigestID is from fixtures/broadcasts.
 	BroadcastHistoricDigestID = 947901
 	// BroadcastHistoricDigestName is from fixtures/broadcasts.
@@ -8397,6 +8413,22 @@ const (
 	GothamUtcID = 930400
 	// GothamUtcName is from fixtures/workspaces.
 	GothamUtcName = "Gotham UTC"
+	// GrantingCollectKey is from fixtures/workspaces.
+	GrantingCollectKey = "omck_test_granting_collect_key"
+	// GrantingGraceMembershipID is from fixtures/memberships.
+	GrantingGraceMembershipID = 1050000
+	// GrantingID is from fixtures/workspaces.
+	GrantingID = 1050000
+	// GrantingName is from fixtures/workspaces.
+	GrantingName = "Granting"
+	// GrantingOwnerGraceEmail is from fixtures/users.
+	GrantingOwnerGraceEmail = "grace@granting.test"
+	// GrantingOwnerGraceID is from fixtures/users.
+	GrantingOwnerGraceID = 1050000
+	// GrantingOwnerGraceName is from fixtures/users.
+	GrantingOwnerGraceName = "Grace"
+	// GrantingOwnerGracePassword is from fixtures/users.
+	GrantingOwnerGracePassword = "password"
 	// GringottsAbeMembershipID is from fixtures/memberships.
 	GringottsAbeMembershipID = 7953
 	// GringottsCollectKey is from fixtures/workspaces.
@@ -8547,6 +8579,10 @@ const (
 	HoldRazedReviewID = 902200
 	// HoldRazedReviewKey is from fixtures/holds.
 	HoldRazedReviewKey = "review-razed"
+	// HoldRenewalLapsedID is from fixtures/holds.
+	HoldRenewalLapsedID = 1050100
+	// HoldRenewalLapsedKey is from fixtures/holds.
+	HoldRenewalLapsedKey = "lapsed"
 	// HoldThawingFirstID is from fixtures/holds.
 	HoldThawingFirstID = 902700
 	// HoldThawingFirstKey is from fixtures/holds.
@@ -9663,6 +9699,22 @@ const (
 	IntegrationGoneTelegramName = "Gone bot"
 	// IntegrationGoneTelegramProvider is from fixtures/integrations.
 	IntegrationGoneTelegramProvider = "telegram"
+	// IntegrationGrantingSmsID is from fixtures/integrations.
+	IntegrationGrantingSmsID = 1050000
+	// IntegrationGrantingSmsIngestKey is from fixtures/integrations.
+	IntegrationGrantingSmsIngestKey = "omik_test_grantingsms"
+	// IntegrationGrantingSmsName is from fixtures/integrations.
+	IntegrationGrantingSmsName = "Granting Twilio"
+	// IntegrationGrantingSmsProvider is from fixtures/integrations.
+	IntegrationGrantingSmsProvider = "twilio"
+	// IntegrationGrantingTelegramID is from fixtures/integrations.
+	IntegrationGrantingTelegramID = 1050001
+	// IntegrationGrantingTelegramIngestKey is from fixtures/integrations.
+	IntegrationGrantingTelegramIngestKey = "omik_test_grantingtelegram"
+	// IntegrationGrantingTelegramName is from fixtures/integrations.
+	IntegrationGrantingTelegramName = "Granting bot"
+	// IntegrationGrantingTelegramProvider is from fixtures/integrations.
+	IntegrationGrantingTelegramProvider = "telegram"
 	// IntegrationHistoricDefaultID is from fixtures/integrations.
 	IntegrationHistoricDefaultID = 947901
 	// IntegrationHistoricDefaultIngestKey is from fixtures/integrations.
@@ -12805,6 +12857,12 @@ const (
 	RefusedID = 980040
 	// RefusedName is from fixtures/workspaces.
 	RefusedName = "Refused"
+	// RenewalCollectKey is from fixtures/workspaces.
+	RenewalCollectKey = "omck_test_renewal_collect_key"
+	// RenewalID is from fixtures/workspaces.
+	RenewalID = 1050100
+	// RenewalName is from fixtures/workspaces.
+	RenewalName = "Renewal"
 	// ResetAdminAbeEmail is from fixtures/users.
 	ResetAdminAbeEmail = "abe@ollivanders.test"
 	// ResetAdminAbeID is from fixtures/users.
@@ -16487,6 +16545,12 @@ const (
 	WebhookPostlessID = 900100
 	// WebhookPostlessURL is from fixtures/webhook_endpoints.
 	WebhookPostlessURL = "https://postless.test/webhooks/sphericon"
+	// WebhookRenewalHealthID is from fixtures/webhook_endpoint_health.
+	WebhookRenewalHealthID = 1050100
+	// WebhookRenewalID is from fixtures/webhook_endpoints.
+	WebhookRenewalID = 1050100
+	// WebhookRenewalURL is from fixtures/webhook_endpoints.
+	WebhookRenewalURL = "https://renewal.test/webhooks/sphericon"
 	// WebhookSqListsOneID is from fixtures/webhook_endpoints.
 	WebhookSqListsOneID = 974040
 	// WebhookSqListsOneURL is from fixtures/webhook_endpoints.

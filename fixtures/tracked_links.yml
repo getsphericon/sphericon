@@ -532,3 +532,186 @@
   workspace_id: 996200
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
+# Granting (see workspaces.yml)
+- id: 1050000
+  outbound_message_id: 1050000
+  token: 'grt1050000t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050001
+  outbound_message_id: 1050000
+  token: 'grt1050000t1'
+  url: 'https://shop.test/cart'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050002
+  outbound_message_id: 1050001
+  token: 'grt1050001t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050003
+  outbound_message_id: 1050001
+  token: 'grt1050001t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050004
+  outbound_message_id: 1050002
+  token: 'grt1050002t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050005
+  outbound_message_id: 1050002
+  token: 'grt1050002t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050006
+  outbound_message_id: 1050003
+  token: 'grt1050003t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050007
+  outbound_message_id: 1050003
+  token: 'grt1050003t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050008
+  outbound_message_id: 1050004
+  token: 'grt1050004t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050009
+  outbound_message_id: 1050004
+  token: 'grt1050004t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050010
+  outbound_message_id: 1050005
+  token: 'grt1050005t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050011
+  outbound_message_id: 1050005
+  token: 'grt1050005t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050012
+  outbound_message_id: 1050006
+  token: 'grt1050006t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050013
+  outbound_message_id: 1050006
+  token: 'grt1050006t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050014
+  outbound_message_id: 1050007
+  token: 'grt1050007t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050015
+  outbound_message_id: 1050007
+  token: 'grt1050007t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050016
+  outbound_message_id: 1050008
+  token: 'grt1050008t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050017
+  outbound_message_id: 1050008
+  token: 'grt1050008t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050018
+  outbound_message_id: 1050009
+  token: 'grt1050009t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050019
+  outbound_message_id: 1050009
+  token: 'grt1050009t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050020
+  outbound_message_id: 1050010
+  token: 'grt1050010t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050021
+  outbound_message_id: 1050010
+  token: 'grt1050010t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050022
+  outbound_message_id: 1050011
+  token: 'grt1050011t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050023
+  outbound_message_id: 1050011
+  token: 'grt1050011t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050024
+  outbound_message_id: 1050012
+  token: 'grt1050012t0'
+  url: 'https://shop.test/offer?a=1&b=2'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 1050025
+  outbound_message_id: 1050012
+  token: 'grt1050012t1'
+  url: 'https://shop.test/button'
+  workspace_id: 1050000
+  created_at: '{{hoursAgo 6}}'
+  updated_at: '{{hoursAgo 6}}'
