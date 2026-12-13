@@ -21,14 +21,18 @@ import (
 func TestEveryMessageHasItsRevenueAndOneThatEarnedNothingHasZero(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
+	// test writes: the Broadcast send is the step that gives each message the revenue the test reads
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsOfferID)
 	require.NoError(t, err)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
+	// test writes: the order is the event under test: the revenue of the message is read from it
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed",
 		map[string]string{"order_id": `"B-1"`, "total": "20.00", "currency": `"USD"`})
+	// test writes: the refund is the event under test: the revenue of the message is read net of it
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Refunded",
 		map[string]string{"order_id": `"B-1"`, "total": "5.00", "currency": `"USD"`})
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
+	// test writes: the order in another currency is the event under test: the revenue of the message is read converted
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed",
 		map[string]string{"order_id": `"A-1"`, "total": "30.00", "currency": `"EUR"`})
 	s := env.DB.Scoped(fixtures.LacunaID)

@@ -17,6 +17,7 @@ import (
 // recordTracking records a member's observation of an Acme Destination.
 func recordTracking(t *testing.T, env *testhelper.TestEnv, channel channels.Channel, destination string, state engagementtracking.State) {
 	t.Helper()
+	// test writes: recording the consent is the step under test: the Erasure must handle the number's record
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Manual,
 	})

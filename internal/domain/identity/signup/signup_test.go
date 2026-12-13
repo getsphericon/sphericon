@@ -110,6 +110,7 @@ func newRacingRig(t *testing.T) rig {
 // closeSignUp closes the sign-up switch, as a Staff member does; the Instance has Users.
 func closeSignUp(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
+	// test writes: closing the sign-up switch is the state the refusals under test run against, as Staff do it
 	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
 	require.NoError(t, err)
 }

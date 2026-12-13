@@ -123,6 +123,7 @@ func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.TyrellID)
 	stopped := time.Date(2025, 6, 1, 12, 0, 0, 0, time.UTC)
+	// test writes: the opt-out written with its own time is the fact under test: the state must tell when it occurred
 	_, err := unsubscribes.New().Add(t.Context(), s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Source: sendingsource.Broadcasts(),
 		ContactID: fixtures.TyrellMatrixCleanID, Via: unsubscribe.ViaLink, At: consentstamps.At(stopped),
@@ -145,6 +146,7 @@ func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 		{Channel: channels.Email, Destination: fixtures.TyrellMatrixConfirmedEmail, Source: sendingsource.Everything()},
 		{Channel: channels.SMS, Destination: fixtures.TyrellMatrixConfirmedPhone, Source: sendingsource.Everything()},
 	} {
+		// test writes: the stamps admitted with their own time are the facts under test: the state must tell when consent was given
 		_, err := consentstamps.New().Admit(t.Context(), s, consentstamps.Observation{Key: k, Fact: consentstamps.Confirmation, Occurred: consentstamps.At(given)})
 		require.NoError(t, err)
 	}
@@ -429,6 +431,7 @@ func TestOptedOutByIsTheOptOutOfEverythingAmongOthers(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.TyrellID)
 	automation := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
+	// test writes: the opt-out of one scope is the fact under test: the state must list it among the others
 	_, err := unsubscribes.New().Add(t.Context(), s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.TyrellMatrixUnsubEverythingEmail, Source: automation,
 		ContactID: fixtures.TyrellMatrixUnsubEverythingID, Via: unsubscribe.ViaLink, At: consentstamps.At(matrixDay),

@@ -230,10 +230,13 @@ func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 
 	internal := getIdentity(t, env.Internal, primary)
 	assert.Equal(t, http.StatusNotFound, internal.Code, "the service endpoints are not routed without the license")
+	// test writes: the issue is the operation under test: without a license the module refuses it
 	_, err := testhelper.Module[*servicecredentials.Module](env).IssueServiceCredential(t.Context(), servicecredentials.IssueInput{Name: "s", Scopes: []servicecredentials.Scope{servicecredentials.ScopeUsageRead}})
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
+	// test writes: the rotation is the operation under test: without a license the module refuses it
 	_, err = testhelper.Module[*servicecredentials.Module](env).RotateServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID, nil)
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
+	// test writes: the revocation is the operation under test: without a license the module refuses it
 	require.ErrorIs(t, testhelper.Module[*servicecredentials.Module](env).RevokeServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID), servicecredentials.ErrNotLicensed)
 	_, err = testhelper.Module[*servicecredentials.Module](env).ServiceCredentials(t.Context(), "")
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
@@ -241,6 +244,7 @@ func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
 	_, err = testhelper.Module[*workspaceoversight.Module](env).WorkspaceUsage(t.Context(), fixtures.AcmeID, time.Now())
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
+	// test writes: the authentication is the operation under test: without a license it refuses a valid value
 	_, err = testhelper.Module[*servicecredentials.Module](env).AuthenticateService(t.Context(), primary)
 	require.ErrorIs(t, err, servicecredentials.ErrUnauthorized, "a valid value is refused without the license")
 	public := getIdentity(t, env.Server, primary)

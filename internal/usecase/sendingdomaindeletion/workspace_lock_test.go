@@ -28,9 +28,11 @@ func TestAScheduleQueuedFirstRefusesTheDeleteOfTheDomainItSendsFrom(t *testing.T
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	deletion := testhelper.Module[*sendingdomaindeletion.UseCase](env)
 	from := broadcasts.EmailContentPatch{FromEmail: patch.Set("news@" + fixtures.SendingDomainVerifiedDomain)}
+	// test writes: the Broadcast update is the write under test: it must wait for the Workspace lock
 	_, err := sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), Content: from})
 	require.NoError(t, err)
 	schedule := testhelper.Writer{Name: "schedule", Run: func() error {
+		// test writes: the Broadcast schedule queued first is the write under test: it must refuse the domain deletion
 		_, err := sends.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 		return err
 	}}

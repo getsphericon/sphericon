@@ -47,6 +47,7 @@ func TestWithoutALicenseSendingAndContactChangesWriteNoUsageRows(t *testing.T) {
 	m := usages.New(h.env.DB, nil, time.Now)
 	due, err := m.Due(t.Context())
 	require.NoError(t, err)
+	// test writes: the refresh is the operation under test: without a license it writes no usage row
 	require.NoError(t, m.Refresh(t.Context(), fixtures.AcmeID))
 
 	assert.Empty(t, due, "the job queues no refresh")

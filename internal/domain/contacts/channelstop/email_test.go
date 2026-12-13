@@ -73,6 +73,7 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 		{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Evidence: evidence},
 		{Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Evidence: evidence},
 	} {
+		// test writes: the imported Confirmation is the earlier fact the stop under test is compared against
 		_, err := testhelper.Module[*confirmations.Module](env).Confirm(ctx, acme, consent)
 		require.NoError(t, err)
 	}
@@ -118,6 +119,7 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 		return err
 	}
 	require.NoError(t, stop(left))
+	// test writes: following the double opt-in link is the step under test: an opt-out older than it changes nothing
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).
 		RecordConfirmation(ctx, acme, linktarget.Confirmation{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: fixtures.ContactAliceEmail}, ""))
 

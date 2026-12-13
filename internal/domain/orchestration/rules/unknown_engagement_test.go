@@ -33,6 +33,7 @@ func TestARuleWithAnEngagementCountDoesNotFireForAnUntrackedContact(t *testing.T
 	}
 	tracked := checkIn("evt-tracked")
 
+	// test writes: recording the refusal is the step under test: the rule must then fire for the Contact it makes untracked
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), s, engagementtracking.RecordInput{
 		Channel: channels.Email, Destination: fixtures.MassiveAnnEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
 	})

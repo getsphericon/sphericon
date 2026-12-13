@@ -285,6 +285,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
+	// test writes: the role change while the run goes on is the operation under test: the run must end cancelled
 	_, err := testhelper.Module[*memberships.Module](env).ChangeRole(ctx, acme,
 		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}},
 		memberships.ChangeRoleInput{ID: fixtures.AcmeAdminMembershipID, Role: membership.RoleMember})
@@ -309,6 +310,7 @@ func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
+	// test writes: the Member leaving while the run goes on is the operation under test: the run must end cancelled
 	require.NoError(t, testhelper.Module[*memberships.Module](env).Leave(ctx, acme, fixtures.AdminAliceID))
 
 	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})

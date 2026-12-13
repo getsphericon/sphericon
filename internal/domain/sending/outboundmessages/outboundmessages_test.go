@@ -362,7 +362,8 @@ func TestPendingDeletionWorkspaceIsHeldNotConsumed(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Held, tx.Outcome, "transactional sends are refused too")
 
-	env.RestoreDoomed(t) // the restore lifting the hold is what the test checks
+	// test writes: the restore lifting the hold is what the test checks
+	env.RestoreDoomed(t)
 	req := sentFrom(marketing(t, env, "bc:deleted", fixtures.ContactDoomedID), "hello@"+fixtures.SendingDomainDoomedDomain)
 	res, err = m.Send(ctx, env.DB.Scoped(fixtures.DoomedID), req)
 	require.NoError(t, err)
@@ -426,6 +427,7 @@ func TestStoppedProviderAccountIsHeldUntilItSendsAgain(t *testing.T) {
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is handed to a stopped account")
 
 	// The transition under test: new credentials lift the provider's refusal of the old ones.
+	// test writes: the Integration update is the step under test: a stopped provider account must be held until it sends again
 	_, err = testhelper.Module[*integrations.Module](env).Update(ctx, meridian, fixtures.IntegrationMeridianStoppedID, integrations.UpdateInput{
 		Config: patch.Set(integrations.ConfigInput{SMTP: &integrations.SMTPConfig{Host: "smtp.meridian.test", Port: 587, Username: "u", Password: "new", From: "hello@" + fixtures.SendingDomainMeridianKeptDomain}}),
 	})
@@ -641,6 +643,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	ctx := t.Context()
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsErase))
 	sender := &reentrantSender{EmailSender: env.CustomerMail, onSend: func() {
+		// test writes: the Erasure during the provider call is the operation under test: the accepted send must stay anonymous
 		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}))
 	}}
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)

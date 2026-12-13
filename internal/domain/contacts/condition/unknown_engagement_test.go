@@ -64,6 +64,7 @@ func judge(t tb, env *testhelper.TestEnv, ws int64, g conditiontree.Segment, amo
 // record records a member's observation of a Destination's Engagement tracking consent.
 func record(t *testing.T, env *testhelper.TestEnv, ws int64, channel channels.Channel, destination string, state engagementtracking.State) {
 	t.Helper()
+	// test writes: recording the consent is the step the conditions under test are evaluated against
 	_, err := testhelper.Module[*engagementtracking.Module](env).Record(t.Context(), env.DB.Scoped(ws), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Manual,
 	})
@@ -76,6 +77,7 @@ func dontTrack(t *testing.T, env *testhelper.TestEnv, ws int64) {
 	s := env.DB.Scoped(ws)
 	w, err := s.Workspace(t.Context())
 	require.NoError(t, err)
+	// test writes: the Workspace default is the setting under test: it decides which Contacts are untracked
 	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
 }

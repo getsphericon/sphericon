@@ -80,9 +80,11 @@ func TestMailboxFullRunSkipsTransactionalMailToAnAddressWithoutAContact(t *testi
 	entry := r.entry(t)
 	require.NotNil(t, entry)
 	require.Equal(t, "soft_bounce_run", string(entry.Reason))
+	// test writes: the transactional send is the operation under test: the run of soft bounces must skip it
 	result, err := testhelper.Module[*outboundmessages.Module](r.env).SendTransactional(t.Context(), r.scope, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: r.address})
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.TransactionalSuppressed, result.Status)
+	// test writes: the suppression create is the operation under test: its answer must be the existing suppression
 	existingAnswer, err := r.env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite).SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: r.address}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
 	existing := existingAnswer.Response
@@ -155,6 +157,7 @@ func TestALiftStartsTheRunAfterItsOwnTime(t *testing.T) {
 	entry := r.entry(t)
 	require.NotNil(t, entry)
 	owner := r.env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the lift of the suppression is the operation under test: the run starts after its own time
 	require.NoError(t, owner.SiteSuppressionsDelete(t.Context(), siteapi.SiteSuppressionsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: entry.ID}))
 	r.clock.Advance(day)
 	bounced := r.report(t, "late-bounce", preset.Bounce, "4.1.1", *msg.ProviderMessageID)
@@ -198,6 +201,7 @@ func TestALiftSerializesWithConcurrentBouncesForTheDestination(t *testing.T) {
 	require.NotNil(t, entry)
 	registry := testhelper.Module[*suppressions.Module](r.env)
 	results := r.env.QueueBehindKey(t, suppressions.EmailLockKey(r.scope, r.address),
+		// test writes: the lift is the write under test: it must serialize with the concurrent bounces
 		testhelper.Writer{Name: "lift", Run: func() error { return registry.Remove(t.Context(), r.scope, testhelper.Key(entry.ID)) }},
 		testhelper.Writer{Name: "bounce", Run: func() error { return r.report(t, "after-lift", preset.Bounce, "4.2.2", "") }},
 	)

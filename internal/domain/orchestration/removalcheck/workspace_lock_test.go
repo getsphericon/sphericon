@@ -38,14 +38,17 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 		// test writes: the Segment create under test: it waits for the Workspace's lock
 		{"create a Segment", func() error { _, err := save.Create(ctx, s, segments.CreateInput{Name: "New"}); return err }},
 		{"update a Segment", func() error {
+			// test writes: the Segment update is the write under test: it must wait for the Workspace lock
 			_, err := save.Update(ctx, s, fixtures.SegmentActiveID, segments.UpdateInput{Revision: new(testhelper.SegmentRevisionIn(ctx, t, s, fixtures.SegmentActiveID)), Name: patch.Set("Renamed")})
 			return err
 		}},
 		{"schedule a Broadcast", func() error {
+			// test writes: the Broadcast schedule is the write under test: it must wait for the Workspace lock
 			_, err := sends.Schedule(ctx, s, fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), ScheduledAt: time.Now().Add(time.Hour)})
 			return err
 		}},
 		{"send a Broadcast", func() error {
+			// test writes: the Broadcast send is the write under test: it must wait for the Workspace lock
 			_, err := sends.Send(ctx, s, fixtures.BroadcastScheduledID, testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastScheduledID))
 			return err
 		}},
@@ -57,6 +60,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 			return err
 		}},
 		{"publish a Rule", func() error {
+			// test writes: the rule publish is the write under test: it must wait for the Workspace lock
 			_, err := ruleset.Publish(ctx, s, fixtures.RuleInactiveID, testhelper.RuleRevisionIn(ctx, t, s, fixtures.RuleInactiveID))
 			return err
 		}},
@@ -67,6 +71,7 @@ func TestEveryWriteThatCreatesAUseWaitsForTheWorkspaceLock(t *testing.T) {
 			return err
 		}},
 		{"publish an Automation", func() error {
+			// test writes: the Automation publish is the write under test: it must wait for the Workspace lock
 			_, err := autos.Publish(ctx, s, fixtures.AutomationWinBackID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationWinBackID))
 			return err
 		}},

@@ -178,6 +178,7 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	handSourcedEvent(t, env, c.ID, repeatExit, "evt-second-refund", moment(150))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-third", moment(100))
 
+	// test writes: the exit is the operation under test: it acts on the active enrollment among several
 	exited, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 
 	require.NoError(t, err)
@@ -188,6 +189,7 @@ func TestTheEndingsActOnTheActiveEnrollmentAmongSeveral(t *testing.T) {
 	statuses := lo.Map(runs, func(r *ent.AutomationRun, _ int) automationrun.ProgressState { return r.ProgressState })
 	assert.Equal(t, []automationrun.ProgressState{automationrun.ProgressStateExited, automationrun.ProgressStateExited, automationrun.ProgressStateExited}, statuses)
 	assert.True(t, firstEnd.Equal(lo.FromPtr(runs[0].EndedAt)), "the first keeps the moment its exit Event occurred")
+	// test writes: the second exit is the operation under test: it finds no active enrollment left
 	again, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, c.ID)
 	require.NoError(t, err)
 	assert.False(t, again, "no Enrollment is active any more")

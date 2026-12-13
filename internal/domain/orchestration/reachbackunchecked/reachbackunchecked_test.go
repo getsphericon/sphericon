@@ -58,6 +58,7 @@ func broadcastClick(t *testing.T, env *testhelper.TestEnv) (bool, *ent.OutboundM
 func TestABatchWithdrawsTheDestinationsMessagesAndDeletesTheirClicks(t *testing.T) {
 	env := testhelper.Setup(t)
 	which := outboundmessages.OfDestination(channels.Email, fixtures.OutboundEmporiumBroadcastClickDestination)
+	// test writes: the click stamp is the step that gives the message the click the batch under test must delete
 	stamped, err := testhelper.Module[*outboundmessages.Module](env).StampClicked(t.Context(), env.DB.Scoped(fixtures.EmporiumID), fixtures.OutboundEmporiumBroadcastClickID, time.Now())
 	require.NoError(t, err)
 	require.True(t, stamped, "the click's stamp is projected onto the message")

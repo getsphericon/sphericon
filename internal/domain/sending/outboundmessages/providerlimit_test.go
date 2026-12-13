@@ -28,6 +28,7 @@ import (
 func changeLimit(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64, perSecond, perDay *int) {
 	t.Helper()
 	in := integrations.UpdateInput{MaxPerSecond: patch.FromPtr(perSecond), MaxPerDay: patch.FromPtr(perDay)}
+	// test writes: the limit change is the operation under test of the callers: the sends must meet the new limit
 	_, err := testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(workspaceID), integrationID, in)
 	require.NoError(t, err)
 }

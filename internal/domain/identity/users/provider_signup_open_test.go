@@ -20,6 +20,7 @@ import (
 // the User (ADR 0237): a sign-up closed since the decision was taken creates nobody.
 func TestAProviderUserIsNotCreatedOnceSignUpIsClosed(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: closing the sign-up switch is the state under test: no provider User may be created under it
 	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
 	require.NoError(t, err)
 
@@ -35,6 +36,7 @@ func TestAProviderUserIsNotCreatedOnceSignUpIsClosed(t *testing.T) {
 // An Invitation never reads the switch: its sign-in creates its User on a closed Instance.
 func TestAProviderUserOfAnInvitationIsCreatedWhateverTheSwitch(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: closing the sign-up switch is the state under test: an invited provider User is created whatever it is
 	_, err := testhelper.Module[*signupswitch.Module](env).SetIn(t.Context(), env.DB, false)
 	require.NoError(t, err)
 	invitation := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeColleagueID)

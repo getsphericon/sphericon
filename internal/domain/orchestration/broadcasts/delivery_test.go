@@ -328,6 +328,7 @@ func TestDeferredRecipientStaysPendingAndSleeps(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
 	// Transactional traffic spends the Integration's capacity and is itself never slowed.
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
+		// test writes: the transactional sends spend the Integration's capacity: the deferral under test needs it spent
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
@@ -355,6 +356,7 @@ func TestADecidedRecipientKeepsNoDeferral(t *testing.T) {
 	clock := testhelper.NewClock(fixedNow)
 	d := newDeliveryOf(t, clock.Now, fixtures.BcThrottleID, fixtures.BroadcastBcThrottleSendingID)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
+		// test writes: the transactional send is the step under test: the decided recipient must keep no deferral
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"},
@@ -383,6 +385,7 @@ func TestDeferralFollowsTheBroadcastsOwnIntegration(t *testing.T) {
 	d := newDeliveryOf(t, atFixedNow(), fixtures.BcRelayID, fixtures.BroadcastBcRelaySlow1ID)
 	slow := int64(fixtures.IntegrationBcRelaySlow1ID)
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
+		// test writes: the transactional sends spend the Integration's capacity: the deferral under test follows that Integration
 		res, err := d.out.Send(d.t.Context(), d.s, outboundmessages.Request{
 			Ref: outboundmessages.TransactionalRef{}, Key: key, Destination: "a@example.com",
 			Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Hi</p>"}, IntegrationID: &slow,

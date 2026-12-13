@@ -72,6 +72,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	require.NoError(t, err)
 	runID := runOf(t, env, fixtures.AutomationWelcomeSeriesID, c.ID)
 
+	// test writes: the exit is the operation under test: it ends only an active enrollment
 	exited, err := env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
 	assert.True(t, exited)
@@ -80,6 +81,7 @@ func TestExitEndsOnlyAnActiveEnrollmentAndEnrollmentStaysOnceEver(t *testing.T) 
 	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 	assert.Nil(t, run.ResumeAt)
 
+	// test writes: the second exit is the operation under test: an ended enrollment stays ended
 	again, err := env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, c.ID)
 	require.NoError(t, err)
 	assert.False(t, again, "nothing active is left to exit")
@@ -96,6 +98,7 @@ func TestExitEndsOneEnrollmentOfTheAutomation(t *testing.T) {
 	waiting, err := s.AutomationRun().Get(ctx, fixtures.AutomationRunWelcomeWaitingID)
 	require.NoError(t, err)
 
+	// test writes: the exit is the operation under test: it ends one enrollment of the Automation
 	exited, err := env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, waiting.ContactID)
 	require.NoError(t, err)
 
@@ -117,6 +120,7 @@ func TestAStepOfAnExitedEnrollmentLeavesItExited(t *testing.T) {
 	runID := int64(fixtures.AutomationRunWelcomeWaitingLaterID)
 	waiting, err := s.AutomationRun().Get(ctx, runID)
 	require.NoError(t, err)
+	// test writes: the exit is the step under test: a later step of the enrollment must leave it exited
 	_, err = env.ExitEnrollment(ctx, s, fixtures.AutomationWelcomeSeriesID, waiting.ContactID)
 	require.NoError(t, err)
 

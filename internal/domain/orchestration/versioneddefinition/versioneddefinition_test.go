@@ -115,6 +115,7 @@ func automationKind(env *testhelper.TestEnv) kind {
 			return automationView(m.Get(ctx, s, id))
 		},
 		publish: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+			// test writes: the Automation publish is the operation under test of the shared versioned-definition cases
 			return automationView(m.Publish(ctx, s, id, automationRevision(ctx, s, id)))
 		},
 		revert: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
@@ -179,6 +180,7 @@ func ruleKind(env *testhelper.TestEnv) kind {
 			return ruleView(m.Get(ctx, s, id))
 		},
 		publish: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {
+			// test writes: the rule publish is the operation under test of the shared versioned-definition cases
 			return ruleView(m.Publish(ctx, s, id, ruleRevision(ctx, s, id)))
 		},
 		revert: func(ctx context.Context, s *ent.Scoped, id int64) (view, error) {

@@ -34,7 +34,7 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	require.NoError(t, err)
 	require.EqualValues(t, fixtures.AcmeID, oldest, "Elder is older and deleted")
 
-	// the deletion moving the oldest live Workspace on is what the test checks
+	// test writes: the deletion moving the oldest live Workspace on is what the test checks
 	_, err = testhelper.Module[*workspaceview.UseCase](env).Delete(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser}, fixtures.AcmeName)
 	require.NoError(t, err)
 

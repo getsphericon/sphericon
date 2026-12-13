@@ -28,6 +28,7 @@ func (s *soukShop) chooseCurrency(code string) {
 	scoped := s.env.Bus.Act(s.env.DB.Scoped(fixtures.SoukID), events.Actor{Kind: events.ActorSystem})
 	read, err := m.Get(s.t.Context(), scoped)
 	require.NoError(s.t, err)
+	// test writes: the Reporting currency choice is the setting under test of the callers: the revenue follows it
 	_, err = m.SetRevenueSettings(s.t.Context(), scoped, workspaces.SetRevenueSettingsInput{Revision: new(read.Revision), ReportingCurrency: new(code)})
 	require.NoError(s.t, err)
 }

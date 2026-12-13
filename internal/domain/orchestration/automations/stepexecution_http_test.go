@@ -244,6 +244,7 @@ func TestHTTPExecutionIgnoresAnExitedEnrollment(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	pending, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
+	// test writes: the exit is the step under test: the HTTP execution must ignore the exited enrollment
 	_, err = env.ExitEnrollment(t.Context(), s, pending.AutomationID, pending.ContactID)
 	require.NoError(t, err)
 

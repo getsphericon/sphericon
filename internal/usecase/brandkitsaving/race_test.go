@@ -37,6 +37,7 @@ func TestAFirstSaveThatLosesTheRaceIsRefusedAndMakesNoStarters(t *testing.T) {
 
 	// The concurrent first save's Brand kit, held uncommitted while the other runs.
 	release := env.HoldOpen(t, events.Ingest(scope), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the winner's first save is the write the losing save under test races against
 		_, err := brandkits.New().SaveIn(ctx, ts, winner)
 		return err
 	})

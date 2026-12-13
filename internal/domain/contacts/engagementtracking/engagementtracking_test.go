@@ -72,6 +72,7 @@ func TestTheEffectiveConsentOfOneDestinationFollowsTheDefault(t *testing.T) {
 	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the Workspace default is the setting under test: the effective consent follows it
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
 		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
@@ -91,6 +92,7 @@ func TestOnlyARecordedRefusalIsRefusedWhateverTheDefault(t *testing.T) {
 	recordTrio(t, env)
 	m := testhelper.Module[*engagementtracking.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the Workspace default is the setting under test: a recorded refusal stands whatever it is
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s,
 		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
@@ -115,13 +117,17 @@ func TestARefusalOfAnErasedNumberHoldsInTheSQLFormAsForOneDestination(t *testing
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
 	number := "+14155550851"
+	// test writes: the Contact create is a step of the erasure scenario under test
 	first, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
+	// test writes: recording the refusal is the step of the erasure scenario under test
 	_, err = c.EngagementTrackingCreate(ctx, &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelSMS, Destination: number, State: externalapi.EngagementTrackingStateDenied,
 	}, externalapi.EngagementTrackingCreateParams{})
 	require.NoError(t, err)
+	// test writes: the Contact erasure is the operation under test: the refusal of the number must outlive it
 	require.NoError(t, c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: first.Response.ID}))
+	// test writes: the Contact made again with the number is the step the SQL form and the destination's answer are compared on
 	again, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.AcmeID)

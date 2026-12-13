@@ -55,6 +55,7 @@ func (c consentConditions) everyone() []int64 {
 // record records an observation of destination on channel through the consent module.
 func (c consentConditions) record(channel channels.Channel, destination string, state engagementtracking.State) {
 	c.t.Helper()
+	// test writes: recording the consent is the step the conditions under test are evaluated against
 	_, err := testhelper.Module[*engagementtracking.Module](c.env).Record(context.Background(), c.env.DB.Scoped(c.ws), engagementtracking.RecordInput{
 		Channel: channel, Destination: destination, State: state, Provenance: engagementtracking.Imported,
 	})
@@ -95,6 +96,7 @@ func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ws, err := acme.Workspace(t.Context())
 	require.NoError(t, err)
+	// test writes: the Workspace default is the setting under test: the condition must ignore it for a recorded consent
 	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, new(ws.Revision), engagementtracking.DontTrack)
 	require.NoError(t, err)
 

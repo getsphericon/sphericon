@@ -23,12 +23,14 @@ import (
 
 func (h *harness) trySuspend(t *testing.T, c *staffeeapi.Client, id int64, reason string) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the suspend is the operation under test of the callers
 	return c.StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: reason},
 		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
 
 func (h *harness) tryUnsuspend(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceChange, error) {
 	t.Helper()
+	// test writes: the unsuspend is the operation under test of the callers
 	return c.StaffWorkspacesUnsuspend(t.Context(),
 		staffeeapi.StaffWorkspacesUnsuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
 }
@@ -52,6 +54,7 @@ func (h *harness) unsuspend(t *testing.T, c *staffeeapi.Client, id int64) *staff
 // trySendOnAPI sends the welcome template to on /api.
 func (h *harness) trySendOnAPI(t *testing.T, to string) (*externalapi.MessageResource, error) {
 	t.Helper()
+	// test writes: the send on the API is the operation under test: a suspended Workspace must refuse it
 	res, err := h.env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
 		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateWelcomeID)), Destination: externalapi.EmailAddress(to),
 	}, externalapi.EmailsSendParams{})
@@ -135,6 +138,7 @@ func TestSuspendAndUnsuspendAnUnknownWorkspaceAreNotFound(t *testing.T) {
 func TestSuspensionActionsNeedAnStaffSession(t *testing.T) {
 	h := newHarness(t)
 
+	// test writes: the suspend without a Staff session is the operation under test, refused as unauthenticated
 	_, err := h.env.StaffEnterpriseWithToken(t, "").StaffWorkspacesSuspend(t.Context(), &staffeeapi.StaffSuspendInput{Reason: "x"},
 		staffeeapi.StaffWorkspacesSuspendParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID)})
 	testhelper.StaffeeRefusal(t, err, http.StatusUnauthorized)
@@ -165,6 +169,7 @@ func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
 	assert.Empty(t, h.env.CustomerMail.Messages())
 
+	// test writes: the event collection is the operation under test: a suspension must not stop it
 	err := h.env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
 	require.NoError(t, err, "/collect keeps working")
 	_, err = h.env.ExternalAnchor(t).ContactsList(t.Context(), externalapi.ContactsListParams{})

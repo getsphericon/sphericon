@@ -49,6 +49,7 @@ func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsag
 func TestAServiceReadsLiveUsageOfTheCurrentPeriodByDefault(t *testing.T) {
 	h := newHarness(t)
 	now := time.Now().UTC()
+	// test writes: the usage refresh is the job whose live figures the service read under test returns
 	h.env.RefreshUsage(t, now)
 
 	page := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(100)})
@@ -78,6 +79,7 @@ func TestAServiceReadsAClosedPeriodAsFinalSnapshots(t *testing.T) {
 
 func TestTheUsageReadIsPageable(t *testing.T) {
 	h := newHarness(t)
+	// test writes: the usage refresh is the job whose figures the paged read under test returns
 	h.env.RefreshUsage(t, time.Now())
 
 	first := readUsage(t, h.env.ServiceClient(t, primary), serviceapi.ServiceUsageListParams{PageSize: serviceapi.NewOptInt32(1)})

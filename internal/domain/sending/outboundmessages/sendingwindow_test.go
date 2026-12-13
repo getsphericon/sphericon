@@ -149,6 +149,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 	waits := wt.text(t, fixtures.ContactDomWindow820AdaBostonID, "window:stop")
 	require.Equal(t, outboundmessages.Deferral, waits.Outcome)
 	// The transition under test: Ada texts STOP between the deferral and the window opening.
+	// test writes: the STOP received overnight is the operation under test: the waiting text must be skipped
 	_, err := testhelper.Module[*unsubscribes.Module](wt.env).AddSMS(t.Context(), wt.scope(), unsubscribes.AddSMSInput{
 		Number: fixtures.ContactDomWindow820AdaBostonPhone, Via: unsubscribe.ViaKeyword, At: consentstamps.At(wt.clock.Now()),
 	})

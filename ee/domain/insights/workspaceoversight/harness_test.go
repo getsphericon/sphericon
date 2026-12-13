@@ -33,6 +33,7 @@ func newHarnessInHoldWindow(t *testing.T, opts ...testhelper.Option) *harness {
 // returns the session cookie.
 func (h *harness) session(t *testing.T, email, password, secret string) *http.Cookie {
 	t.Helper()
+	// test writes: the Staff login is the session the console calls under test run in; a session is no fixture row
 	return h.env.StaffSession(t, email, password, secret, h.clock.Now)
 }
 
